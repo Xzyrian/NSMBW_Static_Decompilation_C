@@ -16,6 +16,9 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
   - [ ] maybe: the character select out of the menu path - the character set on the side
     (e.g. from the profile's preferred character, changeable any time) for a smoother start.
     Not the focus yet.
+- [ ] **Back to stock: the 8-player mod removed** (user, 2026-12-01) - `docs/STOCK.md` (plan,
+  six stages). Online 4 for now; extra characters, JSON saves and the mod's options stay (in our
+  own code).
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back
