@@ -479,18 +479,22 @@ static HWAVEOUT wo; static int wo_failed, wo_started;
 static WAVEHDR whdr[ABUFS]; static int16_t wbuf[ABUFS][AFRAMES * 2];
 static int16_t ring[RING * 2]; static uint32_t ring_rd, ring_wr;
 static double rs_pos; static int16_t rs_prev[2];
-static int queued_blocks(void) { int n = 0; for (int i = 0; i < ABUFS; i++) if ((whdr[i].dwFlags & WHDR_PREPARED) && !(whdr[i].dwFlags & WHDR_DONE)) n++; return n; }
+/* The block headers are prepared once, when the device opens, and reused: a block is queued
+   from waveOutWrite until the driver sets WHDR_DONE. (Preparing and unpreparing every 8 ms
+   block was 3% of a laptop's game thread in a profile.) */
+static int wq[ABUFS];                       /* written and not yet done */
+static int block_queued(int i) { return wq[i] && !(whdr[i].dwFlags & WHDR_DONE); }
+static int queued_blocks(void) { int n = 0; for (int i = 0; i < ABUFS; i++) n += block_queued(i); return n; }
 static void audio_feed(void) {
     int q = queued_blocks();
     if (!wo_started) { if (ring_wr - ring_rd < TARGET) return; wo_started = 1; }
     if (q == 0 && ring_wr - ring_rd < TARGET / 2) { wo_started = 0; return; }   /* starved: re-prime */
     for (int i = 0; i < ABUFS && ring_wr - ring_rd >= AFRAMES; i++) {
         WAVEHDR *h = &whdr[i];
-        if ((h->dwFlags & WHDR_PREPARED) && !(h->dwFlags & WHDR_DONE)) continue;
-        if (h->dwFlags & WHDR_PREPARED) waveOutUnprepareHeader(wo, h, sizeof *h);
+        if (block_queued(i)) continue;
         for (int k = 0; k < AFRAMES; k++, ring_rd++) { wbuf[i][2 * k] = ring[(ring_rd & (RING - 1)) * 2]; wbuf[i][2 * k + 1] = ring[(ring_rd & (RING - 1)) * 2 + 1]; }
-        memset(h, 0, sizeof *h); h->lpData = (LPSTR)wbuf[i]; h->dwBufferLength = AFRAMES * 4;
-        waveOutPrepareHeader(wo, h, sizeof *h); waveOutWrite(wo, h, sizeof *h);
+        h->dwFlags &= ~(DWORD)WHDR_DONE;
+        wq[i] = waveOutWrite(wo, h, sizeof *h) == MMSYSERR_NOERROR;
     }
 }
 void plat_audio_push(const int16_t *lr, int frames) {
@@ -500,6 +504,10 @@ void plat_audio_push(const int16_t *lr, int frames) {
         f.wFormatTag = WAVE_FORMAT_PCM; f.nChannels = 2; f.nSamplesPerSec = 32000; f.wBitsPerSample = 16;
         f.nBlockAlign = 4; f.nAvgBytesPerSec = 32000 * 4;
         if (waveOutOpen(&wo, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) { wo_failed = 1; rt_log("audio", "no audio output device"); return; }
+        for (int i = 0; i < ABUFS; i++) {
+            memset(&whdr[i], 0, sizeof whdr[i]); whdr[i].lpData = (LPSTR)wbuf[i]; whdr[i].dwBufferLength = AFRAMES * 4;
+            if (waveOutPrepareHeader(wo, &whdr[i], sizeof whdr[i]) != MMSYSERR_NOERROR) { wo_failed = 1; rt_log("audio", "audio output: can't prepare buffers"); return; }
+        }
     }
     if (frames <= 0) return;
     /* speed correction from the fill level (ring + what the device still has queued) */

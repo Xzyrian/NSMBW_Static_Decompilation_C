@@ -715,11 +715,11 @@ static void perf_report(void) {
     if (t0 && g_frames_presented > f0) {
         double n = (double)(g_frames_presented - f0), wall = (now - t0) / 1e6 / n;
         double d = g_perf_draw_ns / 1e6 / n, c = g_perf_copy_ns / 1e6 / n, pr = g_perf_present_ns / 1e6 / n, ax = g_perf_ax_ns / 1e6 / n;
-        extern uint64_t g_perf_flush_ns, g_idle_sleep_ns; extern uint32_t g_perf_batches;
+        extern uint64_t g_perf_flush_ns, g_idle_sleep_ns, g_idle_spin_ns; extern uint32_t g_perf_batches;
         rt_log("perf", "%.1f fps | per frame: %.2f ms total = draws %.2f (vertex decode/transform %.2f, shader lookup %.2f, GL submit %.2f in %.0f batches for %.0f draws) + efb copies %.2f + present %.2f + audio %.2f + game code/idle %.2f",
                1000.0 / wall, wall, d, g_perf_xform_ns / 1e6 / n, g_perf_key_ns / 1e6 / n, g_perf_flush_ns / 1e6 / n, g_perf_batches / n, g_perf_drawcount / n, c, pr, ax, wall - d - c - pr - ax);
-        if (g_idle_sleep_ns) rt_log("perf", "  (of which the CPU slept %.2f ms per frame instead of spinning while the game waited)", g_idle_sleep_ns / 1e6 / n);
-        g_perf_flush_ns = 0; g_perf_batches = 0; g_idle_sleep_ns = 0;
+        if (g_idle_sleep_ns) rt_log("perf", "  (of which the CPU slept %.2f ms per frame and spun %.2f ms waiting out timer granularity)", g_idle_sleep_ns / 1e6 / n, g_idle_spin_ns / 1e6 / n);
+        g_perf_flush_ns = 0; g_perf_batches = 0; g_idle_sleep_ns = 0; g_idle_spin_ns = 0;
     }
     t0 = now; f0 = g_frames_presented; g_perf_drawcount = 0; g_perf_draw_ns = g_perf_copy_ns = g_perf_present_ns = g_perf_ax_ns = g_perf_xform_ns = g_perf_key_ns = 0;
 }

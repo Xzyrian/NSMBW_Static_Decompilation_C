@@ -6,6 +6,46 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: what the Windows profiles found; three fixes
+
+Sampler profiles from two Windows machines (RTX 4080 + i5-13600K: 60 fps; Ryzen 7 PRO 5850U
+with integrated graphics: 17-30 fps in levels). The exe has no symbols: functions were found
+from .pdata (function bounds), the import table and the strings each one references; guest
+functions from ppc_func_table (the fn pointer sits next to its PowerPC address).
+
+| share of all samples                         | PC    | laptop |
+|----------------------------------------------|-------|--------|
+| asleep (idle wait)                           | 48 %  | 26 %   |
+| idle spin: clock reads + device polls        | ~30 % | ~12 %  |
+| `ldexp` (C library, from psq_l / psq_st)     | 1.7 % | 12.8 % |
+| GX vertex decode / transform (CPU)           | 3 %   | 16 %   |
+| waveOutPrepare/UnprepareHeader               | 0.7 % | 3.3 %  |
+| AX reverb effect (fn_801A3880, recompiled)   | 0.5 % | 4.3 %  |
+
+Fixed:
+- **psq_l / psq_st** (`runtime/ppc_context.h`): the GQR scale 2^n was `ldexp(1.0, n)`, an
+  out-of-line C-library call (a DLL call on Windows) on every quantized load and store - also
+  for the float type, which never uses it, because the compiler can't drop a call that may
+  set errno. Now `psq_pow2` builds the double from the exponent bits (exact for the whole
+  -32..32 range, checked against ldexp) and the float type returns first. Every recompiled
+  file includes it: deterministic replay hash identical to the old build over 15,737 frames.
+- **Idle spin** (`rt_core.c` idle_native): the last stretch before an event (sleeps end early
+  for timer granularity) went round the whole idle loop - hw_update, every device poll, several
+  clock reads - each pass. Now `idle_spin_until` waits it out in a pause loop on the clock alone
+  (nothing can become due meanwhile: everything that raises events runs from hw_update on this
+  thread and is timed by next_event_ns). How early a sleep ends now follows the measured
+  wake-up lateness (2 x running average + 100 us, 150..500 us; was a fixed 400 us). The
+  [perf] line now also says how much was spun.
+- **Audio** (`rt_plat_win.c`): the 8 waveOut block headers are prepared once when the device
+  opens and reused, instead of prepared and unprepared for every 8 ms block.
+
+Open (next): the GX vertex path - decode, transform, lighting and texgen run on the CPU for
+every vertex (16 % on the laptop; 10-23 ms per frame in busy levels per its log). Moving them
+into vertex shaders is the fix. Also worth doing: the AX reverb callback natively (4 % on the
+laptop), DCInvalidateRange as a no-op (0.6 %).
+
+---
+
 ## 2026-12-02 - Claude: profiler switch in settings.ini
 
 - The sampling profiler (`nsmbw_profile.txt`) can now be turned on with `profile = 1` in

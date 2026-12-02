@@ -845,7 +845,31 @@ static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base) {
  * RT_NATIVE_IDLE=0: the old spinning loop. */
 #define SDA_RUNQUEUEBITS  (-20344)               /* SelectThread's RunQueueBits (r13 + n) */
 #define OS_CURRENT_THREAD 0x800000E4u            /* OSThread * running (0: idle) */
-#define IDLE_WAKE_EARLY_NS 400000ull              /* sleeps end this early (timer granularity) */
+/* Sleeps end early by how late the OS timer has been waking us - twice the running average of
+   the measured lateness (each sample capped at 2 ms, so a rare long stall can't skew it) plus
+   100 us, kept within 150 .. 500 us (400 us to start) - and the rest is waited out in
+   idle_spin_until: a pause loop on the clock alone. (It used to go round the whole loop -
+   hw_update, every device poll, several clock reads - each pass: in a Windows profile that spin
+   was 30% of the game thread's time.) Nothing new can become due meanwhile: everything that
+   raises events runs from hw_update on this thread and is timed by next_event_ns. The ceiling
+   keeps WPAD's 1 ms alarm period sleepable. */
+static uint64_t idle_early_ns = 400000ull, idle_late_avg = 150000ull;
+static void idle_note_lateness(uint64_t woke, uint64_t target) {
+    uint64_t late = woke > target ? woke - target : 0; if (late > 2000000ull) late = 2000000ull;
+    idle_late_avg += ((int64_t)late - (int64_t)idle_late_avg) / 16;
+    uint64_t e = 2 * idle_late_avg + 100000ull;
+    idle_early_ns = e < 150000ull ? 150000ull : e > 500000ull ? 500000ull : e;
+}
+uint64_t g_idle_spin_ns;                          /* stats: idle waited out spinning */
+static void idle_spin_until(uint64_t t) {
+    uint64_t t0 = rt_emu_ns(); if (t > t0) g_idle_spin_ns += t - t0;
+    while (rt_emu_ns() < t)
+        for (int i = 0; i < 32; i++) {
+#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__)
+            __builtin_ia32_pause();
+#endif
+        }
+}
 static int native_idle = -1;
 uint64_t g_idle_native_waits;                    /* stats */
 static uint64_t next_event_ns(void) {             /* emulated-clock ns of the next timed event */
@@ -878,10 +902,11 @@ static int idle_native(ppc_context *ctx, uint8_t *base) {
                     det_pace();
                 } else {
                     uint64_t now = rt_emu_ns();
-                    if (next > now + IDLE_WAKE_EARLY_NS + 100000ull) {
-                        uint64_t ns = next - now - IDLE_WAKE_EARLY_NS; if (ns > 4000000ull) ns = 4000000ull;
+                    if (next > now + idle_early_ns + 100000ull) {
+                        uint64_t ns = next - now - idle_early_ns; if (ns > 4000000ull) ns = 4000000ull;
                         plat_idle_wait(ns); g_idle_sleep_ns += ns;
-                    }
+                        idle_note_lateness(rt_emu_ns(), now + ns);
+                    } else idle_spin_until(next);
                 }
                 continue;
             }
