@@ -132,10 +132,21 @@ static void pcache_load(void) {
     } else { fclose(f); f = NULL; remove(pcache_path); rt_log("gl", "shader cache: new (driver changed or first run)"); }
     if (f) fclose(f);
 }
+/* (the shader precompiler's thread adds entries too: pcache / the file under this lock) */
+static volatile char pc_lock_;
+static void pc_lock(void) { while (__atomic_test_and_set(&pc_lock_, __ATOMIC_ACQUIRE)) { } }
+static void pc_unlock(void) { __atomic_clear(&pc_lock_, __ATOMIC_RELEASE); }
+static int pcache_has(uint64_t h) {
+    pc_lock(); int f = 0; for (int i = 0; i < npcache && !f; i++) f = pcache[i].h == h; pc_unlock(); return f;
+}
 static GLuint pcache_get(uint64_t h) {
-    for (int i = 0; i < npcache; i++) if (pcache[i].h == h) {
+    pc_lock();
+    pcent e = {0}; int found = 0;
+    for (int i = 0; i < npcache; i++) if (pcache[i].h == h) { e = pcache[i]; found = 1; break; }
+    pc_unlock();
+    if (found) {
         GLuint pr = glCreateProgram();
-        p_glProgramBinary(pr, pcache[i].fmt, pcache[i].data, (GLsizei)pcache[i].len);
+        p_glProgramBinary(pr, e.fmt, e.data, (GLsizei)e.len);
         GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
         if (ok) return pr;
         glDeleteProgram(pr); return 0;                       /* (rejected by the driver: compile again) */
@@ -149,13 +160,238 @@ static void pcache_put(uint64_t h, GLuint pr) {
     p_glGetProgramBinary(pr, len, &got, &fmt, e.data);
     if (got <= 0) { free(e.data); while (glGetError()) {} return; }
     e.fmt = fmt; e.len = (uint32_t)got;
+    pc_lock();
+    for (int i = 0; i < npcache; i++) if (pcache[i].h == h) { pc_unlock(); free(e.data); return; }   /* (the other thread was first) */
     if (npcache == cappcache) { cappcache = cappcache ? cappcache * 2 : 256; pcache = realloc(pcache, sizeof *pcache * cappcache); }
     pcache[npcache++] = e;
     FILE *f = fopen(pcache_path, "r+b");
-    if (!f) { f = fopen(pcache_path, "wb"); if (!f) return; fwrite("NSPCACHE", 1, 8, f); fwrite(&pcache_driver, 8, 1, f); }
+    if (!f) { f = fopen(pcache_path, "wb"); if (!f) { pc_unlock(); return; } fwrite("NSPCACHE", 1, 8, f); fwrite(&pcache_driver, 8, 1, f); }
     else fseek(f, 0, SEEK_END);
     fwrite(&e.h, 8, 1, f); fwrite(&e.fmt, 4, 1, f); fwrite(&e.len, 4, 1, f); fwrite(e.data, 1, e.len, f);
     fclose(f);
+    pc_unlock();
+}
+
+/* the fragment shader for a TEV configuration (depends on the key only: the background
+   precompiler builds the same source) */
+static char *tev_fs_source(const tevkey *k) {
+    int nst = k->nst & 255;
+    sbuf b = {0};
+    sb(&b, "#version 330 core\nin vec4 vC0; in vec4 vC1; in vec3 vT[8];\nout vec4 oColor;\n"
+           "uniform ivec4 uReg[4]; uniform ivec4 uKonst[4]; uniform ivec2 uAref;\n");
+    for (int s = 0; s < nst; s++) if (k->texen[s]) sb(&b, "uniform sampler2D uT%d;\n", s);
+    int nind = k->nind, ntexk = (k->nst >> 8) & 15;
+    for (int i = 0; i < nind; i++) sb(&b, "uniform sampler2D uI%d;\n", i);
+    sb(&b, "uniform ivec4 uIndMtx[6]; uniform ivec2 uCScale[8]; uniform ivec2 uMapDim[16]; uniform ivec2 uIndDim[4];\n");
+    sb(&b, "int tclamp(int v, bool c) { return c ? clamp(v, 0, 255) : clamp(v, -1024, 1023); }\n"
+           "ivec3 tclamp3(ivec3 v, bool c) { return c ? clamp(v, ivec3(0), ivec3(255)) : clamp(v, ivec3(-1024), ivec3(1023)); }\n"
+           "int half_(int v) { return v < 0 ? -((-v) >> 1) : (v >> 1); }\n"
+           "ivec3 half3(ivec3 v) { return ivec3(half_(v.x), half_(v.y), half_(v.z)); }\n"
+           "void main() {\n  ivec4 R[4] = ivec4[4](uReg[0], uReg[1], uReg[2], uReg[3]);\n"
+           "  ivec4 col0 = ivec4(vC0 * 255.0 + 0.5); ivec4 col1 = ivec4(vC1 * 255.0 + 0.5);\n  ivec2 tevcoord = ivec2(0);\n");
+    /* texture coordinates in fixed point (1/128 texel of the coordinate's scale), as the hardware does */
+    for (int c = 0; c < ntexk; c++)
+        sb(&b, "  ivec2 fx%d = ivec2((vT[%d].z != 0.0 ? vT[%d].xy / vT[%d].z : vT[%d].xy) * vec2(uCScale[%d]));\n", c, c, c, c, c, c);
+    for (int i = 0; i < nind; i++) {
+        int coord = (k->iref >> (6 * i + 3)) & 7; if (coord >= ntexk) coord = 0;
+        uint32_t ss = i < 2 ? k->ss0 >> (8 * i) : k->ss1 >> (8 * (i - 2));
+        if (ntexk == 0) { sb(&b, "  ivec3 iind%d = ivec3(0);\n", i); continue; }
+        sb(&b, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n"
+               "    ivec4 ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5); iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
+           i, coord, ss & 15, coord, (ss >> 4) & 15, i, i, i);
+    }
+    for (int s = 0; s < nst; s++) {
+        uint32_t c = k->c[s], a = k->a[s];
+        int cd = c & 15, cc = (c >> 4) & 15, cb = (c >> 8) & 15, ca = (c >> 12) & 15;
+        int cbias = (c >> 16) & 3, cop = (c >> 18) & 1, cclamp = (c >> 19) & 1, cscale = (c >> 20) & 3, cdst = (c >> 22) & 3;
+        int ad = (a >> 4) & 7, ac = (a >> 7) & 7, ab = (a >> 10) & 7, aa = (a >> 13) & 7;
+        int abias = (a >> 16) & 3, aop = (a >> 18) & 1, aclamp = (a >> 19) & 1, ascale = (a >> 20) & 3, adst = (a >> 22) & 3;
+        int rsw = a & 3, tsw = (a >> 2) & 3;
+        uint32_t r0 = k->ksel[rsw * 2], r1 = k->ksel[rsw * 2 + 1], t0 = k->ksel[tsw * 2], t1 = k->ksel[tsw * 2 + 1];
+        int rs[4] = {(int)(r0 & 3), (int)((r0 >> 2) & 3), (int)(r1 & 3), (int)((r1 >> 2) & 3)};
+        int ts[4] = {(int)(t0 & 3), (int)((t0 >> 2) & 3), (int)(t1 & 3), (int)((t1 >> 2) & 3)};
+        static const char sw[4] = {'r', 'g', 'b', 'a'};
+        uint32_t ksel = k->ksel[s / 2] >> ((s & 1) ? 14 : 4);
+        char kce[64], kae[64];
+        konst_expr(kce, sizeof kce, ksel & 31, 0); konst_expr(kae, sizeof kae, (ksel >> 5) & 31, 1);
+        sb(&b, "  { // stage %d\n    ivec4 tex = ivec4(255); ivec4 ras = ivec4(0);\n", s);
+        uint32_t ind = k->ind[s];
+        int crd = k->coord[s];
+        if (ind && ntexk) {
+            /* indirect texturing (Dolphin PixelShaderGen semantics) */
+            int bt = ind & 3, fmt = (ind >> 2) & 3, bias = (ind >> 4) & 7, bs = (ind >> 7) & 3, mid = (ind >> 9) & 15;
+            int wsw = (ind >> 13) & 7, wtw = (ind >> 16) & 7, addprev = (ind >> 20) & 1;
+            static const int fmask[4] = {255, 31, 15, 7};
+            sb(&b, "    { ivec2 tr = ivec2(0);\n");
+            if (bt < nind && (mid != 0 || bs != 0)) {
+                sb(&b, "      ivec3 crd = iind%d & %d;\n", bt, fmask[fmt]);
+                const char *badd = fmt == 0 ? "-128" : "1";
+                if (bias & 1) sb(&b, "      crd.x += %s;\n", badd);
+                if (bias & 2) sb(&b, "      crd.y += %s;\n", badd);
+                if (bias & 4) sb(&b, "      crd.z += %s;\n", badd);
+                int m = -1;
+                if (mid >= 1 && mid <= 3) { m = mid - 1;
+                    sb(&b, "      tr = ivec2(uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z,"
+                           " uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z) >> 3;\n", 2 * m, 2 * m, 2 * m, 2 * m + 1, 2 * m + 1, 2 * m + 1); }
+                else if (mid >= 5 && mid <= 7) { m = mid - 5; sb(&b, "      tr = (fx%d * crd.xx) >> 8;\n", crd); }
+                else if (mid >= 9 && mid <= 11) { m = mid - 9; sb(&b, "      tr = (fx%d * crd.yy) >> 8;\n", crd); }
+                if (m >= 0) sb(&b, "      { int sh = uIndMtx[%d].w; tr = sh >= 0 ? (tr >> sh) : (tr << (-sh)); }\n", 2 * m);
+            }
+            sb(&b, "      ivec2 wc = fx%d;\n", crd);
+            if (wsw == 6) sb(&b, "      wc.x = 0;\n"); else if (wsw) sb(&b, "      wc.x &= %d;\n", ((256 >> (wsw - 1)) << 7) - 1);
+            if (wtw == 6) sb(&b, "      wc.y = 0;\n"); else if (wtw) sb(&b, "      wc.y &= %d;\n", ((256 >> (wtw - 1)) << 7) - 1);
+            sb(&b, addprev ? "      tevcoord = tevcoord + wc + tr; }\n" : "      tevcoord = wc + tr; }\n");
+            if (k->texen[s])
+                sb(&b, "    { ivec4 tv = ivec4(texture(uT%d, vec2(tevcoord) / vec2(uMapDim[%d] * 128)) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
+                   s, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
+        } else if (k->texen[s]) {
+            if (crd < ntexk) sb(&b, "    tevcoord = fx%d;\n", crd);
+            sb(&b, "    { vec3 t3 = vT[%d]; vec2 st = t3.z != 0.0 ? t3.xy / t3.z : t3.xy;\n"
+                   "      ivec4 tv = ivec4(texture(uT%d, st) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
+               crd, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
+        }
+        if (k->chan[s] <= 1)
+            sb(&b, "    ras = ivec4(col%d.%c, col%d.%c, col%d.%c, col%d.%c);\n",
+               k->chan[s], sw[rs[0]], k->chan[s], sw[rs[1]], k->chan[s], sw[rs[2]], k->chan[s], sw[rs[3]]);
+        sb(&b, "    ivec4 kc = %s; int ka = %s;\n", kce, kae);
+        sb(&b, "    ivec3 A = %s, B = %s, C = %s, D = %s;\n", ccin(ca), ccin(cb), ccin(cc), ccin(cd));
+        sb(&b, "    int aA = %s, aB = %s, aC = %s, aD = %s;\n", acin(aa), acin(ab), acin(ac), acin(ad));
+        if (cbias != 3) {
+            sb(&b, "    ivec3 a3 = A & 255, b3 = B & 255, c3 = C & 255; ivec3 cc3 = c3 + (c3 >> 7);\n"
+                   "    ivec3 v = D %c ((a3 * (256 - cc3) + b3 * cc3) >> 8);\n", cop ? '-' : '+');
+            if (cbias == 1) sb(&b, "    v += 128;\n"); else if (cbias == 2) sb(&b, "    v -= 128;\n");
+            if (cscale == 1) sb(&b, "    v *= 2;\n"); else if (cscale == 2) sb(&b, "    v *= 4;\n"); else if (cscale == 3) sb(&b, "    v = half3(v);\n");
+            sb(&b, "    R[%d].rgb = tclamp3(v, %s);\n", cdst, cclamp ? "true" : "false");
+        } else {
+            sb(&b, "    ivec3 a3 = A & 255, b3 = B & 255, c3 = C & 255; bvec3 g;\n");
+            const char *rel = cop ? "==" : ">";
+            switch (cscale) {
+            case 0: sb(&b, "    g = bvec3(a3.r %s b3.r);\n", rel); break;
+            case 1: sb(&b, "    g = bvec3((a3.r | (a3.g << 8)) %s (b3.r | (b3.g << 8)));\n", rel); break;
+            case 2: sb(&b, "    g = bvec3((a3.r | (a3.g << 8) | (a3.b << 16)) %s (b3.r | (b3.g << 8) | (b3.b << 16)));\n", rel); break;
+            default: sb(&b, cop ? "    g = equal(a3, b3);\n" : "    g = greaterThan(a3, b3);\n"); break;
+            }
+            sb(&b, "    R[%d].rgb = tclamp3(D + ivec3(g) * c3, %s);\n", cdst, cclamp ? "true" : "false");
+        }
+        if (abias != 3) {
+            sb(&b, "    { int a1 = aA & 255, b1 = aB & 255, c1 = aC & 255; int cc1 = c1 + (c1 >> 7);\n"
+                   "      int v = aD %c ((a1 * (256 - cc1) + b1 * cc1) >> 8);\n", aop ? '-' : '+');
+            if (abias == 1) sb(&b, "      v += 128;\n"); else if (abias == 2) sb(&b, "      v -= 128;\n");
+            if (ascale == 1) sb(&b, "      v *= 2;\n"); else if (ascale == 2) sb(&b, "      v *= 4;\n"); else if (ascale == 3) sb(&b, "      v = half_(v);\n");
+            sb(&b, "      R[%d].a = tclamp(v, %s); }\n", adst, aclamp ? "true" : "false");
+        } else {
+            const char *rel = aop ? "==" : ">";
+            sb(&b, "    { ivec3 a3 = A & 255, b3 = B & 255; bool g;\n");
+            switch (ascale) {
+            case 0: sb(&b, "      g = a3.r %s b3.r;\n", rel); break;
+            case 1: sb(&b, "      g = (a3.r | (a3.g << 8)) %s (b3.r | (b3.g << 8));\n", rel); break;
+            case 2: sb(&b, "      g = (a3.r | (a3.g << 8) | (a3.b << 16)) %s (b3.r | (b3.g << 8) | (b3.b << 16));\n", rel); break;
+            default: sb(&b, "      g = (aA & 255) %s (aB & 255);\n", rel); break;
+            }
+            sb(&b, "      R[%d].a = tclamp(aD + (g ? (aC & 255) : 0), %s); }\n", adst, aclamp ? "true" : "false");
+        }
+        sb(&b, "  }\n");
+    }
+    sb(&b, "  ivec4 o = clamp(R[0], ivec4(0), ivec4(255)); int a = o.a;\n");
+    int f0 = (k->acmp >> 16) & 7, f1 = (k->acmp >> 19) & 7, op = (k->acmp >> 22) & 3;
+    int always = (op == 0 && f0 == 7 && f1 == 7) || (op == 1 && (f0 == 7 || f1 == 7));
+    if (!always) {
+        char e0[64], e1[64];
+        snprintf(e0, sizeof e0, cmpexpr(f0), "uAref.x"); snprintf(e1, sizeof e1, cmpexpr(f1), "uAref.y");
+        static const char *ops[4] = {"(%s && %s)", "(%s || %s)", "(%s != %s)", "(%s == %s)"};
+        char pass[160]; snprintf(pass, sizeof pass, ops[op], e0, e1);
+        sb(&b, "  if (!%s) discard;\n", pass);
+    }
+    sb(&b, "  oColor = vec4(o) / 255.0;\n}\n");
+    return b.s;
+}
+
+/* ---- shader precompile (first in the old line's CHANGELOG 201; ported 2026-12-02): every TEV configuration ever used is remembered in
+   game/shaderkeys.bin (plus a shipped game/shaderkeys_base.bin, if there is one). At start-up the
+   ones whose program isn't in shadercache.bin are compiled on a background thread with its own GL
+   context, and their binaries go into the cache: when the game first needs one, it's loaded
+   from the cache (fast) instead of compiled on the spot (22-71 ms on an RTX 4080's driver, up to a
+   second on an AMD iGPU's). Needs the binary cache (GL_ARB_get_program_binary). RT_NOPRECOMPILE=1: off. */
+#define SK_MAGIC "NSKEYS01"
+static char sk_path[1200]; static int sk_state;      /* 0 not loaded, 1 on, -1 off */
+static uint64_t *sk_set; static uint32_t sk_cap, sk_n;   /* hashes of the keys in the file (open addressing) */
+static uint64_t key_hash(const tevkey *k) { uint64_t h = 0xCBF29CE484222325ull; const uint8_t *p = (const uint8_t *)k; for (size_t i = 0; i < sizeof *k; i++) h = (h ^ p[i]) * 0x100000001B3ull; return h ? h : 1; }
+static int sk_add(uint64_t h) {                       /* 1 = new */
+    if ((sk_n + 1) * 2 > sk_cap) {
+        uint32_t oc = sk_cap; uint64_t *old = sk_set; sk_cap = sk_cap ? sk_cap * 2 : 1024; sk_set = calloc(sk_cap, 8); sk_n = 0;
+        for (uint32_t i = 0; i < oc; i++) if (old[i]) sk_add(old[i]);
+        free(old);
+    }
+    for (uint32_t i = (uint32_t)h & (sk_cap - 1);; i = (i + 1) & (sk_cap - 1)) { if (sk_set[i] == h) return 0; if (!sk_set[i]) { sk_set[i] = h; sk_n++; return 1; } }
+}
+static tevkey *sk_read(const char *path, int *n) {    /* the keys in one file (NULL: none / another format) */
+    *n = 0; FILE *f = fopen(path, "rb"); if (!f) return NULL;
+    char m[8]; uint32_t sz; tevkey *ks = NULL; int cap = 0;
+    if (fread(m, 1, 8, f) == 8 && !memcmp(m, SK_MAGIC, 8) && fread(&sz, 4, 1, f) == 1 && sz == sizeof(tevkey)) {
+        tevkey k; while (fread(&k, sizeof k, 1, f) == 1) { if (*n == cap) { cap = cap ? cap * 2 : 256; ks = realloc(ks, sizeof *ks * (size_t)cap); } ks[(*n)++] = k; }
+    }
+    fclose(f); return ks;
+}
+static void shaderkey_record(const tevkey *k) {
+    if (sk_state <= 0) return;
+    if (!sk_add(key_hash(k))) return;
+    FILE *f = fopen(sk_path, "r+b");
+    if (!f) { f = fopen(sk_path, "wb"); if (!f) return; uint32_t sz = sizeof(tevkey); fwrite(SK_MAGIC, 1, 8, f); fwrite(&sz, 4, 1, f); }
+    else fseek(f, 0, SEEK_END);
+    fwrite(k, sizeof *k, 1, f); fclose(f);
+}
+typedef struct { tevkey *keys; uint64_t *ph; int n; void *ctx; } pc_job;
+static volatile int pc_done_n, pc_total_n;
+static void pc_worker(void *arg) {
+    pc_job *j = arg;
+    if (!plat_gl_worker_bind(j->ctx)) { rt_log("gl", "shader precompile: no GL context on the worker thread"); return; }
+    uint64_t t0 = rt_now_ns(); int made = 0, skipped = 0;
+    GLuint vs = gl_compile(GL_VERTEX_SHADER, VS);
+    for (int i = 0; i < j->n; i++) {
+        if (pcache_has(j->ph[i])) { skipped++; __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED); continue; }   /* (the game needed it first) */
+        char *src = tev_fs_source(&j->keys[i]);
+        GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src), pr = glCreateProgram();
+        p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
+        glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
+        GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
+        if (ok) { pcache_put(j->ph[i], pr); made++; }
+        glDeleteProgram(pr); glDeleteShader(fs); free(src);
+        __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED);
+    }
+    glDeleteShader(vs); glFinish();
+    rt_log("gl", "shader precompile: %d programs compiled in the background in %.1f s (%d already there: the same shader as another configuration, or the game needed it first)", made, (rt_now_ns() - t0) / 1e9, skipped);
+    free(j->keys); free(j->ph); free(j);
+}
+static void shader_precompile_start(void) {
+    if (!pcache_state) pcache_load();
+    if (pcache_state <= 0) { sk_state = -1; return; }
+    snprintf(sk_path, sizeof sk_path, "%s/shaderkeys.bin", g_root);
+    sk_state = 1;
+    char base_path[1200]; snprintf(base_path, sizeof base_path, "%s/shaderkeys_base.bin", g_root);
+    int n1 = 0, n2 = 0; tevkey *k1 = sk_read(sk_path, &n1), *k2 = sk_read(base_path, &n2);
+    if (!k1 && n1 == 0) { FILE *f = fopen(sk_path, "rb"); if (f) { fclose(f); remove(sk_path); rt_log("gl", "shaderkeys.bin: another format, started over"); } }
+    pc_job *j = calloc(1, sizeof *j);
+    j->keys = malloc(sizeof(tevkey) * (size_t)(n1 + n2 + 1)); j->ph = malloc(8 * (size_t)(n1 + n2 + 1));
+    int known = 0, cached = 0;
+    for (int f = 0; f < 2; f++) {
+        tevkey *ks = f ? k2 : k1; int n = f ? n2 : n1;
+        for (int i = 0; i < n; i++) {
+            int fresh = sk_add(key_hash(&ks[i]));
+            if (!fresh) continue;
+            known++;
+            char *src = tev_fs_source(&ks[i]);
+            uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull)); free(src);
+            if (pcache_has(ph)) { cached++; continue; }
+            j->keys[j->n] = ks[i]; j->ph[j->n] = ph; j->n++;
+        }
+    }
+    free(k1); free(k2);
+    rt_log("gl", "shader precompile: %d known TEV configurations (%d of them shipped), %d already in shadercache.bin, %d to compile", known, n2, cached, j->n);
+    if (!j->n || getenv("RT_NOPRECOMPILE")) { free(j->keys); free(j->ph); free(j); return; }
+    j->ctx = plat_gl_worker_create();
+    if (!j->ctx) { rt_log("gl", "shader precompile: couldn't make a second GL context - compiled when first needed, as before"); free(j->keys); free(j->ph); free(j); return; }
+    pc_total_n = j->n;
+    plat_thread_start(pc_worker, j);
 }
 
 static glprog *gl_program(const tevkey *k) {
@@ -166,144 +402,18 @@ static glprog *gl_program(const tevkey *k) {
         if (g->used && !memcmp(&g->key, k, sizeof *k)) return g;
         if (!g->used) {
             if (nprogs >= NPROG - 1) return NULL;
-            /* generate the fragment shader */
-            int nst = k->nst & 255;
-            sbuf b = {0};
-            sb(&b, "#version 330 core\nin vec4 vC0; in vec4 vC1; in vec3 vT[8];\nout vec4 oColor;\n"
-                   "uniform ivec4 uReg[4]; uniform ivec4 uKonst[4]; uniform ivec2 uAref;\n");
-            for (int s = 0; s < nst; s++) if (k->texen[s]) sb(&b, "uniform sampler2D uT%d;\n", s);
-            int nind = k->nind, ntexk = (k->nst >> 8) & 15;
-            for (int i = 0; i < nind; i++) sb(&b, "uniform sampler2D uI%d;\n", i);
-            sb(&b, "uniform ivec4 uIndMtx[6]; uniform ivec2 uCScale[8]; uniform ivec2 uMapDim[16]; uniform ivec2 uIndDim[4];\n");
-            sb(&b, "int tclamp(int v, bool c) { return c ? clamp(v, 0, 255) : clamp(v, -1024, 1023); }\n"
-                   "ivec3 tclamp3(ivec3 v, bool c) { return c ? clamp(v, ivec3(0), ivec3(255)) : clamp(v, ivec3(-1024), ivec3(1023)); }\n"
-                   "int half_(int v) { return v < 0 ? -((-v) >> 1) : (v >> 1); }\n"
-                   "ivec3 half3(ivec3 v) { return ivec3(half_(v.x), half_(v.y), half_(v.z)); }\n"
-                   "void main() {\n  ivec4 R[4] = ivec4[4](uReg[0], uReg[1], uReg[2], uReg[3]);\n"
-                   "  ivec4 col0 = ivec4(vC0 * 255.0 + 0.5); ivec4 col1 = ivec4(vC1 * 255.0 + 0.5);\n  ivec2 tevcoord = ivec2(0);\n");
-            /* texture coordinates in fixed point (1/128 texel of the coordinate's scale), as the hardware does */
-            for (int c = 0; c < ntexk; c++)
-                sb(&b, "  ivec2 fx%d = ivec2((vT[%d].z != 0.0 ? vT[%d].xy / vT[%d].z : vT[%d].xy) * vec2(uCScale[%d]));\n", c, c, c, c, c, c);
-            for (int i = 0; i < nind; i++) {
-                int coord = (k->iref >> (6 * i + 3)) & 7; if (coord >= ntexk) coord = 0;
-                uint32_t ss = i < 2 ? k->ss0 >> (8 * i) : k->ss1 >> (8 * (i - 2));
-                if (ntexk == 0) { sb(&b, "  ivec3 iind%d = ivec3(0);\n", i); continue; }
-                sb(&b, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n"
-                       "    ivec4 ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5); iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
-                   i, coord, ss & 15, coord, (ss >> 4) & 15, i, i, i);
-            }
-            for (int s = 0; s < nst; s++) {
-                uint32_t c = k->c[s], a = k->a[s];
-                int cd = c & 15, cc = (c >> 4) & 15, cb = (c >> 8) & 15, ca = (c >> 12) & 15;
-                int cbias = (c >> 16) & 3, cop = (c >> 18) & 1, cclamp = (c >> 19) & 1, cscale = (c >> 20) & 3, cdst = (c >> 22) & 3;
-                int ad = (a >> 4) & 7, ac = (a >> 7) & 7, ab = (a >> 10) & 7, aa = (a >> 13) & 7;
-                int abias = (a >> 16) & 3, aop = (a >> 18) & 1, aclamp = (a >> 19) & 1, ascale = (a >> 20) & 3, adst = (a >> 22) & 3;
-                int rsw = a & 3, tsw = (a >> 2) & 3;
-                uint32_t r0 = k->ksel[rsw * 2], r1 = k->ksel[rsw * 2 + 1], t0 = k->ksel[tsw * 2], t1 = k->ksel[tsw * 2 + 1];
-                int rs[4] = {(int)(r0 & 3), (int)((r0 >> 2) & 3), (int)(r1 & 3), (int)((r1 >> 2) & 3)};
-                int ts[4] = {(int)(t0 & 3), (int)((t0 >> 2) & 3), (int)(t1 & 3), (int)((t1 >> 2) & 3)};
-                static const char sw[4] = {'r', 'g', 'b', 'a'};
-                uint32_t ksel = k->ksel[s / 2] >> ((s & 1) ? 14 : 4);
-                char kce[64], kae[64];
-                konst_expr(kce, sizeof kce, ksel & 31, 0); konst_expr(kae, sizeof kae, (ksel >> 5) & 31, 1);
-                sb(&b, "  { // stage %d\n    ivec4 tex = ivec4(255); ivec4 ras = ivec4(0);\n", s);
-                uint32_t ind = k->ind[s];
-                int crd = k->coord[s];
-                if (ind && ntexk) {
-                    /* indirect texturing (Dolphin PixelShaderGen semantics) */
-                    int bt = ind & 3, fmt = (ind >> 2) & 3, bias = (ind >> 4) & 7, bs = (ind >> 7) & 3, mid = (ind >> 9) & 15;
-                    int wsw = (ind >> 13) & 7, wtw = (ind >> 16) & 7, addprev = (ind >> 20) & 1;
-                    static const int fmask[4] = {255, 31, 15, 7};
-                    sb(&b, "    { ivec2 tr = ivec2(0);\n");
-                    if (bt < nind && (mid != 0 || bs != 0)) {
-                        sb(&b, "      ivec3 crd = iind%d & %d;\n", bt, fmask[fmt]);
-                        const char *badd = fmt == 0 ? "-128" : "1";
-                        if (bias & 1) sb(&b, "      crd.x += %s;\n", badd);
-                        if (bias & 2) sb(&b, "      crd.y += %s;\n", badd);
-                        if (bias & 4) sb(&b, "      crd.z += %s;\n", badd);
-                        int m = -1;
-                        if (mid >= 1 && mid <= 3) { m = mid - 1;
-                            sb(&b, "      tr = ivec2(uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z,"
-                                   " uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z) >> 3;\n", 2 * m, 2 * m, 2 * m, 2 * m + 1, 2 * m + 1, 2 * m + 1); }
-                        else if (mid >= 5 && mid <= 7) { m = mid - 5; sb(&b, "      tr = (fx%d * crd.xx) >> 8;\n", crd); }
-                        else if (mid >= 9 && mid <= 11) { m = mid - 9; sb(&b, "      tr = (fx%d * crd.yy) >> 8;\n", crd); }
-                        if (m >= 0) sb(&b, "      { int sh = uIndMtx[%d].w; tr = sh >= 0 ? (tr >> sh) : (tr << (-sh)); }\n", 2 * m);
-                    }
-                    sb(&b, "      ivec2 wc = fx%d;\n", crd);
-                    if (wsw == 6) sb(&b, "      wc.x = 0;\n"); else if (wsw) sb(&b, "      wc.x &= %d;\n", ((256 >> (wsw - 1)) << 7) - 1);
-                    if (wtw == 6) sb(&b, "      wc.y = 0;\n"); else if (wtw) sb(&b, "      wc.y &= %d;\n", ((256 >> (wtw - 1)) << 7) - 1);
-                    sb(&b, addprev ? "      tevcoord = tevcoord + wc + tr; }\n" : "      tevcoord = wc + tr; }\n");
-                    if (k->texen[s])
-                        sb(&b, "    { ivec4 tv = ivec4(texture(uT%d, vec2(tevcoord) / vec2(uMapDim[%d] * 128)) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
-                           s, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
-                } else if (k->texen[s]) {
-                    if (crd < ntexk) sb(&b, "    tevcoord = fx%d;\n", crd);
-                    sb(&b, "    { vec3 t3 = vT[%d]; vec2 st = t3.z != 0.0 ? t3.xy / t3.z : t3.xy;\n"
-                           "      ivec4 tv = ivec4(texture(uT%d, st) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
-                       crd, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
-                }
-                if (k->chan[s] <= 1)
-                    sb(&b, "    ras = ivec4(col%d.%c, col%d.%c, col%d.%c, col%d.%c);\n",
-                       k->chan[s], sw[rs[0]], k->chan[s], sw[rs[1]], k->chan[s], sw[rs[2]], k->chan[s], sw[rs[3]]);
-                sb(&b, "    ivec4 kc = %s; int ka = %s;\n", kce, kae);
-                sb(&b, "    ivec3 A = %s, B = %s, C = %s, D = %s;\n", ccin(ca), ccin(cb), ccin(cc), ccin(cd));
-                sb(&b, "    int aA = %s, aB = %s, aC = %s, aD = %s;\n", acin(aa), acin(ab), acin(ac), acin(ad));
-                if (cbias != 3) {
-                    sb(&b, "    ivec3 a3 = A & 255, b3 = B & 255, c3 = C & 255; ivec3 cc3 = c3 + (c3 >> 7);\n"
-                           "    ivec3 v = D %c ((a3 * (256 - cc3) + b3 * cc3) >> 8);\n", cop ? '-' : '+');
-                    if (cbias == 1) sb(&b, "    v += 128;\n"); else if (cbias == 2) sb(&b, "    v -= 128;\n");
-                    if (cscale == 1) sb(&b, "    v *= 2;\n"); else if (cscale == 2) sb(&b, "    v *= 4;\n"); else if (cscale == 3) sb(&b, "    v = half3(v);\n");
-                    sb(&b, "    R[%d].rgb = tclamp3(v, %s);\n", cdst, cclamp ? "true" : "false");
-                } else {
-                    sb(&b, "    ivec3 a3 = A & 255, b3 = B & 255, c3 = C & 255; bvec3 g;\n");
-                    const char *rel = cop ? "==" : ">";
-                    switch (cscale) {
-                    case 0: sb(&b, "    g = bvec3(a3.r %s b3.r);\n", rel); break;
-                    case 1: sb(&b, "    g = bvec3((a3.r | (a3.g << 8)) %s (b3.r | (b3.g << 8)));\n", rel); break;
-                    case 2: sb(&b, "    g = bvec3((a3.r | (a3.g << 8) | (a3.b << 16)) %s (b3.r | (b3.g << 8) | (b3.b << 16)));\n", rel); break;
-                    default: sb(&b, cop ? "    g = equal(a3, b3);\n" : "    g = greaterThan(a3, b3);\n"); break;
-                    }
-                    sb(&b, "    R[%d].rgb = tclamp3(D + ivec3(g) * c3, %s);\n", cdst, cclamp ? "true" : "false");
-                }
-                if (abias != 3) {
-                    sb(&b, "    { int a1 = aA & 255, b1 = aB & 255, c1 = aC & 255; int cc1 = c1 + (c1 >> 7);\n"
-                           "      int v = aD %c ((a1 * (256 - cc1) + b1 * cc1) >> 8);\n", aop ? '-' : '+');
-                    if (abias == 1) sb(&b, "      v += 128;\n"); else if (abias == 2) sb(&b, "      v -= 128;\n");
-                    if (ascale == 1) sb(&b, "      v *= 2;\n"); else if (ascale == 2) sb(&b, "      v *= 4;\n"); else if (ascale == 3) sb(&b, "      v = half_(v);\n");
-                    sb(&b, "      R[%d].a = tclamp(v, %s); }\n", adst, aclamp ? "true" : "false");
-                } else {
-                    const char *rel = aop ? "==" : ">";
-                    sb(&b, "    { ivec3 a3 = A & 255, b3 = B & 255; bool g;\n");
-                    switch (ascale) {
-                    case 0: sb(&b, "      g = a3.r %s b3.r;\n", rel); break;
-                    case 1: sb(&b, "      g = (a3.r | (a3.g << 8)) %s (b3.r | (b3.g << 8));\n", rel); break;
-                    case 2: sb(&b, "      g = (a3.r | (a3.g << 8) | (a3.b << 16)) %s (b3.r | (b3.g << 8) | (b3.b << 16));\n", rel); break;
-                    default: sb(&b, "      g = (aA & 255) %s (aB & 255);\n", rel); break;
-                    }
-                    sb(&b, "      R[%d].a = tclamp(aD + (g ? (aC & 255) : 0), %s); }\n", adst, aclamp ? "true" : "false");
-                }
-                sb(&b, "  }\n");
-            }
-            sb(&b, "  ivec4 o = clamp(R[0], ivec4(0), ivec4(255)); int a = o.a;\n");
-            int f0 = (k->acmp >> 16) & 7, f1 = (k->acmp >> 19) & 7, op = (k->acmp >> 22) & 3;
-            int always = (op == 0 && f0 == 7 && f1 == 7) || (op == 1 && (f0 == 7 || f1 == 7));
-            if (!always) {
-                char e0[64], e1[64];
-                snprintf(e0, sizeof e0, cmpexpr(f0), "uAref.x"); snprintf(e1, sizeof e1, cmpexpr(f1), "uAref.y");
-                static const char *ops[4] = {"(%s && %s)", "(%s || %s)", "(%s != %s)", "(%s == %s)"};
-                char pass[160]; snprintf(pass, sizeof pass, ops[op], e0, e1);
-                sb(&b, "  if (!%s) discard;\n", pass);
-            }
-            sb(&b, "  oColor = vec4(o) / 255.0;\n}\n");
+            shaderkey_record(k);
+            int nst = k->nst & 255, nind = k->nind;
+            char *src = tev_fs_source(k);
 
             extern uint64_t g_compile_ns; uint64_t tc0 = rt_now_ns();
             if (!pcache_state) pcache_load();
-            uint64_t ph = fnv64(b.s, fnv64(VS, 0xCBF29CE484222325ull));
+            uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull));
             GLuint pr = pcache_state > 0 ? pcache_get(ph) : 0;
             if (!pr) {
                 static GLuint vs;
                 if (!vs) vs = gl_compile(GL_VERTEX_SHADER, VS);
-                GLuint fs = gl_compile(GL_FRAGMENT_SHADER, b.s);
+                GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src);
                 pr = glCreateProgram();
                 if (pcache_state > 0) p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
                 glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
@@ -313,7 +423,7 @@ static glprog *gl_program(const tevkey *k) {
                 if (ok && pcache_state > 0) pcache_put(ph, pr);
             }
             g_compile_ns += rt_now_ns() - tc0;
-            free(b.s);
+            free(src);
             g->key = *k; g->prog = pr; g->used = 1; nprogs++;
             glUseProgram(pr); gl_bound_prog = pr;
             g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
@@ -459,6 +569,7 @@ static int gl_init(void) {
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     gl_filter = rt_setting("texture_filter", 1); if (gl_filter < 0 || gl_filter > 5) gl_filter = 1;
     gl_apply_filter();
+    shader_precompile_start();
     return 1;
 }
 static void gl_apply_filter(void) {

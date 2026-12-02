@@ -488,6 +488,42 @@ int plat_gl_create(void) {
     return 1;
 }
 
+/* a second context for the shader precompiler's thread (rt_gxgl.inc): its own hidden window,
+   made here on the window thread (gx_render_init runs before the render thread exists), with the
+   game's pixel format; nothing shared - the worker only hands back program binaries */
+typedef struct { HDC dc; HGLRC ctx; } glworker;
+void *plat_gl_worker_create(void) {
+    if (!gl_lib || !gl_dc || !p_wglGetProcAddress) return NULL;
+    PFN_wglCreateContextAttribsARB p_attribs = (PFN_wglCreateContextAttribsARB)p_wglGetProcAddress("wglCreateContextAttribsARB");
+    if (!p_attribs) return NULL;
+    WNDCLASSA wc = {0};
+    wc.style = CS_OWNDC; wc.lpfnWndProc = DefWindowProcA; wc.hInstance = GetModuleHandleA(NULL); wc.lpszClassName = "nsmbw_glworker";
+    RegisterClassA(&wc);
+    HWND w = CreateWindowA("nsmbw_glworker", "gl worker", WS_POPUP, 0, 0, 16, 16, NULL, NULL, wc.hInstance, NULL);
+    if (!w) return NULL;
+    HDC dc = GetDC(w);
+    int pf = GetPixelFormat(gl_dc); PIXELFORMATDESCRIPTOR pfd;
+    if (!pf || !DescribePixelFormat(gl_dc, pf, sizeof pfd, &pfd) || !SetPixelFormat(dc, pf, &pfd)) { DestroyWindow(w); return NULL; }
+    static const int attrs[3][8] = { {0x2091, 3, 0x2092, 3, 0x9126, 1, 0}, {0x2091, 3, 0x2092, 3, 0x9126, 2, 0}, {0x2091, 4, 0x2092, 0, 0} };
+    HGLRC ctx = NULL;
+    for (int i = 0; i < 3 && !ctx; i++) ctx = p_attribs(dc, NULL, attrs[i]);
+    if (!ctx) { DestroyWindow(w); return NULL; }
+    glworker *g = calloc(1, sizeof *g); g->dc = dc; g->ctx = ctx;
+    return g;
+}
+int plat_gl_worker_bind(void *h) {
+    glworker *g = h; if (!g) return 0;
+    PFN_wglMakeCurrent p_make = (PFN_wglMakeCurrent)GetProcAddress(gl_lib, "wglMakeCurrent");
+    return p_make && p_make(g->dc, g->ctx);
+}
+typedef struct { void (*fn)(void *); void *arg; } thread_start_t;
+static DWORD WINAPI thread_tramp(LPVOID p) { thread_start_t t = *(thread_start_t *)p; free(p); t.fn(t.arg); return 0; }
+void plat_thread_start(void (*fn)(void *), void *arg) {     /* a background thread at low priority */
+    thread_start_t *t = malloc(sizeof *t); t->fn = fn; t->arg = arg;
+    HANDLE h = CreateThread(NULL, 0, thread_tramp, t, 0, NULL);
+    if (h) { SetThreadPriority(h, THREAD_PRIORITY_BELOW_NORMAL); CloseHandle(h); } else free(t);
+}
+
 /* ------------------------------------------------------------------ audio (waveOut, 32 kHz stereo)
  * The game produces audio paced by the emulated clock; the sound card consumes it at its own
  * slightly different rate, and the game's output arrives in bursts when a frame runs long.

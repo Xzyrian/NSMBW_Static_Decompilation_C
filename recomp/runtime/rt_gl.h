@@ -125,3 +125,6 @@ RT_GL_FUNCS(RT_GL_DECL)
 /* platform (rt_plat_*.c): create a current GL 3.3 core context; 0 on failure */
 int plat_gl_create(void);
 void *plat_gl_proc(const char *name);
+void *plat_gl_worker_create(void);                  /* (window thread) a second context for a worker thread, or NULL */
+int plat_gl_worker_bind(void *h);                   /* (the worker thread) make it current */
+void plat_thread_start(void (*fn)(void *), void *arg);   /* a background thread (Windows: low priority) */

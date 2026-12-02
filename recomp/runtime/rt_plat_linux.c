@@ -161,6 +161,7 @@ uint32_t plat_buttons(void) {
  * Surfaceless EGL context for testing the GL renderer without a display (Mesa llvmpipe works). */
 static void *(*p_eglGetProcAddress)(const char *);
 static unsigned (*egl_make)(void *, void *, void *, void *); static void *egl_dpy, *egl_ctx;
+static void *egl_cfg; static void *(*egl_create)(void *, void *, void *, const int *);
 void *plat_gl_proc(const char *name) { return p_eglGetProcAddress ? p_eglGetProcAddress(name) : NULL; }
 int plat_gl_create(void) {
     void *h = dlopen("libEGL.so.1", RTLD_NOW);
@@ -181,8 +182,21 @@ int plat_gl_create(void) {
     const int attr[] = {0x3098, 3, 0x30FB, 3, 0x30FD, 1, 0x3038};
     void *c = create(d, n ? cfg : NULL, NULL, attr);
     if (!c || !make(d, NULL, NULL, c)) return 0;
-    egl_make = make; egl_dpy = d; egl_ctx = c;
+    egl_make = make; egl_dpy = d; egl_ctx = c; egl_cfg = n ? cfg : NULL; egl_create = create;
     return 1;
+}
+/* a second context for the shader precompiler's thread (rt_gxgl.inc); nothing shared */
+void *plat_gl_worker_create(void) {
+    if (!egl_dpy || !egl_create) return NULL;
+    const int attr[] = {0x3098, 3, 0x30FB, 3, 0x30FD, 1, 0x3038};
+    return egl_create(egl_dpy, egl_cfg, NULL, attr);
+}
+int plat_gl_worker_bind(void *h) { return h && egl_make(egl_dpy, NULL, NULL, h); }
+typedef struct { void (*fn)(void *); void *arg; } thread_start_t;
+static void *thread_tramp(void *p) { thread_start_t t = *(thread_start_t *)p; free(p); t.fn(t.arg); return NULL; }
+void plat_thread_start(void (*fn)(void *), void *arg) {     /* a detached background thread */
+    thread_start_t *t = malloc(sizeof *t); t->fn = fn; t->arg = arg;
+    pthread_t th; if (!pthread_create(&th, NULL, thread_tramp, t)) pthread_detach(th); else free(t);
 }
 /* the context moves to the render thread and back (rt_gxthread.c) */
 int plat_gl_acquire(void) { return egl_make && egl_make(egl_dpy, NULL, NULL, egl_ctx); }

@@ -6,6 +6,37 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: shaders compiled up front again (ported from the old line's 201)
+
+The laptop logs showed 6-10 ms shader compiles inside loading frames (its cache had 213
+programs against the PC's 390). The old line had fixed this (CHANGELOG 201 there, commit
+0926dbb, 2026-12-01) but it isn't in this line, which restarted from an earlier point
+(`presmb3`); the commit is still on GitHub and ported here as it was, with these changes:
+
+- **What it does** (unchanged): every TEV configuration the GL renderer makes a program for is
+  appended to `game/shaderkeys.bin` (the key, 296 bytes; "NSKEYS01" + the key size). At start-up
+  (end of `gl_init`, on the window thread before the render thread exists) the keys of
+  shaderkeys.bin and of a shipped `shaderkeys_base.bin` whose programs aren't in shadercache.bin
+  are compiled on a background thread with its own GL context (`plat_gl_worker_create` /
+  `plat_gl_worker_bind`: Windows a hidden window with the game's pixel format, Linux a second EGL
+  context; nothing shared) and stored in shadercache.bin as binaries. When the game first needs
+  one, it is loaded from there instead of compiled while the frame waits. The cache and its file
+  are under a lock (`pc_lock`), since the render thread and the worker both add to it.
+  `RT_NOPRECOMPILE=1`: off. `tev_fs_source` is the fragment-shader generation split out of
+  `gl_program` (taken from this line's code, so the shaders are this line's).
+- **The key layout is the same in both lines** (struct and filling compared), so old key files
+  still load. `recomp/shaderkeys_base.bin` now has **247** configurations: the old list's 178,
+  13 from cloud runs of this line, 56 more from the PC's own `game/shaderkeys.bin`.
+- Checked (Linux, llvmpipe): a fresh game folder with only the shipped list - 247 known, 149
+  compiled in the background in 0.2 s (98 were the same shader as another key); frames
+  pixel-identical to a run with `RT_NOPRECOMPILE=1` (26 of 26, and 22 of 22 with the merged
+  list); real-time run with the render thread into World 1-1 without problems. Windows parts
+  compile; not run on Windows yet.
+- `/home/claude/w/link.sh` (the cloud build) didn't rebuild rt_gxrender.o when only
+  rt_gxgl.inc changed; it does now.
+
+---
+
 ## 2026-12-02 - Claude: the idle loop waits exactly only for the retrace
 
 The PC logs with the render thread showed the game thread still spinning ~5.8 ms of every

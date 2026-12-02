@@ -110,8 +110,9 @@ def deploy(exe):
         alt = os.path.join(GAME, 'nsmbw_new.exe')
         write_over(exe, alt)
         say('    game\\nsmbw.exe is in use (game running?) - wrote game\\nsmbw_new.exe instead; close the game and rename it')
-    s, d = os.path.join(ROOT, 'orig', 'main.dol'), os.path.join(GAME, 'orig', 'main.dol')
-    if os.path.exists(s) and not same(s, d): write_over(s, d)
+    for src in ('orig/main.dol', 'shaderkeys_base.bin'):   # (shaderkeys_base.bin: shipped TEV configurations, compiled at start-up - rt_gxgl.inc)
+        s, d = os.path.join(ROOT, src), os.path.join(GAME, src)
+        if os.path.exists(s) and not same(s, d): write_over(s, d)
     # character models / portraits from the mods in game\mod (zips, the 8-player archive): extracted
     # when one is newer, or Toadette's files aren't there yet
     md = os.path.join(GAME, 'mod')
