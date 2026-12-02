@@ -221,6 +221,7 @@ void gx_quiesce(void);                         /* rt_gx.c: the render thread don
 
 /* trace */
 const char *rt_func_name(uint32_t addr, uint32_t *off);
+uint32_t rt_guest_of_host(uintptr_t fn_start);          /* (profiler) guest address of a recompiled function's host code, or 0 */
 void rt_dump_trace(void);
 int rt_widescreen(void);       /* 1 = 16:9 mode (aspect_4_3 = 0) */
 void gx_set_filter(int mode);   /* 0 nearest, 1 bilinear, 2..5 anisotropic 2x..16x */

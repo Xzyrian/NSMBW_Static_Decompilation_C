@@ -195,6 +195,7 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"net_input_delay", 0, "online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8; lockstep: 0 = automatic from the pings, 1-15"},
     /* updates (rt_update.c) */
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
+    {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
     {"update_check", 1, "1 = look for a new version of the game at start (and download it), 0 = never"},
 };
 /* keys the 8-player options had while they were a separate mod ("mod_..."): still read, and
@@ -233,7 +234,7 @@ static char setting_keys[64][64] RT_LOCAL; static int setting_vals[64] RT_LOCAL,
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "net_port", "net_input_delay", "update_check", "discord_presence", NULL};
+                                  "texture_filter", "retro_sfx_volume", "net_port", "net_input_delay", "update_check", "discord_presence", "profile", NULL};
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
 }
@@ -417,6 +418,21 @@ static int native_count RT_LOCAL;
 void rt_register_native(uint32_t addr, ppc_func fn) {
     for (int i = 0; i < native_count; i++) if (native_fns[i].addr == addr) { native_fns[i].fn = fn; return; }
     if (native_count < 32) { native_fns[native_count].addr = addr; native_fns[native_count].fn = fn; native_count++; }
+}
+/* (profiler, rt_plat_win.c) the guest function whose recompiled code starts at a host address:
+   the function table read backwards; 0 when the address is no recompiled function's start */
+static struct { uintptr_t fn; uint32_t addr; } *host_inv; static uint32_t host_ninv;
+static int host_inv_cmp(const void *a, const void *b) { uintptr_t x = *(const uintptr_t *)a, y = *(const uintptr_t *)b; return x < y ? -1 : x > y; }
+uint32_t rt_guest_of_host(uintptr_t fn_start) {
+    if (!host_inv) {
+        host_inv = malloc(sizeof *host_inv * (ppc_func_count + 1));
+        for (uint32_t i = 0; i < ppc_func_count; i++) { host_inv[i].fn = (uintptr_t)ppc_func_table[i].fn; host_inv[i].addr = ppc_func_table[i].addr; }
+        host_ninv = ppc_func_count;
+        qsort(host_inv, host_ninv, sizeof *host_inv, host_inv_cmp);
+    }
+    uint32_t lo = 0, hi = host_ninv;
+    while (lo < hi) { uint32_t m = (lo + hi) / 2; if (host_inv[m].fn == fn_start) return host_inv[m].addr; if (host_inv[m].fn < fn_start) lo = m + 1; else hi = m; }
+    return 0;
 }
 static ppc_func lookup_slow(uint32_t addr) {
     uint32_t lo = 0, hi = ppc_func_count;

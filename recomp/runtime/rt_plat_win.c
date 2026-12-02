@@ -1,5 +1,6 @@
 /* rt_plat_win.c - Windows platform: Win32 window (GDI blit), fibers, keyboard. */
 #include "rt.h"
+#include "rt_gx.h"
 #include <windows.h>
 
 /* Laptops with two GPUs (Intel/AMD integrated + NVIDIA/AMD dedicated) run programs on the weak
@@ -109,28 +110,84 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 
 /* ------------------------------------------------------------------ sampling profiler
  * A helper thread samples the game thread ~1000x per second (suspend, read RIP, resume) and
- * counts where it is: the innermost frame inside nsmbw.exe (frames in Windows DLLs are unwound
- * and counted separately) plus its caller. Written to nsmbw_profile.txt every 20 s and at exit;
- * addresses are image offsets, resolved against the linker map. Only runs with NSMBW_PROFILE=1. */
+ * counts where it is: the innermost frame inside nsmbw.exe (frames in Windows / driver DLLs are
+ * unwound and counted at their caller in the exe) plus its caller. Written to nsmbw_profile.txt
+ * every 20 s and at exit. On with "profile = 1" in settings.ini (or NSMBW_PROFILE=1).
+ *
+ * The file reads on its own (no matching exe needed): a header (version, samples, slow frames),
+ * then the time by function - game functions by address and name (the function table read
+ * backwards: rt_guest_of_host), runtime functions by name where known, else by image offset -
+ * for all frames and separately for SLOW frames only: the samples of each game frame (between
+ * two GXCopyDisp) are held back until the frame ends and also counted in the slow table when it
+ * took over PROF_SLOW_NS. Then the raw "count leaf caller in_dll" lines as before.
+ * The sampler thread runs at time-critical priority: descheduled while the game thread is
+ * suspended, it would stall the game for a scheduler slice (~15 ms) - a hitch of its own. */
 #define PROF_N 65536
+#define PROF_SLOW_NS 20000000ull                   /* a game frame longer than this is "slow" */
+#define PROF_FRAME_MAX 1024                        /* samples held per frame (1 s at 1 kHz) */
+#define PROF_TOP 60                                /* functions listed per table */
 typedef struct { uint32_t leaf, caller; uint32_t ext, count; } prof_ent;
-static prof_ent prof[PROF_N]; static volatile LONG prof_lock; static uint64_t prof_samples, prof_lost;
+static prof_ent prof[PROF_N], prof_slow[PROF_N]; static volatile LONG prof_lock;
+static uint64_t prof_samples, prof_lost, prof_slow_samples, prof_slow_frames, prof_frames;
 static HANDLE prof_target; static uintptr_t img_base, img_end;
 static int in_image(DWORD64 a) { return a >= img_base && a < img_end; }
-static void prof_add(uint32_t leaf, uint32_t caller, uint32_t ext) {
+static void prof_add(prof_ent *t, uint32_t leaf, uint32_t caller, uint32_t ext) {
     uint32_t h = (leaf * 2654435761u) ^ (caller * 40503u) ^ ext;
     for (int k = 0; k < 64; k++) {
-        prof_ent *e = &prof[(h + k) & (PROF_N - 1)];
+        prof_ent *e = &t[(h + k) & (PROF_N - 1)];
         if (e->count && e->leaf == leaf && e->caller == caller && e->ext == ext) { e->count++; return; }
         if (!e->count) { e->leaf = leaf; e->caller = caller; e->ext = ext; e->count = 1; return; }
     }
     prof_lost++;
 }
+/* a name for the function containing image offset rva (buf), and its start */
+typedef struct { const void *fn; const char *name; } prof_known;
+static const prof_known *prof_known_list(int *n) {
+    static const prof_known k[] = {
+        {(const void *)plat_idle_wait, "plat_idle_wait (idle: sleeping)"}, {(const void *)plat_yield, "plat_yield (idle)"},
+        {(const void *)rt_now_ns, "rt_now_ns"}, {(const void *)rt_emu_ns, "rt_emu_ns"}, {(const void *)ppc_call_indirect, "ppc_call_indirect"},
+        {(const void *)ppc_poll, "ppc_poll"}, {(const void *)hw_update, "hw_update"}, {(const void *)mmio_read, "mmio_read"},
+        {(const void *)mmio_write, "mmio_write"}, {(const void *)plat_audio_push, "plat_audio_push"}, {(const void *)gx_fifo_write, "gx_fifo_write"},
+        {(const void *)plat_present, "plat_present"}, {(const void *)gxt_sync, "gxt_sync (waiting for the render thread)"},
+        {(const void *)gxt_frame_issued, "gxt_frame_issued (frame lag cap)"},
+    };
+    *n = (int)(sizeof k / sizeof *k); return k;
+}
+static uint32_t prof_func(uint32_t rva, char *buf, size_t n) {
+    if (!rva) { snprintf(buf, n, "(outside nsmbw.exe)"); return 0; }
+    DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(img_base + rva, &ib, NULL);
+    uint32_t start = rf ? rf->BeginAddress : rva;
+    uint32_t g = rf ? rt_guest_of_host(img_base + start) : 0;
+    if (g) { uint32_t off = 0; const char *nm = rt_func_name(g, &off); snprintf(buf, n, "game %08X %s", g, nm ? nm : "?"); return start; }
+    int nk; const prof_known *k = prof_known_list(&nk);
+    for (int i = 0; i < nk; i++) if ((uintptr_t)k[i].fn == img_base + start) { snprintf(buf, n, "runtime %s", k[i].name); return start; }
+    snprintf(buf, n, "runtime +%X", start); return start;
+}
+typedef struct { uint32_t start; uint32_t self, dll; char name[96]; } prof_fn;
+static int prof_fn_cmp(const void *a, const void *b) { const prof_fn *x = a, *y = b; return (y->self > x->self) - (y->self < x->self); }
+static void prof_table(FILE *f, const prof_ent *t, uint64_t total, const char *title) {
+    static prof_fn fns[8192]; int nf = 0;
+    for (int i = 0; i < PROF_N; i++) if (t[i].count) {
+        char nm[96]; uint32_t st = prof_func(t[i].leaf, nm, sizeof nm);
+        int j; for (j = 0; j < nf && !(fns[j].start == st && !strcmp(fns[j].name, nm)); j++) {}
+        if (j == nf) { if (nf == (int)(sizeof fns / sizeof *fns)) continue; fns[nf].start = st; fns[nf].self = fns[nf].dll = 0; snprintf(fns[nf].name, sizeof fns[nf].name, "%s", nm); nf++; }
+        fns[j].self += t[i].count; if (t[i].ext) fns[j].dll += t[i].count;
+    }
+    qsort(fns, (size_t)nf, sizeof *fns, prof_fn_cmp);
+    fprintf(f, "#\n# %s: %llu samples\n#   share  samples (in Windows/driver calls)  function\n", title, (unsigned long long)total);
+    for (int i = 0; i < nf && i < PROF_TOP; i++)
+        fprintf(f, "# %6.2f%% %7u (%u)  %s\n", total ? 100.0 * fns[i].self / (double)total : 0.0, fns[i].self, fns[i].dll, fns[i].name);
+}
 static void prof_write(void) {
     char p[1200]; snprintf(p, sizeof p, "%s/nsmbw_profile.txt", g_root);
     FILE *f = fopen(p, "w"); if (!f) return;
-    fprintf(f, "# samples %llu lost %llu | columns: count leaf_offset caller_offset in_windows_dll\n", (unsigned long long)prof_samples, (unsigned long long)prof_lost);
     while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
+    fprintf(f, "# nsmbw %s profile of the game thread, ~1000 samples a second\n", rt_version());
+    fprintf(f, "# samples %llu lost %llu | frames %llu, slow (over %llu ms) %llu with %llu samples\n", (unsigned long long)prof_samples, (unsigned long long)prof_lost,
+            (unsigned long long)prof_frames, (unsigned long long)(PROF_SLOW_NS / 1000000), (unsigned long long)prof_slow_frames, (unsigned long long)prof_slow_samples);
+    prof_table(f, prof, prof_samples, "all frames, by function (time in a Windows or driver call counts at the function that made it)");
+    prof_table(f, prof_slow, prof_slow_samples, "SLOW frames only, by function");
+    fprintf(f, "#\n# raw | columns: count leaf_offset caller_offset in_windows_dll\n");
     for (int i = 0; i < PROF_N; i++) if (prof[i].count >= 2) fprintf(f, "%u %X %X %u\n", prof[i].count, prof[i].leaf, prof[i].caller, prof[i].ext);
     InterlockedExchange(&prof_lock, 0);
     fclose(f);
@@ -138,9 +195,24 @@ static void prof_write(void) {
 static DWORD WINAPI prof_main(LPVOID arg) {
     (void)arg;
     timeBeginPeriod(1);
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
     uint64_t last_write = GetTickCount64();
+    static prof_ent held[PROF_FRAME_MAX]; int nheld = 0;     /* (this frame's samples) */
+    uint64_t frame_seen = g_frames_presented, frame_t0 = rt_now_ns();
     for (;;) {
         Sleep(1);
+        uint64_t fr = g_frames_presented;
+        if (fr != frame_seen) {                                  /* a game frame ended: was it slow? */
+            uint64_t now = rt_now_ns();
+            while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
+            prof_frames += fr - frame_seen;
+            if (now - frame_t0 > PROF_SLOW_NS * (fr - frame_seen)) {
+                prof_slow_frames++;
+                for (int i = 0; i < nheld; i++) { prof_add(prof_slow, held[i].leaf, held[i].caller, held[i].ext); prof_slow_samples++; }
+            }
+            InterlockedExchange(&prof_lock, 0);
+            nheld = 0; frame_seen = fr; frame_t0 = now;
+        }
         if (SuspendThread(prof_target) == (DWORD)-1) continue;
         CONTEXT c; memset(&c, 0, sizeof c); c.ContextFlags = CONTEXT_FULL;
         if (GetThreadContext(prof_target, &c)) {
@@ -160,19 +232,18 @@ static DWORD WINAPI prof_main(LPVOID arg) {
             }
             ResumeThread(prof_target);
             while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
-            prof_add(leaf, caller, ext); prof_samples++;
+            prof_add(prof, leaf, caller, ext); prof_samples++;
             InterlockedExchange(&prof_lock, 0);
+            if (nheld < PROF_FRAME_MAX) { held[nheld].leaf = leaf; held[nheld].caller = caller; held[nheld].ext = ext; nheld++; }
         } else ResumeThread(prof_target);
         if (GetTickCount64() - last_write > 20000) { prof_write(); last_write = GetTickCount64(); }
     }
     return 0;
 }
 static void prof_start(void) {
-    /* Off unless NSMBW_PROFILE=1: suspending the game thread 1000 times a second costs it time
-       on every sample, and when the sampler thread is descheduled while the game thread is
-       suspended the game stalls for a whole scheduler slice (~15 ms) - a hitch. */
-    const char *e = getenv("NSMBW_PROFILE");
-    if (!(e && *e == '1') && !rt_setting("profile", 0)) return;   /* env var, or "profile = 1" in settings.ini */
+    /* Off unless asked for: suspending the game thread 1000 times a second costs it time on
+       every sample. */
+    if (!rt_env_on("NSMBW_PROFILE") && !rt_setting("profile", 0)) return;   /* env var, or "profile = 1" in settings.ini */
     rt_log("profile", "sampler on: writing %s/nsmbw_profile.txt every 20 s and at exit", g_root);
     img_base = (uintptr_t)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)img_base; IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(img_base + dos->e_lfanew);

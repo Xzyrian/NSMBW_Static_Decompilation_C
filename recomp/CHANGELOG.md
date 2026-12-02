@@ -6,6 +6,34 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: profiles that read on their own, with the slow frames apart
+
+The laptop's remaining problem is spikes in levels: runs of frames at exactly 33 ms while the
+render thread is busy only ~1 ms - the game thread's own frame (game code averaging 12-13.5 ms
+there against the PC's 7.3) now and then passing 16.7 ms and missing a retrace. Which game code
+does that can't be told from the profiles sent: they were from older runs (no "[profile]" line
+in those logs) and from other builds than the exes at hand, and the raw image offsets need the
+exact exe. So the Windows profiler (rt_plat_win.c) now writes what it found by name:
+
+- **Names in the file.** At each write the samples are summed by function: game functions by
+  guest address and name (`rt_guest_of_host`, rt_core.c: the function table read backwards from
+  the function start `RtlLookupFunctionEntry` gives), a few runtime functions by name (idle wait,
+  yield, the render-thread waits, MMIO, ...), the rest as `runtime +offset`. Time inside a
+  Windows or driver call counts at the function that made it, and is shown in brackets.
+- **Slow frames apart.** The samples of each game frame (between two GXCopyDisp) are held until
+  the frame ends; a frame over 20 ms adds them to a second table. The header gives how many
+  frames were slow and how many samples they had.
+- The raw lines stay at the end (after `# raw`), so the old tools still read the file; the
+  named part is `#` comment lines.
+- **The sampler thread runs at time-critical priority:** descheduled while it has the game
+  thread suspended, it stalled the game for a scheduler slice (~15 ms) - a hitch the profiler
+  itself made.
+- `profile` is now a documented option in the settings table (default 0, appended to
+  settings.ini like the others; kept per PC in online games).
+- Windows parts compile; not run on Windows yet.
+
+---
+
 ## 2026-12-02 - Claude: debug switches in settings.ini
 
 User: make the debugging options settable in settings.ini, instead of starting the game from
