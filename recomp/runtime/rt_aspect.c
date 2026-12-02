@@ -21,9 +21,9 @@ void hle_SCGetAspectRatio(ppc_context *ctx, uint8_t *base) {
 }
 static void put_f(uint32_t a, float f) { uint32_t u; memcpy(&u, &f, 4); W32(a, u); }
 static int vplog = -1;
+static int vplog_on(void) { if (vplog < 0) vplog = getenv("RT_VPLOG") != NULL; return vplog; }
 static void log_once(const char *what, uint32_t lr, const char *fmt, ...) {
-    if (vplog < 0) vplog = getenv("RT_VPLOG") != NULL;
-    if (!vplog) return;
+    if (!vplog_on()) return;
     static char seen[512][160]; static int nseen;
     char line[160]; va_list ap; va_start(ap, fmt); vsnprintf(line, sizeof line, fmt, ap); va_end(ap);
     char key[160]; snprintf(key, sizeof key, "%s %08X %s", what, lr, line);
@@ -68,6 +68,7 @@ void hle_fn_80253E60(ppc_context *ctx, uint8_t *base) {
     orig_fn_80253E60(ctx, base);
 }
 static void dump_obj(const char *what, uint32_t lr, uint32_t o, int words) {
+    if (!vplog_on()) return;                     /* (formats 24-32 numbers: not every frame for nothing) */
     char buf[1200]; int n = 0;
     for (int i = 0; i < words && n < 1150; i++) { uint32_t u = R32(o + 4 * i); float f; memcpy(&f, &u, 4);
         n += (u > 0x80000000u && u < 0x94000000u) || u < 0x10000 ? snprintf(buf + n, sizeof buf - n, " %X:%08X", i * 4, u) : snprintf(buf + n, sizeof buf - n, " %X:%.2f", i * 4, f); }
@@ -114,7 +115,7 @@ void hle_CalculateSomethingElseAboutRatio__Fv(ppc_context *ctx, uint8_t *base) {
 }
 void hle_CalculateSomethingAboutRatio__Fffff(ppc_context *ctx, uint8_t *base) {
     uint32_t lr = ctx->lr, out = ctx->r[3];
-    char in[200]; snprintf(in, sizeof in, "in f1 %.2f f2 %.2f f3 %.2f f4 %.2f r4 %08X r5 %08X", ctx->f[1].d, ctx->f[2].d, ctx->f[3].d, ctx->f[4].d, ctx->r[4], ctx->r[5]);
+    char in[200]; in[0] = 0; if (vplog_on()) snprintf(in, sizeof in, "in f1 %.2f f2 %.2f f3 %.2f f4 %.2f r4 %08X r5 %08X", ctx->f[1].d, ctx->f[2].d, ctx->f[3].d, ctx->f[4].d, ctx->r[4], ctx->r[5]);
     orig_CalculateSomethingAboutRatio__Fffff(ctx, base);
     float o[4]; for (int i = 0; i < 4; i++) { uint32_t u = R32(out + 4 * i); memcpy(&o[i], &u, 4); }
     log_once("ratioA", lr, "%s -> %.3f %.3f %.3f %.3f", in, o[0], o[1], o[2], o[3]);

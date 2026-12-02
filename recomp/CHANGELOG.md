@@ -6,6 +6,36 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: the game code gets the ldexp-free psq at last; runtime names in profiles
+
+**The psq fix never reached the game code.** The laptop's 0.1.91 profile, read against the
+published exe of that version, shows the collision code (fn_80074470, fn_80073BC0, fn_80073290 -
+dBc_c) spending nearly all its time in `ldexp` from the Windows C library
+(api-ms-win-crt-math, through the import thunk at +44E6BE0): the inlined psq_l dequantize still
+calls it. ppc_context.h has had the bit-built `psq_pow2` since 525ffd1, but build.py's
+`compile_all` never looked at headers for the generated chunks (out/recomp_*.c): only the source's
+own date. A chunk whose generated C didn't change kept its old object, with the old psq code in
+it. Now the game chunks are rebuilt when runtime/ppc_context.h or out/recomp_funcs.h (which
+includes it) is newer than their object (`compile_all(..., deps)`). The next build compiles all
+the game code once (several minutes). ldexp was 3.2% of all samples on the laptop - about 7% of
+the game thread's busy time, more in collision-heavy frames (1-2).
+
+**rt_aspect.c** formatted 24-32 numbers per EGG::Frustum / EGG::Screen call (dump_obj) and the
+ratio inputs every call, to throw them away unless RT_VPLOG is set: 0.4% of samples in
+`__stdio_common_vsprintf`. Now nothing is formatted without RT_VPLOG.
+
+The profiler loads it at start (rt_plat_win.c syms_load) only if the header matches its own image -
+otherwise it logs that the file is from another build and keeps `runtime +offset`.
+
+Verified: rt_aspect.c and rt_plat_win.c compile for Windows (zig cc) and Linux; pdb_syms.py read
+53,826 names from a real Windows link. Not yet run on the laptop.
+
+Open: the rest of the laptop's slow frames is game code spread thin (no single function over 2%
+in 0.1.91's profile). Next profile (`profile = 1` in the laptop's settings.ini, 1-2) will have
+names and the slow-frames table.
+
+---
+
 ## 2026-12-02 - Claude: profiles that read on their own, with the slow frames apart
 
 The laptop's remaining problem is spikes in levels: runs of frames at exactly 33 ms while the

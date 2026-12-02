@@ -117,6 +117,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
  * The file reads on its own (no matching exe needed): a header (version, samples, slow frames),
  * then the time by function - game functions by address and name (the function table read
  * backwards: rt_guest_of_host), runtime functions by name where known, else by image offset -
+ * - by the names in game\nsmbw.syms when it belongs to this exe (build.py makes it from the PDB) -
  * for all frames and separately for SLOW frames only: the samples of each game frame (between
  * two GXCopyDisp) are held back until the frame ends and also counted in the slow table when it
  * took over PROF_SLOW_NS. Then the raw "count leaf caller in_dll" lines as before.
@@ -153,6 +154,34 @@ static const prof_known *prof_known_list(int *n) {
     };
     *n = (int)(sizeof k / sizeof *k); return k;
 }
+/* runtime function names: game\nsmbw.syms (build.py: tools/pdb_syms.py from the link's PDB),
+   used only when its header names this exe (TimeDateStamp, entry point, SizeOfImage) */
+static uint32_t *syms_rva; static char **syms_name; static int syms_n, syms_state;   /* state: 0 not loaded, 1 on, -1 none */
+static void syms_load(void) {
+    syms_state = -1;
+    char p[1200]; snprintf(p, sizeof p, "%s/nsmbw.syms", g_root);
+    FILE *f = fopen(p, "r"); if (!f) return;
+    IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)img_base; IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(img_base + dos->e_lfanew);
+    char line[512]; unsigned st = 0, en = 0, sz = 0;
+    if (!fgets(line, sizeof line, f) || sscanf(line, "# nsmbw.syms %x %x %x", &st, &en, &sz) != 3 ||
+        st != nt->FileHeader.TimeDateStamp || en != nt->OptionalHeader.AddressOfEntryPoint || sz != nt->OptionalHeader.SizeOfImage) {
+        fclose(f); rt_log("profile", "nsmbw.syms is from another build: runtime functions by offset only"); return;
+    }
+    int cap = 0;
+    while (fgets(line, sizeof line, f)) {
+        unsigned r; char nm[400]; if (sscanf(line, "%x %399s", &r, nm) != 2) continue;
+        if (syms_n == cap) { cap = cap ? cap * 2 : 65536; syms_rva = realloc(syms_rva, sizeof *syms_rva * cap); syms_name = realloc(syms_name, sizeof *syms_name * cap); }
+        syms_rva[syms_n] = r; syms_name[syms_n] = _strdup(nm); syms_n++;
+    }
+    fclose(f); syms_state = 1;
+}
+static const char *syms_find(uint32_t rva) {            /* the name of the function starting at or below rva */
+    if (!syms_state) syms_load();
+    if (syms_state < 0 || !syms_n) return NULL;
+    int lo = 0, hi = syms_n;
+    while (lo < hi) { int m = (lo + hi) / 2; if (syms_rva[m] <= rva) lo = m + 1; else hi = m; }
+    return lo ? syms_name[lo - 1] : NULL;
+}
 static uint32_t prof_func(uint32_t rva, char *buf, size_t n) {
     if (!rva) { snprintf(buf, n, "(outside nsmbw.exe)"); return 0; }
     DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(img_base + rva, &ib, NULL);
@@ -161,6 +190,8 @@ static uint32_t prof_func(uint32_t rva, char *buf, size_t n) {
     if (g) { uint32_t off = 0; const char *nm = rt_func_name(g, &off); snprintf(buf, n, "game %08X %s", g, nm ? nm : "?"); return start; }
     int nk; const prof_known *k = prof_known_list(&nk);
     for (int i = 0; i < nk; i++) if ((uintptr_t)k[i].fn == img_base + start) { snprintf(buf, n, "runtime %s", k[i].name); return start; }
+    const char *nm = syms_find(start);
+    if (nm) { snprintf(buf, n, "runtime %s", nm); return start; }
     snprintf(buf, n, "runtime +%X", start); return start;
 }
 typedef struct { uint32_t start; uint32_t self, dll; char name[96]; } prof_fn;

@@ -23,6 +23,10 @@ RUNTIME = ['rt_core', 'rt_bootscreen', 'rt_hw', 'rt_ios', 'rt_disc', 'rt_gx', 'r
            'rt_ax', 'rt_hdtex', 'rt_aspect', 'rt_menu', 'rt_gamesetup', 'rt_lyt', 'smb1_physics', 'rt_retro', 'rt_sfx', 'rt_chars', 'rt_charmdl', 'rt_discord', 'rt_dvd', 'rt_vi', 'rt_exi', 'rt_audio', 'rt_os', 'rt_osalarm', 'gm_verify', 'gm_c_list', 'gm_f_list', 'gm_f_base', 'gm_f_manager', 'gm_s_state', 'gm_d_base', 'gm_d_actor', 'gm_d_enemy', 'gm_d_enemy_death', 'gm_d_enemy_carry', 'gm_bg', 'gm_m3d', 'gm_m3d_scene', 'gm_m3d_anm', 'gm_m_mtx', 'gm_m_heap', 'gm_m_allocator', 'gm_m_fader', 'gm_d_cc', 'gm_m_2d', 'gm_m_frustum', 'gm_s_lib', 'gm_c_lib', 'gm_m_color', 'gm_d_cd', 'gm_d_rail', 'gm_d_actorcreate', 'gm_d_wipe', 'gm_d_smallscore', 'gm_d_scene', 'gm_d_next', 'gm_d_lytbase', 'gm_d_wm', 'gm_d_stage', 'gm_d_2d', 'gm_d_res', 'gm_d_lytbuild', 'gm_d_lyttextbox', 'gm_d_message', 'gm_d_selectcursor', 'gm_d_util', 'gm_d_misc', 'gm_nw4r_ut', 'gm_egg', 'gm_nw4r_g3d', 'gm_state_ids', 'gm_prologue', 'gm_d_player_base', 'gm_d_player', 'gm_en_enemies', 'gm_d_player_conv', 'gm_bg_scroll', 'gm_bs_bases', 'gm_eb_boss', 'gm_pf_family', 'gm_wmc_worldmap', 'gm_os', 'gm_ax', 'rt_plat_win']
 ZCC = [sys.executable, '-m', 'ziglang', 'cc', '-target', 'x86_64-windows-gnu']
 FLAGS = ['-std=gnu11', '-O2', '-fno-stack-protector', '-march=x86_64_v3', '-ffp-contract=off', '-w', '-Iruntime', '-Iout']
+# the runtime (not the generated game code) also gets line tables: its functions, static ones
+# included, are then in nsmbw.pdb, and tools/pdb_syms.py turns them into game\nsmbw.syms - the
+# names the sampling profiler writes into nsmbw_profile.txt (rt_plat_win.c). No effect on the code.
+RT_FLAGS = ['-gline-tables-only']
 
 
 def say(msg): print(msg, flush=True)
@@ -65,19 +69,19 @@ def generate():
 
 
 def compile_one(src, obj):
-    r = subprocess.run(ZCC + FLAGS + ['-c', src, '-o', obj], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    r = subprocess.run(ZCC + FLAGS + (RT_FLAGS if src.startswith('runtime') else []) + ['-c', src, '-o', obj], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
         if os.path.exists(obj): os.remove(obj)
         return src, r.stderr[-3000:]
     return src, None
 
 
-def compile_all(srcs, jobs, label):
+def compile_all(srcs, jobs, label, deps):
+    """compile what is older than its source or than deps (the newest header those sources include)"""
     todo = []
     for src in srcs:
         obj = os.path.join(OBJ, os.path.basename(src)[:-2] + ('.c.o' if 'recomp_' in src else '.o'))
-        if os.path.exists(obj) and os.path.getmtime(obj) >= os.path.getmtime(src) and \
-           (src.startswith('out') or os.path.getmtime(obj) >= newest_header): continue
+        if os.path.exists(obj) and os.path.getmtime(obj) >= max(os.path.getmtime(src), deps): continue
         todo.append((src, obj))
     if not todo:
         say('%s: up to date' % label)
@@ -239,8 +243,14 @@ def main():
     newest_header = max(newest_header, os.path.getmtime(os.path.join(ROOT, 'out', 'recomp_funcs.h')),
                         os.path.getmtime(os.path.join(ROOT, 'out', 'rt_version.h')))
     recomp = sorted('out/' + f for f in os.listdir('out') if f.startswith('recomp_') and f.endswith('.c'))
-    compile_all(recomp, a.jobs, '[2/4] game code')
-    compile_all(['runtime/%s.c' % f for f in RUNTIME], a.jobs, '[3/4] runtime')
+    # the game code includes out/recomp_funcs.h, which includes runtime/ppc_context.h (the PPC
+    # instruction helpers): a change there has to reach every chunk, not only the runtime
+    game_deps = max(os.path.getmtime(os.path.join(ROOT, 'out', 'recomp_funcs.h')), os.path.getmtime(os.path.join(rt, 'ppc_context.h')))
+    compile_all(recomp, a.jobs, '[2/4] game code', game_deps)
+    rtflags = os.path.join(OBJ, '.rtflags')                 # (runtime flags changed: the runtime once more)
+    if not os.path.exists(rtflags) or open(rtflags).read() != ' '.join(RT_FLAGS): newest_header = time.time()
+    compile_all(['runtime/%s.c' % f for f in RUNTIME], a.jobs, '[3/4] runtime', newest_header)
+    open(rtflags, 'w').write(' '.join(RT_FLAGS))
     say('    linking...')
     tmp = tempfile.mkdtemp(prefix='nsmbw_build_')
     exe = os.path.join(tmp, 'nsmbw.exe')
@@ -249,14 +259,23 @@ def main():
     #  chunks an earlier, bigger generation had)
     r = subprocess.run(ZCC + objs + ['runtime/nsmbw.rc', '-o', exe, '-luser32', '-lgdi32', '-lwinmm', '-lws2_32', '-lwinhttp', '-Wl,--stack,67108864',
                         # fixed load address, no ASLR: save states hold code addresses (rt_state.c)
-                        '-Wl,--image-base,0x140000000', '-Wl,--no-dynamicbase'],
+                        '-Wl,--image-base,0x140000000', '-Wl,--no-dynamicbase',
+                        '-g'],                        # (nsmbw.pdb beside it: the function names, below)
                        cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode: fail('link:\n' + r.stderr[-3000:])
+    syms = os.path.join(tmp, 'nsmbw.syms')                  # function names for the profiler (tools/pdb_syms.py)
+    pdb = os.path.join(tmp, 'nsmbw.pdb')
+    if os.path.exists(pdb):
+        r = subprocess.run([sys.executable, 'tools/pdb_syms.py', exe, pdb, syms], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode: say('    (function names for the profiler: failed - %s)' % r.stderr.strip()[-300:])
     if a.no_deploy:
         write_over(exe, os.path.join(ROOT, 'out', 'nsmbw.exe'))
+        if os.path.exists(syms): write_over(syms, os.path.join(ROOT, 'out', 'nsmbw.syms'))
         say('built out\\nsmbw.exe')
     else:
         deploy(exe)
+        if os.path.exists(syms):                             # (the names belong to this exe: deployed with it)
+            write_over(syms, os.path.join(GAME, 'nsmbw.syms'))
     shutil.rmtree(tmp, ignore_errors=True)
     if (a.publish or a.ask_publish) and not a.no_deploy:
         if a.publish: say('\npublishing version %s...' % ver)
