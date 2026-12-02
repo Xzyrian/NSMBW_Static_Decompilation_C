@@ -113,22 +113,32 @@ void plat_gl_present_end(void) {}
 void plat_idle_wait(uint64_t ns) { struct timespec t = {0, (long)ns}; nanosleep(&t, NULL); }
 /* RT_AUTOPRESS="sec:mask[:ms],..." presses buttons at given wall-clock seconds after start (testing) */
 uint32_t plat_buttons(void) {
-    static uint64_t t0; static const char *spec; static int init;
+    /* (the script is parsed once: parsing it at every call was half the CPU in profiles) */
+    typedef struct { double at, until; uint32_t mask; } press_t;
+    static uint64_t t0; static int init, n, fr; static press_t *pr;
     { extern void chars_test_frame(void); chars_test_frame(); }   /* rt_chars.c: RT_SELECT_SCRIPT */
     extern uint32_t g_retro_test_buttons;                 /* rt_retro.c: RT_RETRO_SCRIPT */
-    if (!init) { init = 1; t0 = rt_now_ns(); spec = getenv("RT_AUTOPRESS"); }
-    if (!spec) return g_retro_test_buttons;
-    double t = (double)(rt_now_ns() - t0) / 1e9;
-    { extern uint64_t g_frames_presented; static int fr = -1; if (fr < 0) fr = getenv("RT_AUTOPRESS_FRAMES") != NULL;
-      if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
-    uint32_t b = 0; const char *p = spec;
-    while (*p) {
-        double at = strtod(p, (char **)&p); if (*p != ':') break; p++;
-        uint32_t m = (uint32_t)strtoul(p, (char **)&p, 16); double dur = 0.2;
-        if (*p == ':') { p++; dur = strtod(p, (char **)&p) / 1000.0; }
-        if (t >= at && t < at + dur) b |= m;
-        if (*p == ',') p++; else break;
+    if (!init) {
+        init = 1; t0 = rt_now_ns(); fr = getenv("RT_AUTOPRESS_FRAMES") != NULL;
+        const char *p = getenv("RT_AUTOPRESS");
+        for (int pass = 0; p && pass < 2; pass++) {       /* (count, then fill) */
+            const char *q = p; int k = 0;
+            while (*q) {
+                double at = strtod(q, (char **)&q); if (*q != ':') break; q++;
+                uint32_t m = (uint32_t)strtoul(q, (char **)&q, 16); double dur = 0.2;
+                if (*q == ':') { q++; dur = strtod(q, (char **)&q) / 1000.0; }
+                if (pass) { pr[k].at = at; pr[k].until = at + dur; pr[k].mask = m; }
+                k++;
+                if (*q == ',') q++; else break;
+            }
+            if (!pass) { n = k; pr = calloc((size_t)(n ? n : 1), sizeof *pr); }
+        }
     }
+    if (!pr) return g_retro_test_buttons;
+    double t = (double)(rt_now_ns() - t0) / 1e9;
+    { extern uint64_t g_frames_presented; if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
+    uint32_t b = 0;
+    for (int i = 0; i < n; i++) if (t >= pr[i].at && t < pr[i].until) b |= pr[i].mask;
     return b | g_retro_test_buttons;
 }
 

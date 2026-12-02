@@ -255,7 +255,7 @@ void hle_fn_80154F60(ppc_context *ctx, uint8_t *base) {
    RT_TEST_POS's directed warp also lets the camera catch up, but only until the real goal demo
    starts (or a bounded 1200-frame test window expires); ordinary gameplay is never affected. */
 static int test_limit_hold(uint32_t p) {
-    const char *tp = getenv("RT_TEST_POS");
+    static const char *tp; static int tp_init; if (!tp_init) { tp_init = 1; tp = getenv("RT_TEST_POS"); }   /* (cached) */
     unsigned long long frame; float x, y;
     return tp && sscanf(tp, "%llu,%f,%f", &frame, &x, &y) == 3 &&
            g_frames_presented >= frame && g_frames_presented <= frame + 1200 && !R8(p + 0x1460);

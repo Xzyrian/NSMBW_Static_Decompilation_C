@@ -80,6 +80,7 @@ void gm_verify(const char *name, ppc_context *ctx, uint8_t *base, gm_native_fn n
         lo[n] = ranges[2 * i]; len[n] = l; memcpy(before + total, G(lo[n]), l); total += l; n++;
     }
     uint32_t polls0 = ppc_poll_counter;
+    extern uint64_t g_vt_ns; uint64_t vt0 = g_vt_ns;   /* (the virtual clock is state too: time-base reads advance it) */
     /* the PowerPC version, on a copy of the registers, interrupts held off */
     ppc_context c = *ctx; c.msr &= ~0x8000u;
     orig(&c, base);
@@ -88,6 +89,7 @@ void gm_verify(const char *name, ppc_context *ctx, uint8_t *base, gm_native_fn n
     for (int i = 0, o = 0; i < n; o += len[i], i++) memcpy(after + o, G(lo[i]), len[i]);
     for (int i = 0, o = 0; i < n; o += len[i], i++) memcpy(G(lo[i]), before + o, len[i]);
     ppc_poll_counter = polls0;
+    g_vt_ns = vt0;                                      /* (deterministic mode: both read the same time base) */
     /* the decompiled version, for real */
     uint32_t a[8]; for (int i = 0; i < 8; i++) a[i] = ctx->r[3 + i];
     extern uint32_t ppc_poll_foreign; uint32_t foreign0 = ppc_poll_foreign;

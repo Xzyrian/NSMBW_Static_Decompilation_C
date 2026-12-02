@@ -158,6 +158,13 @@ step, since the SDK's timing changes):
    Yield / mutexes / message queues, the run queue native, switches only at those calls.
 5. Then A1: GX at the API level (and the EFB copy path, the largest single cost above).
 
+**Decompiled, register-exact (stay as they are):** `gm_os.c` - 27 OS functions (arenas, time
+base, thread / alarm getters and initialisers, OSCalcCRC32); see CHANGELOG 2026-12-02. Left:
+OSTicksToCalendarTime, OSFatal, __OSGetSystemTime / __OSTimeToSystemTime (after the scheduler).
+
+**Profile after step 2** (title -> 1-1, real time): ~12 % of a core; EFB copies 49 % of that,
+the natives' replayed prologues (gm_prologue_) 9 %, clock reads ~10 %.
+
 ## Status, track B (2026-10-17, instance 2)
 
 Method and tools in `docs/DECOMP.md`: `runtime/gm.h` (typed guest-memory accessors, objects stay

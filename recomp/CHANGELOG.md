@@ -6,6 +6,37 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: the OS functions that stay, decompiled register-exact (`gm_os.c`); test-harness and hot-path fixes
+
+- **`runtime/gm_os.c` (new), 27 functions:** the arenas (OSGet/Set MEM1 / MEM2 / default
+  ArenaHi / Lo, OSAllocFromMEM1ArenaLo), OSGetTime / OSGetTick, OSGetCurrentThread,
+  OSGetStackPointer, OSGetThreadPriority, OSIsThreadTerminated, OSGetPhysicalMem2Size,
+  OSGetConsoleSimulatedMem1 / 2Size, OSInitThreadQueue, OSCreateAlarm, OSSet / GetAlarmUserData
+  (fn_801ABA70 / 80), OSCalcCRC32 (the nibble-table CRC-32). Named constants for every offset /
+  global (small-data arena words, lowmem, OSThread / OSAlarm / queue fields, the CRC table).
+  These are the platform functions that stay as they are under the native platform (the user,
+  2026-12-01); the layers being replaced (alarms, idle, scheduler) are not decompiled.
+- **Checked:** `RT_GM_VERIFY=<the 27> RT_GM_VERIFY_REGS=1` on the 1-1 input: every register,
+  CR0 and CTR as the PowerPC code leaves them - 0 different in 2.8 million calls
+  (OSGetCurrentThread 2.8 M, OSGetTime 0.8 M, OSGetTick 0.47 M ...); `RT_GM_SELFTEST=os` (new:
+  random inputs on a scratch object in the free top of MEM2, 400 rounds each): 0 different; a
+  replay with them on is identical to the build before over 5,730 fields.
+- **gm_verify.c:** the virtual clock is put back between the PowerPC and the native run
+  (deterministic mode: each time-base read advances it, so OSGetTime / OSGetTick otherwise
+  read a later time in the second run).
+- **Hot-path fixes:** `daPyMng_c::getPlayer`'s RT_TEST_POS check (rt_aspect.c) and
+  test_limit_hold (rt_menu.c) called getenv on every call - cached. `plat_buttons`
+  (rt_plat_linux.c, testing only) parses RT_AUTOPRESS once instead of at every call: profiles of
+  test runs were half that parsing.
+- **Profile after the idle step** (title -> 1-1, real time, null renderer): ~12 % of a core;
+  EFB copies 49 % of it (`write_tex_texel`, `gx_render_efb_copy`), the natives' replayed
+  prologues 9 %, clock reads ~10 %.
+- **Not done (later):** OSTicksToCalendarTime (812 bytes, 64-bit divisions), OSFatal, and
+  __OSGetSystemTime / __OSTimeToSystemTime (they disable interrupts: they change with the
+  scheduler).
+
+---
+
 ## 2026-12-02 - Claude: the OS idle loop native (A2 step 2) - CPU use down about twelvefold
 
 - **What:** `idle_native` in `runtime/rt_core.c`. SelectThread's idle loop (no thread

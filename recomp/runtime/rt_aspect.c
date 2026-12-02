@@ -151,7 +151,7 @@ void hle_getPlayer__9daPyMng_cFi(ppc_context *ctx, uint8_t *base) {
     if (i < 8 && ctx->r[3]) { pl_ptr[i] = ctx->r[3]; pl_seen[i] = g_frames_presented; }
     /* RT_TEST_POS="frame,x,y": one player-1 position override for directed test inputs.
      * It uses the real actor / collision code afterwards and is inert without the variable. */
-    const char *tp = getenv("RT_TEST_POS");
+    static const char *tp; static int tp_init; if (!tp_init) { tp_init = 1; tp = getenv("RT_TEST_POS"); }   /* (cached: this runs many times a frame) */
     unsigned long long frame = 0; float x = 0, y = 0;
     if (!test_pos_done && i == 0 && ctx->r[3] && tp && sscanf(tp, "%llu,%f,%f", &frame, &x, &y) == 3 && g_frames_presented >= frame) {
         put_f(ctx->r[3] + 0xAC, x); put_f(ctx->r[3] + 0xB0, y);
