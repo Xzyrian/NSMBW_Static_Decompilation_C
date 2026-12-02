@@ -64,7 +64,9 @@ static void prof_write(void) {
 }
 static void prof_term(int sig) { (void)sig; prof_write(); _exit(0); }
 static void prof_start(void) {
-    const char *e = getenv("NSMBW_PROFILE"); if (!e || *e != '1') return;
+    const char *e = getenv("NSMBW_PROFILE");
+    if (!(e && *e == '1') && !rt_setting("profile", 0)) return;   /* env var, or "profile = 1" in settings.ini */
+    rt_log("profile", "sampler on: writing %s/nsmbw_profile.txt at exit", g_root);
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = prof_sig; sa.sa_flags = SA_SIGINFO | SA_RESTART;
     sigaction(SIGPROF, &sa, NULL);
     signal(SIGTERM, prof_term); signal(SIGINT, prof_term);

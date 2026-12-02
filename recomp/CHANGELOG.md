@@ -6,6 +6,17 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: profiler switch in settings.ini
+
+- The sampling profiler (`nsmbw_profile.txt`) can now be turned on with `profile = 1` in
+  settings.ini as well as `NSMBW_PROFILE=1`. The env var was easy to set wrong on Windows: in
+  PowerShell `set NSMBW_PROFILE=1` makes a PowerShell variable, not an environment variable,
+  so the game never saw it. The key is not written to settings.ini by default (it makes the
+  game hitch slightly); add it by hand. When on, the log says so: `[profile] sampler on: ...`.
+  Verified on Linux (log line, profile written at exit); Windows change is the same two lines.
+
+---
+
 ## 2026-12-02 - Claude: OSFatal as the runtime's fatal error; what the rest of track A is worth
 
 - **OSFatal** (`runtime/rt_os.c`, hle): the SDK stops the game and draws the message with its

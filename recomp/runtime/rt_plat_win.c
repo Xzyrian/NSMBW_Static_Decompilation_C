@@ -171,7 +171,9 @@ static void prof_start(void) {
     /* Off unless NSMBW_PROFILE=1: suspending the game thread 1000 times a second costs it time
        on every sample, and when the sampler thread is descheduled while the game thread is
        suspended the game stalls for a whole scheduler slice (~15 ms) - a hitch. */
-    const char *e = getenv("NSMBW_PROFILE"); if (!(e && *e == '1')) return;
+    const char *e = getenv("NSMBW_PROFILE");
+    if (!(e && *e == '1') && !rt_setting("profile", 0)) return;   /* env var, or "profile = 1" in settings.ini */
+    rt_log("profile", "sampler on: writing %s/nsmbw_profile.txt every 20 s and at exit", g_root);
     img_base = (uintptr_t)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)img_base; IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(img_base + dos->e_lfanew);
     img_end = img_base + nt->OptionalHeader.SizeOfImage;
