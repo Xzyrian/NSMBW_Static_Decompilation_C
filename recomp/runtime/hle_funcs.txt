@@ -11317,3 +11317,5 @@ OSCalcCRC32
 __OSGetSystemTime
 __OSTimeToSystemTime
 OSTicksToCalendarTime
+# track A: the AX FX reverb callback with its registers in locals (gm_ax.c, tools/gm_localize.py)
+fn_801A3880

@@ -6,6 +6,32 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: the reverb callback with its registers in locals; tools/gm_localize.py
+
+After the ldexp fix, a level profile's recompiled game code was mostly one function:
+AXFXReverbHiExpCallback (fn_801A3880, the SDK's "high quality" reverb, run on the AUX buffers
+every 3 ms audio frame) - 8.5 % of all samples, ~4/5 of the game code's time.
+
+- **tools/gm_localize.py ADDR NAME**: a recompiled function with r0-r31, f0-f31 / ps1, ctr and
+  lr in C locals - the same statements, memory accesses and floating point, in order - written
+  back to ctx before every call, around ppc_poll (only when it really polls) and on return:
+  register-exact by construction. Refuses indirect calls, jump tables, other ctx fields.
+  `--singles` also types single-precision values as C floats (per web of definitions: reaching
+  definitions over the gotos; exact - frsp(a op b) of two singles is the float operation); not
+  the default, see below.
+- **runtime/gm_ax.c**: hle_fn_801A3880 = its output (regenerate, don't edit). 8.5 % -> 7.2 % of
+  the profile. What's left is the arithmetic's latency chain and **denormals**: the reverb's
+  tail decays into them and x86 takes a microcode slow path for them - flush-to-zero would take
+  another quarter off (measured), but the PowerPC keeps denormals, so the results would differ.
+  For the same reason --singles is slower here (10.4 %): float operations on denormals all take
+  that path, while as doubles they are ordinary numbers and only each rounding to single pays.
+- Checked: the deterministic replay's memory hash identical to the recompiled code's over 16,609
+  frames (all of guest memory, every frame - the effect's delay lines included). Not with
+  RT_GM_VERIFY: its put-back ranges can't hold the ~20 delay lines (it reports false
+  differences when the second run starts from the first run's delay lines).
+
+---
+
 ## 2026-12-02 - Claude: vertex work deferred to the next sync and spread over every core
 
 The OpenGL renderer decoded, transformed, lit and texgen'd every vertex on the game thread at
