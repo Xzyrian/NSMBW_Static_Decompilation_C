@@ -6,6 +6,28 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: debug switches in settings.ini
+
+User: make the debugging options settable in settings.ini, instead of starting the game from
+PowerShell each time.
+
+- **Any `RT_...` or `NSMBW_...` line in settings.ini** (e.g. `RT_GXTHREAD = 0`) now works as if
+  that environment variable were set (`settings_env`, rt_core.c: read at start-up, before
+  anything looks at the environment; a variable really set in the environment wins; a `;`
+  comment after the value is allowed). Each one is logged after the log opens:
+  `[settings] RT_GXTHREAD = 0 (from settings.ini)`. These lines are kept out of the numeric
+  settings table.
+- The file gets a commented-out **"debug switches" block** once (marker
+  `; ---- debug switches`), listing the useful ones: RT_GXTHREAD, RT_IDLE_EXACT,
+  RT_NOPRECOMPILE, RT_NOSHADERCACHE, RT_GLDEFER, NSMBW_RENDERER. The profiler stays the
+  `profile = 1` option.
+- `RT_NOPRECOMPILE` and `RT_NOSHADERCACHE` now read their value (`rt_env_on`, rt.h: set and not
+  `0`), so `= 0` means off rather than on.
+- Checked (Linux): the switches from the file take effect (render thread off, no precompile), the
+  block is appended once, a comment after a value is cut off. rt_core.c compiles for Windows.
+
+---
+
 ## 2026-12-02 - Claude: shaders compiled up front again (ported from the old line's 201)
 
 The laptop logs showed 6-10 ms shader compiles inside loading frames (its cache had 213

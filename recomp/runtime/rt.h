@@ -105,7 +105,8 @@ rt_fiber *plat_fiber_main(void);
 rt_fiber *plat_fiber_create(void (*fn)(void *), void *arg);
 void plat_fiber_switch(rt_fiber *from, rt_fiber *to);
 void plat_init(void);
-int rt_setting(const char *key, int def);              /* game/settings.ini (key = value) */
+int rt_setting(const char *key, int def);
+static inline int rt_env_on(const char *name) { const char *e = getenv(name); return e && *e && *e != '0'; }   /* a switch: set, and not 0 */              /* game/settings.ini (key = value) */
 void rt_setting_set(const char *key, int val);          /* change + save */
 void plat_set_fullscreen(int on); int plat_get_fullscreen(void);
 void plat_set_window(int w, int h, int fixed);          /* client size, fixed (non-resizable) */

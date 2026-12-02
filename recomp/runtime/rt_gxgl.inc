@@ -114,7 +114,7 @@ static void pcache_load(void) {
     p_glProgramBinary = (PFN_glProgramBinary_)plat_gl_proc("glProgramBinary");
     p_glGetProgramBinary = (PFN_glGetProgramBinary_)plat_gl_proc("glGetProgramBinary");
     p_glProgramParameteri = (PFN_glProgramParameteri_)plat_gl_proc("glProgramParameteri");
-    if (!p_glProgramBinary || !p_glGetProgramBinary || !p_glProgramParameteri || getenv("RT_NOSHADERCACHE")) return;
+    if (!p_glProgramBinary || !p_glGetProgramBinary || !p_glProgramParameteri || rt_env_on("RT_NOSHADERCACHE")) return;
     pcache_driver = fnv64((const char *)glGetString(GL_RENDERER), fnv64((const char *)glGetString(GL_VERSION), 0xCBF29CE484222325ull));
     snprintf(pcache_path, sizeof pcache_path, "%s/shadercache.bin", g_root);
     pcache_state = 1;
@@ -387,7 +387,7 @@ static void shader_precompile_start(void) {
     }
     free(k1); free(k2);
     rt_log("gl", "shader precompile: %d known TEV configurations (%d of them shipped), %d already in shadercache.bin, %d to compile", known, n2, cached, j->n);
-    if (!j->n || getenv("RT_NOPRECOMPILE")) { free(j->keys); free(j->ph); free(j); return; }
+    if (!j->n || rt_env_on("RT_NOPRECOMPILE")) { free(j->keys); free(j->ph); free(j); return; }
     j->ctx = plat_gl_worker_create();
     if (!j->ctx) { rt_log("gl", "shader precompile: couldn't make a second GL context - compiled when first needed, as before"); free(j->keys); free(j->ph); free(j); return; }
     pc_total_n = j->n;

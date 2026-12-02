@@ -269,7 +269,7 @@ int rt_setting(const char *key, int def) {
         char line[256];
         while (f && fgets(line, sizeof line, f) && nsettings < 64) {
             char k[64]; int v;
-            if (line[0] == ';' || line[0] == '#') continue;
+            if (line[0] == ';' || line[0] == '#' || !strncmp(line, "RT_", 3) || !strncmp(line, "NSMBW_", 6)) continue;   /* (switches: settings_env) */
             if (sscanf(line, " %63[A-Za-z0-9_] = %d", k, &v) == 2) { snprintf(setting_keys[nsettings], 64, "%s", k); setting_vals[nsettings++] = v; }
         }
         if (f) fclose(f);
@@ -1113,6 +1113,51 @@ static void guest_boot(void *arg) {
     ppc_call_indirect(ctx, g_base, 0x80004050);
     rt_fatal("__start returned");
 }
+/* Debug and test switches in settings.ini: a line "RT_SOMETHING = value" or "NSMBW_SOMETHING =
+   value" works as if that environment variable were set, so a switch can stay on without
+   starting the game from a console. A variable really set in the environment wins. Read once at
+   start-up, before anything looks at the environment. The file gets a commented-out list of the
+   useful ones the first time (the "debug switches" block). */
+#define SETTINGS_ENV_MARK "; ---- debug switches"
+#define SETTINGS_ENV_MAX 32
+static char settings_env_seen[SETTINGS_ENV_MAX][160]; static int settings_env_n;   /* (logged once the log is open) */
+static void settings_env(void) {
+    char p[1200]; snprintf(p, sizeof p, "%s/settings.ini", g_root);
+    FILE *f = fopen(p, "r"); if (!f) return;
+    char line[1024]; int marked = 0, n = 0;
+    while (fgets(line, sizeof line, f)) {
+        if (!strncmp(line, SETTINGS_ENV_MARK, sizeof SETTINGS_ENV_MARK - 1)) marked = 1;
+        char *k = line; while (*k == ' ' || *k == '\t') k++;
+        if (strncmp(k, "RT_", 3) && strncmp(k, "NSMBW_", 6)) continue;
+        char *eq = strchr(k, '='); if (!eq) continue;
+        char *ke = eq; while (ke > k && (ke[-1] == ' ' || ke[-1] == '\t')) ke--; *ke = 0;
+        char *v = eq + 1; while (*v == ' ' || *v == '\t') v++;
+        { char *c = strchr(v, ';'); if (c) *c = 0; }       /* (a comment after the value) */
+        char *ve = v + strlen(v); while (ve > v && (ve[-1] == '\n' || ve[-1] == '\r' || ve[-1] == ' ' || ve[-1] == '\t')) ve--; *ve = 0;
+        if (!*k || getenv(k)) continue;                  /* (the real environment wins) */
+#ifdef _WIN32
+        _putenv_s(k, v);
+#else
+        setenv(k, v, 1);
+#endif
+        if (n < SETTINGS_ENV_MAX) snprintf(settings_env_seen[n++], sizeof settings_env_seen[0], "%s = %s", k, v);
+    }
+    settings_env_n = n;
+    fclose(f);
+    if (!marked && (f = fopen(p, "a"))) {
+        fputs("\n" SETTINGS_ENV_MARK " (for testing: remove the ; to switch one on; restart the game)\n"
+              "; Any RT_... or NSMBW_... line here works like that environment variable.\n"
+              "; RT_GXTHREAD = 0        ; graphics on the game thread instead of a render thread of their own\n"
+              "; RT_IDLE_EXACT = 1      ; idle loop waits exactly for every event (the old way; uses more CPU)\n"
+              "; RT_NOPRECOMPILE = 1    ; no background shader compiling at start-up\n"
+              "; RT_NOSHADERCACHE = 1   ; no shadercache.bin (every shader compiled when first needed)\n"
+              "; RT_GLDEFER = 0         ; vertex work at once on the render thread, not spread over every core\n"
+              "; NSMBW_RENDERER = sw    ; the software renderer instead of OpenGL\n"
+              "; (the profiler is the \"profile\" option above)\n", f);
+        fclose(f);
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc >= 3) {
         snprintf(g_root, sizeof g_root, "%s", argv[1]);
@@ -1136,12 +1181,14 @@ int main(int argc, char **argv) {
         else snprintf(g_disc, sizeof g_disc, "%s/../extracted", g_root);
     }
     for (int i = 3; i < argc; i++) if (!strcmp(argv[i], "-v")) g_verbose = 1;
+    settings_env();                                /* (RT_ / NSMBW_ switches from settings.ini: before anything reads them) */
     g_base = rt_layout_init();                     /* (fixed addresses: rt_state.c) */
     if (!g_base) rt_fatal("cannot allocate guest memory");
     t0_ns = rt_now_ns();
     {   const char *e = getenv("RT_DETERMINISTIC");
         if (e && *e != '0') { g_det = 1; det_t0 = g_vt_ns; rt_log("cpu", "deterministic mode: virtual clock (%llu ns per poll)", (unsigned long long)VT_POLL_NS); } }
     plat_init();
+    for (int i = 0; i < settings_env_n; i++) rt_log("settings", "%s (from settings.ini)", settings_env_seen[i]);
     update_install_pending();                      /* (an update downloaded last time: before anything opens its files) */
     update_begin();
     load_dol();
