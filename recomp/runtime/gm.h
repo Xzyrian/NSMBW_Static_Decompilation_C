@@ -62,11 +62,13 @@ static inline uint32_t gm_frame_begin_(ppc_context *ctx, uint32_t n) { uint32_t 
    registers, as the recompiled code stores them: gm_prologue.c). Then the stack holds what the
    PowerPC code leaves there, which the game sometimes copies (uninitialised locals). */
 uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr);
+uint32_t gm_prologue_c_(ppc_context *ctx, uint8_t *base, uint32_t addr, const void **cache);   /* (the entry cached per call site) */
 /* (and which of f14-f31 that prologue saves with psq_st - paired singles, both halves - for
    GM_NV_KEEP: gm_nv.h. Outside a GM_FN, none: the file-level gm_psq_ below) */
 extern uint32_t gm_psq_last_;
 static const uint32_t gm_psq_ __attribute__((unused)) = 0;
-#define GM_FN(a) gm_frame_t gm_frame_ __attribute__((cleanup(gm_frame_end_))) = { ctx, gm_prologue_(ctx, base, (a)) }; \
+#define GM_FN(a) static const void *gm_pcache_ RT_LOCAL;   /* (not part of a save state: a host pointer) */ \
+                 gm_frame_t gm_frame_ __attribute__((cleanup(gm_frame_end_))) = { ctx, gm_prologue_c_(ctx, base, (a), &gm_pcache_) }; \
                  const uint32_t gm_psq_ = gm_psq_last_; (void)gm_psq_; \
                  gptr gm_frame_sp = ctx->r[1]; (void)gm_frame_sp
 

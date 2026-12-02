@@ -1673,6 +1673,9 @@ static const int16_t e_80170A00[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80170A90[] = { 52, 0x400, 32, 0x21F, 40, 0x31F, 28, 0x11F, 24, 0x11E };
 static const int16_t e_80170B40[] = { 52, 0x400, 32, 0x21F, 40, 0x31F, 28, 0x11F, 24, 0x11E };
 static const int16_t e_80170D80[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801B5FB0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801B6020[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801B6080[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
 static const int16_t e_802281D0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80229030[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80229860[] = { 84, 0x400, 64, 0x21F, 72, 0x31F, 48, 0x21E, 56, 0x31E, 44, 0x11F, 40, 0x11E, 36, 0x11D };
@@ -6736,6 +6739,9 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80170A90u, 48, 5, e_80170A90 },   /* fn_80170A90 */
     { 0x80170B40u, 48, 5, e_80170B40 },   /* fn_80170B40 */
     { 0x80170D80u, 16, 3, e_80170D80 },   /* fn_80170D80 */
+    { 0x801B5FB0u, 32, 4, e_801B5FB0 },   /* __OSGetSystemTime */
+    { 0x801B6020u, 16, 3, e_801B6020 },   /* __OSTimeToSystemTime */
+    { 0x801B6080u, 32, 7, e_801B6080 },   /* OSTicksToCalendarTime */
     { 0x802281D0u, 16, 2, e_802281D0 },   /* TPLBind */
     { 0x80229030u, 16, 2, e_80229030 },   /* __dt__Q44nw4r2ut6detail12LinkListImplFv */
     { 0x80229860u, 80, 8, e_80229860 },   /* fn_80229860 */
@@ -10121,15 +10127,18 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80B73820u, 48, 8, e_80B73820 },   /* fn_4_56DD0 */
     { 0x80B73990u, 32, 3, e_80B73990 },   /* fn_4_56F40 */
 };
-const int gm_prologue_count = 5062;
+const int gm_prologue_count = 5065;
 
 uint32_t gm_psq_last_;
-uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
-    gm_psq_last_ = 0;
+static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */
+static const gm_prologue_t *gm_prologue_find_(uint32_t addr) {
     int lo = 0, hi = gm_prologue_count - 1;
-    const gm_prologue_t *p = 0;
-    while (lo <= hi) { int m = (lo + hi) / 2; if (gm_prologues[m].addr == addr) { p = &gm_prologues[m]; break; } if (gm_prologues[m].addr < addr) lo = m + 1; else hi = m - 1; }
-    if (!p) { static int bad; if (bad++ < 8) rt_log("gm", "GM_FN: no prologue for %08X", addr); return 0; }
+    while (lo <= hi) { int m = (lo + hi) / 2; if (gm_prologues[m].addr == addr) return &gm_prologues[m]; if (gm_prologues[m].addr < addr) lo = m + 1; else hi = m - 1; }
+    static int bad; if (bad++ < 8) rt_log("gm", "GM_FN: no prologue for %08X", addr);
+    return &gm_no_prologue_;
+}
+static uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, const gm_prologue_t *p) {
+    gm_psq_last_ = 0;
     if (!p->size) return 0;
     uint32_t sp = ctx->r[1], n = sp - p->size, psq = 0;
     for (int i = 0; i < p->n; i++) {
@@ -10145,4 +10154,12 @@ uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
     ctx->r[1] = n;
     gm_psq_last_ = psq;
     return p->size;
+}
+uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
+    return gm_prologue_replay_(ctx, base, gm_prologue_find_(addr));
+}
+/* (GM_FN's: the entry looked up once per call site - the binary search was 9 % of a profile) */
+uint32_t gm_prologue_c_(ppc_context *ctx, uint8_t *base, uint32_t addr, const void **cache) {
+    if (!*cache) *cache = gm_prologue_find_(addr);
+    return gm_prologue_replay_(ctx, base, (const gm_prologue_t *)*cache);
 }

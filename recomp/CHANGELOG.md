@@ -6,6 +6,29 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: system time and the calendar decompiled; the native functions' frame lookup cached; a per-poll getenv
+
+- **gm_os.c, 3 more (30 in all):** __OSGetSystemTime, __OSTimeToSystemTime,
+  OSTicksToCalendarTime - by the converter (tools/gm_conv.py) with the call targets and lowmem
+  globals named (F_OS_DISABLE_INTERRUPTS, F_DIV2I / F_MOD2I, OS_SYSTEM_TIME, OS_BUS_CLOCK) and the
+  calendar algorithm and OSCalendarTime's fields described. tools/gm_prologues.py: the OS
+  library's range (0x801A9000-0x801BB000) added; gm_prologue.c regenerated (5,065 entries).
+- **Checked:** `RT_GM_SELFTEST=os` + `RT_GM_VERIFY=<all 30> RT_GM_VERIFY_REGS=1`: 0 different
+  except __OSGetSystemTime's r5 in 8 of 435,469 calls - the MSR value (0x9032 natively, 0x1032 in
+  the PowerPC run): the verifier runs the PowerPC version with interrupts held off, so the calls
+  made with interrupts on leave the other MSR in that scratch register. The replay with them on
+  is identical to the build before (6,184 fields).
+- **GM_FN's frame lookup cached per call site** (gm.h `gm_pcache_`, RT_LOCAL - a host pointer,
+  never in a save state; gm_prologue.c's `gm_prologue_c_`): the binary search over 5,065
+  entries ran at every call of every native with a frame - 9 % of a profile. The generator
+  template (tools/gm_prologues.py) has the split lookup / replay. Replay identical.
+- **wiimote_update** (every poll) called getenv("RT_WUD_DEBUG") each time - cached.
+- **Found:** the GL renderer keeps EFB copies on the GPU (only copies into part of a larger
+  texture go through RAM), so the EFB-copy share in the null-renderer profiles is not the
+  Windows build's cost.
+
+---
+
 ## 2026-12-02 - Claude: the OS functions that stay, decompiled register-exact (`gm_os.c`); test-harness and hot-path fixes
 
 - **`runtime/gm_os.c` (new), 27 functions:** the arenas (OSGet/Set MEM1 / MEM2 / default

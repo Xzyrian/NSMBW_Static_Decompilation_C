@@ -7,6 +7,7 @@
  *     OSIsThreadTerminated, OSGetPhysicalMem2Size, OSGetConsoleSimulatedMem1/2Size
  *   - initialisers: OSInitThreadQueue, OSCreateAlarm, OSSet/GetAlarmUserData
  *   - OSCalcCRC32
+ *   - __OSGetSystemTime, __OSTimeToSystemTime, OSTicksToCalendarTime (by the converter)
  * Register-exact (RT_GM_VERIFY=<names> RT_GM_VERIFY_REGS=1): every register, CR0 and CTR are
  * left as the PowerPC code leaves them - the registers are the variables (R(n)), loops poll as
  * the PowerPC loops branch back (GM_LOOP), and OSGetTime reads the time base as often.
@@ -168,6 +169,282 @@ static void OSCalcCRC32(GM_CTX) {
 
 static void os_selftest(GM_CTX);       /* (below: the self-test) */
 
+
+/* ================================================================== system time and the calendar
+   (by the converter, tools/gm_conv.py: the PowerPC registers as variables, the prologue replayed
+   by GM_FN, guest calls as GM_CALLV with their return addresses; named here)
+
+   __OSGetSystemTime(): interrupts off, OSGetTime() + the OS_SYSTEM_TIME offset (r3:r4),
+   interrupts restored. __OSTimeToSystemTime(t): t + OS_SYSTEM_TIME, the same way.
+
+   OSTicksToCalendarTime(ticks (r3:r4), OSCalendarTime *td (r5)): the timer clock is the bus
+   clock / 4 (OS_BUS_CLOCK); ticks within the second -> msec (td+0x20) and usec (td+0x24)
+   through 64-bit __div2i / __mod2i; whole seconds -> days and the second of the day (86400 =
+   0x10000 + 20864; a negative remainder is moved up a day); the day -> weekday ((days + 6) % 7,
+   a multiply by 0x92492493), year (a guess at days / 365, stepped back while the year's first
+   day is past it), month and day of month from the year's cumulative-days table (leap years:
+   % 4, % 100 by 0x51EB851F, % 400), the second of the day -> hour / min / sec (3600, 60).
+   OSCalendarTime: sec 0x00, min 0x04, hour 0x08, mday 0x0C, mon 0x10, year 0x14, wday 0x18,
+   yday 0x1C, msec 0x20, usec 0x24. */
+#define F_OS_DISABLE_INTERRUPTS 0x801B1140u
+#define F_OS_RESTORE_INTERRUPTS 0x801B1180u
+#define F_OS_GET_TIME           0x801B5F80u
+#define F_DIV2I                 0x802DCEC4u     /* __div2i: signed 64-bit divide (r3:r4 / r5:r6) */
+#define F_MOD2I                 0x802DD0E0u     /* __mod2i: signed 64-bit remainder */
+#define OS_SYSTEM_TIME          0x800030D8u     /* OSTime: added to the time base for system time */
+#define OS_BUS_CLOCK            0x800000F8u     /* the bus clock (Hz); the timer runs at a quarter of it */
+#define CALENDAR_TIME_SIZE      0x28
+static void OSGetSystemTime_sys(GM_CTX) {
+    GM_FN(0x801B5FB0); GM_NV_KEEP; GM_LR_KEEP;
+    uint32_t lr = ctx->lr; gptr f = gm_frame_sp; (void)lr; (void)f;
+    R(0) = ctx->lr;
+    GM_CALLV(0x801B5FCCu, F_OS_DISABLE_INTERRUPTS, 0);
+    R(31) = R(3) |R(3);
+    GM_CALLV(0x801B5FD4u, F_OS_GET_TIME, 0);
+    R(6) = (0 + 0x80000000u);
+    R(5) = ld32(base, (OS_SYSTEM_TIME + 4));
+    R(0) = ld32(base, (OS_SYSTEM_TIME));
+    { uint64_t t_ = (uint64_t)(R(5)) + (R(4)) + 0; R(29) = t_; ctx->xer_ca = (t_ >> 32); }
+    { uint64_t t_ = (uint64_t)(R(0)) + (R(3)) + ctx->xer_ca; R(30) = t_; ctx->xer_ca = (t_ >> 32); }
+    R(3) = R(31) |R(31);
+    GM_CALLV(0x801B5FF0u, F_OS_RESTORE_INTERRUPTS, 0);
+    R(4) = R(29) |R(29);
+    R(3) = R(30) |R(30);
+    R(0) = lr;
+}
+static void OSTimeToSystemTime_sys(GM_CTX) {
+    GM_FN(0x801B6020); GM_NV_KEEP; GM_LR_KEEP;
+    uint32_t lr = ctx->lr; gptr f = gm_frame_sp; (void)lr; (void)f;
+    R(0) = ctx->lr;
+    R(31) = R(3) |R(3);
+    R(30) = R(4) |R(4);
+    GM_CALLV(0x801B6040u, F_OS_DISABLE_INTERRUPTS, 0);
+    R(5) = (0 + 0x80000000u);
+    R(4) = ld32(base, (OS_SYSTEM_TIME + 4));
+    R(0) = ld32(base, (OS_SYSTEM_TIME));
+    { uint64_t t_ = (uint64_t)(R(4)) + (R(30)) + 0; R(30) = t_; ctx->xer_ca = (t_ >> 32); }
+    { uint64_t t_ = (uint64_t)(R(0)) + (R(31)) + ctx->xer_ca; R(31) = t_; ctx->xer_ca = (t_ >> 32); }
+    GM_CALLV(0x801B6058u, F_OS_RESTORE_INTERRUPTS, 0);
+    R(3) = R(31) |R(31);
+    R(4) = R(30) |R(30);
+    R(0) = lr;
+}
+static void OSTicksToCalendarTime_cal(GM_CTX) {
+    GM_FN(0x801B6080); GM_NV_KEEP; GM_LR_KEEP;
+    uint32_t lr = ctx->lr; gptr f = gm_frame_sp; (void)lr; (void)f;
+    R(0) = ctx->lr;
+    R(11) = (f + 32);
+    R(6) = (0 + 0x80000000u);
+    R(29) = R(5) |R(5);
+    R(0) = ld32(base, (OS_BUS_CLOCK));
+    R(28) = R(3) |R(3);
+    R(27) = R(4) |R(4);
+    R(5) = (0 + 0);
+    R(26) = rotl32(R(0), 30) & 0x3FFFFFFFu;
+    R(6) = R(26) |R(26);
+    GM_CALLV(0x801B60B8u, F_MOD2I, 0);
+    R(7) = (0 + 0);
+    R(0) = R(3) ^ 0x80000000u;
+    R(6) = R(7) ^ 0x80000000u;
+    R(30) = R(4) |R(4);
+    { uint64_t t_ = (uint64_t)(~R(7)) + (R(4)) + 1; R(5) = t_; ctx->xer_ca = (t_ >> 32); }
+    R(31) = R(3) |R(3);
+    { uint64_t t_ = (uint64_t)(~R(6)) + (R(0)) + ctx->xer_ca; R(6) = t_; ctx->xer_ca = (t_ >> 32); }
+    { uint64_t t_ = (uint64_t)(~R(0)) + (R(0)) + ctx->xer_ca; R(6) = t_; ctx->xer_ca = (t_ >> 32); }
+    R(6) = -(int32_t)R(6);
+    CR0(ctx, R(6));
+    if ((CR_BIT(ctx, 2))) { goto L_801B60E8; }
+    { uint64_t t_ = (uint64_t)(R(4)) + (R(26)) + 0; R(30) = t_; ctx->xer_ca = (t_ >> 32); }
+    { uint64_t t_ = (uint64_t)(R(3)) + (R(7)) + ctx->xer_ca; R(31) = t_; ctx->xer_ca = (t_ >> 32); }
+L_801B60E8:;
+    R(4) = (0 + 0x431C0000u);
+    R(3) = rotl32(R(31), 3) & 0xFFFFFFF8u;
+    R(0) = (R(4) + -8573);
+    R(5) = (0 + 0);
+    R(0) = (((uint64_t)R(0) * R(26)) >> 32);
+    R(4) = rotl32(R(30), 3) & 0xFFFFFFF8u;
+    R(3) = (rotl32(R(30), 3) & 0x7u) | (R(3) & ~0x7u);
+    R(6) = rotl32(R(0), 17) & 0x1FFFFu;
+    GM_CALLV(0x801B610Cu, F_DIV2I, 0);
+    R(6) = (0 + 1000);
+    R(5) = (0 + 0);
+    GM_CALLV(0x801B6118u, F_MOD2I, 0);
+    st32(base, (R(29) + 36), R(4));
+    R(26) = (0 + 0x80000000u);
+    R(4) = (0 + 0x10620000u);
+    R(3) = R(31) |R(31);
+    R(0) = ld32(base, (OS_BUS_CLOCK));
+    R(6) = (R(4) + 19923);
+    R(4) = R(30) |R(30);
+    R(5) = (0 + 0);
+    R(0) = rotl32(R(0), 30) & 0x3FFFFFFFu;
+    R(0) = (((uint64_t)R(6) * R(0)) >> 32);
+    R(6) = rotl32(R(0), 26) & 0x3FFFFFFu;
+    GM_CALLV(0x801B6148u, F_DIV2I, 0);
+    R(6) = (0 + 1000);
+    R(5) = (0 + 0);
+    GM_CALLV(0x801B6154u, F_MOD2I, 0);
+    st32(base, (R(29) + 32), R(4));
+    { uint64_t t_ = (uint64_t)(~R(30)) + (R(27)) + 1; R(4) = t_; ctx->xer_ca = (t_ >> 32); }
+    { uint64_t t_ = (uint64_t)(~R(31)) + (R(28)) + ctx->xer_ca; R(3) = t_; ctx->xer_ca = (t_ >> 32); }
+    R(5) = (0 + 0);
+    R(0) = ld32(base, (OS_BUS_CLOCK));
+    R(6) = rotl32(R(0), 30) & 0x3FFFFFFFu;
+    GM_CALLV(0x801B6170u, F_DIV2I, 0);
+    R(27) = (0 + 0x10000u);
+    R(28) = R(4) |R(4);
+    R(26) = R(3) |R(3);
+    R(5) = (0 + 0);
+    R(6) = (R(27) + 20864);
+    GM_CALLV(0x801B6188u, F_DIV2I, 0);
+    R(3) = (0 + 0xB0000u);
+    R(6) = (R(27) + 20864);
+    R(0) = (R(3) + 9589);
+    R(5) = (0 + 0);
+    { uint64_t t_ = (uint64_t)(R(4)) + (R(0)) + 0; R(31) = t_; ctx->xer_ca = (t_ >> 32); }
+    R(3) = R(26) |R(26);
+    R(4) = R(28) |R(28);
+    GM_CALLV(0x801B61A8u, F_MOD2I, 0);
+    cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
+    if ((!CR_BIT(ctx, 0))) { goto L_801B61BC; }
+    R(4) = (R(4) + 0x10000u);
+    R(31) = (R(31) + -1);
+    R(4) = (R(4) + 20864);
+L_801B61BC:;
+    R(6) = (0 + 0x92490000u);
+    R(5) = (0 + 0xB38D0000u);
+    R(7) = (R(31) + 6);
+    R(3) = (0 + 0x51EC0000u);
+    R(0) = (R(5) + -1615);
+    R(6) = (R(6) + 9363);
+    R(5) = (((int64_t)(int32_t)R(6) * (int32_t)R(7)) >> 32);
+    R(9) = (R(3) + -31457);
+    R(0) = (((int64_t)(int32_t)R(0) * (int32_t)R(31)) >> 32);
+    R(3) = R(5) + R(7);
+    { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && (v_ & 0x3u) != 0; R(3) = (v_ >> 2); }
+    R(5) = rotl32(R(3), 1) & 0x1u;
+    R(0) = R(0) + R(31);
+    R(3) = R(3) + R(5);
+    { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && (v_ & 0xFFu) != 0; R(0) = (v_ >> 8); }
+    R(5) = ((int32_t)R(3) * 7);
+    R(3) = rotl32(R(0), 1) & 0x1u;
+    R(3) = R(0) + R(3);
+    R(0) = R(7) - R(5);
+    st32(base, (R(29) + 24), R(0));
+    R(10) = ((int32_t)R(3) * 365);
+    goto L_801B6220;
+    R(0) = R(0) | 0x0u;
+L_801B6218:;
+    R(10) = (R(10) + -365);
+    R(3) = (R(3) + -1);
+L_801B6220:;
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
+    if ((CR_BIT(ctx, 0))) { goto L_801B6260; }
+    R(5) = (R(3) + -1);
+    R(0) = (R(3) + 3);
+    R(5) = (((int64_t)(int32_t)R(9) * (int32_t)R(5)) >> 32);
+    { int32_t v_ = (int32_t)R(5); ctx->xer_ca = v_ < 0 && (v_ & 0x7Fu) != 0; R(7) = (v_ >> 7); }
+    { int32_t v_ = (int32_t)R(5); ctx->xer_ca = v_ < 0 && (v_ & 0x1Fu) != 0; R(5) = (v_ >> 5); }
+    R(6) = rotl32(R(5), 1) & 0x1u;
+    { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && (v_ & 0x3u) != 0; R(0) = (v_ >> 2); }
+    R(8) = rotl32(R(7), 1) & 0x1u;
+    R(5) = R(5) + R(6);
+    { uint64_t t_ = (uint64_t)(R(0)) + (0) + ctx->xer_ca; R(0) = t_; ctx->xer_ca = (t_ >> 32); }
+    R(6) = R(7) + R(8);
+    R(0) = R(0) - R(5);
+    R(0) = R(6) + R(0);
+    goto L_801B6264;
+L_801B6260:;
+    R(0) = (0 + 0);
+L_801B6264:;
+    R(7) = R(10) + R(0);
+    cr_cmp_s(ctx, 0, (int32_t)R(31), (int32_t)R(7));
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_801B6218; }
+    R(0) = rotl32(R(3), 30) & 0xC0000000u;
+    R(6) = rotl32(R(3), 1) & 0x1u;
+    R(5) = R(0) - R(6);
+    st32(base, (R(29) + 20), R(3));
+    R(5) = rotl32(R(5), 2) & 0xFFFFFFFFu;
+    R(0) = R(31) - R(7);
+    R(5) = R(5) + R(6);
+    CR0(ctx, R(5));
+    st32(base, (R(29) + 28), R(0));
+    R(7) = (0 + 0);
+    if ((!CR_BIT(ctx, 2))) { goto L_801B62BC; }
+    R(5) = (0 + 0x51EC0000u);
+    R(5) = (R(5) + -31457);
+    R(5) = (((int64_t)(int32_t)R(5) * (int32_t)R(3)) >> 32);
+    { int32_t v_ = (int32_t)R(5); ctx->xer_ca = v_ < 0 && (v_ & 0x1Fu) != 0; R(5) = (v_ >> 5); }
+    R(6) = rotl32(R(5), 1) & 0x1u;
+    R(5) = R(5) + R(6);
+    R(5) = ((int32_t)R(5) * 100);
+    R(5) = R(3) - R(5);
+    CR0(ctx, R(5));
+    if ((!CR_BIT(ctx, 2))) { goto L_801B62E0; }
+L_801B62BC:;
+    R(5) = (0 + 0x51EC0000u);
+    R(5) = (R(5) + -31457);
+    R(5) = (((int64_t)(int32_t)R(5) * (int32_t)R(3)) >> 32);
+    { int32_t v_ = (int32_t)R(5); ctx->xer_ca = v_ < 0 && (v_ & 0x7Fu) != 0; R(5) = (v_ >> 7); }
+    R(6) = rotl32(R(5), 1) & 0x1u;
+    R(5) = R(5) + R(6);
+    R(5) = ((int32_t)R(5) * 400);
+    R(3) = R(3) - R(5);
+    CR0(ctx, R(3));
+    if ((!CR_BIT(ctx, 2))) { goto L_801B62E4; }
+L_801B62E0:;
+    R(7) = (0 + 1);
+L_801B62E4:;
+    cr_cmp_s(ctx, 0, (int32_t)R(7), 0);
+    R(7) = (0 + 0x80330000u);
+    R(7) = (R(7) + 15712);
+    if ((CR_BIT(ctx, 2))) { goto L_801B62FC; }
+    R(7) = (0 + 0x80330000u);
+    R(7) = (R(7) + 15760);
+L_801B62FC:;
+    R(6) = (0 + 12);
+    R(3) = (0 + 48);
+    R(0) = R(0) | 0x0u;
+L_801B6308:;
+    R(3) = (R(3) + -4);
+    R(6) = (R(6) + -1);
+    R(5) = ld32(base, (R(7) + R(3)));
+    cr_cmp_s(ctx, 0, (int32_t)R(0), (int32_t)R(5));
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_801B6308; }
+    R(5) = (0 + 0x88890000u);
+    st32(base, (R(29) + 16), R(6));
+    R(6) = (R(5) + -30583);
+    R(11) = (f + 32);
+    R(5) = (((int64_t)(int32_t)R(6) * (int32_t)R(4)) >> 32);
+    R(3) = ld32(base, (R(7) + R(3)));
+    R(3) = R(0) - R(3);
+    R(0) = (R(3) + 1);
+    st32(base, (R(29) + 12), R(0));
+    R(3) = R(5) + R(4);
+    { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && (v_ & 0x1Fu) != 0; R(0) = (v_ >> 5); }
+    R(5) = rotl32(R(0), 1) & 0x1u;
+    R(9) = R(0) + R(5);
+    R(0) = (((int64_t)(int32_t)R(6) * (int32_t)R(9)) >> 32);
+    R(0) = R(0) + R(9);
+    { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && (v_ & 0x1Fu) != 0; R(7) = (v_ >> 5); }
+    { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && (v_ & 0x1Fu) != 0; R(5) = (v_ >> 5); }
+    { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && (v_ & 0x1Fu) != 0; R(0) = (v_ >> 5); }
+    R(8) = rotl32(R(7), 1) & 0x1u;
+    R(6) = rotl32(R(5), 1) & 0x1u;
+    R(3) = rotl32(R(0), 1) & 0x1u;
+    R(7) = R(7) + R(8);
+    R(0) = R(0) + R(3);
+    R(5) = R(5) + R(6);
+    R(3) = ((int32_t)R(5) * 60);
+    st32(base, (R(29) + 8), R(7));
+    R(0) = ((int32_t)R(0) * 60);
+    R(3) = R(9) - R(3);
+    st32(base, (R(29) + 4), R(3));
+    R(0) = R(4) - R(0);
+    st32(base, (R(29) + 0), R(0));
+    R(0) = lr;
+}
+
 /* ================================================================== entry points
    (memory each may change: the stores only) */
 GM_HLE_INT(OSGetMEM1ArenaHi, 0, 0) { arena_get(GM_PASS, SDA_ARENA_HI_MEM1); }
@@ -197,6 +474,9 @@ GM_HLE_VOID(OSCreateAlarm, GM_ARG(0), 8)     { OSCreateAlarm(GM_PASS); }
 GM_HLE_VOID(fn_801ABA70, GM_ARG(0) + ALARM_USER_DATA, 4) { OSSetAlarmUserData(GM_PASS); }
 GM_HLE_INT(fn_801ABA80, 0, 0)                { OSGetAlarmUserData(GM_PASS); }
 GM_HLE_INT(OSCalcCRC32, 0, 0)                { OSCalcCRC32(GM_PASS); }
+GM_HLE_INT(__OSGetSystemTime, 0, 0)          { OSGetSystemTime_sys(GM_PASS); }
+GM_HLE_INT(__OSTimeToSystemTime, 0, 0)       { OSTimeToSystemTime_sys(GM_PASS); }
+GM_HLE_VOID(OSTicksToCalendarTime, GM_ARG(2), CALENDAR_TIME_SIZE) { OSTicksToCalendarTime_cal(GM_PASS); }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=os)
    Each function against its PowerPC version with random inputs, on a scratch object in the free
@@ -216,6 +496,8 @@ static uint32_t os_t_arg(char k) {
     if (k == 'L') return gm_rand() % 2 ? gm_rand() % 9 : gm_rand() % (T_SCRATCH_LEN + 1);   /* a CRC length */
     if (k == 'Z') return gm_rand() % 0x10000;                                               /* a size */
     if (k == 'A') return 1u << (gm_rand() % 7);                                             /* an alignment */
+    if (k == 'T') return T_SCRATCH + 0x100;                                                  /* an OSCalendarTime */
+    if (k == 'Q') return gm_rand() % 4 ? gm_rand() & 0x0FFFFFFF : gm_rand();                 /* a tick count's high word */
     return 0xDEADBEEFu;
 }
 static const gm_test_t os_tests[] = {
@@ -234,6 +516,9 @@ static const gm_test_t os_tests[] = {
     GM_TEST(OSGetMEM1ArenaLo, GMV_RET, "!"),
     GM_TEST(OSSetArenaLo, 0, "!h"),
     GM_TEST(OSSetArenaHi, 0, "!h"),
+    GM_TEST(__OSGetSystemTime, GMV_RET, "!"),
+    GM_TEST(__OSTimeToSystemTime, GMV_RET, "!Qh"),
+    GM_TEST(OSTicksToCalendarTime, 0, "!QhT"),
 };
 static void os_selftest(GM_CTX) {
     static int done; if (done) return; done = 1;

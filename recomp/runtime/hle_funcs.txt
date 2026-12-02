@@ -11312,3 +11312,6 @@ OSCreateAlarm
 fn_801ABA70
 fn_801ABA80
 OSCalcCRC32
+__OSGetSystemTime
+__OSTimeToSystemTime
+OSTicksToCalendarTime

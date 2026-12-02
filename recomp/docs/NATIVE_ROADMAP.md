@@ -158,9 +158,14 @@ step, since the SDK's timing changes):
    Yield / mutexes / message queues, the run queue native, switches only at those calls.
 5. Then A1: GX at the API level (and the EFB copy path, the largest single cost above).
 
-**Decompiled, register-exact (stay as they are):** `gm_os.c` - 27 OS functions (arenas, time
-base, thread / alarm getters and initialisers, OSCalcCRC32); see CHANGELOG 2026-12-02. Left:
-OSTicksToCalendarTime, OSFatal, __OSGetSystemTime / __OSTimeToSystemTime (after the scheduler).
+**Decompiled, register-exact (stay as they are):** `gm_os.c` - 30 OS functions (arenas, time
+base, system time, the calendar, thread / alarm getters and initialisers, OSCalcCRC32); see
+CHANGELOG 2026-12-02. Left: OSFatal.
+
+**Note on the profiles:** they use the null renderer, which converts every EFB copy on the CPU;
+the GL renderer keeps EFB copies on the GPU (except copies into part of a larger texture), so on
+Windows the remaining costs are game code, the natives' frames, clock reads, the GX command
+parse and the GL driver.
 
 **Profile after step 2** (title -> 1-1, real time): ~12 % of a core; EFB copies 49 % of that,
 the natives' replayed prologues (gm_prologue_) 9 %, clock reads ~10 %.

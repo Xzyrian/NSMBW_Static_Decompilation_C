@@ -397,7 +397,8 @@ void wiimote_update(void) {
     remotes_update();                                       /* rt_remotes.c: real remotes come and go */
     uint64_t now = rt_emu_ns();
     if (R32(WUD_INITED) && R8(WCB + 0x708) == 2 && R32(WCB_CONN) && R32(WCB_RECV)) W8(WCB + 0x708, 3);   /* WUD "started" */
-    {   static uint64_t lt; if (getenv("RT_WUD_DEBUG") && now - lt > 1000000000ull) { lt = now;
+    {   static uint64_t lt; static int dbg = -1; if (dbg < 0) dbg = getenv("RT_WUD_DEBUG") != NULL;   /* (cached: this runs at every poll) */
+        if (dbg && now - lt > 1000000000ull) { lt = now;
             rt_log("wud", "inited %u status %u connectable %d conncb %08X recvcb %08X", R32(WUD_INITED), R8(WCB + 0x708), wud_connectable, R32(WCB_CONN), R32(WCB_RECV)); } }
     for (int i = 0; i < NWM; i++) update_one(&W[i], now);
     in_update--;

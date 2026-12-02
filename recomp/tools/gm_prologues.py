@@ -18,7 +18,9 @@ RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.
           # (instance 2: the boss module d_en_bossNP, linked: gm_eb_boss.c)
           (0x80B1CA50, 0x80B74000),
           # (instance 2: the player family and the world map in the DOL: gm_pf_family.c, gm_wmc_worldmap.c)
-          (0x8014A6F0, 0x8015F4F0), (0x800D1500, 0x800D8400), (0x800CAA10, 0x800CCA40), (0x800F32F0, 0x80106DF0)]
+          (0x8014A6F0, 0x8015F4F0), (0x800D1500, 0x800D8400), (0x800CAA10, 0x800CCA40), (0x800F32F0, 0x80106DF0),
+          # (track A: the OS library's functions that stay, gm_os.c)
+          (0x801A9000, 0x801BB000)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')
@@ -38,12 +40,15 @@ for src in glob.glob('runtime/gm_*.c'):
 out = []
 FN = r'''
 uint32_t gm_psq_last_;
-uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
-    gm_psq_last_ = 0;
+static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */
+static const gm_prologue_t *gm_prologue_find_(uint32_t addr) {
     int lo = 0, hi = gm_prologue_count - 1;
-    const gm_prologue_t *p = 0;
-    while (lo <= hi) { int m = (lo + hi) / 2; if (gm_prologues[m].addr == addr) { p = &gm_prologues[m]; break; } if (gm_prologues[m].addr < addr) lo = m + 1; else hi = m - 1; }
-    if (!p) { static int bad; if (bad++ < 8) rt_log("gm", "GM_FN: no prologue for %08X", addr); return 0; }
+    while (lo <= hi) { int m = (lo + hi) / 2; if (gm_prologues[m].addr == addr) return &gm_prologues[m]; if (gm_prologues[m].addr < addr) lo = m + 1; else hi = m - 1; }
+    static int bad; if (bad++ < 8) rt_log("gm", "GM_FN: no prologue for %08X", addr);
+    return &gm_no_prologue_;
+}
+static uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, const gm_prologue_t *p) {
+    gm_psq_last_ = 0;
     if (!p->size) return 0;
     uint32_t sp = ctx->r[1], n = sp - p->size, psq = 0;
     for (int i = 0; i < p->n; i++) {
@@ -59,6 +64,14 @@ uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
     ctx->r[1] = n;
     gm_psq_last_ = psq;
     return p->size;
+}
+uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
+    return gm_prologue_replay_(ctx, base, gm_prologue_find_(addr));
+}
+/* (GM_FN's: the entry looked up once per call site - the binary search was 9 % of a profile) */
+uint32_t gm_prologue_c_(ppc_context *ctx, uint8_t *base, uint32_t addr, const void **cache) {
+    if (!*cache) *cache = gm_prologue_find_(addr);
+    return gm_prologue_replay_(ctx, base, (const gm_prologue_t *)*cache);
 }
 '''
 for f in sorted(glob.glob('out/recomp_*.c')):
