@@ -57,3 +57,20 @@ void hle_OSGetResetCode(ppc_context *ctx, uint8_t *base) {
 
 void hle_IPCReadReg(ppc_context *ctx, uint8_t *base)  { (void)base; ctx->r[3] = 0; }
 void hle_IPCWriteReg(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; }
+
+/* OSFatal(GXColor *fg, GXColor *bg, const char *msg) - track A: the SDK stops the game and draws
+   the message over a coloured screen with its own GX / VI set-up, forever. Here it is the
+   runtime's fatal error (the log, the backtrace, a message box on Windows) with the game's text.
+   Callers: OSInit (console checks) and the disc library's error messages (__DVDShowFatalMessage,
+   __DVDCheckDevice). The message is the console's text (ASCII for the English one); other bytes
+   are shown as '?'. */
+#define FATAL_MSG_MAX 480
+void hle_OSFatal(ppc_context *ctx, uint8_t *base) {
+    (void)base;
+    char msg[FATAL_MSG_MAX + 1]; int n = 0;
+    uint32_t p = ctx->r[5];
+    if (p >= 0x80000000u && p < 0x94000000u)
+        for (; n < FATAL_MSG_MAX; n++) { uint8_t c = R8(p + (uint32_t)n); if (!c) break; msg[n] = (c == '\n' || (c >= 0x20 && c < 0x7F)) ? (char)c : '?'; }
+    msg[n] = 0;
+    rt_fatal("the game stopped with an error (OSFatal, from %08X %s):\n%s", ctx->lr, rt_func_name(ctx->lr, NULL), n ? msg : "(no message)");
+}

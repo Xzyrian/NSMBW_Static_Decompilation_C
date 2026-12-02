@@ -160,7 +160,11 @@ step, since the SDK's timing changes):
 
 **Decompiled, register-exact (stay as they are):** `gm_os.c` - 30 OS functions (arenas, time
 base, system time, the calendar, thread / alarm getters and initialisers, OSCalcCRC32); see
-CHANGELOG 2026-12-02. Left: OSFatal.
+CHANGELOG 2026-12-02. OSFatal: replaced by the runtime's fatal error (rt_os.c).
+
+**Worth of the rest (measured 2026-12-02):** all recompiled code, the scheduler included, is
+under 2 % of the samples (~0.2 % of a core); the GX command parse ~9 % (~1 % of a core). Steps 4
+(native scheduler) and A1 (GX API) are structural work now, not speed.
 
 **Note on the profiles:** they use the null renderer, which converts every EFB copy on the CPU;
 the GL renderer keeps EFB copies on the GPU (except copies into part of a larger texture), so on

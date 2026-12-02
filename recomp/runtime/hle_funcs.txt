@@ -11283,6 +11283,8 @@ fn_80106D60
 InsertAlarm
 fn_801AB640
 PPCMtdec
+# track A: the fatal-error screen as the runtime's fatal error (rt_os.c)
+OSFatal
 
 # track A: the OS functions that stay, decompiled register-exact (gm_os.c)
 OSGetMEM1ArenaHi

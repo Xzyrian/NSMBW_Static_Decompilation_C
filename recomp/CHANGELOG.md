@@ -6,6 +6,20 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: OSFatal as the runtime's fatal error; what the rest of track A is worth
+
+- **OSFatal** (`runtime/rt_os.c`, hle): the SDK stops the game and draws the message with its
+  own GX / VI set-up; here it is `rt_fatal` (log, backtrace, a message box on Windows) with the
+  game's text. Callers: OSInit, __DVDShowFatalMessage, __DVDCheckDevice. Not reached in play;
+  the replay is identical to the build before.
+- **Measured for the rest of the list** (title -> 1-1, real time): all recompiled code together,
+  the OS scheduler included, is under 2 % of the profile samples (~0.2 % of a core); the GX
+  command parse / vertex sizing that A1 would remove ~9 % (~1 % of a core). The native
+  scheduler and GX at the API level are now about structure (no interrupts / polls, a GX layer
+  of our own), not speed.
+
+---
+
 ## 2026-12-02 - Claude: system time and the calendar decompiled; the native functions' frame lookup cached; a per-poll getenv
 
 - **gm_os.c, 3 more (30 in all):** __OSGetSystemTime, __OSTimeToSystemTime,
