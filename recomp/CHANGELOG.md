@@ -6,6 +6,14 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: one Windows build script
+
+It runs as a copy in %TEMP% (cmd reads a .bat while running it, and the pull may rewrite this one).
+.gitattributes: *.bat checked out with CRLF (cmd's goto/label search can miss labels in LF batch
+files). The old _claude_update_build_run.bat can be deleted.
+
+---
+
 ## 2026-12-02 - Claude: the game code gets the ldexp-free psq at last; runtime names in profiles
 
 **The psq fix never reached the game code.** The laptop's 0.1.91 profile, read against the
