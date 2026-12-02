@@ -6,6 +6,25 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: the OS idle loop native (A2 step 2) - CPU use down about twelvefold
+
+- **What:** `idle_native` in `runtime/rt_core.c`. SelectThread's idle loop (no thread
+  runnable: interrupts on, spin while RunQueueBits is 0) spun as PowerPC code with a poll every
+  256 passes, each reading the clock; the old idle_wait only slept when the next event was more
+  than 1 ms away, which WPAD's 1 ms alarm never allowed. Now the loop's first poll raises every
+  due event where the loop stands (native device events, OS alarms, the decrementer) and sleeps
+  until the next one, waking 0.4 ms early; deterministic mode jumps the virtual clock instead.
+  The loop then ends at its own next check. `RT_NATIVE_IDLE=0`: the old loop.
+- **Measured** (Linux, null renderer, 60 s of title + attract demos, real time): 15,027 CPU
+  samples -> 1,255; 60 fps in both; audio at 32,000 samples/s in both; SelectThread was 48 % of
+  the samples before, gone after - EFB copies are now the largest cost.
+- **Checked:** the singleplayer input to 1-1 and back (same scenes), the 4-player select with
+  fake remotes (Toadsworth / Daisy / Rosalina chosen), two deterministic runs identical over
+  5,718 fields.
+- **Next:** A2 step 3 (cheaper polls), then threads on a native scheduler.
+
+---
+
 ## 2026-12-02 - Claude: track A resumes - OS alarms without the decrementer (A2 step 1)
 
 - **User:** decompilation next, platform first; after discussion: replace the platform layers

@@ -38,7 +38,7 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
 - [~] **Native port: from emulation to a decompiled PC port** (user, 2026-10-16: performance,
   - [~] track A resumed (user, 2026-12-01: platform first, replace the SDK layers directly;
     decompile register-exact only what stays). A2 step 1 done: alarms without the decrementer
-    (`rt_osalarm.c`). Next: the idle loop, cheaper polls, native thread scheduler, then GX at the
+    (`rt_osalarm.c`); step 2 done: the idle loop native (CPU ~12x lower at 60 fps). Next: cheaper polls, native thread scheduler, then GX at the
     API level (docs/NATIVE_ROADMAP.md "Status, track A (2026-12-02)"); the platform functions
     that stay (arena, CRC, calendar, fatal screen) decompiled register-exact
   modding and principle; online play may be taken apart) - `docs/NATIVE_ROADMAP.md`.

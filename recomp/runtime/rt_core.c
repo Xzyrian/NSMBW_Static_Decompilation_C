@@ -810,12 +810,15 @@ void ppc_poll(ppc_context *ctx, uint8_t *base) {
     ppc_poll_dispatch(ctx, base);
     ppc_poll_foreign += ppc_poll_counter - c0;
 }
+static void take_native_events(ppc_context *ctx, uint8_t *base) {
+    static int reg; if (!reg) { reg = 1; rt_register_native(EV_HANDLER, ev_dispatch); }
+    take_exception_at(ctx, base, EXC_EXTERNAL, EV_HANDLER);
+}
+static int idle_native(ppc_context *ctx, uint8_t *base);
 static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base) {
     /* (no hardware interrupts any more - track A: every device library is native and completes
        through native events) */
-    if (ev_n) {                                              /* native events (completion callbacks) */
-        static int reg; if (!reg) { reg = 1; rt_register_native(EV_HANDLER, ev_dispatch); }
-        take_exception_at(ctx, base, EXC_EXTERNAL, EV_HANDLER); return; }
+    if (ev_n) { take_native_events(ctx, base); return; }    /* native events (completion callbacks) */
     {   uint32_t fire = osalarm_due();                       /* OS alarms (rt_osalarm.c): the head is due */
         if (fire) { take_exception_at(ctx, base, EXC_DECREMENTER, fire); return; } }
     if (dec_armed && (int64_t)(rt_tb_now() - dec_deadline) >= 0) {
@@ -826,7 +829,65 @@ static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base) {
         return;
     }
     if (defer_mode > 0) maybe_force_resched(ctx, base);
-    idle_wait(ctx);
+    if (!idle_native(ctx, base)) idle_wait(ctx);
+}
+
+/* ---- the OS idle loop, native (track A2 step 2, docs/NATIVE_ROADMAP.md)
+ * When no thread can run, the SDK's SelectThread sets the current thread to none, enables
+ * interrupts and spins until an interrupt puts a thread on the run queue:
+ *     do { OSEnableInterrupts(); while (!RunQueueBits) ; OSDisableInterrupts(); } while (!RunQueueBits);
+ * Spun as PowerPC code that is a poll every 256 passes, each reading the clock, and - with
+ * WPAD's 1 ms alarm always less than 1 ms away - idle_wait never got to sleep. Here the first
+ * poll of that loop does the waiting itself: it raises every event that is due (native device
+ * events, OS alarms, the decrementer) where the loop stands, as the interrupts would, and
+ * sleeps until the next one, until a thread is runnable; then the loop ends at its next check.
+ * Deterministic mode jumps the virtual clock to the next event instead of sleeping.
+ * RT_NATIVE_IDLE=0: the old spinning loop. */
+#define SDA_RUNQUEUEBITS  (-20344)               /* SelectThread's RunQueueBits (r13 + n) */
+#define OS_CURRENT_THREAD 0x800000E4u            /* OSThread * running (0: idle) */
+#define IDLE_WAKE_EARLY_NS 400000ull              /* sleeps end this early (timer granularity) */
+static int native_idle = -1;
+uint64_t g_idle_native_waits;                    /* stats */
+static uint64_t next_event_ns(void) {             /* emulated-clock ns of the next timed event */
+    uint64_t now = rt_emu_ns(), next = hw_next_event_ns();
+    if (dec_armed) {
+        int64_t dt = (int64_t)(dec_deadline - rt_tb_now());
+        uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ + 1;
+        if (dn < next) next = dn;
+    }
+    {   int64_t dt = osalarm_ticks_until();
+        if (dt != INT64_MAX) { uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ + 1; if (dn < next) next = dn; } }
+    return next;
+}
+static int idle_native(ppc_context *ctx, uint8_t *base) {
+    if (native_idle < 0) { const char *e = getenv("RT_NATIVE_IDLE"); native_idle = !(e && *e == '0'); if (!native_idle) rt_log("cpu", "native idle off (RT_NATIVE_IDLE=0)"); }
+    uint32_t sda = ctx->r[13];
+    if (!native_idle || !sda_ok(sda) || R32(OS_CURRENT_THREAD) != 0 || cur->npoll || R32(sda + SDA_RUNQUEUEBITS)) return 0;
+    for (;;) {
+        hw_update();
+        if (ev_n) take_native_events(ctx, base);
+        else {
+            uint32_t fire = osalarm_due();
+            if (fire) take_exception_at(ctx, base, EXC_DECREMENTER, fire);
+            else if (dec_armed && (int64_t)(rt_tb_now() - dec_deadline) >= 0) { dec_armed = 0; take_exception(ctx, base, EXC_DECREMENTER); }
+            else {                                      /* nothing due: wait for the next event */
+                uint64_t next = next_event_ns();
+                g_idle_native_waits++;
+                if (g_det) {
+                    g_vt_ns = next > g_vt_ns ? next : g_vt_ns + VT_POLL_NS;
+                    det_pace();
+                } else {
+                    uint64_t now = rt_emu_ns();
+                    if (next > now + IDLE_WAKE_EARLY_NS + 100000ull) {
+                        uint64_t ns = next - now - IDLE_WAKE_EARLY_NS; if (ns > 4000000ull) ns = 4000000ull;
+                        plat_idle_wait(ns); g_idle_sleep_ns += ns;
+                    }
+                }
+                continue;
+            }
+        }
+        if (R32(sda + SDA_RUNQUEUEBITS) || R32(OS_CURRENT_THREAD) != 0) return 1;
+    }
 }
 
 

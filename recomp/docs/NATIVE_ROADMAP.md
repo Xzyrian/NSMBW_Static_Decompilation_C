@@ -144,8 +144,14 @@ step, since the SDK's timing changes):
    ignored presses, half the frame rate): the SDK's DecrementerExceptionHandler saves the
    interrupted registers into the thread's context before the callback - going through it
    keeps that.
-2. **The idle loop**: when no thread can run, SelectThread spins through poll points; the
-   runtime should wait natively for the next event (alarm, native device event, VI) instead.
+2. **The idle loop - done** (`idle_native`, rt_core.c): when no thread can run, SelectThread's
+   loop (`while (!RunQueueBits)`) spun as PowerPC code, a poll every 256 passes with clock
+   reads - and with WPAD's 1 ms alarm always under 1 ms away the old idle_wait never slept.
+   Now its first poll raises every due event in place (native device events, alarms, the
+   decrementer) and sleeps until the next one (deterministic mode: jumps the virtual clock),
+   until a thread is runnable. Title + attract demos, 60 s real time: 15,027 CPU samples ->
+   1,255 (about 25 % of a core -> 2 %), 60 fps either way, audio exact, the CPU now sleeps
+   ~10.8 ms of each 16.7 ms frame. `RT_NATIVE_IDLE=0`: the old loop.
 3. **Cheaper poll points**: no clock reads at a poll when nothing is due (the next event's
    time cached); later no polls at all where the scheduler no longer needs them.
 4. **Threads on a native scheduler**: OSCreateThread / Resume / Suspend / Sleep / Wakeup /
