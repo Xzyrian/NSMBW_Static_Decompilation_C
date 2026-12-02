@@ -45,7 +45,7 @@ the keyboard came back on BA and the character select started player 1 on Luigi.
 ## Next steps
 
 - per save file, per profile ID: lives, coins, power-up (and continues / equipment) instead of
-  per character (rt_mod.c save conversion, the module's per-type arrays); per-save stats;
+  per character (the game's per-type arrays, daPyMng_c::mRest[4] ...); per-save stats;
 - counting the stats (deaths: daPyMng_c::startMissBGM; level clears: setDemoGoal; coins:
   dMultiMng_c::incCoin - address to find), for the PC's own players only;
 - the username over each player in the game (multiplayer only);

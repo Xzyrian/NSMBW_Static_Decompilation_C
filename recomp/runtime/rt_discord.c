@@ -150,7 +150,7 @@ static void *conn_thread(void *arg)
 #define G_GAME_MODE        0x8042A204u      /* dScStage_c::m_gameMode (2 = title) */
 #define G_STAGE_INSTANCE   0x8042A1C8u      /* dScStage_c::m_instance: +0x120C world, +0x120D stage */
 #define G_WMAP_WORLD       0x8042A24Du      /* dScWMap_c::m_WorldNo */
-#define MOD_PY_ENTRY       0x8185E890u      /* daPyMng_c::mPlayerEntry[8] */
+#define PY_ENTRY           0x80354E50u      /* daPyMng_c::mPlayerEntry[4] */
 enum { SC_WORLD_MAP = 3, SC_STAGE = 5, SC_OPENING = 8, SC_GAME_SETUP = 10 };
 const char *chars_name(int c);
 int chars_of_player(int n);
@@ -183,7 +183,7 @@ static int64_t start_time;
 static void build(char *details, int dn, char *state, int sn, int *party) {
     int scene = R16(G_NOW_SCENE);
     uint32_t mode = R32(G_GAME_MODE);
-    int players = 0; for (int i = 0; i < 8; i++) if (R32(MOD_PY_ENTRY + 4 * i)) players++;
+    int players = 0; for (int i = 0; i < RT_PLAYERS; i++) if (R32(PY_ENTRY + 4 * i)) players++;
     *party = players;
     if (scene == SC_STAGE && mode == 2) { snprintf(details, dn, "On the title screen"); *party = 0; }
     else if (scene == SC_GAME_SETUP) { snprintf(details, dn, "Getting ready"); *party = 0; }
@@ -234,7 +234,7 @@ void discord_frame(void) {
     k += snprintf(act + k, sizeof act - k, ",\"assets\":{\"large_image\":\"logo\",\"large_text\":\"New Super Mario Bros. Wii\"");
     if (cid && party > 0) { json_str(jc, sizeof jc, cname); k += snprintf(act + k, sizeof act - k, ",\"small_image\":\"%s\",\"small_text\":%s", cid, jc); }
     k += snprintf(act + k, sizeof act - k, "}");
-    if (party > 1) k += snprintf(act + k, sizeof act - k, ",\"party\":{\"id\":\"nsmbw-%d-%lld\",\"size\":[%d,8]}", my_pid(), (long long)start_time, party);
+    if (party > 1) k += snprintf(act + k, sizeof act - k, ",\"party\":{\"id\":\"nsmbw-%d-%lld\",\"size\":[%d,%d]}", my_pid(), (long long)start_time, party, RT_PLAYERS);
     k += snprintf(act + k, sizeof act - k, "}");
     LOCK();
     int changed = strcmp(act, pending) != 0;

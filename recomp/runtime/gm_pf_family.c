@@ -16841,7 +16841,8 @@ static void pf_m_5bdd0(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if ((CR_BIT(ctx, 2))) { goto L_8015BE00; }
     R(0) = (0 + 1);
-    R(0) = R(0) | 0x0u;
+    st8(base, (R(31) + 258), R(0));   /* (the boot's sound is loaded: ControllerInformationSoundWait goes on. The 8-player mod's
+                                         Riivolution patch had this store as a nop; converted from that build - the game's again) */
     R(3) = (0 + 1);
     goto L_8015BE04;
 L_8015BE00:;

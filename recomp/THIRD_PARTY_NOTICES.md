@@ -1,17 +1,12 @@
 # Third-party code
 
-## 8-player module (nsmbw-project, v0.6.5)
+## 8-player module (nsmbw-project, v0.6.5) - removed 2026-12-01
 
-The 8-player support and related features started as a separate open-source project for the
-original game, which this port builds in (see `NATIVE_PORT.md`). Its PowerPC build is
-downloaded by `tools/fetch_mod.py` into `mod/`, linked and recompiled with the game, and is being
-rewritten as native C in `runtime/` (files that are ported from it are marked in their header).
+Builds up to 0.1.81 included the 8-player module, an open-source project for the original game
+(Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/; source: https://github.com/mkwcat/nsmbw-project,
+tag v0.6.5). Its PowerPC build was linked and recompiled with the game, and parts of it were
+ported to native C in `runtime/`.
 
-- License: Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/)
-- Source code: https://github.com/mkwcat/nsmbw-project (tag v0.6.5)
-- Release: https://github.com/mkwcat/nsmbw-project/releases/download/v0.6.5/mkwcat-nsmbw.zip
-
-Under the MPL, the code ported from it (and changes to it) stays under the MPL 2.0, and anyone
-receiving the game as an executable must be told where its source code can be obtained - this
-file is where that is said. `tools/fetch_mod.py` reads the release address from the
-"Release:" line above.
+From 0.1.82 the game is back to its own 4-player code (docs/STOCK.md): the module, its archive
+and every file ported from it are gone, so builds from 0.1.82 on contain none of its code. For
+the builds that did, the source address above is where its source code can be obtained.

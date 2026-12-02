@@ -1,5 +1,9 @@
 # From emulation to a native PC port - roadmap
 
+> **2026-12-01:** the 8-player module and its ports to native C are removed (docs/STOCK.md);
+> track B's module classes are to be redone on the game's own classes (STOCK.md stage 6).
+> Track A is untouched.
+
 User, 2026-10-16: this should be a decompiled PC port, not an emulation - for performance,
 for modding, and on principle. Online play may be taken apart if it stands in the way.
 
@@ -111,6 +115,42 @@ then game classes). Both keep `hle_funcs.txt` / build lists in sync and note cha
 | A5 audio | AI + DSP native (rt_audio.c): DSP model + AX mixing (rt_ax.c), audio DMA timer. |
 | EXI | RTC / SRAM native (rt_exi.c). |
 | A6 | Done: the register emulation (PI, VI, DSP/AI, EXI, SI, IPC, CP/PE) is deleted; `rt_hw.c` keeps the field clock and the GX write-gather pipe. `RT_MMIO_STRICT=1` makes any other register access fatal, `RT_MMIO_INVENTORY=file` lists them. Remaining "emulated" pieces: the GX command stream (vertices, model display lists) and the OS on fibers with a decrementer deadline. |
+
+## Status, track A (2026-12-02): profile on the stock build, A2 started
+
+User, 2026-12-01: platform first; replace the SDK layers directly (no register-exact
+decompilation of code that is about to be replaced); decompile, register-exact and with named
+constants, only the platform functions that stay as they are (arena getters, CRC, calendar
+time, the fatal-error screen...).
+
+**Profile** (Linux, -O1, null renderer, real-time pacing, title -> File Select -> world map ->
+1-1; `NSMBW_PROFILE=1`, a non-PIE link, library samples resolved with ASLR off): the whole process
+used ~22 % of one core at 60 fps. Half of the samples were the test harness itself
+(`RT_AUTOPRESS` parsed on every poll: strtod / getenv / plat_buttons - not in normal play).
+Of the rest: EFB copies and their texture writes ~35 % (`gx_render_efb_copy`,
+`write_tex_texel`), game code ~17 % (recompiled + natives + replayed prologues), the OS idle
+loop (`SelectThread`) ~13 %, clock reads at poll points ~10 % (`rt_now_ns`, `rt_emu_ns`,
+`rt_tb_now`), the GX FIFO parse ~3 %.
+
+**A2 order** (each step switchable back, checked by deterministic replay - a new baseline per
+step, since the SDK's timing changes):
+1. **Alarms without the decrementer - done** (`rt_osalarm.c`): InsertAlarm / OSCancelAlarm
+   native (queue edits only), PPCMtdec a no-op; the runtime raises the SDK's decrementer
+   exception itself when the queue's head is due, so the SDK's handler still fires the alarms
+   (one per exception, periodic re-insert, exception context). Idle waits sleep until the next
+   alarm. `RT_NATIVE_ALARMS=0`: the old decrementer path. NSMBW sets two alarms, both periodic:
+   WPAD's 1 ms manager (fn_801DF550) and a 6.67 ms one (fn_80270C20).
+   A first version fired the handler from a native frame of its own and broke input (the game
+   ignored presses, half the frame rate): the SDK's DecrementerExceptionHandler saves the
+   interrupted registers into the thread's context before the callback - going through it
+   keeps that.
+2. **The idle loop**: when no thread can run, SelectThread spins through poll points; the
+   runtime should wait natively for the next event (alarm, native device event, VI) instead.
+3. **Cheaper poll points**: no clock reads at a poll when nothing is due (the next event's
+   time cached); later no polls at all where the scheduler no longer needs them.
+4. **Threads on a native scheduler**: OSCreateThread / Resume / Suspend / Sleep / Wakeup /
+   Yield / mutexes / message queues, the run queue native, switches only at those calls.
+5. Then A1: GX at the API level (and the EFB copy path, the largest single cost above).
 
 ## Status, track B (2026-10-17, instance 2)
 

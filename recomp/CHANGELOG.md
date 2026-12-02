@@ -6,6 +6,152 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: track A resumes - OS alarms without the decrementer (A2 step 1)
+
+- **User:** decompilation next, platform first; after discussion: replace the platform layers
+  directly (step 3), decompiling register-exact only the platform functions that stay.
+- **Profile of the stock build** (docs/NATIVE_ROADMAP.md, "Status, track A (2026-12-02)"):
+  ~22 % of one core at 60 fps on Linux; EFB copies ~35 % of the real work, game code ~17 %, the
+  OS idle loop ~13 %, clock reads at polls ~10 %. Half the raw samples were `RT_AUTOPRESS`
+  parsing (test harness only).
+- **`runtime/rt_osalarm.c` (new):** InsertAlarm and OSCancelAlarm (fn_801AB640) native - queue
+  edits only, the queue stays in guest memory; PPCMtdec does nothing; `ppc_poll` raises the
+  decrementer exception (the SDK's DecrementerExceptionHandler, 801AB990) when the queue's
+  head is due (`osalarm_due`), and both idle waits sleep until the next alarm
+  (`osalarm_ticks_until`). `RT_NATIVE_ALARMS=0`: the old path. `RT_ALARM_LOG=n` logs inserts.
+  hle_funcs.txt: InsertAlarm, fn_801AB640, PPCMtdec. build.py / build_linux_clang.sh: rt_osalarm.
+- **Found on the way:** firing the handler from a native frame (without the SDK handler's
+  register save into the interrupted context) made the game drop input and run at half rate;
+  raising the SDK's own exception handler fixed it.
+- **Checked:** singleplayer input title -> File Select -> world map -> 1-1 -> world map, the
+  same scenes as `RT_NATIVE_ALARMS=0`; two runs identical over 5,588 fields. New replay baseline
+  (the SDK's timing changed: no decrementer, fewer clock reads).
+- **Next:** A2 step 2, the idle loop (docs/NATIVE_ROADMAP.md).
+
+---
+
+## 2026-12-02 - Claude: the roster on stock - player 1 picks, all 12 characters with models (0.1.85)
+
+- **User:** File Select sat low with the versus buttons gone; keep all the custom characters
+  on 4 local players; player 1 picks a character too. Answers: lives per player (player n =
+  type n, the character is the look; singleplayer lives follow the save), keep Toadette from
+  the 8-player mod (Purple Toadette / Black / Orange Toad dropped), duplicates Smash-style later
+  (TODO).
+- **File Select:** the game's own (position, Free-for-All / Coin Battle).
+- **Setup flow (`rt_gamesetup.c`):** the module-era flow ported to the stock layout offsets:
+  Singleplayer / Multiplayer -> File Select -> character select (1 card / 4 cards) -> game, fades
+  with the UI in place, "Settings +", singleplayer Start Game centred. Stock natives used:
+  1AAFE0, 1AB1B0, 1AB280, 1AB570 (scene), 33A30, 33D60, 32A00 (card 0, see below), 33DA0,
+  343F0, 345C0, 2DF0.
+- **Player 1's card.** Stock treats card 0 as a frameless fixed Mario; four places skip it:
+  - initializeState_OnStageAnimeEndWait (33A30): card 0 started like the others;
+  - initializeState_NowEntrantRecruit (33D60): card 0's "anime end" flag set too (it sat in
+    OnStageAnimeEndWait);
+  - InitialSetup writes `mSetupPlayers[0] = 0` (remote 1 owned by card 0): cleared, else
+    updateRemocon never offers channel 0 and player 1 can't join;
+  - setCcLytPosition (32A00) places cards 1-3: run once more with card 0's parts in slot 1, so
+    its Base / Contents / Indicator / Arrow sit on its slot (its Contents was at -137,-20, off
+    the card - the "blank card": no portrait, no lives).
+  Found with `RT_LYTDUMP_AT=n` (new, rt_lyt.c: every layout drawn on frame n with the panes'
+  visibility and positions).
+- **Roster (`rt_chars.c`):** 12 characters walk on every card; portraits from
+  ui/characters (Mario's now from the 8-player archive: the stock layout has none); the figure
+  that jumps in is rebuilt as the character (`charmdl_rebuild_2d`: delete the 2D player's model
+  manager, run da2DPlayer_c::loadPlayer again). `chars_model_of_type(t)` = player t's character
+  (was: looked up through mPlayerType, which holds the stock {0,1,3,2} until the select closes -
+  P3's Rosalina showed as a blue Toad).
+- **Models (`rt_charmdl.c`, rewritten):** construct (800D6D10) builds the character's model
+  class; loadResources (800D32F0) points Toad-rig characters at the mods' files; setColorType
+  (800BCEE0) gives Toadsworth the Black Toad frames. Toadette: her model and animations renamed
+  to the Toad's names by `tools/brres_rename.py` (new; dictionaries rebuilt, `--check` proves the
+  rebuild on all mod files) via `tools/import_char_mods.py` (now also reads game/mod/nsmbw-8p.arc
+  on its own: Toadette's files, Mario's portrait). Model files moved to 0x93800000 (top of MEM2,
+  IOS's; 8 MB) - all mods together are 4.4 MB, more than the old 4 MB at 0x81C00000.
+- **Checked:** Linux headless (sw renderer): singleplayer walk to Toadette -> world map -> 1-1;
+  Goomba; multiplayer 4 cards with fake remotes, Toadsworth / Daisy / Rosalina in the select and
+  on the world map; repeat runs identical.
+- **Open:** HUD life icons, voices, title figures, the world map's own player select (stock: P1
+  no card), duplicates (TODO), Toadette's own idle and head height, SMW / SM64 styles. The user
+  needs to run `python tools/import_char_mods.py` once (or a build, if it runs it) to get
+  game/mod/characters/toadette/.
+
+---
+
+## 2026-12-01 - Claude: back to stock - the 8-player mod removed (stage 1 of `docs/STOCK.md`; 0.1.82)
+
+- **User:** strip the 8-player mod out completely; back to the game's own 4 players. Stage 1 of
+  the plan (docs/STOCK.md: a stock build that boots and plays) is done; stage 2 is started.
+- **Build / tools.** `tools/recomp.py` has no module path any more: no `load_mod`, no dual
+  (`g_mod_on`) words, no mid-function entries for replaced functions, no `recomp_mod.h`, no
+  `--no-mod`. `build.py` / `tools/gen.sh` generate from the game alone (no fetch / link of the
+  module) and deploy only `orig/main.dol` (no `orig/d_project.bin`, `mod/nsmbw-8p.arc`).
+  `tools/gm_prologues.py`: the module's ranges and its mod-wrapper parsing are gone;
+  `runtime/gm_prologue.c` regenerated (5,062 entries: the old file's 5,063 game entries but
+  0x80930000, whose only user was a deleted file). Removed tools: link_mod, mod_patches, mod_funcs,
+  fetch_mod, check_hle_mod, mod_class_funcs, mod_source_names, native_port_status (+
+  NATIVE_PORT.md). Generated chunks: the module made 103 (`recomp_000`-`102.c`), the game alone
+  makes 99 - the first Windows build linked the stale `recomp_099`-`102` (undefined `..._entry_...`
+  symbols). `recomp.py` now removes chunk files it doesn't write, `build.py` links only the objects
+  of today's sources and runtime list, `build_linux_clang.sh` drops chunk objects without a source.
+- **hle_funcs.txt.** 676 names that only exist in the module (`mod_`, `mfn_`, `ctor_`, `ext_`,
+  `find_code_region`) out, plus fn_8015BB20 (the module's start), fn_2_1AB1B0, fn_2_1AB280,
+  fn_2_2DF0 (the module flow's setup scene); 28 now-empty section headings removed.
+- **Removed runtime files:** rt_mod.c, rt_title.c (it only patched the module's title code; the
+  game's own title already does what it forced) and the module's versions: gm_mj2d_game,
+  gm_mj2d_header, gm_save_mng, gm_info, gm_py_mng, gm_py_demo, gm_py_key, gm_py_player,
+  gm_d_gamedisplay, gm_d_fukidashi, gm_d_fukidashi_info, gm_d_gamecom, gm_d_nand,
+  gm_d_sc_wmap, gm_d_sc_stage, gm_d_wm_se, gm_d_wm_subplayer, gm_d_wm_map, gm_d_wm_player,
+  gm_d_course_guide, gm_d_course_manager, gm_d_select_player, gm_d_continue, gm_d_stock_item,
+  gm_d_multi_course, gm_d_staff_credit, gm_d_small_score, gm_mj_conv (their only callers were
+  each other). The game's own versions of those classes run recompiled.
+- **Changed runtime files:**
+  - gm_d_actor / gm_d_enemy / gm_d_enemy_death / gm_d_player / gm_d_player_base / gm_s_state:
+    the `g_mod_on` branches go - only the game's path (4 players, the game's tables, the game's
+    sStateID_c / changeState).
+  - rt_chars.c: the stock roster - Mario, Luigi, Ala Gold (yellow Toad), Buckenberry (blue
+    Toad) - on the game's `daPyMng_c::mPlayerType[4]`; the roster hooks on the module's
+    character select are gone (STOCK.md stages 2/4). rt_charmdl.c: only the Toad addon model on
+    the Toad bodies (the hook on the game's loadResources); Daisy / Rosalina needed the
+    module's bodies. rt_retro.c, rt_discord.c: the game's player tables, 4 players.
+  - rt_gamesetup.c: the game's setup scene runs (File Select -> Select Players -> 4-card
+    select); kept: Singleplayer's File Select (no versus buttons, "Back 1"), the "character
+    select is up" signal for online hosting (a wrapper on the game's ConnectionCheck), the
+    picture region. `rt_gcall_` moved to rt_core.c.
+  - rt_remotes.c: 4 slots (`RT_PLAYERS`, rt.h); the GameCube-port translation, its test switch
+    `RT_GC_TEST` and players 5-8 lights are gone; the game's player of a slot from
+    `dConnect_c` +4 (the module's class had it at +12). rt_si.c: the ports are always empty;
+    the module's SI copies' natives are gone. rt_menu.c: title players, Controls rows and Who's
+    playing? rows for 4. rt_disc.c: no archive added to the FST. rt_core.c: no mod_load; the
+    mod's gameplay options stay in settings.ini, marked "not active yet (stage 5)".
+- **Bug 1, from the mod build (gm_pf_family.c).** The mod build applied its 3 Riivolution memory
+  patches without checking their "original" words (which didn't match), and part 118's converter
+  ran on that code: `fn_8015BDD0` (the boot step that sets "scene sound loaded", +0x102) had its
+  store as a nop. With the module gone the boot hung on the controller screen
+  (`dScBoot_c::StateID_ControllerInformationSoundWait`). The store is back. The other two
+  patched functions (dGraph_c::create, fn_800E4B60) have no natives.
+- **Bug 2, hidden by the module (rt_wiimote.c).** A real remote taking over a channel
+  (`real_attach`) cut off a calibration / extension read the emulated remote was answering, so
+  WPAD's set-up never finished (`WPADProbe` -2, the game's `dConnect_c` stayed in Shutdown and
+  players 2-4 couldn't join). The module's connection code had been disconnecting such remotes.
+  Now the read is finished first. Also matters for real remotes on Windows (docs/WIIMOTES.md).
+- **Checks (Linux headless, clang -O1, deterministic; frames from the software renderer):**
+  boot -> title with the game's four players -> Singleplayer -> File Select (no versus
+  buttons) -> Select Players -> world map -> 1-1 played (deaths back to the map); the 1-1 clear
+  (RT_TEST_POS warp at frame 5400 + jumps) opens and enters 1-2; Select Players 4 -> players
+  2-4 join on fake remotes (Luigi, yellow Toad, blue Toad) -> Start Game -> world map with four
+  lives -> 1-1 with four players; with the keyboard in slot 1 a 4th remote gets no slot; two
+  runs of the 4-player input: 9,288 fields, 0 differ. Windows (zig, x86_64-windows-gnu): every
+  runtime file and the generated code compile (link: see below).
+- **Open / lost until later stages:** the Singleplayer / Multiplayer -> character select flow
+  and "Settings +" (stage 2); saves are the game's `wiimj2d.sav` - `nsmbw-save.json` (the
+  module's) is not read and left as it is (stage 3); the roster's extra characters and their
+  models (stage 4; `retro_mario = 1` still works); the mod's options (stage 5); online at 4
+  players (the packets still carry 8 button words). Save states from before don't load.
+  The old A/B hashes (`out/ab_*`, `tools/ab_inputs`) were made with the module's flow: new
+  baselines are needed (the inputs' button timings also differ in the game's own menus).
+
+---
+
 ## 2026-12-01 - Claude: menus - no "Game" entry, no Game Select (`rt_menu.c`, `rt_gamesetup.c`)
 
 - **User:** remove the title list's "Game" option (there is no SMB3 port) and the "Select a

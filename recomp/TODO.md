@@ -16,14 +16,31 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
   - [ ] maybe: the character select out of the menu path - the character set on the side
     (e.g. from the profile's preferred character, changeable any time) for a smoother start.
     Not the focus yet.
-- [ ] **Back to stock: the 8-player mod removed** (user, 2026-12-01) - `docs/STOCK.md` (plan,
+- [~] **Back to stock: the 8-player mod removed** (user, 2026-12-01) - `docs/STOCK.md` (plan,
   six stages). Online 4 for now; extra characters, JSON saves and the mod's options stay (in our
   own code).
+  - [x] stage 1: the module out of the build and the runtime; the game's own 4 players (0.1.82,
+    CHANGELOG 2026-12-01 "back to stock")
+  - [x] stage 2: menus on the game's own setup scene - File Select stock (Free-for-All / Coin
+    Battle back), Singleplayer / Multiplayer straight to the character select, player 1 picks
+    too (0.1.85)
+  - [ ] stage 3: saves as JSON in our code (until then: `wiimj2d.sav`; `nsmbw-save.json` isn't read)
+  - [~] stage 4: the roster on the game's select - done: all 12 on the 4 players' types,
+    character = look (models: Toadette, Toadsworth, Daisy, Rosalina, Goomba as Toad-rig models;
+    0.1.85, docs/CHARACTERS.md "On stock"). Open: HUD / world-map icons, voices, the world map's
+    own select, title figures, duplicates (below)
+  - [ ] stage 5: the mod's options in our code
+  - [ ] stage 6: track B's module classes redone on the game's own classes
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back
   to the game's own 4-player limit.
 - [~] **Native port: from emulation to a decompiled PC port** (user, 2026-10-16: performance,
+  - [~] track A resumed (user, 2026-12-01: platform first, replace the SDK layers directly;
+    decompile register-exact only what stays). A2 step 1 done: alarms without the decrementer
+    (`rt_osalarm.c`). Next: the idle loop, cheaper polls, native thread scheduler, then GX at the
+    API level (docs/NATIVE_ROADMAP.md "Status, track A (2026-12-02)"); the platform functions
+    that stay (arena, CRC, calendar, fatal screen) decompiled register-exact
   modding and principle; online play may be taken apart) - `docs/NATIVE_ROADMAP.md`.
   Split (user, 2026-10-16): track A (platform: SDK libraries native, no emulated hardware)
   instance 1; track B (game code decompiled class by class) instance 2.
@@ -31,7 +48,10 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
   - [x] A3 disc/saves (DVD reads + IOS client native)  - [x] A4 input (SI/GameCube pads native; WUD native: remotes talk HID to WPAD directly, Bluetooth stack gone)  - [x] A5 audio (AI + DSP native)
   - [x] A6 hardware layer deleted: rt_hw.c is the field clock + the GX write-gather pipe; any other register access is logged (RT_MMIO_STRICT=1: fatal)
   - [~] B (instance 2, `docs/DECOMP.md`): the game code decompiled class by class, checked by
-    `RT_GM_VERIFY` / `RT_GM_SELFTEST` and A/B replays. Done: the module's save data and session
+    `RT_GM_VERIFY` / `RT_GM_SELFTEST` and A/B replays. (2026-12-01: the module's classes below - its save data,
+    session info, player / demo managers, HUD, world map, menus, player overrides, gm_mj_conv.c -
+    were removed with the module; STOCK.md stage 6 redoes them on the game's own classes.)
+    Done: the module's save data and session
     info (`dMj2dGame_c`, `dMj2dHeader_c`, `dSaveMng_c` in part, `dInfo_c`: 67 functions) and
     the complete player manager (`daPyMng_c`: 39/39, parts 61 and 77), the complete demo manager
     (`daPyDemoMng_c`: 27/27, parts 72-74), the complete speech-bubble manager and child layout
@@ -176,12 +196,19 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     Toadsworth), placeholders (retro characters) - [ ] user: better ones where wanted
   - [x] models from the mods: Toadsworth, Daisy, Rosalina (`runtime/rt_charmdl.c`)
   - [x] singleplayer: lives / power-up follow the save file whatever the character
-  - [ ] world-map figures, voices, HUD icons for Toadsworth / Daisy / Rosalina
+  - [x] world-map figures (0.1.85: the character's model on its player's type)
+  - [ ] voices, HUD icons for the extra characters
+  - [ ] **duplicates, Smash-style** (user, 2026-12-01): two players may pick the same character,
+    told apart by alternate textures (a second colour set per character). Not done: today a
+    character another entered player decided is taken. Needs per-character alternate texture
+    frames (the Toad rig's switch frames, Mario/Luigi's own sets) and the select letting a
+    taken character through with the next free alternate. Toadette: her own idle (CB_wait) and
+    head height (dKinopicoMdl_c) not carried over yet
   - [ ] per-character lives / power-ups (today per body: Retro Mario shares Mario's)
   - [ ] more than 8 player types, so no two characters share a body (today Mario and Retro Mario
     can't play together if Retro took Mario's body first)
   - [ ] save format v2 (per character; remember each slot's character)
-  - [ ] Goomba's model (from its mod) - needs a 9th body
+  - [x] Goomba's model (from its mod) - a Toad-rig model on its player's type (0.1.85)
 - [~] **Retro Mario (SMB1)** (Claude instance 2) - `docs/RETRO_MARIO.md`.
   - [x] SMB1 physics ported from the disassembly (`runtime/smb1_physics.c`, tests in
     `tools/test_smb1_physics.c`)

@@ -128,10 +128,8 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define RUMBLE_PROPEL_FLY   0x803250ECu /* "***---***---*----**-----*----**-----*-----**-----*" */
 #define STATE_PLAYER_EAT    0x80376530u /* dAcPy_c::StateID_PlayerEat */
 #define STATE_DEMO_IN_DOOR  0x80376670u /* dAcPy_c::StateID_DemoInDoor */
-#define PY_REST_MOD         0x81851D8Cu /* daPyMng_c::mRest[8] (the module's) */
-#define PY_TYPE_MOD         0x8185E93Cu /* daPyMng_c::mPlayerType[8] (the module's) */
-#define PY_REST_GAME        0x80354E90u /* (the game's own arrays, without the module) */
-#define PY_TYPE_GAME        0x80354E60u
+#define PY_REST_GAME        0x80354E90u /* daPyMng_c::mRest[4] */
+#define PY_TYPE_GAME        0x80354E60u /* daPyMng_c::mPlayerType[4] */
 /* profiles */
 #define PROF_AC_LIGHT_BLOCK 412
 #define PROF_AC_PROP_BLOCK  413
@@ -658,7 +656,7 @@ static void py_releasePoleCheck(GM_CTX, gptr self) {
 /* isNotBalloonCourse: the character has no lives left (mRest <= 0: cntlzw / rlwnm) */
 static void py_isNotBalloonCourse(GM_CTX, gptr self) {
     R(0) = gm_u8(self + AC_PLAYER_NO);
-    uint32_t type_tab = g_mod_on ? PY_TYPE_MOD : PY_TYPE_GAME, rest_tab = g_mod_on ? PY_REST_MOD : PY_REST_GAME;
+    uint32_t type_tab = PY_TYPE_GAME, rest_tab = PY_REST_GAME;
     R(5) = type_tab; R(4) = rest_tab;
     R(3) = 1; R(0) = (uint32_t)(int8_t)R(0);
     R(0) <<= 2;

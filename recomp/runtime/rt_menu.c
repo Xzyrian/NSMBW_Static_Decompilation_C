@@ -4,9 +4,8 @@
  * the copyright line fade out and a list fades in: Singleplayer / Multiplayer / Options,
  * drawn with the game's own font (taken from the "Press 2" text box). While the list is up the
  * title doesn't time out into its demo movie.
- *   Singleplayer - File Select -> character select (1 player) -> game
- *   Multiplayer  - Who's playing? -> Local / Online; Local: the same with the 8-player
- *                  character select (those screens: rt_gamesetup.c)
+ *   Singleplayer - File Select -> the game's own setup (rt_gamesetup.c) -> game
+ *   Multiplayer  - Who's playing? -> Local / Online; Local: the same, up to 4 players
  *   Options      - display, window, resolution, aspect ratio, HD textures, real Wii Remote;
  *                  saved to settings.ini; "Restart" appears when a change needs one
  * Input: the remote held sideways (d-pad moves, 2/A chooses, 1/B goes back). While our menus are
@@ -159,7 +158,8 @@ uint32_t gs_filter_buttons(uint32_t b);
 int gs_busy(void);
 void gs_layout_calc(uint32_t layout, uint32_t root, int menu_kind);
 void gs_layout_draw(uint32_t layout, uint32_t root, int menu_kind);
-/* the Controls screen opened from the character select ("Settings +") */
+/* the Controls screen over the game (menu_controls_open; the character select's "Settings +" opened
+   it until the 8-player mod was removed - to come back with docs/STOCK.md stage 2) */
 static int ctl_open; static double ctl_t; static uint32_t ctl_hold;   /* buttons held when it closed */
 
 static void set_state(int s) { tstate = s; t_state = now_s(); }
@@ -189,9 +189,9 @@ void menu_layout_calc_hook(uint32_t layout, uint32_t root) {
     gs_layout_calc(layout, root, layout_kind(root));
 }
 /* ---- title demo: players and camera ---- */
-static uint32_t title_players[8];                  /* dAcPy_c actors, from daPyMng_c::setPlayer */
+static uint32_t title_players[RT_PLAYERS];                  /* dAcPy_c actors, from daPyMng_c::setPlayer */
 void hle_setPlayer__9daPyMng_cFiP7dAcPy_c(ppc_context *ctx, uint8_t *base) {
-    if (ctx->r[3] < 8) title_players[ctx->r[3]] = ctx->r[4];
+    if (ctx->r[3] < RT_PLAYERS) title_players[ctx->r[3]] = ctx->r[4];
     orig_setPlayer__9daPyMng_cFiP7dAcPy_c(ctx, base);
 }
 static void title_trace(void) {
@@ -199,7 +199,7 @@ static void title_trace(void) {
     if (!on || g_frames_presented % 20) return;
     uint32_t bp = R32(0x80429E00);   /* dBgParameter_c::ms_Instance_p (r13-22656) */
     char buf[1200]; int n = snprintf(buf, sizeof buf, "f %llu stage %u cam %.1f,%.1f |", (unsigned long long)g_frames_presented, R32(0x8042A200), bp ? rdf(bp + 0x38) : 0, bp ? rdf(bp + 0x3C) : 0);
-    for (int i = 0; i < 8; i++) if (title_players[i]) n += snprintf(buf + n, sizeof buf - n, " p%d %.1f,%.1f sp %.2f mx %.2f", i, rdf(title_players[i] + 0xAC), rdf(title_players[i] + 0xB0), rdf(title_players[i] + 0xE8), rdf(title_players[i] + 0xF4));
+    for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i]) n += snprintf(buf + n, sizeof buf - n, " p%d %.1f,%.1f sp %.2f mx %.2f", i, rdf(title_players[i] + 0xAC), rdf(title_players[i] + 0xB0), rdf(title_players[i] + 0xE8), rdf(title_players[i] + 0xF4));
     if (title_players[0] && g_frames_presented % 200 == 0) for (int o = 0; o < 0x2400; o += 4) { float v = rdf(title_players[0] + o); if (v == 1.5f && n < 1100) n += snprintf(buf + n, sizeof buf - n, " %X", o); }
     { uint32_t bg = R32(0x80429DD0u); if (bg) n += snprintf(buf + n, sizeof buf - n, " loop %.1f..%.1f w %.1f type %u", rdf(bg + 0x8FE64), rdf(bg + 0x8FE68), rdf(bg + 0x8FEA0), R32(0x8042A208u)); }
     rt_log("tdemo", "%s", buf);
@@ -218,7 +218,7 @@ static void title_trace(void) {
 #define WALK 1.5f
 #define RUN 3.25f
 enum { CAM_FOLLOW, CAM_OUTRUN, CAM_PARKED, CAM_RUNIN };
-static int cam_mode; static float cam_x, cam_rel[8]; static uint32_t cam_freeze_count, cam_paused, cam_last_count;
+static int cam_mode; static float cam_x, cam_rel[RT_PLAYERS]; static uint32_t cam_freeze_count, cam_paused, cam_last_count;
 static int cam_held(void) { return cam_mode != CAM_FOLLOW && R32(0x8042A204u) == 2; }   /* title (game mode 2) */
 static void cam_trace(void) {
     static int on = -1; if (on < 0) on = getenv("RT_CAMTRACE") != NULL;
@@ -243,7 +243,7 @@ void hle_fn_80154F60(ppc_context *ctx, uint8_t *base) {
     float lw = rdf(bg + 0x8FEA0), lr = rdf(bg + 0x8FE68), w = screen_w();
     if (lw > 100 && cam_x + w * 0.5f > lr) {               /* past the loop's end: same view one loop back */
         cam_x -= lw;
-        for (int i = 0; i < 8; i++) if (title_players[i] && rdf(title_players[i] + 0xAC) > lr - lw * 0.5f) {   /* (not already wrapped by the game) */
+        for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i] && rdf(title_players[i] + 0xAC) > lr - lw * 0.5f) {   /* (not already wrapped by the game) */
             wrf(title_players[i] + 0xAC, rdf(title_players[i] + 0xAC) - lw); wrf(title_players[i] + 0xB8, rdf(title_players[i] + 0xB8) - lw); }
     }
     float cy = rdf(bp + 0x3C);
@@ -290,11 +290,11 @@ void hle_fn_80055810(ppc_context *ctx, uint8_t *base) {
 #define A_START_ANIM 0x800D5DD0u                   /* dPyMdlBase_c::setAnm (StartAnimOrig)(mdl, id, rate, blend, frame) */
 #define ANM_WALK 2
 #define ANM_DASH 3
-static int anm_dash[8], runin_done[8];
+static int anm_dash[RT_PLAYERS], runin_done[RT_PLAYERS];
 static int title_running(int i) { return cam_held() && (cam_mode == CAM_OUTRUN || cam_mode == CAM_PARKED || (cam_mode == CAM_RUNIN && !runin_done[i])); }
 static int title_player_of_model(uint32_t mdl) {
     if (R32(G_GAME_MODE) != MODE_TITLE) return -1;
-    for (int i = 0; i < 8; i++) if (title_players[i]) { uint32_t mm = R32(title_players[i] + 3560); if (mm && R32(mm + 4) == mdl) return i; }
+    for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i]) { uint32_t mm = R32(title_players[i] + 3560); if (mm && R32(mm + 4) == mdl) return i; }
     return -1;
 }
 void hle_StartAnimOrig(ppc_context *ctx, uint8_t *base) {
@@ -310,8 +310,8 @@ void hle_StartAnimOrig(ppc_context *ctx, uint8_t *base) {
 /* start the dash when the running starts (the game only changes animations on its own) */
 static void title_anim(ppc_context *ctx, uint8_t *base, uint32_t p) {
     if (R32(G_GAME_MODE) != MODE_TITLE) return;
-    int i; for (i = 0; i < 8 && title_players[i] != p; i++) ;
-    if (i == 8 || anm_dash[i] || !title_running(i)) return;
+    int i; for (i = 0; i < RT_PLAYERS && title_players[i] != p; i++) ;
+    if (i == RT_PLAYERS || anm_dash[i] || !title_running(i)) return;
     uint32_t mm = R32(p + 3560), mdl = mm ? R32(mm + 4) : 0;            /* dPyMdlMng_c -> dPyMdlBase_c */
     if (!mdl) return;
     static int dash = -1; if (dash < 0) { const char *e = getenv("RT_DASHANM"); dash = e ? atoi(e) : ANM_DASH; }
@@ -333,13 +333,13 @@ static int run_key;
 void hle_read__10dGameKey_cFv(ppc_context *ctx, uint8_t *base) {
     uint32_t self = ctx->r[3];
     orig_read__10dGameKey_cFv(ctx, base);
-    if (run_key && cam_held()) for (int i = 0; i < 8; i++) { uint32_t c = R32(self + 4 + 4 * i); if (c && !(cam_mode == CAM_RUNIN && runin_done[i])) W32(c + 8, R32(c + 8) | 0x200); }
+    if (run_key && cam_held()) for (int i = 0; i < RT_PLAYERS; i++) { uint32_t c = R32(self + 4 + 4 * i); if (c && !(cam_mode == CAM_RUNIN && runin_done[i])) W32(c + 8, R32(c + 8) | 0x200); }
 }
 static void cam_freeze(void) {                             /* the list opens */
     if (cam_mode == CAM_FOLLOW) {
         uint32_t bp = R32(G_BG_PARAM); if (!bp) return;
         cam_x = rdf(bp + 0x38);
-        for (int i = 0; i < 8; i++) cam_rel[i] = title_players[i] ? rdf(title_players[i] + 0xAC) - cam_x : 0;
+        for (int i = 0; i < RT_PLAYERS; i++) cam_rel[i] = title_players[i] ? rdf(title_players[i] + 0xAC) - cam_x : 0;
         cam_freeze_count = R32(G_STAGE_COUNT);
         rt_log("tdemo", "camera runs on at %.1f (players at +%.1f +%.1f +%.1f +%.1f)", cam_x, cam_rel[0], cam_rel[1], cam_rel[2], cam_rel[3]);
     }
@@ -347,8 +347,8 @@ static void cam_freeze(void) {                             /* the list opens */
 }
 static void cam_return(void) {                             /* Back: run in from the left */
     if (cam_mode != CAM_OUTRUN && cam_mode != CAM_PARKED) return;
-    float maxrel = 0; for (int i = 0; i < 8; i++) if (cam_rel[i] > maxrel) maxrel = cam_rel[i];
-    for (int i = 0; i < 8; i++) if (title_players[i]) {
+    float maxrel = 0; for (int i = 0; i < RT_PLAYERS; i++) if (cam_rel[i] > maxrel) maxrel = cam_rel[i];
+    for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i]) {
         float x = cam_x + cam_rel[i] - maxrel - 48;        /* same formation, just left of the screen */
         wrf(title_players[i] + 0xAC, x); wrf(title_players[i] + 0xB8, x);
         runin_done[i] = 0;
@@ -357,7 +357,7 @@ static void cam_return(void) {                             /* Back: run in from 
     rt_log("tdemo", "players run back in");
 }
 #define G_STAGE_TIMER 0x8042A070u                  /* dStageTimer_c::m_instance (P1 0x8042A350) (+4: mTimeValue, 4096 per second) */
-static float park_y[8]; static int park_y_set[8];
+static float park_y[RT_PLAYERS]; static int park_y_set[RT_PLAYERS];
 static uint32_t timer_val; static int timer_held;
 static void title_demo_update(void) {
     uint32_t cnt = R32(G_STAGE_COUNT);
@@ -366,11 +366,11 @@ static void title_demo_update(void) {
     float w = screen_w();
     if (cam_mode == CAM_OUTRUN) {                          /* run until past the right edge */
         int off = 1;
-        for (int i = 0; i < 8; i++) if (title_players[i]) { set_speed(i, RUN); if (rdf(title_players[i] + 0xAC) < cam_x + w + 24) off = 0; }
+        for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i]) { set_speed(i, RUN); if (rdf(title_players[i] + 0xAC) < cam_x + w + 24) off = 0; }
         if (off) { cam_mode = CAM_PARKED; rt_log("tdemo", "players off screen (timer %08X: %d)", R32(G_STAGE_TIMER), R32(G_STAGE_TIMER) ? (int)R32(R32(G_STAGE_TIMER) + 4) : -1); }
     }
     if (cam_mode == CAM_PARKED)                            /* kept just past the right edge, out of view */
-        for (int i = 0; i < 8; i++) if (title_players[i]) {
+        for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i]) {
             float x = cam_x + w + 40 + i * 24;
             wrf(title_players[i] + 0xAC, x); wrf(title_players[i] + 0xB8, x);
             if (!park_y_set[i]) { park_y[i] = rdf(title_players[i] + 0xB0); park_y_set[i] = 1; }
@@ -385,7 +385,7 @@ static void title_demo_update(void) {
         else timer_held = 0; }
     if (cam_mode == CAM_RUNIN) {                           /* each slows to a walk at its old place */
         int all = 1;
-        for (int i = 0; i < 8; i++) if (title_players[i] && !runin_done[i]) {
+        for (int i = 0; i < RT_PLAYERS; i++) if (title_players[i] && !runin_done[i]) {
             float want = cam_x + cam_rel[i], x = rdf(title_players[i] + 0xAC), d = x - want;
             uint32_t bg = R32(G_BG); float lw = bg ? rdf(bg + 0x8FEA0) : 0;
             if (lw > 100) { if (d < -lw * 0.5f) d += lw; else if (d > lw * 0.5f) d -= lw; }   /* (across the loop) */
@@ -443,7 +443,7 @@ void menu_layout_hook(uint32_t layout, uint32_t root) {
 
 /* the title's own timeout into its demo movie is held while our menus are up
    (fn_2_14800 = the title's check of dScStage frame count > 900 -> opening movie / replay) */
-/* players 2-8 get no buttons while our menus (or the title, which player 1 drives) are up */
+/* players 2-4 get no buttons while our menus (or the title, which player 1 drives) are up */
 static int online_overlay(void);
 int menu_owns_input(void) { return at_title() || tstate != T_IDLE || ctl_open || inject_until || gs_busy() || online_overlay(); }
 int menu_title_busy(void) { return tstate != T_IDLE || inject_until || cam_mode != CAM_FOLLOW; }
@@ -694,13 +694,13 @@ static uint32_t filter_buttons(uint32_t b) {
 
 /* ================================================================== drawing */
 static uint32_t with_alpha(uint32_t rgb, float a) { int v = (int)(a * 255); if (v < 0) v = 0; if (v > 255) v = 255; return (rgb & 0xFFFFFF00u) | (uint32_t)v; }
-/* ---- Controls screen (Options > Controls, or "Settings +" on the character select) ----
-   The eight player slots: each one's lights, its controller (the keyboard, a Wii Remote, or
+/* ---- Controls screen (Options > Controls; or over the game: menu_controls_open) ----
+   The four player slots: each one's lights, its controller (the keyboard, a Wii Remote, or
    none - Left/Right changes it, swapping with the slot that had that controller; rt_remotes.c
    keeps the choice) and whether it's connected. "Pair Wii Remotes" looks for remotes whose red
    SYNC button was pressed and pairs them with the PC for good (plat_wm_pair); a newly paired
    remote takes the first free slot. 2 on a remote's slot forgets it (asks first). */
-enum { CR_ROWS = 8, CR_PAIR = 8 };
+enum { CR_ROWS = RT_PLAYERS, CR_PAIR = RT_PLAYERS };
 static int ctl_sel, ctl_confirm = -1, ctl_pairing;
 static void controls_reset(void) { ctl_sel = 0; ctl_confirm = -1; if (ctl_pairing) { plat_wm_pair(0); ctl_pairing = 0; } }
 /* the next (dir +1) or previous (-1) controller for slot s */
@@ -980,11 +980,11 @@ static void online_draw(float a) {
    1's 1 goes back. rt_profiles.c keeps the profiles and which controller used which. */
 enum { PR_CHOOSE, PR_NAME, PR_CHAR, PR_READY };
 typedef struct { int active, st, choice, edit, cur, pref, err; char name[5]; uint32_t prev; } prow_t;
-static prow_t PR[8];
+static prow_t PR[RT_PLAYERS];
 static const char NAME_CHARS[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 #define CH_NEW (-2)
 #define CH_GUEST (-3)
-static int prof_taken(int i, int me) { for (int s = 0; s < 8; s++) if (s != me && PR[s].active && PR[s].st == PR_READY && PR[s].choice == i) return 1; return 0; }
+static int prof_taken(int i, int me) { for (int s = 0; s < RT_PLAYERS; s++) if (s != me && PR[s].active && PR[s].st == PR_READY && PR[s].choice == i) return 1; return 0; }
 /* the next choice (dir +1 / -1): free profiles, then New, then Guest */
 static int next_choice(int me, int cur, int dir) {
     int n = prof_count(), total = n + 2, pos = cur >= 0 ? cur : cur == CH_NEW ? n : n + 1;
@@ -1003,13 +1003,13 @@ static void row_init(int s) {
     r->choice = remembered >= 0 && !prof_taken(remembered, s) ? remembered : next_choice(s, CH_GUEST, 1);
 }
 static void profiles_enter(void) {
-    for (int s = 0; s < 8; s++) { PR[s].active = 0; if (slot_connected(s)) row_init(s); }
+    for (int s = 0; s < RT_PLAYERS; s++) { PR[s].active = 0; if (slot_connected(s)) row_init(s); }
     rt_log("menu", "who's playing (%d profiles)", prof_count());
     while (plat_text_char()) {}
 }
 static int profiles_input(void) {
     int all_ready = 1, any = 0;
-    for (int s = 0; s < 8; s++) {
+    for (int s = 0; s < RT_PLAYERS; s++) {
         int conn = slot_connected(s);
         if (conn && !PR[s].active) row_init(s);
         if (!conn) PR[s].active = 0;
@@ -1073,9 +1073,9 @@ static int profiles_input(void) {
         case PR_READY:
             if (pressed & (B_1 | B_B)) r->st = PR_CHOOSE;
             else if ((pressed & (B_2 | B_A | B_PLUS)) && s == 0 && all_ready) {
-                int ok = 1; for (int k = 1; k < 8; k++) if (PR[k].active && PR[k].st != PR_READY) ok = 0;
+                int ok = 1; for (int k = 1; k < RT_PLAYERS; k++) if (PR[k].active && PR[k].st != PR_READY) ok = 0;
                 if (ok) {                                                  /* everyone's in: on to Local / Online */
-                    for (int k = 0; k < 8; k++) {
+                    for (int k = 0; k < RT_PLAYERS; k++) {
                         int i = PR[k].active && PR[k].choice >= 0 ? PR[k].choice : -1;
                         prof_set_slot(k, i);
                         if (i >= 0) prof_set_controller(k, i);
@@ -1086,7 +1086,7 @@ static int profiles_input(void) {
             }
             break;
         }
-        {   static int last_st[8] = {-1, -1, -1, -1, -1, -1, -1, -1}, last_choice[8];
+        {   static int last_st[RT_PLAYERS] = {-1, -1, -1, -1}, last_choice[RT_PLAYERS];
             if (r->st != last_st[s] || r->choice != last_choice[s]) { last_st[s] = r->st; last_choice[s] = r->choice;
                 rt_log("menu", "who's playing: P%d %s %s", s + 1, (const char *[]){"choosing", "name", "character", "ready"}[r->st],
                        r->st == PR_NAME || r->st == PR_CHAR ? r->name : r->choice >= 0 ? prof_name(r->choice) : r->choice == CH_NEW ? "(new)" : "(guest)"); } }
@@ -1114,7 +1114,7 @@ static void profiles_draw(float a) {
     ui_rect(x, y, w, h, with_alpha(0x101828D8u, a * 0.85f));
     double pulse = 0.5 + 0.5 * sin(now_s() * 5.0);
     float ry = y + 12; int all_ready = 1, nrows = 0;
-    for (int s = 0; s < 8; s++) {
+    for (int s = 0; s < RT_PLAYERS; s++) {
         prow_t *r = &PR[s];
         if (!r->active) continue;
         nrows++;

@@ -1,21 +1,21 @@
-/* rt_gamesetup.c - the game setup scene (dScGameSetup_c), native.
+/* rt_gamesetup.c - the game setup scene (dScGameSetup_c): the flow from the title menu.
  *
  * Flow from the title menu (Singleplayer / Multiplayer):
  *     File Select -> character select -> game
  * Back (1) goes the other way: character select -> File Select -> title.
- * Singleplayer character select: Start Game (alone, centred) shows only once the character is
- * chosen; 1 then takes the character back (the card returns on it), and 1 again goes back.
- *
- * File Select is the game's file select screen (dFileSelect_c). (A "Game Select" screen in
- * front of it - the same screen with one "NSMBW" card - was removed 2026-12-01: there is only
- * the one game.) The "Select Players" screen (dSelectPlayer_c) is gone: the character
- * select (dNumberOfPeopleChange_c) opens with 1 player (Singleplayer) or 8 (Multiplayer).
+ * File Select is the game's own (with its Free-for-All / Coin Battle buttons). The "Select
+ * Players" screen (dSelectPlayer_c) is skipped: the character select (dNumberOfPeopleChange_c,
+ * one card per player) opens with 1 player (Singleplayer) or 4 (Multiplayer, Free-for-All, Coin
+ * Battle), every player - player 1 too - joining with 2 and picking a character (rt_chars.c).
+ * Singleplayer: Start Game (alone, centred) shows only once the character is chosen; 1 then
+ * takes the character back (the card returns on it), and 1 again goes back. Multiplayer: Start
+ * Game once players 1 and 2 have chosen and nobody who joined is still choosing.
  * Every change of screen goes through black: the screen fades out with everything in place,
  * the next screen is set up while it is black, and it fades in already in place.
  *
- * This is also the first part of the 8-player module (MPL-2.0, THIRD_PARTY_NOTICES.md) moved to native
- * C: all of dScGameSetup_c, and the parts of the character select the menus need. The
- * recompiled originals stay available as orig_<name>() (see NATIVE_PORT.md).
+ * The scene and its screens are the game's own classes (recompiled); natives replace the steps
+ * the flow changes. (This flow first ran on the 8-player module's versions of these classes; since
+ * 2026-12-01 it is on the game's own - docs/STOCK.md.)
  *
  * Guest functions are called with gcall(); state machines are driven through the state
  * manager's vtable (sStateMgr: +0x18 changeState, +0x28 getStateID). */
@@ -63,16 +63,7 @@ enum { SE_SYS_DECIDE = 121, SE_SYS_BACK = 122 };
 #define G_CUR_CORE        0x8042A464u   /* the player whose remote drives the menus */
 #define G_SETUP_STATE_ID  0x80371870u   /* dRemoconMng_c::dConnect_c::StateID_Setup */
 #define G_DISABLE_OPENING_MOVIE 0x8000678Au   /* fFeat::disable_opening_movie (settings.ini skip_opening_movie) */
-/* data the 8-player module moved to its own area (8 players instead of 4) */
-#define MOD_PY_TYPE       0x8185E93Cu   /* daPyMng_c::mPlayerType[8] */
-#define MOD_PY_MODE       0x8185E95Cu   /* daPyMng_c::mPlayerMode[8] */
-#define MOD_PY_CREATE_ITEM 0x8185E97Cu  /* daPyMng_c::mCreateItem[8] */
-#define MOD_PY_REST       0x81851D8Cu   /* daPyMng_c::mRest[8] */
-#define MOD_DEFAULT_TYPES 0x81849BE4u   /* dMj2dGame_c::scDefaultPlayerTypes[8] */
-#define MOD_OVERLAY_RES   0x8185FA14u   /* mDvd overlay resource flag (setOverlayRes) */
-#define MOD_GAME_VERSION  0x8185ED00u   /* region/revision: the profile table differs */
-#define MFN_SET_EASY_PAIRING_WAIT 0x8181CCACu /* dNumberOfPeopleChange_c::setEasyPairingWait(bool) */
-#define MFN_SPLIT_EXTENSION 0x81812EC4u /* dRemoconMng_c::dConnect_c::splitExtension() */
+#define PY_REST           0x80354E90u   /* daPyMng_c::mRest[4] (by type) */
 
 /* dScGameSetup_c */
 #define GS_STATE        0x74
@@ -122,12 +113,11 @@ enum { SE_SYS_DECIDE = 121, SE_SYS_BACK = 122 };
 #define NP_CANCEL_OK    0x680
 #define NP_PLAYER_COUNT 0x6C4
 #define NP_ON_BUTTON    0x6C8           /* 0 Start Game, 1 Back */
-#define NP_CC_COUNT     0x710
-#define NP_CC_BASE      0x714           /* [8] dCharacterChangeSelectBase_c */
-#define NP_CC_CONTENTS  0x734
-#define NP_CC_ARROW     0x754
-#define NP_CC_INDICATOR 0x774
-#define NP_2DPLAYER     0x794           /* [8] by player type */
+#define NP_CC_BASE      0x074           /* [4] dCharacterChangeSelectBase_c (one per player) */
+#define NP_CC_CONTENTS  0x084
+#define NP_CC_ARROW     0x094
+#define NP_CC_INDICATOR 0x0A4
+#define NP_2DPLAYER     0x64C           /* [4] by player type */
 #define ST_NP_NOW_ENTRANT_RECRUIT   0x809945B0u
 #define ST_NP_INFO_WINDOW_EXIT_WAIT 0x80994630u
 #define ST_NP_EXIT_ANIME_END_CHECK  0x80994770u
@@ -148,20 +138,6 @@ enum { NPA_IN_FIRST = 2, NPA_ON_LAST = 7 };
 #define TDP_FLAG        0x266           /* (on each 2D player) set while the buttons show */
 #define NP_BUTTONS_FLAG 0x688
 
-/* ---- guest calls (rt_gcall in rt.h) ---- */
-uint32_t rt_gcall_(const char *file, int line, ppc_context *ctx, uint8_t *base, uint32_t fn, int n, ...) {
-    uint32_t saved[13], lr = ctx->lr, ctr = ctx->ctr;
-    if (fn < 0x80000000u) { static int bad; if (bad++ < 8) rt_log("gcall", "%s:%d: no function to call (%08X)", file, line, fn); return 0; }
-    memcpy(saved, ctx->r, sizeof saved);
-    va_list ap; va_start(ap, n);
-    for (int i = 0; i < n && i < 8; i++) ctx->r[3 + i] = va_arg(ap, uint32_t);
-    va_end(ap);
-    ctx->lr = 0;
-    ppc_call_indirect(ctx, base, fn);
-    uint32_t ret = ctx->r[3];
-    memcpy(ctx->r, saved, sizeof saved); ctx->lr = lr; ctx->ctr = ctr;
-    return ret;
-}
 #define gcall rt_gcall
 #define VFN(obj, off) R32(R32(obj) + (off))
 static void change_state(ppc_context *ctx, uint8_t *base, uint32_t mgr, uint32_t state) { gcall(ctx, base, VFN(mgr, 0x18), 2, mgr, state); }
@@ -191,7 +167,7 @@ static int screen_black(ppc_context *ctx, uint8_t *base) {
 static void fade_in(ppc_context *ctx, uint8_t *base) { gcall(ctx, base, A_SET_FADER, 1, 0); gcall(ctx, base, A_FADE_IN, 1, 30); }
 static void play_se(ppc_context *ctx, uint8_t *base, uint32_t id) { gcall(ctx, base, A_START_SYSTEM_SE, 3, R32(G_SND_AUDIO_MGR), id, 1); }
 /* dInfo_c::setPlyConnectStage: the first four players' entries are where the game had them */
-static uint32_t connect_stage_addr(uint32_t player) { uint32_t info = R32(G_INFO); return player < 4 ? info + 900 + 4 * player : info + 2892 + 4 * player; }
+static uint32_t connect_stage_addr(uint32_t player) { return R32(G_INFO) + 900 + 4 * player; }
 
 /* ---- what the setup scene is showing ---- */
 enum { PH_FILE, PH_CHAR };
@@ -204,12 +180,13 @@ static uint64_t wait_start;
 static int np_exit_wait;                 /* character select: leaving, fading out first */
 static int np_back_wait;                 /* character select: 1 pressed, fading out first */
 static uint32_t np_buttons;              /* singleplayer: the select whose Start Game button shows (0: none) */
-static struct { uint8_t ind[8][2], tdp[8], flag; } np_snap;   /* what showing the button changed */
+static struct { uint8_t ind[RT_PLAYERS][2], tdp[RT_PLAYERS], flag; } np_snap;   /* what showing the button changed */
 static uint32_t cb_rejoin;               /* singleplayer: the card whose character was taken back */
 static uint32_t gs_scene;                /* the dScGameSetup_c, while the scene runs */
 
 static int in_setup(void) { return R16(G_NOW_SCENE) == SCENE_GAME_SETUP; }
-static int is_multi(void) { return !menu_singleplayer(); }
+static int versus;                       /* Free-for-All / Coin Battle chosen on the File Select */
+static int is_multi(void) { return !menu_singleplayer() || versus; }
 static void set_phase(int p) {
     if (p != phase) rt_log("setup", "%s", ph_name[p]);
     phase = p;
@@ -223,53 +200,17 @@ static void reset_if_left(void) {
 
 /* ======================================================= dScGameSetup_c (8-player version, native) */
 
-/* Phase_CreateLayoutManagers: the screens. Profile numbers differ between game revisions. */
-void hle_mod_fn_2_1AA4E0(ppc_context *ctx, uint8_t *base) {
-    uint32_t self = ctx->r[3];
-    gs_scene = self; phase = PH_FILE; pending = -1;                       /* a new setup scene starts at File Select */
-    fs_fade_in_wait = char_fade_in_wait = np_exit_wait = np_back_wait = 0;
-    rt_log("setup", "scene %08X: File Select (%s)", self, is_multi() ? "multiplayer" : "singleplayer");
-    int ver = (int)R32(MOD_GAME_VERSION), lt6 = ver < 6, lt8 = ver < 8, off = lt6 ? 0 : lt8 ? 2 : 4;
-    uint32_t np = gcall(ctx, base, A_CREATE_CHILD, 4, lt8 ? 694u : 696u, self, 0, 0);
-    W32(self + GS_NUMPY, np);
-    for (uint32_t cc = 0; cc < R32(np + NP_CC_COUNT); cc++) {
-        W32(np + NP_CC_BASE + 4 * cc, gcall(ctx, base, A_CREATE_CHILD, 4, 735u + off, self, cc, 0));
-        W32(np + NP_CC_CONTENTS + 4 * cc, gcall(ctx, base, A_CREATE_CHILD, 4, 736u + off, self, cc, 0));
-        W32(np + NP_CC_ARROW + 4 * cc, gcall(ctx, base, A_CREATE_CHILD, 4, 737u + off, self, cc, 0));
-        W32(np + NP_CC_INDICATOR + 4 * cc, gcall(ctx, base, A_CREATE_CHILD, 4, 738u + off, self, cc, 0));
-    }
-    W32(self + GS_SELPLY, gcall(ctx, base, A_CREATE_CHILD, 4, lt8 ? 700u : 702u, self, 0, 0));
-    W32(self + GS_EASY_PAIRING, gcall(ctx, base, A_CREATE_CHILD, 4, lt8 ? 697u : 699u, self, 0, 0));
-    W32(self + GS_SEQUENCE_BG, gcall(ctx, base, A_CREATE_CHILD, 4, 721u + off, self, 0, 0));
-    uint32_t fs = gcall(ctx, base, A_CREATE_CHILD, 4, 725u + off, self, R32(self + 4), 0);
-    W32(self + GS_FSEL, fs);
-    for (uint32_t i = 0; i < 3; i++) {
-        uint32_t df = gcall(ctx, base, A_CREATE_CHILD, 4, 724u + off, self, i, 0);
-        W32(self + GS_DATEFILE + 4 * i, df); W32(fs + FS_DATEFILE + 4 * i, df);
-    }
-    uint32_t iw = gcall(ctx, base, A_CREATE_CHILD, 4, 718u + off, self, 0, 0);
-    W32(self + GS_INFO_WINDOW, iw); W32(fs + FS_INFO_WINDOW, iw);
-    ctx->r[3] = 1;
-}
 
-/* Phase_Create2DPlayer: one character model per call, all eight */
-void hle_mod_fn_2_1AA710(ppc_context *ctx, uint8_t *base) {
-    uint32_t self = ctx->r[3], idx = R32(self + GS_CREATE_IDX);
-    uint32_t pl = gcall(ctx, base, A_CONSTRUCT_ACTOR, 5, (int)R32(MOD_GAME_VERSION) < 8 ? 698u : 700u, self, idx, 0, 0);
-    if (!pl) { ctx->r[3] = 0; return; }
-    if (idx < 4) W32(self + GS_2DPLAYER + 4 * idx, pl);
-    W32(R32(self + GS_NUMPY) + NP_2DPLAYER + 4 * idx, pl);
-    if (++idx < 8) { W32(self + GS_CREATE_IDX, idx); ctx->r[3] = 0; return; }
-    W32(self + GS_CREATE_IDX, 0); ctx->r[3] = 1;
-}
 
-/* the character select comes up behind black: as the module's "Select Players" answer did,
-   minus that screen (1 player in Singleplayer, 8 in Multiplayer) */
+/* the character select comes up behind black: what the "Select Players" screen's answer does,
+   minus that screen (1 player in Singleplayer, 4 in Multiplayer); every player - player 1 too -
+   joins with 2 and picks (their connect stages start OFF) */
 static void char_select_open(ppc_context *ctx, uint8_t *base, uint32_t self) {
     uint32_t np = R32(self + GS_NUMPY);
-    for (uint32_t i = 0; i < 8; i++) W32(connect_stage_addr(i), 0);       /* PlyConnectStage OFF */
+    for (uint32_t i = 0; i < RT_PLAYERS; i++) W32(connect_stage_addr(i), 0);   /* PlyConnectStage OFF */
+    chars_select_reset();
     W8(np + NP_ACTIVE, 1);
-    W32(np + NP_PLAYER_COUNT, is_multi() ? 8 : 1);
+    W32(np + NP_PLAYER_COUNT, is_multi() ? RT_PLAYERS : 1);
     change_state(ctx, base, self + GS_STATE, ST_GS_CONNECTION_CHECK);
     char_fade_in_wait = 1; wait_start = g_frames_presented;
 }
@@ -293,8 +234,12 @@ static void file_select_open(ppc_context *ctx, uint8_t *base, uint32_t self) {
 }
 
 /* executeState_FileSelect */
-void hle_mod_fn_2_1AAFE0(ppc_context *ctx, uint8_t *base) {
+void hle_fn_2_1AAFE0(ppc_context *ctx, uint8_t *base) {
     uint32_t self = ctx->r[3], fs = R32(self + GS_FSEL);
+    if (gs_scene != self) {                                               /* a new setup scene: File Select */
+        rt_log("setup", "scene %08X: File Select (%s)", self, menu_singleplayer() ? "singleplayer" : "multiplayer");
+        phase = PH_FILE; pending = -1; fs_fade_in_wait = char_fade_in_wait = np_exit_wait = np_back_wait = 0; versus = 0;
+    }
     gs_scene = self;
     fader_status(ctx, base);
     gcall(ctx, base, A_DATEFILE_ANIME_OUT, 1, self);
@@ -317,21 +262,16 @@ void hle_mod_fn_2_1AAFE0(ppc_context *ctx, uint8_t *base) {
         if (R8(fs + FS_CHOICE_TEMP)) gcall(ctx, base, A_LOAD_QUICK_SAVE, 2, R32(G_SAVE_MNG), (uint32_t)choice & 0xFF);
         gcall(ctx, base, A_INIT_LOAD_GAME, 2, R32(G_SAVE_MNG), (uint32_t)(int8_t)choice);
     } else {                                                              /* Free-for-All / Coin Battle */
-        for (int i = 0; i < 8; i++) W32(MOD_PY_REST + 4 * i, 5);
+        for (int i = 0; i < RT_PLAYERS; i++) W32(PY_REST + 4 * i, 5);
         gcall(ctx, base, A_CHECK_BONUS_NOCAP, 0);
         uint32_t f = R32(G_GAME_FLAG) & ~(uint32_t)(GF_MULTI_MODE | GF_FREE_FOR_ALL | GF_COIN_BATTLE);
         W32(G_GAME_FLAG, f | GF_MULTI_MODE | (choice == 3 ? GF_FREE_FOR_ALL : GF_COIN_BATTLE));
-        W8(MOD_OVERLAY_RES, 0);
+        versus = 1;
     }
     pending = PH_CHAR;
     change_state(ctx, base, self + GS_STATE, ST_GS_FADE_OUT);
 }
 
-/* finalizeState_FileSelect: default characters */
-void hle_mod_fn_2_1AB140(ppc_context *ctx, uint8_t *base) {
-    (void)ctx; (void)base;
-    for (int i = 0; i < 8; i++) W32(MOD_PY_TYPE + 4 * i, R32(MOD_DEFAULT_TYPES + 4 * i));
-}
 
 /* executeState_FadeOut: once black, set up the next screen */
 void hle_fn_2_1AB1B0(ppc_context *ctx, uint8_t *base) {
@@ -356,42 +296,12 @@ void hle_fn_2_1AB280(ppc_context *ctx, uint8_t *base) {
     else change_state(ctx, base, self + GS_STATE, ST_GS_FILE_SELECT);
 }
 
-/* executeState_StartMember: answer of the old "Select Players" screen (not shown any more) */
-void hle_mod_fn_2_1AB360(ppc_context *ctx, uint8_t *base) {
-    uint32_t self = ctx->r[3], sp = R32(self + GS_SELPLY);
-    if (!R8(sp + SP_DECIDED)) return;
-    int dir = (int)R32(sp + SP_DIRECTION);
-    if (dir == -1) { W8(self + GS_IN_PLAYER_SELECT, 0); change_state(ctx, base, self + GS_STATE, ST_GS_FADE_OUT); return; }
-    if (dir != 1) return;
-    uint32_t np = R32(self + GS_NUMPY);
-    for (uint32_t i = 0; i < 8; i++) W32(connect_stage_addr(i), 0);
-    W8(np + NP_ACTIVE, 1);
-    W32(np + NP_PLAYER_COUNT, R32(sp + SP_BUTTON) + 1);
-    change_state(ctx, base, self + GS_STATE, ST_GS_CONNECTION_CHECK);
-}
 
-/* initializeState_ConnectionCheck: no star power left over from a versus game; music */
-void hle_mod_fn_2_1AB470(ppc_context *ctx, uint8_t *base) {
-    uint32_t self = ctx->r[3];
-    if (R32(G_GAME_FLAG) & GF_MULTI_MODE) {
-        uint32_t np = R32(self + GS_NUMPY);
-        for (int i = 0; i < 8; i++) {
-            uint32_t type = R32(MOD_PY_TYPE + 4 * i);
-            W32(MOD_PY_MODE + 4 * type, 0);
-            uint32_t mdl = R32(R32(R32(np + NP_2DPLAYER + 4 * type) + 296) + 4);   /* mp2DPlayer[type]->mModelMng->mModel */
-            if (R32(mdl + 380) & 0x100) gcall(ctx, base, VFN(mdl, 68), 1, mdl);   /* offStarAnm */
-            if (R32(mdl + 380) & 0x200) gcall(ctx, base, VFN(mdl, 76), 1, mdl);   /* offStarEffect */
-            uint32_t ci = MOD_PY_CREATE_ITEM + 4 * type;
-            if (R32(ci) & 1) W32(ci, R32(ci) & ~1u);                     /* no STAR_POWER */
-        }
-    }
-    gcall(ctx, base, A_SET_SETUP_TRACK, 2, R32(G_SND_SCENE_MGR), 2);
-}
 
 /* the character select is up and settled (it came in behind black) */
 static int char_select_settled(uint32_t np) {
     if (!R8(np + NP_CANCEL_OK)) return 0;
-    for (uint32_t cc = 0; cc < R32(np + NP_PLAYER_COUNT) && cc < 8; cc++) if (R8(R32(np + NP_CC_BASE + 4 * cc) + CB_BUSY)) return 0;
+    for (uint32_t cc = 0; cc < R32(np + NP_PLAYER_COUNT) && cc < RT_PLAYERS; cc++) if (R8(R32(np + NP_CC_BASE + 4 * cc) + CB_BUSY)) return 0;
     return 1;
 }
 static int plus_pressed(void) {
@@ -424,26 +334,11 @@ void hle_fn_2_1AB570(ppc_context *ctx, uint8_t *base) {
     file_select_open(ctx, base, self);
 }
 
-/* initializeState_EasyPairingWait / finalizeState_EasyPairingWait (pairing a remote; not reached from the menus now) */
-void hle_mod_fn_2_1AB620(ppc_context *ctx, uint8_t *base) {
-    uint32_t self = ctx->r[3];
-    gcall(ctx, base, MFN_SET_EASY_PAIRING_WAIT, 2, R32(self + GS_NUMPY), 1);
-    W8(R32(self + GS_EASY_PAIRING) + SP_EASY_PAIRING_FLAG, 1);
-}
-void hle_mod_fn_2_1AB6D0(ppc_context *ctx, uint8_t *base) {
-    gcall(ctx, base, MFN_SET_EASY_PAIRING_WAIT, 2, R32(ctx->r[3] + GS_NUMPY), 0);
-}
 
-/* finalizeState_VoiceEndWait: on to the world map (or the opening movie for a new save) */
-void hle_mod_fn_2_1AB9F0(ppc_context *ctx, uint8_t *base) {
-    uint32_t save = gcall(ctx, base, A_GET_SAVE_GAME, 2, R32(G_SAVE_MNG), (uint32_t)-1);
-    if ((R8(save + 2) & 1) && !R8(G_DISABLE_OPENING_MOVIE)) gcall(ctx, base, A_DO_SCENE_CHANGE, 3, 8, 0, 0);   /* MOVIE */
-    else gcall(ctx, base, A_DO_SCENE_CHANGE, 3, 3, gcall(ctx, base, A_WMAP_BOOT_PARAM, 0), 0);                /* WORLD_MAP */
-}
 
 /* ======================================================= dNumberOfPeopleChange_c (in part) */
 
-/* checkCancel (module version, unchanged) */
+/* checkCancel (as the 8-player module had it: 1 first takes back player 1's choice) */
 static int np_check_cancel(ppc_context *ctx, uint8_t *base, uint32_t np) {
     int p1 = R8(R32(np + NP_CC_BASE) + CB_DECIDED);
     if (R16(G_NOW_SCENE) == SCENE_WORLD_MAP) {
@@ -463,28 +358,46 @@ static int np_leave(ppc_context *ctx, uint8_t *base, uint32_t np, int on_button,
         np_exit_wait = 0;
     }
     if (on_button >= 0) W32(np + NP_ON_BUTTON, (uint32_t)on_button);
-    for (uint32_t cc = 0; cc < R32(np + NP_PLAYER_COUNT) && cc < 8; cc++) W8(R32(np + NP_CC_BASE + 4 * cc) + CB_EXIT, 1);
+    for (uint32_t cc = 0; cc < R32(np + NP_PLAYER_COUNT) && cc < RT_PLAYERS; cc++) W8(R32(np + NP_CC_BASE + 4 * cc) + CB_EXIT, 1);
     change_state(ctx, base, np + NP_STATE, state);
     return 1;
 }
 
-/* executeState_NowEntrantRecruit: players pick their characters */
-void hle_mod_fn_2_33DA0(ppc_context *ctx, uint8_t *base) {
+/* initializeState_OnStageAnimeEndWait: the game makes cards 1..count-1 live (player 1 was
+   Mario, without a card); card 0 is made live the same way, so player 1 joins and picks too */
+#define NP_SETUP_PLAYERS 0x6D0           /* int[4] */
+#define NP_PLY_DECIDED   0x6E0           /* PLAYER_TYPE_e[4] (by player) */
+#define NP_CC_DECIDED    0x6F0           /* PLAYER_TYPE_e[4] (by card) */
+#define CB_LIVE          0x295
+#define CB_SETUP_PLAYERS 0x284
+#define CB_CC_DECIDED    0x290
+#define CB_PLY_DECIDED   0x28C
+#define IND_FLOAT_INIT   0x8093532Cu     /* (the float the game puts at +564 of each live card's indicator) */
+void hle_fn_2_33A30(ppc_context *ctx, uint8_t *base) {
     uint32_t np = ctx->r[3];
-    /* a Classic Controller can be split from its remote with - (module feature) */
-    uint32_t rm = R32(G_REMOCON_MNG);
-    for (uint32_t plr = 0; plr < 8; plr++) {
-        uint32_t con = R32(rm + 4 + 4 * plr), sm = R32(con + 144);
-        if (!gcall(ctx, base, VFN(sm, 16), 2, sm, G_SETUP_STATE_ID)) continue;          /* isSetup */
-        if ((R32(con + 12) & ~3u) == 8 || R32(con + 16) != 4) continue;                  /* split already / not Classic */
-        uint32_t core = R32(R32(G_GAME_KEY) + 4 + 4 * plr);
-        if (R8(core + 30) & 0x10) gcall(ctx, base, MFN_SPLIT_EXTENSION, 1, con);         /* - pressed */
-    }
+    orig_fn_2_33A30(ctx, base);
+    if (!in_setup()) return;                                              /* (the world map's select: the game's) */
+    uint32_t b = R32(np + NP_CC_BASE), ind = R32(np + NP_CC_INDICATOR);
+    if (!b || !ind) return;
+    W8(b + CB_LIVE, 1);
+    W32(ind + 572, 0); W8(ind + 569, 1); W32(ind + 584, 3); W32(ind + 588, 0); W32(ind + 564, R32(IND_FLOAT_INIT));
+    W32(b + CB_SETUP_PLAYERS, np + NP_SETUP_PLAYERS);
+    /* the game's InitialSetup gave remote 1 to card 0 (fixed Mario): free it so player 1 joins
+       card 0 with 2 like everyone else */
+    W32(np + NP_SETUP_PLAYERS, 0xFFFFFFFFu);
+    W32(b + 0x2D8 /* PLAYER_NO */, 0xFFFFFFFFu);
+    W32(b + CB_PLY_DECIDED, np + NP_PLY_DECIDED);
+    W32(b + CB_CC_DECIDED, np + NP_CC_DECIDED);
+}
+
+/* executeState_NowEntrantRecruit: players pick their characters */
+void hle_fn_2_33DA0(ppc_context *ctx, uint8_t *base) {
+    uint32_t np = ctx->r[3];
     if (np_back_wait) {                                                   /* Back pressed: fading out */
         if (np_leave(ctx, base, np, 1, ST_NP_EXIT_ANIME_END_CHECK)) np_back_wait = 0;
         return;
     }
-    uint32_t count = R32(np + NP_PLAYER_COUNT); if (count > 8) count = 8;
+    uint32_t count = R32(np + NP_PLAYER_COUNT); if (count > RT_PLAYERS) count = RT_PLAYERS;
     for (uint32_t cc = 0; cc < count; cc++) if (R8(R32(np + NP_CC_BASE + 4 * cc) + CB_BUSY)) return;
     int wmap = R16(G_NOW_SCENE) == SCENE_WORLD_MAP;
     if (np_check_cancel(ctx, base, np)) {
@@ -495,7 +408,7 @@ void hle_mod_fn_2_33DA0(ppc_context *ctx, uint8_t *base) {
         return;
     }
     if (wmap) return;
-    if (in_setup() && is_multi() && count == 8) {
+    if (in_setup() && is_multi() && count == RT_PLAYERS) {
         /* Multiplayer: Start Game once players 1 and 2 have chosen and nobody who joined is still choosing */
         for (uint32_t cc = 0; cc < count; cc++) {
             uint32_t b = R32(np + NP_CC_BASE + 4 * cc);
@@ -507,7 +420,7 @@ void hle_mod_fn_2_33DA0(ppc_context *ctx, uint8_t *base) {
     }
     /* everyone chose: the Start Game button comes (remember what that changes, for taking a
        choice back - singleplayer, below) */
-    for (uint32_t i = 0; i < 8; i++) {
+    for (uint32_t i = 0; i < RT_PLAYERS; i++) {
         uint32_t ind = R32(np + NP_CC_INDICATOR + 4 * i), tdp = R32(np + NP_2DPLAYER + 4 * i);
         for (int k = 0; k < 2; k++) np_snap.ind[i][k] = ind && R32(ind + NP_IND_PANES + 4 * k) ? R8(R32(ind + NP_IND_PANES + 4 * k) + 0xBB) : 0;
         np_snap.tdp[i] = tdp ? R8(tdp + TDP_FLAG) : 0;
@@ -516,6 +429,31 @@ void hle_mod_fn_2_33DA0(ppc_context *ctx, uint8_t *base) {
     np_buttons = in_setup() && !is_multi() ? np : 0;
     for (uint32_t cc = 0; cc < count; cc++) W8(R32(np + NP_CC_BASE + 4 * cc) + CB_EXIT, 1);
     change_state(ctx, base, np + NP_STATE, ST_NP_INFO_WINDOW_EXIT_WAIT);
+}
+
+/* setCcLytPosition: the game places cards 1..3 on their slots (card 0 was the frameless fixed
+   Mario). In the game setup card 0 is a card like the others: placed by the game's own code, by
+   handing it card 0's parts in slot 1 (slots 2 and 3 skipped) for one more call. */
+#define NP_CC_BASE_IDX 0x6B4             /* int[4] mCcPlrBaseIndex (10: none) */
+void hle_fn_2_32A00(ppc_context *ctx, uint8_t *base) {
+    uint32_t np = ctx->r[3];
+    orig_fn_2_32A00(ctx, base);
+    if (!in_setup() || (int)R32(np + NP_CC_BASE_IDX) == 10) return;
+    static const uint32_t arr[] = { 0x74, 0x84, 0x94, 0xA4, NP_CC_BASE_IDX };
+    uint32_t save[5][4];
+    for (int a = 0; a < 5; a++) for (int i = 1; i < 4; i++) save[a][i] = R32(np + arr[a] + 4 * i);
+    for (int a = 0; a < 5; a++) W32(np + arr[a] + 4, R32(np + arr[a]));
+    W32(np + NP_CC_BASE_IDX + 8, 10); W32(np + NP_CC_BASE_IDX + 12, 10);
+    ctx->r[3] = np; orig_fn_2_32A00(ctx, base);
+    for (int a = 0; a < 5; a++) for (int i = 1; i < 4; i++) W32(np + arr[a] + 4 * i, save[a][i]);
+}
+
+/* initializeState_NowEntrantRecruit: the game opens cards 1..count-1 for joining (card 0 was
+   player 1's fixed Mario); in the game setup player 1 chooses too, so card 0 opens as well */
+void hle_fn_2_33D60(ppc_context *ctx, uint8_t *base) {
+    uint32_t np = ctx->r[3];
+    if (in_setup()) { uint32_t b = R32(np + NP_CC_BASE); if (b) W8(b + 665, 1); }
+    orig_fn_2_33D60(ctx, base);
 }
 
 /* dCharacterChangeSelectBase_c::executeState_SelectStartWait ("Join": 2 brings the card): a
@@ -533,16 +471,16 @@ void hle_fn_2_2DF0(ppc_context *ctx, uint8_t *base) {
 /* executeState_ButtonSelect. Singleplayer: only Start Game (centred; the Back button is gone -
    "Back 1" shows instead, see gs_layout_draw), and 1 takes the character back: the select goes
    back to choosing (1 again: back to the File Select, NowEntrantRecruit). Multiplayer: the
-   module's (Start Game / Back). */
-void hle_mod_fn_2_343F0(ppc_context *ctx, uint8_t *base) {
+   game's (Start Game / Back). */
+void hle_fn_2_343F0(ppc_context *ctx, uint8_t *base) {
     uint32_t np = ctx->r[3];
-    if (!in_setup() || is_multi() || np != np_buttons) { orig_mod_fn_2_343F0(ctx, base); return; }
+    if (!in_setup() || is_multi() || np != np_buttons) { orig_fn_2_343F0(ctx, base); return; }
     if (gcall(ctx, base, A_CHK_CANCEL, 1, 0)) {
-        uint32_t count = R32(np + NP_PLAYER_COUNT); if (count > 8) count = 8;
+        uint32_t count = R32(np + NP_PLAYER_COUNT); if (count > RT_PLAYERS) count = RT_PLAYERS;
         /* the button goes (its animations back to their first frame, as before it came in);
            what it hid comes back */
         for (uint32_t g = NPA_IN_FIRST; g <= NPA_ON_LAST; g++) gcall(ctx, base, A_ANIM_RESET, 3, np + NP_LAYOUT, g, 0);
-        for (uint32_t i = 0; i < 8; i++) {
+        for (uint32_t i = 0; i < RT_PLAYERS; i++) {
             uint32_t ind = R32(np + NP_CC_INDICATOR + 4 * i), tdp = R32(np + NP_2DPLAYER + 4 * i);
             for (int k = 0; k < 2; k++) if (ind && R32(ind + NP_IND_PANES + 4 * k)) W8(R32(ind + NP_IND_PANES + 4 * k) + 0xBB, np_snap.ind[i][k]);
             if (tdp) W8(tdp + TDP_FLAG, np_snap.tdp[i]);
@@ -565,12 +503,12 @@ void hle_mod_fn_2_343F0(ppc_context *ctx, uint8_t *base) {
     W32(np + NP_ON_BUTTON, 0);
     uint32_t core = R32(R32(G_GAME_KEY) + 4 + 4 * R32(G_CUR_CORE)), trig = core ? R32(core + 28) : 0;
     if (core) W32(core + 28, trig & ~0xCu);
-    orig_mod_fn_2_343F0(ctx, base);
+    orig_fn_2_343F0(ctx, base);
     if (core) W32(core + 28, R32(core + 28) | (trig & 0xCu));
 }
 
 /* executeState_ButtonDecision: Start Game / Back was pressed; after its animation the screen goes */
-void hle_mod_fn_2_345C0(ppc_context *ctx, uint8_t *base) {
+void hle_fn_2_345C0(ppc_context *ctx, uint8_t *base) {
     uint32_t np = ctx->r[3];
     if (gcall(ctx, base, A_IS_ANIM_ON, 2, np + NP_LAYOUT, (uint32_t)-1)) return;
     if (in_setup()) {                                                     /* fade out with the screen in place */
@@ -583,15 +521,10 @@ void hle_mod_fn_2_345C0(ppc_context *ctx, uint8_t *base) {
 
 /* ======================================================= input */
 /* game input while the setup scene changes screens is dropped */
-enum { B_LEFT = 0x0001, B_RIGHT = 0x0002, B_DOWN = 0x0004, B_UP = 0x0008, B_PLUS = 0x0010, B_MINUS = 0x1000 };
-static int fs_screen_live;               /* the file select layout was drawn lately */
-static uint64_t fs_drawn_frame;
 uint32_t gs_filter_buttons(uint32_t b) {
     reset_if_left();
     if (!in_setup() || !gs_scene) return b;
     if (pending >= 0 || fs_fade_in_wait || char_fade_in_wait || np_exit_wait || np_back_wait || fader_seen != FADER_HIDDEN) return b & ~0xFFFFu;
-    fs_screen_live = g_frames_presented - fs_drawn_frame <= 3;
-    if (phase == PH_FILE && fs_screen_live && menu_singleplayer()) b &= ~(uint32_t)B_LEFT;   /* (down, sideways: the hidden versus buttons) */
     return b;
 }
 /* the character select is up and settled (rt_menu.c: the host starts an online game here) */
@@ -680,19 +613,18 @@ static void pane_shift(uint32_t pane, int axis, float d) {
 
 
 /* ======================================================= picture memory
- * 0x81870000-0x81900000 in guest memory is free (past the 8-player module's loader scratch,
- * before Retro Mario's sheets at 0x81900000). The boot's keyboard picture (rt_bootscreen.c)
- * keeps its texture there. (Game Select's game portraits used it too, until Game Select was
- * removed, 2026-12-01.) */
+ * 0x81870000-0x81900000 in guest memory (above the console's 24 MB, which the game never
+ * touches) is free, before Retro Mario's sheets at 0x81900000. The boot's keyboard picture
+ * (rt_bootscreen.c) keeps its texture there. */
 #define GP_MEM      0x81870000u
 #define GP_MEM_END  0x81900000u
 uint32_t gs_ui_mem_borrow(uint32_t bytes) { return bytes <= GP_MEM_END - GP_MEM ? GP_MEM : 0; }
 
 /* which of the setup scene's layouts this is */
-enum { L_OTHER, L_FILE_SELECT, L_DATE_FILE, L_CHAR_SELECT };
+enum { L_OTHER, L_DATE_FILE, L_CHAR_SELECT };
 static int which_layout(uint32_t layout, uint32_t root, int menu_kind, int *slot) {
+    (void)menu_kind;
     if (!in_setup() || !gs_scene) return L_OTHER;
-    if (menu_kind == 2) return L_FILE_SELECT;
     uint32_t np = R32(gs_scene + GS_NUMPY);
     if (np && root == R32(np + NP_ROOT)) return L_CHAR_SELECT;
     for (int i = 0; i < 3; i++) {
@@ -705,13 +637,7 @@ static int which_layout(uint32_t layout, uint32_t root, int menu_kind, int *slot
 /* before the layout's matrices are computed: positions */
 void gs_layout_calc(uint32_t layout, uint32_t root, int menu_kind) {
     int slot = -1, w = which_layout(layout, root, menu_kind, &slot);
-    if (w == L_FILE_SELECT) {
-        /* singleplayer: no versus buttons, so the cards and title sit lower (70), then
-           everything 16 up */
-        float dy = menu_singleplayer() ? -70.0f + 16.0f : 0.0f;
-        pane_shift(lyt_find_pane(root, "N_fileSelect_00"), 1, dy);
-        pane_shift(lyt_find_pane(root, "N_titlePos_00"), 1, dy);
-    } else if (w == L_CHAR_SELECT && !is_multi()) {
+    if (w == L_CHAR_SELECT && !is_multi()) {
         /* singleplayer: Start Game alone, in the middle */
         uint32_t yes = lyt_find_pane(root, "P_yesBase_00");
         if (yes) pane_shift(yes, 0, -110.0f);
@@ -725,13 +651,7 @@ void gs_layout_calc(uint32_t layout, uint32_t root, int menu_kind) {
 /* before the layout is drawn: what's shown, and the texts */
 void gs_layout_draw(uint32_t layout, uint32_t root, int menu_kind) {
     int slot = -1, w = which_layout(layout, root, menu_kind, &slot);
-    if (w == L_FILE_SELECT) {
-        fs_drawn_frame = g_frames_presented;
-        int no_vs = menu_singleplayer();                                  /* singleplayer: no versus buttons */
-        show_if(root, "N_Multi_00", no_vs, 0); show_if(root, "N_MultiCoin_00", no_vs, 0);
-        uint32_t back = lyt_find_pane(root, "N_back");                   /* "Back 1", as on the character select */
-        if (back) { lyt_set_visible(back, 1); lyt_set_alpha(back, 255); }
-    } else if (w == L_CHAR_SELECT) {
+    if (w == L_CHAR_SELECT) {
         text_set(lyt_find_pane(root, "T_titleNinzu_00"), is_multi() ? "Multiplayer" : "Singleplayer", 0);
         lyt_set_visible(lyt_find_pane(root, "N_remo_00"), 0);           /* (the four remotes) */
         text_set(lyt_find_pane(root, "T_guide_01"), "Settings ", 1);       /* was "Add Wii Remote +" */

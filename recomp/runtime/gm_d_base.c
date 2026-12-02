@@ -2,8 +2,8 @@
  * d_base_actor.cpp). Track B (gm.h, docs/DECOMP.md), instance 1.
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_base.cpp, d_base_actor.cpp) and checked
- * against the recompiled USA rev 2 code. The 8-player module replaces dBase_c's constructor and
- * destructor (they stay guest calls here: GM_CALL to their addresses reaches the module's code).
+ * against the recompiled USA rev 2 code. dBase_c's constructor and destructor stay guest calls here
+ * (GM_CALL to their addresses; the 8-player module, removed 2026-12-01, replaced them).
  * Floating-point code uses the recompiler's own primitives (ldfs / stfs / frsp: single-precision
  * operations done in double, then rounded), so results match bit for bit.
  *

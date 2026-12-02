@@ -3,9 +3,7 @@
  * Track B (gm.h, docs/DECOMP.md), instance 1.
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_actor.cpp) and checked against the
- * recompiled USA rev 2 code - where they differ the recompiled code wins (deleteActor). The
- * 8-player module patches some of this file's loops from 4 to 8 players (g_mod_on, as the
- * recompiled code does) and replaces three functions (left recompiled).
+ * recompiled USA rev 2 code - where they differ the recompiled code wins (deleteActor).
  *
  * dActor_c (after dBaseActor_c's 0x125 bytes):
  *   +0x134 combo count   +0x148 its collider (ActivePhysics / dCc_c)   +0x1EC dBc_c   +0x2DC dRc_c
@@ -28,7 +26,6 @@ void fBase_postCreate(GM_CTX, gptr self, uint32_t state);
 void fBase_postDelete(GM_CTX, gptr self, uint32_t state);
 void fBase_deleteRequest(GM_CTX, gptr self);
 void fBase_opDelete(GM_CTX, gptr p);
-extern int g_mod_on;
 
 #define SDA 0x8042F680u
 #define EXEC_STOP     (SDA - 0x5986)     /* dActor_c::mExecStop, mDrawStop */
@@ -139,7 +136,7 @@ void dActor_setLoopFunc(GM_CTX, uint32_t type) {
 /* is a player in this actor's area? */
 int32_t dActor_checkAreaNo(GM_CTX, gptr self) {
     FN(0x80064B50);
-    int32_t n = g_mod_on ? 8 : 4;
+    int32_t n = 4;
     for (int32_t i = 0; ; ) {
         gptr p = GM_CALLR(0x80064B74u, F_GET_PLAYER, 1, (uint32_t)i);
         if (p && gm_u8(p + 0x349) == gm_u8(self + 0x349)) return 1;
@@ -244,7 +241,7 @@ gptr fManager_searchBaseByID(GM_CTX, uint32_t id);
 #define F_CVT_SND_POS  0x8006A4B0u       /* dAudio::cvtSndObjctPos(mVec3_c) */
 #define F_START_SOUND  0x80197F00u       /* SndObjctCmnEmy::startSound */
 #define R2F(off) LF(ctx->r[2] - (off))
-static int32_t players_max(void) { return g_mod_on ? 8 : 4; }
+static int32_t players_max(void) { return 4; }
 static int player_on(int i) { uint32_t s = (uint32_t)i & 63; return (gm_u8(ACTIVE_PLAYERS) & (s > 31 ? 0 : 1u << s)) != 0; }
 static double cen_x(GM_CTX, gptr a) { return frsp(LF(a + 0xAC) + LF(a + 0xD0)); }
 static double cen_y(GM_CTX, gptr a) { return frsp(LF(a + 0xB0) + LF(a + 0xD4)); }
@@ -413,7 +410,7 @@ void dActor_slideComboSE(GM_CTX, gptr self, uint32_t mult, uint32_t shortCombo) 
         for (int i = 0; i < 9; i++) gm_set_u32(COMBO_TABLE + 4 * i, t[i]);
         gm_set_u8(COMBO_INIT, 1);
     }
-    if (gm_u8(self + 0x38D) > (uint32_t)(g_mod_on ? 7 : 3)) return;
+    if (gm_u8(self + 0x38D) > 3u) return;
     uint32_t m = mult < 9 ? mult : 8;
     if ((int32_t)m >= (shortCombo ? 4 : 7)) GM_CALLR(0x80065C38u, F_COMBO_SOUND, 3, gm_ptr(SND_MNG), mult, shortCombo);
     SF(f + 16, cen_x(GM_PASS, self)); SF(f + 20, cen_y(GM_PASS, self)); SF(f + 24, frsp(LF(self + 0xB4) + LF(self + 0xD8)));

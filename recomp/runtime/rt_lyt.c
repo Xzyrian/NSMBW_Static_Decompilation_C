@@ -5,7 +5,8 @@
  *   +0x04 link {next, prev}   +0x0C parent   +0x10 children {count, next, prev}
  *   +0xB8 alpha  +0xB9 global alpha  +0xBB flags (bit 0 = visible)  +0xBC name[17]
  *   TextBox: +0xE4 font (nw4r::ut::ResFont)
- * RT_LYTDUMP=1 logs every layout's pane tree once. */
+ * RT_LYTDUMP=1 logs every layout's pane tree once; RT_LYTDUMP_AT=n every layout drawn on frame n
+ * (with the panes' visibility then). */
 #include "rt.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
@@ -76,6 +77,10 @@ void hle_Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ppc_context *ctx, uint8
           if (fr >= 0 && (long)g_frames_presented == fr) { char n1[18] = "", n2[18] = ""; uint32_t c = R32(root + 0x14);
               if (c && c != root + 0x14) { pane_name(c - 4, n1); uint32_t c2 = R32(c - 4 + 0x14); if (c2 && c2 != c - 4 + 0x14) pane_name(c2 - 4, n2); }
               rt_log("lyt", "frame %ld draws layout %08X root %08X: %s / %s", fr, layout, root, n1, n2); } }
+        { static long at = -2; if (at == -2) { const char *e = getenv("RT_LYTDUMP_AT"); at = e ? atol(e) : -1; }   /* testing: every layout drawn on that frame */
+          extern uint64_t g_frames_presented;
+          if (at >= 0 && (long)g_frames_presented == at) { static char buf[65536]; size_t n = 0; dump_tree(root, 0, buf, &n, sizeof buf);
+              rt_log("lyt", "frame %ld layout %08X:\n%s", at, layout, buf); } }
         menu_layout_hook(layout, root);
     }
     orig_Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ctx, base);

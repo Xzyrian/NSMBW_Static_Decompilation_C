@@ -1,5 +1,15 @@
 # Decompiling the game code (track B)
 
+> **2026-12-01: the 8-player module is removed (docs/STOCK.md).** Everything below about the
+> module's functions (`mod_...`, `mfn_...`, `tools/mod_class_funcs.py`, `linked/mod_*.json`) is
+> history: those tools and the files of the module's versions (gm_mj2d_*, gm_save_mng, gm_info,
+> gm_py_mng, gm_py_demo, gm_py_key, gm_py_player, gm_d_gamedisplay, gm_d_fukidashi*,
+> gm_d_gamecom, gm_d_nand, gm_d_sc_wmap, gm_d_sc_stage, gm_d_wm_se / _subplayer / _map /
+> _player, gm_d_course_*, gm_d_select_player, gm_d_continue, gm_d_stock_item, gm_d_multi_course,
+> gm_d_staff_credit, gm_d_small_score, gm_mj_conv) are gone - the game's own versions of those
+> classes run recompiled again, to be decompiled on the game's code (STOCK.md stage 6). The
+> method, the tests and every file on the game's own code are unchanged.
+
 Track B of `docs/NATIVE_ROADMAP.md`: the game's own code becomes readable C, class by class,
 replacing the recompiled PowerPC translation (`fn_XXXXXXXX`, `mod_fn_...`). The goal is source
 someone can read and change, that does exactly what the game did.

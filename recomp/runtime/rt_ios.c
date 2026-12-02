@@ -51,8 +51,7 @@ static FILE *efp(fdent *e) {
 static void eclose(fdent *e) { int i = (int)(e - fds); if (lfp[i]) { fclose(lfp[i]); lfp[i] = NULL; } e->has_fp = 0; }
 void ios_state_loaded(void) { for (int i = 0; i < 32; i++) if (lfp[i]) { fclose(lfp[i]); lfp[i] = NULL; } }
 
-/* NAND paths live under nand/ on the host. (The save file is nsmbw-save.json: the module's
-   save names are replaced when it is linked, tools/link_mod.py.) */
+/* NAND paths live under nand/ on the host (the game's save: title/00010000/534d4e45/data/wiimj2d.sav). */
 static void nand_host_path(const char *nand, char *out, size_t n) {
     snprintf(out, n, "%s%s", rt_nand_root(), nand);
 }

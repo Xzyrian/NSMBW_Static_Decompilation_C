@@ -61,9 +61,10 @@ uint64_t rt_tb_now(void);
 /* hardware */
 void hw_init(void);
 void hw_update(void);
-/* rt_si.c - GameCube controller ports; rt_remotes.c - the players' controllers */
+/* the game's players: four, one per Wii Remote channel */
+#define RT_PLAYERS 4
+/* rt_si.c - the SI library (GameCube controller ports: always empty) */
 void si_tick(void);
-int remotes_gc_state(int port, uint8_t s[8]);   /* GC port 0-3 (players 5-8): 1 + its 8 poll bytes, 0 = empty */              /* advance VI timing etc.; called from polls */
 void ios_init(void);
 void ios_update(void);
 void gx_fifo_write(uint32_t v, int size);
@@ -141,15 +142,15 @@ void plat_wm_pair(int on);                                 /* start / stop looki
 int  plat_wm_pair_state(char *msg, int n);                 /* 0 idle, 1 looking, 2 pairing one, 3 paired one (msg), -1 failed (msg) */
 int  plat_wm_forget(uint64_t addr);                        /* the PC forgets it (unpair); 1 = done */
 uint64_t plat_wm_pair_last(unsigned *gen);                 /* address of the remote paired last (gen counts pairings) */
-/* rt_remotes.c: the 8 player slots (1-4 Wii Remote channels, 5-8 GameCube ports): keyboard, a remote, or none */
+/* rt_remotes.c: the 4 player slots (the game's Wii Remote channels): keyboard, a remote, or none */
 enum { REMOTES_NONE, REMOTES_KEYBOARD, REMOTES_REMOTE, REMOTES_ONLINE };
 void remotes_update(void);
-int  remotes_slot_dev(int slot);                           /* remote device in slot 0-7, -1 = none */
+int  remotes_slot_dev(int slot);                           /* remote device in slot 0-3, -1 = none */
 int  remotes_slot_keyboard(int slot);                      /* the keyboard is this slot's */
 uint32_t remotes_game_buttons(int slot, uint32_t device);  /* slot's buttons for the game (device = its remote's) */
 int  remotes_read(int dev, uint8_t *r, int max);
 void remotes_write(int dev, const uint8_t *r, int len);    /* (puts the player lights into LED reports) */
-int  remotes_player_of_slot(int slot);                     /* the module's player 0-7 for it, -1 = not in yet */
+int  remotes_player_of_slot(int slot);                     /* the game's player 0-3 for it, -1 = not in yet */
 uint8_t remotes_lights_for(int player);                    /* LED pattern, bit 0 = light 1 */
 void remotes_slot_info(int slot, int *kind, uint64_t *addr, int *connected, int *player);
 int  remotes_addr_connected(uint64_t addr);
@@ -214,10 +215,8 @@ int rt_widescreen(void);       /* 1 = 16:9 mode (aspect_4_3 = 0) */
 void gx_set_filter(int mode);   /* 0 nearest, 1 bilinear, 2..5 anisotropic 2x..16x */
 uint32_t *ui_load_png(const char *path, int *w, int *h);   /* 0xAARRGGBB, malloc'd */
 int wm_status(void);           /* 0 no remote channel yet, 1 emulated (keyboard), 2 real Wii Remote */
-/* the 8-player module's asset archive: mod/<name> on the host, /<name> in the game's file system */
-#define MOD_ARC_NAME "nsmbw-8p.arc"
 /* call a guest function from native code: fn(args...) with up to 8 integer arguments in r3..r10;
-   returns r3. Volatile registers, lr and ctr are kept. (rt_gamesetup.c) */
+   returns r3. Volatile registers, lr and ctr are kept. (rt_core.c) */
 uint32_t rt_gcall_(const char *file, int line, ppc_context *ctx, uint8_t *base, uint32_t fn, int n, ...);
 #define rt_gcall(...) rt_gcall_(__FILE__, __LINE__, __VA_ARGS__)
 /* give a native function a guest address, so guest code can call it (function pointers, vtables) */
@@ -229,12 +228,22 @@ int  rt_events_pending(void);
 /* the character list (rt_chars.c, docs/CHARACTERS.md) */
 int chars_count(void);
 const char *chars_name(int c);
-int chars_of_player(int player);          /* roster index of player slot 0-7, -1 none */
+int chars_of_player(int player);          /* roster index of player slot 0-3, -1 none */
 int chars_style_of_player(int player);    /* 0 normal, 1 SMB1, 2 SMW, 3 SM64 */
 int chars_is_smb1(int player);
-void chars_keep_choice(int player);        /* it took its character back: the card opens on it again */
 int chars_select_facing(int player);       /* character select: -1 / 1 the way it last pressed left / right */
-void chars_title_players(void);           /* title screen: the first five characters */
+void chars_keep_choice(int player);        /* it took its character back: its card comes back on it */
+void chars_select_reset(void);             /* a new character select: the cards start over */
+int chars_model_of_type(int type);         /* CM_*: how player type `type` looks (its player's character) */
+int chars_title_char(int player);
+/* rt_osalarm.c: OS alarms without the decrementer */
+int osalarm_native(void);
+uint32_t osalarm_due(void);
+int64_t osalarm_ticks_until(void);
+void charmdl_rebuild_2d(ppc_context *ctx, uint8_t *base, uint32_t tdp);   /* rt_charmdl.c: a select figure shows its player's character */          /* title screen: the character of figure n (-1 none) */
+#define CHARS_MAX 32
+/* character models (rt_charmdl.c); CM_MARIO .. CM_YELLOW_TOAD are the game's model types 0-3 */
+enum { CM_MARIO, CM_LUIGI, CM_BLUE_TOAD, CM_YELLOW_TOAD, CM_TOADETTE, CM_TOADSWORTH, CM_DAISY, CM_ROSALINA, CM_GOOMBA, CM_COUNT };
 
 
 /* hashes and signatures (rt_crypto.c) */

@@ -1,8 +1,8 @@
 /* rt_si.c - the serial interface (SI, 0x0D006400): four GameCube controller ports.
  *
- * The 8-player module reads GameCube controllers as players (its CHAN_GC_0-3 channels, through
- * the SDK's PAD library). Players 5-8 of the port's Wii Remotes come in here (rt_remotes.c gives
- * each port's state); a port with nothing plugged in answers like an empty port.
+ * The game plays with Wii Remotes only, so the ports are always empty: every port answers like
+ * a port with nothing plugged in. (Until 2026-12-01 the 8-player module read GameCube
+ * controllers as players 5-8 and the port's remotes were fed in here; docs/STOCK.md.)
  *
  * Registers (offsets from 0x6400), as on the hardware (Dolphin's SerialInterface):
  *   0x00/0x0C/0x18/0x24 SICnOUTBUF   the poll command (0x40 0x03 0x00: "standard poll, mode 3")
@@ -42,21 +42,14 @@ static void update_irq(void) {
 
 /* a port's 8-byte poll answer: H = [flags | start y x b a][0x80 | l r z up down right left][stick x][stick y],
    L = [c-stick x][c-stick y][trigger l][trigger r] */
-static int poll_port(int port, uint32_t *h, uint32_t *l) {
-    uint8_t s[8];
-    if (!remotes_gc_state(port, s)) return 0;
-    *h = ((uint32_t)s[0] << 24) | ((uint32_t)(s[1] | 0x80) << 16) | ((uint32_t)s[2] << 8) | s[3];
-    *l = ((uint32_t)s[4] << 24) | ((uint32_t)s[5] << 16) | ((uint32_t)s[6] << 8) | s[7];
-    return 1;
-}
+static int poll_port(int port, uint32_t *h, uint32_t *l) { (void)port; (void)h; (void)l; return 0; }   /* (nothing plugged in) */
 
 static void transfer(void) {
     int port = (comcsr >> 1) & 3, inlen = (comcsr >> 8) & 0x7F;
     if (!inlen) inlen = 128;
     uint8_t cmd = buf[0];
-    uint8_t s[8];
-
-    int present = remotes_gc_state(port, s);
+    uint32_t ph, pl;
+    int present = poll_port(port, &ph, &pl);
     comcsr &= ~(CSR_TSTART | CSR_COMERR);
     if (!present) {                                         /* nothing plugged in */
         sisr |= SR_BIT(port, SR_NOREP);
@@ -104,9 +97,7 @@ void hle_SITransfer(ppc_context *ctx, uint8_t *base) {
 }
 
 /* ------------------------------------------------------------------ the SI library, native (track A4)
- * Decompiled from the USA rev 2 SDK (si.c; the 8-player module carries its own copies of the
- * SIGetStatus / SISetCommand / SIEnablePolling / SIDisablePolling / SIGetResponse group), with the
- * registers replaced by the state above. A transfer is answered at once; its completion (callback,
+ * Decompiled from the USA rev 2 SDK (si.c), with the registers replaced by the state above. A transfer is answered at once; its completion (callback,
  * queued packets, the type re-probe) runs "from an interrupt" as a native event. */
 #define SI_SI        0x8033FF90u     /* Si: +0 chan (-1 idle), +4 poll, +8 inputBytes, +0xC input, +0x10 callback */
 #define SI_TYPE      0x8033FFA8u     /* Type[4] */
@@ -243,36 +234,4 @@ void hle_SISetSamplingRate(ppc_context *ctx, uint8_t *base) {
     else if (tv == 1) tab = SI_RATES + 0x30;
     else { gcall(ctx, F_OSReport, SI_RATES + 0x60, 0, 0, 0, 0, 0); rate = 0; tab = SI_RATES; }
     set_xy(1 * R16(tab + 4 * rate), R8(tab + 4 * rate + 2));
-}
-/* the module's group (8-player module, d_project.rel) */
-static uint32_t get_status(uint32_t chan) {
-    uint32_t st = sisr >> ((3 - chan) * 8);
-    if ((st & 8) && !(R8(SI_TYPE + 4 * chan + 3) & 0x80)) W32(SI_TYPE + 4 * chan, 8);
-    return st;
-}
-void hle_mfn_8184105C(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = get_status(ctx->r[3] & 3); }  /* SIGetStatus */
-void hle_mfn_818410D8(ppc_context *ctx, uint8_t *base) { (void)base; if (ctx->r[3] < 4) outbuf[ctx->r[3]] = ctx->r[4]; }   /* SISetCommand */
-void hle_mfn_81841124(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; }                                  /* SITransferCommands */
-void hle_mfn_81841134(ppc_context *ctx, uint8_t *base) {                                                           /* SIEnablePolling */
-    (void)base;
-    uint32_t poll = ctx->r[3];
-    if (poll) { uint32_t v = (R32(SI_SI + 4) & ~(poll >> 28)) | (poll >> 24); W32(SI_SI + 4, v); sipoll = v; }
-    ctx->r[3] = R32(SI_SI + 4);
-}
-void hle_mfn_818411D8(ppc_context *ctx, uint8_t *base) {                                                           /* SIDisablePolling */
-    (void)base;
-    uint32_t poll = ctx->r[3];
-    if (poll) { uint32_t v = R32(SI_SI + 4) & ~(poll >> 24); W32(SI_SI + 4, v); sipoll = v; }
-    ctx->r[3] = R32(SI_SI + 4);
-}
-void hle_mfn_81841264(ppc_context *ctx, uint8_t *base) {                                                           /* SIGetResponse(chan, data) */
-    (void)base;
-    uint32_t chan = ctx->r[3] & 3, data = ctx->r[4], ok;
-    if (get_status(chan) & 0x20) {                                       /* a fresh poll */
-        W32(SI_INBUF + 8 * chan, inh[chan]); W32(SI_INBUF + 8 * chan + 4, inl[chan]);
-        sisr &= ~SR_BIT(chan, SR_RDST);
-        W32(SI_INVALID + 4 * chan, 0); ok = 1;
-    } else { ok = R32(SI_INVALID + 4 * chan); W32(SI_INVALID + 4 * chan, 0); }
-    if (ok) { W32(data, R32(SI_INBUF + 8 * chan)); W32(data + 4, R32(SI_INBUF + 8 * chan + 4)); }
-    ctx->r[3] = ok;
 }

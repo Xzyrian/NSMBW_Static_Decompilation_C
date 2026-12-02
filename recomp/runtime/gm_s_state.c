@@ -27,13 +27,6 @@
 #define VT_METHOD_FI 0x80328A80u
 #define NULL_ID      0x80377A04u         /* sStateID::null */
 #define F_OP_DELETE  0x802B9280u         /* operator delete */
-/* the 8-player module replaces three of these (its versions run when it is on): isSameName
-   compares the names after the last ':', number gives a state made with -1 the next number,
-   changeStateMethod can log the changes */
-#define MOD_IS_SAME_NAME 0x8183832Cu
-#define MOD_CHANGE_STATE 0x81838420u
-#define MOD_GET_ID       0x818383A8u
-extern int g_mod_on;
 
 #define V(obj, off, n, ...) GM_VCALL((obj), (off), (n), (obj), ##__VA_ARGS__)
 /* the same with the PowerPC return address (GM_CALLR, gm_nv.h) */
@@ -194,18 +187,15 @@ GM_HLE_INT(isInvalid__12dStateBase_cFv, A(0), 0xC) { stateid_isnull_r(GM_PASS); 
 GM_HLE(isEqualNotUsedForSomeReason__12dStateBase_cFP12dStateBase_c) { GM_RET(sStateID_isEqual(GM_PASS, A(0), A(1))); }   /* sStateID_c::isEqual */
 GM_HLE(isEqual__12dStateBase_cFP12dStateBase_c) { GM_RET(VR(ctx->lr, A(0), 0x10, 2, A(1))); }                          /* sStateID_c::operator== */
 GM_HLE(isNotEqual__12dStateBase_cFP12dStateBase_c) { GM_FN(0x8015F8D0); GM_RET(VR(0x8015F8ECu, A(0), 0x10, 2, A(1)) == 0); }                  /* sStateID_c::operator!= */
-GM_HLE(fn_8015F910) { GM_RET(g_mod_on ? GM_CALLR(ctx->lr, MOD_IS_SAME_NAME, 2, A(0), A(1)) : 0); }                                                            /* sStateID_c::isSameName */
+GM_HLE(fn_8015F910) { GM_RET(0); }                                                            /* sStateID_c::isSameName */
 GM_HLE_INT(getName__12dStateBase_cFv, A(0), 0xC) { GM_RET(gm_u32(A(0) + 4)); }                               /* sStateID_c::name */
-GM_HLE(getID__12dStateBase_cFv) {                                                                            /* sStateID_c::number */
-    if (g_mod_on) { GM_RET(GM_CALLR(ctx->lr, MOD_GET_ID, 1, A(0))); return; }   /* (the module's version: numbers its own states when first asked; a tail call) */
-    GM_RET(gm_u32(A(0) + 8));
-}                                 /* sStateID_c::number */
+GM_HLE(getID__12dStateBase_cFv) { GM_RET(gm_u32(A(0) + 8)); }                                              /* sStateID_c::number */
 GM_HLE_INT(fn_8015F9A0, A(0), 0x24) { GM_RET(method_ct_r(GM_PASS)); }                   /* sStateMethod_c::sStateMethod_c */
 GM_HLE(__dt__15dStateMgrBase_cFv) { GM_RET(dtor_plain(GM_PASS, A(0), (int32_t)A(1), 0x8015F9F0u)); }                      /* sStateMethod_c::~sStateMethod_c */
 GM_HLE(fn_8015FA30) { sStateMethod_initialize(GM_PASS, A(0)); }                                              /* sStateMethod_c::initializeStateMethod */
 GM_HLE(fn_8015FAE0) { sStateMethod_execute(GM_PASS, A(0)); }                                                 /* sStateMethod_c::executeStateMethod */
 GM_HLE(fn_8015FB80) { sStateMethod_finalize(GM_PASS, A(0)); }                                                /* sStateMethod_c::finalizeStateMethod */
-GM_HLE(fn_8015FC10) { if (g_mod_on) GM_CALLR(ctx->lr, MOD_CHANGE_STATE, 2, A(0), A(1)); else sStateMethod_change(GM_PASS, A(0), A(1)); }                                            /* sStateMethod_c::changeStateMethod */
+GM_HLE(fn_8015FC10) { sStateMethod_change(GM_PASS, A(0), A(1)); }                                            /* sStateMethod_c::changeStateMethod */
 GM_HLE_INT(__ct__11dStateMgr_cFP17dStatePointless_cP20dStateExecutorBase_cP12dStateBase_c, A(0), 0x24) {     /* sStateMethodUsr_FI_c::sStateMethodUsr_FI_c */
     GM_RET(method_fi_ct_r(GM_PASS));
 }

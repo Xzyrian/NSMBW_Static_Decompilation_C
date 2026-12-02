@@ -3,10 +3,7 @@
  * Track B (gm.h, docs/DECOMP.md), instance 1.
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_enemy.cpp) and checked against the
- * recompiled USA rev 2 code - where they differ the recompiled code wins. The 8-player module
- * replaces preExecute, normal_collcheck, slipBound and setEatSpitOut (they stay recompiled: its
- * mNoHitPlayer is u8[8] at +0x504) and patches a few player loops (g_mod_on, as the recompiled
- * code does).
+ * recompiled USA rev 2 code - where they differ the recompiled code wins.
  *
  * dEn_c (after dActorMultiState_c):
  *   +0x414 mDeathInfo (+0x1E: +0x432 isDead)   +0x440 mFootPush   +0x44C mFootPush2
@@ -25,7 +22,6 @@ void dBaseActor_getCenterPos(GM_CTX, gptr out, gptr self);
 void fBase_postCreate(GM_CTX, gptr self, uint32_t state);
 void dActor_postExecute(GM_CTX, gptr self, uint32_t status);
 int32_t dActor_preDraw(GM_CTX, gptr self);
-extern int g_mod_on;
 
 #define SDA 0x8042F680u
 #define EXEC_STOP     (SDA - 0x5986)
@@ -604,7 +600,7 @@ gptr fManager_searchBaseByID(GM_CTX, uint32_t id);
 /* Area_X_check(x) / Area_XY_check(x, y): a player that close */
 uint32_t dEn_areaCheck(GM_CTX, gptr self, double dx, double dy, int xy) {
     FN((xy ? 0x800978C0u : 0x80097800u));
-    int n = g_mod_on ? 8 : 4;
+    int n = 4;
     for (int i = 0; i < n; i++) {
         GM_LOOP();
         gptr p = GM_CALL(F_GET_PLAYER, 1, (uint32_t)i);
@@ -621,7 +617,7 @@ uint32_t dEn_playerCarryCheck(GM_CTX, gptr self) {
     FN(0x800979B0); GM_NV_KEEP; GM_LR_KEEP;
     uint32_t lr = ctx->lr;
     ctx->r[31] = 0; ctx->r[30] = ctx->r[3];
-    int n = g_mod_on ? 8 : 4;
+    int n = 4;
     for (;;) {
         ctx->r[3] = ctx->r[31];
         GM_CALLV(0x800979D4u, F_GET_PLAYER, 0);
@@ -881,7 +877,7 @@ GM_HLE(disableEatIn__5dEn_cFv) { dEn_setEatTongueOff(GM_PASS, A(0), A(1)); }    
 GM_HLE(fn_80097DF0) { FN(0x80097DF0); gptr me = A(0); GM_CALLR(0x80097E08u, F_ACTOR_EAT_IN, 2, me, A(1)); gm_set_u32(me + 0x478, 0); }    /* ::calcEatInScale */
 GM_HLE(fn_80097E30) {                                                                                       /* ::setNicePoint_Death */
     uint32_t k = gm_u8(A(0) + 0x431);
-    if (k > (uint32_t)(g_mod_on ? 7 : 3)) return;
+    if (k > 3u) return;
     GM_RET(GM_CALL(F_NICE_POINT, 2, gm_u32(MULTI_MNG), (uint32_t)(int32_t)(int8_t)k));
 }
 GM_HLE(fn_80097E50) { dEn_fireballInvalid(GM_PASS, A(2)); }                                                /* ::fireballInvalid */

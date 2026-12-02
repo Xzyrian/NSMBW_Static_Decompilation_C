@@ -90,7 +90,7 @@ enum { MODE_SMALL, MODE_MUSHROOM, MODE_FIRE, MODE_MINI, MODE_PROPELLER, MODE_PEN
 #define FLAG_NO_DRAW    188
 #define VT_DACPY        0x80325420u /* dAcPy_c's vtable (vptr at +0x60) */         /* daPlBase_c flag: skip drawing this frame (damage blink) */
 
-/* ---- our guest memory (past the module, below the renderer's texture limit) ---- */
+/* ---- our guest memory (above the console's 24 MB, below the renderer's texture limit) ---- */
 #define RETRO_MEM       0x81900000u
 #define RM_PROC         (RETRO_MEM + 0x0000)   /* 8 x 0x10: one draw proc per player */
 #define RM_VTABLE       (RETRO_MEM + 0x0100)   /* the procs' vtable */
@@ -328,17 +328,17 @@ typedef struct {
     uint64_t obj_sound_frame;        /* a coin / item / brick sound of its own this frame (a block it hit) */
     int was_dead, last_mode, age;
 } retro_t;
-static retro_t R[8];
+static retro_t R[RT_PLAYERS];
 static ppc_context *draw_ctx;
 
-/* is this player a retro character? Its player slot picked Retro Mario (SMB1) in the character
-   select (rt_chars.c); or, for testing, settings.ini retro_mario = 1 makes every Mario one. */
+/* is this player a retro character? settings.ini retro_mario = 1 makes every Mario one (and a
+   player whose character has the SMB1 style, rt_chars.c - none until the roster comes back). */
 static retro_t *retro_of(uint32_t pl) {
     if (!pl) return NULL;
     if (R32(pl + 0x60) != VT_DACPY) return NULL;                        /* a player (not Yoshi) */
     if (R32(G_GAME_MODE) == 2) return NULL;                             /* (title screen: 3D characters) */
     int n = (int8_t)R8(pl + PL_PLR_NO);
-    if (n < 0 || n >= 8) return NULL;
+    if (n < 0 || n >= RT_PLAYERS) return NULL;
     if (!chars_is_smb1(n) && !(rt_setting("retro_mario", 0) && R32(pl + PL_TYPE) == 0)) return NULL;
     retro_t *r = &R[n];
     if (r->actor != pl || r->uid != R32(pl)) {
@@ -623,7 +623,7 @@ void hle_fn_801438A0(ppc_context *ctx, uint8_t *base) {
     if (r->goal.phase) goal_step(ctx, base, r, pl);
     /* death, power-ups and power-downs */
     const char *dst = R8(pl + PL_IS_DEMO) ? state_name(ctx, base, pl + PL_DEMO_MGR) : "";
-    {   static char last_demo[8][32]; int n = (int)(r - R);             /* into a pipe */
+    {   static char last_demo[RT_PLAYERS][32]; int n = (int)(r - R);             /* into a pipe */
         if (!strncmp(dst, "DemoInDokan", 11) && strncmp(last_demo[n], "DemoInDokan", 11) && r->age > 1) sfx_play(retro_dir(), "pipepowerdown");
         snprintf(last_demo[n], sizeof last_demo[n], "%s", dst); }
     int dead = strstr(dst, "Down") || strstr(dst, "Dead") || strstr(dst, "EatDie") || strstr(dst, "FallDown") || strstr(dst, "FireDown");
@@ -670,8 +670,8 @@ void hle_fn_8005E780(ppc_context *ctx, uint8_t *base) {        /* dAcPyKey_c::tr
 
 /* no particles: the dEf::createPlayerEffect family (first argument: the player number) */
 static int retro_player_no(int n) {
-    if (n < 0 || n >= 8) return 0;
-    for (int i = 0; i < 8; i++) if (R[i].actor && (int8_t)R8(R[i].actor + PL_PLR_NO) == n && retro_of(R[i].actor)) return 1;
+    if (n < 0 || n >= RT_PLAYERS) return 0;
+    for (int i = 0; i < RT_PLAYERS; i++) if (R[i].actor && (int8_t)R8(R[i].actor + PL_PLR_NO) == n && retro_of(R[i].actor)) return 1;
     return 0;
 }
 static void pe_log(ppc_context *ctx, int name_reg, int dropped) {
@@ -780,7 +780,7 @@ enum { SE_SYS_ONE_UP = 177, SE_SYS_ONE_UP_RC = 178, SE_SYS_100COIN_ONE_UP = 179,
        SE_PLY_HIT_BLOCK_BOUND = 627, SE_OBJ_BLOCK_BREAK = 628 };
 static int retro_sound(uint32_t id, uint32_t obj) {
     /* 1 = NSMBW's sound is replaced (not played) */
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < RT_PLAYERS; i++) {
         retro_t *r = &R[i];
         if (!r->actor || retro_of(r->actor) != r) continue;
         int own = obj >= r->actor && obj < r->actor + 0x2A80;              /* the player's own sound object */
@@ -813,13 +813,13 @@ void hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandl
 }
 void hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(ppc_context *ctx, uint8_t *base) {
     uint32_t obj = ctx->r[3];
-    for (int i = 0; i < 8; i++) if (R[i].actor && obj >= R[i].actor && obj < R[i].actor + 0x2A80 && retro_of(R[i].actor)) { ctx->r[3] = 1; return; }   /* (the player's held sounds) */
+    for (int i = 0; i < RT_PLAYERS; i++) if (R[i].actor && obj >= R[i].actor && obj < R[i].actor + 0x2A80 && retro_of(R[i].actor)) { ctx->r[3] = 1; return; }   /* (the player's held sounds) */
     orig_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(ctx, base);
 }
 /* daPyMng_c::startMissBGM(player): the SMB1 death sound instead */
 void hle_startMissBGM__9daPyMng_cFi(ppc_context *ctx, uint8_t *base) {
     int n = (int)ctx->r[3];
-    if (n >= 0 && n < 8 && R[n].actor && retro_of(R[n].actor)) return;
+    if (n >= 0 && n < RT_PLAYERS && R[n].actor && retro_of(R[n].actor)) return;
     orig_startMissBGM__9daPyMng_cFi(ctx, base);
 }
 
@@ -931,7 +931,7 @@ static int camera_mtx(ppc_context *ctx, uint8_t *base) {
 
 static void proc_draw(ppc_context *ctx, uint8_t *base, uint32_t proc, int draw_xlu) {
     retro_t *r = NULL;
-    for (int i = 0; i < 8; i++) if (R[i].proc == proc) r = &R[i];
+    for (int i = 0; i < RT_PLAYERS; i++) if (R[i].proc == proc) r = &R[i];
     if (!r || !r->draw_pending || !r->actor || r->draw_on_top != draw_xlu) return;
     r->draw_pending = 0;
     uint32_t pl = r->actor;
@@ -997,8 +997,8 @@ void hle_fn_80145A60(ppc_context *ctx, uint8_t *base) {
 #define MDL_MTX         0x0D8       /* MTX34: where it is drawn */
 #define MDL_SCENE       0x180       /* dPyMdlMng_c::SceneType_e: 0 level, 1 world map, 2 select figure */
 #define A_MDL_SCALES    0x80370DA8u /* float[]: each model's scale in levels */
-#define MOD_PY_TYPE     0x8185E93Cu /* daPyMng_c::mPlayerType[8] (by player) */
-#define MOD_PY_MODE     0x8185E95Cu /* daPyMng_c::mPlayerMode[8] (by type) */
+#define PY_TYPE         0x80354E60u /* daPyMng_c::mPlayerType[4] (by player) */
+#define PY_MODE         0x80354E70u /* daPyMng_c::mPlayerMode[4] (by type) */
 #define RM_MPROC        (RETRO_MEM + 0x0400)   /* 16 x 0x10: one draw proc per model */
 #define RM_MVTABLE      (RETRO_MEM + 0x0140)
 #define RM_IDMTX        (RETRO_MEM + 0x02A0)   /* identity MTX34 */
@@ -1017,8 +1017,8 @@ static int smb1_slot_of_model(uint32_t mdl) {
     int id = R8(mdl + MDL_ID), scene = (int)R32(mdl + MDL_SCENE);
     if (R8(mdl + MDL_CHARA_ID) == 5) return -1;                           /* a Yoshi (its +0x150 is its rider's number) */
     if (R32(G_GAME_MODE) == 2) return -1;                                /* (title screen) */
-    if (scene == 0) return id < 8 && chars_is_smb1(id) ? id : -1;
-    for (int n = 0; n < 8; n++) if ((int)R32(MOD_PY_TYPE + 4 * n) == id && chars_is_smb1(n)) return n;
+    if (scene == 0) return id < RT_PLAYERS && chars_is_smb1(id) ? id : -1;
+    for (int n = 0; n < RT_PLAYERS; n++) if ((int)R32(PY_TYPE + 4 * n) == id && chars_is_smb1(n)) return n;
     return -1;
 }
 static msprite_t *ms_of(uint32_t mng, int add) {
@@ -1032,7 +1032,7 @@ static void mproc_draw(ppc_context *ctx, uint8_t *base, uint32_t proc) {
     for (int i = 0; i < MS_COUNT; i++) if (MS[i].mng && MS[i].proc == proc) m = &MS[i];
     if (!m || !m->pending) return;
     m->pending = 0;
-    sheet_t *sh = sheet_for((int)R32(MOD_PY_MODE + 4 * m->type));
+    sheet_t *sh = sheet_for((int)R32(PY_MODE + 4 * m->type));
     if (!sh) return;
     int f = sheet_frame(sh, m->frame);
     if (f < 0 || !camera_mtx(ctx, base)) return;
@@ -1068,8 +1068,8 @@ void hle_draw__11dPyMdlMng_cFv(ppc_context *ctx, uint8_t *base) {
         rt_log("retro", "player %d's model (scene %u) drawn as its sprite", slot, R32(mdl + MDL_SCENE));
     }
     m->scene = (int)R32(mdl + MDL_SCENE);
-    m->type = m->scene == 0 ? (int)R32(MOD_PY_TYPE + 4 * slot) : R8(mdl + MDL_ID);
-    if (m->type < 0 || m->type >= 8) m->type = 0;
+    m->type = m->scene == 0 ? (int)R32(PY_TYPE + 4 * slot) : R8(mdl + MDL_ID);
+    if (m->type < 0 || m->type >= RT_PLAYERS) m->type = 0;
     /* where: the model matrix's position; its size against the model's size in levels */
     float t[12]; for (int i = 0; i < 12; i++) t[i] = RF(mdl + MDL_MTX + 4 * i);
     float s = sqrtf(t[0] * t[0] + t[4] * t[4] + t[8] * t[8]), ls = RF(A_MDL_SCALES + 4 * R8(mdl + MDL_SCALE_ID));

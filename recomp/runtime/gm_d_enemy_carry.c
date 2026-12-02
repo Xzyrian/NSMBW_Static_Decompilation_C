@@ -2,8 +2,8 @@
  * (d_enemy_carry.cpp, 0x8009EAF0-0x8009F5F0). Track B (gm.h, docs/DECOMP.md), instance 1.
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_enemy_carry.cpp) and checked against the
- * recompiled USA rev 2 code. The 8-player module replaces initializeState_Throw (its
- * mNoHitPlayer is u8[8]): it stays recompiled. Not decompiled: the static initialiser and its
+ * recompiled USA rev 2 code. initializeState_Throw stays recompiled (the 8-player
+ * module, removed 2026-12-01, replaced it). Not decompiled: the static initialiser and its
  * two getters; the state-ID template copies are in gm_state_ids.c.
  *
  * dEnemyCarry_c (after dEn_c): +0x524 mWasDropped  +0x525 mThrowSpeed. Used from dActor_c /

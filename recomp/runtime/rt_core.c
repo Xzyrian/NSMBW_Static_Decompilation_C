@@ -171,21 +171,23 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"fullscreen", 0, "1 = fullscreen (borderless, the size of the monitor; F11 or Alt+Enter toggles, Esc leaves it)"},
     {"texture_filter", 1, "0 = nearest (pixel perfect), 1 = bilinear, 2/3/4/5 = anisotropic 2x/4x/8x/16x"},
     {"aspect_4_3", 1, "1 = full-screen 4:3 gameplay (no letterbox), 0 = widescreen 16:9"},
-    /* gameplay options (the 8-player features, read when the game starts) */
-    {"shake_with_button", 0, "1 = a button does the shake/spin (no motion needed)"},
-    {"death_messages", 0, "show messages when players die: 0 = off, 1 = on all damage, 2 = only on death"},
-    {"infinite_lives", 0, "1 = count deaths instead of lives (no game over)"},
-    {"no_powerup_pause", 0, "1 = don't pause the game when someone powers up"},
-    {"always_exit_course", 0, "1 = Exit Course is always available in the pause menu"},
-    {"hide_motion_guides", 1, "hide motion control speech bubbles: 0 = never, 1 = with 5+ players, 2 = always"},
-    {"yoshi_colors", 0, "Yoshi colors: 0 = normal, 1 = random, 2 = always green"},
-    {"unlock_all_worlds", 0, "1 = all worlds available"},
-    {"all_paths_open", 0, "1 = all world map paths available"},
-    {"liftable_tiles", 0, "1 = liftable tiles"},
-    {"bubble_swarm", 0, "1 = 1-Up bubble swarm mode"},
-    {"deadly_1up", 0, "1 = deadly 1-ups"},
+    /* gameplay options of the 8-player mod: the mod read them, and it was removed (2026-12-01).
+       Kept so they carry over; nothing reads them until they come back in our own code
+       (docs/STOCK.md stage 5). */
+    {"shake_with_button", 0, "1 = a button does the shake/spin (no motion needed) (not active yet: docs/STOCK.md stage 5)"},
+    {"death_messages", 0, "show messages when players die: 0 = off, 1 = on all damage, 2 = only on death (not active yet: docs/STOCK.md stage 5)"},
+    {"infinite_lives", 0, "1 = count deaths instead of lives (no game over) (not active yet: docs/STOCK.md stage 5)"},
+    {"no_powerup_pause", 0, "1 = don't pause the game when someone powers up (not active yet: docs/STOCK.md stage 5)"},
+    {"always_exit_course", 0, "1 = Exit Course is always available in the pause menu (not active yet: docs/STOCK.md stage 5)"},
+    {"hide_motion_guides", 1, "hide motion control speech bubbles: 0 = never, 1 = with 5+ players, 2 = always (not active yet: docs/STOCK.md stage 5)"},
+    {"yoshi_colors", 0, "Yoshi colors: 0 = normal, 1 = random, 2 = always green (not active yet: docs/STOCK.md stage 5)"},
+    {"unlock_all_worlds", 0, "1 = all worlds available (not active yet: docs/STOCK.md stage 5)"},
+    {"all_paths_open", 0, "1 = all world map paths available (not active yet: docs/STOCK.md stage 5)"},
+    {"liftable_tiles", 0, "1 = liftable tiles (not active yet: docs/STOCK.md stage 5)"},
+    {"bubble_swarm", 0, "1 = 1-Up bubble swarm mode (not active yet: docs/STOCK.md stage 5)"},
+    {"deadly_1up", 0, "1 = deadly 1-ups (not active yet: docs/STOCK.md stage 5)"},
     /* retro characters (rt_retro.c) */
-    {"retro_mario", 0, "testing: 1 = every Mario plays as SMB1 Mario (normally picked in the character select)"},
+    {"retro_mario", 0, "1 = every Mario plays as SMB1 Mario (until the character select offers the retro characters again: docs/STOCK.md)"},
     {"retro_sfx_volume", 70, "volume of the retro characters' sound effects, 0-100"},
     /* online play (rt_net.c) */
     {"net_port", 41790, "online: the UDP port you host on (forward it on your router)"},
@@ -432,6 +434,21 @@ void ppc_call_indirect(ppc_context *ctx, uint8_t *base, uint32_t addr) {
         rt_fatal("call to %08X (%s+0x%X) which is not a known function start; lr=%08X", addr, n, off, ctx->lr);
     }
     f(ctx, base);
+}
+/* a guest function called from the runtime (rt_gcall in rt.h): arguments in r3.., the result
+   from r3; the caller's registers, LR and CTR are kept */
+uint32_t rt_gcall_(const char *file, int line, ppc_context *ctx, uint8_t *base, uint32_t fn, int n, ...) {
+    uint32_t saved[13], lr = ctx->lr, ctr = ctx->ctr;
+    if (fn < 0x80000000u) { static int bad; if (bad++ < 8) rt_log("gcall", "%s:%d: no function to call (%08X)", file, line, fn); return 0; }
+    memcpy(saved, ctx->r, sizeof saved);
+    va_list ap; va_start(ap, n);
+    for (int i = 0; i < n && i < 8; i++) ctx->r[3 + i] = va_arg(ap, uint32_t);
+    va_end(ap);
+    ctx->lr = 0;
+    ppc_call_indirect(ctx, base, fn);
+    uint32_t ret = ctx->r[3];
+    memcpy(ctx->r, saved, sizeof saved); ctx->lr = lr; ctx->ctr = ctr;
+    return ret;
 }
 void ppc_unimplemented(ppc_context *ctx, uint8_t *base, uint32_t addr, const char *what) {
     (void)ctx; (void)base; rt_fatal("unimplemented instruction %s at %08X", what, addr);
@@ -741,6 +758,8 @@ static void idle_wait(ppc_context *ctx) {
             uint64_t dn = dt <= 0 ? g_vt_ns : g_vt_ns + (uint64_t)dt * 1000000000ull / TB_HZ + 1;
             if (dn < next) next = dn;
         }
+        {   int64_t dt = osalarm_ticks_until();             /* the next OS alarm (rt_osalarm.c) */
+            if (dt != INT64_MAX) { uint64_t dn = dt <= 0 ? g_vt_ns : g_vt_ns + (uint64_t)dt * 1000000000ull / TB_HZ + 1; if (dn < next) next = dn; } }
         if (next > g_vt_ns) g_vt_ns = next;
         det_pace();
         return;
@@ -754,6 +773,8 @@ static void idle_wait(ppc_context *ctx) {
         uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ;
         if (dn < next) next = dn;
     }
+    {   int64_t dt = osalarm_ticks_until();                 /* the next OS alarm (rt_osalarm.c) */
+        if (dt != INT64_MAX) { uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ; if (dn < next) next = dn; } }
     if (next <= now + 1000000ull) return;                   /* less than 1 ms: keep spinning */
     uint64_t ns = next - now - 400000ull;                    /* wake a bit early */
     if (ns > 4000000ull) ns = 4000000ull;
@@ -795,6 +816,8 @@ static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base) {
     if (ev_n) {                                              /* native events (completion callbacks) */
         static int reg; if (!reg) { reg = 1; rt_register_native(EV_HANDLER, ev_dispatch); }
         take_exception_at(ctx, base, EXC_EXTERNAL, EV_HANDLER); return; }
+    {   uint32_t fire = osalarm_due();                       /* OS alarms (rt_osalarm.c): the head is due */
+        if (fire) { take_exception_at(ctx, base, EXC_DECREMENTER, fire); return; } }
     if (dec_armed && (int64_t)(rt_tb_now() - dec_deadline) >= 0) {
         dec_armed = 0;
         {   static int lg = -1; if (lg < 0) lg = getenv("RT_DEC_LOG") != NULL;     /* testing: decrementer timing */
@@ -1016,7 +1039,6 @@ int main(int argc, char **argv) {
     update_install_pending();                      /* (an update downloaded last time: before anything opens its files) */
     update_begin();
     load_dol();
-    void mod_load(void); mod_load();
     if (disc_init()) rt_fatal("cannot open disc files in %s", g_disc);
     setup_low_memory();
     hw_init(); ios_init(); gx_init();

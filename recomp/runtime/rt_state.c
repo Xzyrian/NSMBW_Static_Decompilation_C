@@ -248,7 +248,7 @@ static uint32_t build_id(void) {            /* states only load into the same bu
 }
 static int regions(region *r, uint8_t *cur_sp) {
     int n = 0;
-    r[n++] = (region){(uint64_t)(uintptr_t)g_base, 33u << 20};   /* (MEM1 + the PC mod above it, 0x81800000-, + the native GX registers and IOS requests at 0x82000000) */
+    r[n++] = (region){(uint64_t)(uintptr_t)g_base, 33u << 20};   /* (MEM1 + our own memory above it, 0x81800000-, + the native GX registers and IOS requests at 0x82000000) */
     r[n++] = (region){(uint64_t)(uintptr_t)(g_base + 0x10000000u), 64u << 20};
     r[n++] = (region){(uint64_t)(uintptr_t)(g_base + 0x20000000u), 16u << 10};
     r[n++] = (region){RT_ARENA_VA, ARAM_SIZE};

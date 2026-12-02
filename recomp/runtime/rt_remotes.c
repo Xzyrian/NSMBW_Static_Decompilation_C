@@ -1,12 +1,8 @@
-/* rt_remotes.c - the eight player slots and what plays in each: a real Wii Remote, the keyboard,
+/* rt_remotes.c - the four player slots and what plays in each: a real Wii Remote, the keyboard,
  * or nothing.
  *
- * Slots 1-4 are the game's four Wii Remotes (WPAD channels, rt_wiimote.c: a real remote's reports
- * pass straight through, the keyboard drives an emulated one); the game has no more Wii Remote
- * channels, so slots 5-8 are the module's GameCube controller ports (CHAN_GC_0-3, rt_si.c): the
- * remote's or the keyboard's buttons are turned into a GameCube controller's, the way the module
- * reads one (measured: GC A -> 2, B -> 1, X -> A, Y -> 1+B, Start -> +, Z -> - and shake, the pad
- * turned sideways like the remote's).
+ * The slots are the game's four Wii Remotes (WPAD channels, rt_wiimote.c: a real remote's reports
+ * pass straight through, the keyboard drives an emulated one).
  *
  * A remote that connects takes the next free slot (the lowest one without the keyboard or another
  * remote); when it disconnects, its slot is free again. Remote positions aren't remembered - only
@@ -15,24 +11,21 @@
  * none (swapping with the slot that had it); a remote set to none sits out (no light) until it
  * disconnects or is picked again. wiimotes.ini (next to settings.ini) keeps "keyboard = N" (the
  * keyboard's slot, which is remembered) and "known = <address>" per known remote. The keyboard
- * is always in exactly one slot (player 1 at first), so keyboard + 7 remotes works. While player
+ * is always in exactly one slot (player 1 at first), so keyboard + 3 remotes works. While player
  * 1's slot has nothing connected, the keyboard drives player 1 too (the game's own menus listen
  * to player 1 only).
  *
  * Our menus (title list, Options, Controls) read player 1's device and the keyboard together;
- * the game gets each slot's own buttons, and players 2-8 nothing while our menus are up.
+ * the game gets each slot's own buttons, and players 2-4 nothing while our menus are up.
  *
- * Player lights: the module numbers its players in the order their controllers appear (its
- * dRemoconMng_c keeps player -> channel). A remote shows its player's number: players 1-4 one
- * light each (1000, 0100, 0010, 0001), players 5-8 two neighbouring lights (1100, 0110, 0011,
- * 1001). */
+ * Player lights: a remote shows its player's number (the game's dRemoconMng_c keeps player ->
+ * channel), one light each (1000, 0100, 0010, 0001). */
 #include "rt.h"
 
-#define NSLOT 8
+#define NSLOT RT_PLAYERS
 enum { A_NONE, A_KEYBOARD, A_REMOTE, A_NET };   /* A_NET: a player online (rt_net.c), on the host */
 typedef struct { int kind; uint64_t addr; } assign_t;
 static assign_t A[NSLOT];
-static int gc_shown[8] RT_STATE;             /* GC slots: the port reports a controller (in order, see gc_present) */
 void remotes_state_loaded(void) {}            /* what belongs in each slot */
 #define NKNOWN 16
 static uint64_t K[NKNOWN];           /* every remote we know (paired or put in a slot) until it's forgotten */
@@ -49,9 +42,9 @@ typedef struct {
     uint64_t addr;                   /* its Bluetooth address (0 = unknown) */
     int temp;                        /* a remote with no address, here for now (not saved) */
     uint8_t led_sent, rumble;        /* lights last sent (0xFF: none yet), rumble bit of its last output */
-    uint32_t btn;                    /* GC slots: the remote's core buttons */
-    uint8_t ax, ay, az, have_accel;  /* GC slots: last accelerometer reading */
-    int shake;                       /* GC slots: polls of shake left */
+    uint32_t btn;                    /* online game: the remote's core buttons (we read its reports) */
+    uint8_t ax, ay, az, have_accel;  /* online game: last accelerometer reading */
+    int shake;                       /* online game: polls of shake left */
 } slot_t;
 static slot_t S[NSLOT];
 
@@ -107,19 +100,19 @@ static void init(void) {
 }
 
 /* ---- players and lights ---- */
-/* the module's player number (0-7) of the controller in slot s, -1 = not registered (yet) */
-static int module_player(int s) {
+/* the game's player number (0-3) of the controller in slot s, -1 = not registered (yet) */
+static int game_player(int s) {
     uint32_t rm = R32(0x8042A028u);                         /* dRemoconMng_c::m_instance: +4 connection per player */
     if (!rm) return -1;
-    for (int p = 0; p < 8; p++) { uint32_t con = R32(rm + 4 + 4 * p); if (con && R32(con + 12) == (uint32_t)s) return p; }   /* CHAN_0-3 = 0-3, CHAN_GC_0-3 = 4-7 */
+    for (int p = 0; p < RT_PLAYERS; p++) { uint32_t con = R32(rm + 4 + 4 * p); if (con && R32(con + 4) == (uint32_t)s) return p; }   /* (dConnect_c +4: its channel) */
     return -1;
 }
-int remotes_player_of_slot(int s) { return s >= 0 && s < NSLOT ? module_player(s) : -1; }
+int remotes_player_of_slot(int s) { return s >= 0 && s < NSLOT ? game_player(s) : -1; }
 uint8_t remotes_lights_for(int player) {                    /* bit 0 = light 1 */
-    static const uint8_t pat[8] = {0x1, 0x2, 0x4, 0x8, 0x3, 0x6, 0xC, 0x9};
-    return pat[player & 7];
+    static const uint8_t pat[RT_PLAYERS] = {0x1, 0x2, 0x4, 0x8};
+    return pat[player & (RT_PLAYERS - 1)];
 }
-static uint8_t slot_lights(int s) { int p = module_player(s); return remotes_lights_for(p >= 0 ? p : s); }
+static uint8_t slot_lights(int s) { int p = game_player(s); return remotes_lights_for(p >= 0 ? p : s); }
 static void send_lights_to(int dev, uint8_t *sent, uint8_t rumble, uint8_t l) {
     if (l == *sent) return;
     uint8_t r[2] = {0x11, (uint8_t)((l << 4) | rumble)};
@@ -135,17 +128,17 @@ static int known(uint64_t a) { for (int i = 0; i < nknown; i++) if (K[i] == a) r
 static void put_in_slot(int s, int dev, uint64_t addr, int temp) {
     memset(&S[s], 0, sizeof S[s]);
     S[s].dev = dev; S[s].addr = addr; S[s].temp = temp; S[s].led_sent = 0xFF; S[s].ax = S[s].ay = 0x80; S[s].az = 0x9A;
-    rt_log("remotes", "Wii Remote %012llX -> player slot %d (%s)", (unsigned long long)addr, s + 1, s < 4 ? "Wii Remote channel" : "GameCube port");
-    if (s >= 4 || session_on()) { uint8_t r[3] = {0x12, 0x04, 0x31}; plat_wm_write(dev, r, 3); }   /* ours to drive: buttons + motion, continuous */
+    rt_log("remotes", "Wii Remote %012llX -> player slot %d", (unsigned long long)addr, s + 1);
+    if (session_on()) { uint8_t r[3] = {0x12, 0x04, 0x31}; plat_wm_write(dev, r, 3); }   /* ours to drive: buttons + motion, continuous */
 }
 static void take_out(int s, const char *why) {
     rt_log("remotes", "Wii Remote %012llX out of player slot %d (%s)", (unsigned long long)S[s].addr, s + 1, why);
     if (!strcmp(why, "disconnected") && A[s].kind == A_REMOTE && A[s].addr == S[s].addr) { A[s].kind = A_NONE; A[s].addr = 0; }   /* (its slot is free again) */
-    S[s].dev = -1; gc_shown[s] = 0; S[s].temp = 0; S[s].btn = 0; S[s].shake = 0;
+    S[s].dev = -1; S[s].temp = 0; S[s].btn = 0; S[s].shake = 0;
 }
 
-/* GC slots: the remote's reports -> buttons and shake */
-static void pump_gc(int s) {
+/* online game: the remote's reports -> buttons and shake (its buttons go online) */
+static void pump_own(int s) {
     uint8_t r[23]; int n;
     while ((n = plat_wm_read(S[s].dev, r, sizeof r)) > 0) {
         if (n >= 3 && ((r[0] >= 0x20 && r[0] <= 0x22) || (r[0] >= 0x30 && r[0] <= 0x37))) S[s].btn = (r[1] & 0x1F) | ((uint32_t)(r[2] & 0x9F) << 8);
@@ -213,7 +206,7 @@ void remotes_update(void) {
             uint8_t r[23]; while (plat_wm_read(F[k].dev, r, sizeof r) > 0) {}
         }
     }
-    for (int s = session_on() ? 0 : 4; s < NSLOT; s++) if (S[s].dev >= 0) pump_gc(s);   /* (online game: all of ours; their buttons go online) */
+    if (session_on()) for (int s = 0; s < NSLOT; s++) if (S[s].dev >= 0) pump_own(s);   /* (online game: their buttons go online) */
 }
 
 /* An online game (rt_net.c session): the game's players are the session's (its player map), all
@@ -249,7 +242,7 @@ uint32_t remotes_slot_raw(int s) {
     if (s < 0 || s >= NSLOT) return 0;
     uint32_t b = 0;
     if (A[s].kind == A_KEYBOARD || (s == 0 && S[0].dev < 0 && keyboard_slot() < 0)) b |= plat_buttons();
-    if (S[s].dev >= 0) b |= s < 4 ? dev_btn[s] : S[s].btn;
+    if (S[s].dev >= 0) b |= dev_btn[s];
     return b;
 }
 int remotes_local_players(void) { init(); int n = 0; while (local_slot(n) >= 0) n++; return n ? n : 1; }
@@ -264,7 +257,7 @@ uint32_t remotes_local_buttons(int p) {
         return b;
     }
     if (A[s].kind == A_KEYBOARD) return plat_buttons() | (S[s].dev >= 0 ? dev_btn[s] : 0);
-    return s >= 4 ? S[s].btn : dev_btn[s];
+    return dev_btn[s];
 }
 int remotes_read(int dev, uint8_t *r, int max) { return plat_wm_read(dev, r, max); }
 void remotes_write(int dev, const uint8_t *r, int len) {
@@ -311,86 +304,15 @@ static uint32_t game_buttons(int s, uint32_t device) {
     return kb_here ? (menu_out & kb) | device : device;     /* (the keyboard: the same "held since the menu" filter) */
 }
 
-/* ---- GameCube ports (slots 5-8) ---- */
-enum { GC_LEFT = 0x0001, GC_RIGHT = 0x0002, GC_DOWN = 0x0004, GC_UP = 0x0008, GC_Z = 0x0010,
-       GC_A = 0x0100, GC_B = 0x0200, GC_X = 0x0400, GC_Y = 0x0800, GC_START = 0x1000 };
-enum { RM_LEFT = 0x0001, RM_RIGHT = 0x0002, RM_DOWN = 0x0004, RM_UP = 0x0008, RM_PLUS = 0x0010,
-       RM_2 = 0x0100, RM_1 = 0x0200, RM_B = 0x0400, RM_A = 0x0800, RM_MINUS = 0x1000, RM_SHAKE = 0x10000 };
-static uint16_t to_gc(uint32_t b, int shake) {
-    uint16_t g = 0;
-    if (b & RM_2) g |= GC_A;
-    if (b & RM_1) g |= GC_B;
-    if (b & RM_A) g |= GC_X;
-    if (b & RM_B) g |= GC_Y;
-    if (b & RM_PLUS) g |= GC_START;
-    if ((b & (RM_MINUS | RM_SHAKE)) || shake) g |= GC_Z;
-    /* the remote is held sideways; the module turns the GC pad the same way (GC left -> remote up) */
-    if (b & RM_UP) g |= GC_LEFT;
-    if (b & RM_DOWN) g |= GC_RIGHT;
-    if (b & RM_LEFT) g |= GC_DOWN;
-    if (b & RM_RIGHT) g |= GC_UP;
-    return g;
-}
-static int slot_in_use(int s) { if (session_on()) return session_slot_active(s); return S[s].dev >= 0 || A[s].kind == A_KEYBOARD || A[s].kind == A_NET; }
-/* a GC port shows its controller only some time after the controllers before it are in the
-   game (the module registers a player a few frames after its controller appears), so the module
-   numbers the players in slot order when they're all there from the start */
-static uint64_t in_since[NSLOT] RT_STATE;   /* frame the slot's controller appeared in the game (0: not) */
-static int settled(int s) { return in_since[s] && g_frames_presented - in_since[s] >= 30; }
-static int gc_present(int port) {
-    int s = 4 + port;
-    for (int i = 0; i < 4; i++) {
-        if (!wiimote_connected(i)) in_since[i] = 0;
-        else if (!in_since[i]) in_since[i] = g_frames_presented;
-    }
-    if (!slot_in_use(s)) { in_since[s] = 0; gc_shown[s] = 0; return 0; }
-    if (gc_shown[s]) return 1;
-    for (int i = 0; i < 4; i++) if ((i == 0 || slot_in_use(i)) && !settled(i)) return 0;   /* (remote 1 is always there) */
-    for (int p = 0; p < port; p++) if (slot_in_use(4 + p) && !settled(4 + p)) return 0;
-    gc_shown[s] = 1; in_since[s] = g_frames_presented;
-    return 1;
-}
-/* testing: RT_GC_TEST="frame:buttons hex:frames,..." puts a controller in GC port 0 holding those
-   GC buttons (A 0100, B 0200, X 0400, Y 0800, Start 1000, Z 0010, pad 0001-0008) */
-static int gc_test_state(int port, uint8_t s[8]) {
-    static const char *spec; static int init_t;
-    if (!init_t) { init_t = 1; spec = getenv("RT_GC_TEST"); }
-    if (!spec || port != 0) return 0;
-    uint32_t b = 0; const char *p = spec;
-    while (*p) {
-        long at = strtol(p, (char **)&p, 10); if (*p != ':') break; p++;
-        uint32_t m = (uint32_t)strtoul(p, (char **)&p, 16); long dur = 10;
-        if (*p == ':') { p++; dur = strtol(p, (char **)&p, 10); }
-        if ((long)g_frames_presented >= at && (long)g_frames_presented < at + dur) b |= m;
-        if (*p == ',') p++; else break;
-    }
-    s[0] = (uint8_t)(b >> 8); s[1] = (uint8_t)b; s[2] = s[3] = s[4] = s[5] = 0x80; s[6] = s[7] = 0x1F;
-    return 1;
-}
-int remotes_gc_state(int port, uint8_t st[8]) {
-    init();
-    if (port < 0 || port > 3) return 0;
-    if (gc_test_state(port, st)) return 1;
-    if (!gc_present(port)) return 0;
-    int s = 4 + port;
-    if (S[s].shake > 0 && !session_on()) S[s].shake--;      /* (polled once per field) */
-    uint32_t b = remotes_game_buttons(s, S[s].dev >= 0 && !session_on() ? S[s].btn : 0);
-    uint16_t g = to_gc(b, !session_on() && S[s].dev >= 0 && S[s].shake > 0 && !menu_owns_input());
-    st[0] = (uint8_t)(g >> 8); st[1] = (uint8_t)g;
-    st[2] = st[3] = st[4] = st[5] = 0x80;                   /* sticks centred */
-    st[6] = st[7] = 0x1F;                                   /* triggers released */
-    return 1;
-}
-
 /* ---- for the Controls screen ---- */
 /* what slot s holds: kind (REMOTES_NONE / _KEYBOARD / _REMOTE), the remote's address, whether
-   it's connected now, the module's player number (-1: not in the game) */
+   it's connected now, the game's player number (-1: not in the game) */
 void remotes_slot_info(int s, int *kind, uint64_t *addr, int *connected, int *player) {
     init();
     *kind = S[s].temp ? A_REMOTE : A[s].kind;
     *addr = A[s].kind == A_REMOTE ? A[s].addr : S[s].addr;
     *connected = S[s].dev >= 0 || A[s].kind == A_KEYBOARD || A[s].kind == A_NET;
-    *player = module_player(s);
+    *player = game_player(s);
 }
 /* is a remote with this address connected now (in a slot or not)? */
 int remotes_addr_connected(uint64_t a) {

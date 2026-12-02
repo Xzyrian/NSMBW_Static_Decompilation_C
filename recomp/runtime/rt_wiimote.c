@@ -365,6 +365,12 @@ static void update_one(wm_t *w, uint64_t now) {
             break;
         }
         if (now - w->t_state < 20000000ull) break;          /* (WPAD sets up first) */
+        if (dev >= 0 && dev != w->dev && w->dev < 0 && w->rd.active) { if (w->inflight <= 2) read_step(w); break; }
+                                                            /* (a memory read the emulated remote is answering - WPAD's
+                                                               set-up reads calibration and extension data - is finished
+                                                               first: cut off, WPAD waits for the rest forever and the
+                                                               channel stays busy. The 8-player module's own connection
+                                                               code used to disconnect such a remote; the game's doesn't) */
         if (dev != w->dev) {                                /* real remote attached / changed / gone */
             if (dev >= 0) real_attach(w, dev);
             else { w->dev = -1; rt_log("wm", "remote %d: real Wii Remote gone", w->idx); send_status(w); }

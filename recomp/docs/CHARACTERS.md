@@ -1,5 +1,62 @@
 # Characters (more than 8, any number of players up to 8)
 
+> **2026-12-02: the roster is back, on the game's own 4 players (docs/STOCK.md stage 4 started).**
+> See "On stock" just below. The sections after it describe the 8-player module's version
+> (2026-10) and are kept as the reference for what it did.
+
+## On stock (2026-12-02, 0.1.85)
+
+Player n (1-4) is the game's player type n-1 (Mario, Luigi, blue Toad, yellow Toad) - its
+physics, voice, lives and power-up. The character it picks is its **look**. Lives are per
+player (player n's type); singleplayer lives are the save file's, as in the game.
+
+- **Character select** (the game's own 4-card select, `rt_gamesetup.c` + `rt_chars.c`).
+  Singleplayer shows one card, Multiplayer four; player 1 has a card like everyone else (stock:
+  a fixed Mario with no card). What that took on the game's code:
+  - card 0 is started (initializeState_OnStageAnimeEndWait, `fn_2_33A30` wrapper: live,
+    indicator, pointers) and opened for joining (initializeState_NowEntrantRecruit,
+    `fn_2_33D60`); stock InitialSetup gives remote 1 to card 0 (`mSetupPlayers[0] = 0`), which
+    is cleared so player 1 joins with 2;
+  - card 0 is placed on its slot (setCcLytPosition, `fn_2_32A00`: the game's own code is run a
+    second time with card 0's parts in slot 1 - stock places cards 1-3 only, and card 0's
+    Contents sat off the card, so it had no picture or lives);
+  - left / right walk the roster (12 characters); a character another entered player has
+    decided is skipped / can't be confirmed (no duplicates yet - see TODO);
+  - portraits: `ui/characters/<id>/portrait.png` for everyone (Mario's from the 8-player mod's
+    select, extracted by `tools/import_char_mods.py`; the stock layout has no Mario picture),
+    else the layout's own for Luigi and the Toads;
+  - the figure that jumps in after confirming is rebuilt as the character (da2DPlayer_c::loadPlayer
+    again: `charmdl_rebuild_2d`).
+- **Models** (`rt_charmdl.c`): when type n builds its model (dPyMdlMng_c::construct) it builds
+  player n's character instead - Mario's, Luigi's or the Toad model class. Every extra
+  character is a Toad-rig model with its mod's files (game/mod/characters/):
+  | Character | Model class / frames | Files |
+  |---|---|---|
+  | Buckenberry, Ala Gold | Toad, blue / yellow | toad/model.brres (Toad addon), else the game's |
+  | Toadsworth | Toad, Black Toad frames (+7, set after setColorType) | toad/model.brres; else the red Toad |
+  | Daisy, Rosalina | Toad, blue / yellow | rosalina_daisy/model, P_rcha, K_rcha |
+  | Goomba | Toad, yellow (the brown Goomba) | goomba/model.brres |
+  | Toadette | Toad, blue | toadette/model.brres, K_rcha.brres |
+  | Retro Mario x3 | Mario (+ rt_retro.c sprites for SMB1) | - |
+  **Toadette** has her own model class in the 8-player mod (dKinopicoMdl_c). Her files differ
+  from a Toad's only in names (parts CB_model / CH_model..., animations CB_wait /
+  PCB_star_roll...), so `tools/import_char_mods.py` renames them to the Toad's (KB_model,
+  KB_wait...) with `tools/brres_rename.py` (same-length renames + the name dictionaries
+  rebuilt; `--check` rebuilds a file's dictionaries and compares - identical on every mod
+  file), and the game's Toad class builds and animates her. Not carried over from her class:
+  her own idle (CB_wait - the Toad class has no idle of its own, so she uses the common one)
+  and her head height (VT_0xB4: the Toad's values).
+  Missing files: the plain Toad of the same frames. Model files load once, when first needed,
+  into the top of MEM2 (0x93800000-0x94000000: left to IOS by the game, inside the renderer's
+  texture range, part of save states).
+- Checked (Linux, headless, software renderer): Singleplayer - walk Mario -> Luigi -> Ala Gold
+  -> Buckenberry -> Toadette, confirm, Start Game, Toadette on the world map and through 1-1;
+  Goomba; Multiplayer - 4 cards, Toadsworth / Daisy / Rosalina figures in the select and on
+  the world map; two runs of the same input identical.
+- **Not yet:** HUD / world-map life icons (the stock four), voices (the type's), the world
+  map's own select (in-game player change: stock behaviour, player 1 has no card there), the
+  title screen's figures (the stock four), SMW / SM64 retro styles, duplicates (TODO).
+
 Goal (user, 2026-10-13): characters are a list (data), separate from the 8 player slots, so
 the roster can grow past 8 - 12 now, room for more later.
 

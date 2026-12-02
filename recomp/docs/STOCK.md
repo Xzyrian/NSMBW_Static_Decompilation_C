@@ -1,4 +1,4 @@
-# Back to stock: removing the 8-player mod (plan, 2026-12-01)
+# Back to stock: removing the 8-player mod (plan and status, 2026-12-01)
 
 User, 2026-12-01: root the 8-player mod (mkwcat's nsmbw-project v0.6.5) out of the game and the
 decompilation - local play goes back to the game's own 4 players. Decided with the user:
@@ -12,6 +12,42 @@ decompilation - local play goes back to the game's own 4 players. Decided with t
   complete_all_levels, death_messages, fall_damage, yoshi_colors, liftable_tiles, bubble_swarm,
   deadly_1up, all_paths_open, shake_with_button, hide_motion_guides, no_powerup_pause,
   always_exit_course): keep all for now; later they likely move to a debug menu.
+
+## Status
+
+- **Stage 1: done (2026-12-01, 0.1.82).** The module is out of the build, the runtime and the
+  tools; the game runs its own code for players, menus, saves and controllers. Details and
+  checks: CHANGELOG.md, 2026-12-01 "back to stock".
+  - Gone: `tools/link_mod.py`, `mod_patches.py`, `mod_funcs.py`, `fetch_mod.py`,
+    `check_hle_mod.py`, `mod_class_funcs.py`, `mod_source_names.py`, `native_port_status.py`,
+    `NATIVE_PORT.md`; `rt_mod.c`, `rt_title.c` and 28 `gm_*` files of the module's versions;
+    676 `mod_` / `mfn_` / `ctor_` names in hle_funcs.txt; the archive on the disc; `MOD_*`
+    addresses; players 5-8 (GameCube ports, slots 5-8, lights, title players). `recomp.py` has
+    no module path left (no `g_mod_on`, no dual words, no mid-function entries); the converted
+    files and gm_d_actor / gm_d_enemy / gm_d_enemy_death / gm_d_player / gm_d_player_base /
+    gm_s_state keep only the game's path.
+  - Found on the way: the mod build applied its three Riivolution memory patches unconditionally
+    (their "original" words didn't match), so `gm_pf_family.c`, converted from that build, had
+    `fn_8015BDD0`'s "boot sound loaded" store as a nop - the stock boot hung on the controller
+    screen (`ControllerInformationSoundWait`). Fixed (the other two patched functions have no
+    natives). And a real Wii Remote taking over a channel cut off WPAD's set-up read, leaving
+    the channel busy for good (the module's connection code had hidden it) - fixed in
+    rt_wiimote.c (docs/WIIMOTES.md).
+  - Checked (Linux, headless, deterministic): boot -> title (the game's four players) ->
+    Singleplayer -> File Select -> Select Players -> world map -> 1-1 (deaths, back to the map);
+    the 1-1 clear opens 1-2; Select Players 4 -> players 2-4 join on remotes -> 1-1 with four
+    players; a 4th remote with the keyboard in slot 1 gets no slot; two runs of the 4-player
+    input identical over 9,288 fields. Windows: everything compiles with zig.
+- **Stage 2 (menus): done (0.1.85).** File Select is the game's own (Free-for-All / Coin
+  Battle, its stock position); Singleplayer / Multiplayer go straight to the 4-card character
+  select (no Select Players), player 1 has a card and picks too, Start Game / Back as before
+  the strip, "Settings +".
+- **Stage 4 (characters): started (0.1.85).** The 12-character roster on the game's select and
+  the 4 player types; the character is the look (docs/CHARACTERS.md "On stock").
+- **Stages 3, 5, 6: not started.** Until stage 3 the game saves to `wiimj2d.sav` (the game's own
+  file): progress in `nsmbw-save.json` (made by the module) is not read - it is left untouched
+  on disk. Until stage 5 the mod's options in settings.ini do nothing (kept,
+  marked "not active yet").
 
 ## What the mod is in this build
 

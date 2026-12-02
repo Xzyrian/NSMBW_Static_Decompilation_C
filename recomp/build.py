@@ -9,7 +9,7 @@ Needs Python 3.8+ and zig's compiler as a Python package:  python -m pip install
 (On Windows you can also just double-click build_windows.bat.)
 
 Steps:
- 1. generate the C code in out/ from the game + the 8-player module (skipped when nothing changed)
+ 1. generate the C code in out/ from the game (skipped when nothing changed)
  2. compile out/recomp_*.c (slow the first time: ~100 big files; later only what changed)
  3. compile runtime/*.c, link nsmbw.exe
  4. copy it to ../game/nsmbw.exe with what the game needs next to it
@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 GAME = os.environ.get('NSMBW_GAME_DIR') or os.path.normpath(os.path.join(ROOT, '..', 'game'))
 OBJ = os.path.join(ROOT, 'out', 'objwin')
 RUNTIME = ['rt_core', 'rt_bootscreen', 'rt_hw', 'rt_ios', 'rt_disc', 'rt_gx', 'rt_gxrender', 'rt_wiimote', 'rt_remotes', 'rt_net', 'rt_det', 'rt_state', 'rt_profiles', 'rt_si', 'rt_threads',
-           'rt_ax', 'rt_hdtex', 'rt_aspect', 'rt_menu', 'rt_gamesetup', 'rt_title', 'rt_lyt', 'rt_mod', 'smb1_physics', 'rt_retro', 'rt_sfx', 'rt_chars', 'rt_charmdl', 'rt_discord', 'rt_dvd', 'rt_vi', 'rt_exi', 'rt_audio', 'rt_os', 'gm_verify', 'gm_mj2d_game', 'gm_mj2d_header', 'gm_save_mng', 'gm_info', 'gm_c_list', 'gm_f_list', 'gm_f_base', 'gm_f_manager', 'gm_s_state', 'gm_d_base', 'gm_d_actor', 'gm_d_enemy', 'gm_d_enemy_death', 'gm_d_enemy_carry', 'gm_bg', 'gm_m3d', 'gm_m3d_scene', 'gm_m3d_anm', 'gm_m_mtx', 'gm_m_heap', 'gm_m_allocator', 'gm_m_fader', 'gm_d_cc', 'gm_m_2d', 'gm_m_frustum', 'gm_s_lib', 'gm_c_lib', 'gm_m_color', 'gm_d_cd', 'gm_d_rail', 'gm_d_actorcreate', 'gm_d_wipe', 'gm_d_smallscore', 'gm_d_scene', 'gm_d_next', 'gm_d_lytbase', 'gm_d_wm', 'gm_d_stage', 'gm_d_2d', 'gm_d_res', 'gm_d_lytbuild', 'gm_d_lyttextbox', 'gm_d_message', 'gm_d_selectcursor', 'gm_d_util', 'gm_d_misc', 'gm_nw4r_ut', 'gm_egg', 'gm_nw4r_g3d', 'gm_state_ids', 'gm_prologue', 'gm_py_mng', 'gm_py_demo', 'gm_d_fukidashi', 'gm_d_fukidashi_info', 'gm_d_gamedisplay', 'gm_d_gamecom', 'gm_d_nand', 'gm_d_sc_wmap', 'gm_d_wm_se', 'gm_d_wm_subplayer', 'gm_d_wm_map', 'gm_d_wm_player', 'gm_d_course_guide', 'gm_d_course_manager', 'gm_d_select_player', 'gm_d_continue', 'gm_d_stock_item', 'gm_d_multi_course', 'gm_d_staff_credit', 'gm_d_small_score', 'gm_d_sc_stage', 'gm_py_key', 'gm_py_player', 'gm_d_player_base', 'gm_d_player', 'gm_en_enemies', 'gm_d_player_conv', 'gm_bg_scroll', 'gm_bs_bases', 'gm_eb_boss', 'gm_mj_conv', 'gm_pf_family', 'gm_wmc_worldmap', 'rt_plat_win']
+           'rt_ax', 'rt_hdtex', 'rt_aspect', 'rt_menu', 'rt_gamesetup', 'rt_lyt', 'smb1_physics', 'rt_retro', 'rt_sfx', 'rt_chars', 'rt_charmdl', 'rt_discord', 'rt_dvd', 'rt_vi', 'rt_exi', 'rt_audio', 'rt_os', 'rt_osalarm', 'gm_verify', 'gm_c_list', 'gm_f_list', 'gm_f_base', 'gm_f_manager', 'gm_s_state', 'gm_d_base', 'gm_d_actor', 'gm_d_enemy', 'gm_d_enemy_death', 'gm_d_enemy_carry', 'gm_bg', 'gm_m3d', 'gm_m3d_scene', 'gm_m3d_anm', 'gm_m_mtx', 'gm_m_heap', 'gm_m_allocator', 'gm_m_fader', 'gm_d_cc', 'gm_m_2d', 'gm_m_frustum', 'gm_s_lib', 'gm_c_lib', 'gm_m_color', 'gm_d_cd', 'gm_d_rail', 'gm_d_actorcreate', 'gm_d_wipe', 'gm_d_smallscore', 'gm_d_scene', 'gm_d_next', 'gm_d_lytbase', 'gm_d_wm', 'gm_d_stage', 'gm_d_2d', 'gm_d_res', 'gm_d_lytbuild', 'gm_d_lyttextbox', 'gm_d_message', 'gm_d_selectcursor', 'gm_d_util', 'gm_d_misc', 'gm_nw4r_ut', 'gm_egg', 'gm_nw4r_g3d', 'gm_state_ids', 'gm_prologue', 'gm_d_player_base', 'gm_d_player', 'gm_en_enemies', 'gm_d_player_conv', 'gm_bg_scroll', 'gm_bs_bases', 'gm_eb_boss', 'gm_pf_family', 'gm_wmc_worldmap', 'rt_plat_win']
 ZCC = [sys.executable, '-m', 'ziglang', 'cc', '-target', 'x86_64-windows-gnu']
 FLAGS = ['-std=gnu11', '-O2', '-fno-stack-protector', '-march=x86_64_v3', '-ffp-contract=off', '-w', '-Iruntime', '-Iout']
 
@@ -42,10 +42,7 @@ def check_zig():
 
 def generate():
     """tools/gen.sh in Python: regenerate out/ when an input changed"""
-    if not all(os.path.exists(os.path.join(ROOT, 'mod', f)) for f in ('d_project.rel', 'd_project_E2.imp', 'nsmbw-8p.arc')):
-        subprocess.run([sys.executable, 'tools/fetch_mod.py'], check=True, cwd=ROOT)
-    inputs = ['tools/recomp.py', 'tools/link_mod.py', 'tools/mod_patches.py', 'tools/mod_funcs.py', 'runtime/hle_funcs.txt',
-              'orig/main.dol', 'linked/manifest.json', 'mod/d_project.rel', 'mod/d_project_E2.imp', 'config/symbols.txt']
+    inputs = ['tools/recomp.py', 'runtime/hle_funcs.txt', 'orig/main.dol', 'linked/manifest.json', 'config/symbols.txt']
     for d in sorted(os.listdir(os.path.join(ROOT, 'linked'))):
         if d.endswith('NP.bin'): inputs.append('linked/' + d)
     for d in sorted(os.listdir(os.path.join(ROOT, 'config'))):
@@ -62,9 +59,8 @@ def generate():
         return
     say('[1/4] generating C code (about a minute)...')
     os.makedirs(os.path.join(ROOT, 'out'), exist_ok=True)
-    for tool in ['link_mod.py', 'mod_patches.py', 'mod_funcs.py', 'recomp.py']:
-        r = subprocess.run([sys.executable, 'tools/' + tool], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode: fail('tools/%s:\n%s%s' % (tool, r.stdout[-2000:], r.stderr[-2000:]))
+    r = subprocess.run([sys.executable, 'tools/recomp.py'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode: fail('tools/recomp.py:\n%s%s' % (r.stdout[-2000:], r.stderr[-2000:]))
     open(sp, 'w').write(stamp)
 
 
@@ -114,15 +110,15 @@ def deploy(exe):
         alt = os.path.join(GAME, 'nsmbw_new.exe')
         write_over(exe, alt)
         say('    game\\nsmbw.exe is in use (game running?) - wrote game\\nsmbw_new.exe instead; close the game and rename it')
-    for src, dst in [('orig/main.dol', 'orig/main.dol'), ('linked/d_project.bin', 'orig/d_project.bin'),
-                     ('mod/nsmbw-8p.arc', 'mod/nsmbw-8p.arc')]:
-        s, d = os.path.join(ROOT, src), os.path.join(GAME, dst)
-        if os.path.exists(s) and not same(s, d): write_over(s, d)
-    # character models / portraits from the mods in game\mod (zips): extracted when a zip is newer
+    s, d = os.path.join(ROOT, 'orig', 'main.dol'), os.path.join(GAME, 'orig', 'main.dol')
+    if os.path.exists(s) and not same(s, d): write_over(s, d)
+    # character models / portraits from the mods in game\mod (zips, the 8-player archive): extracted
+    # when one is newer, or Toadette's files aren't there yet
     md = os.path.join(GAME, 'mod')
-    zips = [os.path.join(md, f) for f in os.listdir(md) if f.lower().endswith('.zip')]
+    zips = [os.path.join(md, f) for f in os.listdir(md) if f.lower().endswith('.zip') or f.lower() == 'nsmbw-8p.arc']
     stamp = os.path.join(md, 'characters', '.imported')
-    if zips and (not os.path.exists(stamp) or max(os.path.getmtime(z) for z in zips) > os.path.getmtime(stamp)):
+    toadette_missing = os.path.exists(os.path.join(md, 'nsmbw-8p.arc')) and not os.path.exists(os.path.join(md, 'characters', 'toadette', 'model.brres'))
+    if zips and (toadette_missing or not os.path.exists(stamp) or max(os.path.getmtime(z) for z in zips) > os.path.getmtime(stamp)):
         if subprocess.run([sys.executable, 'tools/import_char_mods.py', '--game', GAME], cwd=ROOT).returncode:
             say('    (character mods: import failed - see above)')
         os.makedirs(os.path.dirname(stamp), exist_ok=True); open(stamp, 'w').close()
@@ -247,8 +243,9 @@ def main():
     say('    linking...')
     tmp = tempfile.mkdtemp(prefix='nsmbw_build_')
     exe = os.path.join(tmp, 'nsmbw.exe')
-    objs = sorted(os.path.join(OBJ, f) for f in os.listdir(OBJ)
-                  if f.endswith('.c.o') or (f.endswith('.o') and f[:-2] in RUNTIME))   # (not objects of runtime files that were removed)
+    objs = [os.path.join(OBJ, os.path.basename(s)[:-2] + '.c.o') for s in recomp] + [os.path.join(OBJ, f + '.o') for f in RUNTIME]
+    # (only the objects of today's sources: not those of removed runtime files or of generated
+    #  chunks an earlier, bigger generation had)
     r = subprocess.run(ZCC + objs + ['runtime/nsmbw.rc', '-o', exe, '-luser32', '-lgdi32', '-lwinmm', '-lws2_32', '-lwinhttp', '-Wl,--stack,67108864',
                         # fixed load address, no ASLR: save states hold code addresses (rt_state.c)
                         '-Wl,--image-base,0x140000000', '-Wl,--no-dynamicbase'],

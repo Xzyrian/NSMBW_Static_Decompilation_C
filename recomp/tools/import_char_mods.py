@@ -10,6 +10,9 @@ Recognised mods (by their content, any file name):
   - "Rosalina and Daisy for NSMBW" (Riivolution): Kinopio.arc = Daisy (blue Toad's frames) and
     Rosalina (yellow Toad's), its own P_rcha/K_rcha animations; portraits
   - "Playable Goombas for NSMBW" (Riivolution): Kinopio.arc = Goombas; portraits
+  - the 8-player mod's archive (game/mod/nsmbw-8p.arc, not a zip): Toadette's model and
+    animations (Kinopico.arc, C_rcha.arc), made a Toad-rig model by renaming her parts and
+    animations to the Toad's names (tools/brres_rename.py); Mario's select portrait
 
 Writes:
   ui/characters/<id>/portrait.png    - from the mods' character-select portraits (150x150);
@@ -20,6 +23,8 @@ Writes:
                                        characters that use them (runtime/rt_charmdl.c)
 """
 import argparse, io, os, struct, sys, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import brres_rename
 try:
     from PIL import Image
 except ImportError:          # portraits need Pillow (python -m pip install pillow); models don't
@@ -141,7 +146,10 @@ def main():
         if f.lower().endswith('.zip'):
             files = read_zip(os.path.join(moddir, f)); kind = identify(files)
             if kind: mods[kind] = files; print('%s: %s' % (f, kind))
-    if not mods: print('no character mods in', moddir); return
+    arc8 = None                                   # the 8-player mod's archive
+    for p in (os.path.join(moddir, 'nsmbw-8p.arc'), os.path.join(ROOT, 'mod', 'nsmbw-8p.arc')):
+        if os.path.exists(p): arc8 = u8_files(open(p, 'rb').read()); print('%s: 8-player archive' % p); break
+    if not mods and not arc8: print('no character mods in', moddir); return
 
     # portraits
     if Image is None: print('  (portraits skipped: python -m pip install pillow)')
@@ -152,10 +160,12 @@ def main():
     if Image and 'goomba' in mods:
         arc = u8_files(find(mods['goomba'], 'charaChangeSelectContents/charaChangeSelectContents.arc'))
         save_portrait('goomba', tpl_image(arc['arc/timg/Im_plofileKinoY_00.tpl']), a.force, 'Goomba mod')
+    if Image and arc8:
+        mp = 'Layout/charaChangeSelectContents/charaChangeSelectContents.arc/arc/timg/Im_plofileMario_00.tpl'
+        if mp in arc8: save_portrait('mario', tpl_image(arc8[mp]), a.force, '8-player select')
     icons = None
     if 'toad_addon' in mods: icons = u8_files(find(mods['toad_addon'], 'mkwcat-nsmbw.arc')); how = 'Toad addon icon'
-    elif os.path.exists(os.path.join(ROOT, 'mod', 'nsmbw-8p.arc')):
-        icons = u8_files(open(os.path.join(ROOT, 'mod', 'nsmbw-8p.arc'), 'rb').read()); how = '8-player icon'
+    elif arc8: icons = arc8; how = '8-player icon'
     if icons and Image:
         g = 'Layout/gameScene/gameScene.arc/arc/timg/'
         save_portrait('toadette', icon_portrait(tpl_image(icons[g + 'im_kinopicoIcon_01.tpl'])), a.force, how)
@@ -178,6 +188,17 @@ def main():
         put('rosalina_daisy', 'K_rcha.brres', u8_files(find(m, 'Object/K_rcha.arc'))['g3d/model.brres'])
     if 'goomba' in mods:
         put('goomba', 'model.brres', u8_files(find(mods['goomba'], 'Object/Kinopio.arc'))['g3d/model.brres'])
+    if arc8 and 'Object/Kinopico.arc/g3d/model.brres' in arc8:
+        # Toadette: her parts (CB_model...) and animations (CB_wait...) under the Toad's names,
+        # so the game's Toad model class builds and animates her
+        m = bytearray(arc8['Object/Kinopico.arc/g3d/model.brres'])
+        brres_rename.rename(m, [(o.encode(), n.encode()) for o, n in (
+            ('CB_model', 'KB_model'), ('SCB_model', 'SKB_model'), ('PLCB_model', 'PLKB_model'), ('PCB_model', 'PKB_model'),
+            ('CH_model', 'KH_model'), ('SCH_model', 'SKH_model'), ('PLCH_model', 'PLKH_model'), ('PCH_model', 'PKH_model'))])
+        put('toadette', 'model.brres', bytes(m))
+        k = bytearray(arc8['Object/C_rcha.arc/g3d/model.brres'])
+        brres_rename.rename(k, [(b'CB_', b'KB_'), (b'PCB_', b'PKB_')])
+        put('toadette', 'K_rcha.brres', bytes(k))
 
 
 if __name__ == '__main__':

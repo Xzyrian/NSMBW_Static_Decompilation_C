@@ -22,7 +22,9 @@ default 41790) on its router; others join with the host's public `IP:port`.
   once ("ignored a packet ... from ...").
 - A joining PC sends HELLO with how many local players it has (its keyboard + its connected
   remotes); the host gives them free player slots (`rt_remotes.c` slot kind *online*) and
-  answers WELCOME. Up to 7 joining PCs, up to 4 players each, 8 slots in all.
+  answers WELCOME. Up to 7 joining PCs, up to 4 players each. Since the 8-player mod was removed
+  (2026-12-01, docs/STOCK.md) the host has 4 player slots, so an online game has at most 4
+  players in all (the packets still carry 8 button words per field; slots 5-8 stay unused).
 - Every frame the client sends INPUT: the last 8 frames of buttons for each of its players
   (redundant: a lost packet costs nothing). The host plays them in order, one per frame, 2
   frames behind the newest it has (jitter buffer); a frame that hasn't come yet repeats the last
@@ -30,8 +32,8 @@ default 41790) on its router; others join with the host's public `IP:port`.
   the client's newest input it used - for reconciliation later - and the lobby). PING/PONG once
   a second. 5 s without packets = gone (its slots are freed). BYE on leaving / closing.
 - On the host, online players are ordinary players: they join the character select, play, and
-  their lights / channels work like local ones (online slots 1-4 drive emulated Wii Remotes,
-  5-8 GameCube ports, like the keyboard).
+  their lights / channels work like local ones (online slots drive emulated Wii Remotes, like
+  the keyboard).
 
 What a client sees in phase 1: its own game, not the host's (that's phase 2 on).
 
@@ -295,18 +297,17 @@ Verified (2026-10-15):
 
 Not designed yet - notes to pick up later.
 
-- **Now.** Multiplayer runs on mkwcat's 8-player module (nsmbw-project v0.6.5,
-  `tools/fetch_mod.py`). It is built for Dolphin and one console: 8 controllers (4 Wii Remote
-  channels + 4 GameCube ports), its arrays at 0x8185xxxx sized 8 (`mPlayerType[8]`,
-  `mPlayerMode[8]`, `mRest[8]`, ... - see the `MOD_*` addresses in rt_gamesetup.c). The online
-  game puts each online player in one of the host's 8 slots, so online is capped at 8.
+- **Now (2026-12-01).** The 8-player module (mkwcat's nsmbw-project v0.6.5) is removed
+  (docs/STOCK.md): the game runs its own 4-player code, local and online, so online is capped
+  at 4 until the design below. (Before: the module's 8 controllers - 4 Wii Remote channels + 4
+  GameCube ports - and its arrays at 0x8185xxxx sized 8 capped online at 8.)
 - **Goal.** Online: many more than 8 players. Local (one PC): the game's unmodified 4-player
   limit.
 - **Questions for later:**
-  - Does the 8-player module stay at all? Local at 4 doesn't need it; online past 8 needs the
-    player arrays, the 2D players on the character select, the connect stages
-    (`dInfo_c::setPlyConnectStage`) etc. sized N, which the module can't give - likely our own
-    native code (NATIVE_PORT.md / track B) with N as a runtime number.
+  - (Answered 2026-12-01: the 8-player module is gone.) Online past 4 needs the player
+    arrays, the 2D players on the character select, the connect stages
+    (`dInfo_c::setPlyConnectStage`) etc. sized N - our own native code (track B) with N as a
+    runtime number, separate from the local game's 4.
   - The game with N players: the camera (zoom to fit everyone), start positions, bubbles,
     the HUD (lives for 4), level-end / goal pole, coin battle scoring, performance with N
     player actors.

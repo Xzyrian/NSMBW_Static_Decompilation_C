@@ -5,8 +5,8 @@
  * to STAGE). Track B (gm.h, docs/DECOMP.md), instance 1.
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_next.cpp) and checked against the recompiled
- * USA rev 2 code (0x800CFBF0-0x800D026C). dNext_c::execute (0x800D0270) stays recompiled: the
- * 8-player module replaces it (instance 2). Written register-exact (R(n)); searchNextNum keeps the
+ * USA rev 2 code (0x800CFBF0-0x800D026C). dNext_c::execute (0x800D0270) stays recompiled (the
+ * 8-player module, removed 2026-12-01, replaced it). Written register-exact (R(n)); searchNextNum keeps the
  * PowerPC code's float temporaries and stack slots (its int -> float conversions go through
  * 0x43300000 doubles on the stack).
  *

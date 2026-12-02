@@ -52,7 +52,7 @@ extern uint64_t g_vi_fields;
 
 /* 4 KB pages of MEM1 (24 MB) and MEM2 (64 MB) that EFB copies write: not the game's state (they
    differ with the renderer and its settings), so not hashed */
-#define PG_MEM1 (32u << 8)                 /* (MEM1 24 MB + the PC mod loaded above it at 0x81800000) */
+#define PG_MEM1 (32u << 8)                 /* (MEM1 24 MB + our own memory above it, 0x81800000-) */
 #define PG_ALL  (PG_MEM1 + (64u << 8))
 static uint8_t skip_pg[PG_ALL] RT_STATE;          /* (where the game has EFB copies go: same everywhere, part of a state) */
 void det_renderer_writes(uint32_t phys, uint32_t bytes) {

@@ -1,6 +1,6 @@
 /* gm_d_player_base.c - daPlBase_c, the player base class: its small methods (track B, gm.h,
  * docs/DECOMP.md), instance 2's helper. The game's own version (USA rev 2 = PAL addresses for this
- * class); the module's overrides of the class are in gm_py_player.c.
+ * class).
  *
  * NSMBW-Decomp (source/dol/bases/d_a_player_base.cpp) gives the names; the recompiled code is the
  * truth. Functions the address map left unnamed are identified from what they do and their place
@@ -165,8 +165,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define STAGE_TIMER_P       0x8042A070u /* dStageTimer_c::m_instance (r13 - 22032) */
 #define QUAKE_P             0x8042A008u /* dQuake_c::m_instance (r13 - 22136) */
 #define REMOCON_MNG_P       0x8042A028u /* dRemoconMng_c::m_instance (r13 - 22104) */
-#define RUMBLE_CORES        0x80377C88u /* mPad::g_core[] (the module moves it: 0x8185FB1C) */
-#define RUMBLE_CORES_MOD    0x8185FB1Cu
+#define RUMBLE_CORES        0x80377C88u /* mPad::g_core[] */
 
 /* (single-precision helpers: lfs and single arithmetic set both halves, fmr / fabs / frsp / lfd ps0 only) */
 #define LDF(n, a)  (ctx->f[n].d = ctx->ps1[n] = ldfs(base, (a)))
@@ -873,7 +872,7 @@ static void pb_startPatternRumble(GM_CTX, gptr self) {
     R(0) = gm_u8(R(3) + 85);                                             /* (mIsRumbleEnabled) */
     if (CMPS(R(0), 0) == 0) return;
     R(0) = gm_u32(R(3) + 4);                                             /* (mControllerID) */
-    R(3) = g_mod_on ? RUMBLE_CORES_MOD : RUMBLE_CORES;
+    R(3) = RUMBLE_CORES;
     R(5) = 0; R(0) = X4(R(0)); R(6) = 0;
     R(3) = gm_u32(R(3) + R(0));
     startPatternRumble__Q23EGG14CoreControllerFPCcib_802BC980(ctx, base);

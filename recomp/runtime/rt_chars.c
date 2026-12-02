@@ -1,93 +1,67 @@
-/* rt_chars.c - the character list (docs/CHARACTERS.md).
+/* rt_chars.c - the character list and the character select (docs/CHARACTERS.md).
  *
- * Characters are data here, separate from the 8 player slots: the roster below can grow past
- * 8. Each character has a *body* - one of the 8 player types the game knows (its 3D model,
- * voice, per-type lives and power-up) - and a *style* (normal, or a retro movement + sprite
- * look, rt_retro.c). Each player slot remembers which character it picked (g_player_char).
+ * Characters are data here, separate from the game's four player slots: the roster can grow.
+ * Each character has a *model* (how it is drawn: rt_charmdl.c) and a *style* (normal, or a
+ * retro movement + sprite look, rt_retro.c).
  *
- * Until the game's per-type data is widened past 8 types, characters share bodies:
- *  - a character with its own body (Mario ... Rosalina) is "taken" while another player who
- *    has decided uses that body;
- *  - Goomba and the retro characters borrow one: their preferred body if it is free, else the
- *    first free one (a retro character is drawn as a sprite, so the body only shows on the
- *    character select card and the HUD icon).
+ * Player N is always the game's player type N (lives, coins and power-up per player - user,
+ * 2026-12-01; singleplayer's follow the save file as the game's type 0 does). The character a
+ * player picks is how that player looks: its model on the player's type (rt_charmdl.c). So any
+ * player can be any character; for now a character one player has is taken for the others
+ * (alternate textures for the same character, Smash-style, are for later - CHARACTERS.md).
  *
- * The character select (dCharacterChangeSelectBase_c, NSMBW's cards) keeps its look; left/right
- * now walks the whole roster. mOption (0x2E0) still counts down from 4 like the original
- * (character index = 4 - mOption), so the range is 4 .. 4 - (CHAR_COUNT - 1). Hooks:
- *   mod_fn_2_3170  executeState_SelectWait   (native: the wider range)
- *   mod_fn_2_2600  calcContentsIcon          (native: the card gets 100 + 2 * character + locked)
- *   mod_fn_2_2510  isCharacterLocked
- *   mod_fn_2_26D0  initDecidedCharacter      (native: picks the body, remembers the character)
- *   mod_fn_2_26F0  initOption                (native: the cursor starts on the player's character)
- *   mod_fn_2_2770  readyContents             (+ the card picture in our encoding)
- *   mod_fn_2_E90, mod_fn_2_1290  the arrows  (their range ends -3 / 4 are mapped)
- *   mod_fn_2_5AB0  dCharacterChangeSelectContents_c::dispNextConPicture  (native: portraits)
- * Portraits: the layout has pictures for Mario, Luigi and the two Toads only; every other
- * character shows ui/characters/<id>/portrait.png (also overrides those four when present),
- * swapped into the card's Mario picture pane (its TexMap points at our texture). */
+ * The character select is the game's own (dNumberOfPeopleChange_c with one card per player,
+ * dCharacterChangeSelectBase_c / Contents / Arrow) with these natives on its functions:
+ *   fn_2_3170  Base::executeState_SelectWait  left/right walks the whole roster
+ *   fn_2_2600  Base::calcContentsIcon         the card gets 100 + 2 * character + locked
+ *   fn_2_2510  Base::isCharacterLocked
+ *   fn_2_26D0  Base::initDecidedCharacter     the player's own type; remembers the character
+ *   fn_2_26F0  Base::initOption               the card starts on the player's character
+ *   fn_2_2770  Base::readyContents            (+ the card picture in our encoding)
+ *   fn_2_E90, fn_2_1290  the arrows           (they see the game's options: 3 / 2 / 1)
+ *   fn_2_5AB0  Contents::dispNextConPicture   the card's portrait
+ * Each card's place in the roster is ours (card_idx); the game's mOption only ever holds 3 (at
+ * the roster's start), 2 or 1 (at its end) - the game's own range, so its arrows and animations
+ * work unchanged.
+ * Portraits: the stock card has pictures for Luigi and the two Toads; every other character
+ * (and any of those with ui/characters/<id>/portrait.png) shows that PNG, swapped into the card's
+ * Luigi picture pane (its TexMap points at our texture). */
 #include "rt.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
-/* ---- the roster ---- */
-enum { MARIO, LUIGI, BLUE_TOAD, YELLOW_TOAD, TOADETTE, PURPLE_TOADETTE, ORANGE_TOAD, BLACK_TOAD, BODY_COUNT };
+/* ---- the roster (user, 2026-11: these, in this order; the first five on the title screen) ---- */
 enum { STYLE_NORMAL, STYLE_SMB1, STYLE_SMW, STYLE_SM64 };
 typedef struct {
     const char *id, *name;
-    int body;            /* its own player type, or -1: borrows one */
-    int prefer;          /* the body to borrow first (body < 0) */
+    int model;           /* CM_* (rt_charmdl.c) */
+    int layout_pic;      /* the stock card picture (Contents' picture index), 0: our portrait */
     int style;
 } chara_t;
 static const chara_t ROSTER[] = {
-    {"mario",       "Mario",              MARIO,           0, STYLE_NORMAL},
-    {"luigi",       "Luigi",              LUIGI,           0, STYLE_NORMAL},
-    {"ala_gold",    "Ala Gold",           YELLOW_TOAD,     0, STYLE_NORMAL},
-    {"buckenberry", "Buckenberry",        BLUE_TOAD,       0, STYLE_NORMAL},
-    {"toadette",    "Toadette",           TOADETTE,        0, STYLE_NORMAL},
-    {"toadsworth",  "Toadsworth",         BLACK_TOAD,      0, STYLE_NORMAL},   /* model: Toad addon (rt_charmdl.c) */
-    {"daisy",       "Daisy",              ORANGE_TOAD,     0, STYLE_NORMAL},   /* model: Rosalina and Daisy mod */
-    {"rosalina",    "Rosalina",           PURPLE_TOADETTE, 0, STYLE_NORMAL},   /* model: Rosalina and Daisy mod */
-    {"goomba",      "Goomba",             -1, BLACK_TOAD,      STYLE_NORMAL},  /* (needs a 9th body for its model) */
-    {"retro_smb1",  "Retro Mario (SMB1)", -1, MARIO,           STYLE_SMB1},
-    {"retro_smw",   "Retro Mario (SMW)",  -1, MARIO,           STYLE_SMW},     /* (style: to make) */
-    {"retro_sm64",  "Retro Mario (SM64)", -1, MARIO,           STYLE_SM64},    /* (style: to make) */
+    {"mario",       "Mario",              CM_MARIO,       0, STYLE_NORMAL},
+    {"luigi",       "Luigi",              CM_LUIGI,       2, STYLE_NORMAL},
+    {"ala_gold",    "Ala Gold",           CM_YELLOW_TOAD, 6, STYLE_NORMAL},
+    {"buckenberry", "Buckenberry",        CM_BLUE_TOAD,   4, STYLE_NORMAL},
+    {"toadette",    "Toadette",           CM_TOADETTE,    0, STYLE_NORMAL},
+    {"toadsworth",  "Toadsworth",         CM_TOADSWORTH,  0, STYLE_NORMAL},
+    {"daisy",       "Daisy",              CM_DAISY,       0, STYLE_NORMAL},
+    {"rosalina",    "Rosalina",           CM_ROSALINA,    0, STYLE_NORMAL},
+    {"goomba",      "Goomba",             CM_GOOMBA,      0, STYLE_NORMAL},
+    {"retro_smb1",  "Retro Mario (SMB1)", CM_MARIO,       0, STYLE_SMB1},
+    {"retro_smw",   "Retro Mario (SMW)",  CM_MARIO,       0, STYLE_SMW},     /* (style: to make) */
+    {"retro_sm64",  "Retro Mario (SM64)", CM_MARIO,       0, STYLE_SM64},    /* (style: to make) */
 };
 #define CHAR_COUNT ((int)(sizeof ROSTER / sizeof ROSTER[0]))
-#define TITLE_CHARS 5                 /* the first five are on the title screen */
-#define OPT_HIGH 4                    /* mOption of character 0 */
-#define OPT_LOW (OPT_HIGH - (CHAR_COUNT - 1))
+#define TITLE_CHARS 5
 
-static int g_player_char[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-
-/* ---- profiles (rt_profiles.c): per controller slot, the player's username and preferred
-   character. Part of the save state: an online game has everyone's, the same on every PC. ---- */
-static char slot_tag[8][5];
-static int slot_pref[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-const char *chars_id(int c) { return c >= 0 && c < CHAR_COUNT ? ROSTER[c].id : ""; }
-int chars_index(const char *id) { if (id) for (int i = 0; i < CHAR_COUNT; i++) if (!strcmp(ROSTER[i].id, id)) return i; return -1; }
-void chars_set_slot_profile(int s, const char *name, int pref) {
-    if (s < 0 || s >= 8) return;
-    snprintf(slot_tag[s], sizeof slot_tag[s], "%s", name ? name : "");
-    slot_pref[s] = pref >= 0 && pref < CHAR_COUNT ? pref : -1;
-}
-static int slot_of_player(int n) {                 /* the controller channel of the game's player n (-1) */
-    uint32_t rm = R32(0x8042A028u); if (!rm || n < 0 || n >= 8) return -1;
-    uint32_t con = R32(rm + 4 + 4 * n); return con ? (int)R32(con + 12) : -1;
-}
-const char *chars_tag_of_player(int n) { int s = slot_of_player(n); return s >= 0 && s < 8 ? slot_tag[s] : ""; }
-const char *chars_tag_of_slot(int s) { return s >= 0 && s < 8 ? slot_tag[s] : ""; }
+static int g_player_char[RT_PLAYERS] = {-1, -1, -1, -1};   /* what each player picked (-1: nothing yet) */
 
 /* ---- guest addresses (USA rev 2) ---- */
-#define MOD_PY_ENTRY      0x8185E890u   /* daPyMng_c::mPlayerEntry[8] */
-#define MOD_PY_TYPE       0x8185E93Cu   /* daPyMng_c::mPlayerType[8] (by player) */
-#define MOD_PY_REST       0x81851D8Cu   /* daPyMng_c::mRest[8] (by type) */
-#define MOD_DEFAULT_TYPES 0x81849BE4u   /* dMj2dGame_c::scDefaultPlayerTypes[8] */
-#define MOD_PY_MODE       0x8185E95Cu   /* daPyMng_c::mPlayerMode[8] (by type) */
-#define MOD_PY_CREATE_ITEM 0x8185E97Cu  /* daPyMng_c::mCreateItem[8] (by type) */
-#define G_GAME_FLAG       0x80429F80u   /* dInfo_c::mGameFlag */
-#define GF_MULTI_MODE     0x10
-#define MOD_KEY_REMOCON   0x8185FB1Cu   /* per channel: the controller object (vtable +0x20: trig(mask)) */
-#define G_GAME_KEY        0x80429F50u   /* dGameKey_c::m_instance (+4: cores[8]) */
+#define PY_TYPE           0x80354E60u   /* daPyMng_c::mPlayerType[4] (by player) */
+#define PY_REST           0x80354E90u   /* daPyMng_c::mRest[4] (by type) */
+#define G_GAME_KEY        0x80429F50u   /* dGameKey_c::m_instance (+4: cores[4]) */
+#define G_REMOCON_MNG     0x8042A028u   /* dRemoconMng_c::m_instance (+4: connections[4]) */
+#define G_PAD_CORES       0x80377C88u   /* mPad::g_core[4] (vtable +0x20: trig(mask)) */
 #define G_NOW_SCENE       0x80428732u   /* dScene_c::m_nowScene (u16) */
 #define SCENE_WORLD_MAP   3
 #define G_SND_SCENE_MGR   0x8042A4A8u
@@ -97,7 +71,7 @@ const char *chars_tag_of_slot(int s) { return s >= 0 && s < 8 ? slot_tag[s] : ""
 #define ST_CB_BUTTON_EXIT 0x80990AC0u   /* StateID_ButtonExitAnimeEndWait */
 #define ST_CB_HIT_ANIME   0x80990C40u   /* StateID_HitAnimeEndWait */
 #define ST_CB_MOVE_ANIME  0x80990C00u   /* StateID_MoveAnimeEndWait */
-/* dCharacterChangeSelectBase_c */
+/* dCharacterChangeSelectBase_c (the game's layout) */
 #define CB_CONTENTS     0x074
 #define CB_ARROW        0x078
 #define CB_STATE        0x228
@@ -110,6 +84,8 @@ const char *chars_tag_of_slot(int s) { return s >= 0 && s < 8 ? slot_tag[s] : ""
 #define CB_OPTION       0x2E0
 #define CB_PLAYER_COUNT 0x2E8
 #define CONNECT_ENTER   3
+/* the game's options: 3 at the left end, 1 at the right end */
+enum { OPT_LEFT_END = 3, OPT_MIDDLE = 2, OPT_RIGHT_END = 1 };
 /* dCharacterChangeSelectArrow_c */
 #define AR_MOVE_DIR     0x258
 #define AR_PREV_OPTION  0x260
@@ -117,12 +93,10 @@ const char *chars_tag_of_slot(int s) { return s >= 0 && s < 8 ? slot_tag[s] : ""
 /* dCharacterChangeSelectContents_c */
 #define CC_PICTURES     0x254           /* Picture*[8]: shadow 0/1, Luigi 2/3, blue Toad 4/5, yellow Toad 6/7 */
 #define CC_TEXTBOXES    0x274           /* LytTextBox_c*[4]: lives 0/1, "x" 2/3 */
-#define CC_ICON_SHOWN_NOW  0x28C        /* the icons dispNextConPicture last showed */
-#define CC_ICON_SHOWN_NEXT 0x294
 #define CC_ICON_NOW     0x290           /* side 0 */
 #define CC_ICON_NEXT    0x298           /* side 1 */
-#define CC_MARIO_PICS   0x2B8           /* Picture*[2] */
 #define ICON_BASE       100             /* our encoding: 100 + 2 * character + locked */
+#define PIC_LUIGI       2               /* the pane our portraits go into (+ side) */
 
 /* our guest memory: scratch + portrait textures (below the renderer's texture limit) */
 #define CHAR_MEM        0x81A00000u
@@ -135,143 +109,143 @@ const char *chars_tag_of_slot(int s) { return s >= 0 && s < 8 ? slot_tag[s] : ""
 static void change_state(ppc_context *ctx, uint8_t *base, uint32_t mgr, uint32_t state) { gcall(ctx, base, VFN(mgr, 0x18), 2, mgr, state); }
 static void vis(uint32_t pane, int on) { if (pane) W8(pane + 0xBB, (R8(pane + 0xBB) & ~1) | (on ? 1 : 0)); }
 
+/* ---- profiles (rt_profiles.c): per controller slot, the player's username and preferred
+   character. Part of the save state: an online game has everyone's, the same on every PC. ---- */
+static char slot_tag[RT_PLAYERS][5];
+static int slot_pref[RT_PLAYERS] = {-1, -1, -1, -1};
+const char *chars_id(int c) { return c >= 0 && c < CHAR_COUNT ? ROSTER[c].id : ""; }
+int chars_index(const char *id) { if (id) for (int i = 0; i < CHAR_COUNT; i++) if (!strcmp(ROSTER[i].id, id)) return i; return -1; }
+void chars_set_slot_profile(int s, const char *name, int pref) {
+    if (s < 0 || s >= RT_PLAYERS) return;
+    snprintf(slot_tag[s], sizeof slot_tag[s], "%s", name ? name : "");
+    slot_pref[s] = pref >= 0 && pref < CHAR_COUNT ? pref : -1;
+}
+static int slot_of_player(int n) {                 /* the controller channel of the game's player n (-1) */
+    uint32_t rm = R32(G_REMOCON_MNG); if (!rm || n < 0 || n >= RT_PLAYERS) return -1;
+    uint32_t con = R32(rm + 4 + 4 * n); return con ? (int)R32(con + 4) : -1;   /* (dConnect_c +4: its channel) */
+}
+const char *chars_tag_of_player(int n) { int s = slot_of_player(n); return s >= 0 && s < RT_PLAYERS ? slot_tag[s] : ""; }
+const char *chars_tag_of_slot(int s) { return s >= 0 && s < RT_PLAYERS ? slot_tag[s] : ""; }
+
 /* ======================================================= the roster, for the rest of the runtime */
 int chars_count(void) { return CHAR_COUNT; }
 const char *chars_name(int c) { return c >= 0 && c < CHAR_COUNT ? ROSTER[c].name : "?"; }
-/* the character of player slot n (-1: none known) - derived from its type when it never picked */
+/* the default character of player n: the one with that player's own type's look */
+static int default_char(int n) { static const int d[RT_PLAYERS] = {0, 1, 3, 2}; return n >= 0 && n < RT_PLAYERS ? d[n] : 0; }
+/* the character of player n (what it picked, else its type's default) */
 int chars_of_player(int n) {
-    if (n < 0 || n >= 8) return -1;
-    int type = (int)R32(MOD_PY_TYPE + 4 * n), c = g_player_char[n];
-    if (c >= 0 && (ROSTER[c].body < 0 || ROSTER[c].body == type)) return c;
-    for (int i = 0; i < CHAR_COUNT; i++) if (ROSTER[i].body == type) return i;
-    return -1;
+    if (n < 0 || n >= RT_PLAYERS) return -1;
+    if (g_player_char[n] >= 0) return g_player_char[n];
+    int type = (int)R32(PY_TYPE + 4 * n);
+    for (int i = 0; i < CHAR_COUNT; i++) if (ROSTER[i].style == STYLE_NORMAL && ROSTER[i].model == type) return i;   /* (CM_MARIO..CM_YELLOW_TOAD = the types) */
+    return default_char(n);
+}
+/* the model of player type t (rt_charmdl.c): player t's character (player n is type n once the
+   character select has run: initDecidedCharacter); before anyone chose, the type's own look */
+int chars_model_of_type(int t) {
+    if (t < 0 || t >= RT_PLAYERS) return t;
+    int c = g_player_char[t];
+    return c >= 0 && c < CHAR_COUNT ? ROSTER[c].model : t;
 }
 int chars_style_of_player(int n) { int c = chars_of_player(n); return c >= 0 ? ROSTER[c].style : STYLE_NORMAL; }
 int chars_is_smb1(int n) { return chars_style_of_player(n) == STYLE_SMB1; }
+/* the title screen's figures: the first characters (rt_charmdl.c draws them) */
+int chars_title_char(int n) { return n >= 0 && n < RT_PLAYERS && n < TITLE_CHARS ? n : -1; }
 
-/* the way player slot n last pressed left or right in the character select (-1 left, 1 right):
-   the retro characters' figure there faces that way (rt_retro.c). Polled while the figure is
-   drawn; SelectWait records the presses that walk the cards too. */
-static int last_dir[8];
+/* the way player slot n last pressed left or right (-1 left, 1 right): a retro character's
+   figure in the character select faces that way (rt_retro.c). Polled while the figure is drawn;
+   SelectWait records the presses that walk the cards too. */
+static int last_dir[RT_PLAYERS];
 int chars_select_facing(int n) {
-    if (n < 0 || n >= 8) return 1;
+    if (n < 0 || n >= RT_PLAYERS) return 1;
     uint32_t core = R32(G_GAME_KEY) ? R32(R32(G_GAME_KEY) + 4 + 4 * n) : 0;
     uint32_t trig = core ? R32(core + 28) : 0;
     if (trig & 8) last_dir[n] = -1; else if (trig & 4) last_dir[n] = 1;
     return last_dir[n] ? last_dir[n] : 1;
 }
 
-/* ======================================================= the title screen: the first five */
-void chars_title_players(void) {
-    for (int i = 0; i < 8; i++) {
-        W32(MOD_PY_ENTRY + 4 * i, i < TITLE_CHARS);
-        if (i < TITLE_CHARS) W32(MOD_PY_TYPE + 4 * i, (uint32_t)ROSTER[i].body);
-    }
+/* ======================================================= character select: each card's place */
+static struct { uint32_t cb; int idx; } cards[RT_PLAYERS];
+static int *card_slot(uint32_t cb) {
+    for (int i = 0; i < RT_PLAYERS; i++) if (cards[i].cb == cb) return &cards[i].idx;
+    for (int i = 0; i < RT_PLAYERS; i++) if (!cards[i].cb) { cards[i].cb = cb; cards[i].idx = 0; return &cards[i].idx; }
+    cards[0].cb = cb; cards[0].idx = 0; return &cards[0].idx;
 }
+static int card_char(uint32_t cb) { int c = *card_slot(cb); return c < 0 ? 0 : c >= CHAR_COUNT ? CHAR_COUNT - 1 : c; }
+static int game_option(int c) { return c <= 0 ? OPT_LEFT_END : c >= CHAR_COUNT - 1 ? OPT_RIGHT_END : OPT_MIDDLE; }
+static void card_set(uint32_t cb, int c) { *card_slot(cb) = c; W32(cb + CB_OPTION, (uint32_t)game_option(c)); }
+/* a new select (scene): the cards start over (the next select's bases may reuse addresses) */
+void chars_select_reset(void) { memset(cards, 0, sizeof cards); }
 
-/* ======================================================= character select */
-static int opt_char(int option) { int c = OPT_HIGH - option; return c < 0 ? 0 : c >= CHAR_COUNT ? CHAR_COUNT - 1 : c; }
 static int player_entered(uint32_t cb, int ply) { return R32(R32(cb + CB_CONNECT) + 4 * ply) == CONNECT_ENTER; }
-static int decided_body(uint32_t cb, int ply) { return (int)R32(R32(cb + CB_PLY_DECIDED) + 4 * ply); }
-
-/* another player who has decided already has this character, or the body it needs */
+/* another player who has decided already has this character */
 static int char_locked(uint32_t cb, int c) {
-    int me = (int)R32(cb + CB_PLAYER_NO), free_bodies = BODY_COUNT;
-    for (int ply = 0; ply < 8; ply++) {
+    int me = (int)R32(cb + CB_PLAYER_NO);
+    for (int ply = 0; ply < RT_PLAYERS; ply++) {
         if (ply == me || !player_entered(cb, ply)) continue;
-        free_bodies--;
         if (g_player_char[ply] == c) return 1;
-        if (ROSTER[c].body >= 0 && decided_body(cb, ply) == ROSTER[c].body) return 1;
     }
-    return free_bodies <= 0;
+    return 0;
 }
-/* the body for character c, for player `me` */
-static int pick_body(uint32_t cb, int c) {
-    if (ROSTER[c].body >= 0) return ROSTER[c].body;
-    int me = (int)R32(cb + CB_PLAYER_NO), used[BODY_COUNT] = {0};
-    for (int ply = 0; ply < 8; ply++) {
-        if (ply == me || !player_entered(cb, ply)) continue;
-        int b = decided_body(cb, ply);
-        if (b >= 0 && b < BODY_COUNT) used[b] = 1;
-    }
-    if (!used[ROSTER[c].prefer]) return ROSTER[c].prefer;
-    /* the bodies of characters that only have a placeholder model first, then the others */
-    static const int order[BODY_COUNT] = {PURPLE_TOADETTE, ORANGE_TOAD, BLACK_TOAD, TOADETTE, BLUE_TOAD, YELLOW_TOAD, LUIGI, MARIO};
-    for (int i = 0; i < BODY_COUNT; i++) if (!used[order[i]]) return order[i];
-    return ROSTER[c].prefer;
-}
-
-static uint32_t card_icon(uint32_t cb, int option) {
-    int c = opt_char(option);
+static uint32_t card_icon(uint32_t cb) {
+    int c = card_char(cb);
     return (uint32_t)(ICON_BASE + 2 * c + (char_locked(cb, c) ? 1 : 0));
 }
 
 /* calcContentsIcon(swapIndex, baseIndex) */
-void hle_mod_fn_2_2600(ppc_context *ctx, uint8_t *base) {
+void hle_fn_2_2600(ppc_context *ctx, uint8_t *base) {
     uint32_t cb = ctx->r[3];
-    W32(R32(cb + CB_CONTENTS) + (ctx->r[4] ? CC_ICON_NEXT : CC_ICON_NOW), card_icon(cb, (int)ctx->r[5]));
+    W32(R32(cb + CB_CONTENTS) + (ctx->r[4] ? CC_ICON_NEXT : CC_ICON_NOW), card_icon(cb));
 }
-/* isCharacterLocked(type) - (only readyContents still asks by type) */
-void hle_mod_fn_2_2510(ppc_context *ctx, uint8_t *base) {
-    uint32_t cb = ctx->r[3]; int type = (int)ctx->r[4], c = 0;
-    for (int i = 0; i < CHAR_COUNT; i++) if (ROSTER[i].body == type) { c = i; break; }
-    ctx->r[3] = (uint32_t)char_locked(cb, c);
+/* isCharacterLocked(type): the card's character, whatever the type asked */
+void hle_fn_2_2510(ppc_context *ctx, uint8_t *base) {
+    uint32_t cb = ctx->r[3];
+    ctx->r[3] = (uint32_t)char_locked(cb, card_char(cb));
 }
-static int kept_choice[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+static int kept_choice[RT_PLAYERS] = {-1, -1, -1, -1};
 /* player slot n took its character back: its card comes back on that character */
-void chars_keep_choice(int n) { if (n >= 0 && n < 8) kept_choice[n] = chars_of_player(n); }
-static int char_locked(uint32_t cb, int c);
+void chars_keep_choice(int n) { if (n >= 0 && n < RT_PLAYERS) kept_choice[n] = chars_of_player(n); }
 /* a player who hasn't picked yet this time: its profile's preferred character, if free (-1) */
 static int profile_pick(uint32_t cb, int n) {
-    if (n < 0 || n >= 8 || g_player_char[n] >= 0) return -1;
-    int s = slot_of_player(n), pref = s >= 0 && s < 8 ? slot_pref[s] : -1;
+    if (n < 0 || n >= RT_PLAYERS || g_player_char[n] >= 0) return -1;
+    int s = slot_of_player(n), pref = s >= 0 && s < RT_PLAYERS ? slot_pref[s] : -1;
     if (pref < 0 || char_locked(cb, pref)) return -1;
-    static int logged[8]; if (logged[n] != pref + 1) { logged[n] = pref + 1; rt_log("chars", "player %d (%s): preferred %s", n + 1, slot_tag[s], ROSTER[pref].name); }
+    static int logged[RT_PLAYERS]; if (logged[n] != pref + 1) { logged[n] = pref + 1; rt_log("chars", "player %d (%s): preferred %s", n + 1, slot_tag[s], ROSTER[pref].name); }
     return pref;
 }
+/* the character a card starts on for player n: kept, else the profile's, else its own, else the
+   first free one */
+static int start_char(uint32_t cb, int n) {
+    int c = -1;
+    if (n >= 0 && n < RT_PLAYERS && kept_choice[n] >= 0) { c = kept_choice[n]; kept_choice[n] = -1; }
+    if (c < 0) c = profile_pick(cb, n);
+    if (c < 0) c = n >= 0 && n < RT_PLAYERS && g_player_char[n] >= 0 ? g_player_char[n] : default_char(n);
+    for (int k = 0; k < CHAR_COUNT && char_locked(cb, c); k++) c = (c + 1) % CHAR_COUNT;
+    return c;
+}
 /* readyContents: the card shows the player's starting character */
-void hle_mod_fn_2_2770(ppc_context *ctx, uint8_t *base) {
+void hle_fn_2_2770(ppc_context *ctx, uint8_t *base) {
     uint32_t cb = ctx->r[3];
     int n = (int)R32(cb + CB_PLAYER_NO);
-    orig_mod_fn_2_2770(ctx, base);                                      /* (sets the cursor to the slot's default) */
-    if (n >= 0 && n < 8 && kept_choice[n] >= 0) { W32(cb + CB_OPTION, (uint32_t)(OPT_HIGH - kept_choice[n])); kept_choice[n] = -1; }
-    else { int p = profile_pick(cb, n); if (p >= 0) W32(cb + CB_OPTION, (uint32_t)(OPT_HIGH - p)); }
-    W32(R32(cb + CB_CONTENTS) + CC_ICON_NOW, card_icon(cb, (int)R32(cb + CB_OPTION)));
+    orig_fn_2_2770(ctx, base);
+    card_set(cb, start_char(cb, n));
+    W32(R32(cb + CB_CONTENTS) + CC_ICON_NOW, card_icon(cb));
 }
-/* initOption: the cursor starts on the player's character - the first time, its profile's
-   preferred character if nobody else has it */
-void hle_mod_fn_2_26F0(ppc_context *ctx, uint8_t *base) {
+/* initOption: the cursor starts on the player's character */
+void hle_fn_2_26F0(ppc_context *ctx, uint8_t *base) {
     uint32_t cb = ctx->r[3];
-    int n = (int)R32(cb + CB_PLAYER_NO), c = chars_of_player(n);
-    { int p = profile_pick(cb, n); if (p >= 0) c = p; }
-    W32(cb + CB_OPTION, (uint32_t)(OPT_HIGH - (c < 0 ? 0 : c)));
+    card_set(cb, start_char(cb, (int)R32(cb + CB_PLAYER_NO)));
 }
-/* ---- singleplayer: lives and power-up belong to the save file, not to the character ----
-   The game keeps them per player type (body). In singleplayer the save file's state lives in
-   Mario's slot (type 0 - the original game only ever played Mario there): when player 1 picks a
-   character its body gets that state, and before saving it goes back to slot 0. (Multiplayer:
-   per character, i.e. per body, as the game does.) */
-static int singleplayer(void) { return !(R32(G_GAME_FLAG) & GF_MULTI_MODE); }
-static void copy_type_state(int from, int to) {
-    if (from == to || from < 0 || from >= BODY_COUNT || to < 0 || to >= BODY_COUNT) return;
-    W32(MOD_PY_REST + 4 * to, R32(MOD_PY_REST + 4 * from));
-    W32(MOD_PY_MODE + 4 * to, R32(MOD_PY_MODE + 4 * from));
-    W32(MOD_PY_CREATE_ITEM + 4 * to, R32(MOD_PY_CREATE_ITEM + 4 * from));
-}
-/* dSaveMng_c::prepareSave's character-state adjustment, before its native serialization. */
-void chars_prepare_save(void) {
-    if (singleplayer()) copy_type_state((int)R32(MOD_PY_TYPE), MARIO);
-}
-
-/* initDecidedCharacter: the body for the chosen character */
-void hle_mod_fn_2_26D0(ppc_context *ctx, uint8_t *base) {
+/* initDecidedCharacter: the player keeps its own type; the character is remembered */
+void hle_fn_2_26D0(ppc_context *ctx, uint8_t *base) {
     uint32_t cb = ctx->r[3];
-    int c = opt_char((int)R32(cb + CB_OPTION)), me = (int)R32(cb + CB_PLAYER_NO);
-    int body = pick_body(cb, c);
-    if (singleplayer() && me == 0) copy_type_state((int)R32(MOD_PY_TYPE), body);   /* state carries over */
-    W32(cb + CB_DECIDED_CHAR, (uint32_t)body);
-    if (me >= 0 && me < 8) g_player_char[me] = c;
-    rt_log("chars", "player %d: %s (body %d)", me + 1, ROSTER[c].name, body);
+    int c = card_char(cb), me = (int)R32(cb + CB_PLAYER_NO);
+    W32(cb + CB_DECIDED_CHAR, (uint32_t)(me >= 0 && me < RT_PLAYERS ? me : 0));
+    if (me >= 0 && me < RT_PLAYERS) {
+        g_player_char[me] = c;
+        charmdl_rebuild_2d(ctx, base, R32(cb + 0x80 + 4 * (uint32_t)me));   /* the figure that jumps in (player n is type n) */
+    }
+    rt_log("chars", "player %d: %s", me + 1, ROSTER[c].name);
 }
 
 /* testing: RT_SELECT_SCRIPT="R:6 :20 L:6 ..." buttons from the first frame the character select
@@ -292,8 +266,8 @@ static void select_script_step(void) {
 static uint64_t select_seen_frame;
 void chars_test_frame(void) { extern uint64_t g_frames_presented; if (select_seen_frame && g_frames_presented != select_seen_frame) { select_seen_frame = g_frames_presented; select_script_step(); } }
 
-/* executeState_SelectWait: the module's version with the roster's range */
-void hle_mod_fn_2_3170(ppc_context *ctx, uint8_t *base) {
+/* executeState_SelectWait: left / right walk the roster */
+void hle_fn_2_3170(ppc_context *ctx, uint8_t *base) {
     uint32_t cb = ctx->r[3];
     { extern uint64_t g_frames_presented; if (!select_seen_frame) { select_seen_frame = g_frames_presented + 1; rt_log("chars", "select waits (frame %llu)", (unsigned long long)g_frames_presented); } }
     if (gcall(ctx, base, A_UPDATE_REMOCON, 1, cb)) {
@@ -301,12 +275,13 @@ void hle_mod_fn_2_3170(ppc_context *ctx, uint8_t *base) {
         change_state(ctx, base, cb + CB_STATE, ST_CB_BUTTON_EXIT);
         return;
     }
-    int option = (int)R32(cb + CB_OPTION);
-    W32(R32(cb + CB_CONTENTS) + CC_ICON_NOW, card_icon(cb, option));
-    uint32_t core = R32(R32(G_GAME_KEY) + 4 + 4 * R32(cb + CB_PLAYER_NO));
-    uint32_t rc = R32(MOD_KEY_REMOCON + 4 * R32(core + 4));
+    int c = card_char(cb), me = (int)R32(cb + CB_PLAYER_NO);
+    W32(R32(cb + CB_CONTENTS) + CC_ICON_NOW, card_icon(cb));
+    if (me < 0 || me >= RT_PLAYERS) return;
+    uint32_t core = R32(R32(G_GAME_KEY) + 4 + 4 * (uint32_t)me);
+    uint32_t rc = R32(G_PAD_CORES + 4 * R32(core + 4));
     if (gcall(ctx, base, VFN(rc, 0x20), 2, rc, 0x900)) {                 /* confirm (2 / A) */
-        if (char_locked(cb, opt_char(option))) return;
+        if (char_locked(cb, c)) return;
         uint32_t ec = R32(cb + CB_ENTER_COUNT);
         int n = (int)R32(ec) + 1, count = (int)R32(cb + CB_PLAYER_COUNT);
         W32(ec, (uint32_t)n);
@@ -314,44 +289,49 @@ void hle_mod_fn_2_3170(ppc_context *ctx, uint8_t *base) {
             W32(ec, (uint32_t)count);
             if (R16(G_NOW_SCENE) != SCENE_WORLD_MAP) gcall(ctx, base, A_SET_SETUP_TRACK, 2, R32(G_SND_SCENE_MGR), 3);
         }
-        W32(cb + CB_MOVE_KIND, (uint32_t)option);
+        W32(cb + CB_MOVE_KIND, R32(cb + CB_OPTION));
         change_state(ctx, base, cb + CB_STATE, ST_CB_HIT_ANIME);
         return;
     }
     uint32_t trig = R32(core + 28);
-    {   int me = (int)R32(cb + CB_PLAYER_NO);
-        if (me >= 0 && me < 8 && (trig & 12)) last_dir[me] = trig & 8 ? -1 : 1; }
+    if (trig & 12) last_dir[me] = trig & 8 ? -1 : 1;
     if (trig & 8) {                                                      /* left: the previous character */
-        if (option >= OPT_HIGH) return;
+        if (c <= 0) return;
         W32(R32(cb + CB_ARROW) + AR_MOVE_DIR, 1);
-        W32(cb + CB_MOVE_KIND, 5); option++;
+        W32(cb + CB_MOVE_KIND, 5); c--;
     } else if (trig & 4) {                                               /* right: the next one */
-        if (option <= OPT_LOW) return;
+        if (c >= CHAR_COUNT - 1) return;
         W32(R32(cb + CB_ARROW) + AR_MOVE_DIR, 2);
-        W32(cb + CB_MOVE_KIND, 4); option--;
+        W32(cb + CB_MOVE_KIND, 4); c++;
     } else return;
-    W32(cb + CB_OPTION, (uint32_t)option);
+    card_set(cb, c);
     change_state(ctx, base, cb + CB_STATE, ST_CB_MOVE_ANIME);
 }
 
-/* the arrows hide at the ends of the list: the module's code knows the ends as -3 and 4 */
-static int arrow_map(int o) { return o <= OPT_LOW ? -3 : o >= OPT_HIGH ? 4 : o < -2 ? -2 : o; }
+/* the arrows: the game's code hides one at an end of its range (3, 1) and flashes one on a change
+   of option; inside the roster the option stays 2, so a change is shown as one */
+static uint32_t arrow_prev_char[RT_PLAYERS * 2], arrow_obj[RT_PLAYERS * 2];
 static void arrow_call(ppc_context *ctx, uint8_t *base, void (*fn)(ppc_context *, uint8_t *)) {
     uint32_t ar = ctx->r[3];
     int now = (int)R32(ar + AR_OPTION), prev = (int)R32(ar + AR_PREV_OPTION);
-    W32(ar + AR_OPTION, (uint32_t)arrow_map(now));
-    W32(ar + AR_PREV_OPTION, (uint32_t)(prev == now ? arrow_map(now) : arrow_map(prev) == arrow_map(now) ? 99 : arrow_map(prev)));
+    /* which card: the one whose arrow this is */
+    int c = -1;
+    for (int i = 0; i < RT_PLAYERS; i++) if (cards[i].cb && R32(cards[i].cb + CB_ARROW) == ar) c = cards[i].idx;
+    int k; for (k = 0; k < RT_PLAYERS * 2 && arrow_obj[k] != ar && arrow_obj[k]; k++) ;
+    if (k == RT_PLAYERS * 2) k = 0;
+    if (arrow_obj[k] != ar) { arrow_obj[k] = ar; arrow_prev_char[k] = (uint32_t)c; }
+    int changed = c >= 0 && (uint32_t)c != arrow_prev_char[k];
+    if (prev == now && changed) W32(ar + AR_PREV_OPTION, (uint32_t)(now == OPT_MIDDLE ? 99 : prev));
     fn(ctx, base);
-    int prev_after = (int)R32(ar + AR_PREV_OPTION);
-    W32(ar + AR_PREV_OPTION, (uint32_t)(prev_after == arrow_map(now) ? now : prev));
-    W32(ar + AR_OPTION, (uint32_t)now);
+    if (R32(ar + AR_PREV_OPTION) == 99) W32(ar + AR_PREV_OPTION, (uint32_t)now);
+    arrow_prev_char[k] = (uint32_t)c;
 }
-void hle_mod_fn_2_E90(ppc_context *ctx, uint8_t *base) { arrow_call(ctx, base, orig_mod_fn_2_E90); }
-void hle_mod_fn_2_1290(ppc_context *ctx, uint8_t *base) { arrow_call(ctx, base, orig_mod_fn_2_1290); }
+void hle_fn_2_E90(ppc_context *ctx, uint8_t *base) { arrow_call(ctx, base, orig_fn_2_E90); }
+void hle_fn_2_1290(ppc_context *ctx, uint8_t *base) { arrow_call(ctx, base, orig_fn_2_1290); }
 
 /* ======================================================= portraits */
 typedef struct { int state; uint32_t tex; int w, h; } portrait_t;     /* state 0 untried, 1 ok, -1 none */
-static portrait_t portraits[32];
+static portrait_t portraits[CHARS_MAX];
 static uint32_t tex_next = CM_TEX;
 static portrait_t *portrait(int c) {
     portrait_t *p = &portraits[c];
@@ -409,44 +389,29 @@ static void pane_texture(uint32_t pane, portrait_t *p) {
         W32(tm, s->image); W32(tm + 8, s->wh); W32(tm + 0x18, s->bits);
     }
 }
-/* the layout's own portrait pane for the first four characters (Contents' picture index) */
-static int layout_picture(int c) {
-    switch (c) { case 0: return -1; case 1: return 2; case 2: return 6; case 3: return 4; default: return 0; }
-}
 
-/* dCharacterChangeSelectContents_c::dispNextConPicture(icon, side): the card's two faces
-   (N_cSelectCon_00 / _01) slide past each other when the character changes; side 0 is the
-   card's character, side 1 the one coming in. Each shows its character's picture; the base
-   layout's N_scissorArea_00 clips them to the card (m2d clip - see rt_aspect.c GXSetScissor). */
-void hle_mod_fn_2_5AB0(ppc_context *ctx, uint8_t *base) {
+/* dCharacterChangeSelectContents_c::dispNextConPicture(icon, side): the card's two faces slide
+   past each other when the character changes; side 0 is the card's character, side 1 the one
+   coming in. Each shows its character's picture. */
+void hle_fn_2_5AB0(ppc_context *ctx, uint8_t *base) {
     uint32_t cc = ctx->r[3], icon = ctx->r[4], side = ctx->r[5];
-    if (icon < ICON_BASE || icon >= ICON_BASE + 2u * CHAR_COUNT || side > 1) { orig_mod_fn_2_5AB0(ctx, base); return; }
+    if (icon < ICON_BASE || icon >= ICON_BASE + 2u * CHAR_COUNT || side > 1) { orig_fn_2_5AB0(ctx, base); return; }
     int c = (int)(icon - ICON_BASE) / 2, locked = (icon - ICON_BASE) & 1;
     for (uint32_t i = side; i < 8; i += 2) vis(R32(cc + CC_PICTURES + 4 * i), 0);
-    vis(R32(cc + CC_MARIO_PICS + 4 * side), 0);
     for (uint32_t i = side; i < 4; i += 2) vis(R32(cc + CC_TEXTBOXES + 4 * i), 0);
-    /* lives of the character's body */
-    int body = ROSTER[c].body >= 0 ? ROSTER[c].body : ROSTER[c].prefer;
-    W32(CM_SCRATCH, R32(MOD_PY_REST + 4 * body)); W32(CM_SCRATCH + 4, 2);
+    /* lives: the player's own (its type) */
+    int me = (int)R32(cc + 0x284);                                       /* (Contents mPlayerNo) */
+    W32(CM_SCRATCH, R32(PY_REST + 4 * (uint32_t)(me >= 0 && me < RT_PLAYERS ? me : 0))); W32(CM_SCRATCH + 4, 2);
     gcall(ctx, base, A_LAYOUT_DISP_NUM, 4, CM_SCRATCH, CM_SCRATCH + 4, R32(cc + CC_TEXTBOXES + 4 * side), 0);
-    /* picture */
-    uint32_t mario = R32(cc + CC_MARIO_PICS + 4 * side);
+    /* picture: the layout's own for Luigi and the Toads (unless a portrait.png replaces it), else
+       our portrait in the Luigi pane */
+    uint32_t pane = R32(cc + CC_PICTURES + 4 * (PIC_LUIGI + side));
     portrait_t *p = portrait(c);
-    int lp = layout_picture(c);
-    if (p) { pane_texture(mario, p); vis(mario, 1); }
-    else if (lp < 0) { pane_texture(mario, NULL); vis(mario, 1); }
-    else if (lp > 0) vis(R32(cc + CC_PICTURES + 4 * (lp + side)), 1);
+    int lp = ROSTER[c].layout_pic;
+    if (p) { pane_texture(pane, p); vis(pane, 1); }
+    else if (lp > 0) { pane_texture(pane, NULL); vis(R32(cc + CC_PICTURES + 4 * (lp + side)), 1); }
+    else { static int said[CHARS_MAX]; if (!said[c]) { said[c] = 1; rt_log("chars", "%s: no ui/characters/%s/portrait.png", ROSTER[c].name, ROSTER[c].id); } }
     if (locked) vis(R32(cc + CC_PICTURES + 4 * side), 1);
     vis(R32(cc + CC_TEXTBOXES + 4 * side), 1);
     vis(R32(cc + CC_TEXTBOXES + 4 * (2 + side)), 1);
-    {   static int dump = -1; if (dump < 0) dump = getenv("RT_CHARDUMP") != NULL;
-        if (dump) {
-            uint32_t tm = pane_texmap(mario);
-            extern uint64_t g_frames_presented;
-            rt_log("chars", "t=%.1f card side %u: %s%s, mario pane %08X material %08X texmap %08X: image %08X %ux%u bits %08X",
-                   g_frames_presented / 60.0, side, ROSTER[c].name, locked ? " (taken)" : "", mario, mario ? R32(mario + PANE_MATERIAL) : 0, tm,
-                   tm ? R32(tm) : 0, tm ? R16(tm + 8) : 0, tm ? R16(tm + 10) : 0, tm ? R32(tm + 0x18) : 0);
-        }
-    }
 }
-

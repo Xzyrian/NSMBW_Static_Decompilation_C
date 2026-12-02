@@ -6,9 +6,6 @@
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_enemy_death.cpp, d_enemy_state.cpp) and
  * checked against the recompiled USA rev 2 code - where they differ the recompiled code wins.
- * The 8-player module doesn't replace any of these; it patches the player-count compares
- * (cancel-carry loops 4 -> 8, score checks 3 -> 7), which the code follows with g_mod_on as the
- * recompiled code does. hitCallback_Shell's "player < 4" is not patched - kept.
  * Not decompiled: the two static initialisers (fn_800A1E20, fn_800A82C0: they build the
  * StateIDs at boot) and the thirteen 3-instruction getters they call.
  *
@@ -31,7 +28,6 @@
 #include "gm_nv.h"
 #include <math.h>
 
-extern int g_mod_on;
 
 #define SDA 0x8042F680u
 #define SND_OBJ_EMY   (SDA - 22820)      /* dAudio::g_pSndObjEmy */
@@ -236,7 +232,7 @@ static uint32_t hit_yoshi_hipattk(GM_CTX, gptr self, gptr cc2) {
     uint32_t plr = plr_no(GM_PASS, pl);
     uint32_t cnt = GM_CALLR(0x800A032Cu, F_FUMI_CNT, 1, pl);
     int32_t score = (int32_t)GM_CALLR(0x800A0338u, F_COMBO_SCORE, 2, self + 0x510, cnt);
-    if (score >= 0 && plr < (g_mod_on ? 8u : 4u)) {
+    if (score >= 0 && plr < 4u) {
         ctx->f[1].d = ctx->ps1[1] = R2F(25592); ctx->f[2].d = ctx->ps1[2] = R2F(25588);
         GM_CALLR(0x800A0364u, F_SCORE_SET, 4, gm_u32(SCORE_MNG), self, (uint32_t)score, plr);
     }
@@ -316,7 +312,7 @@ static uint32_t hit_fire(GM_CTX, gptr self, gptr cc2) {
 }
 /* the players carrying this enemy let go (the first one found) */
 static void cancel_carry(GM_CTX, gptr self) {
-    int n = g_mod_on ? 8 : 4;
+    int n = 4;
     for (int i = 0;;) {
         gptr p = GM_CALL(F_GET_PLAYER, 1, (uint32_t)i);
         if (p && GM_CALL(F_SEARCH, 1, gm_u32(p + 0x2A78)) == self) { GM_CALL(F_CANCEL_CARRY, 2, p, self); return; }
@@ -412,7 +408,7 @@ static void death_score(GM_CTX, gptr self) {
     int32_t score = (int32_t)gm_u32(self + 0x428);
     uint32_t plr = (uint32_t)(int32_t)gm_s8(self + 0x431);
     if (score < 0) return;
-    if (plr <= (g_mod_on ? 7u : 3u)) {
+    if (plr <= 3u) {
         ctx->f[1].d = ctx->ps1[1] = R2F(25592); ctx->f[2].d = ctx->ps1[2] = R2F(25588);
         GM_CALL(F_SCORE_SET, 4, gm_u32(SCORE_MNG), self, (uint32_t)score, plr);
     } else if (plr == 50) {                                               /* dDeathInfo_c::smc_UNKNOWN_HIT */
