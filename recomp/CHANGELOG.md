@@ -6,6 +6,30 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: the idle loop waits exactly only for the retrace
+
+The PC logs with the render thread showed the game thread still spinning ~5.8 ms of every
+frame (and the laptop 5-11 ms) to wake exactly on time. A histogram of the idle gaps (Linux,
+real-time mode, title to World 1-1) showed why: WPAD's manage alarm fires every 1 ms
+(fn_801DF550, period 60750 ticks), so with the audio DMA / DSP interrupts and a second alarm
+(fn_80270C20, 6.67 ms) every idle gap was under a millisecond - and each ended in a spin of the
+early-wake margin (up to 500 us on Windows), about half of all idle time. On the laptop the CPU
+and the integrated GPU share one power budget, so that spinning costs the GPU clock speed.
+
+- **Only the video retrace** (`hw_next_vi_ns`, rt_hw.c) gets the early wake and the final spin:
+  it paces the game's frames. Every other event is slept through to its time and handled when
+  the OS timer wakes the loop, a little late (Linux ~0.06 ms, Windows up to ~0.5 ms) - none of
+  them needs better than a millisecond. Such a sleep still ends the early-wake margin before
+  the retrace. `RT_IDLE_EXACT=1` brings back exact waits for everything, to compare.
+- Measured on Linux, 60 s from boot into World 1-1 (real-time mode): CPU time 37.6 s -> 26.3 s
+  (35.5 -> 26.0 in a second pair), spin 2.7 -> 0.3 ms a frame, the same fps (59.2-59.9 both,
+  load dips alike), audio at real time with no backlog resets. Deterministic mode doesn't use
+  this path; the replay hash matches the base run over the 5,256 frames compared.
+- Open: measure on Windows (the `spun` figure in the game-thread `[perf]` line should drop
+  from ~5.8 to well under 1 ms a frame) and on the laptop.
+
+---
+
 ## 2026-12-02 - Claude: the graphics on a render thread of their own
 
 Until now the GX commands were parsed and drawn on the game thread: a frame cost the game's work

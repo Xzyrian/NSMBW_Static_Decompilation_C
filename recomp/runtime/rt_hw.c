@@ -41,8 +41,9 @@ void hw_update(void) {                          /* every poll point */
     gxt_poll_events();                          /* PE interrupts from the render thread (rt_gxthread.c) */
 }
 /* when the next timed event is due (field, audio block, DSP mail): the idle loop sleeps until then */
+uint64_t hw_next_vi_ns(void) { return vi_t0 + (vi_field + 1) * VI_FIELD_NS; }   /* the next retrace (rt_core.c: the only event waited for exactly) */
 uint64_t hw_next_event_ns(void) {
-    uint64_t next = vi_t0 + (vi_field + 1) * VI_FIELD_NS;
+    uint64_t next = hw_next_vi_ns();
     return audio_next_event_ns(next);
 }
 void hw_init(void) { vi_t0 = rt_emu_ns(); }

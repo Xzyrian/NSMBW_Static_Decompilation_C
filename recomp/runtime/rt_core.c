@@ -732,7 +732,7 @@ static void maybe_force_resched(ppc_context *ctx, uint8_t *base) {
    = NULL) until an interrupt makes one ready. Every event is either immediate (then a native
    event is already queued) or timed, so instead of spinning a CPU core at 100 % the host
    thread sleeps until shortly before the next timed event. NSMBW_IDLESLEEP=0 keeps spinning. */
-uint64_t hw_next_event_ns(void);
+uint64_t hw_next_event_ns(void), hw_next_vi_ns(void);
 void plat_idle_wait(uint64_t ns);
 uint64_t g_idle_sleep_ns RT_LOCAL;
 /* deterministic mode: keep the virtual clock near the PC's (sleep while it is ahead) */
@@ -846,16 +846,26 @@ static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base) {
  * RT_NATIVE_IDLE=0: the old spinning loop. */
 #define SDA_RUNQUEUEBITS  (-20344)               /* SelectThread's RunQueueBits (r13 + n) */
 #define OS_CURRENT_THREAD 0x800000E4u            /* OSThread * running (0: idle) */
-/* Sleeps end early by how late the OS timer has been waking us - twice the running average of
-   the measured lateness (each sample capped at 2 ms, so a rare long stall can't skew it) plus
+/* Only the video retrace is waited for exactly: it paces the game's frames. Everything else that
+   wakes the idle loop - WPAD's alarm every 1 ms, the other OS alarms, the audio DMA and DSP
+   interrupts - is slept through and simply handled when the OS timer wakes us, a little late:
+   none of them needs better than a millisecond, and with WPAD's 1 ms period almost every gap is
+   under a millisecond, so waiting them out exactly meant spinning about half of all idle time
+   (5-9 ms a frame in Windows logs). Such a sleep still ends idle_early_ns before the retrace.
+   Sleeps toward the retrace end early by how late the OS timer has been waking us - twice the
+   running average of the measured lateness (each sample capped at 2 ms, so a rare long stall can't skew it) plus
    100 us, kept within 150 .. 500 us (400 us to start) - and the rest is waited out in
    idle_spin_until: a pause loop on the clock alone. (It used to go round the whole loop -
    hw_update, every device poll, several clock reads - each pass: in a Windows profile that spin
    was 30% of the game thread's time.) Nothing new can become due meanwhile: everything that
    raises events runs from hw_update on this thread and is timed by next_event_ns - except the
    render thread's PE interrupts (rt_gxthread.c), which end the spin and wake the sleep
-   (plat_idle_wake). The ceiling keeps WPAD's 1 ms alarm period sleepable. */
+   (plat_idle_wake). RT_IDLE_EXACT=1: every event waited for exactly (the old way, to compare). */
+#define IDLE_SLEEP_MAX_NS 4000000ull               /* one sleep at most (the loop re-checks after it) */
+#define IDLE_SPIN_MIN_NS  100000ull                /* toward the retrace: sleep only when this much is left past the early wake */
+#define IDLE_LAX_MIN_NS   50000ull                 /* other events: closer than this, go straight round the loop */
 static uint64_t idle_early_ns = 400000ull, idle_late_avg = 150000ull;
+static int idle_exact = -1;
 static void idle_note_lateness(uint64_t woke, uint64_t target) {
     uint64_t late = woke > target ? woke - target : 0; if (late > 2000000ull) late = 2000000ull;
     idle_late_avg += ((int64_t)late - (int64_t)idle_late_avg) / 16;
@@ -905,9 +915,15 @@ static int idle_native(ppc_context *ctx, uint8_t *base) {
                     g_vt_ns = next > g_vt_ns ? next : g_vt_ns + VT_POLL_NS;
                     det_pace();
                 } else {
-                    uint64_t now = rt_emu_ns();
-                    if (next > now + idle_early_ns + 100000ull) {
-                        uint64_t ns = next - now - idle_early_ns; if (ns > 4000000ull) ns = 4000000ull;
+                    uint64_t now = rt_emu_ns(), vi = hw_next_vi_ns();
+                    uint64_t vi_wake = vi > now + idle_early_ns ? vi - idle_early_ns : now;   /* (the retrace's early wake) */
+                    if (idle_exact < 0) { const char *e = getenv("RT_IDLE_EXACT"); idle_exact = e && *e == '1'; }
+                    if (!idle_exact && next < vi && next < vi_wake) {   /* not the retrace: sleep through, a little late is fine */
+                        uint64_t ns = next > now + IDLE_LAX_MIN_NS ? next - now : 0;
+                        if (ns) { if (ns > IDLE_SLEEP_MAX_NS) ns = IDLE_SLEEP_MAX_NS;
+                                  plat_idle_wait(ns); g_idle_sleep_ns += ns; idle_note_lateness(rt_emu_ns(), now + ns); }
+                    } else if (next > now + idle_early_ns + IDLE_SPIN_MIN_NS) {
+                        uint64_t ns = next - now - idle_early_ns; if (ns > IDLE_SLEEP_MAX_NS) ns = IDLE_SLEEP_MAX_NS;
                         plat_idle_wait(ns); g_idle_sleep_ns += ns;
                         idle_note_lateness(rt_emu_ns(), now + ns);
                     } else idle_spin_until(next);
