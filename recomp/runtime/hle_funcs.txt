@@ -11319,3 +11319,5 @@ __OSTimeToSystemTime
 OSTicksToCalendarTime
 # track A: the AX FX reverb callback with its registers in locals (gm_ax.c, tools/gm_localize.py)
 fn_801A3880
+# track A1: GXCopyDisp - the game's frame count when it issues a frame, with the render thread (rt_gx.c)
+fn_801C6150

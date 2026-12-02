@@ -724,6 +724,10 @@ static uint32_t frame_draws;
 static int gxstats = -1;
 static uint64_t st_tri_in, st_tri_clip, st_tri_zero, st_tri_cull, st_tri_sc, st_tri_ok, st_px, st_px_z, st_px_a, st_px_w, st_persp;
 uint64_t g_frames_presented RT_STATE;          /* (the game's timing reads it: part of a save state) */
+/* frames the renderer showed: with the render thread (rt_gxthread.c) the game's count goes on
+   when it issues a frame (GXCopyDisp, rt_gx.c) and the renderer keeps its own for its logs */
+static uint64_t rframes;
+#define RFRAMES (g_gxt_on ? rframes : g_frames_presented)
 /* performance breakdown, logged every 300 presented frames */
 static double g_perf_drawcount;
 extern uint64_t g_perf_sync_ns;
@@ -731,17 +735,25 @@ uint64_t g_perf_draw_ns, g_perf_copy_ns, g_perf_present_ns, g_perf_ax_ns, g_perf
 static void perf_report(void) {
     static uint64_t t0, f0, sync0;
     uint64_t now = rt_now_ns();
-    if (t0 && g_frames_presented > f0) {
-        double n = (double)(g_frames_presented - f0), wall = (now - t0) / 1e6 / n;
+    if (t0 && RFRAMES > f0) {
+        double n = (double)(RFRAMES - f0), wall = (now - t0) / 1e6 / n;
         double d = (g_perf_draw_ns + (g_perf_sync_ns - sync0)) / 1e6 / n, c = g_perf_copy_ns / 1e6 / n, pr = g_perf_present_ns / 1e6 / n, ax = g_perf_ax_ns / 1e6 / n;
         extern uint64_t g_perf_flush_ns, g_idle_sleep_ns, g_idle_spin_ns; extern uint32_t g_perf_batches, g_perf_syncs;
+        if (g_gxt_on) {   /* (render thread: its busy time; the game thread's in its own line) */
+            extern uint64_t g_gxt_wait_ns;
+            rt_log("perf", "%.1f fps | render thread per frame: busy %.2f ms = draws %.2f (vertex decode/transform %.2f, shader lookup %.2f, GL submit %.2f in %.0f batches / %.1f syncs for %.0f draws) + efb copies %.2f + present %.2f; idle %.2f",
+                   1000.0 / wall, d + c + pr, d, g_perf_xform_ns / 1e6 / n, g_perf_key_ns / 1e6 / n, g_perf_flush_ns / 1e6 / n, g_perf_batches / n, g_perf_syncs / n, g_perf_drawcount / n, c, pr, wall - d - c - pr);
+            rt_log("perf", "  game thread per frame: audio %.2f, waited for the renderer %.2f, slept %.2f, spun %.2f; the rest (game code) %.2f ms",
+                   ax, g_gxt_wait_ns / 1e6 / n, g_idle_sleep_ns / 1e6 / n, g_idle_spin_ns / 1e6 / n, wall - ax - (g_gxt_wait_ns + g_idle_sleep_ns + g_idle_spin_ns) / 1e6 / n);
+            g_gxt_wait_ns = 0; g_idle_sleep_ns = 0;
+        } else
         rt_log("perf", "%.1f fps | per frame: %.2f ms total = draws %.2f (vertex decode/transform %.2f, shader lookup %.2f, GL submit %.2f in %.0f batches / %.1f syncs for %.0f draws) + efb copies %.2f + present %.2f + audio %.2f + game code/idle %.2f",
                1000.0 / wall, wall, d, g_perf_xform_ns / 1e6 / n, g_perf_key_ns / 1e6 / n, g_perf_flush_ns / 1e6 / n, g_perf_batches / n, g_perf_syncs / n, g_perf_drawcount / n, c, pr, ax, wall - d - c - pr - ax);
         g_perf_syncs = 0;
         if (g_idle_sleep_ns) rt_log("perf", "  (of which the CPU slept %.2f ms per frame and spun %.2f ms waiting out timer granularity)", g_idle_sleep_ns / 1e6 / n, g_idle_spin_ns / 1e6 / n);
         g_perf_flush_ns = 0; g_perf_batches = 0; g_idle_sleep_ns = 0; g_idle_spin_ns = 0;
     }
-    t0 = now; f0 = g_frames_presented; sync0 = g_perf_sync_ns; g_perf_drawcount = 0; g_perf_draw_ns = g_perf_copy_ns = g_perf_present_ns = g_perf_ax_ns = g_perf_xform_ns = g_perf_key_ns = 0;
+    t0 = now; f0 = RFRAMES; sync0 = g_perf_sync_ns; g_perf_drawcount = 0; g_perf_draw_ns = g_perf_copy_ns = g_perf_present_ns = g_perf_ax_ns = g_perf_xform_ns = g_perf_key_ns = 0;
 }
 
 static inline int tev_clamp(int v, int clamp) { return clamp ? (v < 0 ? 0 : v > 255 ? 255 : v) : (v < -1024 ? -1024 : v > 1023 ? 1023 : v); }
@@ -1128,9 +1140,13 @@ static void gl_clear(int sx, int sy, int w, int h);
 static int gl_gpucopy_on(void);
 static void gl_set_scale(int s);
 static void gl_overlay_efb(int sx, int sy, int w, int h);
-void gx_set_render_scale(int s) { if (gl_on) gl_set_scale(s); }
+void gx_render_set_scale(int s) { if (gl_on) gl_set_scale(s); }
 static void gl_set_filter(int mode);
-void gx_set_filter(int mode) { if (gl_on) gl_set_filter(mode); }
+void gx_render_set_filter(int mode) { if (gl_on) gl_set_filter(mode); }
+/* (the runtime's menu, on the game thread: with the render thread, through its ring) */
+void gx_set_render_scale(int s) { if (g_gxt_on) gxt_cmd(GXT_SCALE, (uint32_t)s, 0); else gx_render_set_scale(s); }
+void gx_set_filter(int mode) { if (g_gxt_on) gxt_cmd(GXT_FILTER, (uint32_t)mode, 0); else gx_render_set_filter(mode); }
+int gl_active(void);
 static int gl_present(int sx, int sy, int w, int h);
 static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int intensity, int half);
 static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int stride_bytes);
@@ -1151,7 +1167,7 @@ static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t
     if (gl_on) { gl_draw(prim, vat, count, data); if (!gl_cmp) return; frame_draws--; }
     static int drawcmp_frame = -2; static uint64_t prev_diff;
     if (drawcmp_frame == -2) { const char *e = getenv("RT_GLDRAWCMP"); drawcmp_frame = e ? atoi(e) : -1; }
-    int drawcmp = gl_cmp && drawcmp_frame >= 0 && g_frames_presented == (uint64_t)drawcmp_frame;
+    int drawcmp = gl_cmp && drawcmp_frame >= 0 && RFRAMES == (uint64_t)drawcmp_frame;
     if (gxstats < 0) gxstats = getenv("RT_GXSTATS") != NULL;
     frame_draws++;
     cur_ds = build_drawstate();
@@ -1161,7 +1177,7 @@ static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t
     const uint8_t *p = data;
     static int dump_left = -1; static uint64_t dump_frame;
     if (dump_left < 0) { const char *e = getenv("RT_GXDUMP"); dump_left = 0; if (e) { dump_frame = strtoull(e, NULL, 10); dump_left = 6; } }
-    int dump = dump_left > 0 && g_frames_presented >= dump_frame && count >= 3 && prim != 0x00 && frame_draws % 50 == 0;
+    int dump = dump_left > 0 && RFRAMES >= dump_frame && count >= 3 && prim != 0x00 && frame_draws % 50 == 0;
     if (dump) {
         dump_left--;
         rt_log("gxd", "draw prim %02X vat %d count %u vcd %08X %08X vat %08X %08X %08X matidx %08X %08X xfmat %08X %08X proj %s",
@@ -1251,7 +1267,7 @@ void gx_render_efb_copy(uint32_t val) {
         det_renderer_writes(dest, bytes > sb ? bytes : sb);
     }
     if (g_resim) {                                          /* (fields run again after a rollback: nothing to show or copy) */
-        if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }
+        if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }   /* (deterministic mode only: no render thread) */
         return;
     }
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
@@ -1297,23 +1313,24 @@ static void gx_render_efb_copy_impl(uint32_t val) {
             uint32_t c = E[(sy + y) * EFB_W + sx + x];
             present_buf[y * w + x] = 0xFF000000u | (c & 0xFFFFFF);
         }
-        g_frames_presented++;
+        rframes++;
+        if (g_gxt_on) gxt_frame_done(); else g_frames_presented++;
         {   /* slow frames: where did the time go? (frames over 18 ms are logged, at most 400) */
             extern uint64_t g_disc_ns;
             static uint64_t last, d0, c0, k0, dc0, cp0; static int logged;
             uint64_t now = rt_now_ns();
-            if (last && now - last > 18000000ull && logged < 400 && g_frames_presented > 120) {
+            if (last && now - last > 18000000ull && logged < 400 && RFRAMES > 120) {
                 logged++;
                 rt_log("slow", "frame %llu took %.1f ms: draws %.1f, texture decode %.1f, shader compile %.1f, disc %.1f, efb copies %.1f",
-                       (unsigned long long)g_frames_presented, (now - last) / 1e6, (g_perf_draw_ns >= d0 ? g_perf_draw_ns - d0 : g_perf_draw_ns) / 1e6, (g_decode_ns - k0) / 1e6,
+                       (unsigned long long)RFRAMES, (now - last) / 1e6, (g_perf_draw_ns >= d0 ? g_perf_draw_ns - d0 : g_perf_draw_ns) / 1e6, (g_decode_ns - k0) / 1e6,
                        (g_compile_ns - c0) / 1e6, (g_disc_ns - dc0) / 1e6, (g_perf_copy_ns >= cp0 ? g_perf_copy_ns - cp0 : g_perf_copy_ns) / 1e6);
             }
             last = now; d0 = g_perf_draw_ns; c0 = g_compile_ns; k0 = g_decode_ns; dc0 = g_disc_ns; cp0 = g_perf_copy_ns;
         }
-        if (g_frames_presented <= 3 || g_frames_presented % 300 == 0) {
-            rt_log("gx", "frame %llu: %u draws", (unsigned long long)g_frames_presented, frame_draws);
+        if (RFRAMES <= 3 || RFRAMES % 300 == 0) {
+            rt_log("gx", "frame %llu: %u draws", (unsigned long long)RFRAMES, frame_draws);
             { extern void rt_state_scan(void); const char *ss = getenv("RT_STATESCAN");
-              if (ss && g_frames_presented >= strtoull(ss, NULL, 10)) rt_state_scan(); }   /* repeats each logged frame */
+              if (ss && RFRAMES >= strtoull(ss, NULL, 10)) rt_state_scan(); }   /* repeats each logged frame */
 
             const char *pk = getenv("RT_PEEK");             /* RT_PEEK="80xxxxxx,..." words to print with each frame log */
             while (pk && *pk) {
@@ -1329,7 +1346,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
         }
         st_tri_in = st_tri_clip = st_tri_zero = st_tri_cull = st_tri_sc = st_tri_ok = st_persp = st_px = st_px_z = st_px_a = st_px_w = 0;
         if (!gl_shown) { uint64_t t = rt_now_ns(); plat_present(present_buf, w, h); g_perf_present_ns += rt_now_ns() - t; }
-        if (g_frames_presented % 300 == 0) perf_report();
+        if (RFRAMES % 300 == 0) perf_report();
         frame_draws = 0;
     } else {                                                    /* to texture */
         int fmtraw = (val >> 3) & 0xF;
@@ -1342,9 +1359,9 @@ static void gx_render_efb_copy_impl(uint32_t val) {
           uint32_t key = (uint32_t)fmt | (uint32_t)intensity << 4 | (uint32_t)half << 5 | (uint32_t)w << 6 | (uint32_t)h << 18;
           int f = 0; for (int i = 0; i < nseen; i++) if (seen[i] == key) f = 1;
           g_copystats = cs; { int k = 0; for (; k < 64; k++) if (g_copydst[k] == dest) break; if (k == 64) { static int r; g_copydst[r++ & 63] = dest; } }
-          if (cs && !f && nseen < 256) { seen[nseen++] = key; rt_log("copy", "frame %llu: %dx%d at %d,%d fmt %d intensity %d half %d -> %08X", (unsigned long long)g_frames_presented, w, h, sx, sy, fmt, intensity, half, dest); } }
+          if (cs && !f && nseen < 256) { seen[nseen++] = key; rt_log("copy", "frame %llu: %dx%d at %d,%d fmt %d intensity %d half %d -> %08X", (unsigned long long)RFRAMES, w, h, sx, sy, fmt, intensity, half, dest); } }
         { static int dumped; static const char *dd; static int dd_init; if (!dd_init) { dd_init = 1; dd = getenv("RT_DUMPCOPIES"); }     /* "frame": dump that frame's EFB->texture copies */
-          if (dd && g_frames_presented == strtoull(dd, NULL, 10) && dumped < 64) {
+          if (dd && RFRAMES == strtoull(dd, NULL, 10) && dumped < 64) {
               char pth[1200]; snprintf(pth, sizeof pth, "%s/copy_%02d_%d_%d_%dx%d_fmt%d.ppm", getenv("RT_DUMP_DIR") ? getenv("RT_DUMP_DIR") : ".", dumped++, sx, sy, w, h, fmt);
               FILE *f = fopen(pth, "wb");
               if (f) { fprintf(f, "P6\n%d %d\n255\n", w, h);
@@ -1395,6 +1412,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
 
 static int gl_init(void);
 int g_gx_software;                                           /* 1 = CPU renderer (shown in the window title) */
+int gl_active(void) { return gl_on && !g_gx_software && !g_null_render; }
 void gx_render_init(void) {
     gx_render_tex_invalidate();
     const char *r = getenv("NSMBW_RENDERER");

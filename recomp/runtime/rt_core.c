@@ -356,6 +356,7 @@ static uint64_t det_t0;
 void rt_det_enable(void) {
     if (g_det) return;
     uint64_t now = rt_now_ns();
+    gxt_stop();                                     /* (the graphics back on this thread: rt_gxthread.c) */
     g_vt_ns = now; det_t0 = t0_ns; g_det = 1;
     rt_log("cpu", "deterministic mode from now on (online game)");
 }
@@ -851,8 +852,9 @@ static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base) {
    idle_spin_until: a pause loop on the clock alone. (It used to go round the whole loop -
    hw_update, every device poll, several clock reads - each pass: in a Windows profile that spin
    was 30% of the game thread's time.) Nothing new can become due meanwhile: everything that
-   raises events runs from hw_update on this thread and is timed by next_event_ns. The ceiling
-   keeps WPAD's 1 ms alarm period sleepable. */
+   raises events runs from hw_update on this thread and is timed by next_event_ns - except the
+   render thread's PE interrupts (rt_gxthread.c), which end the spin and wake the sleep
+   (plat_idle_wake). The ceiling keeps WPAD's 1 ms alarm period sleepable. */
 static uint64_t idle_early_ns = 400000ull, idle_late_avg = 150000ull;
 static void idle_note_lateness(uint64_t woke, uint64_t target) {
     uint64_t late = woke > target ? woke - target : 0; if (late > 2000000ull) late = 2000000ull;
@@ -863,12 +865,14 @@ static void idle_note_lateness(uint64_t woke, uint64_t target) {
 uint64_t g_idle_spin_ns;                          /* stats: idle waited out spinning */
 static void idle_spin_until(uint64_t t) {
     uint64_t t0 = rt_emu_ns(); if (t > t0) g_idle_spin_ns += t - t0;
-    while (rt_emu_ns() < t)
+    while (rt_emu_ns() < t && !gxt_events_waiting()) {   /* (the render thread may raise one) */
+        if (g_gxt_on) { plat_yield(); continue; }        /* (and may want this core meanwhile) */
         for (int i = 0; i < 32; i++) {
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386__)
             __builtin_ia32_pause();
 #endif
         }
+    }
 }
 static int native_idle = -1;
 uint64_t g_idle_native_waits;                    /* stats */

@@ -272,9 +272,16 @@ void plat_init(void) {
 }
 
 static void wm_shutdown(void);
+/* (the window belongs to the game thread: with the render thread (rt_gxthread.c) presenting,
+   nothing that sends the window a message and waits for the answer - SetWindowText,
+   UpdateWindow - may run there, or it waits for a game thread that may wait for it. The
+   renderer only posts a repaint and leaves the title to the next pump here.) */
+static volatile int title_pending;
+static void set_title(double fps); static double last_fps;
 int plat_pump(void) {
     MSG m;
     while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageA(&m); }
+    if (title_pending) { title_pending = 0; set_title(last_fps); }
     if (quit_requested) { rt_log("win", "window closed"); net_shutdown(); wm_shutdown(); if (prof_target) prof_write(); ExitProcess(0); }
     return 1;
 }
@@ -286,9 +293,8 @@ void plat_present(const uint32_t *rgba, int w, int h) {
     memcpy(present_copy, rgba, (size_t)w * h * 4);
     frame_px = present_copy; frame_w = w; frame_h = h;
     InvalidateRect(hwnd, NULL, FALSE);
-    UpdateWindow(hwnd);
-    fps_title();
-    plat_pump();
+    if (!g_gxt_on) { UpdateWindow(hwnd); fps_title(); plat_pump(); }
+    else fps_title();
 }
 typedef BOOL (WINAPI *PFN_wglSwapIntervalEXT)(int);
 int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) {
@@ -302,7 +308,7 @@ void plat_gl_present_end(void) {
     SwapBuffers(gl_dc);
     ValidateRect(hwnd, NULL);
     fps_title();
-    plat_pump();
+    if (!g_gxt_on) plat_pump();
 }
 static char title_note[120];
 static void set_title(double fps) {
@@ -314,7 +320,6 @@ static void set_title(double fps) {
              renderer_note, title_note[0] ? "  |  " : "", title_note);
     if (hwnd) SetWindowTextA(hwnd, title);
 }
-static double last_fps;
 void plat_title_note(const char *note) {
     if (!strcmp(title_note, note ? note : "")) return;
     snprintf(title_note, sizeof title_note, "%s", note ? note : "");
@@ -327,7 +332,7 @@ static void fps_title(void) {
     if (!t_last) t_last = now;
     if (now - t_last >= 500000000ull) {
         double fps = nframes * 1e9 / (double)(now - t_last);
-        last_fps = fps; set_title(fps);
+        last_fps = fps; title_pending = 1;
         t_last = now; nframes = 0;
     }
 }
@@ -351,6 +356,18 @@ uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testin
 
 /* idle: sleep about ns nanoseconds (a high-resolution waitable timer where Windows has one,
    Windows 10 1803+; otherwise ~1 ms Sleep granularity thanks to timeBeginPeriod(1)) */
+/* (an auto-reset event another thread sets to end the wait early: the render thread's PE
+   interrupts, rt_gxthread.c) */
+static HANDLE idle_wake_event(void) {
+    static HANDLE ev;
+    HANDLE e = (HANDLE)InterlockedCompareExchangePointer((PVOID *)&ev, NULL, NULL);
+    if (e) return e;
+    HANDLE n = CreateEventW(NULL, FALSE, FALSE, NULL);
+    if (InterlockedCompareExchangePointer((PVOID *)&ev, n, NULL)) CloseHandle(n);
+    return ev;
+}
+void plat_idle_wake(void) { SetEvent(idle_wake_event()); }
+void plat_yield(void) { SwitchToThread(); }
 void plat_idle_wait(uint64_t ns) {
     static HANDLE timer; static int tried;
     if (!tried) {
@@ -358,11 +375,12 @@ void plat_idle_wait(uint64_t ns) {
         timer = CreateWaitableTimerExW(NULL, NULL, 0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, 0x1F0003 /* TIMER_ALL_ACCESS */);
         if (!timer) timer = CreateWaitableTimerExW(NULL, NULL, 0, 0x1F0003);
     }
+    HANDLE wake = idle_wake_event();
     if (timer) {
         LARGE_INTEGER due; due.QuadPart = -(LONGLONG)(ns / 100);
-        if (SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE)) { WaitForSingleObject(timer, 20); return; }
+        if (SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE)) { HANDLE h[2] = {timer, wake}; WaitForMultipleObjects(2, h, FALSE, 20); return; }
     }
-    Sleep(ns >= 1500000 ? 1 : 0);
+    WaitForSingleObject(wake, ns >= 1500000 ? 1 : 0);
 }
 
 /* ------------------------------------------------------------------ OpenGL context (WGL)
@@ -381,6 +399,10 @@ void *plat_gl_proc(const char *name) {
     if (!p || p == (void *)1 || p == (void *)2 || p == (void *)3 || p == (void *)-1) p = (void *)GetProcAddress(gl_lib, name);
     return p;
 }
+/* the context moves to the render thread and back (rt_gxthread.c) */
+static PFN_wglMakeCurrent gl_make; static HGLRC gl_ctx;
+int plat_gl_acquire(void) { return gl_make && gl_ctx && gl_make(gl_dc, gl_ctx); }
+void plat_gl_release(void) { if (gl_make) gl_make(NULL, NULL); }
 int plat_gl_create(void) {
     gl_lib = LoadLibraryA("opengl32.dll");
     if (!gl_lib) return 0;
@@ -443,9 +465,10 @@ int plat_gl_create(void) {
         };
         HGLRC ctx = NULL;
         for (int i = 0; i < 3 && !ctx; i++) ctx = p_attribs(dc, NULL, attrs[i]);
-        if (ctx) { p_make(dc, ctx); p_delete(legacy); }
-        else rt_log("gl", "wglCreateContextAttribsARB could not create a 3.3 context; keeping the default context");
-    }
+        if (ctx) { p_make(dc, ctx); p_delete(legacy); gl_ctx = ctx; }
+        else { rt_log("gl", "wglCreateContextAttribsARB could not create a 3.3 context; keeping the default context"); gl_ctx = legacy; }
+    } else gl_ctx = legacy;
+    gl_make = p_make;
     {   /* the renderer needs OpenGL 3.3: say which GPU/driver we got, and why it won't work */
         typedef const unsigned char *(WINAPI *PFN_glGetString_)(unsigned);
         PFN_glGetString_ gs = (PFN_glGetString_)GetProcAddress(gl_lib, "glGetString");

@@ -38,6 +38,7 @@ void hw_update(void) {                          /* every poll point */
     }
     audio_tick();
     ios_update();                               /* (the remotes: rt_wiimote.c) */
+    gxt_poll_events();                          /* PE interrupts from the render thread (rt_gxthread.c) */
 }
 /* when the next timed event is due (field, audio block, DSP mail): the idle loop sleeps until then */
 uint64_t hw_next_event_ns(void) {

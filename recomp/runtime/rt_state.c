@@ -286,6 +286,7 @@ int rt_snap_set(rt_snap *s, const uint8_t *p, size_t n) {
    everything above it on this stack) is in the state as it is now. */
 __attribute__((noinline)) int rt_snap_take(rt_snap *s) {
     if (!layout_ok || fib_cur == &host_fiber) return -1;
+    gx_quiesce();                                   /* (the render thread: everything done, parked) */
     if (rt_ssave(&snap_jb)) return 1;
     snap_hdr h; memset(&h, 0, sizeof h);
     h.magic = SNAP_MAGIC; h.build = build_id(); h.cur_slot = (uint32_t)fib_cur->slot;
@@ -347,6 +348,7 @@ void rt_state_host_loop(rt_fiber *guest_main) {
 }
 void rt_snap_load(rt_snap *s) {
     if (!layout_ok || !s || !s->len) return;
+    gx_quiesce();
     pending = s;
     rt_fiber *from = fib_cur;
     fib_cur = &host_fiber;

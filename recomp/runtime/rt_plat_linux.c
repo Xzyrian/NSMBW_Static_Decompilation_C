@@ -112,7 +112,20 @@ void plat_present(const uint32_t *rgba, int w, int h) {
 int plat_pump(void) { return 1; }
 int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) { (void)x; (void)y; (void)w; (void)h; (void)cw; (void)ch; return 0; }
 void plat_gl_present_end(void) {}
-void plat_idle_wait(uint64_t ns) { struct timespec t = {0, (long)ns}; nanosleep(&t, NULL); }
+/* (woken early by another thread: the render thread's PE interrupts, rt_gxthread.c) */
+static pthread_mutex_t idle_lk = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t idle_cv = PTHREAD_COND_INITIALIZER;
+static int idle_woken;
+#include <sched.h>
+void plat_yield(void) { sched_yield(); }
+void plat_idle_wake(void) { pthread_mutex_lock(&idle_lk); idle_woken = 1; pthread_cond_signal(&idle_cv); pthread_mutex_unlock(&idle_lk); }
+void plat_idle_wait(uint64_t ns) {
+    struct timespec t; clock_gettime(CLOCK_REALTIME, &t);
+    t.tv_nsec += (long)ns; t.tv_sec += t.tv_nsec / 1000000000L; t.tv_nsec %= 1000000000L;
+    pthread_mutex_lock(&idle_lk);
+    while (!idle_woken) if (pthread_cond_timedwait(&idle_cv, &idle_lk, &t)) break;
+    idle_woken = 0;
+    pthread_mutex_unlock(&idle_lk);
+}
 /* RT_AUTOPRESS="sec:mask[:ms],..." presses buttons at given wall-clock seconds after start (testing) */
 uint32_t plat_buttons(void) {
     /* (the script is parsed once: parsing it at every call was half the CPU in profiles) */
@@ -147,6 +160,7 @@ uint32_t plat_buttons(void) {
 /* ------------------------------------------------------------------ OpenGL context (EGL, headless)
  * Surfaceless EGL context for testing the GL renderer without a display (Mesa llvmpipe works). */
 static void *(*p_eglGetProcAddress)(const char *);
+static unsigned (*egl_make)(void *, void *, void *, void *); static void *egl_dpy, *egl_ctx;
 void *plat_gl_proc(const char *name) { return p_eglGetProcAddress ? p_eglGetProcAddress(name) : NULL; }
 int plat_gl_create(void) {
     void *h = dlopen("libEGL.so.1", RTLD_NOW);
@@ -167,8 +181,12 @@ int plat_gl_create(void) {
     const int attr[] = {0x3098, 3, 0x30FB, 3, 0x30FD, 1, 0x3038};
     void *c = create(d, n ? cfg : NULL, NULL, attr);
     if (!c || !make(d, NULL, NULL, c)) return 0;
+    egl_make = make; egl_dpy = d; egl_ctx = c;
     return 1;
 }
+/* the context moves to the render thread and back (rt_gxthread.c) */
+int plat_gl_acquire(void) { return egl_make && egl_make(egl_dpy, NULL, NULL, egl_ctx); }
+void plat_gl_release(void) { if (egl_make) egl_make(egl_dpy, NULL, NULL, NULL); }
 
 /* audio: RT_AUDIO_WAV=path writes the output to a WAV file (for testing) */
 void plat_audio_push(const int16_t *lr, int frames) {

@@ -870,7 +870,7 @@ static void gl_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     }
     bvlen += count * stride; bvcount += count;
     /* RT_PIXTRACE="frame,x,y": log every draw that changes EFB pixel (x,y) in that frame */
-    if (pt_frame >= 0 && g_frames_presented == (uint64_t)pt_frame) {
+    if (pt_frame >= 0 && RFRAMES == (uint64_t)pt_frame) {
         gl_flush();
         uint32_t px; glReadPixels(pt_x * gl_scale, (EFB_H - 1 - pt_y) * gl_scale, 1, 1, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, &px);
         if (px != pt_last) {

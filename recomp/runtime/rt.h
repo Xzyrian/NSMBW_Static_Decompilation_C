@@ -208,6 +208,15 @@ void sfx_mix(int16_t *pcm, int frames);                   /* (into a 32 kHz ster
 void plat_audio_push(const int16_t *lr, int frames);     /* 32 kHz stereo, interleaved L,R */
 void plat_parallel_for(int n, void (*fn)(int i, void *arg), void *arg);   /* rt_threads.c */
 int plat_parallel_threads(void);                                              /* (workers + the caller) */
+void plat_idle_wake(void);                     /* ends a plat_idle_wait early (any thread) */
+void plat_yield(void);                         /* the rest of this time slice to another thread */
+int plat_gl_acquire(void);                     /* the GL context current on this thread */
+void plat_gl_release(void);                    /* ... not current on this one any more */
+void gxt_poll_events(void);                    /* rt_gxthread.c (game thread) */
+int gxt_events_waiting(void);
+void gxt_stop(void);
+extern int g_gxt_on;                           /* the graphics on their own thread */
+void gx_quiesce(void);                         /* rt_gx.c: the render thread done and parked */
 
 /* trace */
 const char *rt_func_name(uint32_t addr, uint32_t *off);

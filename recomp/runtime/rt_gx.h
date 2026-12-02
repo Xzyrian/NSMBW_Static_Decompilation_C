@@ -26,3 +26,17 @@ void gx_render_flush(void);
 void gx_render_tlut_load(int reg, uint32_t val);
 void gx_render_tex_invalidate(void);
 void gx_render_tev_reg(int reg, uint32_t v);
+
+/* the render thread (rt_gxthread.c) */
+extern int g_gxt_on;
+enum { GXE_FINISH = 1, GXE_TOKEN = 2 };                     /* PE events, render thread -> game */
+enum { GXT_DIRTY = 2, GXT_SCALE = 3, GXT_FILTER = 4, GXT_ABORT = 5 };   /* (its record types) */
+int gxt_wanted(void);
+void gxt_fifo(const uint8_t *p, uint32_t n);
+void gxt_cmd(int type, uint32_t a, uint32_t b);
+void gxt_event(uint32_t e);
+void gxt_sync(void);
+void gxt_frame_issued(void);
+void gxt_frame_done(void);
+void gx_pe_event(uint32_t e);
+void gx_mark_dirty(uint32_t addr, uint32_t len);

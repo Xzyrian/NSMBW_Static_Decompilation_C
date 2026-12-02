@@ -6,6 +6,46 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: the graphics on a render thread of their own
+
+Until now the GX commands were parsed and drawn on the game thread: a frame cost the game's work
+plus all of the rendering (on the laptop in busy scenes ~25 ms + ~18 ms). Now the game thread
+only queues the command bytes and a render thread - holding the GL context - parses and draws
+them, as the Wii's CPU and graphics chip run side by side (`runtime/rt_gxthread.c`, new).
+
+- **The ring** (32 MB): FIFO bytes in batches of 8 KB (and whenever the game must see them
+  executed, or goes idle), the data-cache flushes' texture-dirty marks in order with them, the
+  menu's renderer settings. The render thread parses (`gx_render_feed`, rt_gx.c: its own buffer
+  for a command not complete yet) and draws as before.
+- **Back to the game** the way the console does it: the PE interrupts (GXDrawDone /
+  GXSetDrawSync) are raised by the render thread as events, delivered on the game thread in
+  `hw_update`; they end the idle loop's spin and wake its sleep (`plat_idle_wake`: a wake event
+  beside the high-resolution timer on Windows, a condition variable on Linux). The token value
+  is written when the renderer gets there. What the renderer reads from memory (indexed vertex
+  data, display lists, textures) and writes (EFB copies) happens then, as on the hardware.
+- **Frames**: `GXCopyDisp` (fn_801C6150, between GXSetDispCopyGamma and GXCopyTex; now native,
+  calling the original) counts the game's frame when it is issued - `g_frames_presented` stays
+  the game thread's (its logic and netplay read it) - and holds the game back while it is more
+  than 2 frames ahead of the renderer. The renderer keeps its own count for its logs.
+- **Synchronous again** where it has to be: a save state takes / loads with the renderer drained
+  and parked (`gx_quiesce`: the bytes of a half-received command go back to the game thread's
+  buffer, as without the thread); deterministic mode (replays, online play) never starts it, and
+  an online game starting mid-run stops it (`rt_det_enable` -> `gxt_stop`: drained, the GL
+  context back on the game thread). Also off: `RT_GXTHREAD=0`, the software / null renderer, one
+  core. The GL context moves with `plat_gl_acquire` / `plat_gl_release` (WGL / EGL).
+- The idle loop's last-stretch spin yields its core while the render thread runs.
+- `[perf]` in threaded mode: one line for the render thread (busy: draws, EFB copies, present;
+  idle), one for the game thread (audio, waits for the renderer, slept, spun, the rest = game).
+
+Checked (headless, llvmpipe, real-time mode): title, file select, world map, World 1-1 render as
+before; the switch back mid-run (a test hook calling gxt_stop at frame 1200) carries on; the
+deterministic replay hash unchanged (no render thread there). With llvmpipe rasterizing on the
+GL thread (2 busy threads on this 2-core container) the world map went from 90 to 82 ms a frame:
+the renderer (llvmpipe's EFB copies, 60 ms) is the bound here; on real GPUs both sides are
+10-25 ms and overlap fully.
+
+---
+
 ## 2026-12-02 - Claude: the reverb callback with its registers in locals; tools/gm_localize.py
 
 After the ldexp fix, a level profile's recompiled game code was mostly one function:
