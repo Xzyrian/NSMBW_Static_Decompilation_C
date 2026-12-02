@@ -631,48 +631,72 @@ void plat_thread_start(void (*fn)(void *), void *arg) {     /* a background thre
  * slightly different rate, and the game's output arrives in bursts when a frame runs long.
  * Like Dolphin's mixer, samples go into a ring buffer that is kept near a target fill level by
  * resampling the input very slightly (at most +-0.5 % speed, inaudible) instead of dropping or
- * starving. The device is fed from the ring in small blocks. */
+ * starving. The device is fed from the ring in small blocks.
+ * The game thread only writes the ring (plat_audio_push); the device belongs to an audio thread
+ * of its own, which waits for the driver to hand a block back (CALLBACK_EVENT) and refills it.
+ * (waveOutWrite on the game thread was 2.3% of its time in a laptop profile, in calls that now
+ * and then take much longer than their average.) */
 #define ABUFS 8
 #define AFRAMES 256                         /* 8 ms per device block */
 #define RING 16384                          /* frames */
 #define TARGET 1600                         /* ~50 ms kept in the ring */
-static HWAVEOUT wo; static int wo_failed, wo_started;
+#define AUDIO_WAIT_MS 4                     /* the audio thread looks at least this often (re-priming after a starve) */
+static HWAVEOUT wo; static HANDLE wo_event;
+static volatile int wo_failed, wo_thread_on;
+static int wo_started;                      /* (audio thread) */
 static WAVEHDR whdr[ABUFS]; static int16_t wbuf[ABUFS][AFRAMES * 2];
-static int16_t ring[RING * 2]; static uint32_t ring_rd, ring_wr;
+static int16_t ring[RING * 2];
+static uint32_t ring_rd, ring_wr;           /* frames consumed (audio thread) / written (game thread), ever */
+static volatile int wo_queued;              /* blocks with the device, as the audio thread last saw (for the game thread's fill level) */
 static double rs_pos; static int16_t rs_prev[2];
+#define A_LD(x)    __atomic_load_n(&(x), __ATOMIC_ACQUIRE)
+#define A_ST(x, v) __atomic_store_n(&(x), (v), __ATOMIC_RELEASE)
 /* The block headers are prepared once, when the device opens, and reused: a block is queued
    from waveOutWrite until the driver sets WHDR_DONE. (Preparing and unpreparing every 8 ms
    block was 3% of a laptop's game thread in a profile.) */
-static int wq[ABUFS];                       /* written and not yet done */
+static int wq[ABUFS];                       /* written and not yet done (audio thread) */
 static int block_queued(int i) { return wq[i] && !(whdr[i].dwFlags & WHDR_DONE); }
 static int queued_blocks(void) { int n = 0; for (int i = 0; i < ABUFS; i++) n += block_queued(i); return n; }
-static void audio_feed(void) {
+static void audio_feed(void) {              /* audio thread */
+    uint32_t rd = ring_rd, wr = A_LD(ring_wr);
     int q = queued_blocks();
-    if (!wo_started) { if (ring_wr - ring_rd < TARGET) return; wo_started = 1; }
-    if (q == 0 && ring_wr - ring_rd < TARGET / 2) { wo_started = 0; return; }   /* starved: re-prime */
-    for (int i = 0; i < ABUFS && ring_wr - ring_rd >= AFRAMES; i++) {
+    if (!wo_started) { if (wr - rd < TARGET) { wo_queued = q; return; } wo_started = 1; }
+    if (q == 0 && wr - rd < TARGET / 2) { wo_started = 0; wo_queued = 0; return; }   /* starved: re-prime */
+    for (int i = 0; i < ABUFS && wr - rd >= AFRAMES; i++) {
         WAVEHDR *h = &whdr[i];
         if (block_queued(i)) continue;
-        for (int k = 0; k < AFRAMES; k++, ring_rd++) { wbuf[i][2 * k] = ring[(ring_rd & (RING - 1)) * 2]; wbuf[i][2 * k + 1] = ring[(ring_rd & (RING - 1)) * 2 + 1]; }
+        for (int k = 0; k < AFRAMES; k++, rd++) { wbuf[i][2 * k] = ring[(rd & (RING - 1)) * 2]; wbuf[i][2 * k + 1] = ring[(rd & (RING - 1)) * 2 + 1]; }
+        A_ST(ring_rd, rd);                  /* (the space is the game thread's again) */
         h->dwFlags &= ~(DWORD)WHDR_DONE;
         wq[i] = waveOutWrite(wo, h, sizeof *h) == MMSYSERR_NOERROR;
     }
+    wo_queued = queued_blocks();
 }
-void plat_audio_push(const int16_t *lr, int frames) {
+static DWORD WINAPI audio_thread(LPVOID unused) {
+    (void)unused;
+    WAVEFORMATEX f = {0};
+    f.wFormatTag = WAVE_FORMAT_PCM; f.nChannels = 2; f.nSamplesPerSec = 32000; f.wBitsPerSample = 16;
+    f.nBlockAlign = 4; f.nAvgBytesPerSec = 32000 * 4;
+    if (waveOutOpen(&wo, WAVE_MAPPER, &f, (DWORD_PTR)wo_event, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) { wo_failed = 1; rt_log("audio", "no audio output device"); return 0; }
+    for (int i = 0; i < ABUFS; i++) {
+        memset(&whdr[i], 0, sizeof whdr[i]); whdr[i].lpData = (LPSTR)wbuf[i]; whdr[i].dwBufferLength = AFRAMES * 4;
+        if (waveOutPrepareHeader(wo, &whdr[i], sizeof whdr[i]) != MMSYSERR_NOERROR) { wo_failed = 1; rt_log("audio", "audio output: can't prepare buffers"); return 0; }
+    }
+    for (;;) { WaitForSingleObject(wo_event, AUDIO_WAIT_MS); audio_feed(); }
+}
+void plat_audio_push(const int16_t *lr, int frames) {   /* game thread */
     if (wo_failed) return;
-    if (!wo) {
-        WAVEFORMATEX f = {0};
-        f.wFormatTag = WAVE_FORMAT_PCM; f.nChannels = 2; f.nSamplesPerSec = 32000; f.wBitsPerSample = 16;
-        f.nBlockAlign = 4; f.nAvgBytesPerSec = 32000 * 4;
-        if (waveOutOpen(&wo, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) { wo_failed = 1; rt_log("audio", "no audio output device"); return; }
-        for (int i = 0; i < ABUFS; i++) {
-            memset(&whdr[i], 0, sizeof whdr[i]); whdr[i].lpData = (LPSTR)wbuf[i]; whdr[i].dwBufferLength = AFRAMES * 4;
-            if (waveOutPrepareHeader(wo, &whdr[i], sizeof whdr[i]) != MMSYSERR_NOERROR) { wo_failed = 1; rt_log("audio", "audio output: can't prepare buffers"); return; }
-        }
+    if (!wo_thread_on) {
+        wo_thread_on = 1;
+        wo_event = CreateEventA(NULL, FALSE, FALSE, NULL);
+        HANDLE h = wo_event ? CreateThread(NULL, 0, audio_thread, NULL, 0, NULL) : NULL;
+        if (!h) { wo_failed = 1; rt_log("audio", "audio output: can't start its thread"); return; }
+        SetThreadPriority(h, THREAD_PRIORITY_HIGHEST); CloseHandle(h);
     }
     if (frames <= 0) return;
     /* speed correction from the fill level (ring + what the device still has queued) */
-    int fill = (int)(ring_wr - ring_rd) + queued_blocks() * AFRAMES;
+    uint32_t wr = ring_wr, rd = A_LD(ring_rd);
+    int fill = (int)(wr - rd) + wo_queued * AFRAMES;
     double err = (double)(fill - (TARGET + ABUFS / 2 * AFRAMES)) / TARGET;
     if (err > 1) err = 1; if (err < -1) err = -1;
     double step = 1.0 + 0.005 * err;        /* too full: consume input faster (fewer output samples) */
@@ -681,16 +705,18 @@ void plat_audio_push(const int16_t *lr, int frames) {
     double pos = rs_pos;
     while (pos < frames) {
         int i = (int)pos; double t = pos - i;
-        for (int c = 0; c < 2; c++) {
-            int a = i == 0 ? rs_prev[c] : lr[(i - 1) * 2 + c], b = lr[i * 2 + c];
-            if (ring_wr - ring_rd < RING) ring[(ring_wr & (RING - 1)) * 2 + c] = (int16_t)(a + (b - a) * t);
+        if (wr - rd < RING) {
+            for (int c = 0; c < 2; c++) {
+                int a = i == 0 ? rs_prev[c] : lr[(i - 1) * 2 + c], b = lr[i * 2 + c];
+                ring[(wr & (RING - 1)) * 2 + c] = (int16_t)(a + (b - a) * t);
+            }
+            wr++;
         }
-        if (ring_wr - ring_rd < RING) ring_wr++;
         pos += step;
     }
+    A_ST(ring_wr, wr);
     rs_pos = pos - frames;
     rs_prev[0] = lr[(frames - 1) * 2]; rs_prev[1] = lr[(frames - 1) * 2 + 1];
-    audio_feed();
 }
 
 /* ------------------------------------------------------------------ real Wii Remotes (Bluetooth HID)

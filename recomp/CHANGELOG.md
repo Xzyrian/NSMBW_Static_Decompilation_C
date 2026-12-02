@@ -6,6 +6,39 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: input looked at every 0.5 ms, not at every poll; audio output on its own thread
+
+The laptop's 0.1.93 profile (with names, nsmbw.syms) of a run through 1-2 - "drops to ~50 fps in a
+certain area": the slow frames there are runs of 33 ms frames with the render thread nearly idle
+(draws ~1 ms), so the game thread misses a retrace; game code averages 11-12.6 ms a frame on that
+CPU, so any extra millisecond pushes more frames past 16.7. Of the game thread's busy samples:
+
+- **~11% was input handling at every poll point.** hw_update (rt_hw.c) runs at every poll point -
+  tens of thousands of times a second - and called ios_update each time: wiimote_update ->
+  remotes_update (net_update, rt_now_ns), update_one for 4 remotes -> remotes_slot_dev /
+  remotes_slot_emulated / remotes_game_buttons -> plat_buttons, menu_filter_buttons,
+  menu_owns_input, session_on, rt_remotes.c's init() (398 samples in a function that only tests
+  a flag). Now at most every 0.5 ms of the emulated clock (IOS_UPDATE_NS): WPAD itself looks every
+  1 ms and the emulated remote reports every 10 ms or on a change. In a deterministic session the
+  same virtual times on every PC (ios_next_ns is in rt_hw.c's save-state variables; a value from
+  another clock - more than 0.5 ms ahead - is reset). Linux run with the scripted 1-player input
+  (in_stock_1p): title, file select, 1-1 played through to the world map, as before.
+- **2.3% of all samples (4.5% busy) was waveOutWrite** on the game thread (plat_audio_push ->
+  audio_feed). The device now belongs to an audio thread (rt_plat_win.c audio_thread, opened with
+  CALLBACK_EVENT, waiting at most 4 ms): the game thread only resamples into the ring and
+  publishes ring_wr; the audio thread copies blocks out, publishes ring_rd and wo_queued (the
+  game thread's fill level for the speed correction).
+
+Not changed: gm_prologue_replay_ (2.4%, the decompiled functions' stack prologues),
+ppc_call_indirect, gx_fifo_write - spread over the game's own work. The render-thread wake in
+rt_gxthread.c put() (a lock + broadcast per record while the renderer sleeps: 0.5%) could be
+batched later.
+
+Verified: rt_hw.c builds and runs on Linux (above); rt_plat_win.c compiles for Windows (zig cc).
+Not yet run on Windows: the audio thread needs a listen (start, music after a load, no crackle).
+
+---
+
 ## 2026-12-02 - Claude: one Windows build script
 
 It runs as a copy in %TEMP% (cmd reads a .bat while running it, and the pull may rewrite this one).

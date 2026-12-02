@@ -27,8 +27,17 @@ void vi_field_start(void);                      /* rt_vi.c */
 void audio_tick(void);                          /* rt_audio.c */
 uint64_t audio_next_event_ns(uint64_t next);
 uint64_t g_vi_fields;
+/* The remotes (ios_update: real Wii Remotes, the keyboard, our menus' input filter, online input)
+   are looked at no more often than this. hw_update runs at every poll point - tens of thousands
+   of times a second - and doing all of that each time was ~10% of the game thread in a laptop
+   profile (0.1.93). WPAD itself only looks every 1 ms (its manage alarm) and sends a report every
+   10 ms or on a change, so 0.5 ms is well within what it can tell. (On the emulated clock, so a
+   deterministic session still does it at the same virtual times on every PC.) */
+#define IOS_UPDATE_NS 500000ull
+static uint64_t ios_next_ns;
 void hw_update(void) {                          /* every poll point */
-    uint64_t f = (rt_emu_ns() - vi_t0) / VI_FIELD_NS;
+    uint64_t now = rt_emu_ns();
+    uint64_t f = (now - vi_t0) / VI_FIELD_NS;
     if (f != vi_field) {
         vi_field = f; g_vi_fields++;
         if (g_det) det_field();                 /* (inputs for this field; checks) */
@@ -37,7 +46,10 @@ void hw_update(void) {                          /* every poll point */
         si_tick();                              /* GameCube controller polling (rt_si.c) */
     }
     audio_tick();
-    ios_update();                               /* (the remotes: rt_wiimote.c) */
+    if (now >= ios_next_ns || ios_next_ns - now > IOS_UPDATE_NS) {   /* (the second: a save state from another clock) */
+        ios_next_ns = now + IOS_UPDATE_NS;
+        ios_update();                           /* (the remotes: rt_wiimote.c) */
+    }
     gxt_poll_events();                          /* PE interrupts from the render thread (rt_gxthread.c) */
 }
 /* when the next timed event is due (field, audio block, DSP mail): the idle loop sleeps until then */
