@@ -320,7 +320,7 @@ static texent *get_texture(int map) {
     return best;
 }
 void gx_render_tex_invalidate(void) { tex_epoch++; }
-void gx_render_state_loaded(void) { gx_render_tex_invalidate(); }   /* (rt_state.c: guest memory was replaced) */
+void gx_render_state_loaded(void) { extern void gx_gens_bump(void); gx_render_tex_invalidate(); gx_gens_bump(); }   /* (rt_state.c: guest memory + GX state were replaced) */
 void gx_render_tlut_load(int reg, uint32_t val) {
     if (reg != 0x65) return;
     uint32_t src = (bp(0x64) & 0xFFFFFF) << 5, dst = (val & 0x3FF) << 9, cnt = ((val >> 10) & 0x7FF) * 32;
@@ -430,10 +430,13 @@ static void mtx_mul34(uint32_t addr, const float in[4], float out[3]) {
     for (int r = 0; r < 3; r++) out[r] = xf_f(addr + r * 4) * in[0] + xf_f(addr + r * 4 + 1) * in[1] + xf_f(addr + r * 4 + 2) * in[2] + xf_f(addr + r * 4 + 3) * in[3];
 }
 
-static void light_channel(int chan, const float pos[3], const float n[3], const float vcol[4], float out[4]) {
+/* (regs: the XF registers, indexed by register number; lmem: XF memory from 0x600, the lights -
+   the live state or a draw's snapshot of it, rt_gxgl.inc) */
+static inline float u2fl(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
+static void light_channel(const uint32_t *regs, const uint32_t *lmem, int chan, const float pos[3], const float n[3], const float vcol[4], float out[4]) {
     for (int comp = 0; comp < 2; comp++) {                /* 0 = color (rgb), 1 = alpha */
-        uint32_t ctl = xf_r(0x0E + chan + 2 * comp);
-        uint32_t matr = xf_r(0x0C + chan), ambr = xf_r(0x0A + chan);
+        uint32_t ctl = regs[0x0E + chan + 2 * comp];
+        uint32_t matr = regs[0x0C + chan], ambr = regs[0x0A + chan];
         float mat[4] = {(float)(matr >> 24), (float)((matr >> 16) & 255), (float)((matr >> 8) & 255), (float)(matr & 255)};
         float amb[4] = {(float)(ambr >> 24), (float)((ambr >> 16) & 255), (float)((ambr >> 8) & 255), (float)(ambr & 255)};
         if (ctl & 1) memcpy(mat, vcol, sizeof mat);
@@ -445,11 +448,11 @@ static void light_channel(int chan, const float pos[3], const float n[3], const 
             uint32_t mask = ((ctl >> 2) & 15) | (((ctl >> 11) & 15) << 4);
             int dfn = (ctl >> 7) & 3, attn_en = (ctl >> 9) & 1, spot = (ctl >> 10) & 1;
             for (int l = 0; l < 8; l++) if (mask & (1u << l)) {
-                uint32_t base = 0x600 + l * 0x10;
-                uint32_t lc = gx.xf_mem[base + 3];
+                const uint32_t *lt = lmem + l * 0x10;
+                uint32_t lc = lt[3];
                 float lcol[4] = {(float)(lc >> 24), (float)((lc >> 16) & 255), (float)((lc >> 8) & 255), (float)(lc & 255)};
-                float lp[3] = {xf_f(base + 10), xf_f(base + 11), xf_f(base + 12)};
-                float ld[3] = {xf_f(base + 13), xf_f(base + 14), xf_f(base + 15)};
+                float lp[3] = {u2fl(lt[10]), u2fl(lt[11]), u2fl(lt[12])};
+                float ld[3] = {u2fl(lt[13]), u2fl(lt[14]), u2fl(lt[15])};
                 float L[3] = {lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]};
                 float dist2 = L[0] * L[0] + L[1] * L[1] + L[2] * L[2], dist = sqrtf(dist2);
                 if (dist > 0) { L[0] /= dist; L[1] /= dist; L[2] /= dist; }
@@ -457,7 +460,7 @@ static void light_channel(int chan, const float pos[3], const float n[3], const 
                 float d = dfn == 0 ? 1.0f : dfn == 1 ? ndl : (ndl > 0 ? ndl : 0);
                 float att = 1.0f;
                 if (attn_en) {
-                    float a0 = xf_f(base + 4), a1 = xf_f(base + 5), a2 = xf_f(base + 6), k0 = xf_f(base + 7), k1 = xf_f(base + 8), k2 = xf_f(base + 9);
+                    float a0 = u2fl(lt[4]), a1 = u2fl(lt[5]), a2 = u2fl(lt[6]), k0 = u2fl(lt[7]), k1 = u2fl(lt[8]), k2 = u2fl(lt[9]);
                     if (spot) {
                         float cs = L[0] * ld[0] + L[1] * ld[1] + L[2] * ld[2];   /* L points at the light */
                         if (cs < 0) cs = 0;
@@ -495,7 +498,7 @@ static void transform_vertex(const rawv *r, vtx *o) {
     else { o->x = p0 * mv[0] + p1 * mv[2]; o->y = p2 * mv[1] + p3 * mv[2]; o->z = p4 * mv[2] + p5; o->w = -mv[2]; }
     /* colors */
     for (int c = 0; c < 2; c++) {
-        if (c < nchan) light_channel(c, mv, nv, r->col[c], o->col[c]);
+        if (c < nchan) light_channel(gx.xf_regs, gx.xf_mem + 0x600, c, mv, nv, r->col[c], o->col[c]);
         else memcpy(o->col[c], r->col[c], sizeof o->col[c]);
     }
     /* texgen */
@@ -600,88 +603,103 @@ static void xfplan_setup(xfplan *P, int vat) {
         for (int i = 0; i < 12; i++) P->tg[t].post_m[i] = xf_f(P->tg[t].post + (uint32_t)i);
     }
 }
-static void xform_batch(int vat, uint32_t count, const uint8_t *data, vtx *out) {
-    xfplan P; xfplan_setup(&P, vat);
+/* What a draw's transform reads besides its xfplan: XF memory (matrices from 0x000, normal
+   matrices from 0x400, lights from 0x600), XF registers, the CP vertex array bases / strides -
+   the live state, or a copy taken when the draw was queued (rt_gxgl.inc: transforms deferred to
+   the next sync and run on every core). Same reads either way, so the same results. */
+typedef struct { const uint32_t *mtx, *nrm, *regs, *lmem, *abase, *astride; } xfview;
+static const uint8_t *indexed_v(const xfview *V, int arr, const uint8_t **p, int type) {
+    uint32_t idx;
+    if (type == 2) { idx = (*p)[0]; *p += 1; } else { idx = (uint32_t)((*p)[0] << 8 | (*p)[1]); *p += 2; }
+    return g_base + ((V->abase[arr] + idx * V->astride[arr]) & 0x3FFFFFFF);
+}
+static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const uint8_t *data, vtx *out) {
     const uint8_t *p = data;
     for (uint32_t n = 0; n < count; n++) {
         rawv r;                                                 /* ---- decode (as decode_vertex) */
-        r.pnidx = P.def_pn;
-        if (P.pn_vtx) r.pnidx = *p++ & 63;
-        for (int i = 0; i < 8; i++) { r.tmidx[i] = P.def_tm[i]; if (P.tm_vtx[i]) r.tmidx[i] = *p++ & 63; }
+        r.pnidx = P->def_pn;
+        if (P->pn_vtx) r.pnidx = *p++ & 63;
+        for (int i = 0; i < 8; i++) { r.tmidx[i] = P->def_tm[i]; if (P->tm_vtx[i]) r.tmidx[i] = *p++ & 63; }
         r.pos[0] = r.pos[1] = r.pos[2] = 0;
-        if (P.pt) {
-            const uint8_t *q = P.pt == 1 ? p : indexed(0, &p, P.pt);
-            for (int i = 0; i < P.pcnt; i++) r.pos[i] = rcomp(&q, P.pfmt, P.psc);
-            if (P.pt == 1) p = q;
+        if (P->pt) {
+            const uint8_t *q = P->pt == 1 ? p : indexed_v(V, 0, &p, P->pt);
+            for (int i = 0; i < P->pcnt; i++) r.pos[i] = rcomp(&q, P->pfmt, P->psc);
+            if (P->pt == 1) p = q;
         }
         memset(r.nrm, 0, sizeof r.nrm); memset(r.bin, 0, sizeof r.bin); memset(r.tan, 0, sizeof r.tan);
-        if (P.nt) {
+        if (P->nt) {
             float *dst[3] = {r.nrm, r.bin, r.tan};
-            if (P.nt == 1) { for (int k = 0; k < (P.nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&p, P.nfmt, P.nsc); }
-            else if (P.nbt && P.idx3) { for (int k = 0; k < 3; k++) { const uint8_t *q = indexed(1, &p, P.nt); q += k * 3 * (P.nfmt >= 4 ? 4 : P.nfmt >= 2 ? 2 : 1); for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&q, P.nfmt, P.nsc); } }
-            else { const uint8_t *q = indexed(1, &p, P.nt); for (int k = 0; k < (P.nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&q, P.nfmt, P.nsc); }
+            if (P->nt == 1) { for (int k = 0; k < (P->nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&p, P->nfmt, P->nsc); }
+            else if (P->nbt && P->idx3) { for (int k = 0; k < 3; k++) { const uint8_t *q = indexed_v(V, 1, &p, P->nt); q += k * 3 * (P->nfmt >= 4 ? 4 : P->nfmt >= 2 ? 2 : 1); for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&q, P->nfmt, P->nsc); } }
+            else { const uint8_t *q = indexed_v(V, 1, &p, P->nt); for (int k = 0; k < (P->nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&q, P->nfmt, P->nsc); }
         }
         for (int ci = 0; ci < 2; ci++) {
-            if (!P.ct[ci]) { r.col[ci][0] = r.col[ci][1] = r.col[ci][2] = r.col[ci][3] = 255; continue; }
-            if (P.ct[ci] == 1) read_color(&p, P.cfmt[ci], r.col[ci]);
-            else { const uint8_t *q = indexed(2 + ci, &p, P.ct[ci]); read_color(&q, P.cfmt[ci], r.col[ci]); }
+            if (!P->ct[ci]) { r.col[ci][0] = r.col[ci][1] = r.col[ci][2] = r.col[ci][3] = 255; continue; }
+            if (P->ct[ci] == 1) read_color(&p, P->cfmt[ci], r.col[ci]);
+            else { const uint8_t *q = indexed_v(V, 2 + ci, &p, P->ct[ci]); read_color(&q, P->cfmt[ci], r.col[ci]); }
         }
         for (int t = 0; t < 8; t++) {
             r.tc[t][0] = r.tc[t][1] = 0;
-            if (!P.tt[t]) continue;
-            const uint8_t *q = P.tt[t] == 1 ? p : indexed(4 + t, &p, P.tt[t]);
-            r.tc[t][0] = rcomp(&q, P.tfmt[t], P.tsc[t]);
-            if (P.tcnt[t]) r.tc[t][1] = rcomp(&q, P.tfmt[t], P.tsc[t]);
-            if (P.tt[t] == 1) p = q;
+            if (!P->tt[t]) continue;
+            const uint8_t *q = P->tt[t] == 1 ? p : indexed_v(V, 4 + t, &p, P->tt[t]);
+            r.tc[t][0] = rcomp(&q, P->tfmt[t], P->tsc[t]);
+            if (P->tcnt[t]) r.tc[t][1] = rcomp(&q, P->tfmt[t], P->tsc[t]);
+            if (P->tt[t] == 1) p = q;
         }
         /* ---- transform (as transform_vertex) */
         vtx *o = &out[n];
         const float *M; float mtmp[12], ntmp[9]; const float *NM;
-        if (P.pn_vtx) { for (int i = 0; i < 12; i++) mtmp[i] = xf_f((uint32_t)r.pnidx * 4 + (uint32_t)i); M = mtmp; } else M = P.pm;
+        if (P->pn_vtx) { for (int i = 0; i < 12; i++) mtmp[i] = u2fl(V->mtx[(uint32_t)r.pnidx * 4 + (uint32_t)i]); M = mtmp; } else M = P->pm;
         float in[4] = {r.pos[0], r.pos[1], r.pos[2], 1.0f}, mv[3];
         for (int k = 0; k < 3; k++) mv[k] = M[k * 4] * in[0] + M[k * 4 + 1] * in[1] + M[k * 4 + 2] * in[2] + M[k * 4 + 3] * in[3];
         float nv[3] = {0, 0, 1};
-        if (P.nchan) {
-            if (P.pn_vtx) { for (int i = 0; i < 9; i++) ntmp[i] = xf_f(0x400 + (uint32_t)r.pnidx * 3 + (uint32_t)i); NM = ntmp; } else NM = P.nm;
+        if (P->nchan) {
+            if (P->pn_vtx) { for (int i = 0; i < 9; i++) ntmp[i] = u2fl(V->nrm[(uint32_t)r.pnidx * 3 + (uint32_t)i]); NM = ntmp; } else NM = P->nm;
             for (int i = 0; i < 3; i++) nv[i] = NM[i * 3] * r.nrm[0] + NM[i * 3 + 1] * r.nrm[1] + NM[i * 3 + 2] * r.nrm[2];
             float nl = sqrtf(nv[0] * nv[0] + nv[1] * nv[1] + nv[2] * nv[2]); if (nl > 0) { nv[0] /= nl; nv[1] /= nl; nv[2] /= nl; }
         }
-        const float *pj = P.proj;
-        if (P.ortho) { o->x = pj[0] * mv[0] + pj[1]; o->y = pj[2] * mv[1] + pj[3]; o->z = pj[4] * mv[2] + pj[5]; o->w = 1.0f; }
+        const float *pj = P->proj;
+        if (P->ortho) { o->x = pj[0] * mv[0] + pj[1]; o->y = pj[2] * mv[1] + pj[3]; o->z = pj[4] * mv[2] + pj[5]; o->w = 1.0f; }
         else { o->x = pj[0] * mv[0] + pj[1] * mv[2]; o->y = pj[2] * mv[1] + pj[3] * mv[2]; o->z = pj[4] * mv[2] + pj[5]; o->w = -mv[2]; }
         for (int ch = 0; ch < 2; ch++) {
-            if (ch < P.nchan) light_channel(ch, mv, nv, r.col[ch], o->col[ch]);
+            if (ch < P->nchan) light_channel(V->regs, V->lmem, ch, mv, nv, r.col[ch], o->col[ch]);
             else memcpy(o->col[ch], r.col[ch], sizeof o->col[ch]);
         }
-        for (int t = 0; t < P.ntex; t++) {
-            int row = P.tg[t].row, type = P.tg[t].type;
+        for (int t = 0; t < P->ntex; t++) {
+            int row = P->tg[t].row, type = P->tg[t].type;
             float src[4] = {0, 0, 1, 1};
             if (row == 0) { src[0] = r.pos[0]; src[1] = r.pos[1]; src[2] = r.pos[2]; }
             else if (row == 1) { src[0] = r.nrm[0]; src[1] = r.nrm[1]; src[2] = r.nrm[2]; }
             else if (row == 3) { memcpy(src, r.tan, 12); }
             else if (row == 4) { memcpy(src, r.bin, 12); }
             else if (row >= 5 && row <= 12) { src[0] = r.tc[row - 5][0]; src[1] = r.tc[row - 5][1]; src[2] = 1; }
-            if (!P.tg[t].form) src[2] = 1.0f;
+            if (!P->tg[t].form) src[2] = 1.0f;
             float res[3] = {0, 0, 1};
             if (type == 0) {
                 const float *T; float ttmp[12];
-                if (P.tg[t].tm_const) T = P.tg[t].tm;
-                else { for (int i = 0; i < 12; i++) ttmp[i] = xf_f((uint32_t)r.tmidx[t] * 4 + (uint32_t)i); T = ttmp; }
+                if (P->tg[t].tm_const) T = P->tg[t].tm;
+                else { for (int i = 0; i < 12; i++) ttmp[i] = u2fl(V->mtx[(uint32_t)r.tmidx[t] * 4 + (uint32_t)i]); T = ttmp; }
                 res[0] = T[0] * src[0] + T[1] * src[1] + T[2] * src[2] + T[3] * src[3];
                 res[1] = T[4] * src[0] + T[5] * src[1] + T[6] * src[2] + T[7] * src[3];
-                res[2] = P.tg[t].proj ? T[8] * src[0] + T[9] * src[1] + T[10] * src[2] + T[11] * src[3] : 1.0f;
+                res[2] = P->tg[t].proj ? T[8] * src[0] + T[9] * src[1] + T[10] * src[2] + T[11] * src[3] : 1.0f;
             } else if (type == 2 || type == 3) {
                 res[0] = o->col[type - 2][0] / 255.0f; res[1] = o->col[type - 2][1] / 255.0f; res[2] = 1;
             } else { res[0] = src[0]; res[1] = src[1]; res[2] = 1; }
-            if (P.dual) {
-                if (P.tg[t].postnorm) { float l = sqrtf(res[0] * res[0] + res[1] * res[1] + res[2] * res[2]); if (l > 0) { res[0] /= l; res[1] /= l; res[2] /= l; } }
-                const float *Q = P.tg[t].post_m; float in2[4] = {res[0], res[1], res[2], 1}, r2[3];
+            if (P->dual) {
+                if (P->tg[t].postnorm) { float l = sqrtf(res[0] * res[0] + res[1] * res[1] + res[2] * res[2]); if (l > 0) { res[0] /= l; res[1] /= l; res[2] /= l; } }
+                const float *Q = P->tg[t].post_m; float in2[4] = {res[0], res[1], res[2], 1}, r2[3];
                 for (int k = 0; k < 3; k++) r2[k] = Q[k * 4] * in2[0] + Q[k * 4 + 1] * in2[1] + Q[k * 4 + 2] * in2[2] + Q[k * 4 + 3] * in2[3];
                 res[0] = r2[0]; res[1] = r2[1]; res[2] = r2[2];
             }
             o->tex[t][0] = res[0]; o->tex[t][1] = res[1]; o->tex[t][2] = res[2];
         }
     }
+}
+
+static void xform_batch(int vat, uint32_t count, const uint8_t *data, vtx *out) {
+    xfplan P; xfplan_setup(&P, vat);
+    xfview V = {gx.xf_mem, gx.xf_mem + 0x400, gx.xf_regs, gx.xf_mem + 0x600, gx.cp_array_base, gx.cp_array_stride};
+    xform_draw(&P, &V, count, data, out);
 }
 
 static void to_screen(vtx *v) {
@@ -708,20 +726,22 @@ static uint64_t st_tri_in, st_tri_clip, st_tri_zero, st_tri_cull, st_tri_sc, st_
 uint64_t g_frames_presented RT_STATE;          /* (the game's timing reads it: part of a save state) */
 /* performance breakdown, logged every 300 presented frames */
 static double g_perf_drawcount;
+extern uint64_t g_perf_sync_ns;
 uint64_t g_perf_draw_ns, g_perf_copy_ns, g_perf_present_ns, g_perf_ax_ns, g_perf_xform_ns, g_perf_key_ns;
 static void perf_report(void) {
-    static uint64_t t0, f0;
+    static uint64_t t0, f0, sync0;
     uint64_t now = rt_now_ns();
     if (t0 && g_frames_presented > f0) {
         double n = (double)(g_frames_presented - f0), wall = (now - t0) / 1e6 / n;
-        double d = g_perf_draw_ns / 1e6 / n, c = g_perf_copy_ns / 1e6 / n, pr = g_perf_present_ns / 1e6 / n, ax = g_perf_ax_ns / 1e6 / n;
-        extern uint64_t g_perf_flush_ns, g_idle_sleep_ns, g_idle_spin_ns; extern uint32_t g_perf_batches;
-        rt_log("perf", "%.1f fps | per frame: %.2f ms total = draws %.2f (vertex decode/transform %.2f, shader lookup %.2f, GL submit %.2f in %.0f batches for %.0f draws) + efb copies %.2f + present %.2f + audio %.2f + game code/idle %.2f",
-               1000.0 / wall, wall, d, g_perf_xform_ns / 1e6 / n, g_perf_key_ns / 1e6 / n, g_perf_flush_ns / 1e6 / n, g_perf_batches / n, g_perf_drawcount / n, c, pr, ax, wall - d - c - pr - ax);
+        double d = (g_perf_draw_ns + (g_perf_sync_ns - sync0)) / 1e6 / n, c = g_perf_copy_ns / 1e6 / n, pr = g_perf_present_ns / 1e6 / n, ax = g_perf_ax_ns / 1e6 / n;
+        extern uint64_t g_perf_flush_ns, g_idle_sleep_ns, g_idle_spin_ns; extern uint32_t g_perf_batches, g_perf_syncs;
+        rt_log("perf", "%.1f fps | per frame: %.2f ms total = draws %.2f (vertex decode/transform %.2f, shader lookup %.2f, GL submit %.2f in %.0f batches / %.1f syncs for %.0f draws) + efb copies %.2f + present %.2f + audio %.2f + game code/idle %.2f",
+               1000.0 / wall, wall, d, g_perf_xform_ns / 1e6 / n, g_perf_key_ns / 1e6 / n, g_perf_flush_ns / 1e6 / n, g_perf_batches / n, g_perf_syncs / n, g_perf_drawcount / n, c, pr, ax, wall - d - c - pr - ax);
+        g_perf_syncs = 0;
         if (g_idle_sleep_ns) rt_log("perf", "  (of which the CPU slept %.2f ms per frame and spun %.2f ms waiting out timer granularity)", g_idle_sleep_ns / 1e6 / n, g_idle_spin_ns / 1e6 / n);
         g_perf_flush_ns = 0; g_perf_batches = 0; g_idle_sleep_ns = 0; g_idle_spin_ns = 0;
     }
-    t0 = now; f0 = g_frames_presented; g_perf_drawcount = 0; g_perf_draw_ns = g_perf_copy_ns = g_perf_present_ns = g_perf_ax_ns = g_perf_xform_ns = g_perf_key_ns = 0;
+    t0 = now; f0 = g_frames_presented; sync0 = g_perf_sync_ns; g_perf_drawcount = 0; g_perf_draw_ns = g_perf_copy_ns = g_perf_present_ns = g_perf_ax_ns = g_perf_xform_ns = g_perf_key_ns = 0;
 }
 
 static inline int tev_clamp(int v, int clamp) { return clamp ? (v < 0 ? 0 : v > 255 ? 255 : v) : (v < -1024 ? -1024 : v > 1023 ? 1023 : v); }
@@ -1115,11 +1135,14 @@ static int gl_present(int sx, int sy, int w, int h);
 static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int intensity, int half);
 static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int stride_bytes);
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data);
+/* (a renderer sync - the queued draws done, rt_gxgl.inc gl_flush - counts as draws, wherever it
+   happens: the timers around it leave it out, and perf_report adds it to the draws) */
+extern uint64_t g_perf_sync_ns;
 void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
-    uint64_t t = rt_now_ns();
+    uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns;
     g_perf_drawcount++;
     gx_render_draw_impl(prim, vat, count, data);
-    g_perf_draw_ns += rt_now_ns() - t;
+    g_perf_draw_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
 }
 int g_null_render;                                           /* NSMBW_RENDERER=null: draw nothing (logic/timing tests; also labels the Windows title) */
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data) {
@@ -1231,9 +1254,9 @@ void gx_render_efb_copy(uint32_t val) {
         if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }
         return;
     }
-    uint64_t t = rt_now_ns(), p0 = g_perf_present_ns;
+    uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
-    g_perf_copy_ns += (rt_now_ns() - t) - (g_perf_present_ns - p0);
+    g_perf_copy_ns += (rt_now_ns() - t) - (g_perf_present_ns - p0) - (g_perf_sync_ns - s0);
 }
 static void gx_render_efb_copy_impl(uint32_t val) {
     gx_render_flush();
@@ -1244,7 +1267,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
     int gpu_copy = gl_on && !gl_cmp && !(val & (1u << 14)) && gl_gpucopy_on();   /* EFB->texture stays on the GPU */
     int gl_shown = 0;
     if (gl_on && !gl_cmp && (val & (1u << 14))) {               /* present straight from the GPU if the platform can */
-        uint64_t t = rt_now_ns(); gl_shown = gl_present(sx, sy, w, h); if (gl_shown) g_perf_present_ns += rt_now_ns() - t;
+        uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns; gl_shown = gl_present(sx, sy, w, h); if (gl_shown) g_perf_present_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
     }
     if (gl_on && !gl_cmp && !gl_shown && (val & (1u << 14))) gl_overlay_efb(sx, sy, w, h);   /* menus into the read-back frame */
     const uint32_t *E = gl_on && !gl_cmp && !gpu_copy && !gl_shown ? gl_read_efb(sx, sy, w, h) : efb;

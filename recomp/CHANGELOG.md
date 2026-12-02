@@ -6,6 +6,45 @@ without re-deriving it.
 
 ---
 
+## 2026-12-02 - Claude: vertex work deferred to the next sync and spread over every core
+
+The OpenGL renderer decoded, transformed, lit and texgen'd every vertex on the game thread at
+the moment the game issued the draw (16 % of a laptop's time in a profile; 10-23 ms a frame in
+busy scenes per its log). Measured here first (world map: 10,600 draws, 74,000 vertices a frame,
+7 per draw): per-draw setup ~15 %, decoding ~40 %, transform/lighting/texgen ~45 % - so moving
+only the math into vertex shaders would have taken less than half of it off the CPU, and would
+not have been bit-identical. Instead (`runtime/rt_gxgl.inc`):
+
+- **Draws are queued.** A state change only closes the open batch (`gl_batch_close`); the batches
+  and their vertex work wait for the next *sync* - anything that needs the picture or changes GL
+  state the queued batches use: EFB copy / read / clear, present, a texture re-upload or a GPU
+  copy texture removed, GXDrawDone, full buffers. All of those already called `gl_flush`, which
+  is now the sync. A busy frame has ~3 syncs (the `[perf]` line now shows them).
+- **At a sync**, every queued draw's vertex work runs at once on the worker pool (rt_threads.c,
+  ~2,048 vertices a task), the vertices and the indices go up in one upload each (was one per
+  batch), and the batches are drawn in order.
+- **What a queued draw reads is fixed when it is queued**: its inline vertex bytes (in the
+  command buffer, reused, or a display list) are copied; the XF matrices / normal matrices /
+  lights / registers and the CP array bases it reads are copies shared by the draws queued until
+  the game writes them (generation counters in rt_gx.c: `g_gen_*`; a state load bumps them); the
+  transform plan (`xfplan`) is reused while its inputs are unchanged and keeps only the texgens it
+  uses. Its *indexed* vertex data is read at the sync, as the real GPU reads it after the CPU
+  issued the draw.
+- `rt_gxrender.c`: the per-draw transform (`xform_draw`) and `light_channel` read that state
+  through an `xfview` (live, or the queued copies) - the same reads, so the same results.
+  `RT_GLDEFER=0` (or a single core, or `RT_PIXTRACE` / `RT_SLOWXFORM`) transforms at once.
+
+Checked: GL frames (llvmpipe, headless) pixel-identical to the previous build at every compared
+frame - title, file select, world map, World 1-1 (28 frames, 3000-7050) - and the software
+renderer's too. Speed can't be judged on this 2-core container (llvmpipe rasterizes on the same
+cores): with 2 threads the vertex phase is ~20 % shorter than before; with 1 it is ~15 % longer
+(the deferred work finds its data out of cache), so one core keeps the old way. The machines
+this is for have 8-16 threads. `[perf]`: "vertex decode/transform" is now the time of the sync's
+vertex phase (the queueing itself is in the draws total); sync time counts as draws wherever it
+happens.
+
+---
+
 ## 2026-12-02 - Claude: what the Windows profiles found; three fixes
 
 Sampler profiles from two Windows machines (RTX 4080 + i5-13600K: 60 fps; Ryzen 7 PRO 5850U

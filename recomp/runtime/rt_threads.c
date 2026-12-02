@@ -83,3 +83,4 @@ void plat_parallel_for(int n, void (*fn)(int, void *), void *arg) {
     while (job_done < job_n) WAIT(&cv_done, &lk);
     UNLOCK(&lk);
 }
+int plat_parallel_threads(void) { if (!started) start(); return nworkers + 1; }

@@ -207,6 +207,7 @@ void sfx_stop_all(void);
 void sfx_mix(int16_t *pcm, int frames);                   /* (into a 32 kHz stereo block) */
 void plat_audio_push(const int16_t *lr, int frames);     /* 32 kHz stereo, interleaved L,R */
 void plat_parallel_for(int n, void (*fn)(int i, void *arg), void *arg);   /* rt_threads.c */
+int plat_parallel_threads(void);                                              /* (workers + the caller) */
 
 /* trace */
 const char *rt_func_name(uint32_t addr, uint32_t *off);

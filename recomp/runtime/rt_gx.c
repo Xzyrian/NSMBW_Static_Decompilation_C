@@ -59,17 +59,28 @@ int gx_vertex_size(int vat) {
 }
 
 /* ------------------------------------------------------------------ register loads */
+/* bumped when the XF matrices (0x000-0x13F, normal 0x400-0x4FF, dual-tex 0x500-0x5FF), the lights
+   (0x600-0x67F), the XF registers, the CP array bases/strides or the CP vertex formats (VCD, VAT,
+   matrix indices) are written: queued draws share copies of them
+   until then (rt_gxgl.inc). Process-local: a state load bumps them all (gx_render_state_loaded). */
+uint32_t g_gen_xfmtx RT_LOCAL, g_gen_xflight RT_LOCAL, g_gen_xfregs RT_LOCAL, g_gen_cparr RT_LOCAL, g_gen_cpvtx RT_LOCAL;
+void gx_gens_bump(void) { g_gen_xfmtx++; g_gen_xflight++; g_gen_xfregs++; g_gen_cparr++; g_gen_cpvtx++; }
+static inline void xf_gen_note(uint32_t addr) {          /* (matrices: also the dual-tex ones, 0x500-0x5FF) */
+    if (addr < 0x140 || (addr >= 0x400 && addr < 0x600)) g_gen_xfmtx++;
+    else if (addr >= 0x600 && addr < 0x680) g_gen_xflight++;
+    else if (addr >= 0x1000 && addr < 0x1100) g_gen_xfregs++;
+}
 static void load_cp(uint8_t reg, uint32_t v) {
     switch (reg & 0xF0) {
-    case 0x30: gx.cp_matidx_a = v; return;
-    case 0x40: gx.cp_matidx_b = v; return;
-    case 0x50: gx.cp_vcd_lo = v; return;
-    case 0x60: gx.cp_vcd_hi = v; return;
-    case 0x70: gx.cp_vat_a[reg & 7] = v; return;
-    case 0x80: gx.cp_vat_b[reg & 7] = v; return;
-    case 0x90: gx.cp_vat_c[reg & 7] = v; return;
-    case 0xA0: gx.cp_array_base[reg & 15] = v; return;
-    case 0xB0: gx.cp_array_stride[reg & 15] = v & 0xFF; return;
+    case 0x30: gx.cp_matidx_a = v; g_gen_cpvtx++; return;
+    case 0x40: gx.cp_matidx_b = v; g_gen_cpvtx++; return;
+    case 0x50: gx.cp_vcd_lo = v; g_gen_cpvtx++; return;
+    case 0x60: gx.cp_vcd_hi = v; g_gen_cpvtx++; return;
+    case 0x70: gx.cp_vat_a[reg & 7] = v; g_gen_cpvtx++; return;
+    case 0x80: gx.cp_vat_b[reg & 7] = v; g_gen_cpvtx++; return;
+    case 0x90: gx.cp_vat_c[reg & 7] = v; g_gen_cpvtx++; return;
+    case 0xA0: gx.cp_array_base[reg & 15] = v; g_gen_cparr++; return;
+    case 0xB0: gx.cp_array_stride[reg & 15] = v & 0xFF; g_gen_cparr++; return;
     }
 }
 extern uint64_t g_frames_presented;
@@ -84,6 +95,7 @@ static void load_xf(uint32_t addr, const uint8_t *p, int n) {
         uint32_t v = ((uint32_t)p[4 * i] << 24) | (p[4 * i + 1] << 16) | (p[4 * i + 2] << 8) | p[4 * i + 3];
         if (addr < 0x800) gx.xf_mem[addr] = v;
         else if (addr >= 0x1000 && addr < 0x1100) gx.xf_regs[addr - 0x1000] = v;
+        xf_gen_note(addr);
     }
 }
 static void load_xf_indexed(int which, uint32_t v) {
@@ -92,7 +104,7 @@ static void load_xf_indexed(int which, uint32_t v) {
     uint32_t src = gx.cp_array_base[12 + which] + idx * gx.cp_array_stride[12 + which];
     if (xf_trace()) rt_log("xf", "indexed %c idx %u n %u addr %03X src %08X (base %08X stride %u) first %08X", 'A' + which, idx, n, addr, src,
                            gx.cp_array_base[12 + which], gx.cp_array_stride[12 + which], R32(0x80000000u | src));
-    for (uint32_t i = 0; i < n; i++) if (addr + i < 0x800) gx.xf_mem[addr + i] = R32(0x80000000u | (src + 4 * i));
+    for (uint32_t i = 0; i < n; i++) if (addr + i < 0x800) { gx.xf_mem[addr + i] = R32(0x80000000u | (src + 4 * i)); xf_gen_note(addr + i); }
 }
 uint32_t g_gx_state_gen;                                     /* bumped whenever render state may have changed */
 static void load_bp(uint32_t v) {
@@ -264,6 +276,7 @@ void hle_fn_801C4B70(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; f
 void gx_init(void) {
     memset(&gx, 0, sizeof gx);
     gx.bp_mask = 0xFFFFFF;
+    gx_gens_bump();
     gx_render_init();
 }
 

@@ -354,6 +354,7 @@ static int enabled_tex = -1;
 extern uint32_t g_gx_state_gen;
 uint64_t g_perf_flush_ns; uint32_t g_perf_batches;
 static void gl_flush(void);
+static int gl_pending(void);
 static GLuint gc_lookup(int map, uint32_t *w, uint32_t *h);
 
 /* ------------------------------------------------------------------ textures */
@@ -398,7 +399,7 @@ static GLuint gl_texture(texent *t, int *is_hd) {
     gltexslot *g = &gltex[t - texcache];
     if (!g->tex) glGenTextures(1, &g->tex);
     if (g->ver != t->ver) {                   /* (re)decoded since last upload */
-        if (bpending) gl_flush();             /* the pending batch may still sample the old contents */
+        if (gl_pending()) gl_flush();         /* queued batches may still sample the old contents */
         gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex;
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->w, t->h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, t->px);
@@ -406,7 +407,7 @@ static GLuint gl_texture(texent *t, int *is_hd) {
         else glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
         g->ver = t->ver; g->pver = t->pver; t->upd_y0 = t->upd_y1 = 0;
     } else if (g->pver != t->pver && t->upd_y1 > t->upd_y0) {   /* some rows changed in place */
-        if (bpending) gl_flush();
+        if (gl_pending()) gl_flush();
         gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex;
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, (GLint)t->upd_y0, (GLsizei)t->w, (GLsizei)(t->upd_y1 - t->upd_y0), GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, t->px + (size_t)t->upd_y0 * t->w);
@@ -618,12 +619,103 @@ static int gl_build_state(glstate *st) {
     return 1;
 }
 
-/* ------------------------------------------------------------------ batch submission */
-static void gl_flush(void) {
+/* ------------------------------------------------------------------ batch submission
+ * Draws are queued, not drawn: a draw's vertex work (decode, transform, lighting, texgen) and
+ * its batch's GL calls wait for the next sync - anything that needs the picture or changes GL
+ * state the queued batches use: an EFB copy, read or clear, present, a texture re-upload,
+ * GXDrawDone, full buffers (all of them call gl_flush). Then the vertex work of every queued draw
+ * runs at once on every core (rt_threads.c), the vertices and indices go up in one upload each,
+ * and the batches are drawn in order. Like the real GPU, a draw's indexed vertex data is read
+ * then, not when it was issued; its inline data (in the reused command buffer or a display
+ * list) is copied when queued, and so is the XF / CP state its transform reads (xfview) - the
+ * vertex results are the same as transforming at once. RT_GLDEFER=0: transform at once. */
+typedef struct { glstate st; size_t voff, ioff, icount; } qbatch;
+static qbatch *qb; static int nqb, capqb;
+static size_t batch_voff, batch_ioff;            /* where the open batch's vertices / indices begin */
+typedef struct {
+    const xfplan *P; xfview V; const uint8_t *data;
+    uint32_t count, ntex; size_t dst, stride;
+    float vp[6];                                 /* viewport -> clip space: sx sy sz oz bx by */
+} pdraw;
+static pdraw *pd; static int npd, cappd;
+static uint64_t pd_verts;
+/* per-sync arena for what queued draws keep (plans, state copies, inline vertex data) */
+typedef struct ablk { struct ablk *next; size_t used, cap; uint8_t *d; } ablk;
+static ablk *arena_first, *arena_cur;
+static void *arena_alloc(size_t n) {
+    n = (n + 15) & ~(size_t)15;
+    while (!arena_cur || arena_cur->used + n > arena_cur->cap) {
+        if (arena_cur && arena_cur->next) { arena_cur = arena_cur->next; arena_cur->used = 0; continue; }
+        ablk *k = calloc(1, sizeof *k); k->cap = n > (4u << 20) ? n : (4u << 20); k->d = malloc(k->cap);
+        if (arena_cur) arena_cur->next = k; else arena_first = k;
+        arena_cur = k;
+    }
+    void *r = arena_cur->d + arena_cur->used; arena_cur->used += n; return r;
+}
+static uint32_t arena_epoch = 1;                  /* (snapshots shared within one sync window only) */
+static void arena_reset(void) { arena_cur = arena_first; if (arena_cur) arena_cur->used = 0; arena_epoch++; }
+static void arena_trim(void *last, size_t n) {     /* the last allocation keeps only its first n bytes */
+    n = (n + 15) & ~(size_t)15;
+    if (arena_cur && (uint8_t *)last + n <= arena_cur->d + arena_cur->used && (uint8_t *)last >= arena_cur->d) arena_cur->used = (size_t)((uint8_t *)last - arena_cur->d) + n;
+}
+static void *arena_copy(const void *src, size_t n) { void *d = arena_alloc(n); memcpy(d, src, n); return d; }
+/* a copy of some GX state shared by the queued draws until it is written (rt_gx.c generations) */
+typedef struct { const void *p; uint32_t gen, epoch; } snapcache;
+static const void *snap_shared(snapcache *c, uint32_t gen, const void *src, size_t n) {
+    if (!c->p || c->gen != gen || c->epoch != arena_epoch) { c->p = arena_copy(src, n); c->gen = gen; c->epoch = arena_epoch; }
+    return c->p;
+}
+
+
+static int gl_pending(void) { return bpending || nqb; }
+static void gl_batch_close(void) {                 /* the open batch joins the queue */
     if (!bpending) return;
-    uint64_t t0 = rt_now_ns();
     bpending = 0;
-    const glstate *st = &gl_bst;
+    if (bilen == batch_ioff) return;
+    if (nqb == capqb) { capqb = capqb ? capqb * 2 : 256; qb = realloc(qb, sizeof *qb * (size_t)capqb); }
+    qbatch *q = &qb[nqb++]; q->st = gl_bst; q->voff = batch_voff; q->ioff = batch_ioff; q->icount = bilen - batch_ioff;
+}
+/* clip-space vertices into the batch's interleaved layout (position, 2 colors, ntex x stq) */
+static void pack_verts(const vtx *v, uint32_t count, uint8_t *o, size_t stride, int ntex, const float vp[6]) {
+    float sx = vp[0], sy = vp[1], sz = vp[2], oz = vp[3], bx = vp[4], by = vp[5];
+    for (uint32_t n = 0; n < count; n++, o += stride) {
+        const vtx *s = &v[n];
+        float *f = (float *)o;
+        float wx = s->x * sx + bx * s->w, wy = s->y * sy + by * s->w, wz = s->z * sz + oz * s->w;
+        f[0] = wx * (2.0f / EFB_W) - s->w;
+        f[1] = s->w - wy * (2.0f / EFB_H);
+        f[2] = wz * (2.0f / 16777215.0f) - s->w;
+        f[3] = s->w;
+        uint8_t *c = o + 16;
+        for (int ch = 0; ch < 2; ch++) for (int q = 0; q < 4; q++) { float cv = s->col[ch][q]; c[ch * 4 + q] = cv <= 0 ? 0 : cv >= 255 ? 255 : (uint8_t)cv; }
+        float *t = (float *)(o + 24);
+        for (int tc = 0; tc < ntex; tc++) { t[tc * 3] = s->tex[tc][0]; t[tc * 3 + 1] = s->tex[tc][1]; t[tc * 3 + 2] = s->tex[tc][2]; }
+    }
+}
+static void run_pdraw(const pdraw *d) {
+    static _Thread_local vtx *v; static _Thread_local uint32_t vcap;
+    if (d->count > vcap) { vcap = d->count * 2; v = realloc(v, sizeof(vtx) * vcap); }
+    xform_draw(d->P, &d->V, d->count, d->data, v);
+    pack_verts(v, d->count, bvbuf + d->dst, d->stride, (int)d->ntex, d->vp);
+}
+#define PD_CHUNK_VERTS 2048                        /* vertex work per parallel task (about) */
+static int *pd_split; static int npd_split, cappd_split;
+static void pd_task(int i, void *arg) { (void)arg; for (int k = pd_split[i]; k < pd_split[i + 1]; k++) run_pdraw(&pd[k]); }
+static void run_pdraws(void) {
+    if (!npd) return;
+    if (pd_verts < 2 * PD_CHUNK_VERTS) { for (int k = 0; k < npd; k++) run_pdraw(&pd[k]); }
+    else {
+        int maxt = npd + 1;
+        if (maxt + 1 > cappd_split) { cappd_split = maxt * 2 + 2; pd_split = realloc(pd_split, sizeof *pd_split * (size_t)cappd_split); }
+        npd_split = 0; pd_split[0] = 0; uint64_t acc = 0;
+        for (int k = 0; k < npd; k++) { acc += pd[k].count + 8; if (acc >= PD_CHUNK_VERTS) { pd_split[++npd_split] = k + 1; acc = 0; } }
+        if (pd_split[npd_split] != npd) pd_split[++npd_split] = npd;
+        plat_parallel_for(npd_split, pd_task, NULL);
+    }
+    npd = 0; pd_verts = 0;
+}
+static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
+    const glstate *st = &q->st;
     glprog *pg = st->pg;
     gl_apply_raster(st);
     if (gl_bound_prog != pg->prog) { glUseProgram(pg->prog); gl_bound_prog = pg->prog; }
@@ -643,14 +735,8 @@ static void gl_flush(void) {
         if (bound_tex[unit] != st->tex[unit]) { gl_unit(unit); glBindTexture(GL_TEXTURE_2D, st->tex[unit]); bound_tex[unit] = st->tex[unit]; }
         if (bound_smp[unit] != st->smp[unit]) { glBindSampler(unit, st->smp[unit]); bound_smp[unit] = st->smp[unit]; }
     }
-    /* upload vertices + indices (ring buffers, orphaned when full) */
-    if (gl_vbo_off + bvlen > gl_vbo_size) { glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW); gl_vbo_off = 0; }
-    glBufferSubData(GL_ARRAY_BUFFER, gl_vbo_off, bvlen, bvbuf);
-    size_t ilen = bilen * 4;
-    if (gl_ibo_off + ilen > gl_ibo_size) { glBufferData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_size, NULL, GL_STREAM_DRAW); gl_ibo_off = 0; }
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_off, ilen, bibuf);
     int ntex = st->ntex; GLsizei stride = (GLsizei)(24 + 12 * ntex);
-    const char *base = (const char *)(uintptr_t)gl_vbo_off;
+    const char *base = (const char *)(uintptr_t)(vbase + q->voff);
     glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, stride, base);
     glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, base + 16);
     glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, base + 20);
@@ -660,12 +746,31 @@ static void gl_flush(void) {
     }
     if (enabled_tex > ntex) for (int tc = ntex; tc < enabled_tex; tc++) glDisableVertexAttribArray(3 + tc);
     enabled_tex = ntex;
-    glDrawElements(GL_TRIANGLES, (GLsizei)bilen, GL_UNSIGNED_INT, (const void *)(uintptr_t)gl_ibo_off);
+    glDrawElements(GL_TRIANGLES, (GLsizei)q->icount, GL_UNSIGNED_INT, (const void *)(uintptr_t)(ibase + q->ioff * 4));
+}
+uint64_t g_perf_sync_ns;                           /* sync time (counted as draws; enclosing timers leave it out) */
+uint32_t g_perf_syncs;
+static void gl_flush(void) {
+    gl_batch_close();
+    if (!nqb) { bvlen = 0; bilen = 0; bvcount = 0; npd = 0; pd_verts = 0; arena_reset(); return; }
+    uint64_t t0 = rt_now_ns();
+    run_pdraws();                                 /* the queued vertex work, on every core */
+    uint64_t t1 = rt_now_ns();
+    extern uint64_t g_perf_xform_ns; g_perf_xform_ns += t1 - t0;
+    /* one upload of the vertices and one of the indices (ring buffers, orphaned when full) */
+    if (gl_vbo_off + bvlen > gl_vbo_size) { glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW); gl_vbo_off = 0; }
+    glBufferSubData(GL_ARRAY_BUFFER, gl_vbo_off, bvlen, bvbuf);
+    size_t ilen = bilen * 4;
+    if (gl_ibo_off + ilen > gl_ibo_size) { glBufferData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_size, NULL, GL_STREAM_DRAW); gl_ibo_off = 0; }
+    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_off, ilen, bibuf);
+    for (int i = 0; i < nqb; i++) gl_submit(&qb[i], gl_vbo_off, gl_ibo_off);
     gl_vbo_off += (bvlen + 255) & ~(size_t)255;
     gl_ibo_off += (ilen + 255) & ~(size_t)255;
-    bvlen = 0; bilen = 0; bvcount = 0;
-    g_perf_batches++;
-    g_perf_flush_ns += rt_now_ns() - t0;
+    g_perf_batches += (uint32_t)nqb; g_perf_syncs++;
+    nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; arena_reset();
+    uint64_t t2 = rt_now_ns();
+    g_perf_flush_ns += t2 - t1;
+    g_perf_sync_ns += t2 - t0;
 }
 
 /* ------------------------------------------------------------------ draws */
@@ -682,15 +787,18 @@ static void gl_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     }
     if (!gl_cur_ok) return;
     /* (unchanged since the batch began: no need to compare the whole state) */
-    if (bpending && (dbg_nobatch || (cur_seq != bst_seq && memcmp(&gl_bst, &gl_cur, sizeof gl_cur)))) gl_flush();
-    if (!bpending) gl_bst = gl_cur;
+    if (bpending && (dbg_nobatch || (cur_seq != bst_seq && memcmp(&gl_bst, &gl_cur, sizeof gl_cur)))) gl_batch_close();
     bst_seq = cur_seq;
     /* triangle indices */
     size_t ntri = prim <= 0x08 ? (size_t)(count / 4) * 2 : prim == 0x10 ? count / 3 : count >= 3 ? count - 2 : 0;
     if (!ntri) return;
     int ntex = gl_cur.ntex;
     size_t stride = 24 + 12 * (size_t)ntex;
-    if (bvlen + count * stride > (4u << 20) || bilen + ntri * 3 > (1u << 20)) { gl_flush(); gl_bst = gl_cur; }
+    if (bvlen + 256 + count * stride > (24u << 20) || bilen + ntri * 3 > (1536u << 10)) gl_flush();   /* (the GL ring buffers: 32 / 8 MB) */
+    if (!bpending) {                                    /* a new batch: its vertices start 256-aligned */
+        gl_bst = gl_cur; bpending = 1;
+        bvlen = (bvlen + 255) & ~(size_t)255; batch_voff = bvlen; batch_ioff = bilen; bvcount = 0;
+    }
     if (bvlen + count * stride > bvcap) { bvcap = (bvlen + count * stride) * 2; bvbuf = realloc(bvbuf, bvcap); }
     if (bilen + ntri * 3 > bicap) { bicap = (bilen + ntri * 3) * 2; bibuf = realloc(bibuf, bicap * 4); }
     uint32_t b0 = bvcount, *ix = bibuf + bilen;
@@ -705,37 +813,63 @@ static void gl_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     default:   for (uint32_t i = 1; i + 1 < count; i++) { *ix++ = b0; *ix++ = b0 + i; *ix++ = b0 + i + 1; } break;
     }
     bilen = (size_t)(ix - bibuf);
-    /* vertices: CPU transform, then GX viewport -> GL clip space */
-    static vtx *v; static uint32_t vcap;
-    if (count > vcap) { vcap = count * 2; v = realloc(v, sizeof(vtx) * vcap); }
-    const uint8_t *p = data;
-    extern uint64_t g_perf_xform_ns; uint64_t tx0 = rt_now_ns();
-    {   static int slow = -1; if (slow < 0) slow = getenv("RT_SLOWXFORM") != NULL;   /* (testing: the per-vertex path) */
-        if (slow) for (uint32_t i = 0; i < count; i++) { rawv r; decode_vertex(vat, &p, &r); transform_vertex(&r, &v[i]); }
-        else xform_batch(vat, count, data, v); }
-    g_perf_xform_ns += rt_now_ns() - tx0;
-    float sx = xf_f(0x101A), sy = xf_f(0x101B), sz = xf_f(0x101C), ox = xf_f(0x101D), oy = xf_f(0x101E), oz = xf_f(0x101F);
-    float so_x = (float)((bp(0x59) & 0x3FF) * 2) - 342.0f, so_y = (float)(((bp(0x59) >> 10) & 0x3FF) * 2) - 342.0f;
-    float bx = ox - 342.0f - so_x, by = oy - 342.0f - so_y;
-    uint8_t *o = bvbuf + bvlen;
-    for (uint32_t n = 0; n < count; n++, o += stride) {
-        const vtx *s = &v[n];
-        float *f = (float *)o;
-        float wx = s->x * sx + bx * s->w, wy = s->y * sy + by * s->w, wz = s->z * sz + oz * s->w;
-        f[0] = wx * (2.0f / EFB_W) - s->w;
-        f[1] = s->w - wy * (2.0f / EFB_H);
-        f[2] = wz * (2.0f / 16777215.0f) - s->w;
-        f[3] = s->w;
-        uint8_t *c = o + 16;
-        for (int ch = 0; ch < 2; ch++) for (int q = 0; q < 4; q++) { float cv = s->col[ch][q]; c[ch * 4 + q] = cv <= 0 ? 0 : cv >= 255 ? 255 : (uint8_t)cv; }
-        float *t = (float *)(o + 24);
-        for (int tc = 0; tc < ntex; tc++) { t[tc * 3] = s->tex[tc][0]; t[tc * 3 + 1] = s->tex[tc][1]; t[tc * 3 + 2] = s->tex[tc][2]; }
-    }
-    bvlen += count * stride; bvcount += count;
-    bpending = 1;
-    /* RT_PIXTRACE="frame,x,y": log every draw that changes EFB pixel (x,y) in that frame */
+    /* vertices: CPU transform, then GX viewport -> GL clip space (queued: gl_flush) */
+    float vp[6] = {xf_f(0x101A), xf_f(0x101B), xf_f(0x101C), xf_f(0x101F), 0, 0};
+    {   float ox = xf_f(0x101D), oy = xf_f(0x101E);
+        float so_x = (float)((bp(0x59) & 0x3FF) * 2) - 342.0f, so_y = (float)(((bp(0x59) >> 10) & 0x3FF) * 2) - 342.0f;
+        vp[4] = ox - 342.0f - so_x; vp[5] = oy - 342.0f - so_y; }
     static int pt_init, pt_frame = -1, pt_x, pt_y; static uint32_t pt_last;
     if (!pt_init) { pt_init = 1; const char *e = getenv("RT_PIXTRACE"); if (e) sscanf(e, "%d,%d,%d", &pt_frame, &pt_x, &pt_y); }
+    static int defer = -1, slow = -1;
+    if (defer < 0) { const char *e = getenv("RT_GLDEFER"); slow = getenv("RT_SLOWXFORM") != NULL;   /* (testing: the per-vertex path) */
+                     defer = e ? *e != '0' : plat_parallel_threads() >= 2;           /* (one core: nothing to gain) */
+                     rt_log("gl", defer ? "vertex work queued to the next sync, on %d threads" : "vertex work at once", plat_parallel_threads()); }
+    extern uint64_t g_perf_xform_ns;
+    static vtx *v; static uint32_t vcap;
+    int now_ = !defer || slow || pt_frame >= 0;
+    if (now_) {
+        uint64_t tx0 = rt_now_ns();
+        if (count > vcap) { vcap = count * 2; v = realloc(v, sizeof(vtx) * vcap); }
+        const uint8_t *p = data;
+        if (slow) for (uint32_t i = 0; i < count; i++) { rawv r; decode_vertex(vat, &p, &r); transform_vertex(&r, &v[i]); }
+        else xform_batch(vat, count, data, v);
+        pack_verts(v, count, bvbuf + bvlen, stride, ntex, vp);
+        g_perf_xform_ns += rt_now_ns() - tx0;
+    } else {                                            /* queued: plan + copies of what it reads */
+        extern uint32_t g_gen_xfmtx, g_gen_xflight, g_gen_xfregs, g_gen_cparr, g_gen_cpvtx;
+        /* the plan depends on the vertex format, the XF registers and matrices: the last one is
+           reused while none of them was written (most runs of draws: tiles, backgrounds) */
+        static struct { const xfplan *P; uint32_t regs, mtx, vtx, epoch; int vat, vsize; } pc;
+        const xfplan *P; int vsize;
+        if (pc.P && pc.vat == vat && pc.regs == g_gen_xfregs && pc.mtx == g_gen_xfmtx && pc.vtx == g_gen_cpvtx && pc.epoch == arena_epoch) { P = pc.P; vsize = pc.vsize; }
+        else {
+            xfplan *np = arena_alloc(sizeof *np); xfplan_setup(np, vat);
+            arena_trim(np, offsetof(xfplan, tg) + sizeof np->tg[0] * (size_t)np->ntex);   /* (only the texgens it uses) */
+            P = np; vsize = gx_vertex_size(vat);
+            pc.P = P; pc.vat = vat; pc.regs = g_gen_xfregs; pc.mtx = g_gen_xfmtx; pc.vtx = g_gen_cpvtx; pc.epoch = arena_epoch; pc.vsize = vsize;
+        }
+        if (npd == cappd) { cappd = cappd ? cappd * 2 : 1024; pd = realloc(pd, sizeof *pd * (size_t)cappd); }
+        pdraw *d = &pd[npd++];
+        d->P = P; d->count = count; d->ntex = (uint32_t)ntex; d->dst = bvlen; d->stride = stride; memcpy(d->vp, vp, sizeof vp);
+        d->data = arena_copy(data, (size_t)count * (size_t)vsize);
+        memset(&d->V, 0, sizeof d->V);
+        int idx = P->pt > 1 || P->nt > 1 || P->ct[0] > 1 || P->ct[1] > 1;
+        for (int t = 0; t < 8; t++) idx |= P->tt[t] > 1;
+        static snapcache c_ab, c_as, c_mtx, c_nrm, c_regs, c_lmem;
+        if (idx) { d->V.abase = snap_shared(&c_ab, g_gen_cparr, gx.cp_array_base, sizeof gx.cp_array_base);
+                   d->V.astride = snap_shared(&c_as, g_gen_cparr, gx.cp_array_stride, sizeof gx.cp_array_stride); }
+        int tmv = 0; for (int t = 0; t < P->ntex; t++) tmv |= !P->tg[t].tm_const;
+        if (P->pn_vtx || tmv) d->V.mtx = snap_shared(&c_mtx, g_gen_xfmtx, gx.xf_mem, 0x140 * 4);   /* matrices by per-vertex index */
+        if (P->pn_vtx && P->nchan) d->V.nrm = snap_shared(&c_nrm, g_gen_xfmtx, gx.xf_mem + 0x400, 0x100 * 4);
+        if (P->nchan) {
+            d->V.regs = snap_shared(&c_regs, g_gen_xfregs, gx.xf_regs, 0x12 * 4);
+            int lit = 0; for (int c = 0; c < P->nchan; c++) lit |= ((gx.xf_regs[0x0E + c] | gx.xf_regs[0x10 + c]) & 2) != 0;
+            if (lit) d->V.lmem = snap_shared(&c_lmem, g_gen_xflight, gx.xf_mem + 0x600, 0x80 * 4);
+        }
+        pd_verts += count;
+    }
+    bvlen += count * stride; bvcount += count;
+    /* RT_PIXTRACE="frame,x,y": log every draw that changes EFB pixel (x,y) in that frame */
     if (pt_frame >= 0 && g_frames_presented == (uint64_t)pt_frame) {
         gl_flush();
         uint32_t px; glReadPixels(pt_x * gl_scale, (EFB_H - 1 - pt_y) * gl_scale, 1, 1, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, &px);
@@ -849,7 +983,8 @@ static int gl_gpucopy_on(void) {
 }
 
 static int natural_fmt(int fmt) { return fmt <= 6 ? fmt : fmt <= 10 ? 1 : 3; }
-static void gc_remove(int i) { glDeleteFramebuffers(1, &gcs[i].fbo); glDeleteTextures(1, &gcs[i].tex); for (int u = 0; u < 16; u++) if (bound_tex[u] == gcs[i].tex) bound_tex[u] = 0; gcs[i] = gcs[--ngc]; }
+static void gc_remove(int i) { if (gl_pending()) gl_flush();   /* (queued batches may sample it) */
+    glDeleteFramebuffers(1, &gcs[i].fbo); glDeleteTextures(1, &gcs[i].tex); for (int u = 0; u < 16; u++) if (bound_tex[u] == gcs[i].tex) bound_tex[u] = 0; gcs[i] = gcs[--ngc]; }
 static int gc_tag_ok(const gpucopy *e) {
     const uint8_t *m = g_base + (e->addr & 0x3FFFFFFF);
     return m[0] == 'G' && m[1] == 'L' && m[2] == 'C' && m[3] == 'P' && (((uint32_t)m[4] << 24) | (m[5] << 16) | (m[6] << 8) | m[7]) == e->tag;
