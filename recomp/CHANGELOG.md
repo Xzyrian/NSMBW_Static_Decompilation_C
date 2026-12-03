@@ -6,6 +6,37 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the session info, dInfo_c, decompiled (`gm_info.c`)
+
+The game's own dInfo_c (0xB60 bytes, what lasts between scenes): 22 functions native, the whole
+class at 0x800BB090-0x800BBC80. (The module's old gm_info.c went with the module; this is a new
+file on the game's code.)
+
+- **runtime/gm_info.c** (new): the constructor / destructor (players 1-4 as Mario, Luigi and the
+  two Toads), the world map's state reset (its enemies [10 worlds][4], the two per-world arrays,
+  the Toad stages, the last path nodes), a new session's reset, the Free Mode / Coin Battle
+  records, the stocked items' four accessors (through the save slot getSaveGame(-1) gives), the
+  map enemies' setters / getters, startGame (a world map Toad house picks its stage from the
+  world's kind in the save) and the stage start that copies the checkpoint and each character's
+  player / power-up / lives / coins / item into m_startInfo and hands the checkpoint's Star Coins
+  back. Every field a named constant; names from NSMBW-Decomp / the module where they exist,
+  "(by use)" otherwise.
+- rt_lyt.c's startGame hook (RT_WARP, the scene log) now calls gm_info_startGame instead of the
+  recompiled original.
+- Self-test: `RT_GM_SELFTEST=info` (16 functions: those that only touch the object, on a scratch
+  copy, and the four stocked-item accessors on the save slot's counts, randomised and put back -
+  the test inputs never use an item, so this is what covers them).
+
+Verified: register-exact verify of the 18 that can run twice (not the destructor's delete, the
+stage start / startGame / the staff roll start: they change the scene) on s_stock_1-1 and
+s_stock_select, 0 different (the item accessors: only the getter is called); self-test 16 x 300; strict A/B against the build without stage 6
+identical on s_stock_1-1 and d_no_input. The first A/B wasn't: m_startInfo is
+`0x80360000 - 29356` = 0x80358D54, worked out by hand as 0x8035B354 (the signed `addi` again,
+DECOMP.md). A state written at the first differing field (RT_SNAP_SAVE) in both builds and
+compared byte by byte showed the players' arrays 0x2600 bytes off.
+
+Open: the rest of stage 6 (TODO.md).
+
 ## 2026-12-03 - Claude: stage 6 - the save data, dMj2dGame_c and dMj2dHeader_c, decompiled (`gm_mj2d.c`)
 
 The game's own save slot (dMj2dGame_c, 0x980 bytes, revision 14.0) and the save file's header

@@ -583,6 +583,16 @@ static const int16_t e_800A7E90[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_800A7F40[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_800A8060[] = { 100, 0x400, 92, 0x11F };
 static const int16_t e_800A81E0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB090[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB0E0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB2E0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB330[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB380[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB3C0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_800BB400[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_800BB780[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_800BB880[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_800BB8F0[] = { 52, 0x400, 16, 0x118, 20, 0x119, 24, 0x11A, 28, 0x11B, 32, 0x11C, 36, 0x11D, 40, 0x11E, 44, 0x11F };
 static const int16_t e_800C8950[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_800C89A0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_800C8A10[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
@@ -5690,6 +5700,16 @@ const gm_prologue_t gm_prologues[] = {
     { 0x800A7F40u, 32, 4, e_800A7F40 },   /* ice_Execute__5dEn_cFv */
     { 0x800A8060u, 96, 2, e_800A8060 },   /* CreateIceActors__5dEn_cFv */
     { 0x800A81E0u, 16, 2, e_800A81E0 },   /* eatIn_Execute__5dEn_cFv */
+    { 0x800BB090u, 16, 2, e_800BB090 },   /* __ct__7dInfo_cFv */
+    { 0x800BB0E0u, 16, 2, e_800BB0E0 },   /* fn_800BB0E0 */
+    { 0x800BB2E0u, 16, 2, e_800BB2E0 },   /* AddStockPowerup */
+    { 0x800BB330u, 16, 2, e_800BB330 },   /* fn_800BB330 */
+    { 0x800BB380u, 16, 2, e_800BB380 },   /* fn_800BB380 */
+    { 0x800BB3C0u, 16, 2, e_800BB3C0 },   /* fn_800BB3C0 */
+    { 0x800BB400u, 32, 4, e_800BB400 },   /* fn_800BB400 */
+    { 0x800BB780u, 32, 4, e_800BB780 },   /* startGame__7dInfo_cFRCQ27dInfo_c15StartGameInfo_s */
+    { 0x800BB880u, 32, 2, e_800BB880 },   /* fn_800BB880 */
+    { 0x800BB8F0u, 48, 9, e_800BB8F0 },   /* fn_800BB8F0 */
     { 0x800C8950u, 16, 2, e_800C8950 },   /* __ct__Q23m2d13EmbedLayout_cFv */
     { 0x800C89A0u, 16, 3, e_800C89A0 },   /* __dt__Q23m2d13EmbedLayout_cFv */
     { 0x800C8A10u, 16, 3, e_800C8A10 },   /* fn_800C8A10 */
@@ -10215,7 +10235,7 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80B73820u, 48, 8, e_80B73820 },   /* fn_4_56DD0 */
     { 0x80B73990u, 32, 3, e_80B73990 },   /* fn_4_56F40 */
 };
-const int gm_prologue_count = 5109;
+const int gm_prologue_count = 5119;
 
 uint32_t gm_psq_last_;
 static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */

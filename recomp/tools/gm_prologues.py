@@ -24,7 +24,9 @@ RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.
           # (stage 6: daPyMng_c, the game's player manager - gm_py_mng.c)
           (0x8005E9A0, 0x80061420),
           # (stage 6: dMj2dGame_c / dMj2dHeader_c, the save data - gm_mj2d.c)
-          (0x800CDED0, 0x800CE700)]
+          (0x800CDED0, 0x800CE700),
+          # (stage 6: dInfo_c, the session info - gm_info.c)
+          (0x800BB090, 0x800BBC90)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

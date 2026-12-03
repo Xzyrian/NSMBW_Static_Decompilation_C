@@ -151,7 +151,8 @@ void hle_startGame__7dInfo_cFRCQ27dInfo_c15StartGameInfo_s(ppc_context *ctx, uin
         }
     }
     rt_log("scene", "startGame: world %u level %u area %u entrance %u demo %u (scene %u, from %08X %s)", R8(si + 12) + 1, R8(si + 13) + 1, R8(si + 6), R8(si + 5), R8(si + 7), R16(0x80428732u), ctx->lr, rt_func_name(ctx->lr, NULL));
-    orig_startGame__7dInfo_cFRCQ27dInfo_c15StartGameInfo_s(ctx, base);
+    extern void gm_info_startGame(ppc_context *ctx, uint8_t *base);   /* (gm_info.c: dInfo_c::startGame) */
+    gm_info_startGame(ctx, base);
 }
 
 /* BGM entry points: RT_SELOG=1 logs them */

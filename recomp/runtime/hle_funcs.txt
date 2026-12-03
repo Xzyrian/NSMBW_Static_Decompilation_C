@@ -11444,3 +11444,27 @@ fn_800CE660
 fn_800CE680
 fn_800CE6A0
 fn_800CE6C0
+# track B (stage 6): dInfo_c, the session info - the world map's state, the checkpoint started
+# from, the stocked items' accessors, the stage start (gm_info.c; startGame stays rt_lyt.c's hook,
+# which calls gm_info_startGame)
+__ct__7dInfo_cFv
+fn_800BB0E0
+fn_800BB130
+fn_800BB170
+AddStockPowerup
+fn_800BB330
+fn_800BB380
+fn_800BB3C0
+fn_800BB400
+fn_800BB560
+fn_800BB880
+fn_800BB8F0
+fn_800BBB70
+fn_800BBBB0
+SetMapEnemyInfo__7dInfo_cFiiii
+FUN_800bbc40__7dInfo_cFiii
+GetMapEnemyInfo__7dInfo_cFiiRQ27dInfo_c7enemy_s
+fn_800BBC50
+fn_800BBC60
+fn_800BBC70
+fn_800BBC80
