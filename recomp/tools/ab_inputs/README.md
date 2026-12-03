@@ -16,7 +16,8 @@
 > `90:004:200000` and a jump (`100`, 500 ms) every 0.8 s from 92 s, with
 > `RT_TEST_POS=5500,4600,-480` (player 1 put near the end; the pole is at x 6704) - the goal, the
 > course clear, the world map, 1-2 started in ~170 s. For an area entered by a pipe (the players'
-> order into it): `RT_WARP=0,0,1,3` (1-1's bonus room). Baseline for these: the same binary with
+> order into it): `RT_WARP=0,0,1,3` (1-1's bonus room). A pause in the course: add `93.3:0010:150,96.5:0010:150` (Plus;
+> the next jump's 2 picks Continue). Baseline for these: the same binary with
 > `RT_GM_VERIFY=orig:<the functions>`.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with

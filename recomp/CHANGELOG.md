@@ -6,6 +6,46 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the in-game HUD, dGameDisplay_c, decompiled (`gm_game_display.c`)
+
+The game's own dGameDisplay_c (1,444 bytes, a dBase_c): all 59 functions native,
+0x801576E0-0x80159E70 and its static init 0x80159F10 (the state IDs' own functions
+0x80159E80-0x80159EE0 stay in gm_state_ids.c). (The module's gm_d_gamedisplay.c went with the
+module; this is a new file on the game's code.)
+
+- **runtime/gm_game_display.c** (new): construction (the layout, the level effect, the state
+  manager) and the destructors; create - the layout and its panes, the numbers, which boxes are
+  shown by the play mode / course / ALT_MODE (by use: the staff roll), the Star Coins collected
+  before, the boxes' places kept and moved in the free modes; execute - the coin box's
+  animation, the state, the animations, a player behind a box (the boxes fade to 70 and back),
+  the 1-up waits; draw; the setters (lives with the 1-up effect and the grey-out at 0, coins with
+  the 100-coin effect, time, score with its two-frame wait, the Star Coins); the states
+  ProcMainGame, ProcMainPause, ProcGoalSettleUp (the time counted into the score, ten seconds a
+  frame, or in ALT_MODE with the coins) and ProcGoalEnd; the file's sFStateMgr_c / sFStateFct_c
+  templates and the static init.
+- The four HUD functions gm_pf_family.c had (draw's free, setBoxPositions, setCoin, the static
+  init) moved here; gm_py_mng.c calls the `hle_` names of setLives / setScore / setStarCoins.
+
+**Verified** (strict A/B, baselines as for daPyDemoMng_c: the same binary with
+`RT_GM_VERIFY=orig:<the class>`; and register-exact verify, RT_GM_VERIFY_REGS=1):
+- the goal (the stock 1-1 input + `RT_TEST_POS=5500,4600,-480`): identical (11,493 fields:
+  the course with the HUD, the goal's counting and wait, the world map, 1-2 started); the same
+  with a pause in the course (Plus at 93.3 s and 96.5 s): identical (14,467 fields);
+- verify over the goal: 0 differences in the setters, execute's parts and the leaves; the
+  goal-state functions (they count the timer and the score) and the executor forwarding into
+  them differ only as a second run must. Left out of RT_GM_VERIFY: the constructors, create,
+  draw and the destructors - run twice they put the layout / effect / state in a list twice and
+  the game stops (noted in the file);
+- s_stock_1-1, d_no_input and s_stock_quicksave against the stage-5 baseline: identical (24,033,
+  24,219, 32,314 fields; the quick save's wiimj2d.sav byte-identical);
+- self-test 6 x 300 (the states' leaves).
+
+**Open:** no input reaches a Star Coin collected (its effect, the ALT_MODE vanish), ALT_MODE
+itself, a player at 0 lives (the grey-out and back), the free modes' box positions, a player
+behind a box, or the 100-coin effect - checked against the PowerPC by reading only.
+
+---
+
 ## 2026-12-03 - Claude: stage 6 - the players' demo manager, daPyDemoMng_c, decompiled (`gm_py_demo.c`)
 
 The game's own daPyDemoMng_c (152 bytes): all 51 functions native, 0x8005B3A0-0x8005D7C0,

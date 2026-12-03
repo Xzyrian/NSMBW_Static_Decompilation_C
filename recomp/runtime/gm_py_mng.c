@@ -1465,11 +1465,11 @@ static void py_update(GM_CTX) {
         R(7) = PY_REST; R(8) = gm_u32(PY_REST); R(6) = gm_u32(PY_REST + 4); R(4) = sp + 8;
         R(5) = gm_u32(PY_REST + 8); R(0) = gm_u32(PY_REST + 12);
         gm_set_u32(sp + 8, R(8)); gm_set_u32(sp + 12, R(6)); gm_set_u32(sp + 16, R(5)); gm_set_u32(sp + 20, R(0));
-        BL(0x8005F61Cu, fn_80159880);           /* (the lives) */
+        BL(0x8005F61Cu, hle_fn_80159880);           /* (the lives) */
         ctx->lr = 0x8005F620u; py_getCoinAll(GM_PASS);
         R(4) = R(3); R(3) = R(30); BL(0x8005F62Cu, hle_fn_80159960);
-        R(4) = gm_u32(PY_SCORE); R(3) = R(30); BL(0x8005F638u, fn_80159CB0);
-        R(3) = R(30); BL(0x8005F640u, fn_80159AF0);
+        R(4) = gm_u32(PY_SCORE); R(3) = R(30); BL(0x8005F638u, hle_fn_80159CB0);
+        R(3) = R(30); BL(0x8005F640u, hle_fn_80159AF0);
     }
     R(4) = PY_QUAKE_TIMER; R(5) = PY_QUAKE_EFFECT;
     for (uint32_t q = 0; q < 4; q++) {          /* (unrolled: no polls) */
