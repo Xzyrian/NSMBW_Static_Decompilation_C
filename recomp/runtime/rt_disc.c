@@ -4,7 +4,7 @@
 #include "rt.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
-typedef struct { uint64_t off; uint32_t size; char path[512]; FILE *fp; uint8_t *volatile mem; } disc_file;
+typedef struct { uint64_t off; uint32_t size; char path[512]; FILE *fp; uint8_t *volatile mem; int stream; } disc_file;
 static disc_file *files RT_LOCAL; static int nfiles RT_LOCAL;
 
 static int cmp_off(const void *a, const void *b) {
@@ -14,6 +14,7 @@ static void add(uint64_t off, uint32_t size, const char *path) {
     files = realloc(files, sizeof *files * (nfiles + 1));
     disc_file *f = &files[nfiles++]; memset(f, 0, sizeof *f);
     f->off = off; f->size = size; snprintf(f->path, sizeof f->path, "%s", path);
+    size_t n = strlen(f->path); f->stream = n > 6 && !strcmp(f->path + n - 6, ".brstm");   /* (streamed music: read a little at a time) */
 }
 static uint32_t be32(const uint8_t *p) { return ((uint32_t)p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]; }
 
@@ -31,13 +32,47 @@ static int walk(const uint8_t *fst, const char *names, uint32_t idx, uint32_t en
 /* The whole disc (a few hundred MB) is read into RAM by a background thread at startup, so the
    game's disc reads - which on the Wii run in the background while the game keeps going - are
    memory copies here instead of file reads that stall the emulated CPU. Until a file is in RAM
-   it is read from disk as before. RT_NODISCRAM=1 turns it off. */
+   it is read from disk as before. RT_NODISCRAM=1 turns it off.
+   The game's own reads come first: with the files not in the OS's cache yet (the first run after
+   a reboot) the background copy and the game's reads fought over the drive - a world map load
+   took 2.8 s on a PC whose copy took 32 s. So a read of a file not in RAM yet reads the whole file
+   at once (one sequential read, then it is in RAM like the others; up to DISC_WHOLE_MAX, not the
+   streamed music, which the game reads a little at a time while it plays), and the background
+   copy pauses while the game has done that in the last DISC_YIELD_NS. */
+#define DISC_WHOLE_MAX  (4u << 20)             /* (the level / world map archives are under 3 MB; the sound archive, 15 MB, is read in pieces) */
+#define DISC_CHUNK      (1u << 20)             /* the background copy reads this much at a time */
+#define DISC_YIELD_NS   300000000ull           /* (300 ms) */
 uint64_t g_disc_ns RT_LOCAL;                                          /* time spent in disc reads (perf) */
+static uint64_t disc_game_read_at RT_LOCAL;   /* rt_now_ns() of the game's last read from disk */
+static void disc_sleep_ms(int ms);
+/* a file into a new buffer: NULL if it can't be read whole */
+static uint8_t *read_whole(const char *path, uint32_t size, int background) {
+    FILE *fp = fopen(path, "rb"); if (!fp) return NULL;
+    uint8_t *m = malloc(size ? size : 1); uint32_t done = 0;
+    while (m && done < size) {
+        if (background) while (rt_now_ns() - __atomic_load_n(&disc_game_read_at, __ATOMIC_RELAXED) < DISC_YIELD_NS) disc_sleep_ms(20);
+        uint32_t want = size - done < DISC_CHUNK ? size - done : DISC_CHUNK;
+        size_t got = fread(m + done, 1, want, fp); done += (uint32_t)got;
+        if (got < want) break;
+    }
+    fclose(fp);
+    if (m && done != size) { free(m); m = NULL; }
+    return m;
+}
+/* publish a file's buffer: whoever reads it first (the game or the background copy) wins */
+static uint8_t *publish(disc_file *f, uint8_t *m) {
+    uint8_t *none = NULL;
+    if (__atomic_compare_exchange_n(&f->mem, &none, m, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return m;
+    free(m); return none;                       /* (the other one's) */
+}
 #ifdef _WIN32
 #include <windows.h>
+static void disc_sleep_ms(int ms) { Sleep((DWORD)ms); }
 static DWORD WINAPI preload_thread(LPVOID a)
 #else
 #include <pthread.h>
+#include <time.h>
+static void disc_sleep_ms(int ms) { struct timespec t = { 0, ms * 1000000L }; nanosleep(&t, NULL); }
 static void *preload_thread(void *a)
 #endif
 {
@@ -45,13 +80,10 @@ static void *preload_thread(void *a)
     uint64_t t0 = rt_now_ns(), total = 0;
     for (int i = 0; i < nfiles; i++) {
         disc_file *f = &files[i];
-        if (f->mem) continue;
-        FILE *fp = fopen(f->path, "rb"); if (!fp) continue;
-        uint8_t *m = malloc(f->size ? f->size : 1);
-        size_t got = m ? fread(m, 1, f->size, fp) : 0;
-        fclose(fp);
-        if (got != f->size) { free(m); continue; }
-        __atomic_store_n(&f->mem, m, __ATOMIC_RELEASE);
+        if (__atomic_load_n(&f->mem, __ATOMIC_ACQUIRE)) continue;
+        uint8_t *m = read_whole(f->path, f->size, 1);
+        if (!m) continue;
+        publish(f, m);
         total += f->size;
     }
     rt_log("disc", "disc in RAM: %.0f MB in %.1f s", total / 1048576.0, (rt_now_ns() - t0) / 1e9);
@@ -112,6 +144,11 @@ int disc_read(uint64_t off, uint32_t dst, uint32_t len) {
             chunk = (uint32_t)((f->off + f->size) - o); if (chunk > len - done) chunk = len - done;
             uint8_t *m = __atomic_load_n(&f->mem, __ATOMIC_ACQUIRE);
             uint32_t got = 0;
+            static int nodr = -1; if (nodr < 0) nodr = getenv("RT_NODISCRAM") != NULL;
+            if (!m && !nodr && !f->stream && f->size <= DISC_WHOLE_MAX) {
+                __atomic_store_n(&disc_game_read_at, rt_now_ns(), __ATOMIC_RELAXED);
+                uint8_t *w = read_whole(f->path, f->size, 0); if (w) m = publish(f, w);
+            }
             if (m) { memcpy(G(dst + done), m + rel, chunk); got = chunk; }
             else {
                 if (!f->fp) f->fp = fopen(f->path, "rb");

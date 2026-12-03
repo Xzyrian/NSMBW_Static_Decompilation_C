@@ -6,6 +6,24 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: the game's disc reads come before the background disc copy
+
+A PC log (0.1.96, RTX 4080) had one 2.8 s frame at the first world map load, all of it disc
+reads, and the audio ran dry there (3 backlog resets). The background thread copying the disc
+into RAM took 32 s that run (332 MB): the files weren't in Windows' cache yet (the first start
+after a while), so it and the game's reads fought over the drive. Not seen again once cached.
+
+- **runtime/rt_disc.c**: a game read of a file not in RAM yet reads the whole file at once (one
+  sequential read; then it is in RAM like the rest) for files up to 4 MB that aren't streamed
+  music (.brstm: the game reads those a little at a time while they play; the 15 MB sound
+  archive is read in pieces too). The background copy reads in 1 MB pieces and pauses while the
+  game has done such a read in the last 300 ms. Whoever reads a file first publishes it
+  (compare-and-swap); the other frees its copy.
+
+Verified: strict A/B identical on s_stock_1-1 (the data is the same either way). A cold drive
+can't be reproduced here (the container's disk is fast); the next cold start on that PC is the
+real test.
+
 ## 2026-12-03 - Claude: stage 6 - the session info, dInfo_c, decompiled (`gm_info.c`)
 
 The game's own dInfo_c (0xB60 bytes, what lasts between scenes): 22 functions native, the whole
