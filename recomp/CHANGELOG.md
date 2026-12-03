@@ -6,6 +6,49 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the world map's sounds, dWmSeManager_c, decompiled (`gm_wm_se.c`)
+
+The world map's sound-effect manager (1,596 bytes, made by the world map scene): all 34
+functions native, 0x80103E40-0x80105FB0 (with the unit's static object and its destructor).
+Eight of them were in the transliteration gm_wmc_worldmap.c and moved here (destroy, both
+playSound, stop, the entry allocation, the free-entry search, the "not playing" query, the
+static init).
+
+- **runtime/gm_wm_se.c** (new): create / init / destroy and the destructors; the sound objects
+  (a SndObjctPly per player and a fifth, "index 4", the map's object, two 2D objects); the update
+  - each object at its player's screen position (player 1's and index 4's at the map player,
+  index 4 at 0 while 0x8042A19E is 1, the others at the walkers shown), the 3D-controlled
+  volume, priority and pan of the sounds playing (inlined four times in the game: one helper
+  here, called with the registers each copy uses), the map's object at the world's actor, then
+  the active entries; an entry's frame (its position from two sources or a vector followed;
+  hold / start by kind); hold, the footsteps, playSound (2D objects, the map's object, the audio
+  manager, stop), stop, the entries (take, end, search); the tables - the sound archive id of each
+  of the 120 world-map sounds (78-83 by world), the kind of a sound (which object plays it), the
+  held sounds, the player kinds.
+- **RT_TEST_WMSE**=`frame,sound[;...]` (new, a directed test): playSound(sound, the map player's
+  position, 0) at those frames from the update, before it, in the native and the PowerPC runs
+  alike (our inputs start none of the kinds 2-6). Inert without the variable; with it, the
+  first update's frame is logged.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the class>`; register-exact verify):
+- s_stock_quicksave: identical (33,783 fields), and identical to the stage-6 baseline;
+  s_stock_1-1 and d_no_input against their baselines: identical;
+- with 28 sounds of every kind (2D, the map's, the per-world ones, the audio manager's, stop, the
+  kinds that play nothing) by `RT_TEST_WMSE` on the world map: identical (11,322 fields);
+- verify over those: 0 differences in the tables, the entries, stop, the query and the update /
+  entry frames but the poll counts and handle slots where a second run starts or holds a sound
+  again (update, the entry frame, playSound, hold, the footsteps, the start's tail call). Left
+  out of RT_GM_VERIFY: create, init, the destructors and the static init (they allocate / free /
+  register);
+- self-test 12 x 300 (the tables over every index and world 1-9, the entries' allocation, end
+  and search on a scratch manager): 0 differences.
+
+**Open:** not reached by any input: playSound at a position from fn_800FC4F0 (0x801051D0), the
+SndObjctPly hold / start tail calls through the vtable (0x80104FB0, 0x80104FC0, 0x80105F30) and
+0x801051C0; 0x80105410 and 0x80105530 only in the self-test.
+
+---
+
 ## 2026-12-03 - Claude: stage 6 - the speech bubbles, dfukidashiManager_c / dfukidashiInfo_c, decompiled (`gm_fukidashi.c`)
 
 The game's own speech bubbles (the button hints over the players' heads): the manager

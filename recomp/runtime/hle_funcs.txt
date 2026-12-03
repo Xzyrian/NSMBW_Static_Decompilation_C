@@ -11258,14 +11258,6 @@ fn_80103AC0
 fn_80103B00
 fn_80103D40
 fn_80103E20
-fn_80103F10
-playSound__14dWmSeManager_cFiRC7mVec3_ci
-fn_80105370
-playSound__14dWmSeManager_cFiiRC7mVec3_cii
-fn_80105480
-fn_801055F0
-fn_80105EE0
-fn_80105F40
 fn_80105FD0
 fn_80106190
 fn_80106200
@@ -11686,3 +11678,40 @@ fn_800B2830
 fn_800B2840
 fn_800B2850
 fn_800B28F0
+# track B (stage 6): dWmSeManager_c, the world map's sound effects - create / destroy, the sound
+# objects, the update, the entries, playing / holding / stopping, the sound tables and the unit's
+# static object (gm_wm_se.c)
+fn_80103E40
+fn_80103EC0
+fn_80103ED0
+fn_80103F10
+fn_80104050
+fn_801040D0
+fn_80104140
+fn_801045A0
+fn_80104CC0
+fn_80104FB0
+fn_80104FC0
+fn_80104FD0
+fn_80105060
+fn_801051B0
+fn_801051C0
+fn_801051D0
+playSound__14dWmSeManager_cFiRC7mVec3_ci
+fn_80105370
+fn_80105410
+playSound__14dWmSeManager_cFiiRC7mVec3_cii
+fn_80105480
+fn_80105530
+endSound__14dWmSeManager_cFi
+fn_801055F0
+fn_801056C0
+fn_80105A20
+fn_80105AB0
+fn_80105B40
+fn_80105B90
+fn_80105C10
+fn_80105EE0
+fn_80105F30
+fn_80105F40
+fn_80105FB0
