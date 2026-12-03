@@ -9,13 +9,14 @@
  *
  * The four save starts (startNandSave and the header-only / quick / temp saves) build the file
  * image in a 16 KB stack frame aligned to 32 bytes (stwux): gm_prologue.c's fixed frames can't
- * replay that, so those natives build it themselves (sm_aligned_*) and save / restore the
+ * replay that, so those natives build it themselves (gm_aligned.h) and save / restore the
  * non-volatile registers through the game's own _savegpr / _restgpr, as the PowerPC code does.
  * Their copies are byte for byte; the registers are set as the PowerPC field-by-field copy
  * leaves them wherever it matters - at each copy loop's polls and before each call.
  *
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
 #include "gm_i2.h"
+#include "gm_aligned.h"
 RT_STATE_FILE                                   /* (game code: its variables are part of a save state) */
 
 /* ---- dSaveMng_c */
@@ -170,7 +171,7 @@ static void mj_dtor(GM_CTX, gptr self, int32_t del) {
 static void sm_setNandData(GM_CTX, gptr self) {
     I2_FN(0x800E02D0u);
     gptr sp = gm_frame_sp;
-    NV_R(27, self); BL(0x800E02ECu, fn_800CFBB0);   /* (dNandThread_c: its file buffer) */
+    NV_R(27, self); BL(0x800E02ECu, hle_fn_800CFBB0);   /* (dNandThread_c: its file buffer) */
     NV_R(28, R(3));
     R(3) = R(27) + SM_HEADER; R(4) = R(28); R(5) = MH_SIZE; BL(0x800E0300u, memcpy_80004364);
     R(3) = R(27) + SM_HEADER; BL(0x800E0308u, hle_fn_800CE6C0);
@@ -222,27 +223,7 @@ static void sm_calcCRC(GM_CTX, gptr self) {
 }
 
 /* ================================================================== the save starts
-   The frame: sp & 31 more than 16,352 bytes (subfic, stwux), the caller's sp kept in r12 and at
-   the new sp; LR at the caller's sp + 4; the saved registers below the caller's sp. */
-static gptr sm_aligned_enter(GM_CTX) {
-    R(11) = R(1) & 0x1Fu; R(12) = R(1);
-    uint32_t a = R(11); R(11) = 0xFFFFC020u - a; ctx->xer_ca = 0xFFFFC020u >= a;
-    uint32_t n = R(1) + R(11); gm_set_u32(n, R(1)); R(1) = n;
-    R(0) = ctx->lr;
-    return R(1);
-}
-/* (with _savegpr: r11 = the caller's sp) */
-static gptr sm_aligned_enter_gpr(GM_CTX, uint32_t ra, void (*save)(ppc_context *, uint8_t *)) {
-    gptr sp = sm_aligned_enter(GM_PASS);
-    R(11) = R(12); gm_set_u32(R(12) + 4, R(0));
-    ctx->lr = ra; save(ctx, base);
-    return sp;
-}
-static void sm_aligned_leave_gpr(GM_CTX, uint32_t ra, void (*restore)(ppc_context *, uint8_t *)) {
-    R(10) = gm_u32(R(1)); R(11) = R(10);
-    ctx->lr = ra; restore(ctx, base);
-    R(0) = gm_u32(R(10) + 4); ctx->lr = R(0); R(1) = R(10);
-}
+   The frame: 32-byte aligned, 16 KB (gm_aligned.h). */
 /* the header into the file image (sp + 32), as the PowerPC code copies it: a word, two bytes,
    105 + 105 doublewords, the last 8 bytes; registers t (a byte, then the loops' first word),
    s / d (the pointers) */
@@ -276,7 +257,7 @@ static void sm_slot_into_image(GM_CTX, gptr img, gptr g, int temp) {
     R(0) = gm_u32(g + MJ_CRC);
 }
 static void sm_startNandSave(GM_CTX, gptr self) {
-    gptr sp = sm_aligned_enter_gpr(GM_PASS, 0x800E0560u, __save_gpr_entry_802DCD70);
+    gptr sp = gm_aligned_enter_gpr(GM_PASS, 0x800E0560u, __save_gpr_entry_802DCD70);
     gptr img = sp + 32;
     NV_R(26, self);
     sm_image_header(GM_PASS, self, img, 4, 5, 6);
@@ -293,24 +274,24 @@ static void sm_startNandSave(GM_CTX, gptr self) {
         GM_LOOP();
     }
     R(3) = gm_u32(NAND_P); R(4) = img;
-    BL(0x800E0BF8u, fn_800CF080);               /* (dNandThread_c: write the file) */
+    BL(0x800E0BF8u, hle_fn_800CF080);               /* (dNandThread_c: write the file) */
     gm_set_u8(R(26) + SM_RESULT, (uint8_t)R(3)); R(3) &= 0xFF;
-    sm_aligned_leave_gpr(GM_PASS, 0x800E0C0Cu, __restore_gpr_entry_802DCDBC);
+    gm_aligned_leave_gpr(GM_PASS, 0x800E0C0Cu, __restore_gpr_entry_802DCDBC);
 }
 /* (by use: startHeaderSave) only the header: the file as last loaded / saved, the slot in play
    as that file has it, the header's CRC */
 static void sm_startHeaderSave(GM_CTX, gptr self) {
-    gptr sp = sm_aligned_enter(GM_PASS);
+    gptr sp = gm_aligned_enter(GM_PASS);
     gm_set_u32(R(12) + 4, R(0)); gm_set_u32(R(12) - 4, R(31));
     gptr img = sp + 32;
-    R(31) = self; BL(0x800E0C44u, fn_800CFBB0);
+    R(31) = self; BL(0x800E0C44u, hle_fn_800CFBB0);
     R(4) = R(3); R(3) = img; R(5) = IMAGE_SIZE; BL(0x800E0C54u, memcpy_80004364);
     R(0) = gm_u8(img + 6); R(3) = R(31) + SM_HEADER; R(4) = (uint32_t)(int8_t)R(0);
     BL(0x800E0C64u, hle_fn_800CE5F0);
     R(3) = R(31); ctx->lr = 0x800E0C6Cu; sm_calcHeaderCRC(GM_PASS, R(3));
     sm_image_header(GM_PASS, R(31), img, 3, 4, 5);
     R(4) = img; R(3) = gm_u32(NAND_P);
-    BL(0x800E0D00u, fn_800CF080);
+    BL(0x800E0D00u, hle_fn_800CF080);
     gm_set_u8(R(31) + SM_RESULT, (uint8_t)R(3)); R(3) &= 0xFF;
     R(10) = gm_u32(R(1)); R(31) = gm_u32(R(10) - 4); R(0) = gm_u32(R(10) + 4); ctx->lr = R(0); R(1) = R(10);
 }
@@ -318,9 +299,9 @@ static void sm_startHeaderSave(GM_CTX, gptr self) {
    the slot in play (quick) or its temp (temp) as that slot's temp */
 static void sm_startTempSave(GM_CTX, gptr self, int fromTemp) {
     const uint32_t o = fromTemp ? 0x4B0u : 0;   /* (the two functions are the same code) */
-    gptr sp = sm_aligned_enter_gpr(GM_PASS, 0x800E0D40u + o, __save_gpr_entry_802DCD6C);
+    gptr sp = gm_aligned_enter_gpr(GM_PASS, 0x800E0D40u + o, __save_gpr_entry_802DCD6C);
     gptr img = sp + 32;
-    NV_R(31, self); BL(0x800E0D48u + o, fn_800CFBB0);
+    NV_R(31, self); BL(0x800E0D48u + o, hle_fn_800CFBB0);
     R(4) = R(3); R(3) = img; R(5) = IMAGE_SIZE; BL(0x800E0D58u + o, memcpy_80004364);
     sm_image_header(GM_PASS, R(31), img, 3, 4, 5);
     R(3) = R(31);
@@ -346,9 +327,9 @@ static void sm_startTempSave(GM_CTX, gptr self, int fromTemp) {
     sm_bytes(GM_PASS, t, g, 2404, MJ_SIZE);
     R(4) = img; R(5) = sp + 11452; R(6) = gm_u8(g + 2427); R(7) = gm_u32(g + 2417); R(8) = sp + 11433 + O;
     R(3) = gm_u32(NAND_P);
-    BL(0x800E11A0u + o, fn_800CF080);
+    BL(0x800E11A0u + o, hle_fn_800CF080);
     gm_set_u8(R(31) + SM_RESULT, (uint8_t)R(3)); R(3) &= 0xFF;
-    sm_aligned_leave_gpr(GM_PASS, 0x800E11B4u + o, __restore_gpr_entry_802DCDB8);
+    gm_aligned_leave_gpr(GM_PASS, 0x800E11B4u + o, __restore_gpr_entry_802DCDB8);
 }
 
 /* ================================================================== the live state <-> the slot */
@@ -458,7 +439,7 @@ GM_HLE_VOID(startNandSave__10dSaveMng_cFv, 0, 0)                    { sm_startNa
 GM_HLE_VOID(fn_800E0C20, 0, 0)                                      { sm_startHeaderSave(GM_PASS, A(0)); }
 GM_HLE_VOID(fn_800E0D20, 0, 0)                                      { sm_startTempSave(GM_PASS, A(0), 0); }
 GM_HLE_VOID(fn_800E11D0, 0, 0)                                      { sm_startTempSave(GM_PASS, A(0), 1); }
-GM_HLE_VOID(startNandLoad__10dSaveMng_cFv, 0, 0)                    { R(3) = gm_u32(NAND_P); fn_800CF520(ctx, base); }   /* (dNandThread_c: load; a tail call) */
+GM_HLE_VOID(startNandLoad__10dSaveMng_cFv, 0, 0)                    { R(3) = gm_u32(NAND_P); hle_fn_800CF520(ctx, base); }   /* (dNandThread_c: load; a tail call) */
 GM_HLE_VOID(fn_800E1690, SM_MEM)                                    { sm_prepareSave(GM_PASS, A(0)); }
 GM_HLE_VOID(fn_800E1840, SM_MEM)                                    { sm_initLoadGame(GM_PASS, A(0), A(1)); }
 GM_HLE_VOID(fn_800E1940, SM_MEM)                                    { sm_loadQuickSaveData(GM_PASS, A(0), A(1)); }

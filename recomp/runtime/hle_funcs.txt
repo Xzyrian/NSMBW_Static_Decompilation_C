@@ -11489,3 +11489,29 @@ startNandLoad__10dSaveMng_cFv
 fn_800E1690
 fn_800E1840
 fn_800E1940
+# track B (stage 6): dNandThread_c, the save file's thread - the commands, the thread's loop,
+# the save / load / banner / checks and the NAND results (gm_nand.c)
+fn_800CEC10
+fn_800CED30
+fn_800CED70
+fn_800CEDB0
+cmdExistCheck__13dNandThread_cFv
+fn_800CEE90
+cmdSpaceCheck__13dNandThread_cFv
+fn_800CEFE0
+fn_800CF080
+fn_800CF110
+fn_800CF290
+fn_800CF410
+fn_800CF520
+fn_800CF590
+fn_800CF820
+fn_800CF8F0
+fn_800CF960
+fn_800CF9D0
+create__13dNandThread_cFPQ23EGG4Heap
+fn_800CFB30
+fn_800CFBB0
+fn_800CFBC0
+fn_800CFBD0
+fn_800CFBE0

@@ -28,7 +28,9 @@ RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.
           # (stage 6: dInfo_c, the session info - gm_info.c)
           (0x800BB090, 0x800BBC90),
           # (stage 6: dSaveMng_c, the save manager - gm_save_mng.c; its four aligned frames are built by hand)
-          (0x800E0180, 0x800E19B0)]
+          (0x800E0180, 0x800E19B0),
+          # (stage 6: dNandThread_c, the save file's thread - gm_nand.c; its constructor's aligned frame is built by hand)
+          (0x800CEC10, 0x800CFBF0)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

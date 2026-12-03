@@ -6,6 +6,36 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the save file's thread, dNandThread_c, decompiled (`gm_nand.c`)
+
+The game's own dNandThread_c (128 bytes, an mOSThread): all 24 functions native,
+0x800CEC10-0x800CFBE0. (The module's gm_d_nand.c went with the module; this is a new file on the
+game's code.)
+
+- **runtime/gm_nand.c** (new): the constructor (the file as the save manager has it now, built
+  in a 16 KB aligned stack frame) and the destructors; create (one priority above the caller's,
+  started); the five commands from the game thread (taken only when the thread is idle); the
+  thread's loop - native, blocking in OSWaitCond on its fiber like the PowerPC code - and what
+  it runs: the existence check (wiimj2d.sav and banner.bin), the space check (3 blocks, 2
+  inodes), the save (a safe file, then the banner: created in /tmp, title and subtitle from the
+  messages, picture and icon from the save_banner archive, moved into the title's folder), the
+  load (its size, "SMNE" and every CRC checked), the delete; setResult (the NAND library's
+  results to the game's 0-8, through the PowerPC jump table).
+- **runtime/gm_aligned.h** (new): the 32-byte aligned frame, shared with gm_save_mng.c (which
+  now calls the thread's functions by their hle_ names).
+- Self-test: `RT_GM_SELFTEST=nand` (setResult over every NAND result and past both ends;
+  checkCRC on a randomised buffer whose CRCs the game's own CRC function makes right in two
+  rounds of three, one byte changed after that in one of six). setResult and checkCRC are only
+  called from this file now (native to native), so the self-test is what checks them.
+
+Verified: strict A/B identical on s_stock_quicksave over all 32,314 baseline fields (boot's
+checks and load, the quick save, the temp save) - and the wiimj2d.sav and banner.bin the native
+thread wrote are byte-identical to the original's; d_no_input identical; self-test 4 x 300
+clean; the leaves the PowerPC code calls verified register-exact (getBuffer's one "different"
+call is the self-test running inside it: its own polls).
+
+---
+
 ## 2026-12-03 - Claude: stage 6 - the save manager, dSaveMng_c, decompiled (`gm_save_mng.c`)
 
 The game's own dSaveMng_c (16,320 bytes: the header, three slots and their quick-save copies):
