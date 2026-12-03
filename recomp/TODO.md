@@ -36,8 +36,9 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     that reaches startNandSave and the header-only save is still wanted), the save file's thread
     dNandThread_c (`gm_nand.c`), the demo manager daPyDemoMng_c (`gm_py_demo.c`; inputs that
     reach the fireworks, the control demos and a goal with more than one player are still
-    wanted), the HUD dGameDisplay_c (`gm_game_display.c`); next: the speech bubbles, the world
-    map's classes, the menus
+    wanted), the HUD dGameDisplay_c (`gm_game_display.c`), the speech bubbles
+    dfukidashiManager_c / dfukidashiInfo_c (`gm_fukidashi.c`; a bubble only by RT_TEST_BUBBLE so
+    far); next: the world map's classes, the menus
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back

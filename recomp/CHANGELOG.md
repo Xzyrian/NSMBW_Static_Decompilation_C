@@ -6,6 +6,49 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the speech bubbles, dfukidashiManager_c / dfukidashiInfo_c, decompiled (`gm_fukidashi.c`)
+
+The game's own speech bubbles (the button hints over the players' heads): the manager
+dfukidashiManager_c (2,616 bytes, a dBase_c; 12 functions, 0x80156EA0-0x80157360) and the bubble
+dfukidashiInfo_c (572 bytes, four in the manager; 45 functions, 0x800B14E0-0x800B2850, and its
+static init 0x800B28F0) - all 57 native. (The module's gm_d_fukidashi.c /
+gm_d_fukidashi_info.c went with the module; this is a new file on the game's code. The state IDs'
+own functions 0x800B2860-0x800B28C0 stay in gm_state_ids.c.)
+
+- **runtime/gm_fukidashi.c** (new): the manager - construction (the layout resources, the four
+  bubbles), create / execute (not while the game is stopped) / draw / delete, show (by index),
+  the bubbles' timers and exit flag by player and hint, dInfo_c's "seen" flags; the bubble -
+  construction and destructors, create (fukidashiInfo_16: its animations, groups, pictures,
+  text boxes), execute, draw; over its player (or its Yoshi, or a position it follows) with the
+  offset by character and power-up; the player's colours (three tables made on first use); the
+  hint's message (written when it changes); the clip for 4:3; the states StartWait,
+  OnStageStart (the hand picture by the hint), Move (the timer; 1-1's first hint stays until it
+  is set; "seen" kept) and Exit; set(player, kind) with its loop animation by kind; the state
+  templates and the static init.
+- **RT_TEST_BUBBLE**=`frame,player,kind[;...]` (new, a directed test): dGameCom::showFukidashi
+  called at those frames from the manager's execute, before it, in the native and the PowerPC
+  runs alike - no input of ours reaches a bubble (the stock 1-1, 1-2, 1-3 runs show none).
+  Inert without the variable.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the classes>`; register-exact verify):
+- with bubbles shown (`RT_TEST_BUBBLE`, the stock 1-1 input to the level, then standing): in
+  1-1 (kinds 1, 3, 8, 12, 20) identical (12,735 fields); in 1-2 (`RT_WARP=0,1,0,255`, kinds 3,
+  12, 20, 8) identical (13,870); in 1-2 with kind 20 first, which times out and leaves (Exit),
+  identical (13,910);
+- verify over those: 0 differences in every function reached (set, the offset, the position,
+  the colours, the message, all four states, the templates) but where a second run must differ:
+  the colours' first-use tables, the state changes, the animations' poll counts. Left out of
+  RT_GM_VERIFY: the constructors, create, draw, delete and the destructors (run twice they
+  double-list), and the manager's / the bubble's execute (they advance the animations);
+- the goal run (the 1-1 input + RT_TEST_POS): identical (13,075 fields); s_stock_1-1,
+  d_no_input and s_stock_quicksave against the stage-5 baseline: identical;
+- self-test 4 x 300 (the manager's timers, the offset, the Move state's timer setup).
+
+**Open:** a bubble from the game itself (they come from course objects, the player's carrying /
+Yoshi code and multiplayer: no input reaches one), and more than one bubble at a time.
+
+---
+
 ## 2026-12-03 - Claude: stage 6 - the in-game HUD, dGameDisplay_c, decompiled (`gm_game_display.c`)
 
 The game's own dGameDisplay_c (1,444 bytes, a dBase_c): all 59 functions native,
