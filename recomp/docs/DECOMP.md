@@ -281,8 +281,8 @@ one expression, as the recompiler writes it). Then the results match bit for bit
 
 | Class | File | Functions | Verified |
 |---|---|---|---|
-| `dMj2dGame_c` (module: a save slot, 8 players) | `gm_mj2d_game.c` | all 48 | 2026-10-17; register-exact with frames 2026-10-28 |
-| `dMj2dHeader_c` (module: the save file header) | `gm_mj2d_header.c` | all 8 | 2026-10-17; register-exact 2026-10-28 |
+| `dMj2dGame_c` (the game's own save slot, STOCK.md stage 6: 0x980 bytes, revision 14.0, 4 players) | `gm_mj2d.c` | **all 48 on** | 2026-12-03: register-exact verify of every one on s_stock_1-1 (up to 43k calls each) + self-test 47 x 300; strict A/B identical (s_stock_1-1, d_no_input) |
+| `dMj2dHeader_c` (the game's own save file header, stage 6) | `gm_mj2d.c` | **all 9 on** | 2026-12-03: as dMj2dGame_c (self-test 9 x 300) |
 | `dSaveMng_c` (module: construction, slots, live-state serialization, ordinary / multi-mode / quick NAND saves and loading) | `gm_save_mng.c` | **all 13 on** | 2026-11-08: Part 81 completed the eight remaining methods and folded prepareSave's singleplayer adjustment into native code. Directed save-start A/B matched all 1,376 events, prepareSave A/B matched all 1,368, and final clean A/B matched all 1,367 |
 | `dNandThread_c` (module: asynchronous existence checks, save staging / writing / loading and deletion; instance 2) | `gm_d_nand.c` | **all 5 on** | 2026-11-08: Part 82's directed isolated-root A/B covered queueing, JSON writing, backup rename and deletion and matched all 1,370 events; final clean A/B matched all 1,367 |
 | `dScWMap_c` (module: world-map layout / actor creation and saved course restoration; instance 2) | `gm_d_sc_wmap.c` | **all 4 on** | 2026-11-08: Part 83 corrected the world-dependent per-player profile table and indexed creation parameters; final clean native / PowerPC A/B matched all 1,367 events |

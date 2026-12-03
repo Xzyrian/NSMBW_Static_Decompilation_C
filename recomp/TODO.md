@@ -31,7 +31,8 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     own select, title figures, duplicates (below)
   - [ ] stage 5: the mod's options in our code
   - [~] stage 6: track B's module classes redone on the game's own classes - daPyMng_c done
-    (`gm_py_mng.c`, 2026-12-03); next: the save manager / dInfo_c, the demo manager, the HUD,
+    (`gm_py_mng.c`, 2026-12-03), the save data dMj2dGame_c / dMj2dHeader_c (`gm_mj2d.c`); next:
+    the save manager dSaveMng_c / dNandThread_c, dInfo_c, the demo manager, the HUD,
     the world map's classes, the menus
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is

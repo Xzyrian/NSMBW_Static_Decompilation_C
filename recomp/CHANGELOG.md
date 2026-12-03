@@ -6,6 +6,31 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the save data, dMj2dGame_c and dMj2dHeader_c, decompiled (`gm_mj2d.c`)
+
+The game's own save slot (dMj2dGame_c, 0x980 bytes, revision 14.0) and the save file's header
+(dMj2dHeader_c, 0x6A0 bytes): 57 functions native (0x800CDED0-0x800CE6E0, all of both classes;
+the getter that shares code with setDeathCount at 0x800CE2C0 stays a recompiled second entry).
+
+- **runtime/gm_mj2d.c** (new): every field a named constant checked against the recompiled code
+  (the players' characters / power-ups / lives / coins / continues by player, the stocked
+  items, the worlds' completion flags and Toad houses, the course flags [10][42] with their star
+  coins, the world map enemies, the deaths per course and the Super Guide flag they raise, the
+  score, the staff roll's high score, the hint movies; the header's game ID, the play counts in
+  both modes, the opened worlds). initialize / versionUpdate of both, the accessors
+  (SaveBlock::Get/Check/Set/UnsetLevelCondition keep the names the module gave them),
+  getCollectCoinNum. Register-exact leaves; the framed ones with their prologues.
+- A self-test with a random object in a scratch stretch of guest memory (saved and put back):
+  `RT_GM_SELFTEST=mj2d,mj2dh`.
+- gm_d_player.c calls hle_CheckLevelCondition... (the recompiled name went away).
+
+Checked: `RT_GM_VERIFY` (all 57) with `RT_GM_VERIFY_REGS=1` and the self-test on s_stock_1-1:
+every function called (the course flags 4k-43k times each, the file select's 300-1900), 0
+different; strict A/B against the build without either stage-6 file identical on s_stock_1-1
+(25,033 fields) and d_no_input (24,219).
+
+---
+
 ## 2026-12-03 - Claude: stage 6 begins - daPyMng_c, the game's own player manager, decompiled (`gm_py_mng.c`)
 
 STOCK.md stage 6: the classes once decompiled on the 8-player module's versions, redone on the
