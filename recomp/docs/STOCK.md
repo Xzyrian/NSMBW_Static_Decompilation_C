@@ -45,8 +45,8 @@ decompilation - local play goes back to the game's own 4 players. Decided with t
 - **Stage 4 (characters): started (0.1.85).** The 12-character roster on the game's select and
   the 4 player types; the character is the look (docs/CHARACTERS.md "On stock").
 - **Stage 6 (the game's own classes decompiled): started (2026-12-03).** daPyMng_c, the save
-  data (dMj2dGame_c / dMj2dHeader_c), dInfo_c, dSaveMng_c and dNandThread_c done (TODO.md,
-  CHANGELOG).
+  data (dMj2dGame_c / dMj2dHeader_c), dInfo_c, dSaveMng_c, dNandThread_c and daPyDemoMng_c done
+  (TODO.md, CHANGELOG).
 - **Stages 3, 5: not started.** Until stage 3 the game saves to `wiimj2d.sav` (the game's own
   file): progress in `nsmbw-save.json` (made by the module) is not read - it is left untouched
   on disk. Until stage 5 the mod's options in settings.ini do nothing (kept,

@@ -6,6 +6,48 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the players' demo manager, daPyDemoMng_c, decompiled (`gm_py_demo.c`)
+
+The game's own daPyDemoMng_c (152 bytes): all 51 functions native, 0x8005B3A0-0x8005D7C0,
+the file's static object included. (The module's gm_py_demo.c went with the module; this is a
+new file on the game's code.)
+
+- **runtime/gm_py_demo.c** (new): construction and init; execute and its modes - the goal (the
+  pole order by height with the ground below the lowest one and the heights to stand at, the
+  jump off, the landing, the walk away one by one every 10 frames, the music's ending, the
+  not-goal timer that stops the players who missed the pole), the course clear (the fireworks
+  after 6 seconds, then the next scene: the cutscene the first time a castle / the 3-4 goals are
+  cleared, else the world map), the fortress and castle control demos (modes 4 and 5); the
+  fireworks from the timer's digits and each shot (a random colour, never the last one's; the
+  big one last); the players' centre; the course-out list and the order into the next area
+  (the ones who left first, the others at random places after them; daPyMng_c's course-in list
+  from it). The compiler's 8-at-a-time std::copy_backward / fill parts, which a 4-slot list
+  can't reach, stop with rt_fatal (as gm_py_mng.c's).
+- gm_d_player_base.c calls `hle_clearDemoNo` / `hle_checkDemoNo` (the `_8005D...` symbols are
+  gone now that the class is in hle_funcs.txt).
+
+**Verified** (register-exact verify, RT_GM_VERIFY_REGS=1, and strict A/B; the baselines are the
+same binary with `RT_GM_VERIFY=orig:<the class>`, which runs the PowerPC versions):
+- the goal - s_stock_1-1 doesn't reach it on stock (Mario dies at the first Goombas), so the
+  stock 1-1 input up to the level, right held, a jump every 0.8 s and `RT_TEST_POS=5500,4600,-480`
+  (the pole is at x 6704): goal, course clear, the world map, 1-2 started - A/B identical (8,581
+  fields); verify of all 26 functions reached, 0 differences but poll counts in the ones that
+  start music / scenes (they can't run twice the same way);
+- the order into a new area - `RT_WARP=0,0,1,3` (1-1's bonus room, entered by its pipe):
+  setCourseInList, checkDemoNo, turnNextDemoNo - A/B identical; verify 0 differences but r7
+  of setCourseInList (rndInt's seed: the second run gets the next number);
+- s_stock_1-1, d_no_input and s_stock_quicksave against the stage-5 baseline: identical (22,419,
+  24,219 and 31,442 fields; the quick save's wiimj2d.sav byte-identical);
+- self-test 14 x 300 (the lists, the modes, the demo numbers on a scratch manager).
+
+**Open:** no input reaches the fireworks (one player: only when the pole grab, fn_80050E60, sets
++66 - a player virtual, slot 224; by the speech bubble it hides, likely riding Yoshi; more
+players: the timer's last two digits the same), the fortress / castle control demos, flag 96 (fn_8005D6B0) or
+the order with more than one player - their code was checked against the PowerPC by reading
+only. (In stock, in_4p.txt plays one player.)
+
+---
+
 ## 2026-12-03 - Claude: stage 6 - the save file's thread, dNandThread_c, decompiled (`gm_nand.c`)
 
 The game's own dNandThread_c (128 bytes, an mOSThread): all 24 functions native,

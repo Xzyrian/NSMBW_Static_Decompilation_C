@@ -11,7 +11,13 @@
 > at the title 2 through to the file select and the character select (loadQuickSaveData and the
 > temp save start) - ~28,000 fields; it needs about 480 s of game frames. (The world map's menu
 > only opens from 405 s: s_stock_1-1 holds right + 2 from 104 s for 300 s, and the menu waits
-> for them to be let go.) No input here reaches startNandSave or the header-only save.
+> for them to be let go.) No input here reaches startNandSave or the header-only save. s_stock_1-1 doesn't reach 1-1's goal on stock (Mario
+> dies at the first Goombas, x ~1060): for the goal, the stock 1-1 input up to 88 s, then
+> `90:004:200000` and a jump (`100`, 500 ms) every 0.8 s from 92 s, with
+> `RT_TEST_POS=5500,4600,-480` (player 1 put near the end; the pole is at x 6704) - the goal, the
+> course clear, the world map, 1-2 started in ~170 s. For an area entered by a pipe (the players'
+> order into it): `RT_WARP=0,0,1,3` (1-1's bonus room). Baseline for these: the same binary with
+> `RT_GM_VERIFY=orig:<the functions>`.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with
 `RT_AUTOPRESS_FRAMES=1` the seconds are game-frame seconds; masks are Wii Remote core bits in hex:

@@ -1778,7 +1778,7 @@ static void pb_initializeState_DemoNone(GM_CTX, gptr self) {
     R(0) = 15; NV_R(31, self);
     gm_set_u32(self + PL_DEMO_SUB_TIMER, 15);
     R(0) = gm_u8(self + PL_PLAYER_NO); R(3) = gm_u32(DEMO_MNG_P); R(4) = (uint32_t)(int8_t)R(0);
-    BL(0x8004E47Cu, clearDemoNo__13daPyDemoMng_cFSc_8005D100);
+    BL(0x8004E47Cu, hle_clearDemoNo__13daPyDemoMng_cFSc);
     R(3) = self; BL(0x8004E484u, hle_fn_8004DEE0);                         /* (offDemo) */
     R(0) = gm_u32(self + PL_DEMO_STATE_ARG);
     if (CMPS(R(0), 1) != 0) { R(3) = self; BL(0x8004E498u, hle_fn_8004E100); }   /* (playOther) */
@@ -1808,7 +1808,7 @@ static void pb_initDemoInDokan(GM_CTX, gptr self) {
     else {
         R(0) = 35; gm_set_u32(self + PL_DAMAGE_INVULN, 35);
         R(0) = gm_u8(self + PL_PLAYER_NO); R(3) = gm_u32(DEMO_MNG_P); R(4) = (uint32_t)(int8_t)R(0);
-        BL(0x8004E9F0u, checkDemoNo__13daPyDemoMng_cFSc_8005D090);
+        BL(0x8004E9F0u, hle_checkDemoNo__13daPyDemoMng_cFSc);
         if (CMPS(R(3), 0) != 0) { R(3) = self; BL(0x8004EA00u, hle_continueFromMpPauseFix1); }   /* (stopOther) */
     }
     R(0) = 0; gm_set_u32(self + PL_DEMO_SUBSTATE, 0);
