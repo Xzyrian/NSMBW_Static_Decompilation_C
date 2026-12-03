@@ -6,6 +6,40 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 - the save manager, dSaveMng_c, decompiled (`gm_save_mng.c`)
+
+The game's own dSaveMng_c (16,320 bytes: the header, three slots and their quick-save copies):
+all 19 functions native, 0x800E0180-0x800E1940. (The module's gm_save_mng.c went with the
+module; this is a new file on the game's code.)
+
+- **runtime/gm_save_mng.c** (new): create / the constructor (the slots' arrays, every slot
+  initialised) and dMj2dGame_c's destructor emitted here; getSaveGame / getTempGame (-1: the slot
+  in play); the file select's slot copy; the NAND thread's file into the manager, each part
+  brought up to the current version; the NAND result / busy checks; the header's and every
+  slot's CRC; the four save starts - the whole file, the header only, the quick save (the slot
+  in play as its temp) and the temp save; prepareSave (players, score, the map enemies, the Toad
+  stages, the thorns, the switch into the slot), initLoadGame and loadQuickSaveData.
+- The save starts build the 16,288-byte file in a 16 KB stack frame aligned to 32 bytes (subfic,
+  stwux), which GM_FN's fixed-frame prologue replay can't do: their natives build the frame
+  themselves and save / restore the registers through the game's own _savegpr / _restgpr. The
+  copies are byte for byte; the registers are set as the PowerPC field-by-field copy leaves
+  them wherever it can be seen - at each copy loop's polls and before each call.
+- gm_info.c and gm_d_player.c call hle_getSaveGame (the recompiled symbol is gone).
+- **tools/ab_inputs/s_stock_quicksave.txt** (new): s_stock_1-1, then on the world map Plus,
+  Quick Save, and back from the title into the file select and the character select - the
+  first input that saves. (The menu only opens from 405 s: s_stock_1-1 holds right + 2 for
+  300 s from 104 s.) README updated.
+- Self-test: `RT_GM_SELFTEST=save` (7 functions on a scratch manager).
+
+Verified: register-exact verify of 12 functions (0 different; getSaveGame 54,279 calls,
+prepareSave, initLoadGame, loadQuickSaveData, setNandData included) on s_stock_1-1 and
+s_stock_quicksave; self-test 7 x 300; strict A/B identical on d_no_input and on
+s_stock_quicksave over 31,991 fields - the quick save start and the temp save start are covered
+there. Not covered by any input yet: startNandSave and the header-only save (a castle's save,
+the file select's copy / erase would reach them).
+
+---
+
 ## 2026-12-03 - Claude: the game's disc reads come before the background disc copy
 
 A PC log (0.1.96, RTX 4080) had one 2.8 s frame at the first world map load, all of it disc

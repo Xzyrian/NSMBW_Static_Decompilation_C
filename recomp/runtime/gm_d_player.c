@@ -2148,7 +2148,7 @@ static void py_isCourse11Hint(GM_CTX) {
         R(0) = gm_u8(R(3) + SCSTAGE_CURR_COURSE);
         if (CMPS(R(0), 0) == 0) {
             R(3) = gm_u32(SAVEMNG_INSTANCE); R(4) = (uint32_t)-1;
-            BL(0x801476C8u, getSaveGame__10dSaveMng_cFSc_800E0380);
+            BL(0x801476C8u, hle_getSaveGame__10dSaveMng_cFSc);
             R(4) = 0; R(5) = 0; R(6) = 16;
             BL(0x801476D8u, hle_CheckLevelCondition__9SaveBlockFiii);   /* (isCourseDataFlag(0, 0, 0x10)) */
             if (CMPS(R(3), 0) == 0) { R(3) = 1; return; }

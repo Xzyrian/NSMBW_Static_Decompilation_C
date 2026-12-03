@@ -11468,3 +11468,24 @@ fn_800BBC50
 fn_800BBC60
 fn_800BBC70
 fn_800BBC80
+# track B (stage 6): dSaveMng_c, the save manager - the slots, the file image, the NAND save
+# starts (a 16 KB aligned frame, built by hand), the live state <-> the slot (gm_save_mng.c)
+create__10dSaveMng_cFPQ23EGG4Heap
+fn_800E01D0
+fn_800E0290
+fn_800E02D0
+getSaveGame__10dSaveMng_cFSc
+getTempGame__10dSaveMng_cFSc
+fn_800E03E0
+fn_800E0430
+isNandBusy__10dSaveMng_cFv
+fn_800E0470
+calcCRC__10dSaveMng_cFv
+startNandSave__10dSaveMng_cFv
+fn_800E0C20
+fn_800E0D20
+fn_800E11D0
+startNandLoad__10dSaveMng_cFv
+fn_800E1690
+fn_800E1840
+fn_800E1940

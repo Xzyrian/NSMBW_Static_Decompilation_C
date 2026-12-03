@@ -191,7 +191,7 @@ static void if_setW(GM_CTX, gptr self, uint32_t w, uint32_t field, uint32_t v) {
 static uint32_t if_getW(GM_CTX, gptr self, uint32_t w, uint32_t field) { R(0) = w << 2; R(3) = self + R(0); R(3) = gm_u32(R(3) + field); return R(3); }
 
 /* ================================================================== stocked items (the save slot's) */
-static gptr save_game(GM_CTX, uint32_t ra) { R(4) = (uint32_t)-1; R(3) = gm_u32(SAVE_MNG_P); BL(ra, getSaveGame__10dSaveMng_cFSc_800E0380); return R(3); }
+static gptr save_game(GM_CTX, uint32_t ra) { R(4) = (uint32_t)-1; R(3) = gm_u32(SAVE_MNG_P); BL(ra, hle_getSaveGame__10dSaveMng_cFSc); return R(3); }
 /* AddStockPowerup(item) / (by use) subStockItem(item): one more / less (setStockItemNum caps 99) */
 static void if_addStockItem(GM_CTX, uint32_t fn, uint32_t item, int32_t d) {
     I2_FN(fn); /* FNADDR 0x800BB2E0 0x800BB330 */

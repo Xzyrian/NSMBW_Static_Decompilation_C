@@ -6,6 +6,12 @@
 > work. For a level on stock: `s_stock_1-1.txt` (title, file select, character select, the world
 > map, 1-1 played and cleared, ~24,000 fields in 420 s) and `s_stock_select.txt` (the same with
 > more presses in the menus); both with the common environment below, no extra settings.
+> `s_stock_quicksave.txt` (2026-12-03) is s_stock_1-1 and then a save: on the world map, Plus,
+> down twice to Quick Save, 2 to confirm (dSaveMng_c::prepareSave and the quick save start), back
+> at the title 2 through to the file select and the character select (loadQuickSaveData and the
+> temp save start) - ~28,000 fields; it needs about 480 s of game frames. (The world map's menu
+> only opens from 405 s: s_stock_1-1 holds right + 2 from 104 s for 300 s, and the menu waits
+> for them to be let go.) No input here reaches startNandSave or the header-only save.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with
 `RT_AUTOPRESS_FRAMES=1` the seconds are game-frame seconds; masks are Wii Remote core bits in hex:
