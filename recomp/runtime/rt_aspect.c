@@ -145,10 +145,11 @@ static void fix_letterbox_ortho(uint32_t fr) {
    shown (and within the zone). Player positions come from daPyMng_c::getPlayer results. */
 static uint32_t pl_ptr[8]; static uint64_t pl_seen[8];
 static float get_f(uint32_t a);
+void gm_py_getPlayer(ppc_context *ctx, uint8_t *base);              /* (gm_py_mng.c) */
 void hle_getPlayer__9daPyMng_cFi(ppc_context *ctx, uint8_t *base) {
     static uint64_t test_pos_done;
     uint32_t i = ctx->r[3];
-    orig_getPlayer__9daPyMng_cFi(ctx, base);
+    gm_py_getPlayer(ctx, base);                      /* (daPyMng_c::getPlayer, decompiled: gm_py_mng.c) */
     if (i < 8 && ctx->r[3]) { pl_ptr[i] = ctx->r[3]; pl_seen[i] = g_frames_presented; }
     /* RT_TEST_POS="frame,x,y": one player-1 position override for directed test inputs.
      * It uses the real actor / collision code afterwards and is inert without the variable. */

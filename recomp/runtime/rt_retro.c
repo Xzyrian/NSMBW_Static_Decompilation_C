@@ -817,10 +817,11 @@ void hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandle
     orig_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(ctx, base);
 }
 /* daPyMng_c::startMissBGM(player): the SMB1 death sound instead */
+void gm_py_startMissBGM(ppc_context *ctx, uint8_t *base);              /* (gm_py_mng.c) */
 void hle_startMissBGM__9daPyMng_cFi(ppc_context *ctx, uint8_t *base) {
     int n = (int)ctx->r[3];
     if (n >= 0 && n < RT_PLAYERS && R[n].actor && retro_of(R[n].actor)) return;
-    orig_startMissBGM__9daPyMng_cFi(ctx, base);
+    gm_py_startMissBGM(ctx, base);                   /* (decompiled: gm_py_mng.c) */
 }
 
 /* ================================================================== drawing */

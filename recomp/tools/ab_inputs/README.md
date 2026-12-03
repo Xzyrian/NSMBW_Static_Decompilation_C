@@ -1,5 +1,12 @@
 # A/B test inputs (instance 1's set, 2026-11-15)
 
+> **On stock (0.1.85+, the 8-player module removed):** the menus changed (Singleplayer goes
+> through the character select), so the inputs below that play a level (a, c, e, hm, wm and the
+> x_mixed set) reach the world map and stay there. b and d (the title, the attract demos) still
+> work. For a level on stock: `s_stock_1-1.txt` (title, file select, character select, the world
+> map, 1-1 played and cleared, ~24,000 fields in 420 s) and `s_stock_select.txt` (the same with
+> more presses in the menus); both with the common environment below, no extra settings.
+
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with
 `RT_AUTOPRESS_FRAMES=1` the seconds are game-frame seconds; masks are Wii Remote core bits in hex:
 `100` 2, `200` 1, `800` A, `400` B, `0010` plus, `1000` minus, `8000` HOME, `004` / `001` the

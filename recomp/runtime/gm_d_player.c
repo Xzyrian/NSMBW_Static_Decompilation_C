@@ -1788,7 +1788,7 @@ static void py_initializeState_RideYoshi(GM_CTX, gptr self) {
     static const uint16_t fl[] = { ST_7A, ST_7E, ST_93, ST_81 };
     I2_FN(0x80139A10u);
     NV_R(31, self);
-    BL(0x80139A28u, startYoshiBGM__9daPyMng_cFv_80060830);
+    BL(0x80139A28u, hle_startYoshiBGM__9daPyMng_cFv);
     R(3) = self + PL_KEY; R(4) = 1;
     BL(0x80139A34u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);   /* (mKey.onStatus(STATUS_DISABLE_LR)) */
     for (int i = 0; i < 4; i++) { R(3) = self; ON_STATUS(0x80139A40u + 12 * i, fl[i]); }
@@ -2045,7 +2045,7 @@ static void py_endStar(GM_CTX, gptr self) {
     R(0) = 0; gm_set_u32(self + PL_STAR_TIMER, 0);
     py_call0(GM_PASS, 0x80145C8Cu, gm_u32(self + PY_MDL), MDL_VT_OFF_STAR_ANM);
     py_call0(GM_PASS, 0x80145CA0u, gm_u32(self + PY_MDL), MDL_VT_OFF_STAR_EF);
-    BL(0x80145CA4u, stopStarBGM__9daPyMng_cFv_80060750);
+    BL(0x80145CA4u, hle_stopStarBGM__9daPyMng_cFv);
 }
 /* isNoDamage */
 static void py_isNoDamage(GM_CTX, gptr self) {

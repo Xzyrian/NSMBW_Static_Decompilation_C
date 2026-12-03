@@ -190,9 +190,10 @@ void menu_layout_calc_hook(uint32_t layout, uint32_t root) {
 }
 /* ---- title demo: players and camera ---- */
 static uint32_t title_players[RT_PLAYERS];                  /* dAcPy_c actors, from daPyMng_c::setPlayer */
+void gm_py_setPlayer(ppc_context *ctx, uint8_t *base);              /* (gm_py_mng.c) */
 void hle_setPlayer__9daPyMng_cFiP7dAcPy_c(ppc_context *ctx, uint8_t *base) {
     if (ctx->r[3] < RT_PLAYERS) title_players[ctx->r[3]] = ctx->r[4];
-    orig_setPlayer__9daPyMng_cFiP7dAcPy_c(ctx, base);
+    gm_py_setPlayer(ctx, base);                      /* (decompiled: gm_py_mng.c) */
 }
 static void title_trace(void) {
     static int on = -1; if (on < 0) on = getenv("RT_TITLETRACE") != NULL;

@@ -6,6 +6,53 @@ without re-deriving it.
 
 ---
 
+## 2026-12-03 - Claude: stage 6 begins - daPyMng_c, the game's own player manager, decompiled (`gm_py_mng.c`)
+
+STOCK.md stage 6: the classes once decompiled on the 8-player module's versions, redone on the
+game's own code. First the player manager, `daPyMng_c` (0x8005E9A0-0x800613B0): 67 functions
+native - every one in the class's range but the unit's static initialiser and two helpers of
+another class at its end (fn_80061310 / fn_800613B0 / fn_800613C0).
+
+- **runtime/gm_py_mng.c** (new): readable functions over the class's statics - its arrays in
+  .bss (m_playerID, m_yoshiID, mCourseInList, m_yoshiFruit, mPlayerEntry, mPlayerType, and by
+  character mPlayerMode / mCreateItem / mRest / mCoin, the quake timers / effect flags) and its
+  .sdata scalars (mNum, mCtrlPlrNo, mActPlayerInfo, the star timers, mScore, mKinopioMode,
+  mPauseEnableInfo, mStopTimerInfo, mBgmState ...), each a named constant checked against the
+  recompiled code. Covered: entries and counts, the players / Yoshis by ID, addNum / decNum and
+  the view's player, lives / coins / score (the 100th coin's 1-ups, the 99 caps), the star /
+  Yoshi / lone-player music, the course's players (createCourseInit: the entrance kinds, Free
+  Mode's fixed places, the shuffled line with its random keys and insertion - quirk kept: a
+  player whose key is the largest takes the previous player's slot), initGame / initStage /
+  the per-frame update, the ground-pound quakes and their effects, the Yoshis' order, the
+  range checks of a loaded save. Names from NSMBW-Decomp and the module's sources where they
+  exist, otherwise "(by use)".
+- Register-exact as the other natives (gm_i2.h): r0-r12, CR (cr1 too, in createCourseInit's
+  insertion), CTR, XER[CA], f0-f4 with both paired-single halves, the frames with their
+  prologues replayed, the non-volatile registers at each call, r11 after `_restgpr`.
+- getPlayer / setPlayer / startMissBGM keep their hooks (rt_aspect.c's test position, rt_menu.c's
+  title players, rt_retro.c's SMB1 miss): the hooks now call `gm_py_getPlayer` / ... instead of
+  the recompiled bodies. gm_d_player.c / gm_d_player_base.c call the new hle_ names.
+- tools/gm_prologues.py: the class's range. hle_funcs.txt: a "track B (stage 6)" section.
+
+Checked:
+- Strict A/B against a build without the file (the PowerPC code), per-field memory hashes:
+  identical on three inputs - **s_stock_1-1** (title, file select, character select, world map,
+  1-1 played and cleared, back on the map: 23,908 fields), **d_no_input** (the attract demos:
+  23,973 fields, 20 demo starts), **s_stock_select** (another 1-1 run through the select,
+  22,472 fields).
+- `RT_GM_VERIFY` with `RT_GM_VERIFY_REGS=1` on s_stock_1-1 (31,213 fields): 55 of the functions
+  each call, the rest (the ones creating actors or deleting a Yoshi, executeLast*) left to the A/B.
+  Differences only where the double run can't compare: update (the HUD's and the players'
+  frame twice: polls), addScore (r3 is the HUD's score, which the first run already raised),
+  decRest (one poll more in the second miss sound).
+- `RT_GM_SELFTEST=py_mng`: 23 functions x 300 rounds with random arrays / scalars (characters,
+  lives, coins out of range too), every register compared: no difference.
+- The old A/B inputs of tools/ab_inputs (a, c, e, hm, wm, the x_mixed ones) were written for
+  the module's menus: on stock (0.1.85+) they reach the world map and stay there. The two
+  stock inputs are now in tools/ab_inputs (`s_stock_1-1.txt`, `s_stock_select.txt`, README).
+
+---
+
 ## 2026-12-02 - Claude: input looked at every 0.5 ms, not at every poll; audio output on its own thread
 
 The laptop's 0.1.93 profile (with names, nsmbw.syms) of a run through 1-2 - "drops to ~50 fps in a

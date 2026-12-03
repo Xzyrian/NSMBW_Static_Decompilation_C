@@ -1756,7 +1756,7 @@ static void pb_playOther(GM_CTX, gptr self) {
         R(3) = R(0); BL(0x8004E138u, hle_getPlayer__9daPyMng_cFi);
         if (CMPS(R(3), 0) != 0) { R(0) = gm_u8(R(3) + PL_EXEC_STOP_MASK) | 2u; gm_set_u8(R(3) + PL_EXEC_STOP_MASK, (uint8_t)R(0)); }
         R(3) = (uint32_t)(int8_t)gm_u8(self + PL_PLAYER_NO);
-        BL(0x8004E158u, getYoshi__9daPyMng_cFi_8005FA60);
+        BL(0x8004E158u, hle_getYoshi__9daPyMng_cFi);
         if (CMPS(R(3), 0) != 0) { R(0) = gm_u8(R(3) + PL_EXEC_STOP_MASK) | 2u; gm_set_u8(R(3) + PL_EXEC_STOP_MASK, (uint8_t)R(0)); }
         return;
     }
