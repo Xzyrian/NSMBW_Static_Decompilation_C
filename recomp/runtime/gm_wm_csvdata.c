@@ -1129,6 +1129,7 @@ static void cv_randomize(GM_CTX, int round) {
     }
     while (at < CSV_SCRATCH + CSV_LEN) gm_set_u8(at++, ',');
     gm_set_u8(CSV_SCRATCH + CSV_LEN - 2, CH_CR); gm_set_u8(CSV_SCRATCH + CSV_LEN - 1, CH_LF);
+    for (uint32_t i = 0; i < 0x40; i++) gm_set_u8(CSV_SCRATCH + CSV_LEN + i, CH_QUOTE);   /* (a quoted list left open ends here, inside the scratch) */
     gm_set_u32(POS_SCRATCH, gm_rand() % (CSV_LEN / 2));
 }
 static uint32_t cv_arg(char k) {

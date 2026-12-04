@@ -1,11 +1,16 @@
-/* gm_wm_connect.c - the world map's point graph dWmConnect_c (its lookups, 0x800F32F0-0x800F345C)
- * and the enemies' path along it dWmEnPath_c (d_wm_en_path.cpp, 0x800F6F40-0x800F7400): the
+/* gm_wm_connect.c - the world map's point graph dWmConnect_c (d_wm_connect.cpp, 0x800F2AF0-0x800F345C,
+ * and d_wm_actor.cpp's static destroy 0x800F2AD0 before it) and the enemies' path along it
+ * dWmEnPath_c (d_wm_en_path.cpp, 0x800F6F40-0x800F7400): the
  * game's own classes (track B, gm.h, docs/DECOMP.md; STOCK.md stage 6). Their functions were in
  * gm_wmc_worldmap.c (the transliteration) and moved here.
  *
  * dWmConnect_c (0x3F08 bytes, the map's model data read into points): 192 points of 84 bytes
  * from + 4; a point has its name, its six neighbours (point pointers, 0: none) and its index.
- * Its first functions, 0x800F2AF0-0x800F32E0, come before this range (see HANDOFF_wm-connect.md).
+ * Built from the map's dCsvData_c and model (create): the points by name and position, linked to
+ * their neighbours by the sub-routes (the slot by the direction), each link's route action, each
+ * point's course number and whether the walk stops there. (The construction, 0x800F2AF0-0x800F32E0,
+ * came in wm-connect-2; it was mechanically converted from the recompiled bodies by a script
+ * and then named, so it keeps the PowerPC branches as gotos.)
  *
  * dWmEnPath_c (1,300 bytes, a world-map enemy's path, dWmEnemy_c + 0x...): up to 64 path points
  * of 20 bytes (a name, its index on the path, its point's index in dWmConnect_c, the next and the
@@ -19,12 +24,43 @@ RT_STATE_FILE                                   /* (game code: its variables are
 /* ---- dWmConnect_c */
 #define CN_SIZE             0x3F08
 #define CN_POINTS           192
+#define LFS(n, a)   (F(n) = ctx->ps1[n] = ldfs(base, (a)))
+#define STFS(a, n)  stfs(base, (a), F(n))
+#define F(n)        ctx->f[n].d
+#define FU(n)       ctx->f[n].u
+#define FS(n, v)    (F(n) = ctx->ps1[n] = frsp(v))
 #define CN_PT_SIZE          84
 #define CN_PT_FIRST         4           /* the first point (Point_s *) */
 #define CN_PT_INDEX         80          /* s32: the point's index (from the object + 84 x k) */
 #define PT_NAME             4           /* (from the Point_s *: the name) */
 #define PT_LINK             24          /* Point_s * [6]: the neighbours (by use) */
 #define PT_LINKS            6
+#define CN_PT_ACTION        52          /* (from the entry: the links' route actions [6], -1) */
+#define CN_PT_COURSE        76          /* (from the entry: the course number) */
+#define CN_PT_STOP          84          /* (from the entry: whether the walk stops at it) */
+#define CN_PT_NAME          8           /* (from the entry: the name) */
+#define CN_E_POS            16          /* (from the entry: the position) */
+#define CN_E_LINK           28          /* (from the entry: the neighbours) */
+#define CN_WORLD            16132       /* (the world, from the CSV data) */
+#define PT_NAME_LEN         5
+#define PT_POS              12          /* (from the Point_s *) */
+#define PT_ACTION           48
+#define PT_COURSE           72
+#define PT_INDEX            76
+#define F_LINK_AXIS         0x8042CF48u /* 3.0f (r2 - 24888): the axis tolerance of a link */
+#define F_ZERO              0x8042CF4Cu /* 0.0f */
+#define CV_WORLD            4           /* (dCsvData_c) */
+#define CV_POINT_NUM        12
+#define CV_SUBROUTE_NUM     16
+#define CH_K                75          /* 'K': a key point */
+#define COURSE_TYPE_2       2           /* (dWmLib's course type of a point that never stops the walk) */
+#define PF_STOP             0x2u        /* dCsvData_c::PointFlag_e */
+#define PF_DOKAN            0x400u
+#define PF_SWITCH           0x800u
+#define EF_TRAP1            0x400u      /* dCsvData_c::EnemyFlag_e */
+#define EF_TRAP2            0x800u
+/* d_wm_actor.cpp's static object (its destroy is in this range) */
+#define WA_STATIC           0x8031BC38u
 /* the unit's static object */
 #define CN_STATIC           0x8031BCC0u
 #define CN_STATIC_REC       0x80373CC0u
@@ -55,6 +91,491 @@ static const uint32_t cn_static_f[3] = { 0x8042CF50u, 0x8042CF54u, 0x8042CF58u }
 #define EP_IN_ROUND         8           /* (isPointIn's: 8 a round, r5 += 7) */
 
 /* ================================================================== dWmConnect_c */
+/* 0x800F2AF0 (by use): a point set - its name (5), position and index */
+static void pt_set(GM_CTX) {
+    I2_FN(0x800F2AF0u);
+    gptr sp = gm_frame_sp;
+    R(31) = R(6);
+    R(30) = R(5);
+    R(5) = PT_NAME_LEN;
+    R(29) = R(3);
+    R(3) = R(3) + PT_NAME;
+    BL(0x800F2B20u, strncpy_802E19F8);
+    LFS(0, R(30) + 0);
+    STFS(R(29) + PT_POS, 0);
+    LFS(0, R(30) + 4);
+    STFS(R(29) + PT_POS + 4, 0);
+    LFS(0, R(30) + 8);
+    STFS(R(29) + PT_POS + 8, 0);
+    gm_set_u32(R(29) + PT_INDEX, R(31));
+    return;
+}
+/* 0x800F2B60 (by use): a point cleared - no name, no neighbours, no actions (-1), no course, no index */
+static void pt_clear(GM_CTX) {
+    R(4) = 0;
+    R(0) = -1;
+    gm_set_u8(R(3) + 4, (uint8_t)R(4));
+    gm_set_u8(R(3) + 5, (uint8_t)R(4));
+    gm_set_u8(R(3) + 6, (uint8_t)R(4));
+    gm_set_u8(R(3) + 7, (uint8_t)R(4));
+    gm_set_u8(R(3) + 8, (uint8_t)R(4));
+    gm_set_u32(R(3) + PT_LINK, R(4));
+    gm_set_u32(R(3) + PT_ACTION, R(0));
+    gm_set_u32(R(3) + 28, R(4));
+    gm_set_u32(R(3) + 52, R(0));
+    gm_set_u32(R(3) + 32, R(4));
+    gm_set_u32(R(3) + 56, R(0));
+    gm_set_u32(R(3) + 36, R(4));
+    gm_set_u32(R(3) + 60, R(0));
+    gm_set_u32(R(3) + 40, R(4));
+    gm_set_u32(R(3) + 64, R(0));
+    gm_set_u32(R(3) + 44, R(4));
+    gm_set_u32(R(3) + 68, R(0));
+    gm_set_u32(R(3) + PT_COURSE, R(0));
+    gm_set_u32(R(3) + PT_INDEX, R(0));
+    return;
+}
+/* 0x800F2BC0 (by use): the points from the CSV data and the map model: each one's name, its node's position, its index, and whether the walk stops there (+ 80: a 'K' key point, or by its course type / point flags) */
+static void cn_readPoints(GM_CTX) {
+    I2_FN(0x800F2BC0u);
+    gptr sp = gm_frame_sp;
+    R(11) = sp + 64;
+    R(25) = R(5);
+    R(23) = R(3);
+    R(24) = R(4);
+    R(3) = R(25);
+    BL(0x800F2BE8u, hle_fn_80168400);
+    R(29) = R(3);
+    R(28) = R(23) + CN_PT_FIRST;
+    R(27) = 0;
+    R(31) = 1;
+    R(30) = 0;
+    goto L_800F2D14;
+L_800F2C00:;
+    gm_set_u32(sp + 8, R(29));                  /* (the model, a local the node lookup takes by address) */
+    R(3) = R(24);
+    R(4) = R(27);
+    BL(0x800F2C10u, hle_fn_800F56B0);
+    R(4) = R(3);
+    R(3) = sp + 8;
+    BL(0x800F2C1Cu, hle_fn_80164F00);
+    R(4) = R(3);
+    R(3) = R(25);
+    R(5) = sp + 12;
+    BL(0x800F2C2Cu, hle_fn_80168230);
+    R(3) = R(24);
+    R(4) = R(27);
+    BL(0x800F2C38u, hle_fn_800F56B0);
+    R(26) = R(3);
+    R(3) = R(28);
+    R(4) = R(26);
+    R(6) = R(27);
+    R(5) = sp + 12;
+    BL(0x800F2C50u, hle_fn_800F2AF0);
+    R(0) = gm_u8(R(26) + 0);
+    cr_cmp_s(ctx, 0, (int32_t)R(0), CH_K);
+    if (!CR_BIT(ctx, 2)) goto L_800F2C64;
+    gm_set_u32(R(23) + CN_PT_STOP, R(31));
+    goto L_800F2D08;
+L_800F2C64:;
+    R(3) = R(26);
+    BL(0x800F2C6Cu, hle_fn_800F9970);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), COURSE_TYPE_2);
+    if (CR_BIT(ctx, 2)) goto L_800F2CFC;
+    R(3) = R(26);
+    BL(0x800F2C7Cu, GetCourseNoFromPointName__6dWmLibFPCc_800F9530);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 0)) goto L_800F2CFC;
+    R(3) = R(24);
+    R(4) = R(27);
+    R(5) = PF_STOP;
+    BL(0x800F2C94u, hle_fn_800F57A0);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F2CFC;
+    R(3) = R(24);
+    R(4) = R(27);
+    R(5) = PF_DOKAN;
+    BL(0x800F2CACu, hle_fn_800F57A0);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F2CFC;
+    R(3) = R(24);
+    R(4) = R(27);
+    R(5) = EF_TRAP1;
+    BL(0x800F2CC4u, hle_fn_800F57C0);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F2CFC;
+    R(3) = R(24);
+    R(4) = R(27);
+    R(5) = EF_TRAP2;
+    BL(0x800F2CDCu, hle_fn_800F57C0);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F2CFC;
+    R(3) = R(24);
+    R(4) = R(27);
+    R(5) = PF_SWITCH;
+    BL(0x800F2CF4u, hle_fn_800F57A0);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (CR_BIT(ctx, 2)) goto L_800F2D04;
+L_800F2CFC:;
+    gm_set_u32(R(23) + CN_PT_STOP, R(30));
+    goto L_800F2D08;
+L_800F2D04:;
+    gm_set_u32(R(23) + CN_PT_STOP, R(31));
+L_800F2D08:;
+    R(28) = R(28) + CN_PT_SIZE;
+    R(23) = R(23) + CN_PT_SIZE;
+    R(27) = R(27) + 1;
+L_800F2D14:;
+    R(0) = gm_u32(R(24) + CV_POINT_NUM);
+    cr_cmp_s(ctx, 0, (int32_t)R(27), (int32_t)R(0));
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F2C00; }
+    R(11) = sp + 64;
+    return;
+}
+/* 0x800F2D40 (by use): create(csv, model) - the world, the points cleared, read, their courses, linked by the routes, the links' actions */
+static void cn_create(GM_CTX) {
+    I2_FN(0x800F2D40u);
+    gptr sp = gm_frame_sp;
+    R(11) = sp + 32;
+    R(0) = gm_u32(R(4) + CV_WORLD);
+    R(27) = R(3);
+    gm_set_u32(R(3) + CN_WORLD, R(0));
+    R(28) = R(4);
+    R(29) = R(5);
+    R(31) = R(3) + CN_PT_FIRST;
+    R(30) = 0;
+L_800F2D70:;
+    R(3) = R(31);
+    BL(0x800F2D78u, hle_fn_800F2B60);
+    R(30) = R(30) + 1;
+    R(31) = R(31) + CN_PT_SIZE;
+    cr_cmp_s(ctx, 0, (int32_t)R(30), CN_POINTS);
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F2D70; }
+    R(3) = R(27);
+    R(4) = R(28);
+    R(5) = R(29);
+    BL(0x800F2D98u, hle_fn_800F2BC0);
+    R(30) = 0;
+L_800F2D9C:;
+    R(3) = R(27);
+    R(4) = R(30);
+    BL(0x800F2DA8u, hle_fn_800F3190);
+    R(30) = R(30) + 1;
+    cr_cmp_s(ctx, 0, (int32_t)R(30), CN_POINTS);
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F2D9C; }
+    R(3) = R(27);
+    R(4) = R(28);
+    BL(0x800F2DC0u, hle_fn_800F2DF0);
+    R(3) = R(27);
+    R(4) = R(28);
+    BL(0x800F2DCCu, hle_fn_800F30C0);
+    R(11) = sp + 32;
+    return;
+}
+/* 0x800F2DF0 (by use): each sub-route links its start and end points */
+static void cn_linkRoutes(GM_CTX) {
+    I2_FN(0x800F2DF0u);
+    gptr sp = gm_frame_sp;
+    R(30) = 0;
+    R(29) = R(4);
+    R(28) = R(3);
+    goto L_800F2E80;
+L_800F2E1C:;
+    R(3) = R(29);
+    R(4) = R(30);
+    BL(0x800F2E28u, hle_fn_800F5830);
+    R(4) = sp + 16;
+    BL(0x800F2E30u, hle_GetStartPointNameFromRouteName__6dWmLibFPCcPc);
+    R(3) = R(29);
+    R(4) = R(30);
+    BL(0x800F2E3Cu, hle_fn_800F5830);
+    R(4) = sp + 8;
+    BL(0x800F2E44u, hle_GetEndPointNameFromRouteName__6dWmLibFPCcPc);
+    R(0) = gm_u8(sp + 16);
+    R(0) = (int8_t)R(0);
+    CR0(ctx, R(0));
+    if (CR_BIT(ctx, 2)) goto L_800F2E7C;
+    R(3) = R(28);
+    R(4) = sp + 8;
+    BL(0x800F2E5Cu, hle_fn_800F2EB0);
+    R(31) = R(3);
+    R(3) = R(28);
+    R(4) = sp + 16;
+    BL(0x800F2E6Cu, hle_fn_800F2EB0);
+    R(4) = R(3);
+    R(3) = R(28);
+    R(5) = R(31);
+    BL(0x800F2E7Cu, hle_fn_800F2F20);
+L_800F2E7C:;
+    R(30) = R(30) + 1;
+L_800F2E80:;
+    R(0) = gm_u32(R(29) + CV_SUBROUTE_NUM);
+    cr_cmp_s(ctx, 0, (int32_t)R(30), (int32_t)R(0));
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F2E1C; }
+    return;
+}
+/* 0x800F2EB0 (by use): a point's index by name, -1 */
+static void cn_GetIndexFromName(GM_CTX) {
+    I2_FN(0x800F2EB0u);
+    gptr sp = gm_frame_sp;
+    R(31) = R(3) + CN_PT_FIRST;
+    R(30) = 0;
+    R(29) = R(4);
+L_800F2ED4:;
+    R(4) = R(29);
+    R(3) = R(31) + PT_NAME;
+    BL(0x800F2EE0u, hle_strcmp);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F2EF0;
+    R(3) = R(30);
+    goto L_800F2F04;
+L_800F2EF0:;
+    R(30) = R(30) + 1;
+    R(31) = R(31) + CN_PT_SIZE;
+    cr_cmp_s(ctx, 0, (int32_t)R(30), CN_POINTS);
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F2ED4; }
+    R(3) = -1;
+L_800F2F04:;
+    return;
+}
+/* 0x800F2F20 (by use): link points a and b (indices) as neighbours, the slot by their relative direction: the axis along which they differ (the others within 3), which way */
+static void cn_linkPoints(GM_CTX) {
+    R(8) = ((int32_t)R(5) * CN_PT_SIZE);
+    LFS(0, F_LINK_AXIS);
+    R(5) = R(3) + R(8);
+    R(0) = ((int32_t)R(4) * CN_PT_SIZE);
+    LFS(3, R(5) + CN_E_POS);
+    LFS(1, R(5) + CN_E_POS + 8);
+    R(6) = R(5) + CN_PT_FIRST;
+    R(4) = R(3) + R(0);
+    LFS(4, R(4) + CN_E_POS);
+    R(7) = R(4) + CN_PT_FIRST;
+    LFS(2, R(4) + CN_E_POS + 8);
+    FS(5, F(4) - F(3));
+    LFS(4, R(4) + CN_E_POS + 4);
+    FS(6, F(2) - F(1));
+    LFS(3, R(5) + CN_E_POS + 4);
+    FU(1) = FU(5) & ~0x8000000000000000ull;
+    FS(2, F(4) - F(3));
+    F(1) = frsp(F(1));
+    cr_fcmp(ctx, 0, F(1), F(0));
+    R(9) = ctx->cr;
+    FU(1) = FU(6) & ~0x8000000000000000ull;
+    R(9) = rotl32(R(9), 1) & 0x1u;
+    F(1) = frsp(F(1));
+    cr_fcmp(ctx, 0, F(1), F(0));
+    R(10) = ctx->cr;
+    cr_cmp_s(ctx, 0, (int32_t)R(9), 0);
+    R(10) = rotl32(R(10), 1) & 0x1u;
+    if (CR_BIT(ctx, 2)) goto L_800F2FBC;
+    cr_cmp_s(ctx, 0, (int32_t)R(10), 0);
+    if (CR_BIT(ctx, 2)) goto L_800F2FBC;
+    LFS(0, F_ZERO);
+    cr_fcmp(ctx, 0, F(2), F(0));
+    if (!CR_BIT(ctx, 1)) goto L_800F2FB0;
+    gm_set_u32(R(4) + CN_E_LINK + 4, R(6));
+    gm_set_u32(R(5) + CN_E_LINK + 0, R(7));
+    goto L_800F30B0;
+L_800F2FB0:;
+    gm_set_u32(R(5) + CN_E_LINK + 4, R(7));
+    gm_set_u32(R(4) + CN_E_LINK + 0, R(6));
+    goto L_800F30B0;
+L_800F2FBC:;
+    cr_cmp_s(ctx, 0, (int32_t)R(9), 0);
+    if (CR_BIT(ctx, 2)) goto L_800F2FF8;
+    LFS(0, F_ZERO);
+    cr_fcmp(ctx, 0, F(6), F(0));
+    if (!CR_BIT(ctx, 1)) goto L_800F2FE4;
+    R(4) = R(3) + R(0);
+    R(3) = R(3) + R(8);
+    gm_set_u32(R(4) + CN_E_LINK + 12, R(6));
+    gm_set_u32(R(3) + CN_E_LINK + 8, R(7));
+    goto L_800F30B0;
+L_800F2FE4:;
+    R(4) = R(3) + R(8);
+    R(3) = R(3) + R(0);
+    gm_set_u32(R(4) + CN_E_LINK + 12, R(7));
+    gm_set_u32(R(3) + CN_E_LINK + 8, R(6));
+    goto L_800F30B0;
+L_800F2FF8:;
+    cr_cmp_s(ctx, 0, (int32_t)R(10), 0);
+    if (CR_BIT(ctx, 2)) goto L_800F3034;
+    LFS(0, F_ZERO);
+    cr_fcmp(ctx, 0, F(5), F(0));
+    if (!CR_BIT(ctx, 1)) goto L_800F3020;
+    R(4) = R(3) + R(0);
+    R(3) = R(3) + R(8);
+    gm_set_u32(R(4) + CN_E_LINK + 16, R(6));
+    gm_set_u32(R(3) + CN_E_LINK + 20, R(7));
+    goto L_800F30B0;
+L_800F3020:;
+    R(4) = R(3) + R(8);
+    R(3) = R(3) + R(0);
+    gm_set_u32(R(4) + CN_E_LINK + 16, R(7));
+    gm_set_u32(R(3) + CN_E_LINK + 20, R(6));
+    goto L_800F30B0;
+L_800F3034:;
+    FU(1) = FU(6) & ~0x8000000000000000ull;
+    LFS(0, F_LINK_AXIS);
+    F(1) = frsp(F(1));
+    cr_fcmp(ctx, 0, F(1), F(0));
+    CR_SETBIT(ctx, 2, (CR_BIT(ctx, 1) | CR_BIT(ctx, 2)));
+    if (!CR_BIT(ctx, 2)) goto L_800F3080;
+    LFS(0, F_ZERO);
+    cr_fcmp(ctx, 0, F(6), F(0));
+    if (!CR_BIT(ctx, 1)) goto L_800F306C;
+    R(4) = R(3) + R(0);
+    R(3) = R(3) + R(8);
+    gm_set_u32(R(4) + CN_E_LINK + 12, R(6));
+    gm_set_u32(R(3) + CN_E_LINK + 8, R(7));
+    goto L_800F30B0;
+L_800F306C:;
+    R(4) = R(3) + R(8);
+    R(3) = R(3) + R(0);
+    gm_set_u32(R(4) + CN_E_LINK + 12, R(7));
+    gm_set_u32(R(3) + CN_E_LINK + 8, R(6));
+    goto L_800F30B0;
+L_800F3080:;
+    LFS(0, F_ZERO);
+    cr_fcmp(ctx, 0, F(5), F(0));
+    if (!CR_BIT(ctx, 1)) goto L_800F30A0;
+    R(4) = R(3) + R(0);
+    R(3) = R(3) + R(8);
+    gm_set_u32(R(4) + CN_E_LINK + 16, R(6));
+    gm_set_u32(R(3) + CN_E_LINK + 20, R(7));
+    goto L_800F30B0;
+L_800F30A0:;
+    R(4) = R(3) + R(8);
+    R(3) = R(3) + R(0);
+    gm_set_u32(R(4) + CN_E_LINK + 16, R(7));
+    gm_set_u32(R(3) + CN_E_LINK + 20, R(6));
+L_800F30B0:;
+    R(3) = 1;
+    return;
+}
+/* 0x800F30C0 (by use): each link's action - the route between the two points (either way) by name */
+static void cn_setLinkActions(GM_CTX) {
+    I2_FN(0x800F30C0u);
+    gptr sp = gm_frame_sp;
+    R(11) = sp + 80;
+    R(28) = R(3);
+    R(24) = R(4);
+    R(29) = R(3) + CN_PT_FIRST;
+    R(26) = 0;
+L_800F30E4:;
+    R(27) = R(28);
+    R(25) = 0;
+L_800F30EC:;
+    R(3) = R(29);
+    R(4) = R(25);
+    BL(0x800F30F8u, hle_fn_800F33C0);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (CR_BIT(ctx, 2)) goto L_800F314C;
+    R(30) = R(3) + PT_NAME;
+    R(31) = R(29) + PT_NAME;
+    R(4) = R(31);
+    R(3) = sp + 8;
+    R(5) = R(30);
+    BL(0x800F3118u, hle_fn_800F9310);
+    R(3) = R(24);
+    R(4) = sp + 8;
+    BL(0x800F3124u, hle_fn_800F5310);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
+    if (!CR_BIT(ctx, 2)) goto L_800F3148;
+    R(4) = R(30);
+    R(5) = R(31);
+    R(3) = sp + 8;
+    BL(0x800F313Cu, hle_fn_800F9310);
+    R(3) = R(24);
+    R(4) = sp + 8;
+    BL(0x800F3148u, hle_fn_800F5310);
+L_800F3148:;
+    gm_set_u32(R(27) + CN_PT_ACTION, R(3));
+L_800F314C:;
+    R(25) = R(25) + 1;
+    R(27) = R(27) + 4;
+    cr_cmp_s(ctx, 0, (int32_t)R(25), 6);
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F30EC; }
+    R(26) = R(26) + 1;
+    R(28) = R(28) + CN_PT_SIZE;
+    cr_cmp_s(ctx, 0, (int32_t)R(26), CN_POINTS);
+    R(29) = R(29) + CN_PT_SIZE;
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F30E4; }
+    R(11) = sp + 80;
+    return;
+}
+/* 0x800F3190 (by use): point i's course number from its name */
+static void cn_setCourseNo(GM_CTX) {
+    I2_FN(0x800F3190u);
+    gptr sp = gm_frame_sp;
+    R(31) = ((int32_t)R(4) * CN_PT_SIZE);
+    R(30) = R(3);
+    R(3) = R(3) + R(31);
+    R(3) = R(3) + CN_PT_NAME;
+    BL(0x800F31B8u, GetCourseNoFromPointName__6dWmLibFPCc_800F9530);
+    R(4) = R(30) + R(31);
+    gm_set_u32(R(4) + CN_PT_COURSE, R(3));
+    return;
+}
+/* 0x800F31E0 (by use): a point's course number by name, -1 */
+static void cn_GetCourseNoFromName(GM_CTX) {
+    I2_FN(0x800F31E0u);
+    gptr sp = gm_frame_sp;
+    R(31) = R(3) + CN_PT_FIRST;
+    R(30) = 0;
+    R(29) = R(4);
+    R(28) = R(3);
+L_800F320C:;
+    R(4) = R(29);
+    R(3) = R(31) + PT_NAME;
+    BL(0x800F3218u, hle_strcmp);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F3230;
+    R(0) = ((int32_t)R(30) * CN_PT_SIZE);
+    R(3) = R(28) + R(0);
+    R(3) = gm_u32(R(3) + CN_PT_COURSE);
+    goto L_800F3244;
+L_800F3230:;
+    R(30) = R(30) + 1;
+    R(31) = R(31) + CN_PT_SIZE;
+    cr_cmp_s(ctx, 0, (int32_t)R(30), CN_POINTS);
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F320C; }
+    R(3) = -1;
+L_800F3244:;
+    return;
+}
+/* 0x800F3270 (by use): a named point's neighbour k, 0 */
+static void cn_GetLink(GM_CTX) {
+    I2_FN(0x800F3270u);
+    gptr sp = gm_frame_sp;
+    R(11) = sp + 32;
+    R(27) = R(3);
+    R(28) = R(4);
+    R(29) = R(5);
+    R(31) = R(3) + CN_PT_FIRST;
+    R(30) = 0;
+L_800F3298:;
+    R(4) = R(28);
+    R(3) = R(31) + PT_NAME;
+    BL(0x800F32A4u, hle_strcmp);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    if (!CR_BIT(ctx, 2)) goto L_800F32C4;
+    R(0) = ((int32_t)R(30) * CN_PT_SIZE);
+    R(4) = R(29);
+    R(3) = R(27) + R(0);
+    R(3) = R(3) + CN_PT_FIRST;
+    BL(0x800F32C0u, hle_fn_800F33C0);
+    goto L_800F32D8;
+L_800F32C4:;
+    R(30) = R(30) + 1;
+    R(31) = R(31) + CN_PT_SIZE;
+    cr_cmp_s(ctx, 0, (int32_t)R(30), CN_POINTS);
+    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_800F3298; }
+    R(3) = 0;
+L_800F32D8:;
+    R(11) = sp + 32;
+    return;
+}
 /* 0x800F32F0 GetPointFromIndex(int): the point whose index is i, 0 if none */
 static void cn_GetPointFromIndex(GM_CTX) {
     R(0) = CN_POINTS; R(5) = R(3); R(6) = 0; ctx->ctr = R(0);
@@ -247,6 +768,18 @@ static void ep_isPointIn(GM_CTX) {
    destructor. */
 #define A(i) GM_ARG(i)
 static void cn_selftest(GM_CTX);
+GM_HLE_VOID(fn_800F2AD0, 0, 0)          { wmu_destroy(ctx, base, WA_STATIC); }   /* (d_wm_actor.cpp's static destroy) */
+GM_HLE_VOID(fn_800F2AF0, A(0), 84)      { pt_set(GM_PASS); }
+GM_HLE_VOID(fn_800F2B60, A(0), 84)      { pt_clear(GM_PASS); }
+GM_HLE_VOID(fn_800F2BC0, A(0), CN_SIZE) { cn_readPoints(GM_PASS); }
+GM_HLE_VOID(fn_800F2D40, A(0), CN_SIZE) { cn_create(GM_PASS); }
+GM_HLE_VOID(fn_800F2DF0, A(0), CN_SIZE) { cn_linkRoutes(GM_PASS); }
+GM_HLE_INT (fn_800F2EB0, 0, 0)          { cn_GetIndexFromName(GM_PASS); }
+GM_HLE_INT (fn_800F2F20, A(0), CN_SIZE) { cn_linkPoints(GM_PASS); }
+GM_HLE_VOID(fn_800F30C0, A(0), CN_SIZE) { cn_setLinkActions(GM_PASS); }
+GM_HLE_VOID(fn_800F3190, A(0), CN_SIZE) { cn_setCourseNo(GM_PASS); }
+GM_HLE_INT (fn_800F31E0, 0, 0)          { cn_GetCourseNoFromName(GM_PASS); }
+GM_HLE_INT (fn_800F3270, 0, 0)          { cn_GetLink(GM_PASS); }
 GM_HLE_INT (GetPointFromIndex__12dWmConnect_cFi, 0, 0) { cn_GetPointFromIndex(GM_PASS); }
 GM_HLE_INT (fn_800F3330, 0, 0)          { cn_link_to(GM_PASS); }
 GM_HLE_INT (fn_800F33C0, 0, 0)          { cn_link(GM_PASS); }
@@ -274,7 +807,8 @@ GM_HLE_INT (fn_800F7330, 0, 0)          { ep_isPointIn(GM_PASS); }
 #define CN_SCRATCH_LEN      (STR_SCRATCH + 8 * EP_POINT_MAX - CN_SCRATCH)
 static const gm_test_t cn_tests[] = {
     GM_TEST(GetPointFromIndex__12dWmConnect_cFi, 0, "i"), GM_TEST(fn_800F33C0, 0, "k"),
-    GM_TEST(fn_800F3330, 0, "ii"),
+    GM_TEST(fn_800F3330, 0, "ii"), GM_TEST(fn_800F2EB0, 0, "S"), GM_TEST(fn_800F31E0, 0, "S"),
+    GM_TEST(fn_800F3270, 0, "Sk"), GM_TEST(fn_800F2F20, 0, "jj"), GM_TEST(fn_800F2B60, 0, "!P"),
 };
 static const gm_test_t ep_tests[] = {
     GM_TEST(fn_800F6F40, 0, ""), GM_TEST(fn_800F7060, 0, "NnCbd"), GM_TEST(fn_800F71A0, 0, "p"),
@@ -307,6 +841,8 @@ static uint32_t cn_arg(char k) {
     if (k == 'b') return gm_rand() % 2;
     if (k == 'd') return gm_rand() % 3;            /* (2: neither direction) */
     if (k == 'p') return gm_rand() % EP_POINT_MAX;
+    if (k == 'j') return gm_rand() % CN_POINTS;
+    if (k == 'P') return CN_SCRATCH + CN_PT_FIRST + CN_PT_SIZE * (gm_rand() % CN_POINTS);
     if (k == 'S') return gm_rand() % 4 ? STR_SCRATCH + 8 * (gm_rand() % EP_POINT_MAX) : CN_SCRATCH + CN_PT_FIRST + PT_NAME;
     return 0xDEADBEEFu;
 }

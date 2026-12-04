@@ -11196,14 +11196,6 @@ fn_80103AC0
 fn_80103B00
 fn_80103D40
 fn_80103E20
-fn_80105FD0
-fn_80106190
-fn_80106200
-fn_80106280
-fn_801062B0
-fn_80106620
-fn_801068B0
-fn_80106D60
 
 # track A2: OS alarms without the decrementer (rt_osalarm.c)
 InsertAlarm
@@ -11653,9 +11645,22 @@ fn_80105EE0
 fn_80105F30
 fn_80105F40
 fn_80105FB0
-# track B (stage 6): the world map's points and paths - dWmConnect_c's lookups, dCsvData_c, dWmDemoActor_c,
-# dWmEnPath_c, dWmEnemy_c and their units' static objects (gm_wm_connect.c, gm_wm_csvdata.c,
-# gm_wm_demo_actor.c, gm_wm_enemy.c; HANDOFF_wm-connect.md)
+# track B (stage 6): the world map's points and paths - dWmConnect_c, dCsvData_c, dWmDemoActor_c,
+# dWmEnPath_c, dWmEnemy_c, the curve after dWmSeManager_c and their units' static objects
+# (gm_wm_connect.c, gm_wm_csvdata.c, gm_wm_demo_actor.c, gm_wm_enemy.c, gm_wm_curve.c;
+# HANDOFF_wm-connect.md, HANDOFF_wm-connect-2.md)
+fn_800F2AD0
+fn_800F2AF0
+fn_800F2B60
+fn_800F2BC0
+fn_800F2D40
+fn_800F2DF0
+fn_800F2EB0
+fn_800F2F20
+fn_800F30C0
+fn_800F3190
+fn_800F31E0
+fn_800F3270
 GetPointFromIndex__12dWmConnect_cFi
 fn_800F3330
 fn_800F33C0
@@ -11823,3 +11828,17 @@ fn_800F91C0
 fn_800F91D0
 fn_800F91E0
 fn_800F9250
+fn_80105FD0
+fn_80106190
+fn_80106200
+fn_80106280
+fn_801062B0
+fn_80106620
+fn_801068B0
+fn_80106B10
+fn_80106B40
+fn_80106C70
+fn_80106D10
+fn_80106D30
+fn_80106D60
+fn_80106DD0
