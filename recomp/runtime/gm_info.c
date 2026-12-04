@@ -336,7 +336,7 @@ static void if_startStage(GM_CTX, gptr self) {
     if (CMPS(R(0), 0) >= 0) {                   /* (a checkpoint: its Star Coins back to who took them) */
         for (NV_R(24, 0);;) {
             R(4) = gm_u32(R(31) + 32); R(3) = R(24);
-            BL(0x800BBB10u, bta_sys_register_80101FD0);   /* (dScStage_c::setCollectionCoin; the symbol map's name is wrong) */
+            BL(0x800BBB10u, hle_bta_sys_register);   /* (dScStage_c::setCollectionCoin; the symbol map's name is wrong) */
             NV_R(24, R(24) + 1); NV_R(31, R(31) + 4);
             if (CMPU(R(24), 3) >= 0) break;
             GM_LOOP();
@@ -344,7 +344,7 @@ static void if_startStage(GM_CTX, gptr self) {
     } else {
         for (NV_R(24, 0);;) {
             R(3) = R(24); R(4) = 4;
-            BL(0x800BBB34u, bta_sys_register_80101FD0);
+            BL(0x800BBB34u, hle_bta_sys_register);
             NV_R(24, R(24) + 1);
             if (CMPU(R(24), 3) >= 0) break;
             GM_LOOP();

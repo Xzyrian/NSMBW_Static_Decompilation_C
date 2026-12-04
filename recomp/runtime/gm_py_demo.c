@@ -443,7 +443,7 @@ static void dm_goalStart(GM_CTX, gptr self) {
             GM_LOOP();
         }
     }
-    BL(0x8005BC94u, fn_80102220);
+    BL(0x8005BC94u, hle_fn_80102220);
     R(3) = gm_u32(DM_P); ctx->lr = 0x8005BC9Cu; dm_stopBgmGoalDemo(GM_PASS, R(3));
     R(3) = 1; R(4) = 10; R(0) = 0;
     gm_set_u32(R(26) + DM_STATE, 1); R(3) = R(26); gm_set_u32(R(26) + DM_TIMER, 10); gm_set_u32(R(26) + DM_WALK_IDX, 0);
@@ -1041,7 +1041,7 @@ static void dm_controlEx(GM_CTX, gptr self) {
     if (CMPS(R(0), 0) == 0) { ctx->lr = 0x8005CFF0u; dm_stopNonDemoPlayers(GM_PASS); R(0) = 1; gm_set_u32(R(31) + DM_STATE, 1); }
     else if (CMPS(R(0), 1) == 0) {
         ctx->lr = 0x8005D000u; dm_controlAllLanded(GM_PASS);
-        if (CMPS(R(3), 0) != 0) { BL(0x8005D00Cu, fn_80102220); R(0) = 2; gm_set_u32(R(31) + DM_STATE, 2); }
+        if (CMPS(R(3), 0) != 0) { BL(0x8005D00Cu, hle_fn_80102220); R(0) = 2; gm_set_u32(R(31) + DM_STATE, 2); }
     }
     else if (CMPS(R(0), 3) == 0) { R(4) = 2; ctx->lr = 0x8005D020u; dm_setAnimeAll(GM_PASS, R(4)); R(0) = 4; gm_set_u32(R(31) + DM_STATE, 4); }
     else if (CMPS(R(0), 5) == 0) { R(4) = 3; ctx->lr = 0x8005D034u; dm_setAnimeAll(GM_PASS, R(4)); R(0) = 6; gm_set_u32(R(31) + DM_STATE, 6); }

@@ -405,7 +405,7 @@ static void sm_initLoadGame(GM_CTX, gptr self, uint32_t slot) {
         GM_LOOP();
     }
     BL(0x800E1924u, hle_fn_80060EF0);           /* (daPyMng_c, gm_py_mng.c) */
-    BL(0x800E1928u, fn_80102A80);
+    BL(0x800E1928u, hle_fn_80102A80);
     R(11) = sp + 48;
 }
 /* loadQuickSaveData(slot): the slot becomes the one in play, its quick save copied over it */

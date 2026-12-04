@@ -101,7 +101,8 @@ void hle_DoSceneChange__FUsUiUi(ppc_context *ctx, uint8_t *base) {
 }
 void hle_setNextScene__10dScStage_cFUsiQ210dScStage_c6Exit_eQ28dFader_c12fader_type_e(ppc_context *ctx, uint8_t *base) {
     rt_log("scene", "stage exit to scene %u (r4 %08X r5 %08X r6 %08X) from %08X (%s)", ctx->r[3] & 0xFFFF, ctx->r[4], ctx->r[5], ctx->r[6], ctx->lr, rt_func_name(ctx->lr, NULL));
-    orig_setNextScene__10dScStage_cFUsiQ210dScStage_c6Exit_eQ28dFader_c12fader_type_e(ctx, base);
+    void gm_sc_setNextScene(ppc_context *ctx, uint8_t *base);      /* (gm_sc_stage.c: the game's, decompiled) */
+    gm_sc_setNextScene(ctx, base);
 }
 
 /* nw4r::lyt::Layout::CalculateMtx: pane translations can be adjusted here, before the global
