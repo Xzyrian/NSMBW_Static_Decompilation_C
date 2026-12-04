@@ -32,7 +32,7 @@ functions>`: s_stock_quicksave identical (36,608 fields) and identical to its ba
 the goal recipe identical (13,285); d_no_input identical (23,354) and identical to its baseline;
 the Windows compile clean. Follow-up: gm_wm_curve.c and dWmConnect_c's part 1 keep the PowerPC
 branches as gotos (converted by a script, then named) - restructuring them like gm_wm_se.c is
-open (claude/stage6-assignments.md).
+open (an open row in the local coordination notes).
 
 ---
 
@@ -42,7 +42,7 @@ The first stage-6 work done in parallel: agent 1 (its own session, branch `stage
 and two helpers of the coordinating session (dWmLib; the scene classes) each decompiled a range
 of the world map's DOL code from 65ddba1; merged here, 383 functions in all (entries below; each
 worker's notes in `HANDOFF_wm-connect.md`, `HANDOFF_wm-lib.md`, `HANDOFF_scene-classes.md`).
-The assignments are kept in the claude.ai project doc `claude/stage6-assignments.md`.
+The assignments are kept in local coordination notes beside the user's checkout (not in the repo).
 
 - **The merge:** gm_wmc_worldmap.c rebuilt from 65ddba1 without the 162 functions the three
   moved out (51 + 49 + 62); the build lists and hle_funcs.txt take all three sections. Each
