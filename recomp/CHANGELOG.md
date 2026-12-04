@@ -6,6 +6,136 @@ without re-deriving it.
 
 ---
 
+## 2026-12-04 - Claude: stage 6 - three parallel branches merged (the world map's DOL classes)
+
+The first stage-6 work done in parallel: agent 1 (its own session, branch `stage6/wm-connect`)
+and two helpers of the coordinating session (dWmLib; the scene classes) each decompiled a range
+of the world map's DOL code from 65ddba1; merged here, 383 functions in all (entries below; each
+worker's notes in `HANDOFF_wm-connect.md`, `HANDOFF_wm-lib.md`, `HANDOFF_scene-classes.md`).
+The assignments are kept in the claude.ai project doc `claude/stage6-assignments.md`.
+
+- **The merge:** gm_wmc_worldmap.c rebuilt from 65ddba1 without the 162 functions the three
+  moved out (51 + 49 + 62); the build lists and hle_funcs.txt take all three sections. Each
+  branch was built without the others' lists, so five calls by plain symbol to functions another
+  branch now lists switch to their `hle_` entries (gm_wm_demo_actor.c: getPointDir; gm_wm_enemy.c:
+  GetCourseTypeFromCourseNo, GetCurrentPlayResultStatus x2, dCsSeqMng_c::FUN_801017c0;
+  gm_wm_lib.c: fn_800F7400 in fn_800FCDA0's tail call).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 383>`):
+s_stock_quicksave identical (33,140 fields) and identical to its baseline (32,314); the goal
+recipe (1-1 cleared, the world map, 1-2) identical (12,820); d_no_input identical (23,851) and
+identical to its baseline (24,219); the Windows compile of every changed file clean.
+
+---
+
+## 2026-12-04 - Claude: stage 6 - the world map scene's DOL classes decompiled (`gm_sc_stage.c`, `gm_wm_scene.c`, `gm_wm_effect.c`)
+
+The DOL stretch 0x801015A0-0x80103E20: 96 functions native, 62 of them moved out of the
+transliteration gm_wmc_worldmap.c.
+
+- **runtime/gm_sc_stage.c** (new): dProf_getName, dScRestartCrsin_c::startTitle (and the way to the
+  title), dScStage_c's DOL functions - the loop type and the x-position wrap, setChangePosFunc, the
+  course's name lists, the word list, setCollectionCoin, the four replay players of the title's
+  demos (create, play, unload, createReplayDataHeap, the replay file names, the random table),
+  the counts, and setNextScene (after a course: the title, the free modes' results / game over,
+  the ending, the world map); the unit's static object. setNextScene's entry stays rt_lyt.c's (it
+  logs the exit) and calls the native.
+- **runtime/gm_wm_scene.c** (new): dCsSeqMng_c (the cutscene sequence's cut, its name and
+  argument, the requests), dScWMap_c's DOL functions (the next world-map scene, the CS_W%X names,
+  the course types, the world map's state from / to the save game, the "all cleared" flags),
+  dWmBgmSync_c (the world map's animations in step with the music: getAnmRate, the frames); each
+  unit's static object.
+- **runtime/gm_wm_effect.c** (new): dWmEffectManager_c (85 effect entries: create / init /
+  destroy, the frame, playEffect / endEffect, the entries, the effect names) and the two small
+  helpers after it (a timed sine wave, a path follower; by use).
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 96>`; register-exact verify):
+- s_stock_quicksave identical (39,976 fields) and identical to the stage-6 baseline; d_no_input
+  (the title's replays) identical (27,576) and identical to its baseline;
+- register verify over 58 of them on s_stock_quicksave: 0 differences but one second-run artifact
+  (setTitleReplayRandomTable shuffles with the game's random numbers);
+- self-tests 38 x 300 (scstage, wmscene, wmeffect): 0 differences.
+
+**Open:** the goal run not repeated on the final binary; not reached by our inputs: the sine
+wave's start / step and the path follower's movement (self-test only, or not at all), the word
+list's add.
+
+---
+
+## 2026-12-04 - Claude: stage 6 - the world map library, dWmLib, decompiled (`gm_wm_lib.c`)
+
+The world map's library of static functions: the whole unit, 121 functions native,
+0x800F9270-0x800FD570 (with the unit's static object and its destructor). 49 of them were in
+the transliteration gm_wmc_worldmap.c and moved here.
+
+- **runtime/gm_wm_lib.c** (new): route and point names ("R" + start + end, the course of a
+  point name, the Toad house points), the course numbers and types, the map actors of points,
+  screen positions and quarters, the courses' open / clear (normal, secret, Super Guide) /
+  first-clear / failed status in the save file and the play result, the course-cleared update,
+  the Toad houses at the start point, the airship (here, anchored, gone), the enemies' revival
+  counts, directions between points and their vectors, model nodes, the box around the map
+  player, each world's last course, the random course of each world (kept in dInfo_c, picked
+  with dGameCom::rndInt among its cleared courses), the save file's continue point, the unit's
+  static object. Names from NSMBW-Decomp where they exist (the IsCourse* / Get* family,
+  CheckIfSinglePlayer, getPointDir, getModelNodePos ...), otherwise "(by use)".
+- A self-test, RT_GM_SELFTEST=wmlib (run on the world map's first GetClearStatus): the queries
+  over random worlds, courses, point / route names, vectors and directions on the real save
+  file, the world number random (put back).
+- gm_wm_se.c: three calls by the hle names of now-listed functions.
+
+**Verified:** strict A/B against `RT_GM_VERIFY=orig:<the unit>` on s_stock_quicksave identical (40,538 fields), and identical to the stage-6 baseline; register-exact verify 0 differences in every function reached; self-test 73 x 200 0 differences.
+
+**Open:** the random course of a world (0x800FCBB0 and its helpers) appears only with 1-2
+cleared, one player and the world's tower cleared - no input clears a tower, so the pick
+(0x800FCCA0 with dGameCom::rndInt) runs in no test (its counting / search helpers
+are in the self-test); fn_800FD390 (a flag table at 0x80429F50) is in no test; the view box's
+along-z cases only by the self-test.
+
+---
+
+## 2026-12-04 - Claude: stage 6 - the world map's points, routes and enemies: dCsvData_c, dWmDemoActor_c, dWmEnPath_c, dWmEnemy_c and dWmConnect_c's lookups decompiled (`gm_wm_csvdata.c`, `gm_wm_demo_actor.c`, `gm_wm_enemy.c`, `gm_wm_connect.c`)
+
+DOL 0x800F32F0-0x800F926C, 167 functions, all native: the end of d_wm_connect.cpp (dWmConnect_c's
+point lookups) and all of d_wm_csvdata.cpp, d_wm_demo_actor.cpp, d_wm_en_path.cpp and
+d_wm_enemy.cpp, each unit with its static object (`gm_wm_unit.h`). 51 of them were in the
+transliteration gm_wmc_worldmap.c and 16 (the dCsvData_c getters, 11 on as plain GM_HLE, 5 off)
+in gm_d_wm.c; they moved here.
+
+- **runtime/gm_wm_csvdata.c**: dCsvData_c, the world map's point / route data - RouteInfoInit,
+  ReadCsvData (W<n>/pointW<n>[a].csv and routeW<n>[a].csv from the RouteInfo archive, field by
+  field: the point's name and type names - 30 point types and 10 enemy types, "anchor<x|y><n>" -,
+  the points / routes a regular or secret exit opens, the route animations; the sub-routes' names,
+  actions (Shift-JIS names) and flags), addKeyPoint / SetRouteInfo (the map model's "K" / "R"
+  nodes, each route's points found by a depth-limited search over the sub-routes, counted then
+  appended, reversed), the getters.
+- **runtime/gm_wm_demo_actor.c**: dWmDemoActor_c, the base of the map's cutscene actors - the jump
+  (parabola parameters level or not, the demo jump with its scale ramp), turn and arrival tests,
+  the shadow model, the ground height on a route, the cutscene manager's queries. Its float code
+  follows the PowerPC instruction for instruction.
+- **runtime/gm_wm_enemy.c**: dWmEnemy_c, the base of the map's enemies - the path set-up and the
+  enemy info, the modes (a member-function-pointer table), the wait / walk to the next point (stop
+  and through points), the chase of a walking player, the hits (star / cutscene), the cutscene
+  commands (walk, anger, lose, chase), the BGM dance sync, the walk sound and effect.
+- **runtime/gm_wm_connect.c**: dWmConnect_c::GetPointFromIndex and the neighbour lookups;
+  dWmEnPath_c, an enemy's path over the points (init by names, stepping and turning at the ends).
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 167>`; register-exact verify):
+s_stock_quicksave (39,467 fields), s_stock_1-1 (19,286), d_no_input (18,260) and the goal recipe
+(14,177: 1-1 cleared, the world map, 1-2) identical; register verify over 84 functions reached
+(7.1 million calls): 0 differences but second-run artifacts in ModelCalc / execute (poll counts:
+the doubled animation / frame), DrawShadow (its draw entry registered twice) and csCommand /
+doWalk (sound / effect handles); self-tests 89 entries (wmconnect, wmenpath, wmcsv, wmdemo,
+wmenemy), 2,040,774 verified calls, 0 different.
+
+**Open:** dWmConnect_c's first 11 functions (0x800F2AF0-0x800F3270) are outside this range and not
+native; reached by no input (and not pure enough for the self-test): dWmEnemy_c's wait-walk,
+anger, lose / star-lose, chase and BGM-dance modes and their virtuals' tail calls (they need a map
+whose enemy walks or a lose / anger cutscene: World 2+ after a clear, a star), demoJump,
+getCurrentPointInfo, IsRandomWalk, GetNextIndex, the base `IsPlayerComing`; and the
+recursive route searches only by the A/B's map loads.
+
+---
+
 ## 2026-12-03 - Claude: stage 6 - the world map's sounds, dWmSeManager_c, decompiled (`gm_wm_se.c`)
 
 The world map's sound-effect manager (1,596 bytes, made by the world map scene): all 34

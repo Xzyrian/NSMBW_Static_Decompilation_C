@@ -22,7 +22,9 @@
 > input up to 88 s and `RT_WARP=0,1,0,255`). World-map sounds of kinds 2-6 (none of these
 > inputs plays one): `RT_TEST_WMSE=frame,sound[;...]` (dWmSeManager_c::playSound at the map
 > player; the world map's update runs from frame ~1,533 of s_stock_1-1 until ~6,200, e.g.
-> `2000,30;2060,72;2120,78;2180,86;2240,107;2300,117`). Baseline for these: the same binary with
+> `2000,30;2060,72;2120,78;2180,86;2240,107;2300,117`). The world map's self-tests
+> (`RT_GM_SELFTEST=wmse,wmlib,wmconnect,wmenpath,wmcsv,wmdemo,wmenemy,scstage,wmscene,wmeffect`) run
+> on the world map or at boot: s_stock_1-1 or s_stock_quicksave reach them. Baseline for these: the same binary with
 > `RT_GM_VERIFY=orig:<the functions>`.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with

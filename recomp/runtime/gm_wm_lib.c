@@ -1862,7 +1862,7 @@ GM_HLE_INT (fn_800FCAF0, 0, 0)          { wl_towerClear(GM_PASS, 0x800FCAF0u, 0)
 GM_HLE_INT (fn_800FCB50, 0, 0)          { wl_towerClear(GM_PASS, 0x800FCB50u, 1); }
 GM_HLE_INT (fn_800FCBB0, 0, 0)          { wl_rndUpdate(GM_PASS); }
 GM_HLE_INT (fn_800FCCA0, 0, 0)          { wl_rndPick(GM_PASS); }
-GM_HLE_INT (fn_800FCDA0, 0, 0)          { fn_800F7400(ctx, base); }
+GM_HLE_INT (fn_800FCDA0, 0, 0)          { hle_fn_800F7400(ctx, base); }
 GM_HLE_VOID(fn_800FCDB0, 0, 0)          { wl_rndSeenClear(GM_PASS); }
 GM_HLE_INT (fn_800FCDC0, 0, 0)          { wl_rndChange(GM_PASS); }
 GM_HLE_INT (fn_800FCE60, 0, 0)          { wl_rndCount(GM_PASS); }

@@ -445,7 +445,7 @@ static void da_adjustHeightBase(GM_CTX) {
     I2_FN(0x800F6CD0u);
     const int neg = CMPS(R(6), 0) < 0;
     NV_R(31, R(6)); NV_R(30, R(5)); NV_R(29, R(4)); NV_R(28, R(3));
-    if (neg) { R(3) = R(29); R(4) = R(30); BL(0x800F6D10u, getPointDir__6dWmLibFRC7mVec3_cRC7mVec3_c_800FC1F0); NV_R(31, R(3)); }
+    if (neg) { R(3) = R(29); R(4) = R(30); BL(0x800F6D10u, hle_getPointDir__6dWmLibFRC7mVec3_cRC7mVec3_c); NV_R(31, R(3)); }
     R(3) = R(28); R(4) = R(29); R(5) = R(30); R(6) = R(31);
     BL(0x800F6D28u, hle_fn_800F6B50);
     R(3) = R(28); R(4) = R(31);

@@ -175,12 +175,12 @@ static void en_vtail(GM_CTX, uint32_t slot) {
 static void en_isEnemyWalk(GM_CTX) {
     I2_FN(0x800F7400u);
     R(3) = gm_u32(INFO_P); R(3) = gm_u32(R(3) + INFO_COURSE);
-    BL(0x800F741Cu, GetCourseTypeFromCourseNo__6dWmLibFi_800F9840);
+    BL(0x800F741Cu, hle_GetCourseTypeFromCourseNo__6dWmLibFi);
     R(4) = gm_u8(WORLD_NO); NV_R(31, R(3)); R(0) = gm_u8(PREV_WORLD_NO);
     int ok = CMPU(R(4), R(0)) == 0;
     if (ok) { R(3) = gm_u8(SCENE_NO); R(0) = gm_u8(PREV_SCENE_NO); ok = CMPU(R(3), R(0)) == 0; }
-    if (ok) { BL(0x800F7444u, GetCurrentPlayResultStatus__6dWmLibFv_800FAB70); ok = CMPS(R(3), RESULT_NONE) != 0; }
-    if (ok) { BL(0x800F7450u, GetCurrentPlayResultStatus__6dWmLibFv_800FAB70); ok = CMPS(R(3), RESULT_9) != 0; }
+    if (ok) { BL(0x800F7444u, hle_GetCurrentPlayResultStatus__6dWmLibFv); ok = CMPS(R(3), RESULT_NONE) != 0; }
+    if (ok) { BL(0x800F7450u, hle_GetCurrentPlayResultStatus__6dWmLibFv); ok = CMPS(R(3), RESULT_9) != 0; }
     if (ok) { R(0) = R(31) - COURSE_STILL_FIRST; ok = CMPU(R(0), COURSE_STILL_SPAN) > 0; }
     if (ok) ok = CMPS(R(31), COURSE_KINOKO_START) != 0;
     if (ok) ok = CMPS(R(31), COURSE_PEACH) != 0;
@@ -880,7 +880,7 @@ static void en_IsHitToMovePlayer(GM_CTX) {
 /* the hit cutscene started (r29 the enemy), the walk sound ended */
 static void en_hit_cut(GM_CTX, uint32_t ra, uint32_t ra2) {
     R(3) = gm_u32(CS_SEQ_MNG_P); R(5) = R(29); R(4) = CS_ENEMY_HIT; R(6) = 0; R(7) = CS_ENEMY_HIT_FLAG;
-    BL(ra, FUN_801017c0__11dCsSeqMng_cFQ211dCsSeqMng_c10CUTSCENE_eP14dWmDemoActor_cPvi_801016B0);
+    BL(ra, hle_FUN_801017c0__11dCsSeqMng_cFQ211dCsSeqMng_c10CUTSCENE_eP14dWmDemoActor_cPvi);
     R(3) = R(29); BL(ra2, hle_fn_800F8A80); R(3) = 1;
 }
 /* 0x800F8F70 CheckIsHitToPlayer(): a hit: with the player's star the enemy dies, else the hit
