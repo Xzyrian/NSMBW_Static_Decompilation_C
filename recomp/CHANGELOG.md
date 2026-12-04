@@ -6,6 +6,36 @@ without re-deriving it.
 
 ---
 
+## 2026-12-04 - Claude: stage 6 - dWmConnect_c whole, and the world map's curve after dWmSeManager_c (`gm_wm_connect.c`, `gm_wm_curve.c`)
+
+DOL 0x800F2AD0-0x800F32F0 and 0x80105FD0-0x80106DEC, 26 functions native: dWmConnect_c's
+construction (create from the CSV data and the map model: the 192 points, their neighbours by
+direction, the links' route actions, the course numbers; the lookups by name) - with wm-connect,
+the whole class in gm_wm_connect.c -, d_wm_actor.cpp's static destroy, and the unit after
+dWmSeManager_c: a curve through control points sampled by distance (by use: a cubic per segment,
+the end points extrapolated; used by the map objects of d_basesNP and the boss module). 8 moved
+out of gm_wmc_worldmap.c. Written by converting the recompiled bodies with a script and naming
+them; tools/gm_prologues.py covers 0x800F2A60-0x800F32F0 now.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<wm-connect's and these 193>`; register-exact
+verify): s_stock_quicksave, s_stock_1-1, d_no_input and the goal recipe identical (39,325 / 19,502 / 13,511 / 12,110 fields);
+self-tests 103 entries (wmcurve new), 1.98 million verified calls, 0 different but a NaN's sign in
+a scratch register on random data.
+
+**Open:** see below.
+
+**Merged into main_working** (on top of the three parallel branches): one call by plain symbol to
+dWmLib's GetCourseNoFromPointName, now listed, switched to its `hle_` entry (gm_wm_connect.c,
+twice); gm_wmc_worldmap.c and hle_funcs.txt rebuilt from main_working with the 8 functions
+moved. Verified on the merged build against `RT_GM_VERIFY=orig:<all 409 stage-6 world-map
+functions>`: s_stock_quicksave identical (36,608 fields) and identical to its baseline (32,314);
+the goal recipe identical (13,285); d_no_input identical (23,354) and identical to its baseline;
+the Windows compile clean. Follow-up: gm_wm_curve.c and dWmConnect_c's part 1 keep the PowerPC
+branches as gotos (converted by a script, then named) - restructuring them like gm_wm_se.c is
+open (claude/stage6-assignments.md).
+
+---
+
 ## 2026-12-04 - Claude: stage 6 - three parallel branches merged (the world map's DOL classes)
 
 The first stage-6 work done in parallel: agent 1 (its own session, branch `stage6/wm-connect`)
