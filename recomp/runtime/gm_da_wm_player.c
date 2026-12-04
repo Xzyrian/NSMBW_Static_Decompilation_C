@@ -460,7 +460,7 @@ static void wp_195690(GM_CTX) {
         GM_LOOP();
         R(3) = R(31);
         R(4) = R(28);
-        BL(0x80902E7Cu, fn_2_181B10_808EF2C0);
+        BL(0x80902E7Cu, hle_fn_2_181B10);
         if (CMPS(R(3), 0) != 0) {
             if (CMPS(R(29), 0) != 0) {
                 cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
@@ -468,7 +468,7 @@ static void wp_195690(GM_CTX) {
                 gm_set_u8(R(31) + 292, (uint8_t)R(0));
                 if (CR_BIT(ctx, 2)) break;
                 R(3) = R(31);
-                BL(0x80902EA4u, fn_2_181B70_808EF320);
+                BL(0x80902EA4u, hle_fn_2_181B70);
                 break;
             }
             R(0) = 0;
@@ -491,7 +491,7 @@ static void wp_195730(GM_CTX) {
         GM_LOOP();
         R(3) = R(31);
         R(4) = R(28);
-        BL(0x80902F1Cu, fn_2_181B10_808EF2C0);
+        BL(0x80902F1Cu, hle_fn_2_181B10);
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(R(31) + 460);
             R(4) = R(29);
@@ -3859,7 +3859,7 @@ static void proc_9(GM_CTX) {
                 R(3) = R(30);
                 R(5) = gm_u32(R(31) + 560);
                 R(6) = 0;
-                BL(0x809060A8u, fn_2_17F2A0_808ECA50);
+                BL(0x809060A8u, hle_fn_2_17F2A0);
                 NV_R(30, gm_u32(R(30) + 388));
             }
         }
@@ -4925,7 +4925,7 @@ static void wp_1998b0(GM_CTX) {
         if (CMPS(R(31), 0) == 0) break;
         GM_LOOP();
         R(3) = R(31);
-        BL(0x809070C0u, fn_2_17E4C0_808EBC70);
+        BL(0x809070C0u, hle_fn_2_17E4C0);
         NV_R(31, gm_u32(R(31) + 388));
     }
 }
@@ -6567,7 +6567,7 @@ static void wp_19b1e0(GM_CTX) {
     NV_R(29, R(4));
     NV_R(28, R(3));
     R(4) = gm_u32(WM_MAP_P);
-    BL(0x809089C0u, fn_2_175740_808E2EF0);
+    BL(0x809089C0u, hle_fn_2_175740);
     R(3) = R(29);
     BL(0x809089C8u, hle_fn_2_19B0B0);
     if (CMPS(R(3), 0) == 0) {
@@ -6619,7 +6619,7 @@ static void wp_19b2d0(GM_CTX) {
     NV_R(31, R(3));
     R(3) = sp + 20;
     R(4) = gm_u32(R(4) - 24180);
-    BL(0x80908AB0u, fn_2_175740_808E2EF0);
+    BL(0x80908AB0u, hle_fn_2_175740);
     LFS(1, sp + 20);
     R(3) = R(31);
     STFS(R(31) + 508, 1);
@@ -6740,7 +6740,7 @@ static void wp_19b490(GM_CTX) {
         GM_LOOP();
         R(4) = gm_u32(R(30) + 556);
         R(3) = R(31);
-        BL(0x80908CACu, fn_2_181B90_808EF340);
+        BL(0x80908CACu, hle_fn_2_181B90);
         NV_R(31, gm_u32(R(31) + 388));
     }
     R(0) = gm_u32(R(30) + 556);
@@ -7120,7 +7120,7 @@ static void wp_19baf0(GM_CTX) {
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(29);
             R(4) = R(30);
-            BL(0x8090933Cu, fn_2_181BF0_808EF3A0);
+            BL(0x8090933Cu, hle_fn_2_181BF0);
         }
         NV_R(29, gm_u32(R(29) + 388));
     }
@@ -7211,7 +7211,7 @@ static void wp_19bcd0(GM_CTX) {
         R(0) = gm_u8(R(30) + 292);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(30);
-            BL(0x809094CCu, fn_2_181B30_808EF2E0);
+            BL(0x809094CCu, hle_fn_2_181B30);
             R(3) = R(31) | R(3);
             R(0) = (uint32_t)-(int32_t)R(3);
             R(0) = R(0) | R(3);
@@ -8081,7 +8081,7 @@ static void cs_begin(GM_CTX) {
         R(4) = 0x80430000u;
         R(3) = sp + 132;
         R(4) = gm_u32(R(4) - 24180);
-        BL(0x8090A19Cu, fn_2_175740_808E2EF0);
+        BL(0x8090A19Cu, hle_fn_2_175740);
         R(3) = R(28);
         R(4) = R(28) + 172;
         R(5) = sp + 132;
@@ -9706,7 +9706,7 @@ static void wp_19df10(GM_CTX) {
         R(3) = R(30);
         R(4) = R(28);
         R(5) = R(29);
-        BL(0x8090B700u, fn_2_17D110_808EA8C0);
+        BL(0x8090B700u, hle_fn_2_17D110);
         NV_R(30, gm_u32(R(30) + 388));
     }
     LFS(2, R(28) + 0);
@@ -9808,7 +9808,7 @@ static void wp_19e0c0(GM_CTX) {
         R(0) = gm_u8(R(31) + 292);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(31);
-            BL(0x8090B8ACu, fn_2_17D220_808EA9D0);
+            BL(0x8090B8ACu, hle_fn_2_17D220);
             R(3) = R(30) & R(3);
             R(0) = (uint32_t)-(int32_t)R(3);
             R(0) = R(0) | R(3);

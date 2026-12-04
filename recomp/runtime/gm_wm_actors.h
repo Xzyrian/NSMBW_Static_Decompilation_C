@@ -39,3 +39,5 @@ void gm_wmobj_selftest(GM_CTX);
 void gm_wmpath_selftest(GM_CTX);
 void gm_yoshimdl_selftest(GM_CTX);
 void gm_wmmap_selftest(GM_CTX);
+/* (gm_da_wm_subplayer.c's: run from gm_da_wm_map.c's hook, RT_GM_SELFTEST=wmsub) */
+void gm_wmsub_selftest(GM_CTX);
