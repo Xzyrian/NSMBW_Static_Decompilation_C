@@ -1356,7 +1356,7 @@ static void wl_viewBox(GM_CTX) {
     gptr sp = gm_frame_sp;
     ctx->f[31].u = ctx->f[2].u; ctx->f[30].u = ctx->f[1].u;
     NV_R(30, R(3)); NV_R(31, gm_u32(WM_PLAYER_P));
-    BL(0x800FC5F8u, fn_80100940);
+    BL(0x800FC5F8u, hle_fn_80100940);
     R(0) = gm_u32(R(31) + WM_PLY_DIR); LF(4, R(31) + WM_PLY_POS + 8); LF(2, R(31) + WM_PLY_POS + 4);
     LF(5, R(31) + WM_PLY_POS);
     STF(sp + 20, 5); STF(sp + 24, 2); STF(sp + 28, 4); STF(sp + 8, 5); STF(sp + 12, 2); STF(sp + 16, 4);

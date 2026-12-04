@@ -894,9 +894,9 @@ static void en_CheckIsHitToPlayer(GM_CTX) {
     if (!hit) hit = CMPS(R(3), 0) != 0;
     if (hit) {
         R(0) = 1; gm_set_u8(R(29) + EN_HIT_PLAYER, 1);
-        BL(0x800F8FC8u, isPlayerStarMode__12daWmPlayer_cFv_80101090);
+        BL(0x800F8FC8u, hle_isPlayerStarMode__12daWmPlayer_cFv);
         if (CMPS(R(3), 0) != 0) {
-            R(3) = gm_u32(WM_PLAYER_P); R(4) = R(29); BL(0x800F8FDCu, setEnemyDieByStar__12daWmPlayer_cFP10dWmEnemy_c_80101170);
+            R(3) = gm_u32(WM_PLAYER_P); R(4) = R(29); BL(0x800F8FDCu, hle_setEnemyDieByStar__12daWmPlayer_cFP10dWmEnemy_c);
             R(3) = R(29); BL(0x800F8FE4u, hle_fn_800F8A80); R(3) = 1; return;
         }
     }
