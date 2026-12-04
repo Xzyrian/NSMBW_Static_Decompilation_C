@@ -14,7 +14,8 @@
  * segments, then the samples.
  *
  * Written by converting the recompiled bodies with a script (frames as I2_FN, calls as BL, the
- * float code instruction for instruction) and naming them: the PowerPC branches stay gotos.
+ * float code instruction for instruction) and naming them; the branches were then restructured
+ * by a second script (wm-restructure: loops, if / else, guard flags - no PowerPC-branch gotos).
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
 #include "gm_wm_unit.h"
 RT_STATE_FILE                                   /* (game code: its variables are part of a save state) */
@@ -79,98 +80,97 @@ static void cu_ctor(GM_CTX) {
     gm_set_u32(R(3) + 8, R(4));
     gm_set_u32(R(3) + 12, R(5));
     STFS(R(3) + 16, 1);
-    if (CR_BIT(ctx, 2)) goto L_80106168;
-    R(23) = R(4) + 1;
-    R(3) = ((int32_t)R(23) * SEG_SIZE);
-    R(3) = R(3) + 16;
-    BL(0x80106024u, __nwa__FUl_802B9250);
-    R(5) = 0x80100000u;
-    R(7) = R(23);
-    R(5) = CU_SEG_DTOR;
-    R(4) = 0;
-    R(6) = SEG_SIZE;
-    BL(0x8010603Cu, __construct_new_array_802DC7E0);
-    R(4) = gm_u32(R(26) + CU_NUM);
-    gm_set_u32(R(26) + CU_SEGS, R(3));
-    R(23) = R(4) + 2;
-    R(3) = ((int32_t)R(23) * VEC_SIZE);
-    R(3) = R(3) + 16;
-    BL(0x80106054u, __nwa__FUl_802B9250);
-    R(4) = 0x80010000u;
-    R(5) = 0x80010000u;
-    R(7) = R(23);
-    R(6) = VEC_SIZE;
-    R(4) = VEC_CTOR;
-    R(5) = VEC_DTOR;
-    BL(0x80106070u, __construct_new_array_802DC7E0);
-    R(4) = 0x80370000u;
-    gm_set_u32(R(26) + CU_POINTS, R(3));
-    R(3) = VEC_ZERO;
-    R(7) = 0;
-    R(6) = 0;
-    goto L_801060B0;
-L_80106088:;
-    R(0) = gm_u32(R(26) + CU_POINTS);
-    R(7) = R(7) + 1;
-    LFS(0, VEC_ZERO);
-    STFS(R(6) + R(0), 0);
-    R(5) = R(0) + R(6);
-    R(6) = R(6) + 12;
-    LFS(0, R(3) + 4);
-    STFS(R(5) + 4, 0);
-    LFS(0, R(3) + 8);
-    STFS(R(5) + 8, 0);
-L_801060B0:;
-    R(5) = gm_u32(R(26) + CU_NUM);
-    R(0) = R(5) + 2;
-    cr_cmp_s(ctx, 0, (int32_t)R(7), (int32_t)R(0));
-    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_80106088; }
-    { uint32_t a_ = R(5); R(0) = a_ + 0x1u; ctx->xer_ca = R(0) < a_; }
-    CR0(ctx, R(0));
-    R(28) = 0;
-    if (!CR_BIT(ctx, 1)) goto L_80106168;
-    R(3) = ((int32_t)R(27) * VEC_SIZE);
-    LFS(31, F_ZERO);
-    R(30) = rotl32(R(27), 2) & 0xFFFFFFFCu;
-    R(31) = 0;
-    R(29) = R(3) + 16;
-    R(23) = 0x80010000u;
-    R(24) = 0x80010000u;
-    R(25) = 0;
-    goto L_80106158;
-L_801060F0:;
-    R(0) = gm_u32(R(26) + CU_SEGS);
-    R(5) = R(28) + 1;
-    R(3) = R(30);
-    R(4) = R(0) + R(31);
-    gm_set_u32(R(4) + 4, R(5));
-    BL(0x80106108u, __nwa__FUl_802B9250);
-    R(0) = gm_u32(R(26) + CU_SEGS);
-    R(4) = R(0) + R(31);
-    gm_set_u32(R(4) + 8, R(3));
-    R(3) = R(29);
-    R(0) = gm_u32(R(26) + CU_SEGS);
-    R(4) = R(0) + R(31);
-    STFS(R(4) + 12, 31);
-    BL(0x80106128u, __nwa__FUl_802B9250);
-    R(7) = R(27);
-    R(4) = VEC_CTOR;
-    R(5) = VEC_DTOR;
-    R(6) = VEC_SIZE;
-    BL(0x8010613Cu, __construct_new_array_802DC7E0);
-    R(0) = gm_u32(R(26) + CU_SEGS);
-    R(28) = R(28) + 1;
-    R(4) = R(0) + R(31);
-    gm_set_u32(R(4) + 16, R(3));
-    R(3) = gm_u32(R(26) + CU_SEGS);
-    gm_set_u32(R(3) + R(31), R(25));
-    R(31) = R(31) + 20;
-L_80106158:;
-    R(3) = gm_u32(R(26) + CU_NUM);
-    R(0) = R(3) + 1;
-    cr_cmp_s(ctx, 0, (int32_t)R(28), (int32_t)R(0));
-    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_801060F0; }
-L_80106168:;
+    if (!CR_BIT(ctx, 2)) {
+        R(23) = R(4) + 1;
+        R(3) = ((int32_t)R(23) * SEG_SIZE);
+        R(3) = R(3) + 16;
+        BL(0x80106024u, __nwa__FUl_802B9250);
+        R(5) = 0x80100000u;
+        R(7) = R(23);
+        R(5) = CU_SEG_DTOR;
+        R(4) = 0;
+        R(6) = SEG_SIZE;
+        BL(0x8010603Cu, __construct_new_array_802DC7E0);
+        R(4) = gm_u32(R(26) + CU_NUM);
+        gm_set_u32(R(26) + CU_SEGS, R(3));
+        R(23) = R(4) + 2;
+        R(3) = ((int32_t)R(23) * VEC_SIZE);
+        R(3) = R(3) + 16;
+        BL(0x80106054u, __nwa__FUl_802B9250);
+        R(4) = 0x80010000u;
+        R(5) = 0x80010000u;
+        R(7) = R(23);
+        R(6) = VEC_SIZE;
+        R(4) = VEC_CTOR;
+        R(5) = VEC_DTOR;
+        BL(0x80106070u, __construct_new_array_802DC7E0);
+        R(4) = 0x80370000u;
+        gm_set_u32(R(26) + CU_POINTS, R(3));
+        R(3) = VEC_ZERO;
+        R(7) = 0;
+        R(6) = 0;
+        for (;;) {
+            R(5) = gm_u32(R(26) + CU_NUM);
+            R(0) = R(5) + 2;
+            if (CMPS(R(7), R(0)) >= 0) break;
+            GM_LOOP();
+            R(0) = gm_u32(R(26) + CU_POINTS);
+            R(7) = R(7) + 1;
+            LFS(0, VEC_ZERO);
+            STFS(R(6) + R(0), 0);
+            R(5) = R(0) + R(6);
+            R(6) = R(6) + 12;
+            LFS(0, R(3) + 4);
+            STFS(R(5) + 4, 0);
+            LFS(0, R(3) + 8);
+            STFS(R(5) + 8, 0);
+        }
+        { uint32_t a_ = R(5); R(0) = a_ + 0x1u; ctx->xer_ca = R(0) < a_; }
+        CR0(ctx, R(0));
+        R(28) = 0;
+        if (CR_BIT(ctx, 1)) {
+            R(3) = ((int32_t)R(27) * VEC_SIZE);
+            LFS(31, F_ZERO);
+            R(30) = rotl32(R(27), 2) & 0xFFFFFFFCu;
+            R(31) = 0;
+            R(29) = R(3) + 16;
+            R(23) = 0x80010000u;
+            R(24) = 0x80010000u;
+            R(25) = 0;
+            for (;;) {
+                R(3) = gm_u32(R(26) + CU_NUM);
+                R(0) = R(3) + 1;
+                if (CMPS(R(28), R(0)) >= 0) break;
+                GM_LOOP();
+                R(0) = gm_u32(R(26) + CU_SEGS);
+                R(5) = R(28) + 1;
+                R(3) = R(30);
+                R(4) = R(0) + R(31);
+                gm_set_u32(R(4) + 4, R(5));
+                BL(0x80106108u, __nwa__FUl_802B9250);
+                R(0) = gm_u32(R(26) + CU_SEGS);
+                R(4) = R(0) + R(31);
+                gm_set_u32(R(4) + 8, R(3));
+                R(3) = R(29);
+                R(0) = gm_u32(R(26) + CU_SEGS);
+                R(4) = R(0) + R(31);
+                STFS(R(4) + 12, 31);
+                BL(0x80106128u, __nwa__FUl_802B9250);
+                R(7) = R(27);
+                R(4) = VEC_CTOR;
+                R(5) = VEC_DTOR;
+                R(6) = VEC_SIZE;
+                BL(0x8010613Cu, __construct_new_array_802DC7E0);
+                R(0) = gm_u32(R(26) + CU_SEGS);
+                R(28) = R(28) + 1;
+                R(4) = R(0) + R(31);
+                gm_set_u32(R(4) + 16, R(3));
+                R(3) = gm_u32(R(26) + CU_SEGS);
+                gm_set_u32(R(3) + R(31), R(25));
+                R(31) = R(31) + 20;
+            }
+        }
+    }
     R(3) = R(26);
     R(11) = sp + 48;
     return;
@@ -182,18 +182,18 @@ static void cu_seg_dtor(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     R(31) = R(4);
     R(30) = R(3);
-    if (CR_BIT(ctx, 2)) goto L_801061DC;
-    R(3) = gm_u32(R(3) + SEG_DIST);
-    BL(0x801061BCu, hle___dla__FPv);
-    R(4) = 0x80010000u;
-    R(3) = gm_u32(R(30) + SEG_POS);
-    R(4) = VEC_DTOR;
-    BL(0x801061CCu, __destroy_new_array_802DCB10);
-    cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
-    if (!CR_BIT(ctx, 1)) goto L_801061DC;
-    R(3) = R(30);
-    BL(0x801061DCu, __dl__FPv_802B9280);
-L_801061DC:;
+    if (!CR_BIT(ctx, 2)) {
+        R(3) = gm_u32(R(3) + SEG_DIST);
+        BL(0x801061BCu, hle___dla__FPv);
+        R(4) = 0x80010000u;
+        R(3) = gm_u32(R(30) + SEG_POS);
+        R(4) = VEC_DTOR;
+        BL(0x801061CCu, __destroy_new_array_802DCB10);
+        if (CMPS(R(31), 0) > 0) {
+            R(3) = R(30);
+            BL(0x801061DCu, __dl__FPv_802B9280);
+        }
+    }
     R(3) = R(30);
     return;
 }
@@ -204,26 +204,24 @@ static void cu_dtor(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     R(31) = R(4);
     R(30) = R(3);
-    if (CR_BIT(ctx, 2)) goto L_80106264;
-    R(3) = gm_u32(R(3) + CU_POINTS);
-    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
-    if (CR_BIT(ctx, 2)) goto L_8010623C;
-    R(4) = 0x80010000u;
-    R(4) = VEC_DTOR;
-    BL(0x8010623Cu, __destroy_new_array_802DCB10);
-L_8010623C:;
-    R(3) = gm_u32(R(30) + CU_SEGS);
-    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
-    if (CR_BIT(ctx, 2)) goto L_80106254;
-    R(4) = 0x80100000u;
-    R(4) = CU_SEG_DTOR;
-    BL(0x80106254u, __destroy_new_array_802DCB10);
-L_80106254:;
-    cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
-    if (!CR_BIT(ctx, 1)) goto L_80106264;
-    R(3) = R(30);
-    BL(0x80106264u, __dl__FPv_802B9280);
-L_80106264:;
+    if (!CR_BIT(ctx, 2)) {
+        R(3) = gm_u32(R(3) + CU_POINTS);
+        if (CMPS(R(3), 0) != 0) {
+            R(4) = 0x80010000u;
+            R(4) = VEC_DTOR;
+            BL(0x8010623Cu, __destroy_new_array_802DCB10);
+        }
+        R(3) = gm_u32(R(30) + CU_SEGS);
+        if (CMPS(R(3), 0) != 0) {
+            R(4) = 0x80100000u;
+            R(4) = CU_SEG_DTOR;
+            BL(0x80106254u, __destroy_new_array_802DCB10);
+        }
+        if (CMPS(R(31), 0) > 0) {
+            R(3) = R(30);
+            BL(0x80106264u, __dl__FPv_802B9280);
+        }
+    }
     R(3) = R(30);
     return;
 }
@@ -252,209 +250,205 @@ static void cu_calc(GM_CTX) {
     LFS(1, R(5) + 0);
     R(0) = 0;
     cr_fcmp(ctx, 0, F(1), F(0));
-    if (!CR_BIT(ctx, 2)) goto L_80106324;
-    R(3) = VEC_ZERO;
-    LFS(1, R(5) + 4);
-    LFS(0, R(3) + 4);
-    cr_fcmp(ctx, 0, F(1), F(0));
-    if (!CR_BIT(ctx, 2)) goto L_80106324;
-    LFS(1, R(5) + 8);
-    LFS(0, R(3) + 8);
-    cr_fcmp(ctx, 0, F(1), F(0));
-    if (!CR_BIT(ctx, 2)) goto L_80106324;
-    R(0) = 1;
-L_80106324:;
-    cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
-    if (CR_BIT(ctx, 2)) goto L_80106334;
-    R(3) = R(20);
-    BL(0x80106334u, hle_fn_801068B0);
-L_80106334:;
+    if (CR_BIT(ctx, 2)) {
+        R(3) = VEC_ZERO;
+        LFS(1, R(5) + 4);
+        LFS(0, R(3) + 4);
+        cr_fcmp(ctx, 0, F(1), F(0));
+        if (CR_BIT(ctx, 2)) {
+            LFS(1, R(5) + 8);
+            LFS(0, R(3) + 8);
+            cr_fcmp(ctx, 0, F(1), F(0));
+            if (CR_BIT(ctx, 2)) {
+                R(0) = 1;
+            }
+        }
+    }
+    if (CMPS(R(0), 0) != 0) {
+        R(3) = R(20);
+        BL(0x80106334u, hle_fn_801068B0);
+    }
     R(0) = gm_u32(R(20) + CU_NUM);
     R(22) = 1;
     LFS(29, F_MONE);
-    cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
-    if (!CR_BIT(ctx, 1)) goto L_801063BC;
-    R(21) = 12;
-    goto L_801063B0;
-L_80106350:;
-    R(0) = R(22) + 1;
-    R(4) = gm_u32(R(20) + CU_POINTS);
-    R(0) = ((int32_t)R(0) * VEC_SIZE);
-    R(3) = sp + 44;
-    R(5) = R(4) + R(21);
-    LFS(0, R(5) + 8);
-    R(4) = R(4) + R(0);
-    LFS(2, R(5) + 4);
-    LFS(4, R(4) + 8);
-    LFS(3, R(4) + 4);
-    FS(4, F(4) - F(0));
-    LFS(1, R(4) + 0);
-    LFS(0, R(5) + 0);
-    FS(2, F(3) - F(2));
-    FS(0, F(1) - F(0));
-    STFS(sp + 48, 2);
-    STFS(sp + 44, 0);
-    STFS(sp + 52, 4);
-    BL(0x8010639Cu, PSVECMag_801C14C0);
-    cr_fcmp(ctx, 0, F(1), F(29));
-    if (!CR_BIT(ctx, 1)) goto L_801063A8;
-    FU(29) = FU(1);
-L_801063A8:;
-    R(21) = R(21) + 12;
-    R(22) = R(22) + 1;
-L_801063B0:;
-    R(0) = gm_u32(R(20) + CU_NUM);
-    cr_cmp_s(ctx, 0, (int32_t)R(22), (int32_t)R(0));
-    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_80106350; }
-L_801063BC:;
+    if (CMPS(R(0), 1) > 0) {
+        R(21) = 12;
+        for (;;) {
+            R(0) = gm_u32(R(20) + CU_NUM);
+            if (CMPS(R(22), R(0)) >= 0) break;
+            GM_LOOP();
+            R(0) = R(22) + 1;
+            R(4) = gm_u32(R(20) + CU_POINTS);
+            R(0) = ((int32_t)R(0) * VEC_SIZE);
+            R(3) = sp + 44;
+            R(5) = R(4) + R(21);
+            LFS(0, R(5) + 8);
+            R(4) = R(4) + R(0);
+            LFS(2, R(5) + 4);
+            LFS(4, R(4) + 8);
+            LFS(3, R(4) + 4);
+            FS(4, F(4) - F(0));
+            LFS(1, R(4) + 0);
+            LFS(0, R(5) + 0);
+            FS(2, F(3) - F(2));
+            FS(0, F(1) - F(0));
+            STFS(sp + 48, 2);
+            STFS(sp + 44, 0);
+            STFS(sp + 52, 4);
+            BL(0x8010639Cu, PSVECMag_801C14C0);
+            cr_fcmp(ctx, 0, F(1), F(29));
+            if (CR_BIT(ctx, 1)) {
+                FU(29) = FU(1);
+            }
+            R(21) = R(21) + 12;
+            R(22) = R(22) + 1;
+        }
+    }
     R(0) = gm_u32(R(20) + CU_NUM);
     R(23) = 1;
     LFS(30, F_ZERO);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
     STFS(R(20) + CU_LEN, 30);
-    if (!CR_BIT(ctx, 1)) goto L_801065F0;
-    { uint32_t ea_ = (D_I2F); FU(31) = ld64(base, ea_); }
-    R(28) = 12;
-    R(27) = 20;
-    R(30) = I2F_HI;
-    R(29) = 0;
-    goto L_801065E4;
-L_801063EC:;
-    R(0) = R(23) + 1;
-    R(4) = gm_u32(R(20) + CU_POINTS);
-    R(0) = ((int32_t)R(0) * VEC_SIZE);
-    R(3) = gm_u32(R(20) + CU_DIV);
-    R(5) = R(4) + R(28);
-    R(22) = R(3) - 1;
-    LFS(0, R(5) + 8);
-    R(4) = R(4) + R(0);
-    LFS(1, R(4) + 8);
-    R(3) = sp + 32;
-    LFS(3, R(4) + 4);
-    FS(4, F(1) - F(0));
-    LFS(2, R(5) + 4);
-    LFS(1, R(4) + 0);
-    LFS(0, R(5) + 0);
-    FS(2, F(3) - F(2));
-    FS(0, F(1) - F(0));
-    STFS(sp + 36, 2);
-    STFS(sp + 32, 0);
-    STFS(sp + 40, 4);
-    BL(0x80106440u, PSVECMag_801C14C0);
-    FS(0, F(1) / F(29));
-    R(3) = R(22) ^ 0x80000000u;
-    gm_set_u32(sp + 60, R(3));
-    R(21) = 0;
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    gm_set_u32(sp + 56, R(30));
-    { uint32_t ea_ = sp + 56; FU(1) = ld64(base, ea_); }
-    R(3) = R(0) + R(27);
-    STFS(R(3) - 8, 30);
-    FS(1, F(1) - F(31));
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    FS(0, F(1) * F(0));
-    R(3) = R(0) + R(27);
-    gm_set_u32(R(3) - 20, R(29));
-    FU(0) = fctiw_bits(F(0), 1);
-    { uint32_t ea_ = sp + 64; st64(base, ea_, FU(0)); }
-    R(22) = gm_u32(sp + 68);                    /* (the samples: the float's integer, by the stack) */
-    cr_cmp_s(ctx, 0, (int32_t)R(22), 0);
-    if (CR_BIT(ctx, 0)) goto L_801065C0;
-    R(0) = R(23) - 1;
-    R(31) = R(22) ^ 0x80000000u;
-    R(24) = ((int32_t)R(0) * SEG_SIZE);
-    R(26) = 0;
-    R(25) = 0;
-    goto L_801065B8;
-L_801064A4:;
-    R(0) = R(21) ^ 0x80000000u;
-    gm_set_u32(sp + 68, R(0));
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    R(4) = R(20);
-    gm_set_u32(sp + 64, R(30));
-    R(3) = sp + 20;
-    R(5) = R(0) + R(24);
-    { uint32_t ea_ = sp + 64; FU(0) = ld64(base, ea_); }
-    gm_set_u32(sp + 60, R(31));
-    FS(1, F(0) - F(31));
-    gm_set_u32(sp + 56, R(30));
-    { uint32_t ea_ = sp + 56; FU(0) = ld64(base, ea_); }
-    FS(0, F(0) - F(31));
-    FS(1, F(1) / F(0));
-    BL(0x801064E0u, hle_fn_80106620);
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    cr_cmp_s(ctx, 0, (int32_t)R(21), 0);
-    LFS(0, sp + 20);
-    R(3) = R(27) + R(0);
-    R(0) = gm_u32(R(3) - 4);
-    STFS(R(26) + R(0), 0);
-    R(3) = R(0) + R(26);
-    LFS(0, sp + 24);
-    STFS(R(3) + 4, 0);
-    LFS(0, sp + 28);
-    STFS(R(3) + 8, 0);
-    if (!CR_BIT(ctx, 1)) goto L_80106598;
-    R(4) = gm_u32(R(20) + CU_SEGS);
-    R(0) = R(21) - 1;
-    R(0) = ((int32_t)R(0) * VEC_SIZE);
-    R(3) = sp + 8;
-    R(4) = R(27) + R(4);
-    R(4) = gm_u32(R(4) - 4);
-    R(5) = R(4) + R(0);
-    R(4) = R(4) + R(26);
-    LFS(1, R(4) + 8);
-    LFS(0, R(5) + 8);
-    LFS(3, R(4) + 4);
-    FS(4, F(1) - F(0));
-    LFS(2, R(5) + 4);
-    LFS(1, R(4) + 0);
-    LFS(0, R(5) + 0);
-    FS(2, F(3) - F(2));
-    FS(0, F(1) - F(0));
-    STFS(sp + 12, 2);
-    STFS(sp + 8, 0);
-    STFS(sp + 16, 4);
-    BL(0x80106564u, PSVECMag_801C14C0);
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    R(3) = R(27) + R(0);
-    R(0) = gm_u32(R(3) - 12);
-    R(3) = R(0) + R(25);
-    STFS(R(3) - 4, 1);
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    R(4) = R(27) + R(0);
-    R(0) = gm_u32(R(4) - 12);
-    LFS(1, R(4) - 8);
-    R(3) = R(0) + R(25);
-    LFS(0, R(3) - 4);
-    FS(0, F(1) + F(0));
-    STFS(R(4) - 8, 0);
-L_80106598:;
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    R(26) = R(26) + 12;
-    R(25) = R(25) + 4;
-    R(21) = R(21) + 1;
-    R(4) = R(27) + R(0);
-    R(3) = gm_u32(R(4) - 20);
-    R(0) = R(3) + 1;
-    gm_set_u32(R(4) - 20, R(0));
-L_801065B8:;
-    cr_cmp_s(ctx, 0, (int32_t)R(21), (int32_t)R(22));
-    if ((!CR_BIT(ctx, 1))) { GM_LOOP(); goto L_801064A4; }
-L_801065C0:;
-    R(0) = gm_u32(R(20) + CU_SEGS);
-    R(28) = R(28) + 12;
-    LFS(1, R(20) + CU_LEN);
-    R(23) = R(23) + 1;
-    R(3) = R(0) + R(27);
-    R(27) = R(27) + 20;
-    LFS(0, R(3) - 8);
-    FS(0, F(1) + F(0));
-    STFS(R(20) + CU_LEN, 0);
-L_801065E4:;
-    R(0) = gm_u32(R(20) + CU_NUM);
-    cr_cmp_s(ctx, 0, (int32_t)R(23), (int32_t)R(0));
-    if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_801063EC; }
-L_801065F0:;
+    if (CR_BIT(ctx, 1)) {
+        { uint32_t ea_ = (D_I2F); FU(31) = ld64(base, ea_); }
+        R(28) = 12;
+        R(27) = 20;
+        R(30) = I2F_HI;
+        R(29) = 0;
+        for (;;) {
+            R(0) = gm_u32(R(20) + CU_NUM);
+            if (CMPS(R(23), R(0)) >= 0) break;
+            GM_LOOP();
+            R(0) = R(23) + 1;
+            R(4) = gm_u32(R(20) + CU_POINTS);
+            R(0) = ((int32_t)R(0) * VEC_SIZE);
+            R(3) = gm_u32(R(20) + CU_DIV);
+            R(5) = R(4) + R(28);
+            R(22) = R(3) - 1;
+            LFS(0, R(5) + 8);
+            R(4) = R(4) + R(0);
+            LFS(1, R(4) + 8);
+            R(3) = sp + 32;
+            LFS(3, R(4) + 4);
+            FS(4, F(1) - F(0));
+            LFS(2, R(5) + 4);
+            LFS(1, R(4) + 0);
+            LFS(0, R(5) + 0);
+            FS(2, F(3) - F(2));
+            FS(0, F(1) - F(0));
+            STFS(sp + 36, 2);
+            STFS(sp + 32, 0);
+            STFS(sp + 40, 4);
+            BL(0x80106440u, PSVECMag_801C14C0);
+            FS(0, F(1) / F(29));
+            R(3) = R(22) ^ 0x80000000u;
+            gm_set_u32(sp + 60, R(3));
+            R(21) = 0;
+            R(0) = gm_u32(R(20) + CU_SEGS);
+            gm_set_u32(sp + 56, R(30));
+            { uint32_t ea_ = sp + 56; FU(1) = ld64(base, ea_); }
+            R(3) = R(0) + R(27);
+            STFS(R(3) - 8, 30);
+            FS(1, F(1) - F(31));
+            R(0) = gm_u32(R(20) + CU_SEGS);
+            FS(0, F(1) * F(0));
+            R(3) = R(0) + R(27);
+            gm_set_u32(R(3) - 20, R(29));
+            FU(0) = fctiw_bits(F(0), 1);
+            { uint32_t ea_ = sp + 64; st64(base, ea_, FU(0)); }
+            R(22) = gm_u32(sp + 68);                    /* (the samples: the float's integer, by the stack) */
+            if (CMPS(R(22), 0) >= 0) {
+                R(0) = R(23) - 1;
+                R(31) = R(22) ^ 0x80000000u;
+                R(24) = ((int32_t)R(0) * SEG_SIZE);
+                R(26) = 0;
+                R(25) = 0;
+                for (;;) {
+                    if (CMPS(R(21), R(22)) > 0) break;
+                    GM_LOOP();
+                    R(0) = R(21) ^ 0x80000000u;
+                    gm_set_u32(sp + 68, R(0));
+                    R(0) = gm_u32(R(20) + CU_SEGS);
+                    R(4) = R(20);
+                    gm_set_u32(sp + 64, R(30));
+                    R(3) = sp + 20;
+                    R(5) = R(0) + R(24);
+                    { uint32_t ea_ = sp + 64; FU(0) = ld64(base, ea_); }
+                    gm_set_u32(sp + 60, R(31));
+                    FS(1, F(0) - F(31));
+                    gm_set_u32(sp + 56, R(30));
+                    { uint32_t ea_ = sp + 56; FU(0) = ld64(base, ea_); }
+                    FS(0, F(0) - F(31));
+                    FS(1, F(1) / F(0));
+                    BL(0x801064E0u, hle_fn_80106620);
+                    R(0) = gm_u32(R(20) + CU_SEGS);
+                    cr_cmp_s(ctx, 0, (int32_t)R(21), 0);
+                    LFS(0, sp + 20);
+                    R(3) = R(27) + R(0);
+                    R(0) = gm_u32(R(3) - 4);
+                    STFS(R(26) + R(0), 0);
+                    R(3) = R(0) + R(26);
+                    LFS(0, sp + 24);
+                    STFS(R(3) + 4, 0);
+                    LFS(0, sp + 28);
+                    STFS(R(3) + 8, 0);
+                    if (CR_BIT(ctx, 1)) {
+                        R(4) = gm_u32(R(20) + CU_SEGS);
+                        R(0) = R(21) - 1;
+                        R(0) = ((int32_t)R(0) * VEC_SIZE);
+                        R(3) = sp + 8;
+                        R(4) = R(27) + R(4);
+                        R(4) = gm_u32(R(4) - 4);
+                        R(5) = R(4) + R(0);
+                        R(4) = R(4) + R(26);
+                        LFS(1, R(4) + 8);
+                        LFS(0, R(5) + 8);
+                        LFS(3, R(4) + 4);
+                        FS(4, F(1) - F(0));
+                        LFS(2, R(5) + 4);
+                        LFS(1, R(4) + 0);
+                        LFS(0, R(5) + 0);
+                        FS(2, F(3) - F(2));
+                        FS(0, F(1) - F(0));
+                        STFS(sp + 12, 2);
+                        STFS(sp + 8, 0);
+                        STFS(sp + 16, 4);
+                        BL(0x80106564u, PSVECMag_801C14C0);
+                        R(0) = gm_u32(R(20) + CU_SEGS);
+                        R(3) = R(27) + R(0);
+                        R(0) = gm_u32(R(3) - 12);
+                        R(3) = R(0) + R(25);
+                        STFS(R(3) - 4, 1);
+                        R(0) = gm_u32(R(20) + CU_SEGS);
+                        R(4) = R(27) + R(0);
+                        R(0) = gm_u32(R(4) - 12);
+                        LFS(1, R(4) - 8);
+                        R(3) = R(0) + R(25);
+                        LFS(0, R(3) - 4);
+                        FS(0, F(1) + F(0));
+                        STFS(R(4) - 8, 0);
+                    }
+                    R(0) = gm_u32(R(20) + CU_SEGS);
+                    R(26) = R(26) + 12;
+                    R(25) = R(25) + 4;
+                    R(21) = R(21) + 1;
+                    R(4) = R(27) + R(0);
+                    R(3) = gm_u32(R(4) - 20);
+                    R(0) = R(3) + 1;
+                    gm_set_u32(R(4) - 20, R(0));
+                }
+            }
+            R(0) = gm_u32(R(20) + CU_SEGS);
+            R(28) = R(28) + 12;
+            LFS(1, R(20) + CU_LEN);
+            R(23) = R(23) + 1;
+            R(3) = R(0) + R(27);
+            R(27) = R(27) + 20;
+            LFS(0, R(3) - 8);
+            FS(0, F(1) + F(0));
+            STFS(R(20) + CU_LEN, 0);
+        }
+    }
     R(11) = sp + 128;
     return;
 }
@@ -736,79 +730,79 @@ static void cu_getPosAtDist(GM_CTX) {
     R(5) = 0;
     R(7) = gm_u32(R(4) + CU_NUM);
     ctx->ctr = R(7);
-    cr_cmp_s(ctx, 0, (int32_t)R(7), 0);
-    if (!CR_BIT(ctx, 1)) goto L_80106C3C;
-L_80106B68:;
-    R(9) = gm_u32(R(4) + CU_SEGS);
-    R(6) = R(9) + R(5);
-    LFS(0, R(6) + 12);
-    cr_fcmp(ctx, 0, F(1), F(0));
-    if (!CR_BIT(ctx, 1)) goto L_80106B84;
-    FS(1, F(1) - F(0));
-    goto L_80106C30;
-L_80106B84:;
-    R(8) = ((int32_t)R(8) * SEG_SIZE);
-    R(10) = 0;
-    R(11) = 0;
-    R(7) = 0;
-    R(5) = gm_u32(R(9) + R(8));
-    R(6) = R(9) + R(8);
-    { uint32_t a_ = R(5); R(0) = a_ + 0xFFFFFFFFu; ctx->xer_ca = R(0) < a_; }
-    CR0(ctx, R(0));
-    ctx->ctr = R(0);
-    if (!CR_BIT(ctx, 1)) goto L_80106BD4;
-L_80106BA8:;
-    R(5) = gm_u32(R(6) + 8);
-    LFS(0, R(5) + R(7));
-    cr_fcmp(ctx, 0, F(1), F(0));
-    if (!CR_BIT(ctx, 1)) goto L_80106BC0;
-    FS(1, F(1) - F(0));
-    goto L_80106BC8;
-L_80106BC0:;
-    R(10) = R(11);
-    goto L_80106BD4;
-L_80106BC8:;
-    R(7) = R(7) + 4;
-    R(11) = R(11) + 1;
-    ctx->ctr--;
-    if ((ctx->ctr != 0)) { GM_LOOP(); goto L_80106BA8; }
-L_80106BD4:;
-    R(5) = R(9) + R(8);
-    R(7) = I2F_HI;
-    R(9) = gm_u32(R(5) + 8);
-    R(0) = rotl32(R(10), 2) & 0xFFFFFFFCu;
-    R(8) = R(10) ^ 0x80000000u;
-    R(6) = gm_u32(R(5) + 0);
-    LFS(0, R(9) + R(0));
-    R(0) = R(6) - 1;
-    gm_set_u32(sp + 12, R(8));
-    FS(1, F(1) / F(0));
-    R(0) = R(0) ^ 0x80000000u;
-    gm_set_u32(sp + 8, R(7));
-    { uint32_t ea_ = (D_I2F); FU(3) = ld64(base, ea_); }
-    { uint32_t ea_ = sp + 8; FU(0) = ld64(base, ea_); }
-    gm_set_u32(sp + 20, R(0));
-    FS(2, F(0) - F(3));
-    gm_set_u32(sp + 16, R(7));
-    { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
-    FS(1, F(2) + F(1));
-    FS(0, F(0) - F(3));
-    FS(1, F(1) / F(0));
-    BL(0x80106C2Cu, hle_fn_80106620);
-    goto L_80106C54;
-L_80106C30:;
-    R(5) = R(5) + 20;
-    R(8) = R(8) + 1;
-    ctx->ctr--;
-    if ((ctx->ctr != 0)) { GM_LOOP(); goto L_80106B68; }
-L_80106C3C:;
+    if (CMPS(R(7), 0) > 0) {
+        for (;;) {
+            R(9) = gm_u32(R(4) + CU_SEGS);
+            R(6) = R(9) + R(5);
+            LFS(0, R(6) + 12);
+            cr_fcmp(ctx, 0, F(1), F(0));
+            if (CR_BIT(ctx, 1)) {
+                FS(1, F(1) - F(0));
+            } else {
+                R(8) = ((int32_t)R(8) * SEG_SIZE);
+                R(10) = 0;
+                R(11) = 0;
+                R(7) = 0;
+                R(5) = gm_u32(R(9) + R(8));
+                R(6) = R(9) + R(8);
+                { uint32_t a_ = R(5); R(0) = a_ + 0xFFFFFFFFu; ctx->xer_ca = R(0) < a_; }
+                CR0(ctx, R(0));
+                ctx->ctr = R(0);
+                if (CR_BIT(ctx, 1)) {
+                    for (;;) {
+                        R(5) = gm_u32(R(6) + 8);
+                        LFS(0, R(5) + R(7));
+                        cr_fcmp(ctx, 0, F(1), F(0));
+                        if (CR_BIT(ctx, 1)) {
+                            FS(1, F(1) - F(0));
+                        } else {
+                            R(10) = R(11);
+                            break;
+                        }
+                        R(7) = R(7) + 4;
+                        R(11) = R(11) + 1;
+                        ctx->ctr--;
+                        if (!(ctx->ctr != 0)) break;
+                        GM_LOOP();
+                    }
+                }
+                R(5) = R(9) + R(8);
+                R(7) = I2F_HI;
+                R(9) = gm_u32(R(5) + 8);
+                R(0) = rotl32(R(10), 2) & 0xFFFFFFFCu;
+                R(8) = R(10) ^ 0x80000000u;
+                R(6) = gm_u32(R(5) + 0);
+                LFS(0, R(9) + R(0));
+                R(0) = R(6) - 1;
+                gm_set_u32(sp + 12, R(8));
+                FS(1, F(1) / F(0));
+                R(0) = R(0) ^ 0x80000000u;
+                gm_set_u32(sp + 8, R(7));
+                { uint32_t ea_ = (D_I2F); FU(3) = ld64(base, ea_); }
+                { uint32_t ea_ = sp + 8; FU(0) = ld64(base, ea_); }
+                gm_set_u32(sp + 20, R(0));
+                FS(2, F(0) - F(3));
+                gm_set_u32(sp + 16, R(7));
+                { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
+                FS(1, F(2) + F(1));
+                FS(0, F(0) - F(3));
+                FS(1, F(1) / F(0));
+                BL(0x80106C2Cu, hle_fn_80106620);
+                return;
+            }
+            R(5) = R(5) + 20;
+            R(8) = R(8) + 1;
+            ctx->ctr--;
+            if (!(ctx->ctr != 0)) break;
+            GM_LOOP();
+        }
+    }
     R(0) = R(7) - 1;
     R(5) = gm_u32(R(4) + CU_SEGS);
     R(0) = ((int32_t)R(0) * SEG_SIZE);
     LFS(1, F_ONE);
     R(5) = R(5) + R(0);
     BL(0x80106C54u, hle_fn_80106620);
-L_80106C54:;
     return;
 }
 /* 0x80106C70 (by use): the distance along the curve to the control point equal to v, -1 if none */
@@ -821,40 +815,42 @@ static void cu_getDistToPoint(GM_CTX) {
     R(7) = 20;
     R(0) = R(5) - 1;
     ctx->ctr = R(0);
-    cr_cmp_s(ctx, 0, (int32_t)R(5), 1);
-    if (!CR_BIT(ctx, 1)) goto L_80106CFC;
-L_80106C98:;
-    R(5) = gm_u32(R(3) + CU_POINTS);
-    R(0) = 0;
-    LFS(0, R(4) + 0);
-    { uint32_t ea_ = R(5) + R(6); F(2) = ctx->ps1[2] = ldfs(base, ea_); R(5) = ea_; }
-    cr_fcmp(ctx, 0, F(2), F(0));
-    if (!CR_BIT(ctx, 2)) goto L_80106CD4;
-    LFS(2, R(5) + 4);
-    LFS(0, R(4) + 4);
-    cr_fcmp(ctx, 0, F(2), F(0));
-    if (!CR_BIT(ctx, 2)) goto L_80106CD4;
-    LFS(2, R(5) + 8);
-    LFS(0, R(4) + 8);
-    cr_fcmp(ctx, 0, F(2), F(0));
-    if (!CR_BIT(ctx, 2)) goto L_80106CD4;
-    R(0) = 1;
-L_80106CD4:;
-    cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
-    if (!CR_BIT(ctx, 2)) goto L_80106CFC;
-    R(0) = gm_u32(R(3) + CU_SEGS);
-    R(6) = R(6) + 12;
-    R(9) = R(9) + 1;
-    R(5) = R(0) + R(7);
-    R(7) = R(7) + 20;
-    LFS(0, R(5) - 8);
-    FS(1, F(1) + F(0));
-    ctx->ctr--;
-    if ((ctx->ctr != 0)) { GM_LOOP(); goto L_80106C98; }
-L_80106CFC:;
+    if (CMPS(R(5), 1) > 0) {
+        for (;;) {
+            R(5) = gm_u32(R(3) + CU_POINTS);
+            R(0) = 0;
+            LFS(0, R(4) + 0);
+            { uint32_t ea_ = R(5) + R(6); F(2) = ctx->ps1[2] = ldfs(base, ea_); R(5) = ea_; }
+            cr_fcmp(ctx, 0, F(2), F(0));
+            if (CR_BIT(ctx, 2)) {
+                LFS(2, R(5) + 4);
+                LFS(0, R(4) + 4);
+                cr_fcmp(ctx, 0, F(2), F(0));
+                if (CR_BIT(ctx, 2)) {
+                    LFS(2, R(5) + 8);
+                    LFS(0, R(4) + 8);
+                    cr_fcmp(ctx, 0, F(2), F(0));
+                    if (CR_BIT(ctx, 2)) {
+                        R(0) = 1;
+                    }
+                }
+            }
+            if (CMPS(R(0), 0) == 0) {
+                R(0) = gm_u32(R(3) + CU_SEGS);
+                R(6) = R(6) + 12;
+                R(9) = R(9) + 1;
+                R(5) = R(0) + R(7);
+                R(7) = R(7) + 20;
+                LFS(0, R(5) - 8);
+                FS(1, F(1) + F(0));
+                ctx->ctr--;
+                if ((ctx->ctr != 0)) { GM_LOOP(); continue; }
+            }
+            break;
+        }
+    }
     R(0) = R(8) + 1;
-    cr_cmp_s(ctx, 0, (int32_t)R(9), (int32_t)R(0));
-    if ((!CR_BIT(ctx, 2))) return;
+    if (CMPS(R(9), R(0)) != 0) return;
     LFS(1, F_MONE);
     return;
 }

@@ -492,12 +492,19 @@ static int cv_open_char(GM_CTX, const cv_open_t *k, uint32_t c) {
     if (k->route && CMPS(c, CH_SPACE) == 0) return 2;
     return 0;
 }
+/* the count of names read (r30) into the point's regular / secret exit count; the end */
+static void cv_open_count(GM_CTX, gptr sp, const cv_open_t *k) {
+    const int sec = CMPS(R(29), 0) == 0;
+    R(0) = gm_u32(R(26) + CV_POINT_NUM); R(0) = PTOFF(R(0)); R(3) = R(26) + R(0);
+    gm_set_u32(R(3) + (sec ? k->num_sec : k->num_reg), R(30));
+    R(11) = sp + 48;
+}
 static void cv_read_open(GM_CTX, gptr sp, const cv_open_t *k) {
     R(8) = gm_u32(R(5)); NV_R(26, R(3)); NV_R(27, R(4)); NV_R(28, R(5)); R(9) = gm_u8(R(4) + R(8)); NV_R(29, R(6)); NV_R(30, 0);
     R(0) = (uint32_t)(int8_t)R(9);
     if (CMPS(R(0), CH_QUOTE) == 0) {
         R(7) = R(8) + R(4); R(0) = gm_u8(R(7) + 1);
-        if (CMPS(R(0), CH_QUOTE) == 0) { R(0) = R(8) + 2; gm_set_u32(R(5), R(0)); goto count; }
+        if (CMPS(R(0), CH_QUOTE) == 0) { R(0) = R(8) + 2; gm_set_u32(R(5), R(0)); cv_open_count(GM_PASS, sp, k); return; }
     }
     R(0) = (uint32_t)(int8_t)R(9);
     if (CMPS(R(0), CH_QUOTE) == 0) {           /* (in quotes: leaf code in the volatile registers) */
@@ -526,9 +533,10 @@ static void cv_read_open(GM_CTX, gptr sp, const cv_open_t *k) {
             if (CMPS(R(8), CH_QUOTE) != 0) { GM_LOOP(); continue; }
             break;
         }
-        goto count;
+        cv_open_count(GM_PASS, sp, k);
+        return;
     }
-    if (CMPS(R(0), CH_COMMA) == 0) goto count;
+    if (CMPS(R(0), CH_COMMA) == 0) { cv_open_count(GM_PASS, sp, k); return; }
     NV_R(31, 0); NV_R(25, k->iters);
     for (;;) {                                  /* (one name; then to the next comma) */
         R(4) = R(26) + R(31); R(6) = 0; ctx->ctr = R(25);
@@ -564,13 +572,7 @@ static void cv_read_open(GM_CTX, gptr sp, const cv_open_t *k) {
         if (CMPS(R(3), 0) == 0) { GM_LOOP(); continue; }
         break;
     }
-count:
-    {
-        const int sec = CMPS(R(29), 0) == 0;
-        R(0) = gm_u32(R(26) + CV_POINT_NUM); R(0) = PTOFF(R(0)); R(3) = R(26) + R(0);
-        gm_set_u32(R(3) + (sec ? k->num_sec : k->num_reg), R(30));
-    }
-    R(11) = sp + 48;
+    cv_open_count(GM_PASS, sp, k);
 }
 /* 0x800F4870 ReadOpenPointName(csv, pos, regularExit) */
 static void cv_ReadOpenPointName(GM_CTX) { I2_FN(0x800F4870u); cv_read_open(GM_PASS, gm_frame_sp, &cv_open_point); }
