@@ -489,7 +489,7 @@ static void se_update(GM_CTX, gptr self) {
         NV_R(31, gm_u32(R(31) + WM_PLY_NEXT));
     }
     /* the map's object at the world's actor (by use) */
-    R(3) = gm_u8(WM_WORLD); BL(0x80104C38u, fn_800FD180);
+    R(3) = gm_u8(WM_WORLD); BL(0x80104C38u, hle_fn_800FD180);
     R(3) &= 0xFFFFu; R(4) = 0; BL(0x80104C44u, hle_search__7fBase_cF6ActorsP7fBase_c);
     const int none = CMPS(R(3), 0) == 0;
     R(4) = R(3);
@@ -516,7 +516,7 @@ static void se_entry(GM_CTX, gptr self, uint32_t i) {
     STF(sp + 24, 0); STF(sp + 28, 0);
     R(4) = gm_u32(R(30) + E_SRC_A);
     if (CMPS(R(4), 0) != 0 && (R(5) = gm_u32(R(30) + E_SRC_B), CMPS(R(5), 0) != 0)) {
-        R(3) = sp + 32; BL(0x80104D10u, fn_800FC4F0);
+        R(3) = sp + 32; BL(0x80104D10u, hle_fn_800FC4F0);
         LF(0, sp + 32); R(3) = sp + 16; STF(R(30) + E_POS, 0); R(4) = R(30) + E_POS;
         LF(0, sp + 36); STF(R(30) + E_POS + 4, 0); LF(0, sp + 40); STF(R(30) + E_POS + 8, 0);
         BL(0x80104D34u, fn_8006A5E0);
@@ -649,7 +649,7 @@ static void se_play_at(GM_CTX) {
     I2_FN(0x801051D0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(7)); NV_R(30, R(4)); R(4) = R(5); R(5) = R(6); NV_R(29, R(3)); R(3) = sp + 8;
-    BL(0x80105204u, fn_800FC4F0);
+    BL(0x80105204u, hle_fn_800FC4F0);
     R(3) = R(29); R(4) = R(30); R(6) = R(31); R(5) = sp + 8;
     BL(0x80105218u, hle_playSound__14dWmSeManager_cFiRC7mVec3_ci);
 }
