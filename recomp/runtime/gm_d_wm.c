@@ -1,8 +1,8 @@
-/* gm_d_wm.c - the world map's actor base dWmActor_c and the world map's CSV data getters
- * (dCsvData_c). Track B (gm.h, docs/DECOMP.md), instance 1.
+/* gm_d_wm.c - the world map's actor base dWmActor_c. Track B (gm.h, docs/DECOMP.md), instance 1.
+ * (Its dCsvData_c getters moved to gm_wm_csvdata.c with the rest of the class, stage 6.)
  *
- * Decompiled against NSMBW-Decomp (source/dol/bases/d_wm_actor.cpp, d_wm_csvdata.cpp) and checked
- * against the recompiled USA rev 2 code (0x800F2710-0x800F2A58, 0x800F56B0-0x800F5A88). Written
+ * Decompiled against NSMBW-Decomp (source/dol/bases/d_wm_actor.cpp) and checked
+ * against the recompiled USA rev 2 code (0x800F2710-0x800F2A58). Written
  * register-exact (R(n)): the calls with their real return addresses, the callees' volatile
  * registers left as they leave them.
  *
@@ -10,10 +10,7 @@
  * +308 its radius. preExecute / preDraw: the dBase_c ones, then not while the game is stopped
  * (preExecute) or outside the view (preDraw: a radius > 0 sphere against dWCamera_c's view clip),
  * and on the world select (dInfo_c, +916) only the course select's sequence manager, the island
- * and the director (profiles 0x26D / 0x29A / 0x298) run.
- *
- * dCsvData_c: per world (448 bytes from +0; the sub-tables for the two kinds, r4 == 0 or not) and
- * per course point (24 bytes from +0x10000 + 20504). */
+ * and the director (profiles 0x26D / 0x29A / 0x298) run. */
 #include "gm.h"
 #include "gm_nv.h"
 
@@ -148,42 +145,6 @@ out:
     R(0) = lr;
 }
 
-/* ================================================================== dCsvData_c */
-#define W(i) (R(3) + (uint32_t)((int32_t)R(i) * 448))
-static inline void w0(GM_CTX, int i) { R(0) = (uint32_t)((int32_t)R(i) * 448); R(3) = R(3) + R(0); }
-static inline void p0(GM_CTX) { R(0) = (uint32_t)((int32_t)R(4) * 24); R(3) = R(3) + 0x10000u; R(3) = R(3) + R(0); }
-/* (kind, world, i): world + i*5 + 29 / 209 */
-static void cv_56c0(GM_CTX) {
-    int k = cmps(ctx, (int32_t)R(4), 0);
-    R(4) = (uint32_t)((int32_t)R(5) * 448);
-    R(0) = R(6) << 2; R(0) = R(0) + R(6);
-    R(3) = R(3) + R(4); R(3) = R(3) + R(0);
-    R(3) = R(3) + (k == 0 ? 209 : 29);
-}
-/* (kind, world, i): world + i*10 + a / b */
-static void cv_ten(GM_CTX, uint32_t a, uint32_t b) {
-    int k = cmps(ctx, (int32_t)R(4), 0);
-    R(4) = (uint32_t)((int32_t)R(5) * 448);
-    R(0) = (uint32_t)((int32_t)R(6) * 10);
-    R(3) = R(3) + R(4); R(3) = R(3) + R(0);
-    R(3) = R(3) + (k == 0 ? b : a);
-}
-/* (kind, world): the word at a / b */
-static void cv_kword(GM_CTX, uint32_t a, uint32_t b) {
-    int k = cmps(ctx, (int32_t)R(4), 0);
-    w0(GM_PASS, 5);
-    R(3) = gm_u32(R(3) + (k == 0 ? b : a));
-}
-static void cv_5810(GM_CTX) {
-    R(4) = (uint32_t)((int32_t)R(4) * 24);
-    R(3) = R(3) + 0x10000u;
-    R(0) = R(5) << 2;
-    R(3) = R(3) + R(4);
-    R(0) = R(0) + R(5);
-    R(3) = gm_u32(R(3) + 24356);
-    R(3) = R(3) + R(0);
-}
-
 /* ================================================================== entry points */
 #define A(i) GM_ARG(i)
 /* (plain GM_HLE below: written but off - no test reaches it; not in hle_funcs.txt) */
@@ -214,19 +175,3 @@ E(fn_800F2A30, 320) { R(4) = 0; GM_TAIL(0x800B4170u, 0); }                      
 E(fn_800F2A40, 320) { R(4) = 0; GM_TAIL(0x800B4050u, 0); }                         /* ::setSoftLight_Boss */
 GM_HLE(fn_800F2A50) { R(3) = 0; }                                                  /* ::GetActorType */
 
-E(fn_800F56B0, 4) { w0(GM_PASS, 4); R(3) = R(3) + 24; }
-E(fn_800F56C0, 4) { cv_56c0(GM_PASS); }
-E(fn_800F5700, 4) { cv_kword(GM_PASS, 392, 404); }
-E(fn_800F5730, 4) { cv_ten(GM_PASS, 49, 229); }
-E(fn_800F5770, 4) { cv_kword(GM_PASS, 396, 400); }
-E(fn_800F57A0, 4) { w0(GM_PASS, 4); R(0) = gm_u32(R(3) + 456); R(3) = R(5) & R(0); }
-GM_HLE(fn_800F57C0) { w0(GM_PASS, 4); R(0) = gm_u32(R(3) + 464); R(3) = R(5) & R(0); }
-GM_HLE(fn_800F57E0) { w0(GM_PASS, 4); R(3) = gm_u8(R(3) + 460); }
-E(fn_800F57F0, 4) { p0(GM_PASS); R(3) = R(3) + 24344; }
-E(fn_800F5810, 4) { cv_5810(GM_PASS); }
-E(fn_800F5830, 4) { p0(GM_PASS); R(3) = R(3) + 20504; }
-E(fn_800F5930, 4) { p0(GM_PASS); R(3) = gm_u32(R(3) + 24360); }
-GM_HLE(fn_800F5950) { p0(GM_PASS); R(3) = gm_u8(R(3) + 20524); }
-GM_HLE(fn_800F5970) { cv_kword(GM_PASS, 448, 452); }
-GM_HLE(fn_800F59A0) { cv_ten(GM_PASS, 408, 428); }
-E(fn_800F5A80, 4) { R(3) = gm_u32(R(3) + 12); GM_TAIL(0x802B9290u, 0); }       /* (a delete[] of +12) */
