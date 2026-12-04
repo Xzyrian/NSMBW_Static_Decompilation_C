@@ -39,10 +39,11 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     wanted), the HUD dGameDisplay_c (`gm_game_display.c`), the speech bubbles
     dfukidashiManager_c / dfukidashiInfo_c (`gm_fukidashi.c`; a bubble only by RT_TEST_BUBBLE so
     far), the world map's sounds dWmSeManager_c (`gm_wm_se.c`; kinds 2-6 only by RT_TEST_WMSE),
-    the world map's DOL classes 0x800F2AD0-0x80106DEC but 0x800FD570-0x801015A0 (dCsvData_c, dWmDemoActor_c, dWmEnPath_c, dWmEnemy_c, dWmLib, the scene
+    the world map's DOL classes 0x800F2AD0-0x80106DEC, and d_basesNP's daWmPlayer_c, daWmMap_c, daWmManta_c,
+    daWmSubPlayer_c and daWmStop_c (dCsvData_c, dWmDemoActor_c, dWmEnPath_c, dWmEnemy_c, dWmLib, the scene
     classes, dWmEffectManager_c: `gm_wm_*.c`, `gm_sc_stage.c`; done in parallel, the assignments
-    in the user's local coordination notes, not in the repo); next: the rest of the world map (dWmViewClip_c,
-    daWmMap_c / daWmPlayer_c - DOL and d_basesNP -, the sub players), the menus
+    in the user's local coordination notes, not in the repo); next: the other world-map REL classes (d_basesNP 0x808E3710-0x808E876F: WM_NOTE,
+    WM_PEACH, WM_PEACH_CASTLE, WM_SANDPILLAR, WM_START, ...), the menus
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back

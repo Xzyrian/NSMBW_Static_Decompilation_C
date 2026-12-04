@@ -6,6 +6,87 @@ without re-deriving it.
 
 ---
 
+## 2026-12-04 - Claude: stage 6 - wm-dol-actors, wm-player and wm-map-sub merged (the whole world map)
+
+Three more parallel branches, stacked (wm-dol-actors, then wm-player, then wm-map-sub) on
+73d8458, each merged with main_working before pushing: a fast-forward here, no conflicts.
+With them the world map's DOL region (0x800F2AD0-0x80106DEC) is all native and decompiled, and
+d_basesNP's daWmPlayer_c, daWmMap_c and the sub players too (484 more functions; 893 stage-6
+world-map functions in all). Entries below; each worker's notes in `HANDOFF_wm-dol-actors.md`,
+`HANDOFF_wm-player.md`, `HANDOFF_wm-map-sub.md`.
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 893>`):
+s_stock_quicksave identical (41,008 fields) and identical to its baseline (32,314); the goal
+recipe identical (14,957); d_no_input identical (27,957) and identical to its baseline (24,219);
+the Windows compile of every changed file clean.
+
+**Open** (from the handoffs): dYoshiMdl_c is reached by no input (no Yoshi on World 1; a hook
+after dInfo_c::startGame or a recorded Yoshi play would); the code World 1 with one player
+doesn't run - the sub players, daWmStop_c, daWmManta_c, daWmPlayer_c's star path and the cutscene
+commands World 1 doesn't play (a save with more worlds open, a multi-player input); names - about
+260 of the REL functions keep "(by use)" names; the units between 0x808E3710 and 0x808E876F
+(WM_NOTE, WM_PEACH, WM_PEACH_CASTLE, WM_SANDPILLAR, WM_START, ...) are the next world-map REL
+classes.
+
+---
+
+## 2026-12-04 - Claude: stage 6 - daWmMap_c, daWmManta_c, daWmSubPlayer_c, daWmStop_c (d_basesNP; `gm_da_wm_map.c`, `gm_da_wm_subplayer.c`)
+
+**The world map actor and the other players are the game's own code** (204 functions of
+d_basesNP: daWmMap_c with daWmManta_c in its unit, gm_da_wm_map.c; daWmSubPlayer_c with daWmStop_c
+and the players' shared walking code, gm_da_wm_subplayer.c). Register-exact and structured, by
+the same scripts as wm-player; 57 functions moved out of gm_bs_bases.c. A bug in the structuring
+script (a tail inlined into a nested block with a `return`) was found by the strict A/B and fixed;
+the earlier branches' code is unaffected.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 204>`; register-exact verify):
+s_stock_quicksave, s_stock_1-1, d_no_input and the goal recipe identical (26,091 / 12,665 / 14,374 / 18,534
+fields); register verify 54 functions reached, 502,239 calls (44 clean; the rest RNG / draw-entry / poll double-run differences); self-tests wmmap2 / wmsub 27 functions, 8,100 calls, 0 different.
+
+**Open:** names (most "by use"); the code World 1 with one player doesn't run (the sub players).
+
+---
+
+## 2026-12-04 - Claude: stage 6 - daWmPlayer_c's REL functions (d_basesNP; `gm_da_wm_player.c`)
+
+**The world map's player is the game's own code** (154 functions, d_basesNP linked
+0x809027D0-0x8090CE1C, gm_da_wm_player.c; its DOL functions came with wm-dol-actors): create /
+execute / draw, the 12 procs, the walk along the points, the cutscene commands (two switches over
+them), the players' list. Register-exact and structured: converted from the recompiled bodies,
+restructured by script - the jump tables as C switches, forward jumps out of nested code as
+guard flags -, one function by hand; 82 functions moved out of gm_bs_bases.c.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 154>`; register-exact verify):
+s_stock_quicksave, s_stock_1-1, d_no_input and the goal recipe identical (30,771 / 14,663 / 15,722 / 18,374
+fields); register verify 91 functions reached, 2.25 million calls (74 clean), the differences all the double run of the per-frame code
+(animations, cutscenes, the shadow); self-test wmplayer2 25 entries, 8,700 calls, 0 different.
+
+**Open:** names - most functions are named by address ("by use"); the cutscene commands World 1
+doesn't play are reached by no input.
+
+---
+
+## 2026-12-04 - Claude: stage 6 - the world map's last DOL units - dWmObjActor_c, dWmPath_c, dYoshiMdl_c, daWmMap_c / daWmPlayer_c's DOL parts (`gm_wm_*.c`, `gm_yoshi_mdl.c`)
+
+**The rest of the world map's DOL region is the game's own code** (126 functions, DOL
+0x800FD590-0x80101598): dWmObjActor_c's getters and the route material names before them
+(gm_wm_obj_actor.c), dWmPath_c and the map actors' demo steps (gm_wm_path.c), dWmViewClip_c and
+dYoshiMdl_c - the Yoshi model, which lives in this region - (gm_yoshi_mdl.c), daWmMap_c's and
+daWmPlayer_c's DOL functions with their units' static objects (gm_wm_map.c, gm_wm_player.c).
+Register-exact and structured: converted from the recompiled bodies by a script, restructured by
+a second one (no PowerPC-branch gotos; 12 functions by hand), then named. The converter now keeps
+stack locals of r14-r31 (12 in these bodies). gm_wmc_worldmap.c, the old transliteration, is gone:
+its last 90 functions moved here.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 126>`; register-exact verify):
+s_stock_quicksave, s_stock_1-1, d_no_input and the goal recipe identical (28,476 / 14,081 / 14,982 / 18,657
+fields); register verify 51 functions, 1.18 million calls, the only differences the demo step's poll counts (a second-run
+artifact); self-tests wmobj / wmpath / yoshimdl / wmmap / wmplayer, 65 entries, 1.15 million verified calls, 0 different.
+
+**Open:** dYoshiMdl_c's model code and daWmPlayer_c's star / rumble path are reached by no input.
+
+---
+
 ## 2026-12-04 - Claude: stage 6 - dWmConnect_c whole, and the world map's curve after dWmSeManager_c (`gm_wm_connect.c`, `gm_wm_curve.c`)
 
 DOL 0x800F2AD0-0x800F32F0 and 0x80105FD0-0x80106DEC, 26 functions native: dWmConnect_c's
