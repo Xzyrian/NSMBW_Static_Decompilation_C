@@ -421,43 +421,43 @@ static void en_doWalk(GM_CTX) {
         if (CMPS(R(4), R(0)) != 0) {
             R(5) = ADD_ANGLE_SCALE; R(6) = ADD_ANGLE_MAX; R(7) = ADD_ANGLE_MIN; R(3) += AC_ANG3D_Y;
             BL(0x800F7DE8u, hle_fn_8015F200);
-            en_angle_copy(GM_PASS, 4, 3, 0);
-            goto arrived;
-        }
-        R(0) = gm_u32(R(3) + EN_SE_ID);
-        if (CMPS(R(0), 0) < 0) {
-            R(12) = gm_u32(R(3) + AC_VTABLE); NV_R(30, gm_u32(SE_P)); R(12) = gm_u32(R(12) + VT_WALK_SE_ID); ctx->ctr = R(12);
-            ctx->lr = 0x800F7E24u; ppc_call_indirect(ctx, base, ctx->ctr);
-            R(0) = gm_u32(R(31) + AC_PARAM); R(4) = R(3); R(3) = R(30); R(6) = R(31) + AC_POS; R(7) = R(0) & PARAM_MASK; R(5) = 0;
-            R(7) += 1; R(8) = 1;
-            BL(0x800F7E48u, hle_playSound__14dWmSeManager_cFiiRC7mVec3_cii);
-            gm_set_u32(R(31) + EN_SE_ID, R(3));
-        }
-        R(3) = R(31); VCALL(0x800F7E60u, VT_WALK_ANM_RATE);
-        R(3) = R(31); VCALL(0x800F7E74u, VT_SET_WALK_ANM);
-        R(3) = R(31); BL(0x800F7E7Cu, fn_8006CC00);
-        R(3) = R(31); BL(0x800F7E84u, hle_UpdateObjectPosBasedOnSpeedValues_real);
-        R(3) = R(31); R(4) = R(31) + EN_PREV_POINT; R(5) = R(31) + EN_NEXT_POINT; R(6) = 0xFFFFFFFFu;
-        BL(0x800F7E98u, hle_fn_800F6CD0);
-        R(3) = R(31); NV_R(30, 0); BL(0x800F7EA4u, hle_fn_800F8F70);
-        if (CMPS(R(3), 0) != 0) NV_R(30, 1);
-        R(0) = gm_u8(R(31) + EN_ARRIVED);
-        if (CMPS(R(0), 0) == 0) {
-            R(3) = R(31); R(4) = R(31) + EN_PREV_POINT; R(5) = R(31) + EN_NEXT_POINT;
-            BL(0x800F7ECCu, hle_fn_800F6500);
-            if (CMPS(R(3), 0) != 0) {           /* (arrived: at the point, updatePathInfo(stop)) */
-                R(0) = gm_u32(R(31) + EN_POINT_TYPE); R(3) = 0;
-                if (CMPS(R(0), POINT_THROUGH) == 0) R(3) = 1;
-                LFS(3, R(31) + EN_NEXT_POINT); R(0) = cntlzw(R(3)); LFS(2, R(31) + EN_NEXT_POINT + 4); R(5) = 1;
-                LFS(1, R(31) + EN_NEXT_POINT + 8); R(3) = R(31); LFS(0, F_ZERO); R(4) = i2_rotl(R(0), 27) & 0x7FFFFFFu;
-                STFS(R(31) + AC_POS, 3); STFS(R(31) + AC_POS + 4, 2); STFS(R(31) + AC_POS + 8, 1); STFS(R(31) + AC_SPEED_F, 0);
-                gm_set_u8(R(31) + EN_ARRIVED, (uint8_t)R(5));
-                BL(0x800F7F20u, hle_fn_800F8980);
+            en_angle_copy(GM_PASS, 4, 3, 0);    /* (turning: on to the arrival test) */
+        } else {
+            R(0) = gm_u32(R(3) + EN_SE_ID);
+            if (CMPS(R(0), 0) < 0) {
+                R(12) = gm_u32(R(3) + AC_VTABLE); NV_R(30, gm_u32(SE_P)); R(12) = gm_u32(R(12) + VT_WALK_SE_ID); ctx->ctr = R(12);
+                ctx->lr = 0x800F7E24u; ppc_call_indirect(ctx, base, ctx->ctr);
+                R(0) = gm_u32(R(31) + AC_PARAM); R(4) = R(3); R(3) = R(30); R(6) = R(31) + AC_POS; R(7) = R(0) & PARAM_MASK; R(5) = 0;
+                R(7) += 1; R(8) = 1;
+                BL(0x800F7E48u, hle_playSound__14dWmSeManager_cFiiRC7mVec3_cii);
+                gm_set_u32(R(31) + EN_SE_ID, R(3));
             }
+            R(3) = R(31); VCALL(0x800F7E60u, VT_WALK_ANM_RATE);
+            R(3) = R(31); VCALL(0x800F7E74u, VT_SET_WALK_ANM);
+            R(3) = R(31); BL(0x800F7E7Cu, fn_8006CC00);
+            R(3) = R(31); BL(0x800F7E84u, hle_UpdateObjectPosBasedOnSpeedValues_real);
+            R(3) = R(31); R(4) = R(31) + EN_PREV_POINT; R(5) = R(31) + EN_NEXT_POINT; R(6) = 0xFFFFFFFFu;
+            BL(0x800F7E98u, hle_fn_800F6CD0);
+            R(3) = R(31); NV_R(30, 0); BL(0x800F7EA4u, hle_fn_800F8F70);
+            if (CMPS(R(3), 0) != 0) NV_R(30, 1);
+            R(0) = gm_u8(R(31) + EN_ARRIVED);
+            if (CMPS(R(0), 0) == 0) {
+                R(3) = R(31); R(4) = R(31) + EN_PREV_POINT; R(5) = R(31) + EN_NEXT_POINT;
+                BL(0x800F7ECCu, hle_fn_800F6500);
+                if (CMPS(R(3), 0) != 0) {           /* (arrived: at the point, updatePathInfo(stop)) */
+                    R(0) = gm_u32(R(31) + EN_POINT_TYPE); R(3) = 0;
+                    if (CMPS(R(0), POINT_THROUGH) == 0) R(3) = 1;
+                    LFS(3, R(31) + EN_NEXT_POINT); R(0) = cntlzw(R(3)); LFS(2, R(31) + EN_NEXT_POINT + 4); R(5) = 1;
+                    LFS(1, R(31) + EN_NEXT_POINT + 8); R(3) = R(31); LFS(0, F_ZERO); R(4) = i2_rotl(R(0), 27) & 0x7FFFFFFu;
+                    STFS(R(31) + AC_POS, 3); STFS(R(31) + AC_POS + 4, 2); STFS(R(31) + AC_POS + 8, 1); STFS(R(31) + AC_SPEED_F, 0);
+                    gm_set_u8(R(31) + EN_ARRIVED, (uint8_t)R(5));
+                    BL(0x800F7F20u, hle_fn_800F8980);
+                }
+            }
+            if (CMPS(R(30), 0) != 0) { R(3) = 1; return; }
         }
-        if (CMPS(R(30), 0) != 0) { R(3) = 1; return; }
     }
-arrived:
+    /* (arrived) */
     R(0) = gm_u8(R(31) + EN_ARRIVED);
     if (CMPS(R(0), 0) == 0) { R(3) = 0; return; }
     R(12) = gm_u32(R(31) + AC_VTABLE); R(3) = R(31); LFS(1, F_ONE); R(12) = gm_u32(R(12) + VT_SET_WALK_ANM); ctx->ctr = R(12);
