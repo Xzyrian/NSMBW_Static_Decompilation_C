@@ -1400,11 +1400,26 @@ static uint32_t py_isToadRescue(GM_CTX) { R(3) = gm_u8(RESCUE_ON); return R(3); 
 /* (by use: initStage: nobody in play, no players, the star timers off; the ones taking part come
    into play; a single player in a course with a Toad to rescue gets it as the first free player;
    the quakes, the music state and the stop flags cleared; the demo manager and the HUD told) */
+/* RT_TEST_YOSHI=<color 0-3> (a directed test for dYoshiMdl_c, gm_yoshi_mdl.c, which no input
+   reaches; inert without the variable - wm-coverage): player 1 starts every stage area on a Yoshi
+   of that color - after checkCorrectCreateInfo (which drops CREATE_ITEM_YOSHI) at the stage's
+   start, mCreateItem[its character] |= CREATE_ITEM_YOSHI (2) and m_yoshiColor[0] = color, as a
+   pipe taken on Yoshi leaves them for the next area; dAcPy_c's creation then calls createYoshi. */
+#define TEST_YOSHI_ITEM     0x2u
+static void py_test_yoshi(void) {
+    static int color = -2;
+    if (color == -2) { const char *e = getenv("RT_TEST_YOSHI"); color = e && *e ? atoi(e) & 3 : -1; }
+    if (color < 0) return;
+    const gptr item = PY_CREATE_ITEM + 4 * (gm_u32(PY_TYPE) & 3);
+    gm_set_u32(item, gm_u32(item) | TEST_YOSHI_ITEM);
+    gm_set_u8(PY_YOSHI_COLOR, (uint8_t)color);
+}
 static void py_initStage(GM_CTX) {
     I2_FN(0x8005EB10u);
     gptr sp = FRAME_SP;
     NV_R(30, PY_BSS);
     ctx->lr = 0x8005EB30u; py_checkCorrectCreateInfo(GM_PASS);
+    py_test_yoshi();
     NV_R(31, 0); gm_set_u32(PY_NUM, 0); NV_R(27, 0); NV_R(29, PY_STAR_TIME);
     gm_set_u32(PY_CTRL_PLR_NO, 0); NV_R(28, PY_STAR_COUNT); gm_set_u8(PY_ACT_INFO, 0);
     for (;;) {

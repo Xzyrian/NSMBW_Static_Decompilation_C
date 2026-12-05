@@ -132909,7 +132909,32 @@ E(fn_2_1B9C80, 4) { bs_m_927430(GM_PASS); }
 E(fn_2_1B9D00, 4) { bs_m_9274b0(GM_PASS); }
 E(fn_2_1B9D20, 4) { bs_m_9274d0(GM_PASS); }
 E(fn_2_1B9D90, 4) { bs_m_927540(GM_PASS); }
-E(fn_2_1B9E20, 4) { bs_m_9275d0(GM_PASS); }
+/* RT_TEST_WORLD=<1-9> (a directed test, inert without the variable - wm-coverage, HANDOFF_wm-coverage.md):
+   the world map scene opens that world's map (its first sub-map) whatever the save says - the
+   scene's parameter (bits 0-3 the world, 4-7 the sub-map) set before dScWMap_c's create reads it -
+   so the World 2+ code runs (the map enemies' modes, the objects of later maps, ...). */
+static void bs_test_world(GM_CTX) {
+    static int w = -1;
+    if (w < 0) { const char *e = getenv("RT_TEST_WORLD"); w = e && *e ? atoi(e) : 0; }
+    if (w < 1 || w > 9) return;
+    const uint32_t param = gm_u32(R(3) + 4);
+    gm_set_u32(R(3) + 4, (param & ~0xFFu) | (uint32_t)(w - 1));
+    rt_log("test", "RT_TEST_WORLD: the world map opens World %d (scene parameter %08X, was %08X)", w, gm_u32(R(3) + 4), param);
+}
+/* RT_TEST_PLAYERS=<2-4> (the same): players 2..n are in the game when the world map opens - their
+   dInfo_c state 3 (a remote in the game, as pl_rumble reads it; the inputs drive the first remote
+   only) - so daWmPlayer_c turns its sub players on and their code runs. */
+#define INFO_P_TEST         0x80429F7Cu /* dInfo_c::m_instance */
+#define INFO_PLAYER_STATE   900         /* dInfo_c + 900: s32 [4], a player's remote state (3 in the game, by use) */
+#define PLAYER_IN_GAME      3u
+static void bs_test_players(void) {
+    static int n = -1;
+    if (n < 0) { const char *e = getenv("RT_TEST_PLAYERS"); n = e && *e ? atoi(e) : 0; }
+    if (n < 2 || n > 4) return;
+    for (int i = 1; i < n; i++) gm_set_u32(gm_u32(INFO_P_TEST) + INFO_PLAYER_STATE + 4 * i, PLAYER_IN_GAME);
+    rt_log("test", "RT_TEST_PLAYERS: %d players in the game", n);
+}
+E(fn_2_1B9E20, 4) { bs_test_world(GM_PASS); bs_test_players(); bs_m_9275d0(GM_PASS); }
 E(fn_2_1B9FB0, 4) { bs_m_927760(GM_PASS); }
 E(fn_2_1BA070, 4) { bs_m_927820(GM_PASS); }
 E(fn_2_1BA0A0, 4) { bs_m_927850(GM_PASS); }
