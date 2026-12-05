@@ -14,6 +14,9 @@
  * the "before" of a deterministic A/B run with one binary (docs/DECOMP.md).
  * RT_GM_VERIFY=orig:name,...: only the listed functions use their PowerPC versions. This isolates
  * world-changing functions for A/B without double-invoking them or changing any other native.
+ * RT_GM_VERIFY=count:name,...: the decompiled versions run (once, nothing compared) and the report
+ * counts the listed ones' calls - which of them an input reaches, where a verify's second run would
+ * change the path (a state that waits for an animation the first run already moved on).
  *
  * RT_GM_VERIFY_REGS=1 (with RT_GM_VERIFY): also every register the two versions leave - r0-r31, the
  * FPRs and paired singles, CR, LR, CTR, XER - for the residue the game can see later (volatile
@@ -26,19 +29,21 @@
 #include "gm.h"
 #include <signal.h>
 
-static int verify_mode = -1;                 /* -1 unknown, 0 off, 1 all, 2 listed, 3 all orig, 4 listed orig */
+static int verify_mode = -1;                 /* -1 unknown, 0 off, 1 all, 2 listed, 3 all orig, 4 listed orig, 5 listed counted */
 static char verify_list[16384];
 static int verify_fatal, verify_regs;
 
 int gm_verifying(void) {
     if (verify_mode < 0) {
         const char *e = getenv("RT_GM_VERIFY");
-        verify_mode = !e || !*e || !strcmp(e, "0") ? 0 : !strcmp(e, "1") ? 1 : !strcmp(e, "orig") ? 3 : !strncmp(e, "orig:", 5) ? 4 : 2;
-        if (verify_mode == 2 || verify_mode == 4) snprintf(verify_list, sizeof verify_list, ",%s,", e + (verify_mode == 4 ? 5 : 0));
+        verify_mode = !e || !*e || !strcmp(e, "0") ? 0 : !strcmp(e, "1") ? 1 : !strcmp(e, "orig") ? 3 : !strncmp(e, "orig:", 5) ? 4 : !strncmp(e, "count:", 6) ? 5 : 2;
+        if (verify_mode == 2 || verify_mode == 4 || verify_mode == 5)
+            snprintf(verify_list, sizeof verify_list, ",%s,", e + (verify_mode == 4 ? 5 : verify_mode == 5 ? 6 : 0));
         verify_fatal = getenv("RT_GM_VERIFY_FATAL") != NULL;
         verify_regs = getenv("RT_GM_VERIFY_REGS") != NULL;
         if (verify_mode == 3) rt_log("gm", "running the PowerPC versions of the decompiled functions");
         else if (verify_mode == 4) rt_log("gm", "running the listed PowerPC versions only (%s)", e + 5);
+        else if (verify_mode == 5) rt_log("gm", "counting the calls of the listed functions, the decompiled versions run once (%s)", e + 6);
         else if (verify_mode) rt_log("gm", "verifying decompiled functions against their PowerPC versions (%s)", e);
     }
     return verify_mode != 0;
@@ -55,16 +60,20 @@ static void report(void);
 static void on_signal(int sig) { report(); signal(sig, SIG_DFL); raise(sig); }   /* (a timeout's SIGTERM still reports) */
 static void report(void) {
     for (int i = 0; i < nstats; i++)
-        rt_log("gm", "verified %-40s %8llu calls, %llu different", stats[i].name, (unsigned long long)stats[i].calls, (unsigned long long)stats[i].bad);
+        rt_log("gm", "%s %-40s %8llu calls, %llu different", verify_mode == 5 ? "called  " : "verified", stats[i].name, (unsigned long long)stats[i].calls, (unsigned long long)stats[i].bad);
 }
 
 void gm_verify(const char *name, ppc_context *ctx, uint8_t *base, gm_native_fn native, gm_native_fn orig,
                const gptr *ranges, int nranges, int flags) {
     if (verify_mode == 3) { orig(ctx, base); return; }
-    if (verify_mode == 2 || verify_mode == 4) {
+    if (verify_mode == 2 || verify_mode == 4 || verify_mode == 5) {
         char k[96]; snprintf(k, sizeof k, ",%s,", name);
         int listed = strstr(verify_list, k) != NULL;
-        if (verify_mode == 4 || !listed) { (verify_mode == 4 && listed ? orig : native)(ctx, base); return; }
+        if (verify_mode == 5 && listed) {              /* (RT_GM_VERIFY=count:<list>: which of them run, with no second run to disturb them) */
+            static int reg; if (!reg) { reg = 1; atexit(report); signal(SIGTERM, on_signal); signal(SIGINT, on_signal); }
+            stat_of(name)->calls++; native(ctx, base); return;
+        }
+        if (verify_mode == 4 || verify_mode == 5 || !listed) { (verify_mode == 4 && listed ? orig : native)(ctx, base); return; }
     }
     static int registered; if (!registered) { registered = 1; atexit(report); signal(SIGTERM, on_signal); signal(SIGINT, on_signal); }
     vstat_t *st = stat_of(name); st->calls++;
