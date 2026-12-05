@@ -42,8 +42,8 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     the world map's DOL classes 0x800F2AD0-0x80106DEC, and d_basesNP's daWmPlayer_c, daWmMap_c, daWmManta_c,
     daWmSubPlayer_c and daWmStop_c (dCsvData_c, dWmDemoActor_c, dWmEnPath_c, dWmEnemy_c, dWmLib, the scene
     classes, dWmEffectManager_c: `gm_wm_*.c`, `gm_sc_stage.c`; done in parallel, the assignments
-    in the user's local coordination notes, not in the repo); next: the other world-map REL classes (d_basesNP 0x808E3710-0x808E876F: WM_NOTE,
-    WM_PEACH, WM_PEACH_CASTLE, WM_SANDPILLAR, WM_START, ...), the menus
+    in the user's local coordination notes, not in the repo); and the world map's REL objects (note block, Peach, Peach's castle, sand pillar, ...) - the
+    whole world map; next: the menus
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back

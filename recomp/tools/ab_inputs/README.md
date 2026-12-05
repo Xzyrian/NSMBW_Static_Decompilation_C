@@ -24,7 +24,10 @@
 > player; the world map's update runs from frame ~1,533 of s_stock_1-1 until ~6,200, e.g.
 > `2000,30;2060,72;2120,78;2180,86;2240,107;2300,117`). The world map's self-tests
 > (`RT_GM_SELFTEST=wmse,wmlib,wmconnect,wmenpath,wmcsv,wmdemo,wmenemy,scstage,wmscene,wmeffect`) run
-> on the world map or at boot: s_stock_1-1 or s_stock_quicksave reach them. Baseline for these: the same binary with
+> on the world map or at boot: s_stock_1-1 or s_stock_quicksave reach them. Code no input reaches: `RT_TEST_YOSHI=<color 0-3>`
+> (player 1 starts every area on a Yoshi), `RT_TEST_WORLD=<1-9>` (that world's map whatever the
+> save says), `RT_TEST_PLAYERS=<2-4>` (players 2..n in the game: the sub players walk) - inert
+> without the variable; details in HANDOFF_wm-coverage.md. Baseline for these: the same binary with
 > `RT_GM_VERIFY=orig:<the functions>`.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with

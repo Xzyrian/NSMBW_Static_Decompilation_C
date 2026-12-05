@@ -6,6 +6,73 @@ without re-deriving it.
 
 ---
 
+## 2026-12-05 - Claude: stage 6 - wm-rel-objects, wm-restructure, wm-coverage and wm-names merged
+
+Four more parallel branches, each from 6aefd7f, merged without conflicts (wm-rel-objects a
+fast-forward, then the other three). The world map's last REL objects (149 functions), the last
+PowerPC-branch gotos out of the world-map natives, three directed test hooks for the code no
+input reached, and names for the 261 placeholder-named REL functions. 1,042 stage-6 world-map
+functions in all. Entries below; each worker's notes in `HANDOFF_wm-rel-objects.md`,
+`HANDOFF_wm-restructure.md`, `HANDOFF_wm-coverage.md`, `HANDOFF_wm-names.md`.
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 1,042>`):
+s_stock_quicksave identical over the whole input (43,576 fields, the save included) and identical
+to its baseline (32,314); the goal recipe identical (10,728); d_no_input identical (20,371) and
+identical to its baseline; s_stock_1-1 with all three hooks at once (`RT_TEST_WORLD=3
+RT_TEST_PLAYERS=4 RT_TEST_YOSHI=1`) identical (15,680; the hooks take effect from field 757).
+
+**Open:** reached by no input even with the hooks: dWmEnemy_c's 15 modes, daWmManta_c,
+daWmStop_c, the World 2+ cutscenes, dWmLib's 0x800FCCA0 and the scene classes' 0x80101F00 -
+they are created only from save progress the stock save doesn't have (a save that has played
+World 2+, or a hook that writes the course completion first); 105 of the 261 new names are
+marked "probably".
+
+---
+
+## 2026-12-05 - Claude: stage 6 - the world map's REL players and map named
+
+The 261 placeholder-named functions of gm_da_wm_map.c, gm_da_wm_player.c and gm_da_wm_subplayer.c
+have names and comments (by use, NSMBW-Decomp's where it has one; "probably" where only the calls
+were read), and their main fields are named #defines. Code unchanged (the objects are byte-identical).
+
+---
+
+## 2026-12-05 - Claude: stage 6 - directed tests for the world map: RT_TEST_YOSHI / RT_TEST_WORLD / RT_TEST_PLAYERS
+
+Three test hooks, inert without their variable: `RT_TEST_YOSHI=<color>` starts player 1 on a Yoshi
+(dYoshiMdl_c now runs and verifies), `RT_TEST_WORLD=<1-9>` opens that world's map whatever the save
+says, `RT_TEST_PLAYERS=<2-4>` puts players 2..n in the game (the sub players walk). 44 world-map
+natives and 37 of dYoshiMdl_c that no input reached now run; strict A/B identical with every hook
+and on quicksave / 1-1 / no input / goal.
+
+---
+
+## 2026-12-05 - Claude: stage 6 - the last gotos out of the world-map natives
+
+gm_wm_curve.c, gm_wm_connect.c (dWmConnect_c's construction and lookups), gm_wm_enemy.c's walk and
+gm_wm_csvdata.c's name lists have no PowerPC-branch gotos any more: 14 functions restructured by the
+script the REL classes used, two by hand. Code only; verified the same way (strict A/B on
+quicksave / 1-1 / no input / goal identical, register verify, the five self-tests).
+
+---
+
+## 2026-12-05 - Claude: stage 6 - the world map's objects - note block, Peach, Peach's castle, sand pillar, sinking ship, small cloud, start point (d_basesNP; `gm_da_wm_objects.c`)
+
+**The world map's objects are the game's own code** (149 functions of d_basesNP
+0x808E3710-0x808E876F, gm_da_wm_objects.c): the note block, Peach, Peach's castle, the sand pillar
+(with its nine states), the sinking ship, the small cloud and the start point. Register-exact and
+structured by the same scripts as the other world-map REL classes; 17 functions moved out of
+gm_bs_bases.c.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 149>`; register-exact verify):
+s_stock_quicksave, s_stock_1-1, d_no_input and the goal recipe identical (36,307 / 16,449 / 17,761 / 21,734
+fields); register verify over Peach's castle and the start point (the double run's animation /
+draw-entry / poll differences only); self-test wmobjs 9,600 calls, 0 different.
+
+**Open:** the objects of World 2+ maps are reached by no input.
+
+---
+
 ## 2026-12-04 - Claude: stage 6 - wm-dol-actors, wm-player and wm-map-sub merged (the whole world map)
 
 Three more parallel branches, stacked (wm-dol-actors, then wm-player, then wm-map-sub) on
