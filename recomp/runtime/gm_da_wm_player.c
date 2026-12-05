@@ -12,7 +12,11 @@
  *
  * Converted from the recompiled bodies by a script, the branches restructured by a second one (no
  * PowerPC-branch gotos; the jump tables as switches over the case address CTR holds), then named.
- * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
+ * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives.
+ * Names (wm-names): every function named by use (from NSMBW-Decomp where it has one); a comment
+ * that starts "probably" reads the function's calls and fields, not every branch of it. The
+ * main this-fields are #defines (AC_ / DA_ as gm_wm_demo_actor.c names them, the class's own by use).
+ */
 #include "gm_wm_actors.h"
 RT_STATE_FILE                                   /* (game code: its variables are part of a save state) */
 
@@ -63,6 +67,39 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define WM_SC_BYTE          0x8042A248u /* u8 (dScWMap_c's, by use) */
 #define WM_WORLD_NO         0x8042A24Du /* u8 dScWMap_c::m_WorldNo */
 
+/* the fields: dBaseActor_c / dWmDemoActor_c's (named as gm_wm_demo_actor.c names them) and the
+   class's own, by use (wm-names) */
+#define AC_VTABLE           96          /* (dBase_c's vtable pointer) */
+#define AC_LAST_POS         184         /* mVec3_c mLastPos */
+#define AC_SCALE            220         /* mVec3_c mScale */
+#define AC_SPEED_Y          236         /* mSpeed.y */
+#define AC_ANG_X            256         /* s16 mAngle.x (.y + 2, .z + 4) */
+#define AC_ANG_Y            258         /* s16 mAngle.y */
+#define AC_ANG3D_X          262         /* s16 mAngle3D.x (.y + 2, .z + 4) */
+#define AC_ANG3D_Y          264         /* s16 mAngle3D.y */
+#define AC_SPEED_F          268         /* mSpeedF */
+#define AC_ACCEL_Y          276         /* mAccelY */
+#define AC_MAX_FALL         280         /* mMaxFallSpeed */
+#define DA_CUT_END          313         /* bool dWmDemoActor_c::mIsCutEnd */
+#define PY_MDL_MNG_MDL      4           /* dPyMdlMng_c: its model (dPyMdlBase_c *) */
+#define PL_ON               292         /* u8: the player is on (by use) */
+#define PL_NEXT             388         /* the player behind (the list from daWmPlayer_c, by use) */
+#define PL_PREV             392         /* the player in front (by use) */
+#define PL_WALKING          396         /* u8: walking (by use) */
+#define WP_MDL_MNG          460         /* dPyMdlMng_c (in the object) */
+#define WP_TARGET_ANG       472         /* s16 [3]: the target angle (by use) */
+#define WP_PROC             552         /* the proc: an index into the table at 0x8093D760 (by use) */
+#define WP_POINT            556         /* the current point (an index, by use) */
+#define WP_NEXT_POINT       560         /* the next point (by use) */
+#define WP_DIR              572         /* the walk's direction: the link slot (by use) */
+#define WP_ANM_KIND         592         /* the animation kind (by use) */
+#define WP_PAD              600         /* u8: the pad's directions held (by use) */
+#define WP_PAD_TRIG         601         /* u8: .. pressed (by use) */
+#define WP_MODE             636         /* how the map was entered (by use) */
+#define WP_WALK_KIND        648         /* the walk kind (by use) */
+#define WP_CUT_SCALE        664         /* float: the scale the cut sets (by use) */
+#define WP_WAIT_WALK        696         /* u8: waiting for the others' walks (by use) */
+
 /* 0x809027D0: daWmPlayer_c::daWmPlayer_c (by use): dWmDemoActor_c, the model manager (dPyMdlMng_c), the fields */
 static void wp_ctor(GM_CTX) {
     I2_FN(0x809027D0u);
@@ -73,14 +110,14 @@ static void wp_ctor(GM_CTX) {
     R(5) = R(5) - 27640;
     NV_R(31, 0);
     R(6) = 1;
-    gm_set_u8(R(30) + 396, (uint8_t)R(31));
+    gm_set_u8(R(30) + PL_WALKING, (uint8_t)R(31));
     R(3) = R(30) + 460;
     R(4) = 0;
     gm_set_u8(R(30) + 424, (uint8_t)R(6));
     gm_set_u32(R(30) + 456, R(0));
     gm_set_u32(R(30) + 428, R(0));
     gm_set_u32(R(30) + 432, R(0));
-    gm_set_u32(R(30) + 96, R(5));
+    gm_set_u32(R(30) + AC_VTABLE, R(5));
     BL(0x80902824u, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
     R(5) = 0x80370000u;
     R(3) = 0x80940000u;
@@ -96,12 +133,12 @@ static void wp_ctor(GM_CTX) {
     R(3) = R(30);
     STFS(R(30) + 500, 2);
     STFS(R(30) + 504, 1);
-    gm_set_u32(R(30) + 572, R(5));
+    gm_set_u32(R(30) + WP_DIR, R(5));
     gm_set_u32(R(30) + 576, R(5));
     gm_set_u8(R(30) + 602, (uint8_t)R(31));
     gm_set_u8(R(30) + 603, (uint8_t)R(31));
-    gm_set_u32(R(30) + 636, R(31));
-    STFS(R(30) + 664, 0);
+    gm_set_u32(R(30) + WP_MODE, R(31));
+    STFS(R(30) + WP_CUT_SCALE, 0);
     gm_set_u32(R(30) + 736, R(0));
     gm_set_u8(R(30) + 764, (uint8_t)R(31));
     gm_set_u32(WM_PLAYER_P, R(30));
@@ -163,7 +200,7 @@ static void wp_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     R(0) = 0;
     NV_R(31, R(3));
-    st16(base, (R(3) + 258), R(0));
+    st16(base, (R(3) + AC_ANG_Y), R(0));
     R(3) = 0;
     BL(0x80902994u, fn_8016F430);
     R(3) = R(31);
@@ -171,7 +208,7 @@ static void wp_create(GM_CTX) {
     R(3) = R(31);
     BL(0x809029A4u, hle_fn_2_1953A0);
     R(0) = 1;
-    gm_set_u8(R(31) + 292, (uint8_t)R(0));
+    gm_set_u8(R(31) + PL_ON, (uint8_t)R(0));
     R(3) = R(31);
     BL(0x809029B4u, hle_fn_2_195BE0);
     R(3) = R(31);
@@ -190,9 +227,9 @@ static void wp_create(GM_CTX) {
 static void wp_execute(GM_CTX) {
     I2_FN(0x809029F0u);
     NV_R(31, R(3));
-    LFS(2, R(3) + 172);
-    LFS(1, R(3) + 176);
-    LFS(0, R(3) + 180);
+    LFS(2, R(3) + AC_POS);
+    LFS(1, R(3) + AC_POS + 4);
+    LFS(0, R(3) + AC_POS + 8);
     STFS(R(3) + 720, 2);
     STFS(R(3) + 724, 1);
     STFS(R(3) + 728, 0);
@@ -204,9 +241,9 @@ static void wp_execute(GM_CTX) {
     R(3) = R(31);
     BL(0x80902A38u, hle_fn_2_195980);
     R(3) = 0x80430000u;
-    R(4) = gm_u32(R(31) + 556);
+    R(4) = gm_u32(R(31) + WP_POINT);
     R(3) = gm_u32(R(3) - 24180);
-    R(5) = gm_u32(R(31) + 560);
+    R(5) = gm_u32(R(31) + WP_NEXT_POINT);
     BL(0x80902A4Cu, hle_fn_2_175610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = gm_u32(R(31) + 668);
@@ -238,9 +275,9 @@ static void wp_execute(GM_CTX) {
     R(3) = R(31);
     BL(0x80902AA8u, hle_fn_2_195B20);
     R(0) = 0;
-    gm_set_u8(R(31) + 600, (uint8_t)R(0));
+    gm_set_u8(R(31) + WP_PAD, (uint8_t)R(0));
     R(3) = 1;
-    gm_set_u8(R(31) + 601, (uint8_t)R(0));
+    gm_set_u8(R(31) + WP_PAD_TRIG, (uint8_t)R(0));
 }
 
 /* 0x80902AD0: draw (vtable): the model */
@@ -257,7 +294,7 @@ static void wp_draw(GM_CTX) {
         R(4) = R(4) - 11364;
         LFS(1, F_0_75);
         LFS(0, R(4) + 24);
-        LFS(2, R(31) + 220);
+        LFS(2, R(31) + AC_SCALE);
         FS(0, F(1) * F(0));
         cr_fcmp(ctx, 0, F(2), F(0));
         if (CR_BIT(ctx, 1)) {
@@ -275,8 +312,8 @@ static void wp_doDelete(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x80902B50: (by use) */
-static void wp_1953a0(GM_CTX) {
+/* 0x80902B50: the player's model: dPyMdlMng_c::create (the character, its power-up), the wait animation, the "character_SV" shadow (by use) */
+static void wp_createModel(GM_CTX) {
     I2_FN(0x80902B50u);
     R(5) = 0x80350000u;
     R(4) = 0x80350000u;
@@ -304,14 +341,14 @@ static void wp_1953a0(GM_CTX) {
     BL(0x80902BC0u, hle_fn_800F6710);
 }
 
-/* 0x80902BE0: (by use) */
-static void wp_195430(GM_CTX) {
+/* 0x80902BE0: the three sub players (WM_SUBPLAYER) created, one per other player, linked into the list at + 388 (by use) */
+static void wp_createSubPlayers(GM_CTX) {
     I2_FN(0x80902BE0u);
     R(0) = 0;
     NV_R(30, 1);
     NV_R(29, R(3));
     NV_R(31, R(29));
-    gm_set_u32(R(3) + 392, R(0));
+    gm_set_u32(R(3) + PL_PREV, R(0));
     for (;;) {
         R(4) = R(29);
         R(5) = R(30);
@@ -331,8 +368,8 @@ static void wp_195430(GM_CTX) {
     gm_set_u32(R(3) + 388, R(0));
 }
 
-/* 0x80902C60: (by use) */
-static void wp_1954b0(GM_CTX) {
+/* 0x80902C60: the players' entries updated, then each sub player placed at its point (pb_placeAtPoint) (by use) */
+static void wp_placeSubPlayers(GM_CTX) {
     I2_FN(0x80902C60u);
     NV_R(31, R(3));
     BL(0x80902C78u, hle_fn_2_195500);
@@ -346,8 +383,8 @@ static void wp_1954b0(GM_CTX) {
     }
 }
 
-/* 0x80902CB0: (by use) */
-static void wp_195500(GM_CTX) {
+/* 0x80902CB0: daPyMng_c::mPlayerEntry from the players in the game (dInfo_c + 900 == 3), each sub player on or off (wp_setSubPlayerOn), the single-player switch (by use) */
+static void wp_updateEntries(GM_CTX) {
     I2_FN(0x80902CB0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -440,7 +477,7 @@ static void wp_195500(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(4) = gm_u32(R(31) + 912);
     gm_set_u32(R(6) + R(0), R(4));
-    R(4) = gm_u32(R(30) + 388);
+    R(4) = gm_u32(R(30) + PL_NEXT);
     gm_set_u32(R(4) + 660, R(3));
     R(4) = gm_u32(R(4) + 388);
     gm_set_u32(R(4) + 660, R(3));
@@ -448,13 +485,13 @@ static void wp_195500(GM_CTX) {
     gm_set_u32(R(4) + 660, R(3));
 }
 
-/* 0x80902E40: (by use) */
-static void wp_195690(GM_CTX) {
+/* 0x80902E40: (this, player, on, show): the sub player of that character turned on or off, its sound (by use) */
+static void wp_setSubPlayerOn(GM_CTX) {
     I2_FN(0x80902E40u);
     NV_R(30, R(6));
     NV_R(29, R(5));
     NV_R(28, R(4));
-    NV_R(31, gm_u32(R(3) + 388));
+    NV_R(31, gm_u32(R(3) + PL_NEXT));
     for (;;) {
         if (CMPS(R(31), 0) == 0) break;
         GM_LOOP();
@@ -479,13 +516,13 @@ static void wp_195690(GM_CTX) {
     }
 }
 
-/* 0x80902EE0: (by use) */
-static void wp_195730(GM_CTX) {
+/* 0x80902EE0: probably (this, player): the sub player whose model is that player's (by use) */
+static void wp_subPlayerOf(GM_CTX) {
     I2_FN(0x80902EE0u);
     NV_R(30, R(6));
     NV_R(29, R(5));
     NV_R(28, R(4));
-    NV_R(31, gm_u32(R(3) + 388));
+    NV_R(31, gm_u32(R(3) + PL_NEXT));
     for (;;) {
         if (CMPS(R(31), 0) == 0) break;
         GM_LOOP();
@@ -519,8 +556,8 @@ static void wp_195730(GM_CTX) {
     }
 }
 
-/* 0x80902FB0: (by use) */
-static void wp_195800(GM_CTX) {
+/* 0x80902FB0: probably each frame: the characters' models by daPyMng_c::mPlayerType and the star mode (by use) */
+static void wp_updateCharacters(GM_CTX) {
     I2_FN(0x80902FB0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
@@ -531,12 +568,12 @@ static void wp_195800(GM_CTX) {
     NV_R(29, gm_u32(INFO_P));
     BL(0x80902FDCu, hle_isPlayerStarMode__12daWmPlayer_cFv);
     if (CMPS(R(3), 0) != 0) {
-        R(3) = gm_u32(R(26) + 464);
+        R(3) = gm_u32(R(26) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         R(12) = gm_u32(R(12) + 64);
         ctx->ctr = R(12);
         { ctx->lr = 0x80902FF8u; ppc_call_indirect(ctx, base, ctx->ctr); }
-        R(3) = gm_u32(R(26) + 464);
+        R(3) = gm_u32(R(26) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         R(12) = gm_u32(R(12) + 72);
         ctx->ctr = R(12);
@@ -546,7 +583,7 @@ static void wp_195800(GM_CTX) {
     R(4) = 0;
     BL(0x80903018u, fn_2_1C3A40_809311F0);
     R(4) = R(3);
-    R(3) = gm_u32(R(26) + 464);
+    R(3) = gm_u32(R(26) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(12) = gm_u32(R(3) + 0);
     R(12) = gm_u32(R(12) + 48);
     ctx->ctr = R(12);
@@ -582,8 +619,8 @@ static void wp_195800(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x809030B0: (by use) */
-static void wp_195900(GM_CTX) {
+/* 0x809030B0: the scale (+ 220 ..) by the cut's ratio (+ 664, dCsSeqMng_c) (by use) */
+static void wp_scaleByCut(GM_CTX) {
     I2_FN(0x809030B0u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
@@ -591,27 +628,27 @@ static void wp_195900(GM_CTX) {
     R(3) = gm_u32(CS_SEQ_MNG_P);
     BL(0x809030D0u, FUN_80915600__11dCsSeqMng_cFv_80915610);
     if (CMPS(R(3), 0) == 0) {
-        R(0) = gm_u32(R(31) + 552);
+        R(0) = gm_u32(R(31) + WP_PROC);
         if (CMPS(R(0), 9) != 0) {
-            LFS(2, R(31) + 664);
-            LFS(0, R(31) + 228);
-            LFS(1, R(31) + 224);
+            LFS(2, R(31) + WP_CUT_SCALE);
+            LFS(0, R(31) + AC_SCALE + 8);
+            LFS(1, R(31) + AC_SCALE + 4);
             FS(3, F(0) * F(2));
-            LFS(0, R(31) + 220);
+            LFS(0, R(31) + AC_SCALE);
             FS(1, F(1) * F(2));
             FS(0, F(0) * F(2));
             STFS(sp + 16, 3);
             STFS(sp + 8, 0);
             STFS(sp + 12, 1);
-            STFS(R(31) + 220, 0);
-            STFS(R(31) + 224, 1);
-            STFS(R(31) + 228, 3);
+            STFS(R(31) + AC_SCALE, 0);
+            STFS(R(31) + AC_SCALE + 4, 1);
+            STFS(R(31) + AC_SCALE + 8, 3);
         }
     }
 }
 
-/* 0x80903130: (by use) */
-static void wp_195980(GM_CTX) {
+/* 0x80903130: each frame: the proc (+ 552) through the table at 0x8093D760 (__ptmf_scall), then the cut, the footsteps, the facing (by use) */
+static void wp_procStep(GM_CTX) {
     I2_FN(0x80903130u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
@@ -619,7 +656,7 @@ static void wp_195980(GM_CTX) {
     NV_R(31, gm_u32(CS_SEQ_MNG_P));
     BL(0x80903160u, hle_fn_2_19AFF0);
     if (CMPS(R(3), 0) != 0) {
-        R(0) = gm_u32(R(29) + 552);
+        R(0) = gm_u32(R(29) + WP_PROC);
         R(4) = 0x80940000u;
         R(4) = R(4) - 10400;
         R(3) = R(29);
@@ -629,26 +666,26 @@ static void wp_195980(GM_CTX) {
     }
     R(3) = R(31);
     BL(0x80903190u, hle_GetCutName__11dCsSeqMng_cFv);
-    R(12) = gm_u32(R(29) + 96);
+    R(12) = gm_u32(R(29) + AC_VTABLE);
     R(4) = R(3);
     R(3) = R(29);
     R(5) = gm_u8(R(31) + 356);
     R(12) = gm_u32(R(12) + 96);
     ctx->ctr = R(12);
     { ctx->lr = 0x809031ACu; ppc_call_indirect(ctx, base, ctx->ctr); }
-    R(3) = gm_u32(R(29) + 464);
+    R(3) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     BL(0x809031B4u, hle_isFootStepTiming__12dPyMdlBase_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_1 = 0;
     if (CR_BIT(ctx, 2)) {
-        R(3) = gm_u32(R(29) + 464);
+        R(3) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(3) = R(3) + 40;
         BL(0x809031C8u, hle_getCurrentFrame__Q23m3d6banm_cFv);
-        R(4) = gm_u32(R(29) + 464);
+        R(4) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         FU(2) = FU(1);
         R(3) = gm_u32(R(29) + 736);
         LFS(0, R(4) + 88);
-        R(4) = gm_u32(R(29) + 592);
+        R(4) = gm_u32(R(29) + WP_ANM_KIND);
         FU(1) = FU(0);
         BL(0x809031E4u, hle_fn_80100CA0);
         if (CMPS(R(3), 0) == 0) skip_1 = 1;
@@ -658,11 +695,11 @@ static void wp_195980(GM_CTX) {
         BL(0x809031F4u, hle_GetCutName__11dCsSeqMng_cFv);
         if (CMPS(R(3), 66) != 0) {
             R(3) = 0x80430000u;
-            LFS(31, R(29) + 268);
+            LFS(31, R(29) + AC_SPEED_F);
             NV_R(31, gm_u32(SE_P));
-            NV_R(30, gm_u32(R(29) + 464));
+            NV_R(30, gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL));
             R(3) = gm_u32(R(29) + 736);
-            R(4) = gm_u32(R(29) + 592);
+            R(4) = gm_u32(R(29) + WP_ANM_KIND);
             BL(0x80903218u, hle_fn_80100BD0);
             FU(1) = FU(31);
             R(4) = R(3);
@@ -672,7 +709,7 @@ static void wp_195980(GM_CTX) {
             BL(0x80903230u, hle_fn_80105060);
         }
     }
-    R(0) = gm_u32(R(29) + 592);
+    R(0) = gm_u32(R(29) + WP_ANM_KIND);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 22);
     int skip_2 = 0;
     if (!CR_BIT(ctx, 2)) {
@@ -685,7 +722,7 @@ static void wp_195980(GM_CTX) {
             skip_3 = 1;
         }
         if (!skip_3) {
-            R(7) = gm_u32(R(29) + 464);
+            R(7) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 23940);
             R(4) = 11;
@@ -701,7 +738,7 @@ static void wp_195980(GM_CTX) {
         R(3) = R(29);
         BL(0x80903280u, hle_fn_800FDCF0);
     }
-    R(3) = gm_u32(R(29) + 464);
+    R(3) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(3) = gm_u8(R(3) + 338);
     BL(0x8090328Cu, hle_fn_80100A00);
     F(0) = frsp(F(1));
@@ -718,14 +755,14 @@ static void wp_195980(GM_CTX) {
     STFS(sp + 16, 1);
 }
 
-/* 0x809032D0: (by use) */
-static void wp_195b20(GM_CTX) {
+/* 0x809032D0: the model manager's position, angle and scale, play (by use) */
+static void wp_calcModel(GM_CTX) {
     I2_FN(0x809032D0u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80320000u;
     R(4) = R(4) - 11364;
     NV_R(31, R(3));
-    R(5) = gm_u32(R(3) + 464);
+    R(5) = gm_u32(R(3) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     LFS(1, R(4) + 176);
     R(0) = gm_u8(R(5) + 338);
     R(0) = ((int32_t)R(0) * 12);
@@ -734,35 +771,35 @@ static void wp_195b20(GM_CTX) {
     LFS(3, R(4) + 40);
     LFS(4, R(4) + 44);
     BL(0x80903310u, hle_fn_800F6810);
-    LFS(0, R(31) + 180);
+    LFS(0, R(31) + AC_POS + 8);
     R(3) = R(31) + 460;
-    LFS(1, R(31) + 176);
+    LFS(1, R(31) + AC_POS + 4);
     R(4) = sp + 28;
-    LFS(2, R(31) + 172);
+    LFS(2, R(31) + AC_POS);
     R(5) = sp + 8;
     STFS(sp + 28, 2);
     R(6) = sp + 16;
     STFS(sp + 32, 1);
     STFS(sp + 36, 0);
-    LFS(0, R(31) + 228);
-    LFS(1, R(31) + 224);
-    LFS(2, R(31) + 220);
+    LFS(0, R(31) + AC_SCALE + 8);
+    LFS(1, R(31) + AC_SCALE + 4);
+    LFS(2, R(31) + AC_SCALE);
     STFS(sp + 16, 2);
     STFS(sp + 20, 1);
     STFS(sp + 24, 0);
-    R(0) = (int16_t)ld16(base, (R(31) + 256));
+    R(0) = (int16_t)ld16(base, (R(31) + AC_ANG_X));
     st16(base, sp + 8, R(0));
-    R(0) = (int16_t)ld16(base, (R(31) + 258));
+    R(0) = (int16_t)ld16(base, (R(31) + AC_ANG_Y));
     st16(base, sp + 10, R(0));
-    R(0) = (int16_t)ld16(base, (R(31) + 260));
+    R(0) = (int16_t)ld16(base, (R(31) + AC_ANG_X + 4));
     st16(base, sp + 12, R(0));
     BL(0x8090336Cu, hle_calc__11dPyMdlMng_cF7mVec3_c7mAng3_c7mVec3_c);
     R(3) = R(31) + 460;
     BL(0x80903374u, hle_play__11dPyMdlMng_cFv);
 }
 
-/* 0x80903390: (by use) */
-static void wp_195be0(GM_CTX) {
+/* 0x80903390: probably at create: the path from the start (or the point the course returned to) to the current point, the camera and the route objects (by use) */
+static void wp_createPath(GM_CTX) {
     I2_FN(0x80903390u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
@@ -884,7 +921,7 @@ static void wp_195be0(GM_CTX) {
     R(3) = 0x10000u;
     R(5) = gm_u32(R(30) + 13196);
     R(0) = R(3) + 25880;
-    R(4) = gm_u32(R(29) + 556);
+    R(4) = gm_u32(R(29) + WP_POINT);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
     R(3) = R(30) + R(0);
     R(3) = R(3) + 13204;
@@ -899,7 +936,7 @@ static void wp_195be0(GM_CTX) {
     BL(0x80903518u, hle_fn_4_56920);
     R(3) = sp + 8;
     BL(0x80903520u, hle_fn_800F5A80);
-    R(0) = gm_u32(R(29) + 636);
+    R(0) = gm_u32(R(29) + WP_MODE);
     if (CMPS(R(0), 12) != 0) {
         if (CMPS(R(0), 9) != 0) {
             R(3) = 0x80430000u;
@@ -913,7 +950,7 @@ static void wp_195be0(GM_CTX) {
     R(0) = gm_u8(WM_WORLD_NO);
     if (CMPU(R(0), 0x5u) == 0) {
         R(3) = 0x80430000u;
-        R(5) = gm_u32(R(29) + 556);
+        R(5) = gm_u32(R(29) + WP_POINT);
         R(6) = gm_u32(INFO_P);
         R(3) = R(29);
         R(4) = sp + 8;
@@ -996,8 +1033,8 @@ static void wp_195be0(GM_CTX) {
     R(11) = sp + 64;
 }
 
-/* 0x80903670: (by use) */
-static void wp_195ec0(GM_CTX) {
+/* 0x80903670: probably (this, from, to): a route's points between two points (dCsvData_c::findSubRoutesForRoute ..) (by use) */
+static void wp_buildRoute(GM_CTX) {
     I2_FN(0x80903670u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -1098,8 +1135,8 @@ static void wp_195ec0(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x80903810: (by use) */
-static void wp_196060(GM_CTX) {
+/* 0x80903810: probably (this, path, to): the path's route to a point, reversed if needed (by use) */
+static void wp_buildRouteTo(GM_CTX) {
     I2_FN(0x80903810u);
     R(3) = 0x80430000u;
     NV_R(31, R(4));
@@ -1166,8 +1203,8 @@ static void wp_196060(GM_CTX) {
     }
 }
 
-/* 0x80903940: (by use) */
-static void wp_196190(GM_CTX) {
+/* 0x80903940: probably at create: the current point - from the course the player came back from, the save, the start - its position, the course's state, the player's mode (by use) */
+static void wp_initPoint(GM_CTX) {
     I2_FN(0x80903940u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 96;
@@ -1198,7 +1235,7 @@ static void wp_196190(GM_CTX) {
     if (!skip_14) {
         R(3) = R(29);
         BL(0x809039B8u, hle_fn_801002C0);
-        gm_set_u32(R(27) + 556, R(3));
+        gm_set_u32(R(27) + WP_POINT, R(3));
         R(6) = 0x10000u;
         R(4) = R(3);
         R(5) = 1024;
@@ -1210,16 +1247,16 @@ static void wp_196190(GM_CTX) {
         BL(0x809039E0u, hle_fn_800F57A0);
         if (CMPS(R(3), 0) != 0) {
             R(0) = 2;
-            gm_set_u32(R(27) + 636, R(0));
+            gm_set_u32(R(27) + WP_MODE, R(0));
             skip_14 = 1;
         }
         if (!skip_14) {
-            R(4) = gm_u32(R(27) + 556);
+            R(4) = gm_u32(R(27) + WP_POINT);
             R(3) = R(29);
             BL(0x80903A00u, hle_fn_2_175030);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = 1;
-                gm_set_u32(R(27) + 636, R(0));
+                gm_set_u32(R(27) + WP_MODE, R(0));
             }
         }
     }
@@ -1230,38 +1267,38 @@ static void wp_196190(GM_CTX) {
         R(3) = R(29);
         R(4) = R(4) - 29092;
         BL(0x80903A30u, hle_fn_801002C0);
-        R(0) = gm_u32(R(27) + 556);
+        R(0) = gm_u32(R(27) + WP_POINT);
         if (CMPS(R(0), R(3)) == 0) {
             R(0) = 3;
             gm_set_u32(R(27) + 576, R(0));
         }
     }
-    R(5) = gm_u32(R(27) + 556);
+    R(5) = gm_u32(R(27) + WP_POINT);
     R(4) = R(29);
     R(3) = sp + 44;
     BL(0x80903A54u, hle_fn_80100200);
     LFS(0, sp + 44);
     R(3) = 0x10000u;
-    STFS(R(27) + 172, 0);
+    STFS(R(27) + AC_POS, 0);
     R(0) = R(3) + 25880;
-    R(4) = gm_u32(R(27) + 556);
+    R(4) = gm_u32(R(27) + WP_POINT);
     R(5) = 2048;
     LFS(0, sp + 48);
-    STFS(R(27) + 176, 0);
+    STFS(R(27) + AC_POS + 4, 0);
     LFS(0, sp + 52);
-    STFS(R(27) + 180, 0);
+    STFS(R(27) + AC_POS + 8, 0);
     R(3) = gm_u32(R(29) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(29) + R(0);
     R(3) = R(3) + 13204;
     BL(0x80903A90u, hle_fn_800F57A0);
     if (CMPS(R(3), 0) != 0) {
-        LFS(1, R(27) + 176);
+        LFS(1, R(27) + AC_POS + 4);
         LFS(0, R(30) + 228);
         FS(0, F(1) + F(0));
-        STFS(R(27) + 176, 0);
+        STFS(R(27) + AC_POS + 4, 0);
     }
-    R(4) = gm_u32(R(27) + 556);
+    R(4) = gm_u32(R(27) + WP_POINT);
     R(3) = R(29);
     BL(0x80903AB4u, hle_fn_2_174FE0);
     BL(0x80903AB8u, hle_GetCourseTypeFromCourseNo__6dWmLibFi);
@@ -1269,7 +1306,7 @@ static void wp_196190(GM_CTX) {
     NV_R(31, R(3));
     int skip_18 = 0;
     if (!CR_BIT(ctx, 2)) {
-        NV_R(25, gm_u32(R(27) + 556));
+        NV_R(25, gm_u32(R(27) + WP_POINT));
         R(3) = 0x80430000u;
         NV_R(26, gm_u8(WM_WORLD_NO));
         R(3) = R(29);
@@ -1315,10 +1352,10 @@ static void wp_196190(GM_CTX) {
                 if (!skip_18) {
                     if (!skip_17) {
                         if (!skip_15) {
-                            LFS(1, R(27) + 180);
+                            LFS(1, R(27) + AC_POS + 8);
                             LFS(0, R(30) + 232);
                             FS(0, F(1) - F(0));
-                            STFS(R(27) + 180, 0);
+                            STFS(R(27) + AC_POS + 8, 0);
                         } else {
                             BL(0x80903B50u, hle_fn_800FBFB0);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -1333,7 +1370,7 @@ static void wp_196190(GM_CTX) {
                                 if (CMPS(R(3), 0) == 0) {
                                     if (CMPS(R(26), 0) != 0) {
                                         R(0) = 3;
-                                        gm_set_u32(R(27) + 636, R(0));
+                                        gm_set_u32(R(27) + WP_MODE, R(0));
                                         LFS(31, R(30) + 236);
                                         skip_18 = 1;
                                     }
@@ -1342,18 +1379,18 @@ static void wp_196190(GM_CTX) {
                                     R(0) = R(26) - 2;
                                     if (CMPU(R(0), 0x2u) <= 0) {
                                         R(0) = 4;
-                                        gm_set_u32(R(27) + 636, R(0));
+                                        gm_set_u32(R(27) + WP_MODE, R(0));
                                         LFS(31, R(30) + 236);
                                     } else {
                                         if (CMPS(R(26), 5) == 0) {
                                             R(0) = 4;
-                                            gm_set_u32(R(27) + 636, R(0));
+                                            gm_set_u32(R(27) + WP_MODE, R(0));
                                             LFS(31, R(30) + 236);
                                         } else {
                                             if (CMPS(R(26), 0) != 0) {
                                                 if (CMPS(R(26), 8) != 0) {
                                                     R(0) = 3;
-                                                    gm_set_u32(R(27) + 636, R(0));
+                                                    gm_set_u32(R(27) + WP_MODE, R(0));
                                                     LFS(31, R(30) + 236);
                                                 }
                                             }
@@ -1377,7 +1414,7 @@ static void wp_196190(GM_CTX) {
     int skip_19 = 0;
     if (!CR_BIT(ctx, 2)) {
         R(0) = 5;
-        gm_set_u32(R(27) + 636, R(0));
+        gm_set_u32(R(27) + WP_MODE, R(0));
         skip_19 = 1;
     }
     if (!skip_19) {
@@ -1385,7 +1422,7 @@ static void wp_196190(GM_CTX) {
         BL(0x80903C08u, hle_fn_2_19B5E0);
         if (CMPS(R(3), 0) != 0) {
             R(0) = 6;
-            gm_set_u32(R(27) + 636, R(0));
+            gm_set_u32(R(27) + WP_MODE, R(0));
             skip_19 = 1;
         }
         if (!skip_19) {
@@ -1393,7 +1430,7 @@ static void wp_196190(GM_CTX) {
             BL(0x80903C24u, hle_fn_2_19B120);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = 7;
-                gm_set_u32(R(27) + 636, R(0));
+                gm_set_u32(R(27) + WP_MODE, R(0));
             }
         }
     }
@@ -1402,7 +1439,7 @@ static void wp_196190(GM_CTX) {
     if (CMPS(R(3), 5) == 0) {
         R(3) = gm_u32(R(28) + 80);
         R(4) = gm_u32(R(28) + 84);
-        R(5) = gm_u32(R(27) + 556);
+        R(5) = gm_u32(R(27) + WP_POINT);
         BL(0x80903C54u, hle_GetCurrentPlayResultStatus__6dWmLibFiii);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
         NV_R(26, R(3));
@@ -1412,7 +1449,7 @@ static void wp_196190(GM_CTX) {
         }
         if (!skip_11) {
             R(0) = 9;
-            gm_set_u32(R(27) + 636, R(0));
+            gm_set_u32(R(27) + WP_MODE, R(0));
         }
         BL(0x80903C74u, hle_fn_800FC810);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -1431,11 +1468,11 @@ static void wp_196190(GM_CTX) {
                             R(6) = R(29) + 0x60000u;
                             R(4) = gm_u32(D_809A0DD8);
                             R(0) = ((int32_t)R(0) * 16136);
-                            R(5) = gm_u32(R(27) + 556);
+                            R(5) = gm_u32(R(27) + WP_POINT);
                             R(3) = R(6) + R(0);
                             R(3) = R(3) - 14348;
                             BL(0x80903CCCu, hle_fn_800F3330);
-                            gm_set_u32(R(27) + 572, R(3));
+                            gm_set_u32(R(27) + WP_DIR, R(3));
                             R(4) = R(29);
                             R(3) = sp + 32;
                             R(5) = gm_u32(R(28) + 72);
@@ -1445,9 +1482,9 @@ static void wp_196190(GM_CTX) {
                             LFS(4, sp + 36);
                             R(4) = sp + 8;
                             LFS(5, sp + 32);
-                            LFS(2, R(27) + 180);
-                            LFS(1, R(27) + 176);
-                            LFS(0, R(27) + 172);
+                            LFS(2, R(27) + AC_POS + 8);
+                            LFS(1, R(27) + AC_POS + 4);
+                            LFS(0, R(27) + AC_POS);
                             FS(2, F(2) - F(3));
                             FS(1, F(1) - F(4));
                             STFS(sp + 20, 5);
@@ -1459,7 +1496,7 @@ static void wp_196190(GM_CTX) {
                             STFS(sp + 16, 2);
                             BL(0x80903D28u, hle_fn_800F6410);
                             R(0) = 8;
-                            gm_set_u32(R(27) + 636, R(0));
+                            gm_set_u32(R(27) + WP_MODE, R(0));
                         }
                     }
                 }
@@ -1469,14 +1506,14 @@ static void wp_196190(GM_CTX) {
         if (CMPS(R(3), 0) != 0) {
             cr_cmp_s(ctx, 0, (int32_t)R(26), 1);
             R(0) = 11;
-            gm_set_u32(R(27) + 636, R(0));
+            gm_set_u32(R(27) + WP_MODE, R(0));
             int skip_13 = 0;
             if (!CR_BIT(ctx, 2)) {
                 if (CMPS(R(26), 6) != 0) skip_13 = 1;
             }
             if (!skip_13) {
                 R(0) = 12;
-                gm_set_u32(R(27) + 636, R(0));
+                gm_set_u32(R(27) + WP_MODE, R(0));
             }
             LFS(31, R(30) + 236);
         }
@@ -1488,7 +1525,7 @@ static void wp_196190(GM_CTX) {
             BL(0x80903D7Cu, hle_IsCourseFirstClear__6dWmLibFii);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = 10;
-                gm_set_u32(R(27) + 636, R(0));
+                gm_set_u32(R(27) + WP_MODE, R(0));
                 LFS(31, R(30) + 236);
             }
         }
@@ -1499,9 +1536,9 @@ static void wp_196190(GM_CTX) {
     R(0) = -1;
     LFS(0, F_M20);
     R(3) = 0;
-    STFS(R(27) + 276, 1);
+    STFS(R(27) + AC_ACCEL_Y, 1);
     R(4) = 2;
-    STFS(R(27) + 280, 0);
+    STFS(R(27) + AC_MAX_FALL, 0);
     gm_set_u32(R(27) + 428, R(0));
     gm_set_u32(R(27) + 432, R(0));
     BL(0x80903DC0u, hle_IsCourseFirstClear__6dWmLibFii);
@@ -1518,9 +1555,9 @@ static void wp_196190(GM_CTX) {
     R(3) = R(3) - 11364;
     LFS(0, R(3) + 24);
     FS(0, F(31) * F(0));
-    STFS(R(27) + 220, 0);
-    STFS(R(27) + 224, 0);
-    STFS(R(27) + 228, 0);
+    STFS(R(27) + AC_SCALE, 0);
+    STFS(R(27) + AC_SCALE + 4, 0);
+    STFS(R(27) + AC_SCALE + 8, 0);
     R(3) = gm_u32(D_809A2398);
     BL(0x80903E08u, hle_fn_2_1C39E0);
     if (CMPS(R(3), 0) == 0) {
@@ -1534,7 +1571,7 @@ static void wp_196190(GM_CTX) {
         R(0) = gm_u32(R(28) + 80);
         NV_R(26, gm_u8(WM_WORLD_NO));
         if (CMPS(R(0), R(26)) == 0) {
-            NV_R(25, gm_u32(R(27) + 556));
+            NV_R(25, gm_u32(R(27) + WP_POINT));
             R(3) = R(29);
             R(4) = R(25);
             BL(0x80903E44u, hle_fn_2_174FE0);
@@ -1558,16 +1595,16 @@ static void wp_196190(GM_CTX) {
             }
         }
     }
-    LFS(2, R(27) + 172);
+    LFS(2, R(27) + AC_POS);
     R(3) = R(27);
-    LFS(1, R(27) + 176);
-    LFS(0, R(27) + 180);
-    STFS(R(27) + 184, 2);
-    STFS(R(27) + 188, 1);
-    STFS(R(27) + 192, 0);
+    LFS(1, R(27) + AC_POS + 4);
+    LFS(0, R(27) + AC_POS + 8);
+    STFS(R(27) + AC_LAST_POS, 2);
+    STFS(R(27) + AC_LAST_POS + 4, 1);
+    STFS(R(27) + AC_LAST_POS + 8, 0);
     BL(0x80903EA0u, hle_fn_2_19BC30);
     R(3) = 0x80430000u;
-    R(4) = gm_u32(R(27) + 556);
+    R(4) = gm_u32(R(27) + WP_POINT);
     R(3) = gm_u32(R(3) - 24180);
     BL(0x80903EB0u, hle_fn_2_174F60);
     gm_set_u32(R(27) + 736, R(3));
@@ -1576,14 +1613,14 @@ static void wp_196190(GM_CTX) {
     R(11) = sp + 96;
 }
 
-/* 0x80903EE0: (by use) */
-static void wp_196730(GM_CTX) {
+/* 0x80903EE0: probably at create: the first proc by how the map was entered (dInfo_c's entry: a course cleared, lost, the start, a pipe ..) (the switch at 0x80988E64) (by use) */
+static void wp_startByEntry(GM_CTX) {
     I2_FN(0x80903EE0u);
     gptr sp = gm_frame_sp;
     R(4) = 0;
     NV_R(31, R(3));
-    R(0) = gm_u32(R(3) + 636);
-    gm_set_u8(R(3) + 696, (uint8_t)R(4));
+    R(0) = gm_u32(R(3) + WP_MODE);
+    gm_set_u8(R(3) + WP_WAIT_WALK, (uint8_t)R(4));
     if (CMPU(R(0), 0xCu) <= 0) {
         R(4) = 0x80990000u;
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
@@ -1622,13 +1659,13 @@ static void wp_196730(GM_CTX) {
             R(3) = R(31);
             R(4) = R(31) + 172;
             BL(0x80903F80u, hle_fn_2_199220);
-            R(4) = gm_u32(R(31) + 572);
+            R(4) = gm_u32(R(31) + WP_DIR);
             R(3) = R(31);
             BL(0x80903F8Cu, hle_fn_2_19BD60);
             R(3) = R(31);
             BL(0x80903F94u, hle_fn_2_196F80);
             R(3) = 0x80430000u;
-            R(5) = gm_u32(R(31) + 556);
+            R(5) = gm_u32(R(31) + WP_POINT);
             R(4) = gm_u32(WM_MAP_P);
             R(3) = sp + 40;
             BL(0x80903FA8u, hle_fn_80100200);
@@ -1679,11 +1716,11 @@ static void wp_196730(GM_CTX) {
             R(3) = sp + 16;
             BL(0x80904050u, hle_fn_2_19B1E0);
             LFS(0, sp + 16);
-            STFS(R(31) + 172, 0);
+            STFS(R(31) + AC_POS, 0);
             LFS(0, sp + 20);
-            STFS(R(31) + 176, 0);
+            STFS(R(31) + AC_POS + 4, 0);
             LFS(0, sp + 24);
-            STFS(R(31) + 180, 0);
+            STFS(R(31) + AC_POS + 8, 0);
             break;
         }
         case 0x8090406Cu: {
@@ -1704,13 +1741,13 @@ static void wp_196730(GM_CTX) {
     gm_set_u32(R(3) + 64, R(0));
 }
 
-/* 0x809040A0: (by use) */
-static void wp_1968f0(GM_CTX) {
+/* 0x809040A0: probably to the wait at the current point: wp_waitAtPoint, the camera (by use) */
+static void wp_toWait(GM_CTX) {
     I2_FN(0x809040A0u);
     R(0) = 0;
     NV_R(31, R(3));
     R(4) = gm_u32(R(3) + 668);
-    gm_set_u8(R(3) + 396, (uint8_t)R(0));
+    gm_set_u8(R(3) + PL_WALKING, (uint8_t)R(0));
     if (CMPS(R(4), 0) != 0) {
         R(0) = gm_u32(R(4) + 116);
         if (CMPS(R(0), 0) == 0) {
@@ -1734,7 +1771,7 @@ static void wp_1968f0(GM_CTX) {
         BL(0x80904110u, hle_fn_2_1C38B0);
     }
     R(0) = 0;
-    gm_set_u32(R(31) + 552, R(0));
+    gm_set_u32(R(31) + WP_PROC, R(0));
 }
 
 /* 0x80904130: proc 0 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -1855,23 +1892,23 @@ static void proc_0(GM_CTX) {
             }
         }
     }
-    NV_R(30, gm_u32(R(31) + 648));
+    NV_R(30, gm_u32(R(31) + WP_WALK_KIND));
     R(0) = 4;
     gm_set_u32(R(31) + 652, R(0));
     R(3) = R(31);
-    gm_set_u32(R(31) + 648, R(0));
+    gm_set_u32(R(31) + WP_WALK_KIND, R(0));
     BL(0x80904314u, hle_fn_2_19B600);
     R(4) = R(3);
     R(3) = R(31);
     BL(0x80904320u, hle_fn_2_196BD0);
-    R(0) = gm_u8(R(31) + 601);
+    R(0) = gm_u8(R(31) + WP_PAD_TRIG);
     R(0) = R(0) & 0x10u;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
         BL(0x80904334u, hle_fn_2_196CA0);
     } else {
-        R(0) = gm_u32(R(31) + 648);
+        R(0) = gm_u32(R(31) + WP_WALK_KIND);
         if (CMPS(R(0), 4) != 0) {
             R(0) = 0;
             gm_set_u32(R(31) + 768, R(0));
@@ -1879,14 +1916,14 @@ static void proc_0(GM_CTX) {
             BL(0x80904354u, hle_fn_2_197070);
         }
     }
-    R(0) = gm_u32(R(31) + 648);
+    R(0) = gm_u32(R(31) + WP_WALK_KIND);
     if (CMPS(R(0), 4) == 0) {
-        gm_set_u32(R(31) + 648, R(30));
+        gm_set_u32(R(31) + WP_WALK_KIND, R(30));
     }
 }
 
-/* 0x80904380: (by use) */
-static void wp_196bd0(GM_CTX) {
+/* 0x80904380: probably (this, on): the idle kind (+ 648) by the flags + 601 and the counter + 768 (by use) */
+static void wp_setIdleKind(GM_CTX) {
     if (CMPS(R(4), 0) != 0) {
         R(4) = gm_u32(R(3) + 768);
         if (CMPS(R(4), 30) <= 0) {
@@ -1951,8 +1988,8 @@ static void wp_196bd0(GM_CTX) {
     gm_set_u32(R(3) + 648, R(0));
 }
 
-/* 0x80904450: (by use) */
-static void wp_196ca0(GM_CTX) {
+/* 0x80904450: probably the wait at the current point: by the point's course and its state (the switch at 0x80988E98), the course's cut (dCsSeqMng_c) (by use) */
+static void wp_waitAtPoint(GM_CTX) {
     I2_FN(0x80904450u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
@@ -1960,7 +1997,7 @@ static void wp_196ca0(GM_CTX) {
     NV_R(31, R(3));
     NV_R(29, gm_u32(WM_MAP_P));
     BL(0x80904474u, hle_fn_2_1713D0);
-    R(4) = gm_u32(R(31) + 556);
+    R(4) = gm_u32(R(31) + WP_POINT);
     NV_R(28, R(3) & 0xFFu);
     R(3) = R(29);
     BL(0x80904484u, hle_fn_2_174FE0);
@@ -2139,14 +2176,14 @@ static void wp_196ca0(GM_CTX) {
     R(3) = 0x10000u;
     R(5) = gm_u32(R(29) + 13196);
     R(0) = R(3) + 25880;
-    R(4) = gm_u32(R(31) + 556);
+    R(4) = gm_u32(R(31) + WP_POINT);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
     R(5) = 1024;
     R(3) = R(29) + R(0);
     R(3) = R(3) + 13204;
     BL(0x809046B8u, hle_fn_800F57A0);
     if (CMPS(R(3), 0) != 0) {
-        R(4) = gm_u32(R(31) + 556);
+        R(4) = gm_u32(R(31) + WP_POINT);
         R(3) = R(31);
         BL(0x809046CCu, hle_fn_2_19A390);
         if (CMPS(R(3), 0) == 0) {
@@ -2176,17 +2213,17 @@ static void wp_calcAngle(GM_CTX) {
     gptr sp = gm_frame_sp;
     R(10) = 1;
     R(9) = 0;
-    R(4) = (int16_t)ld16(base, (R(3) + 266));
-    R(0) = (int16_t)ld16(base, (R(3) + 476));
-    R(5) = (int16_t)ld16(base, (R(3) + 264));
+    R(4) = (int16_t)ld16(base, (R(3) + AC_ANG3D_X + 4));
+    R(0) = (int16_t)ld16(base, (R(3) + WP_TARGET_ANG + 4));
+    R(5) = (int16_t)ld16(base, (R(3) + AC_ANG3D_Y));
     R(8) = R(0) - R(4);
-    R(4) = (int16_t)ld16(base, (R(3) + 474));
-    R(6) = (int16_t)ld16(base, (R(3) + 262));
+    R(4) = (int16_t)ld16(base, (R(3) + WP_TARGET_ANG + 2));
+    R(6) = (int16_t)ld16(base, (R(3) + AC_ANG3D_X));
     R(0) = (int16_t)R(8);
     R(7) = R(4) - R(5);
-    R(5) = (int16_t)ld16(base, (R(3) + 472));
+    R(5) = (int16_t)ld16(base, (R(3) + WP_TARGET_ANG));
     R(0) = divw((int32_t)R(0), (int32_t)R(9));
-    gm_set_u8(R(3) + 396, (uint8_t)R(10));
+    gm_set_u8(R(3) + PL_WALKING, (uint8_t)R(10));
     R(6) = R(5) - R(6);
     R(4) = (int16_t)R(7);
     gm_set_u32(R(3) + 588, R(9));
@@ -2200,7 +2237,7 @@ static void wp_calcAngle(GM_CTX) {
     R(5) = divw((int32_t)R(5), (int32_t)R(9));
     st16(base, sp + 18, R(4));
     st16(base, (R(3) + 480), R(4));
-    gm_set_u32(R(3) + 552, R(10));
+    gm_set_u32(R(3) + WP_PROC, R(10));
     st16(base, sp + 16, R(5));
     st16(base, (R(3) + 478), R(5));
 }
@@ -2238,14 +2275,14 @@ static void wp_nop3(GM_CTX) {
     return;
 }
 
-/* 0x80904820: (by use) */
-static void wp_197070(GM_CTX) {
+/* 0x80904820: probably (this, k): face the link k of the current point, the walk's animation kind (by use) */
+static void wp_faceLink(GM_CTX) {
     I2_FN(0x80904820u);
     R(4) = 0x80940000u;
     R(4) = R(4) - 10232;
     NV_R(31, 0);
     NV_R(30, R(3));
-    R(0) = gm_u32(R(3) + 648);
+    R(0) = gm_u32(R(3) + WP_WALK_KIND);
     gm_set_u32(R(3) + 644, R(31));
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(4) = gm_u32(R(4) + R(0));
@@ -2254,7 +2291,7 @@ static void wp_197070(GM_CTX) {
     R(4) = gm_u32(R(30) + 668);
     R(3) = gm_u32(R(3) - 24180);
     gm_set_u8(R(4) + 108, (uint8_t)R(31));
-    R(0) = gm_u32(R(30) + 648);
+    R(0) = gm_u32(R(30) + WP_WALK_KIND);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     int skip_21 = 0;
     int skip_22 = 0;
@@ -2282,40 +2319,40 @@ static void wp_197070(GM_CTX) {
         if (!skip_23) {
             if (!skip_22) {
                 if (!skip_21) {
-                    R(4) = gm_u32(R(30) + 556);
+                    R(4) = gm_u32(R(30) + WP_POINT);
                     R(5) = 3;
                     BL(0x8090489Cu, hle_fn_2_174E80);
                     R(0) = 3;
-                    gm_set_u32(R(30) + 560, R(3));
+                    gm_set_u32(R(30) + WP_NEXT_POINT, R(3));
                     gm_set_u32(R(30) + 576, R(0));
                     skip_24 = 1;
                 }
                 if (!skip_24) {
-                    R(4) = gm_u32(R(30) + 556);
+                    R(4) = gm_u32(R(30) + WP_POINT);
                     R(5) = 2;
                     BL(0x809048B8u, hle_fn_2_174E80);
                     R(0) = 2;
-                    gm_set_u32(R(30) + 560, R(3));
+                    gm_set_u32(R(30) + WP_NEXT_POINT, R(3));
                     gm_set_u32(R(30) + 576, R(0));
                     skip_24 = 1;
                 }
             }
             if (!skip_24) {
-                R(4) = gm_u32(R(30) + 556);
+                R(4) = gm_u32(R(30) + WP_POINT);
                 R(5) = 4;
                 BL(0x809048D4u, hle_fn_2_174E80);
                 R(0) = 4;
-                gm_set_u32(R(30) + 560, R(3));
+                gm_set_u32(R(30) + WP_NEXT_POINT, R(3));
                 gm_set_u32(R(30) + 576, R(0));
                 skip_24 = 1;
             }
         }
         if (!skip_24) {
-            R(4) = gm_u32(R(30) + 556);
+            R(4) = gm_u32(R(30) + WP_POINT);
             R(5) = 5;
             BL(0x809048F0u, hle_fn_2_174E80);
             R(0) = 5;
-            gm_set_u32(R(30) + 560, R(3));
+            gm_set_u32(R(30) + WP_NEXT_POINT, R(3));
             gm_set_u32(R(30) + 576, R(0));
         }
     }
@@ -2323,12 +2360,12 @@ static void wp_197070(GM_CTX) {
     BL(0x80904904u, hle_fn_2_1971C0);
     R(0) = 6;
     gm_set_u32(R(30) + 576, R(3));
-    gm_set_u32(R(30) + 552, R(0));
+    gm_set_u32(R(30) + WP_PROC, R(0));
 }
 
 /* 0x80904930: proc 6 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
 static void proc_6(GM_CTX) {
-    R(0) = gm_u32(R(3) + 648);
+    R(0) = gm_u32(R(3) + WP_WALK_KIND);
     if (CMPS(R(0), 0) != 0) {
         if (CMPS(R(0), 1) == 0) {
             hle_fn_2_197360(ctx, base); return;
@@ -2360,7 +2397,7 @@ static void wp_nop4(GM_CTX) {
 
 /* 0x80904970: the walk's animation kind from + 648 (0 -> 3, 1 -> 2, 2 -> 4, 3 -> 5, otherwise 6) */
 static void wp_walkAnmKind(GM_CTX) {
-    R(0) = gm_u32(R(3) + 648);
+    R(0) = gm_u32(R(3) + WP_WALK_KIND);
     R(3) = 6;
     if (CMPS(R(0), 0) != 0) {
         if (CMPS(R(0), 1) == 0) {
@@ -2380,11 +2417,11 @@ static void wp_walkAnmKind(GM_CTX) {
     R(3) = 3;
 }
 
-/* 0x809049C0: (by use) */
-static void wp_197210(GM_CTX) {
+/* 0x809049C0: proc 6, the pad direction 0 (flag 1 of + 600): the point that way, the walk started (by use) */
+static void wp_padDir0(GM_CTX) {
     I2_FN(0x809049C0u);
     NV_R(31, R(3));
-    R(0) = gm_u8(R(3) + 600);
+    R(0) = gm_u8(R(3) + WP_PAD);
     R(0) = R(0) & 0x1u;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
@@ -2455,7 +2492,7 @@ static void wp_197210(GM_CTX) {
     R(3) = R(31);
     R(4) = 3;
     BL(0x80904A64u, hle_fn_2_198B10);
-    R(4) = gm_u32(R(31) + 572);
+    R(4) = gm_u32(R(31) + WP_DIR);
     R(3) = R(31);
     R(5) = 1;
     BL(0x80904A74u, hle_fn_2_1990E0);
@@ -2465,11 +2502,11 @@ static void wp_197210(GM_CTX) {
     gm_set_u32(R(31) + 656, R(0));
 }
 
-/* 0x80904B10: (by use) */
-static void wp_197360(GM_CTX) {
+/* 0x80904B10: proc 6, the pad direction 1 (flag 2 of + 600) (by use) */
+static void wp_padDir1(GM_CTX) {
     I2_FN(0x80904B10u);
     NV_R(31, R(3));
-    R(0) = gm_u8(R(3) + 600);
+    R(0) = gm_u8(R(3) + WP_PAD);
     R(0) = R(0) & 0x2u;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
@@ -2547,7 +2584,7 @@ static void wp_197360(GM_CTX) {
         R(5) = 0;
         BL(0x80904BDCu, hle_fn_4_560F0);
     }
-    R(4) = gm_u32(R(31) + 572);
+    R(4) = gm_u32(R(31) + WP_DIR);
     R(3) = R(31);
     R(5) = 1;
     BL(0x80904BECu, hle_fn_2_1990E0);
@@ -2555,11 +2592,11 @@ static void wp_197360(GM_CTX) {
     BL(0x80904BF4u, hle_fn_2_196F80);
 }
 
-/* 0x80904C70: (by use) */
-static void wp_1974c0(GM_CTX) {
+/* 0x80904C70: proc 6, the pad direction 2 (flag 4 of + 600) (by use) */
+static void wp_padDir2(GM_CTX) {
     I2_FN(0x80904C70u);
     NV_R(31, R(3));
-    R(0) = gm_u8(R(3) + 600);
+    R(0) = gm_u8(R(3) + WP_PAD);
     R(0) = R(0) & 0x4u;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
@@ -2621,7 +2658,7 @@ static void wp_1974c0(GM_CTX) {
     BL(0x80904D14u, hle_fn_2_198B10);
     R(0) = 4;
     gm_set_u32(R(31) + 656, R(0));
-    R(4) = gm_u32(R(31) + 572);
+    R(4) = gm_u32(R(31) + WP_DIR);
     R(3) = R(31);
     R(5) = 1;
     BL(0x80904D2Cu, hle_fn_2_1990E0);
@@ -2629,11 +2666,11 @@ static void wp_1974c0(GM_CTX) {
     BL(0x80904D34u, hle_fn_2_196F80);
 }
 
-/* 0x80904D90: (by use) */
-static void wp_1975e0(GM_CTX) {
+/* 0x80904D90: proc 6, the pad direction 3 (flag 8 of + 600) (by use) */
+static void wp_padDir3(GM_CTX) {
     I2_FN(0x80904D90u);
     NV_R(31, R(3));
-    R(0) = gm_u8(R(3) + 600);
+    R(0) = gm_u8(R(3) + WP_PAD);
     R(0) = R(0) & 0x8u;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
@@ -2693,7 +2730,7 @@ static void wp_1975e0(GM_CTX) {
     R(3) = R(31);
     R(4) = 5;
     BL(0x80904E34u, hle_fn_2_198B10);
-    R(4) = gm_u32(R(31) + 572);
+    R(4) = gm_u32(R(31) + WP_DIR);
     R(3) = R(31);
     R(5) = 1;
     BL(0x80904E44u, hle_fn_2_1990E0);
@@ -2701,8 +2738,8 @@ static void wp_1975e0(GM_CTX) {
     BL(0x80904E4Cu, hle_fn_2_196F80);
 }
 
-/* 0x80904EA0: (by use) */
-static void wp_1976f0(GM_CTX) {
+/* 0x80904EA0: + 640 / + 641 / + 676 cleared, proc 2; on a point with the flag 0x400 its animation and the camera (by use) */
+static void wp_startProc2(GM_CTX) {
     I2_FN(0x80904EA0u);
     gptr sp = gm_frame_sp;
     R(4) = 0;
@@ -2711,7 +2748,7 @@ static void wp_1976f0(GM_CTX) {
     gm_set_u8(R(3) + 640, (uint8_t)R(4));
     gm_set_u8(R(3) + 641, (uint8_t)R(4));
     gm_set_u8(R(3) + 676, (uint8_t)R(4));
-    gm_set_u32(R(3) + 552, R(0));
+    gm_set_u32(R(3) + WP_PROC, R(0));
     BL(0x80904ED0u, hle_fn_2_199D90);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80320000u;
@@ -2820,9 +2857,9 @@ static void proc_2(GM_CTX) {
     BL(0x80905024u, fn_8006CC00);
     R(3) = R(29);
     BL(0x8090502Cu, hle_UpdateObjectPosBasedOnSpeedValues_real);
-    R(0) = gm_u32(R(29) + 592);
+    R(0) = gm_u32(R(29) + WP_ANM_KIND);
     if (CMPS(R(0), 5) == 0) {
-        LFS(1, R(29) + 236);
+        LFS(1, R(29) + AC_SPEED_Y);
         LFS(0, R(31) + 224);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 0)) {
@@ -2838,9 +2875,9 @@ static void proc_2(GM_CTX) {
     R(4) = R(29);
     NV_R(28, gm_u32(INFO_P));
     R(3) = sp + 92;
-    R(5) = gm_u32(R(29) + 560);
+    R(5) = gm_u32(R(29) + WP_NEXT_POINT);
     BL(0x80905078u, hle_fn_2_19BA40);
-    R(5) = gm_u32(R(29) + 556);
+    R(5) = gm_u32(R(29) + WP_POINT);
     R(4) = R(30);
     R(3) = sp + 44;
     BL(0x80905088u, hle_fn_80100200);
@@ -2854,7 +2891,7 @@ static void proc_2(GM_CTX) {
     STFS(sp + 88, 0);
     BL(0x809050ACu, hle_fn_2_199B70);
     if (CMPS(R(3), 0) != 0) {
-        R(3) = gm_u32(R(29) + 572);
+        R(3) = gm_u32(R(29) + WP_DIR);
         R(0) = R(3) - 2;
         cr_cmp_u(ctx, 0, R(0), 0x1u);
         int skip_33 = 0;
@@ -2875,7 +2912,7 @@ static void proc_2(GM_CTX) {
         if (!skip_34) {
             if (!skip_33) {
                 LFS(1, sp + 100);
-                LFS(0, R(29) + 180);
+                LFS(0, R(29) + AC_POS + 8);
                 FS(0, F(1) - F(0));
                 FU(0) = FU(0) & ~0x8000000000000000ull;
                 F(31) = frsp(F(0));
@@ -2883,7 +2920,7 @@ static void proc_2(GM_CTX) {
             }
             if (!skip_34) {
                 LFS(1, sp + 92);
-                LFS(0, R(29) + 172);
+                LFS(0, R(29) + AC_POS);
                 FS(0, F(1) - F(0));
                 FU(0) = FU(0) & ~0x8000000000000000ull;
                 F(31) = frsp(F(0));
@@ -2911,17 +2948,17 @@ static void proc_2(GM_CTX) {
                 gm_set_u8(R(29) + 640, (uint8_t)R(0));
             }
         }
-        R(0) = gm_u32(R(29) + 592);
+        R(0) = gm_u32(R(29) + WP_ANM_KIND);
         if (CMPS(R(0), 6) == 0) {
             R(0) = gm_u8(R(29) + 641);
             if (CMPS(R(0), 0) == 0) {
                 LFS(1, R(31) + 272);
                 LFS(0, sp + 96);
-                LFS(2, R(29) + 176);
+                LFS(2, R(29) + AC_POS + 4);
                 FS(0, F(1) + F(0));
                 cr_fcmp(ctx, 0, F(2), F(0));
                 if (CR_BIT(ctx, 0)) {
-                    R(4) = gm_u32(R(29) + 560);
+                    R(4) = gm_u32(R(29) + WP_NEXT_POINT);
                     R(3) = R(29);
                     BL(0x80905194u, hle_fn_2_199B00);
                     if (CMPS(R(3), 0) != 0) {
@@ -2941,18 +2978,18 @@ static void proc_2(GM_CTX) {
     }
     R(0) = gm_u8(R(29) + 676);
     if (CMPS(R(0), 0) != 0) {
-        LFS(1, R(29) + 176);
+        LFS(1, R(29) + AC_POS + 4);
         LFS(0, sp + 84);
         if (wm_fle(GM_PASS, 1, 0)) {
-            R(0) = gm_u32(R(29) + 592);
+            R(0) = gm_u32(R(29) + WP_ANM_KIND);
             if (CMPS(R(0), 6) == 0) {
-                R(6) = gm_u32(R(29) + 464);
+                R(6) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
                 R(4) = R(29) + 172;
-                R(3) = gm_u32(R(29) + 560);
+                R(3) = gm_u32(R(29) + WP_NEXT_POINT);
                 R(5) = gm_u8(R(6) + 337);
                 R(6) = gm_u8(R(6) + 338);
                 BL(0x80905204u, hle_fn_2_19ED50);
-                R(4) = gm_u32(R(29) + 572);
+                R(4) = gm_u32(R(29) + WP_DIR);
                 R(3) = R(29);
                 R(5) = 0;
                 BL(0x80905214u, hle_fn_2_1990E0);
@@ -2965,46 +3002,46 @@ static void proc_2(GM_CTX) {
     R(4) = sp + 92;
     R(5) = 6;
     BL(0x8090522Cu, hle_fn_2_19AE90);
-    LFS(2, R(29) + 172);
+    LFS(2, R(29) + AC_POS);
     R(3) = R(29);
-    LFS(1, R(29) + 176);
+    LFS(1, R(29) + AC_POS + 4);
     R(4) = sp + 92;
-    LFS(0, R(29) + 180);
+    LFS(0, R(29) + AC_POS + 8);
     STFS(R(29) + 708, 2);
     STFS(R(29) + 712, 1);
     STFS(R(29) + 716, 0);
     BL(0x80905250u, hle_fn_2_19F200);
     if (CMPS(R(3), 0) != 0) {
-        R(5) = gm_u32(R(29) + 556);
+        R(5) = gm_u32(R(29) + WP_POINT);
         R(4) = R(30);
         R(3) = sp + 32;
         BL(0x80905268u, hle_fn_80100200);
-        R(0) = gm_u32(R(29) + 556);
+        R(0) = gm_u32(R(29) + WP_POINT);
         R(3) = 0x809A0000u;
         gm_set_u32(D_809A0DD8, R(0));
         LFS(0, sp + 40);
         LFS(1, sp + 36);
         LFS(2, sp + 32);
-        R(0) = gm_u32(R(29) + 560);
-        gm_set_u32(R(29) + 556, R(0));
+        R(0) = gm_u32(R(29) + WP_NEXT_POINT);
+        gm_set_u32(R(29) + WP_POINT, R(0));
         gm_set_u32(R(28) + 68, R(0));
-        R(0) = gm_u32(R(29) + 592);
+        R(0) = gm_u32(R(29) + WP_ANM_KIND);
         STFS(sp + 68, 2);
         cr_cmp_s(ctx, 0, (int32_t)R(0), 6);
         STFS(sp + 12, 1);
         STFS(sp + 28, 0);
         if (CR_BIT(ctx, 2)) {
-            LFS(0, R(29) + 180);
+            LFS(0, R(29) + AC_POS + 8);
             R(3) = 0x10000u;
-            LFS(1, R(29) + 176);
+            LFS(1, R(29) + AC_POS + 4);
             R(0) = R(3) + 25880;
-            LFS(2, R(29) + 172);
+            LFS(2, R(29) + AC_POS);
             R(5) = 2048;
             STFS(sp + 56, 2);
             STFS(sp + 60, 1);
             STFS(sp + 64, 0);
             R(3) = gm_u32(R(30) + 13196);
-            R(4) = gm_u32(R(29) + 556);
+            R(4) = gm_u32(R(29) + WP_POINT);
             R(0) = ((int32_t)R(3) * (int32_t)R(0));
             R(3) = R(30) + R(0);
             R(3) = R(3) + 13204;
@@ -3015,9 +3052,9 @@ static void proc_2(GM_CTX) {
                 FS(0, F(1) + F(0));
                 STFS(sp + 60, 0);
             }
-            R(6) = gm_u32(R(29) + 464);
+            R(6) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(4) = sp + 56;
-            R(3) = gm_u32(R(29) + 556);
+            R(3) = gm_u32(R(29) + WP_POINT);
             R(5) = gm_u8(R(6) + 337);
             R(6) = gm_u8(R(6) + 338);
             BL(0x80905310u, hle_fn_2_19ED50);
@@ -3060,8 +3097,8 @@ static void proc_2(GM_CTX) {
     }
 }
 
-/* 0x809053C0: (by use) */
-static void wp_197c10(GM_CTX) {
+/* 0x809053C0: probably arrived at the next point: stop, pass or the course's cut - the point's kind, the walk state (+ 552), the sounds, the fader (by use) */
+static void wp_arrive(GM_CTX) {
     I2_FN(0x809053C0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -3069,7 +3106,7 @@ static void wp_197c10(GM_CTX) {
     R(3) = 0x80430000u;
     NV_R(31, gm_u32(WM_MAP_P));
     R(4) = R(30);
-    R(5) = gm_u32(R(30) + 556);
+    R(5) = gm_u32(R(30) + WP_POINT);
     R(3) = sp + 8;
     BL(0x809053F0u, hle_fn_2_19BA40);
     NV_R(28, 0x80430000u);
@@ -3139,11 +3176,11 @@ static void wp_197c10(GM_CTX) {
             return;
         }
     }
-    R(4) = gm_u32(R(30) + 556);
+    R(4) = gm_u32(R(30) + WP_POINT);
     R(3) = R(30);
     BL(0x80905500u, hle_fn_2_19A6B0);
     if (CMPS(R(3), 0) == 0) {
-        R(4) = gm_u32(R(30) + 556);
+        R(4) = gm_u32(R(30) + WP_POINT);
         R(3) = R(30);
         BL(0x809056E0u, hle_fn_2_19A390);
         if (CMPS(R(3), 0) != 0) {
@@ -3153,23 +3190,23 @@ static void wp_197c10(GM_CTX) {
             R(4) = 0x809A0000u;
             R(3) = R(30);
             R(0) = gm_u32(D_809A0DD8);
-            gm_set_u32(R(30) + 556, R(0));
+            gm_set_u32(R(30) + WP_POINT, R(0));
             BL(0x80905708u, hle_fn_2_1981F0);
             R(11) = sp + 48;
             return;
         }
-        R(5) = gm_u32(R(30) + 464);
+        R(5) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(3) = R(30);
-        NV_R(28, gm_u32(R(30) + 572));
+        NV_R(28, gm_u32(R(30) + WP_DIR));
         R(4) = sp + 8;
         NV_R(27, gm_u32(R(5) + 340));
         BL(0x80905724u, hle_fn_2_199220);
-        R(4) = gm_u32(R(30) + 572);
+        R(4) = gm_u32(R(30) + WP_DIR);
         R(3) = R(30);
         BL(0x80905730u, hle_fn_2_19A750);
         if (CMPS(R(27), 53) == 0) {
             if (CMPS(R(28), 1) == 0) {
-                R(3) = gm_u32(R(30) + 464);
+                R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
                 R(0) = gm_u32(R(3) + 340);
                 if (CMPS(R(0), 2) == 0) {
                     R(3) = R(30);
@@ -3179,9 +3216,9 @@ static void wp_197c10(GM_CTX) {
                 }
             }
         }
-        R(0) = (int16_t)ld16(base, (R(30) + 474));
-        st16(base, (R(30) + 264), R(0));
-        st16(base, (R(30) + 258), R(0));
+        R(0) = (int16_t)ld16(base, (R(30) + WP_TARGET_ANG + 2));
+        st16(base, (R(30) + AC_ANG3D_Y), R(0));
+        st16(base, (R(30) + AC_ANG_Y), R(0));
         R(11) = sp + 48;
         return;
     }
@@ -3190,25 +3227,25 @@ static void wp_197c10(GM_CTX) {
     R(0) = R(0) & 0x40u;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
-        LFS(2, R(30) + 172);
-        LFS(1, R(30) + 176);
-        LFS(0, R(30) + 180);
-        STFS(R(30) + 184, 2);
-        STFS(R(30) + 188, 1);
-        STFS(R(30) + 192, 0);
+        LFS(2, R(30) + AC_POS);
+        LFS(1, R(30) + AC_POS + 4);
+        LFS(0, R(30) + AC_POS + 8);
+        STFS(R(30) + AC_LAST_POS, 2);
+        STFS(R(30) + AC_LAST_POS + 4, 1);
+        STFS(R(30) + AC_LAST_POS + 8, 0);
     }
     R(3) = gm_u32(R(30) + 668);
     R(4) = 64;
     R(5) = 0;
     BL(0x80905540u, hle_fn_4_560F0);
-    R(4) = gm_u32(R(30) + 556);
+    R(4) = gm_u32(R(30) + WP_POINT);
     R(3) = R(30);
     BL(0x8090554Cu, hle_fn_2_19A390);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x10000u;
         R(5) = gm_u32(R(31) + 13196);
         R(0) = R(3) + 25880;
-        R(4) = gm_u32(R(30) + 556);
+        R(4) = gm_u32(R(30) + WP_POINT);
         R(0) = ((int32_t)R(5) * (int32_t)R(0));
         R(5) = 1024;
         R(3) = R(31) + R(0);
@@ -3245,7 +3282,7 @@ static void wp_197c10(GM_CTX) {
             if (CMPS(R(3), 0) == 0) {
                 R(3) = R(30);
                 BL(0x809055F0u, hle_fn_2_19AE40);
-                R(4) = gm_u32(R(30) + 572);
+                R(4) = gm_u32(R(30) + WP_DIR);
                 if (CMPS(R(4), R(3)) == 0) {
                     R(3) = R(30);
                     BL(0x80905604u, hle_fn_2_1989F0);
@@ -3254,17 +3291,17 @@ static void wp_197c10(GM_CTX) {
                         R(3) = R(31);
                         LFS(1, R(30) + 712);
                         LFS(0, R(30) + 716);
-                        STFS(R(30) + 172, 2);
-                        R(4) = gm_u32(R(30) + 556);
-                        STFS(R(30) + 176, 1);
-                        R(5) = gm_u32(R(30) + 572);
-                        STFS(R(30) + 180, 0);
+                        STFS(R(30) + AC_POS, 2);
+                        R(4) = gm_u32(R(30) + WP_POINT);
+                        STFS(R(30) + AC_POS + 4, 1);
+                        R(5) = gm_u32(R(30) + WP_DIR);
+                        STFS(R(30) + AC_POS + 8, 0);
                         BL(0x80905634u, hle_fn_2_174E80);
-                        gm_set_u32(R(30) + 560, R(3));
+                        gm_set_u32(R(30) + WP_NEXT_POINT, R(3));
                         R(3) = R(30);
-                        R(4) = gm_u32(R(30) + 572);
+                        R(4) = gm_u32(R(30) + WP_DIR);
                         BL(0x80905644u, hle_fn_2_198B10);
-                        R(4) = gm_u32(R(30) + 572);
+                        R(4) = gm_u32(R(30) + WP_DIR);
                         R(3) = R(30);
                         R(5) = 1;
                         BL(0x80905654u, hle_fn_2_1990E0);
@@ -3313,14 +3350,14 @@ static void wp_197c10(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x80905780: (by use) */
-static void wp_197fd0(GM_CTX) {
+/* 0x80905780: probably the walk's landing at a point: the animation, the effects ended (by use) */
+static void wp_landing(GM_CTX) {
     I2_FN(0x80905780u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 80;
     LFS(0, R(4) + 0);
     R(11) = 0x80940000u;
-    STFS(R(3) + 172, 0);
+    STFS(R(3) + AC_POS, 0);
     R(8) = 0x10000u;
     { uint32_t ea_ = R(11) - 10200; R(10) = ld32(base, ea_); R(11) = ea_; }
     FU(30) = FU(1);
@@ -3417,7 +3454,7 @@ static void wp_197fd0(GM_CTX) {
 static void wp_setWalkState5(GM_CTX) {
     R(0) = 5;
     gm_set_u32(R(3) + 596, R(0));
-    gm_set_u32(R(3) + 552, R(0));
+    gm_set_u32(R(3) + WP_PROC, R(0));
 }
 
 /* 0x80905940: proc 5 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3431,10 +3468,10 @@ static void proc_5(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(4) = gm_u32(R(3) + 572);
         BL(0x8090596Cu, hle_fn_2_198D00);
-        R(0) = (int16_t)ld16(base, (R(31) + 474));
+        R(0) = (int16_t)ld16(base, (R(31) + WP_TARGET_ANG + 2));
         R(3) = R(31);
-        st16(base, (R(31) + 264), R(0));
-        st16(base, (R(31) + 258), R(0));
+        st16(base, (R(31) + AC_ANG3D_Y), R(0));
+        st16(base, (R(31) + AC_ANG_Y), R(0));
         BL(0x80905980u, hle_fn_2_1976F0);
     }
 }
@@ -3444,9 +3481,9 @@ static void wp_setWalkState3(GM_CTX) {
     R(4) = 0x80940000u;
     R(0) = 3;
     LFS(0, F_0);
-    STFS(R(3) + 236, 0);
-    STFS(R(3) + 276, 0);
-    gm_set_u32(R(3) + 552, R(0));
+    STFS(R(3) + AC_SPEED_Y, 0);
+    STFS(R(3) + AC_ACCEL_Y, 0);
+    gm_set_u32(R(3) + WP_PROC, R(0));
 }
 
 /* 0x809059C0: proc 3 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3461,7 +3498,7 @@ static void proc_3(GM_CTX) {
 /* 0x80905A00: the walk state (+ 552) 10 */
 static void wp_setWalkState10(GM_CTX) {
     R(0) = 10;
-    gm_set_u32(R(3) + 552, R(0));
+    gm_set_u32(R(3) + WP_PROC, R(0));
 }
 
 /* 0x80905A10: proc 10 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3496,7 +3533,7 @@ static void proc_10(GM_CTX) {
 /* 0x80905AA0: the walk state (+ 552) 11 */
 static void wp_setWalkState11(GM_CTX) {
     R(0) = 11;
-    gm_set_u32(R(3) + 552, R(0));
+    gm_set_u32(R(3) + WP_PROC, R(0));
 }
 
 /* 0x80905AB0: proc 11 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3508,7 +3545,7 @@ static void proc_11(GM_CTX) {
     NV_R(31, R(3));
     R(6) = gm_u32(WM_MAP_P);
     R(5) = 1024;
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = gm_u32(R(6) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(6) + R(0);
@@ -3517,7 +3554,7 @@ static void proc_11(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         BL(0x80905AFCu, hle_fn_800FB990);
         if (CMPS(R(3), 0) != 0) {
-            R(4) = gm_u32(R(31) + 556);
+            R(4) = gm_u32(R(31) + WP_POINT);
             R(3) = R(31);
             BL(0x80905B10u, hle_fn_2_19A390);
             if (CMPS(R(3), 0) == 0) {
@@ -3548,7 +3585,7 @@ static void proc_11(GM_CTX) {
 /* 0x80905B80: the walk state (+ 552) 4 */
 static void wp_setWalkState4(GM_CTX) {
     R(0) = 4;
-    gm_set_u32(R(3) + 552, R(0));
+    gm_set_u32(R(3) + WP_PROC, R(0));
 }
 
 /* 0x80905B90: proc 4 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3556,13 +3593,13 @@ static void proc_4(GM_CTX) {
     return;
 }
 
-/* 0x80905BA0: (by use) */
-static void wp_1983f0(GM_CTX) {
+/* 0x80905BA0: probably the pipe (WM_DOKAN) at the next point (+ 560, kept at + 672): the jump into it, the animation, the effects ended (by use) */
+static void wp_pipeIn(GM_CTX) {
     I2_FN(0x80905BA0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 642;
-    R(4) = gm_u32(R(31) + 560);
+    R(4) = gm_u32(R(31) + WP_NEXT_POINT);
     BL(0x80905BC0u, hle_fn_800F9BE0);
     gm_set_u32(R(31) + 672, R(3));
     R(4) = 0x80940000u;
@@ -3590,11 +3627,11 @@ static void wp_1983f0(GM_CTX) {
     R(5) = sp + 8;
     BL(0x80905C24u, hle_fn_800F6110);
     R(0) = 1;
-    gm_set_u8(R(31) + 696, (uint8_t)R(0));
+    gm_set_u8(R(31) + WP_WAIT_WALK, (uint8_t)R(0));
     R(3) = R(31);
     BL(0x80905C34u, hle_fn_800FDC80);
     R(0) = 7;
-    gm_set_u32(R(31) + 552, R(0));
+    gm_set_u32(R(31) + WP_PROC, R(0));
 }
 
 /* 0x80905C50: proc 7 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3620,10 +3657,10 @@ static void proc_7(GM_CTX) {
     R(4) = sp + 8;
     R(5) = 6;
     BL(0x80905CACu, hle_fn_2_19AE90);
-    R(0) = gm_u32(R(31) + 592);
+    R(0) = gm_u32(R(31) + WP_ANM_KIND);
     if (CMPS(R(0), 5) == 0) {
         R(3) = 0x80940000u;
-        LFS(1, R(31) + 236);
+        LFS(1, R(31) + AC_SPEED_Y);
         LFS(0, F_0);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 0)) {
@@ -3646,22 +3683,22 @@ static void proc_7(GM_CTX) {
         FU(2) = FU(1);
         R(7) = 0;
         BL(0x80905D14u, hle_fn_2_197FD0);
-        R(0) = gm_u32(R(31) + 560);
+        R(0) = gm_u32(R(31) + WP_NEXT_POINT);
         R(3) = R(31);
-        gm_set_u32(R(31) + 556, R(0));
+        gm_set_u32(R(31) + WP_POINT, R(0));
         BL(0x80905D24u, hle_fn_2_198590);
     }
 }
 
-/* 0x80905D40: (by use) */
-static void wp_198590(GM_CTX) {
+/* 0x80905D40: probably the pipe at the current point (+ 672), the timer + 692, its footsteps (by use) */
+static void wp_pipeStart(GM_CTX) {
     I2_FN(0x80905D40u);
     gptr sp = gm_frame_sp;
     R(5) = 0x80320000u;
     R(5) = R(5) - 11364;
     NV_R(31, R(3));
     R(0) = (int16_t)ld16(base, (R(5) + 184));
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     gm_set_u32(R(3) + 692, R(0));
     R(3) = 642;
     BL(0x80905D70u, hle_fn_800F9BE0);
@@ -3674,7 +3711,7 @@ static void wp_198590(GM_CTX) {
     LFS(3, R(3) + 172);
     R(4) = 7;
     FS(0, F(2) + F(0));
-    R(6) = gm_u32(R(31) + 464);
+    R(6) = gm_u32(R(31) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     LFS(1, R(3) + 180);
     R(3) = gm_u32(SE_P);
     STFS(sp + 16, 1);
@@ -3694,7 +3731,7 @@ static void wp_198590(GM_CTX) {
     STFS(R(31) + 508, 3);
     STFS(R(31) + 516, 1);
     STFS(R(31) + 512, 0);
-    gm_set_u32(R(31) + 552, R(0));
+    gm_set_u32(R(31) + WP_PROC, R(0));
 }
 
 /* 0x80905E00: proc 8 (the proc table at 0x8093D760, called through __ptmf_scall every frame, by use) */
@@ -3722,14 +3759,14 @@ static void proc_8(GM_CTX) {
     }
 }
 
-/* 0x80905E70: (by use) */
-static void wp_1986c0(GM_CTX) {
+/* 0x80905E70: probably out of the pipe at the current point (+ 396 = 1, + 692): the walk to a link that is open (by use) */
+static void wp_pipeOut(GM_CTX) {
     I2_FN(0x80905E70u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
     R(0) = 1;
     R(4) = 0x80320000u;
-    gm_set_u8(R(3) + 396, (uint8_t)R(0));
+    gm_set_u8(R(3) + PL_WALKING, (uint8_t)R(0));
     R(4) = R(4) - 11364;
     NV_R(27, R(3));
     NV_R(31, 0x80940000u);
@@ -3737,7 +3774,7 @@ static void wp_1986c0(GM_CTX) {
     NV_R(31, R(31) - 10480);
     gm_set_u32(R(3) + 692, R(0));
     R(3) = 642;
-    R(4) = gm_u32(R(27) + 556);
+    R(4) = gm_u32(R(27) + WP_POINT);
     BL(0x80905EB4u, hle_fn_800F9BE0);
     gm_set_u32(R(27) + 672, R(3));
     LFS(0, R(31) + 292);
@@ -3746,7 +3783,7 @@ static void wp_1986c0(GM_CTX) {
     LFS(1, R(3) + 180);
     FS(0, F(2) + F(0));
     STFS(sp + 8, 3);
-    R(3) = gm_u32(R(27) + 388);
+    R(3) = gm_u32(R(27) + PL_NEXT);
     STFS(sp + 16, 1);
     STFS(sp + 12, 0);
     STFS(R(27) + 508, 3);
@@ -3755,15 +3792,15 @@ static void wp_1986c0(GM_CTX) {
     for (;;) {
         if (CMPS(R(3), 0) == 0) break;
         GM_LOOP();
-        LFS(0, R(27) + 172);
+        LFS(0, R(27) + AC_POS);
         STFS(R(3) + 172, 0);
-        LFS(0, R(27) + 176);
+        LFS(0, R(27) + AC_POS + 4);
         STFS(R(3) + 176, 0);
-        LFS(0, R(27) + 180);
+        LFS(0, R(27) + AC_POS + 8);
         STFS(R(3) + 180, 0);
         R(3) = gm_u32(R(3) + 388);
     }
-    R(6) = gm_u32(R(27) + 464);
+    R(6) = gm_u32(R(27) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 23940);
     R(4) = 7;
@@ -3776,17 +3813,17 @@ static void wp_1986c0(GM_CTX) {
     NV_R(30, gm_u32(WM_MAP_P));
     NV_R(28, 0);
     for (;;) {
-        R(4) = gm_u32(R(27) + 556);
+        R(4) = gm_u32(R(27) + WP_POINT);
         R(3) = R(30);
         R(5) = R(28);
         BL(0x80905F54u, hle_fn_2_172160);
         if (CMPS(R(3), 0) != 0) {
-            R(4) = gm_u32(R(27) + 556);
+            R(4) = gm_u32(R(27) + WP_POINT);
             R(3) = R(30);
             R(5) = R(28);
             BL(0x80905F6Cu, hle_fn_2_172250);
             if (CMPS(R(3), 0) != 0) {
-                R(4) = gm_u32(R(27) + 556);
+                R(4) = gm_u32(R(27) + WP_POINT);
                 R(3) = R(30);
                 R(5) = R(28);
                 BL(0x80905F84u, hle_fn_2_174E80);
@@ -3803,15 +3840,15 @@ static void wp_1986c0(GM_CTX) {
     gm_set_u8(R(27) + 424, (uint8_t)R(0));
     R(3) = R(3) - 11364;
     LFS(0, R(31) + 300);
-    gm_set_u32(R(27) + 560, R(29));
+    gm_set_u32(R(27) + WP_NEXT_POINT, R(29));
     R(0) = 9;
     R(11) = sp + 48;
-    STFS(R(27) + 220, 2);
-    STFS(R(27) + 224, 2);
-    STFS(R(27) + 228, 2);
+    STFS(R(27) + AC_SCALE, 2);
+    STFS(R(27) + AC_SCALE + 4, 2);
+    STFS(R(27) + AC_SCALE + 8, 2);
     LFS(1, R(3) + 24);
     FS(1, F(1) - F(2));
-    gm_set_u32(R(27) + 552, R(0));
+    gm_set_u32(R(27) + WP_PROC, R(0));
     FS(0, F(1) / F(0));
     STFS(R(27) + 772, 0);
 }
@@ -3823,18 +3860,18 @@ static void proc_9(GM_CTX) {
     R(5) = 0x80430000u;
     R(4) = 16;
     NV_R(31, R(3));
-    LFS(3, R(3) + 228);
+    LFS(3, R(3) + AC_SCALE + 8);
     LFS(2, R(3) + 772);
-    LFS(1, R(3) + 224);
-    LFS(0, R(3) + 220);
+    LFS(1, R(3) + AC_SCALE + 4);
+    LFS(0, R(3) + AC_SCALE);
     FS(3, F(3) + F(2));
     NV_R(29, gm_u32(WM_MAP_P));
     FS(1, F(1) + F(2));
     FS(0, F(0) + F(2));
     R(5) = 0;
-    STFS(R(3) + 224, 1);
-    STFS(R(3) + 220, 0);
-    STFS(R(3) + 228, 3);
+    STFS(R(3) + AC_SCALE + 4, 1);
+    STFS(R(3) + AC_SCALE, 0);
+    STFS(R(3) + AC_SCALE + 8, 3);
     R(3) = gm_u32(R(3) + 668);
     BL(0x8090604Cu, hle_fn_4_560F0);
     NV_R(30, 0x80320000u);
@@ -3845,19 +3882,19 @@ static void proc_9(GM_CTX) {
     BL(0x80906064u, hle_fn_80160D10);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(30) + 24);
-        STFS(R(31) + 220, 0);
+        STFS(R(31) + AC_SCALE, 0);
         R(3) = gm_u32(R(31) + 692);
-        STFS(R(31) + 224, 0);
-        STFS(R(31) + 228, 0);
+        STFS(R(31) + AC_SCALE + 4, 0);
+        STFS(R(31) + AC_SCALE + 8, 0);
         R(0) = (int16_t)ld16(base, (R(30) + 184));
         if (CMPS(R(3), R(0)) == 0) {
-            NV_R(30, gm_u32(R(31) + 388));
+            NV_R(30, gm_u32(R(31) + PL_NEXT));
             for (;;) {
                 if (CMPS(R(30), 0) == 0) break;
                 GM_LOOP();
-                R(4) = gm_u32(R(31) + 556);
+                R(4) = gm_u32(R(31) + WP_POINT);
                 R(3) = R(30);
-                R(5) = gm_u32(R(31) + 560);
+                R(5) = gm_u32(R(31) + WP_NEXT_POINT);
                 R(6) = 0;
                 BL(0x809060A8u, hle_fn_2_17F2A0);
                 NV_R(30, gm_u32(R(30) + 388));
@@ -3870,9 +3907,9 @@ static void proc_9(GM_CTX) {
         if (CR_BIT(ctx, 0)) {
             R(0) = gm_u32(R(29) + 13196);
             R(3) = R(29) + 0x60000u;
-            R(4) = gm_u32(R(31) + 556);
+            R(4) = gm_u32(R(31) + WP_POINT);
             R(0) = ((int32_t)R(0) * 16136);
-            R(5) = gm_u32(R(31) + 560);
+            R(5) = gm_u32(R(31) + WP_NEXT_POINT);
             R(3) = R(3) + R(0);
             R(3) = R(3) - 14348;
             BL(0x809060E4u, hle_fn_800F3330);
@@ -3881,9 +3918,9 @@ static void proc_9(GM_CTX) {
             BL(0x809060F0u, hle_fn_2_198B10);
             R(0) = gm_u32(R(29) + 13196);
             R(3) = R(29) + 0x60000u;
-            R(4) = gm_u32(R(31) + 556);
+            R(4) = gm_u32(R(31) + WP_POINT);
             R(0) = ((int32_t)R(0) * 16136);
-            R(5) = gm_u32(R(31) + 560);
+            R(5) = gm_u32(R(31) + WP_NEXT_POINT);
             R(3) = R(3) + R(0);
             R(3) = R(3) - 14348;
             BL(0x80906110u, hle_fn_800F3330);
@@ -3892,14 +3929,14 @@ static void proc_9(GM_CTX) {
             R(5) = 1;
             BL(0x80906120u, hle_fn_2_1990E0);
             NV_R(30, 0x80430000u);
-            R(5) = gm_u32(R(31) + 560);
+            R(5) = gm_u32(R(31) + WP_NEXT_POINT);
             R(4) = gm_u32(WM_MAP_P);
             R(3) = sp + 20;
             BL(0x80906134u, hle_fn_80100200);
             LFS(0, sp + 20);
             R(3) = sp + 8;
             STFS(R(31) + 508, 0);
-            R(5) = gm_u32(R(31) + 556);
+            R(5) = gm_u32(R(31) + WP_POINT);
             LFS(0, sp + 24);
             STFS(R(31) + 512, 0);
             LFS(0, sp + 28);
@@ -3918,28 +3955,28 @@ static void proc_9(GM_CTX) {
     }
 }
 
-/* 0x809061A0: (by use) */
-static void wp_1989f0(GM_CTX) {
+/* 0x809061A0: (this, k): the walk to the link k started if open (by use) */
+static void wp_tryWalk(GM_CTX) {
     I2_FN(0x809061A0u);
     R(5) = 0x80430000u;
     NV_R(31, R(3));
     NV_R(29, R(4));
     NV_R(30, gm_u32(WM_MAP_P));
     R(5) = R(29);
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = R(30);
     BL(0x809061D8u, hle_fn_2_172160);
     if (CMPS(R(3), 0) != 0) {
-        R(4) = gm_u32(R(31) + 556);
+        R(4) = gm_u32(R(31) + WP_POINT);
         R(3) = R(30);
         R(5) = R(29);
         BL(0x809061F0u, hle_fn_2_172250);
         if (CMPS(R(3), 0) != 0) {
-            R(4) = gm_u32(R(31) + 556);
+            R(4) = gm_u32(R(31) + WP_POINT);
             R(3) = R(31);
             BL(0x80906204u, hle_fn_2_19A570);
             if (CMPS(R(3), 0) != 0) {
-                R(4) = gm_u32(R(31) + 556);
+                R(4) = gm_u32(R(31) + WP_POINT);
                 R(3) = R(30);
                 R(5) = R(29);
                 BL(0x8090621Cu, hle_fn_2_174E80);
@@ -3963,7 +4000,7 @@ static void wp_1989f0(GM_CTX) {
                         R(0) = R(4) | R(0);
                         CR0(ctx, R(0));
                         if (CR_BIT(ctx, 2)) {
-                            R(3) = gm_u32(R(31) + 556);
+                            R(3) = gm_u32(R(31) + WP_POINT);
                             BL(0x80906278u, hle_fn_800FD130);
                             R(4) = gm_u32(R(30) + 9112);
                             R(0) = 1;
@@ -3983,8 +4020,8 @@ static void wp_1989f0(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809062C0: (by use) */
-static void wp_198b10(GM_CTX) {
+/* 0x809062C0: the direction (+ 572): which neighbour of the current point the next point is; the camera, the walk (by use) */
+static void wp_setDirToNext(GM_CTX) {
     I2_FN(0x809062C0u);
     R(5) = 0x80430000u;
     NV_R(30, R(4));
@@ -3993,13 +4030,13 @@ static void wp_198b10(GM_CTX) {
     BL(0x809062ECu, hle_fn_2_19BD60);
     R(0) = gm_u32(R(31) + 13196);
     R(3) = R(31) + 0x60000u;
-    R(4) = gm_u32(R(29) + 556);
+    R(4) = gm_u32(R(29) + WP_POINT);
     R(0) = ((int32_t)R(0) * 16136);
-    R(5) = gm_u32(R(29) + 560);
+    R(5) = gm_u32(R(29) + WP_NEXT_POINT);
     R(3) = R(3) + R(0);
     R(3) = R(3) - 14348;
     BL(0x8090630Cu, hle_fn_800F3330);
-    gm_set_u32(R(29) + 572, R(3));
+    gm_set_u32(R(29) + WP_DIR, R(3));
     R(3) = R(29);
     R(4) = R(30);
     BL(0x8090631Cu, hle_fn_2_19A750);
@@ -4013,12 +4050,12 @@ static void wp_turnToTarget(GM_CTX) {
     I2_FN(0x80906350u);
     NV_R(31, R(3));
     BL(0x80906368u, hle_fn_2_198BF0);
-    R(4) = (int16_t)ld16(base, (R(31) + 472));
-    R(3) = (int16_t)ld16(base, (R(31) + 474));
-    R(0) = (int16_t)ld16(base, (R(31) + 476));
-    st16(base, (R(31) + 256), R(4));
-    st16(base, (R(31) + 258), R(3));
-    st16(base, (R(31) + 260), R(0));
+    R(4) = (int16_t)ld16(base, (R(31) + WP_TARGET_ANG));
+    R(3) = (int16_t)ld16(base, (R(31) + WP_TARGET_ANG + 2));
+    R(0) = (int16_t)ld16(base, (R(31) + WP_TARGET_ANG + 4));
+    st16(base, (R(31) + AC_ANG_X), R(4));
+    st16(base, (R(31) + AC_ANG_Y), R(3));
+    st16(base, (R(31) + AC_ANG_X + 4), R(0));
 }
 
 /* 0x809063A0: wp_setTargetAngle(this, dir): the target angle (+ 472 .. 476) from the direction's table (0x8093D840) */
@@ -4026,15 +4063,15 @@ static void wp_setTargetAngle(GM_CTX) {
     R(5) = 0x80940000u;
     R(6) = 0;
     R(0) = rotl32(R(4), 1) & 0xFFFFFFFEu;
-    st16(base, (R(3) + 472), R(6));
+    st16(base, (R(3) + WP_TARGET_ANG), R(6));
     R(5) = R(5) - 10176;
     R(0) = (int16_t)ld16(base, (R(5) + R(0)));
-    st16(base, (R(3) + 474), R(0));
-    st16(base, (R(3) + 476), R(6));
+    st16(base, (R(3) + WP_TARGET_ANG + 2), R(0));
+    st16(base, (R(3) + WP_TARGET_ANG + 4), R(6));
 }
 
-/* 0x809063D0: (by use) */
-static void wp_198c20(GM_CTX) {
+/* 0x809063D0: probably (this, k): the walk kind by the link k's action (21 / 22 ..) (by use) */
+static void wp_walkKindOf(GM_CTX) {
     I2_FN(0x809063D0u);
     gptr sp = gm_frame_sp;
     cr_cmp_u(ctx, 0, R(4), 0x1u);
@@ -4043,7 +4080,7 @@ static void wp_198c20(GM_CTX) {
     NV_R(29, R(3));
     if (!CR_BIT(ctx, 1)) {
         R(3) = 0x80430000u;
-        R(4) = gm_u32(R(29) + 556);
+        R(4) = gm_u32(R(29) + WP_POINT);
         R(3) = gm_u32(R(3) - 24180);
         R(5) = R(30);
         BL(0x80906410u, hle_fn_2_174F10);
@@ -4061,7 +4098,7 @@ static void wp_198c20(GM_CTX) {
         BL(0x80906440u, hle_fn_2_198BF0);
     } else {
         R(3) = 0x80430000u;
-        R(5) = gm_u32(R(29) + 556);
+        R(5) = gm_u32(R(29) + WP_POINT);
         R(4) = gm_u32(WM_MAP_P);
         R(3) = sp + 8;
         BL(0x80906458u, hle_fn_80100200);
@@ -4073,17 +4110,17 @@ static void wp_198c20(GM_CTX) {
         STFS(sp + 32, 2);
         STFS(sp + 36, 1);
         STFS(sp + 40, 0);
-        R(5) = gm_u32(R(29) + 560);
+        R(5) = gm_u32(R(29) + WP_NEXT_POINT);
         BL(0x80906480u, hle_fn_2_19BA40);
         R(3) = sp + 32;
         R(4) = sp + 20;
         BL(0x8090648Cu, hle_targetAngleY__4cLibFRC7mVec3_cRC7mVec3_c);
-        st16(base, (R(29) + 474), R(3));
+        st16(base, (R(29) + WP_TARGET_ANG + 2), R(3));
     }
 }
 
-/* 0x809064B0: (by use) */
-static void wp_198d00(GM_CTX) {
+/* 0x809064B0: probably (this, kind): the walk speeds (+ 268, + 276 ..) by the kind (by use) */
+static void wp_setWalkSpeed(GM_CTX) {
     I2_FN(0x809064B0u);
     R(0) = R(4) - 2;
     cr_cmp_u(ctx, 0, R(0), 0x3u);
@@ -4125,17 +4162,17 @@ static void wp_198d00(GM_CTX) {
     R(5) = gm_u32(R(3) + 560);
     LFS(1, R(31) + 4);
     BL(0x80906564u, hle_fn_800FDF90);
-    STFS(R(29) + 268, 1);
+    STFS(R(29) + AC_SPEED_F, 1);
     LFS(0, R(30) + 224);
     LFS(1, R(31) + 12);
-    STFS(R(29) + 276, 1);
-    STFS(R(29) + 236, 0);
+    STFS(R(29) + AC_ACCEL_Y, 1);
+    STFS(R(29) + AC_SPEED_Y, 0);
     LFS(0, R(31) + 16);
-    STFS(R(29) + 280, 0);
+    STFS(R(29) + AC_MAX_FALL, 0);
 }
 
-/* 0x809065A0: (by use) */
-static void wp_198df0(GM_CTX) {
+/* 0x809065A0: probably the walk animation by the link's action (water, climbing ..), the effects, the sounds (by use) */
+static void wp_setWalkAnm(GM_CTX) {
     I2_FN(0x809065A0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 128;
@@ -4143,7 +4180,7 @@ static void wp_198df0(GM_CTX) {
     NV_R(30, R(3));
     NV_R(27, gm_u32(WM_MAP_P));
     R(5) = R(4);
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = R(27);
     BL(0x809065D0u, hle_fn_2_174F10);
     R(0) = ((int32_t)R(3) * 12);
@@ -4160,7 +4197,7 @@ static void wp_198df0(GM_CTX) {
     }
     int skip_37 = 0;
     if (!skip_36) {
-        R(5) = gm_u32(R(30) + 556);
+        R(5) = gm_u32(R(30) + WP_POINT);
         R(4) = R(27);
         R(3) = sp + 44;
         BL(0x80906604u, hle_fn_80100200);
@@ -4170,7 +4207,7 @@ static void wp_198df0(GM_CTX) {
         R(3) = sp + 32;
         LFS(2, sp + 44);
         STFS(sp + 92, 2);
-        R(5) = gm_u32(R(30) + 560);
+        R(5) = gm_u32(R(30) + WP_NEXT_POINT);
         STFS(sp + 96, 1);
         STFS(sp + 100, 0);
         BL(0x8090662Cu, hle_fn_80100200);
@@ -4186,7 +4223,7 @@ static void wp_198df0(GM_CTX) {
             skip_37 = 1;
         }
         if (!skip_37) {
-            R(3) = gm_u32(R(30) + 464);
+            R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(0) = gm_u8(R(3) + 338);
             if (CMPU(R(0), 0x5u) == 0) {
                 NV_R(28, 139);
@@ -4215,7 +4252,7 @@ static void wp_198df0(GM_CTX) {
         }
     }
     if (CMPS(R(28), 5) == 0) {
-        R(5) = gm_u32(R(30) + 556);
+        R(5) = gm_u32(R(30) + WP_POINT);
         R(4) = R(27);
         R(3) = sp + 20;
         BL(0x809066C0u, hle_fn_80100200);
@@ -4227,7 +4264,7 @@ static void wp_198df0(GM_CTX) {
         STFS(sp + 68, 2);
         STFS(sp + 72, 1);
         STFS(sp + 76, 0);
-        R(5) = gm_u32(R(30) + 560);
+        R(5) = gm_u32(R(30) + WP_NEXT_POINT);
         BL(0x809066E8u, hle_fn_80100200);
         LFS(0, sp + 16);
         NV_R(29, 0x80430000u);
@@ -4238,11 +4275,11 @@ static void wp_198df0(GM_CTX) {
         R(3) = gm_u32(SE_P);
         STFS(sp + 60, 1);
         STFS(sp + 64, 0);
-        R(6) = gm_u32(R(30) + 464);
+        R(6) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(5) = gm_u8(R(6) + 337);
         R(6) = gm_u8(R(6) + 338);
         BL(0x8090671Cu, hle_fn_80104FD0);
-        R(6) = gm_u32(R(30) + 464);
+        R(6) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(7) = 0x80940000u;
         R(3) = gm_u32(R(29) - 23940);
         R(4) = 1;
@@ -4261,7 +4298,7 @@ static void wp_198df0(GM_CTX) {
         R(5) = sp + 56;
         BL(0x80906764u, hle_fn_800F6110);
     }
-    R(3) = gm_u32(R(30) + 464);
+    R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(0) = gm_u32(R(3) + 340);
     if (CMPS(R(28), R(0)) != 0) {
         R(0) = 0;
@@ -4274,7 +4311,7 @@ static void wp_198df0(GM_CTX) {
     R(3) = R(30);
     BL(0x80906794u, hle_fn_800FDC80);
     if (CMPS(R(31), 6) == 0) {
-        R(3) = gm_u32(R(30) + 464);
+        R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         R(12) = gm_u32(R(12) + 40);
         ctx->ctr = R(12);
@@ -4289,7 +4326,7 @@ static void wp_198df0(GM_CTX) {
         R(8) = 0;
         BL(0x809067D4u, hle_fn_80103410);
         gm_set_u32(R(30) + 428, R(3));
-        R(3) = gm_u32(R(30) + 464);
+        R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         R(12) = gm_u32(R(12) + 40);
         ctx->ctr = R(12);
@@ -4304,7 +4341,7 @@ static void wp_198df0(GM_CTX) {
         BL(0x8090680Cu, hle_fn_80103410);
         gm_set_u32(R(30) + 432, R(3));
     } else {
-        R(3) = gm_u32(R(30) + 464);
+        R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         NV_R(29, gm_u8(R(3) + 337));
         R(12) = gm_u32(R(12) + 40);
@@ -4331,8 +4368,8 @@ static void wp_198df0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x80906890: (by use) */
-static void wp_1990e0(GM_CTX) {
+/* 0x80906890: probably the walk begun: the direction, the kind, the animation, the sub players' trail (pb_pushPoint) (by use) */
+static void wp_beginWalk(GM_CTX) {
     I2_FN(0x80906890u);
     NV_R(31, R(4));
     NV_R(30, R(5));
@@ -4410,11 +4447,11 @@ static void wp_1990e0(GM_CTX) {
         }
     }
     if (CMPS(R(30), 0) != 0) {
-        NV_R(30, gm_u32(R(29) + 388));
+        NV_R(30, gm_u32(R(29) + PL_NEXT));
         for (;;) {
             if (CMPS(R(30), 0) == 0) break;
             GM_LOOP();
-            R(4) = gm_u32(R(29) + 560);
+            R(4) = gm_u32(R(29) + WP_NEXT_POINT);
             R(3) = R(30);
             R(5) = R(31);
             BL(0x80906948u, hle_fn_2_180E30);
@@ -4425,7 +4462,7 @@ static void wp_1990e0(GM_CTX) {
     R(3) = 0x10000u;
     R(6) = gm_u32(WM_MAP_P);
     R(0) = R(3) + 25880;
-    R(4) = gm_u32(R(29) + 560);
+    R(4) = gm_u32(R(29) + WP_NEXT_POINT);
     R(5) = 16384;
     R(3) = gm_u32(R(6) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
@@ -4445,31 +4482,31 @@ static void wp_1990e0(GM_CTX) {
     }
 }
 
-/* 0x809069D0: (by use) */
-static void wp_199220(GM_CTX) {
+/* 0x809069D0: probably the next point when the walk goes on by itself (a point it doesn't stop at) (by use) */
+static void wp_nextAuto(GM_CTX) {
     I2_FN(0x809069D0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
     R(5) = 0x80430000u;
-    NV_R(25, gm_u32(R(3) + 572));
+    NV_R(25, gm_u32(R(3) + WP_DIR));
     NV_R(28, gm_u32(WM_MAP_P));
     NV_R(30, R(3));
     NV_R(31, R(4));
     NV_R(24, 0);
     NV_R(29, R(28) + 0x60000u);
     for (;;) {
-        R(4) = gm_u32(R(30) + 556);
+        R(4) = gm_u32(R(30) + WP_POINT);
         R(3) = R(28);
         R(5) = R(24);
         BL(0x80906A10u, hle_fn_2_172250);
         if (CMPS(R(3), 0) != 0) {
-            R(4) = gm_u32(R(30) + 556);
+            R(4) = gm_u32(R(30) + WP_POINT);
             R(3) = R(28);
             R(5) = R(24);
             BL(0x80906A28u, hle_fn_2_174E80);
             R(0) = gm_u32(R(28) + 13196);
             NV_R(26, R(3));
-            R(5) = gm_u32(R(30) + 556);
+            R(5) = gm_u32(R(30) + WP_POINT);
             R(4) = R(26);
             R(0) = ((int32_t)R(0) * 16136);
             R(3) = R(29) + R(0);
@@ -4478,9 +4515,9 @@ static void wp_199220(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(25), (int32_t)R(3));
             NV_R(27, R(3));
             if (!CR_BIT(ctx, 2)) {
-                gm_set_u32(R(30) + 560, R(26));
+                gm_set_u32(R(30) + WP_NEXT_POINT, R(26));
                 R(3) = R(28) + 0x60000u;
-                R(4) = gm_u32(R(30) + 556);
+                R(4) = gm_u32(R(30) + WP_POINT);
                 R(5) = R(26);
                 R(0) = gm_u32(R(28) + 13196);
                 R(0) = ((int32_t)R(0) * 16136);
@@ -4507,17 +4544,17 @@ static void wp_199220(GM_CTX) {
                     LFS(2, R(31) + 0);
                     LFS(1, R(31) + 4);
                     LFS(0, R(31) + 8);
-                    STFS(R(30) + 172, 2);
-                    STFS(R(30) + 176, 1);
-                    STFS(R(30) + 180, 0);
+                    STFS(R(30) + AC_POS, 2);
+                    STFS(R(30) + AC_POS + 4, 1);
+                    STFS(R(30) + AC_POS + 8, 0);
                 }
                 R(3) = R(30);
                 R(4) = R(28);
                 R(5) = 1;
                 BL(0x80906AE0u, hle_fn_2_1990E0);
-                gm_set_u32(R(30) + 572, R(28));
+                gm_set_u32(R(30) + WP_DIR, R(28));
                 R(4) = 0x809A0000u;
-                R(0) = gm_u32(R(30) + 556);
+                R(0) = gm_u32(R(30) + WP_POINT);
                 R(3) = R(27);
                 gm_set_u32(D_809A0DD8, R(0));
                 R(11) = sp + 48;
@@ -4531,18 +4568,18 @@ static void wp_199220(GM_CTX) {
     NV_R(29, R(28) + 0x60000u);
     NV_R(24, 0);
     for (;;) {
-        R(4) = gm_u32(R(30) + 556);
+        R(4) = gm_u32(R(30) + WP_POINT);
         R(3) = R(28);
         R(5) = R(24);
         BL(0x80906B1Cu, hle_fn_2_172160);
         if (CMPS(R(3), 0) != 0) {
-            R(4) = gm_u32(R(30) + 556);
+            R(4) = gm_u32(R(30) + WP_POINT);
             R(3) = R(28);
             R(5) = R(24);
             BL(0x80906B34u, hle_fn_2_174E80);
             R(0) = gm_u32(R(28) + 13196);
             NV_R(26, R(3));
-            R(5) = gm_u32(R(30) + 556);
+            R(5) = gm_u32(R(30) + WP_POINT);
             R(4) = R(26);
             R(0) = ((int32_t)R(0) * 16136);
             R(3) = R(29) + R(0);
@@ -4551,9 +4588,9 @@ static void wp_199220(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(25), (int32_t)R(3));
             NV_R(27, R(3));
             if (!CR_BIT(ctx, 2)) {
-                gm_set_u32(R(30) + 560, R(26));
+                gm_set_u32(R(30) + WP_NEXT_POINT, R(26));
                 R(3) = R(28) + 0x60000u;
-                R(4) = gm_u32(R(30) + 556);
+                R(4) = gm_u32(R(30) + WP_POINT);
                 R(5) = R(26);
                 R(0) = gm_u32(R(28) + 13196);
                 R(0) = ((int32_t)R(0) * 16136);
@@ -4580,17 +4617,17 @@ static void wp_199220(GM_CTX) {
                     LFS(2, R(31) + 0);
                     LFS(1, R(31) + 4);
                     LFS(0, R(31) + 8);
-                    STFS(R(30) + 172, 2);
-                    STFS(R(30) + 176, 1);
-                    STFS(R(30) + 180, 0);
+                    STFS(R(30) + AC_POS, 2);
+                    STFS(R(30) + AC_POS + 4, 1);
+                    STFS(R(30) + AC_POS + 8, 0);
                 }
                 R(3) = R(30);
                 R(4) = R(28);
                 R(5) = 1;
                 BL(0x80906BECu, hle_fn_2_1990E0);
-                gm_set_u32(R(30) + 572, R(28));
+                gm_set_u32(R(30) + WP_DIR, R(28));
                 R(4) = 0x809A0000u;
-                R(0) = gm_u32(R(30) + 556);
+                R(0) = gm_u32(R(30) + WP_POINT);
                 R(3) = R(27);
                 gm_set_u32(D_809A0DD8, R(0));
                 R(11) = sp + 48;
@@ -4605,8 +4642,8 @@ static void wp_199220(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x80906C30: (by use) */
-static void wp_199480(GM_CTX) {
+/* 0x80906C30: the current point's course number (mp_pointCourse) (by use) */
+static void wp_curPointCourse(GM_CTX) {
     R(4) = R(3);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24180);
@@ -4614,8 +4651,8 @@ static void wp_199480(GM_CTX) {
     hle_fn_2_174FE0(ctx, base); return;
 }
 
-/* 0x80906C50: (by use) */
-static void wp_1994a0(GM_CTX) {
+/* 0x80906C50: the course number of the point + 564, 42 (none) if it is -1 (by use) */
+static void wp_lastCourse(GM_CTX) {
     R(4) = gm_u32(R(3) + 564);
     if (CMPS(R(4), 0) >= 0) {
         R(3) = 0x80430000u;
@@ -4625,16 +4662,16 @@ static void wp_1994a0(GM_CTX) {
     R(3) = 42;
 }
 
-/* 0x80906C70: (by use) */
-static void wp_1994c0(GM_CTX) {
+/* 0x80906C70: probably (this, ...): the link to walk to from a point (the opposite of the arrival excluded) (by use) */
+static void wp_chooseLink(GM_CTX) {
     I2_FN(0x80906C70u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
     R(4) = 0x80430000u;
-    NV_R(29, gm_u32(R(3) + 560));
+    NV_R(29, gm_u32(R(3) + WP_NEXT_POINT));
     NV_R(31, gm_u32(WM_MAP_P));
     NV_R(27, 20);
-    NV_R(28, gm_u32(R(3) + 556));
+    NV_R(28, gm_u32(R(3) + WP_POINT));
     R(5) = R(29);
     R(0) = gm_u32(R(31) + 13196);
     R(3) = R(31) + 0x60000u;
@@ -4735,8 +4772,8 @@ static void wp_1994c0(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x80906DE0: (by use) */
-static void wp_199630(GM_CTX) {
+/* 0x80906DE0: probably the current point's kind and flags: a course, a Toad house .. (by use) */
+static void wp_checkPoint(GM_CTX) {
     I2_FN(0x80906DE0u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
@@ -4744,7 +4781,7 @@ static void wp_199630(GM_CTX) {
     R(0) = R(31) + 25880;
     NV_R(28, R(3));
     NV_R(30, gm_u32(WM_MAP_P));
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = gm_u32(R(30) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(30) + R(0);
@@ -4756,7 +4793,7 @@ static void wp_199630(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(30) + 13196);
         R(0) = R(31) + 25880;
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         R(5) = 2;
         R(0) = ((int32_t)R(3) * (int32_t)R(0));
         R(3) = R(30) + R(0);
@@ -4767,7 +4804,7 @@ static void wp_199630(GM_CTX) {
             R(3) = R(29);
             return;
         }
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         R(3) = R(28);
         BL(0x80906E6Cu, hle_fn_2_19A4B0);
         if (CMPS(R(3), 0) != 0) {
@@ -4775,7 +4812,7 @@ static void wp_199630(GM_CTX) {
             R(3) = R(29);
             return;
         }
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         R(3) = R(28);
         BL(0x80906E80u, hle_fn_2_199740);
         if (CMPS(R(3), 0) != 0) {
@@ -4783,7 +4820,7 @@ static void wp_199630(GM_CTX) {
             R(3) = R(29);
             return;
         }
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         R(3) = R(28);
         BL(0x80906E94u, hle_fn_2_19A390);
         if (CMPS(R(3), 0) != 0) {
@@ -4797,7 +4834,7 @@ static void wp_199630(GM_CTX) {
         return;
     }
     if (CMPS(R(3), 1) == 0) {
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         R(3) = R(28);
         BL(0x80906EB8u, hle_fn_2_199740);
         if (CMPS(R(3), 0) != 0) {
@@ -4808,8 +4845,8 @@ static void wp_199630(GM_CTX) {
     R(3) = R(29);
 }
 
-/* 0x80906EF0: (by use) */
-static void wp_199740(GM_CTX) {
+/* 0x80906EF0: probably (this, point): the point name's letters (+ 0 / + 1) (by use) */
+static void wp_pointLetter(GM_CTX) {
     I2_FN(0x80906EF0u);
     NV_R(31, 0x10000u);
     R(0) = R(31) + 25880;
@@ -4824,7 +4861,7 @@ static void wp_199740(GM_CTX) {
     R(6) = gm_u32(R(30) - 24180);
     R(0) = R(31) + 25880;
     NV_R(31, R(3));
-    R(4) = gm_u32(R(29) + 556);
+    R(4) = gm_u32(R(29) + WP_POINT);
     R(3) = gm_u32(R(6) + 13196);
     NV_R(30, 1);
     R(5) = 1024;
@@ -4869,7 +4906,7 @@ static void wp_setAnm(GM_CTX) {
     R(0) = ((int32_t)R(4) * 12);
     R(6) = 0x80320000u;
     cr_cmp_s(ctx, 0, (int32_t)R(5), -1);
-    R(7) = gm_u32(R(3) + 592);
+    R(7) = gm_u32(R(3) + WP_ANM_KIND);
     R(6) = R(6) - 11364;
     R(4) = R(6) + R(0);
     LFS(1, R(4) + 668);
@@ -4901,8 +4938,8 @@ static void wp_nop5(GM_CTX) {
     return;
 }
 
-/* 0x80907060: (by use) */
-static void wp_1998b0(GM_CTX) {
+/* 0x80907060: probably each sub player's animation rate (pb_setAnmRate) (by use) */
+static void wp_setSubAnmRate(GM_CTX) {
     I2_FN(0x80907060u);
     R(4) = 0x80320000u;
     R(5) = 0x80940000u;
@@ -4911,7 +4948,7 @@ static void wp_1998b0(GM_CTX) {
     R(4) = R(4) - 11364;
     NV_R(31, R(3));
     LFS(3, F_0);
-    R(3) = gm_u32(R(3) + 464);
+    R(3) = gm_u32(R(3) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(4) = R(4) + R(0);
     R(12) = gm_u32(R(3) + 0);
     LFS(2, R(4) + 672);
@@ -4930,8 +4967,8 @@ static void wp_1998b0(GM_CTX) {
     }
 }
 
-/* 0x809070E0: (by use) */
-static void wp_199930(GM_CTX) {
+/* 0x809070E0: (this, k): the current point's neighbour k (mp_neighbour) (by use) */
+static void wp_neighbourOf(GM_CTX) {
     I2_FN(0x809070E0u);
     R(3) = 0x80430000u;
     NV_R(29, R(5));
@@ -4966,8 +5003,8 @@ static void wp_199930(GM_CTX) {
     R(3) = -1;
 }
 
-/* 0x80907190: (by use) */
-static void wp_1999e0(GM_CTX) {
+/* 0x80907190: (this, k): whether the link k is open and the walk may pass its point (by use) */
+static void wp_canPass(GM_CTX) {
     I2_FN(0x80907190u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
@@ -5047,8 +5084,8 @@ static void wp_1999e0(GM_CTX) {
     }
 }
 
-/* 0x809072B0: (by use) */
-static void wp_199b00(GM_CTX) {
+/* 0x809072B0: the switch (WM_SWITCH) at the current point: on or off by its parameter (by use) */
+static void wp_pressSwitch(GM_CTX) {
     I2_FN(0x809072B0u);
     R(3) = 632;
     BL(0x809072C4u, hle_fn_800F9BE0);
@@ -5074,8 +5111,8 @@ static void wp_199b00(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x80907320: (by use) */
-static void wp_199b70(GM_CTX) {
+/* 0x80907320: whether the next point (+ 560) has the point flag 0x800, then its pipe (by use) */
+static void wp_nextHasFlag800(GM_CTX) {
     I2_FN(0x80907320u);
     R(5) = 0x80430000u;
     R(4) = 0x10000u;
@@ -5083,14 +5120,14 @@ static void wp_199b70(GM_CTX) {
     NV_R(31, R(3));
     R(6) = gm_u32(WM_MAP_P);
     R(5) = 2048;
-    R(4) = gm_u32(R(3) + 560);
+    R(4) = gm_u32(R(3) + WP_NEXT_POINT);
     R(3) = gm_u32(R(6) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(6) + R(0);
     R(3) = R(3) + 13204;
     BL(0x80907360u, hle_fn_800F57A0);
     if (CMPS(R(3), 0) != 0) {
-        R(4) = gm_u32(R(31) + 560);
+        R(4) = gm_u32(R(31) + WP_NEXT_POINT);
         R(3) = 632;
         BL(0x80907374u, hle_fn_800F9BE0);
         R(0) = gm_u8(R(3) + 532);
@@ -5102,15 +5139,15 @@ static void wp_199b70(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809073A0: (by use) */
-static void wp_199bf0(GM_CTX) {
+/* 0x809073A0: whether the current point (+ 556) has the point flag 0x4000 (by use) */
+static void wp_curHasFlag4000(GM_CTX) {
     I2_FN(0x809073A0u);
     R(5) = 0x80430000u;
     R(4) = 0x10000u;
     R(0) = R(4) + 25880;
     R(6) = gm_u32(WM_MAP_P);
     R(5) = 16384;
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = gm_u32(R(6) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(6) + R(0);
@@ -5121,17 +5158,17 @@ static void wp_199bf0(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0x1u;
 }
 
-/* 0x80907400: (by use) */
-static void wp_199c50(GM_CTX) {
+/* 0x80907400: wp_slopeY of the next point, the position and the direction (a tail call) (by use) */
+static void wp_nextSlopeY(GM_CTX) {
     R(4) = R(3);
-    R(3) = gm_u32(R(3) + 560);
+    R(3) = gm_u32(R(3) + WP_NEXT_POINT);
     R(5) = gm_u32(R(4) + 572);
     R(4) = R(4) + 172;
     hle_fn_2_199C70(ctx, base); return;
 }
 
-/* 0x80907420: (by use) */
-static void wp_199c70(GM_CTX) {
+/* 0x80907420: probably (point, pos, dir): the height on a point with the flag 0x400 (by use) */
+static void wp_slopeY(GM_CTX) {
     I2_FN(0x80907420u);
     gptr sp = gm_frame_sp;
     R(7) = 0x80430000u;
@@ -5203,15 +5240,15 @@ static void wp_199c70(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x80907540: (by use) */
-static void wp_199d90(GM_CTX) {
+/* 0x80907540: whether the current point has the point flag 0x400 (by use) */
+static void wp_curHasFlag400(GM_CTX) {
     I2_FN(0x80907540u);
     R(5) = 0x80430000u;
     R(4) = 0x10000u;
     R(0) = R(4) + 25880;
     R(6) = gm_u32(WM_MAP_P);
     R(5) = 1024;
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = gm_u32(R(6) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(6) + R(0);
@@ -5222,8 +5259,8 @@ static void wp_199d90(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0x1u;
 }
 
-/* 0x809075A0: (by use) */
-static void wp_199df0(GM_CTX) {
+/* 0x809075A0: probably at create: the course of the current point (dInfo_c's course, the point's name) (by use) */
+static void wp_initCourse(GM_CTX) {
     I2_FN(0x809075A0u);
     R(4) = 0x80430000u;
     NV_R(31, R(3));
@@ -5236,7 +5273,7 @@ static void wp_199df0(GM_CTX) {
     R(5) = gm_u32(R(30) + 13192);
     if (CMPS(R(6), R(5)) == 0) {
         R(3) = gm_u32(R(30) + 13196);
-        R(4) = gm_u32(R(31) + 556);
+        R(4) = gm_u32(R(31) + WP_POINT);
         R(0) = ((int32_t)R(3) * (int32_t)R(0));
         R(3) = R(30) + R(0);
         R(3) = R(3) + 13204;
@@ -5254,7 +5291,7 @@ static void wp_199df0(GM_CTX) {
     R(3) = 0x10000u;
     R(5) = gm_u32(R(30) + 13196);
     R(0) = R(3) + 25880;
-    R(4) = gm_u32(R(31) + 556);
+    R(4) = gm_u32(R(31) + WP_POINT);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
     R(3) = R(30) + R(0);
     R(3) = R(3) + 13204;
@@ -5277,7 +5314,7 @@ static void wp_199df0(GM_CTX) {
             return;
         }
         R(3) = 0x80430000u;
-        R(0) = gm_u32(R(31) + 556);
+        R(0) = gm_u32(R(31) + WP_POINT);
         R(3) = gm_u32(R(3) - 24708);
         gm_set_u32(R(3) + 72, R(0));
         R(3) = R(31);
@@ -5286,7 +5323,7 @@ static void wp_199df0(GM_CTX) {
     }
     if (CMPS(R(0), 87) == 0) {
         R(3) = 0x80430000u;
-        R(0) = gm_u32(R(31) + 556);
+        R(0) = gm_u32(R(31) + WP_POINT);
         R(3) = gm_u32(R(3) - 24708);
         gm_set_u32(R(3) + 72, R(0));
     }
@@ -5294,8 +5331,8 @@ static void wp_199df0(GM_CTX) {
     BL(0x809076A4u, hle_fn_2_199F20);
 }
 
-/* 0x809076D0: (by use) */
-static void wp_199f20(GM_CTX) {
+/* 0x809076D0: probably the course entry by the point's kind (the switch at 0x80988EE4): Toad houses, castles, the airship .. (by use) */
+static void wp_courseByEntry(GM_CTX) {
     I2_FN(0x809076D0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -5548,8 +5585,8 @@ static void wp_mdlPos2(GM_CTX) {
     STFS(R(3) + 8, 2);
 }
 
-/* 0x809079E0: (by use) */
-static void wp_19a230(GM_CTX) {
+/* 0x809079E0: probably whether the current point is the map's start (by use) */
+static void wp_atStart(GM_CTX) {
     I2_FN(0x809079E0u);
     R(4) = 0x80430000u;
     NV_R(29, R(3));
@@ -5564,7 +5601,7 @@ static void wp_19a230(GM_CTX) {
         R(3) = 0x10000u;
         R(5) = gm_u32(R(31) + 13196);
         R(0) = R(3) + 25880;
-        R(4) = gm_u32(R(29) + 556);
+        R(4) = gm_u32(R(29) + WP_POINT);
         R(0) = ((int32_t)R(5) * (int32_t)R(0));
         R(3) = R(31) + R(0);
         R(3) = R(3) + 13204;
@@ -5577,11 +5614,11 @@ static void wp_19a230(GM_CTX) {
     }
 }
 
-/* 0x80907A70: (by use) */
-static void wp_19a2c0(GM_CTX) {
-    LFS(1, R(3) + 172);
+/* 0x80907A70: whether the position moved (+ 172 .. against the last, + 184 ..) or the angle (by use) */
+static void wp_moved(GM_CTX) {
+    LFS(1, R(3) + AC_POS);
     R(0) = 0;
-    LFS(0, R(3) + 184);
+    LFS(0, R(3) + AC_LAST_POS);
     cr_fcmp(ctx, 0, F(1), F(0));
     if (CR_BIT(ctx, 2)) {
         LFS(1, R(3) + 176);
@@ -5640,8 +5677,8 @@ static void wp_19a2c0(GM_CTX) {
     R(3) = gm_u32(R(3) + 576);
 }
 
-/* 0x80907B40: (by use) */
-static void wp_19a390(GM_CTX) {
+/* 0x80907B40: probably (this, point): the point's kind by its flags (by use) */
+static void wp_pointKind(GM_CTX) {
     I2_FN(0x80907B40u);
     R(3) = 0x80430000u;
     R(5) = 4;
@@ -5701,8 +5738,8 @@ static void wp_19a390(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x80907C60: (by use) */
-static void wp_19a4b0(GM_CTX) {
+/* 0x80907C60: probably (this, point, k): mp_isLinkOpen of the current map (by use) */
+static void wp_linkOpen(GM_CTX) {
     I2_FN(0x80907C60u);
     R(5) = 0x80430000u;
     R(3) = 0x10000u;
@@ -5742,8 +5779,8 @@ static void wp_19a4b0(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x80907D20: (by use) */
-static void wp_19a570(GM_CTX) {
+/* 0x80907D20: probably whether the point is the world's last (the castle; world 9) (by use) */
+static void wp_worldEnd(GM_CTX) {
     I2_FN(0x80907D20u);
     R(3) = 0x80430000u;
     NV_R(29, R(4));
@@ -5781,8 +5818,8 @@ static void wp_19a570(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x80907DE0: (by use) */
-static void wp_19a630(GM_CTX) {
+/* 0x80907DE0: probably whether the cut lets the player walk (by use) */
+static void wp_cutAllows(GM_CTX) {
     I2_FN(0x80907DE0u);
     R(3) = 0x80430000u;
     NV_R(31, R(4));
@@ -5808,8 +5845,8 @@ static void wp_19a630(GM_CTX) {
     }
 }
 
-/* 0x80907E60: (by use) */
-static void wp_19a6b0(GM_CTX) {
+/* 0x80907E60: probably (this, point): whether the walk stops at the point (by use) */
+static void wp_stopsAt(GM_CTX) {
     I2_FN(0x80907E60u);
     R(5) = 0x80430000u;
     NV_R(31, 0);
@@ -5840,8 +5877,8 @@ static void wp_19a6b0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x80907F00: (by use) */
-static void wp_19a750(GM_CTX) {
+/* 0x80907F00: probably the next point by the pad or the route (the table at 0x8093D858) (by use) */
+static void wp_pickNext(GM_CTX) {
     I2_FN(0x80907F00u);
     gptr sp = gm_frame_sp;
     R(5) = 0x80940000u;
@@ -5881,8 +5918,8 @@ static void wp_19a750(GM_CTX) {
     BL(0x80907FA0u, hle_fn_2_19ACE0);
 }
 
-/* 0x80907FC0: (by use) */
-static void wp_19a810(GM_CTX) {
+/* 0x80907FC0: probably the next point by the pad's direction (by use) */
+static void wp_pickByPad(GM_CTX) {
     I2_FN(0x80907FC0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 176;
@@ -5899,7 +5936,7 @@ static void wp_19a810(GM_CTX) {
     R(0) = R(4) + 25880;
     R(6) = gm_u32(R(26) + 668);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
-    R(4) = gm_u32(R(26) + 556);
+    R(4) = gm_u32(R(26) + WP_POINT);
     R(6) = gm_u32(R(6) + 112);
     NV_R(29, R(3));
     R(5) = R(28);
@@ -5919,12 +5956,12 @@ static void wp_19a810(GM_CTX) {
         }
     }
     if (!skip_48) {
-        R(4) = gm_u32(R(26) + 556);
+        R(4) = gm_u32(R(26) + WP_POINT);
         R(3) = R(26);
         R(5) = R(27);
         BL(0x80908058u, hle_fn_2_1999E0);
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
-        NV_R(21, gm_u32(R(26) + 556));
+        NV_R(21, gm_u32(R(26) + WP_POINT));
         NV_R(24, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = R(30);
@@ -5944,7 +5981,7 @@ static void wp_19a810(GM_CTX) {
             R(3) = gm_u32(R(26) + 668);
             R(5) = sp + 104;
             BL(0x809080ACu, hle_fn_4_56510);
-            R(5) = gm_u32(R(26) + 556);
+            R(5) = gm_u32(R(26) + WP_POINT);
             R(4) = R(30);
             R(3) = sp + 92;
             BL(0x809080BCu, hle_fn_80100200);
@@ -5980,7 +6017,7 @@ static void wp_19a810(GM_CTX) {
             R(5) = sp + 56;
             BL(0x80908138u, hle_fn_4_564B0);
         }
-        R(4) = gm_u32(R(26) + 556);
+        R(4) = gm_u32(R(26) + WP_POINT);
         R(3) = R(26);
         R(6) = R(27);
         R(5) = R(4);
@@ -6056,7 +6093,7 @@ static void wp_19a810(GM_CTX) {
         R(3) = R(0) + R(3);
         R(0) = gm_u8(R(3) + 636);
         if (CMPS(R(0), 0) != 0) {
-            R(5) = gm_u32(R(26) + 556);
+            R(5) = gm_u32(R(26) + WP_POINT);
             R(4) = R(30);
             R(3) = sp + 44;
             BL(0x80908240u, hle_fn_80100200);
@@ -6075,7 +6112,7 @@ static void wp_19a810(GM_CTX) {
             BL(0x80908274u, hle_fn_4_56510);
         }
         if (CMPS(R(31), 0) != 0) {
-            R(5) = gm_u32(R(26) + 556);
+            R(5) = gm_u32(R(26) + WP_POINT);
             R(4) = R(30);
             R(3) = sp + 20;
             BL(0x8090828Cu, hle_fn_80100200);
@@ -6103,8 +6140,8 @@ static void wp_19a810(GM_CTX) {
     R(11) = sp + 176;
 }
 
-/* 0x809082F0: (by use) */
-static void wp_19ab40(GM_CTX) {
+/* 0x809082F0: probably the next point along the route (by use) */
+static void wp_pickByRoute(GM_CTX) {
     I2_FN(0x809082F0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
@@ -6121,7 +6158,7 @@ static void wp_19ab40(GM_CTX) {
     R(0) = R(4) + 25880;
     R(6) = gm_u32(R(27) + 668);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
-    R(4) = gm_u32(R(27) + 556);
+    R(4) = gm_u32(R(27) + WP_POINT);
     R(6) = gm_u32(R(6) + 112);
     NV_R(30, R(3));
     R(5) = R(29);
@@ -6141,11 +6178,11 @@ static void wp_19ab40(GM_CTX) {
         }
     }
     if (!skip_50) {
-        R(4) = gm_u32(R(27) + 556);
+        R(4) = gm_u32(R(27) + WP_POINT);
         R(3) = R(27);
         R(5) = R(28);
         BL(0x80908388u, hle_fn_2_1999E0);
-        NV_R(22, gm_u32(R(27) + 556));
+        NV_R(22, gm_u32(R(27) + WP_POINT));
         NV_R(25, R(3));
         R(3) = R(27);
         R(6) = R(28);
@@ -6222,8 +6259,8 @@ static void wp_19ab40(GM_CTX) {
     R(11) = sp + 64;
 }
 
-/* 0x80908490: (by use) */
-static void wp_19ace0(GM_CTX) {
+/* 0x80908490: probably the next point back the way it came (by use) */
+static void wp_pickBack(GM_CTX) {
     I2_FN(0x80908490u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -6235,7 +6272,7 @@ static void wp_19ace0(GM_CTX) {
     R(0) = R(30) + 25880;
     R(3) = gm_u32(R(28) + 13196);
     NV_R(27, 0);
-    R(4) = gm_u32(R(31) + 556);
+    R(4) = gm_u32(R(31) + WP_POINT);
     R(5) = 256;
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(28) + R(0);
@@ -6244,18 +6281,18 @@ static void wp_19ace0(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_52 = 0;
     if (!CR_BIT(ctx, 2)) {
-        R(4) = gm_u32(R(31) + 556);
+        R(4) = gm_u32(R(31) + WP_POINT);
         R(3) = R(31);
         R(5) = R(23);
         BL(0x809084F4u, hle_fn_2_1999E0);
-        R(4) = gm_u32(R(31) + 556);
+        R(4) = gm_u32(R(31) + WP_POINT);
         NV_R(29, R(3));
         R(3) = R(31);
         R(6) = R(23);
         R(5) = R(4);
         BL(0x8090850Cu, hle_fn_2_199930);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
-        NV_R(25, gm_u32(R(31) + 556));
+        NV_R(25, gm_u32(R(31) + WP_POINT));
         NV_R(26, R(3));
         if (!CR_BIT(ctx, 0)) {
             NV_R(30, R(30) + 25880);
@@ -6314,19 +6351,19 @@ static void wp_19ace0(GM_CTX) {
     if (CMPS(R(27), 0) == 0) {
         R(3) = 0x80940000u;
         LFS(0, F_1);
-        STFS(R(31) + 664, 0);
+        STFS(R(31) + WP_CUT_SCALE, 0);
     } else {
         R(3) = 0x80320000u;
         R(3) = R(3) - 11364;
         LFS(0, R(3) + 540);
-        STFS(R(31) + 664, 0);
+        STFS(R(31) + WP_CUT_SCALE, 0);
     }
     R(11) = sp + 48;
 }
 
 /* 0x809085F0: a kind from the flags + 600 (1 -> 3, 2 -> 2, 4 -> 4, ...; none -> 6) */
 static void wp_flagKind(GM_CTX) {
-    R(4) = gm_u8(R(3) + 600);
+    R(4) = gm_u8(R(3) + WP_PAD);
     R(3) = 6;
     R(0) = R(4) & 0x1u;
     CR0(ctx, R(0));
@@ -6352,8 +6389,8 @@ static void wp_flagKind(GM_CTX) {
     R(3) = 5;
 }
 
-/* 0x80908640: (by use) */
-static void wp_19ae90(GM_CTX) {
+/* 0x80908640: probably (this, ...): the target point's position, the walk direction (dWmLib::getPointDir) (by use) */
+static void wp_walkTarget(GM_CTX) {
     I2_FN(0x80908640u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(5));
@@ -6362,7 +6399,7 @@ static void wp_19ae90(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = gm_u32(WM_MAP_P);
     R(3) = sp + 8;
-    R(5) = gm_u32(R(29) + 556);
+    R(5) = gm_u32(R(29) + WP_POINT);
     BL(0x80908678u, hle_fn_80100200);
     LFS(0, sp + 16);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 6);
@@ -6372,7 +6409,7 @@ static void wp_19ae90(GM_CTX) {
     STFS(sp + 24, 1);
     STFS(sp + 28, 0);
     if (CR_BIT(ctx, 2)) {
-        R(6) = gm_u32(R(29) + 572);
+        R(6) = gm_u32(R(29) + WP_DIR);
         R(3) = R(29);
         R(5) = R(30);
         R(4) = sp + 20;
@@ -6389,12 +6426,12 @@ static void wp_19ae90(GM_CTX) {
     }
 }
 
-/* 0x809086F0: (by use) */
-static void wp_19af40(GM_CTX) {
+/* 0x809086F0: probably the ground's height at the actor, kept (by use) */
+static void wp_groundY(GM_CTX) {
     I2_FN(0x809086F0u);
     NV_R(31, R(6));
     NV_R(30, R(3));
-    R(7) = gm_u32(R(3) + 592);
+    R(7) = gm_u32(R(3) + WP_ANM_KIND);
     R(0) = R(7) - 5;
     if (CMPU(R(0), 0x1u) <= 0) {
         LFS(1, R(5) + 4);
@@ -6408,7 +6445,7 @@ static void wp_19af40(GM_CTX) {
 
 /* 0x80908750: a test of the flags + 600 (by use) */
 static void wp_flagTest(GM_CTX) {
-    R(6) = gm_u8(R(3) + 600);
+    R(6) = gm_u8(R(3) + WP_PAD);
     R(3) = 1;
     R(4) = 1;
     R(5) = 1;
@@ -6435,16 +6472,16 @@ static void wp_flagTest(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809087A0: (by use) */
-static void wp_19aff0(GM_CTX) {
+/* 0x809087A0: whether one of the six cuts (0x8093D730) is playing (dWmDemoActor_c::isCutsceneCommandPlaying) (by use) */
+static void wp_isCutPlaying(GM_CTX) {
     R(4) = 0x80940000u;
     R(5) = 6;
     R(4) = R(4) - 10448;
     hle_fn_800F6D60(ctx, base); return;
 }
 
-/* 0x809087B0: (by use) */
-static void wp_19b000(GM_CTX) {
+/* 0x809087B0: whether the players and the map's enemies are done walking (daWmPlayer_c / dWmEnemy_c) (by use) */
+static void wp_allWalkDone(GM_CTX) {
     I2_FN(0x809087B0u);
     gptr sp = gm_frame_sp;
     BL(0x809087C4u, hle_fn_2_19B040);
@@ -6457,36 +6494,36 @@ static void wp_19b000(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0x1u;
 }
 
-/* 0x809087F0: (by use) */
-static void wp_19b040(GM_CTX) {
+/* 0x809087F0: whether the players are done walking (+ 696 cleared once daWmPlayer_c::checkWalkPlayers is false) (by use) */
+static void wp_playersDone(GM_CTX) {
     I2_FN(0x809087F0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    R(0) = gm_u8(R(3) + 696);
+    R(0) = gm_u8(R(3) + WP_WAIT_WALK);
     if (CMPS(R(0), 0) != 0) {
         BL(0x80908814u, hle_checkWalkPlayers__12daWmPlayer_cFv);
         if (CMPS(R(3), 0) == 0) {
             R(0) = 0;
-            gm_set_u8(R(31) + 696, (uint8_t)R(0));
+            gm_set_u8(R(31) + WP_WAIT_WALK, (uint8_t)R(0));
         }
     }
-    R(0) = gm_u8(R(31) + 696);
+    R(0) = gm_u8(R(31) + WP_WAIT_WALK);
     NV_R(31, gm_u32(sp + 12));
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x80908850: (by use) */
-static void wp_19b0a0(GM_CTX) {
-    R(3) = gm_u32(R(3) + 464);
+/* 0x80908850: whether the model's animation (+ 464, + 40) is done (m3d::fanm_c::isAnimationDone) (by use) */
+static void wp_anmDone(GM_CTX) {
+    R(3) = gm_u32(R(3) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(3) = R(3) + 40;
     hle_isAnimationDone__Q23m3d6fanm_cFv(ctx, base); return;
 }
 
-/* 0x80908860: (by use) */
-static void wp_19b0b0(GM_CTX) {
+/* 0x80908860: whether the proc (+ 636) is 5 or dInfo_c + 880 is 1 (by use) */
+static void wp_isEntryMode1(GM_CTX) {
     I2_FN(0x80908860u);
-    R(0) = gm_u32(R(3) + 636);
+    R(0) = gm_u32(R(3) + WP_MODE);
     R(3) = 0x80430000u;
     R(4) = gm_u32(INFO_P);
     R(3) = 0;
@@ -6523,8 +6560,8 @@ static void wp_isInfoMode3(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x809088F0: (by use) */
-static void wp_19b140(GM_CTX) {
+/* 0x809088F0: probably (this, point): the map enemy at a point (dInfo_c's map enemy info), -1 (by use) */
+static void wp_enemyAt(GM_CTX) {
     I2_FN(0x809088F0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -6546,7 +6583,7 @@ static void wp_19b140(GM_CTX) {
             R(6) = sp + 8;
             BL(0x80908944u, hle_GetMapEnemyInfo__7dInfo_cFiiRQ27dInfo_c7enemy_s);
             R(3) = gm_u32(sp + 12);
-            R(0) = gm_u32(R(27) + 556);
+            R(0) = gm_u32(R(27) + WP_POINT);
             if (CMPS(R(3), R(0)) == 0) {
                 gm_set_u32(R(29) + 156, R(28));
                 R(3) = 1;
@@ -6560,8 +6597,8 @@ static void wp_19b140(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x80908990: (by use) */
-static void wp_19b1e0(GM_CTX) {
+/* 0x80908990: probably the start point by the entry (the route's direction) (by use) */
+static void wp_startPoint(GM_CTX) {
     I2_FN(0x80908990u);
     R(5) = 0x80430000u;
     NV_R(29, R(4));
@@ -6611,8 +6648,8 @@ static void wp_19b1e0(GM_CTX) {
     }
 }
 
-/* 0x80908A80: (by use) */
-static void wp_19b2d0(GM_CTX) {
+/* 0x80908A80: the player placed at the map's start: its angle, the route's action, the animation (by use) */
+static void wp_placeAtStart(GM_CTX) {
     I2_FN(0x80908A80u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
@@ -6624,13 +6661,13 @@ static void wp_19b2d0(GM_CTX) {
     R(3) = R(31);
     STFS(R(31) + 508, 1);
     R(4) = sp + 8;
-    LFS(0, R(31) + 172);
+    LFS(0, R(31) + AC_POS);
     LFS(3, sp + 24);
     STFS(R(31) + 512, 3);
     FS(4, F(1) - F(0));
-    LFS(0, R(31) + 176);
+    LFS(0, R(31) + AC_POS + 4);
     LFS(2, sp + 28);
-    LFS(1, R(31) + 180);
+    LFS(1, R(31) + AC_POS + 8);
     FS(3, F(3) - F(0));
     STFS(R(31) + 516, 2);
     FS(0, F(2) - F(1));
@@ -6644,51 +6681,51 @@ static void wp_19b2d0(GM_CTX) {
     R(4) = 2;
     LFS(0, R(6) + 4);
     R(5) = -1;
-    STFS(R(31) + 268, 0);
+    STFS(R(31) + AC_SPEED_F, 0);
     LFS(0, R(6) + 12);
-    STFS(R(31) + 276, 0);
+    STFS(R(31) + AC_ACCEL_Y, 0);
     LFS(0, R(6) + 16);
-    STFS(R(31) + 280, 0);
+    STFS(R(31) + AC_MAX_FALL, 0);
     BL(0x80908B28u, hle_fn_2_199840);
     BL(0x80908B2Cu, hle_fn_800FC040);
     if (CMPS(R(3), 1) == 0) {
         R(3) = 5;
         R(0) = 16383;
-        gm_set_u32(R(31) + 572, R(3));
-        st16(base, (R(31) + 258), R(0));
+        gm_set_u32(R(31) + WP_DIR, R(3));
+        st16(base, (R(31) + AC_ANG_Y), R(0));
     } else {
         if (CMPS(R(3), 0) == 0) {
             R(3) = 3;
             R(0) = 32767;
-            gm_set_u32(R(31) + 572, R(3));
-            st16(base, (R(31) + 258), R(0));
+            gm_set_u32(R(31) + WP_DIR, R(3));
+            st16(base, (R(31) + AC_ANG_Y), R(0));
         }
     }
-    R(3) = gm_u32(R(31) + 388);
+    R(3) = gm_u32(R(31) + PL_NEXT);
     for (;;) {
         if (CMPS(R(3), 0) == 0) break;
         GM_LOOP();
         R(0) = gm_u8(R(3) + 292);
         if (CMPS(R(0), 0) != 0) {
-            R(0) = (int16_t)ld16(base, (R(31) + 256));
+            R(0) = (int16_t)ld16(base, (R(31) + AC_ANG_X));
             st16(base, (R(3) + 484), R(0));
-            R(0) = (int16_t)ld16(base, (R(31) + 258));
+            R(0) = (int16_t)ld16(base, (R(31) + AC_ANG_Y));
             st16(base, (R(3) + 486), R(0));
-            R(0) = (int16_t)ld16(base, (R(31) + 260));
+            R(0) = (int16_t)ld16(base, (R(31) + AC_ANG_X + 4));
             st16(base, (R(3) + 488), R(0));
         }
         R(3) = gm_u32(R(3) + 388);
     }
-    R(0) = gm_u32(R(31) + 572);
+    R(0) = gm_u32(R(31) + WP_DIR);
     R(3) = 0x80430000u;
     gm_set_u32(R(31) + 576, R(0));
-    R(4) = gm_u32(R(31) + 556);
+    R(4) = gm_u32(R(31) + WP_POINT);
     R(3) = gm_u32(R(3) - 24180);
     BL(0x80908BB0u, hle_fn_2_174F60);
     R(0) = gm_u32(R(31) + 428);
     gm_set_u32(R(31) + 736, R(3));
     if (CMPS(R(0), 0) < 0) {
-        R(3) = gm_u32(R(31) + 464);
+        R(3) = gm_u32(R(31) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         NV_R(30, gm_u8(R(3) + 337));
         R(12) = gm_u32(R(12) + 40);
@@ -6713,8 +6750,8 @@ static void wp_19b2d0(GM_CTX) {
     }
 }
 
-/* 0x80908C40: (by use) */
-static void wp_19b490(GM_CTX) {
+/* 0x80908C40: probably the player placed at "W1X0" (by use) */
+static void wp_placeAtW1X0(GM_CTX) {
     I2_FN(0x80908C40u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80990000u;
@@ -6723,37 +6760,37 @@ static void wp_19b490(GM_CTX) {
     NV_R(30, R(3));
     R(3) = gm_u32(WM_MAP_P);
     BL(0x80908C6Cu, hle_fn_801002C0);
-    gm_set_u32(R(30) + 556, R(3));
+    gm_set_u32(R(30) + WP_POINT, R(3));
     R(5) = R(3);
     R(3) = sp + 8;
     R(4) = gm_u32(R(31) - 24180);
     BL(0x80908C80u, hle_fn_80100200);
     LFS(0, sp + 8);
-    STFS(R(30) + 172, 0);
-    NV_R(31, gm_u32(R(30) + 388));
+    STFS(R(30) + AC_POS, 0);
+    NV_R(31, gm_u32(R(30) + PL_NEXT));
     LFS(0, sp + 12);
-    STFS(R(30) + 176, 0);
+    STFS(R(30) + AC_POS + 4, 0);
     LFS(0, sp + 16);
-    STFS(R(30) + 180, 0);
+    STFS(R(30) + AC_POS + 8, 0);
     for (;;) {
         if (CMPS(R(31), 0) == 0) break;
         GM_LOOP();
-        R(4) = gm_u32(R(30) + 556);
+        R(4) = gm_u32(R(30) + WP_POINT);
         R(3) = R(31);
         BL(0x80908CACu, hle_fn_2_181B90);
         NV_R(31, gm_u32(R(31) + 388));
     }
-    R(0) = gm_u32(R(30) + 556);
+    R(0) = gm_u32(R(30) + WP_POINT);
     R(4) = 1;
-    gm_set_u32(R(30) + 648, R(4));
+    gm_set_u32(R(30) + WP_WALK_KIND, R(4));
     R(3) = R(30);
     gm_set_u32(R(30) + 652, R(4));
     gm_set_u32(R(30) + 568, R(0));
     BL(0x80908CD4u, hle_fn_2_197070);
 }
 
-/* 0x80908CF0: (by use) */
-static void wp_19b540(GM_CTX) {
+/* 0x80908CF0: the current point's flag 0x400 (fn_800F57C0) (by use) */
+static void wp_curHasFlag400b(GM_CTX) {
     I2_FN(0x80908CF0u);
     R(4) = 0x80430000u;
     R(5) = 1024;
@@ -6761,7 +6798,7 @@ static void wp_19b540(GM_CTX) {
     R(0) = R(31) + 25880;
     NV_R(29, R(3));
     NV_R(30, gm_u32(WM_MAP_P));
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = gm_u32(R(30) + 13196);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
     R(3) = R(30) + R(0);
@@ -6770,7 +6807,7 @@ static void wp_19b540(GM_CTX) {
     if (CMPS(R(3), 0) == 0) {
         R(3) = gm_u32(R(30) + 13196);
         R(0) = R(31) + 25880;
-        R(4) = gm_u32(R(29) + 556);
+        R(4) = gm_u32(R(29) + WP_POINT);
         R(5) = 2048;
         R(0) = ((int32_t)R(3) * (int32_t)R(0));
         R(3) = R(30) + R(0);
@@ -6794,8 +6831,8 @@ static void wp_isInfoMode2(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x80908DB0: (by use) */
-static void wp_19b600(GM_CTX) {
+/* 0x80908DB0: in world 3, map 1: whether the current point is "F001" (by use) */
+static void wp_isF001(GM_CTX) {
     I2_FN(0x80908DB0u);
     R(4) = 0x80430000u;
     R(5) = 0;
@@ -6830,14 +6867,14 @@ static void wp_19b600(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x80908E50: (by use) */
-static void wp_19b6a0(GM_CTX) {
+/* 0x80908E50: probably (this, ...): the distance along the route between the points (by use) */
+static void wp_routeDist(GM_CTX) {
     I2_FN(0x80908E50u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
     NV_R(31, 0x809A0000u);
     NV_R(29, R(3));
-    R(5) = gm_u32(R(3) + 556);
+    R(5) = gm_u32(R(3) + WP_POINT);
     R(0) = gm_u32(D_809A0DD8);
     NV_R(30, gm_u32(WM_MAP_P));
     if (CMPS(R(0), R(5)) != 0) {
@@ -6869,9 +6906,9 @@ static void wp_19b6a0(GM_CTX) {
             STFS(sp + 92, 2);
             STFS(sp + 96, 1);
             STFS(sp + 100, 0);
-            R(5) = gm_u32(R(29) + 556);
+            R(5) = gm_u32(R(29) + WP_POINT);
             BL(0x80908F20u, hle_fn_80100200);
-            R(5) = gm_u32(R(29) + 560);
+            R(5) = gm_u32(R(29) + WP_NEXT_POINT);
             R(4) = R(30);
             NV_R(31, sp + 8);
             R(3) = sp + 20;
@@ -6963,19 +7000,19 @@ static void wp_19b6a0(GM_CTX) {
     LFS(1, F_0);
 }
 
-/* 0x80909090: (by use) */
-static void wp_19b8e0(GM_CTX) {
+/* 0x80909090: probably whether a map enemy is near (the distance) (by use) */
+static void wp_enemyNear(GM_CTX) {
     I2_FN(0x80909090u);
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
-    R(4) = gm_u32(R(3) + 560);
+    R(4) = gm_u32(R(3) + WP_NEXT_POINT);
     BL(0x809090B8u, hle_fn_2_19B9A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(5) = 0x80940000u;
-        LFS(1, R(30) + 180);
-        LFS(2, R(30) + 172);
+        LFS(1, R(30) + AC_POS + 8);
+        LFS(2, R(30) + AC_POS);
         R(4) = sp + 8;
         LFS(0, F_0);
         STFS(sp + 20, 2);
@@ -7004,8 +7041,8 @@ static void wp_19b8e0(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x80909150: (by use) */
-static void wp_19b9a0(GM_CTX) {
+/* 0x80909150: (this, point): the map enemy at a point that is not reviving (by use) */
+static void wp_findEnemy(GM_CTX) {
     I2_FN(0x80909150u);
     NV_R(31, 0x80940000u);
     NV_R(31, R(31) - 10424);
@@ -7037,8 +7074,8 @@ static void wp_19b9a0(GM_CTX) {
     }
 }
 
-/* 0x809091F0: (by use) */
-static void wp_19ba40(GM_CTX) {
+/* 0x809091F0: (out, this, point): the point's position, with its flag's height (by use) */
+static void wp_pointPos(GM_CTX) {
     I2_FN(0x809091F0u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
@@ -7072,8 +7109,8 @@ static void wp_19ba40(GM_CTX) {
     }
 }
 
-/* 0x809092A0: (by use) */
-static void wp_19baf0(GM_CTX) {
+/* 0x809092A0: probably (this, dir): the turn toward a direction, the animation, the sound (by use) */
+static void wp_turnToward(GM_CTX) {
     I2_FN(0x809092A0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_54 = 0;
@@ -7126,8 +7163,8 @@ static void wp_19baf0(GM_CTX) {
     }
 }
 
-/* 0x80909370: (by use) */
-static void wp_19bbc0(GM_CTX) {
+/* 0x80909370: the player and its sub players in the wait animation (by use) */
+static void wp_allWait(GM_CTX) {
     I2_FN(0x80909370u);
     R(3) = 0x80430000u;
     R(4) = 0;
@@ -7147,8 +7184,8 @@ static void wp_19bbc0(GM_CTX) {
     }
 }
 
-/* 0x809093D0: (by use) */
-static void wp_19bc20(GM_CTX) {
+/* 0x809093D0: wp_anmDone of daWmPlayer_c::ms_instance (by use) */
+static void wp_leadAnmDone(GM_CTX) {
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24160);
     hle_fn_2_19B0A0(ctx, base); return;
@@ -7194,14 +7231,14 @@ static void wp_keepPlayerMode(GM_CTX) {
     gm_set_u32(R(3) + R(0), R(4));
 }
 
-/* 0x80909480: (by use) */
-static void wp_19bcd0(GM_CTX) {
+/* 0x80909480: probably the star mode by the character's star bit (by use) */
+static void wp_updateStar(GM_CTX) {
     I2_FN(0x80909480u);
     R(4) = 0x80350000u;
     R(5) = 0x80350000u;
     R(4) = R(4) + 20096;
     R(0) = gm_u32(PY_PLAYER_TYPE);
-    NV_R(30, gm_u32(R(3) + 388));
+    NV_R(30, gm_u32(R(3) + PL_NEXT));
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(0) = gm_u32(R(4) + R(0));
     NV_R(31, R(0) & 0x1u);
@@ -7222,8 +7259,8 @@ static void wp_19bcd0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x80909510: (by use) */
-static void wp_19bd60(GM_CTX) {
+/* 0x80909510: probably + 602 / + 603 cleared, the camera (+ 668) reset (fn_4_560F0) and its target (by use) */
+static void wp_resetCamera(GM_CTX) {
     I2_FN(0x80909510u);
     R(5) = 0;
     R(0) = 0;
@@ -7238,7 +7275,7 @@ static void wp_19bd60(GM_CTX) {
     R(4) = 8;
     R(5) = 0;
     BL(0x80909558u, hle_fn_4_560F0);
-    R(4) = gm_u32(R(30) + 556);
+    R(4) = gm_u32(R(30) + WP_POINT);
     R(3) = R(30);
     gm_set_u32(R(30) + 604, R(4));
     R(5) = R(31);
@@ -7246,8 +7283,8 @@ static void wp_19bd60(GM_CTX) {
     BL(0x80909570u, hle_fn_2_19BDE0);
 }
 
-/* 0x80909590: (by use) */
-static void wp_19bde0(GM_CTX) {
+/* 0x80909590: probably the camera's target by the point and the save (by use) */
+static void wp_cameraTarget(GM_CTX) {
     I2_FN(0x80909590u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 80;
@@ -7398,24 +7435,24 @@ static void wp_19bde0(GM_CTX) {
     R(11) = sp + 80;
 }
 
-/* 0x809097E0: (by use) */
-static void wp_19c030(GM_CTX) {
+/* 0x809097E0: a cut's wait at the point: the wait, the footstep, the sound (by use) */
+static void wp_cutWait(GM_CTX) {
     I2_FN(0x809097E0u);
     R(6) = 0;
     R(5) = 32767;
     R(0) = 18;
     NV_R(31, 0x80430000u);
     NV_R(28, R(3));
-    st16(base, (R(3) + 256), R(6));
-    LFS(2, R(3) + 172);
-    st16(base, (R(3) + 258), R(5));
-    LFS(1, R(3) + 176);
-    st16(base, (R(3) + 260), R(6));
-    LFS(0, R(3) + 180);
-    st16(base, (R(3) + 262), R(6));
-    NV_R(29, gm_u32(R(3) + 464));
-    st16(base, (R(3) + 264), R(5));
-    st16(base, (R(3) + 266), R(6));
+    st16(base, (R(3) + AC_ANG_X), R(6));
+    LFS(2, R(3) + AC_POS);
+    st16(base, (R(3) + AC_ANG_Y), R(5));
+    LFS(1, R(3) + AC_POS + 4);
+    st16(base, (R(3) + AC_ANG_X + 4), R(6));
+    LFS(0, R(3) + AC_POS + 8);
+    st16(base, (R(3) + AC_ANG3D_X), R(6));
+    NV_R(29, gm_u32(R(3) + WP_MDL_MNG + PY_MDL_MNG_MDL));
+    st16(base, (R(3) + AC_ANG3D_Y), R(5));
+    st16(base, (R(3) + AC_ANG3D_X + 4), R(6));
     LFS(3, R(4) + 172);
     STFS(R(3) + 508, 3);
     LFS(3, R(4) + 176);
@@ -7426,7 +7463,7 @@ static void wp_19c030(GM_CTX) {
     STFS(R(3) + 616, 1);
     STFS(R(3) + 620, 0);
     gm_set_u32(R(3) + 736, R(0));
-    R(3) = gm_u32(R(3) + 556);
+    R(3) = gm_u32(R(3) + WP_POINT);
     NV_R(30, gm_u32(SE_P));
     BL(0x8090986Cu, hle_fn_80100B40);
     R(5) = gm_u8(R(29) + 337);
@@ -7434,7 +7471,7 @@ static void wp_19c030(GM_CTX) {
     R(6) = gm_u8(R(29) + 338);
     R(3) = R(30);
     BL(0x80909880u, hle_fn_80104FD0);
-    R(6) = gm_u32(R(28) + 464);
+    R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(7) = 0x80940000u;
     R(3) = gm_u32(R(31) - 23940);
     R(4) = 4;
@@ -7444,8 +7481,8 @@ static void wp_19c030(GM_CTX) {
     BL(0x809098A0u, hle_fn_80105060);
 }
 
-/* 0x809098C0: (by use) */
-static void wp_19c110(GM_CTX) {
+/* 0x809098C0: a cut's point's position (by use) */
+static void wp_cutPointPos(GM_CTX) {
     I2_FN(0x809098C0u);
     gptr sp = gm_frame_sp;
     R(5) = 0x80430000u;
@@ -7453,20 +7490,20 @@ static void wp_19c110(GM_CTX) {
     R(0) = 18;
     NV_R(31, R(3));
     R(4) = gm_u32(WM_MAP_P);
-    R(5) = gm_u32(R(3) + 556);
+    R(5) = gm_u32(R(3) + WP_POINT);
     gm_set_u32(R(3) + 736, R(0));
     LFS(0, R(6) + 172);
-    STFS(R(3) + 172, 0);
+    STFS(R(3) + AC_POS, 0);
     LFS(0, R(6) + 176);
-    STFS(R(3) + 176, 0);
+    STFS(R(3) + AC_POS + 4, 0);
     LFS(0, R(6) + 180);
-    STFS(R(3) + 180, 0);
+    STFS(R(3) + AC_POS + 8, 0);
     R(0) = (int16_t)ld16(base, (R(6) + 256));
-    st16(base, (R(3) + 256), R(0));
+    st16(base, (R(3) + AC_ANG_X), R(0));
     R(0) = (int16_t)ld16(base, (R(6) + 258));
-    st16(base, (R(3) + 258), R(0));
+    st16(base, (R(3) + AC_ANG_Y), R(0));
     R(0) = (int16_t)ld16(base, (R(6) + 260));
-    st16(base, (R(3) + 260), R(0));
+    st16(base, (R(3) + AC_ANG_X + 4), R(0));
     R(3) = sp + 8;
     BL(0x80909924u, hle_fn_80100200);
     LFS(0, sp + 8);
@@ -7486,7 +7523,7 @@ static void wp_processCutsceneCommand(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         BL(0x80909978u, hle_fn_2_19C210);
     }
-    R(12) = gm_u32(R(30) + 96);
+    R(12) = gm_u32(R(30) + AC_VTABLE);
     R(3) = R(30);
     R(12) = gm_u32(R(12) + 100);
     ctx->ctr = R(12);
@@ -7568,15 +7605,15 @@ static void cs_begin(GM_CTX) {
         R(6) = gm_u8(R(6) + 338);
         LFS(1, R(31) + 224);
         BL(0x80909A80u, hle_fn_80105060);
-        R(3) = gm_u32(R(28) + 388);
+        R(3) = gm_u32(R(28) + PL_NEXT);
         for (;;) {
             if (CMPS(R(3), 0) == 0) break;
             GM_LOOP();
-            LFS(0, R(28) + 172);
+            LFS(0, R(28) + AC_POS);
             STFS(R(3) + 172, 0);
-            LFS(0, R(28) + 176);
+            LFS(0, R(28) + AC_POS + 4);
             STFS(R(3) + 176, 0);
-            LFS(0, R(28) + 180);
+            LFS(0, R(28) + AC_POS + 8);
             STFS(R(3) + 180, 0);
             R(3) = gm_u32(R(3) + 388);
         }
@@ -7600,9 +7637,9 @@ static void cs_begin(GM_CTX) {
         STFS(R(3) + 276, 0);
         STFS(R(3) + 280, 0);
         BL(0x80909AF0u, hle_fn_2_199840);
-        LFS(2, R(28) + 172);
-        LFS(1, R(28) + 176);
-        LFS(0, R(28) + 180);
+        LFS(2, R(28) + AC_POS);
+        LFS(1, R(28) + AC_POS + 4);
+        LFS(0, R(28) + AC_POS + 8);
         STFS(R(28) + 612, 2);
         STFS(R(28) + 616, 1);
         STFS(R(28) + 620, 0);
@@ -7612,7 +7649,7 @@ static void cs_begin(GM_CTX) {
     case 0x80909B0Cu: {
         R(3) = R(7);
         BL(0x80909B14u, hle_fn_80101630);
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(4) = R(3);
         R(3) = R(28);
         R(12) = gm_u32(R(12) + 132);
@@ -7621,7 +7658,7 @@ static void cs_begin(GM_CTX) {
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(R(27) - 24148);
             BL(0x80909B3Cu, hle_fn_80101630);
-            R(12) = gm_u32(R(28) + 96);
+            R(12) = gm_u32(R(28) + AC_VTABLE);
             R(4) = R(3);
             R(3) = R(28);
             R(12) = gm_u32(R(12) + 120);
@@ -7632,7 +7669,7 @@ static void cs_begin(GM_CTX) {
         }
         R(3) = gm_u32(R(27) - 24148);
         BL(0x80909B60u, hle_fn_80101630);
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(4) = R(3);
         R(3) = R(28);
         R(5) = 0;
@@ -7661,7 +7698,7 @@ static void cs_begin(GM_CTX) {
         return;
     }
     case 0x80909BB0u: {
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         NV_R(25, 0);
         R(3) = 642;
         BL(0x80909BC0u, hle_fn_800F9BE0);
@@ -7685,7 +7722,7 @@ static void cs_begin(GM_CTX) {
         R(5) = 0x80430000u;
         STFS(R(28) + 508, 2);
         R(4) = sp + 252;
-        LFS(0, R(28) + 172);
+        LFS(0, R(28) + AC_POS);
         LFS(1, R(3) + 176);
         STFS(R(28) + 512, 1);
         FS(5, F(2) - F(0));
@@ -7693,10 +7730,10 @@ static void cs_begin(GM_CTX) {
         LFS(4, R(3) + 180);
         FS(2, F(1) - F(3));
         STFS(R(28) + 516, 4);
-        LFS(0, R(28) + 176);
+        LFS(0, R(28) + AC_POS + 4);
         STFS(R(28) + 512, 2);
         FS(2, F(2) - F(0));
-        LFS(1, R(28) + 180);
+        LFS(1, R(28) + AC_POS + 8);
         LFS(0, R(29) + 172);
         STFS(R(28) + 612, 0);
         FS(4, F(4) - F(1));
@@ -7709,7 +7746,7 @@ static void cs_begin(GM_CTX) {
         R(0) = gm_u32(R(3) + 4);
         R(3) = R(28);
         R(0) = rotl32(R(0), 24) & 0xFFu;
-        gm_set_u32(R(28) + 560, R(0));
+        gm_set_u32(R(28) + WP_NEXT_POINT, R(0));
         STFS(sp + 252, 5);
         STFS(sp + 256, 2);
         STFS(sp + 260, 4);
@@ -7724,10 +7761,10 @@ static void cs_begin(GM_CTX) {
         R(4) = 0x80430000u;
         LFS(0, F_M20);
         R(3) = sp + 204;
-        STFS(R(28) + 268, 2);
-        R(5) = gm_u32(R(28) + 556);
-        STFS(R(28) + 276, 1);
-        STFS(R(28) + 280, 0);
+        STFS(R(28) + AC_SPEED_F, 2);
+        R(5) = gm_u32(R(28) + WP_POINT);
+        STFS(R(28) + AC_ACCEL_Y, 1);
+        STFS(R(28) + AC_MAX_FALL, 0);
         gm_set_u8(R(28) + 424, (uint8_t)R(0));
         R(4) = gm_u32(R(4) - 24180);
         BL(0x80909CC4u, hle_fn_80100200);
@@ -7756,7 +7793,7 @@ static void cs_begin(GM_CTX) {
         LFS(1, R(3) + 512);
         LFS(0, R(3) + 516);
         STFS(R(3) + 172, 2);
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         STFS(R(3) + 176, 1);
         STFS(R(3) + 180, 0);
         R(3) = 642;
@@ -7817,11 +7854,11 @@ static void cs_begin(GM_CTX) {
             STFS(sp + 232, 1);
             STFS(sp + 236, 0);
         } else {
-            LFS(2, R(28) + 176);
+            LFS(2, R(28) + AC_POS + 4);
             R(3) = 3;
-            LFS(1, R(28) + 180);
+            LFS(1, R(28) + AC_POS + 8);
             R(0) = 0;
-            LFS(3, R(28) + 172);
+            LFS(3, R(28) + AC_POS);
             LFS(0, R(31) + 376);
             gm_set_u32(R(30) + 1540, R(3));
             FS(0, F(3) + F(0));
@@ -7865,7 +7902,7 @@ static void cs_begin(GM_CTX) {
         R(4) = 0;
         BL(0x80909E84u, hle_search__7fBase_cF6ActorsP7fBase_c);
         if (CMPS(R(3), 0) != 0) {
-            R(6) = gm_u32(R(28) + 464);
+            R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 23940);
             R(4) = 3;
@@ -7873,7 +7910,7 @@ static void cs_begin(GM_CTX) {
             R(6) = gm_u8(R(6) + 338);
             BL(0x80909EA8u, hle_fn_80104FD0);
         }
-        LFS(2, R(28) + 172);
+        LFS(2, R(28) + AC_POS);
         R(0) = 16384;
         LFS(1, R(31) + 384);
         R(5) = 0x80430000u;
@@ -7881,19 +7918,19 @@ static void cs_begin(GM_CTX) {
         R(3) = R(28);
         FS(2, F(2) + F(1));
         LFS(1, F_7);
-        LFS(4, R(28) + 176);
+        LFS(4, R(28) + AC_POS + 4);
         R(4) = 2;
-        LFS(3, R(28) + 180);
+        LFS(3, R(28) + AC_POS + 8);
         R(5) = -1;
         STFS(R(28) + 512, 4);
         STFS(R(28) + 516, 3);
         STFS(R(28) + 508, 2);
-        STFS(R(28) + 268, 1);
-        STFS(R(28) + 276, 0);
-        STFS(R(28) + 280, 0);
-        STFS(R(28) + 236, 0);
-        st16(base, (R(28) + 258), R(0));
-        st16(base, (R(28) + 264), R(0));
+        STFS(R(28) + AC_SPEED_F, 1);
+        STFS(R(28) + AC_ACCEL_Y, 0);
+        STFS(R(28) + AC_MAX_FALL, 0);
+        STFS(R(28) + AC_SPEED_Y, 0);
+        st16(base, (R(28) + AC_ANG_Y), R(0));
+        st16(base, (R(28) + AC_ANG3D_Y), R(0));
         BL(0x80909F00u, hle_fn_2_199840);
         R(0) = 3;
         gm_set_u32(R(30) + 1540, R(0));
@@ -7906,7 +7943,7 @@ static void cs_begin(GM_CTX) {
         gm_set_u32(R(30) + 1544, R(4));
         gm_set_u32(R(29) + 880, R(0));
         R(3) = gm_u32(R(3) - 24180);
-        R(4) = gm_u32(R(28) + 556);
+        R(4) = gm_u32(R(28) + WP_POINT);
         BL(0x80909F34u, hle_fn_2_174F60);
         R(0) = gm_u32(R(28) + 428);
         gm_set_u32(R(28) + 736, R(3));
@@ -7921,7 +7958,7 @@ static void cs_begin(GM_CTX) {
         if (CMPU(R(0), 0x2u) == 0) {
             NV_R(27, 5);
         }
-        R(3) = gm_u32(R(28) + 464);
+        R(3) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(12) = gm_u32(R(3) + 0);
         NV_R(29, gm_u8(R(3) + 337));
         R(12) = gm_u32(R(12) + 40);
@@ -7960,16 +7997,16 @@ static void cs_begin(GM_CTX) {
         R(5) = -1;
         BL(0x80909FECu, hle_fn_2_199840);
         NV_R(29, 0x80430000u);
-        NV_R(26, gm_u32(R(28) + 464));
+        NV_R(26, gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL));
         NV_R(25, gm_u32(SE_P));
-        R(3) = gm_u32(R(28) + 556);
+        R(3) = gm_u32(R(28) + WP_POINT);
         BL(0x8090A000u, hle_fn_80100B40);
         R(5) = gm_u8(R(26) + 337);
         R(4) = R(3);
         R(6) = gm_u8(R(26) + 338);
         R(3) = R(25);
         BL(0x8090A014u, hle_fn_80104FD0);
-        R(6) = gm_u32(R(28) + 464);
+        R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(4) = 4;
         R(3) = gm_u32(R(29) - 23940);
         R(5) = gm_u8(R(6) + 337);
@@ -7991,7 +8028,7 @@ static void cs_begin(GM_CTX) {
             R(5) = -1;
             BL(0x8090A05Cu, hle_fn_2_199840);
             R(0) = 3;
-            gm_set_u32(R(28) + 572, R(0));
+            gm_set_u32(R(28) + WP_DIR, R(0));
             R(8) = 0x80320000u;
             R(7) = 0x80370000u;
             LFS(2, R(25) + 180);
@@ -8039,16 +8076,16 @@ static void cs_begin(GM_CTX) {
             BL(0x8090A118u, hle_fn_2_199840);
         }
         NV_R(29, 0x80430000u);
-        NV_R(26, gm_u32(R(28) + 464));
+        NV_R(26, gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL));
         NV_R(25, gm_u32(SE_P));
-        R(3) = gm_u32(R(28) + 556);
+        R(3) = gm_u32(R(28) + WP_POINT);
         BL(0x8090A12Cu, hle_fn_80100B40);
         R(5) = gm_u8(R(26) + 337);
         R(4) = R(3);
         R(6) = gm_u8(R(26) + 338);
         R(3) = R(25);
         BL(0x8090A140u, hle_fn_80104FD0);
-        R(6) = gm_u32(R(28) + 464);
+        R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(4) = 4;
         R(3) = gm_u32(R(29) - 23940);
         R(5) = gm_u8(R(6) + 337);
@@ -8208,7 +8245,7 @@ static void cs_begin(GM_CTX) {
         R(5) = gm_u8(R(6) + 337);
         R(6) = gm_u8(R(6) + 338);
         BL(0x8090A304u, hle_fn_80104FD0);
-        R(6) = gm_u32(R(28) + 464);
+        R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(4) = 5;
         R(3) = gm_u32(R(29) - 23940);
         R(5) = gm_u8(R(6) + 337);
@@ -8254,18 +8291,18 @@ static void cs_begin(GM_CTX) {
         NV_R(25, gm_u32(WM_MAP_P));
         R(3) = R(25);
         BL(0x8090A3BCu, hle_fn_801002C0);
-        R(0) = gm_u32(R(28) + 556);
+        R(0) = gm_u32(R(28) + WP_POINT);
         if (CMPS(R(0), R(3)) != 0) {
             R(4) = 0x809A0000u;
             gm_set_u32(D_809A0DD8, R(0));
-            gm_set_u32(R(28) + 556, R(3));
+            gm_set_u32(R(28) + WP_POINT, R(3));
         } else {
             NV_R(26, 0);
             NV_R(29, 0x809A0000u);
             for (;;) {
-                R(0) = gm_u32(R(28) + 572);
+                R(0) = gm_u32(R(28) + WP_DIR);
                 if (CMPS(R(26), R(0)) != 0) {
-                    R(4) = gm_u32(R(28) + 556);
+                    R(4) = gm_u32(R(28) + WP_POINT);
                     R(3) = R(25);
                     R(5) = R(26);
                     BL(0x8090A3FCu, hle_fn_2_174E80);
@@ -8344,15 +8381,15 @@ static void cs_begin(GM_CTX) {
         gm_set_u32(R(3) + 568, R(4));
         R(3) = gm_u32(WM_MAP_P);
         BL(0x8090A4D8u, hle_fn_2_174E80);
-        gm_set_u32(R(28) + 560, R(3));
+        gm_set_u32(R(28) + WP_NEXT_POINT, R(3));
         R(3) = R(28);
         BL(0x8090A4E4u, hle_fn_2_197070);
-        LFS(2, R(28) + 172);
+        LFS(2, R(28) + AC_POS);
         R(3) = sp + 108;
-        LFS(1, R(28) + 176);
-        LFS(0, R(28) + 180);
+        LFS(1, R(28) + AC_POS + 4);
+        LFS(0, R(28) + AC_POS + 8);
         STFS(R(28) + 612, 2);
-        R(5) = gm_u32(R(28) + 560);
+        R(5) = gm_u32(R(28) + WP_NEXT_POINT);
         STFS(R(28) + 616, 1);
         STFS(R(28) + 620, 0);
         R(4) = gm_u32(R(29) - 24180);
@@ -8364,7 +8401,7 @@ static void cs_begin(GM_CTX) {
         STFS(R(28) + 512, 0);
         LFS(0, sp + 116);
         STFS(R(28) + 516, 0);
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
         { ctx->lr = 0x8090A538u; ppc_call_indirect(ctx, base, ctx->ctr); }
@@ -8377,7 +8414,7 @@ static void cs_begin(GM_CTX) {
         R(4) = R(3);
         R(3) = R(28);
         BL(0x8090A550u, hle_fn_2_19EB20);
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(3) = R(28);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -8424,7 +8461,7 @@ static void cs_begin(GM_CTX) {
             R(11) = sp + 320;
             return;
         }
-        R(3) = gm_u32(R(28) + 464);
+        R(3) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(4) = 0;
         LFS(1, R(31) + 68);
         R(12) = gm_u32(R(3) + 0);
@@ -8437,7 +8474,7 @@ static void cs_begin(GM_CTX) {
         gm_set_u32(R(28) + 576, R(0));
         R(3) = R(28);
         R(4) = 4;
-        gm_set_u32(R(28) + 572, R(0));
+        gm_set_u32(R(28) + WP_DIR, R(0));
         BL(0x8090A604u, hle_fn_2_198BA0);
         R(11) = sp + 320;
         return;
@@ -8505,9 +8542,9 @@ static void cs_begin(GM_CTX) {
         STFS(sp + 60, 0);
         STFS(sp + 64, 1);
         STFS(sp + 68, 2);
-        STFS(R(28) + 172, 0);
-        STFS(R(28) + 176, 1);
-        STFS(R(28) + 180, 2);
+        STFS(R(28) + AC_POS, 0);
+        STFS(R(28) + AC_POS + 4, 1);
+        STFS(R(28) + AC_POS + 8, 2);
         R(11) = sp + 320;
         return;
     }
@@ -8525,7 +8562,7 @@ static void cs_begin(GM_CTX) {
             NV_R(25, 3);
         }
         gm_set_u32(R(28) + 576, R(25));
-        gm_set_u32(R(28) + 572, R(25));
+        gm_set_u32(R(28) + WP_DIR, R(25));
         R(11) = sp + 320;
         return;
     }
@@ -8541,13 +8578,13 @@ static void cs_begin(GM_CTX) {
             R(11) = sp + 320;
             return;
         }
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(3) = R(28);
         R(4) = 4;
         R(12) = gm_u32(R(12) + 120);
         ctx->ctr = R(12);
         { ctx->lr = 0x8090A764u; ppc_call_indirect(ctx, base, ctx->ctr); }
-        R(6) = gm_u32(R(28) + 464);
+        R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 23940);
         R(4) = 10;
@@ -8607,7 +8644,7 @@ static void cs_begin(GM_CTX) {
             R(4) = R(0) + R(3);
             R(4) = gm_u8(R(4) + 917);
             if (CMPS(R(4), 42) == 0) {
-                R(12) = gm_u32(R(28) + 96);
+                R(12) = gm_u32(R(28) + AC_VTABLE);
                 R(3) = R(28);
                 R(12) = gm_u32(R(12) + 104);
                 ctx->ctr = R(12);
@@ -8658,7 +8695,7 @@ static void cs_begin(GM_CTX) {
             R(11) = sp + 320;
             return;
         }
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(3) = R(28);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -8696,7 +8733,7 @@ static void cs_begin(GM_CTX) {
             R(11) = sp + 320;
             return;
         }
-        R(12) = gm_u32(R(28) + 96);
+        R(12) = gm_u32(R(28) + AC_VTABLE);
         R(3) = R(28);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -8728,7 +8765,7 @@ static void cs_begin(GM_CTX) {
         R(3) = gm_u32(R(3) - 24180);
         R(4) = R(4) - 28924;
         BL(0x8090A9D0u, hle_fn_801002C0);
-        gm_set_u32(R(28) + 556, R(3));
+        gm_set_u32(R(28) + WP_POINT, R(3));
         R(11) = sp + 320;
         return;
     }
@@ -8736,7 +8773,7 @@ static void cs_begin(GM_CTX) {
         R(4) = 13;
         R(5) = -1;
         BL(0x8090A9E4u, hle_fn_2_199840);
-        R(0) = gm_u32(R(28) + 636);
+        R(0) = gm_u32(R(28) + WP_MODE);
         R(3) = 0;
         gm_set_u32(R(28) + 704, R(3));
         if (CMPS(R(0), 8) != 0) {
@@ -8812,32 +8849,32 @@ static void cs_execute(GM_CTX) {
         R(4) = 0;
         LFS(0, R(30) + 516);
         R(5) = -1;
-        STFS(R(30) + 172, 2);
-        STFS(R(30) + 176, 1);
-        STFS(R(30) + 180, 0);
+        STFS(R(30) + AC_POS, 2);
+        STFS(R(30) + AC_POS + 4, 1);
+        STFS(R(30) + AC_POS + 8, 0);
         BL(0x8090AAECu, hle_fn_2_199840);
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090AAF8u: {
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24148);
         BL(0x8090AB04u, hle_fn_80101630);
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(4) = R(3);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 132);
         ctx->ctr = R(12);
         { ctx->lr = 0x8090AB1Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
         if (CMPS(R(3), 0) != 0) {
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 124);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090AB38u; ppc_call_indirect(ctx, base, ctx->ctr); }
         } else {
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 116);
             ctx->ctr = R(12);
@@ -8846,7 +8883,7 @@ static void cs_execute(GM_CTX) {
         if (CMPS(R(3), 0) == 0) {
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -8865,8 +8902,8 @@ static void cs_execute(GM_CTX) {
         }
         R(3) = 0;
         R(0) = 1;
-        gm_set_u8(R(30) + 292, (uint8_t)R(3));
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + PL_ON, (uint8_t)R(3));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090ABA4u: {
@@ -8880,7 +8917,7 @@ static void cs_execute(GM_CTX) {
             return;
         }
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090ABD0u: {
@@ -8904,10 +8941,10 @@ static void cs_execute(GM_CTX) {
         BL(0x8090AC18u, hle_fn_2_19AE90);
         LFS(0, R(31) + 224);
         R(3) = sp + 80;
-        LFS(2, R(30) + 180);
+        LFS(2, R(30) + AC_POS + 8);
         LFS(4, R(30) + 516);
         FS(6, F(0) - F(0));
-        LFS(1, R(30) + 172);
+        LFS(1, R(30) + AC_POS);
         LFS(3, R(30) + 508);
         FS(5, F(2) - F(4));
         STFS(sp + 128, 1);
@@ -8929,13 +8966,13 @@ static void cs_execute(GM_CTX) {
         if (CR_BIT(ctx, 2)) {
             return;
         }
-        R(3) = gm_u32(R(30) + 560);
+        R(3) = gm_u32(R(30) + WP_NEXT_POINT);
         R(0) = 1;
-        gm_set_u32(R(30) + 556, R(3));
-        gm_set_u8(R(30) + 292, (uint8_t)R(0));
+        gm_set_u32(R(30) + WP_POINT, R(3));
+        gm_set_u8(R(30) + PL_ON, (uint8_t)R(0));
         BL(0x8090AC8Cu, hle_isPlayerStarMode__12daWmPlayer_cFv);
         if (CMPS(R(3), 0) != 0) {
-            R(3) = gm_u32(R(30) + 464);
+            R(3) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(12) = gm_u32(R(3) + 0);
             R(12) = gm_u32(R(12) + 72);
             ctx->ctr = R(12);
@@ -8943,13 +8980,13 @@ static void cs_execute(GM_CTX) {
         }
         LFS(0, R(31) + 68);
         R(4) = 0x80320000u;
-        STFS(R(30) + 664, 0);
+        STFS(R(30) + WP_CUT_SCALE, 0);
         R(4) = R(4) - 11364;
         R(3) = R(30);
         LFS(0, R(4) + 24);
-        STFS(R(30) + 220, 0);
-        STFS(R(30) + 224, 0);
-        STFS(R(30) + 228, 0);
+        STFS(R(30) + AC_SCALE, 0);
+        STFS(R(30) + AC_SCALE + 4, 0);
+        STFS(R(30) + AC_SCALE + 8, 0);
         BL(0x8090ACD0u, hle_fn_2_1986C0);
         R(3) = gm_u32(R(30) + 668);
         BL(0x8090ACD8u, hle_fn_4_55FC0);
@@ -8958,7 +8995,7 @@ static void cs_execute(GM_CTX) {
         R(5) = 0;
         BL(0x8090ACE8u, hle_fn_4_560F0);
         R(3) = 0x80430000u;
-        R(5) = gm_u32(R(30) + 556);
+        R(5) = gm_u32(R(30) + WP_POINT);
         R(4) = gm_u32(WM_MAP_P);
         R(3) = sp + 68;
         BL(0x8090ACFCu, hle_fn_80100200);
@@ -8976,7 +9013,7 @@ static void cs_execute(GM_CTX) {
         R(5) = sp + 56;
         BL(0x8090AD30u, hle_fn_4_56510);
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090AD3Cu: {
@@ -9000,8 +9037,8 @@ static void cs_execute(GM_CTX) {
         BL(0x8090AD78u, hle_fn_800F6CB0);
         R(3) = 0;
         R(0) = 1;
-        gm_set_u8(R(30) + 292, (uint8_t)R(3));
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + PL_ON, (uint8_t)R(3));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090AD8Cu: {
@@ -9033,7 +9070,7 @@ static void cs_execute(GM_CTX) {
         R(5) = -1;
         BL(0x8090ADF0u, hle_fn_2_199840);
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090ADFCu: {
@@ -9042,7 +9079,7 @@ static void cs_execute(GM_CTX) {
             return;
         }
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090AE14u: {
@@ -9063,11 +9100,11 @@ static void cs_execute(GM_CTX) {
             STFS(sp + 44, 0);
             STFS(sp + 48, 0);
             STFS(sp + 52, 0);
-            STFS(R(30) + 220, 0);
-            STFS(R(30) + 224, 0);
-            STFS(R(30) + 228, 0);
-            gm_set_u8(R(30) + 292, (uint8_t)R(3));
-            gm_set_u8(R(30) + 313, (uint8_t)R(0));
+            STFS(R(30) + AC_SCALE, 0);
+            STFS(R(30) + AC_SCALE + 4, 0);
+            STFS(R(30) + AC_SCALE + 8, 0);
+            gm_set_u8(R(30) + PL_ON, (uint8_t)R(3));
+            gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
             return;
         }
         R(3) = R(30);
@@ -9076,7 +9113,7 @@ static void cs_execute(GM_CTX) {
             return;
         }
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
     case 0x8090AE8Cu: {
@@ -9089,7 +9126,7 @@ static void cs_execute(GM_CTX) {
             R(4) = R(30);
             R(3) = sp + 92;
             BL(0x8090AEB4u, hle_fn_2_19B1E0);
-            R(6) = gm_u32(R(30) + 572);
+            R(6) = gm_u32(R(30) + WP_DIR);
             R(3) = R(30);
             R(4) = sp + 92;
             R(5) = R(30) + 508;
@@ -9111,13 +9148,13 @@ static void cs_execute(GM_CTX) {
             R(4) = gm_u32(INFO_P);
             R(3) = R(30);
             gm_set_u32(R(4) + 880, R(0));
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090AF18u; ppc_call_indirect(ctx, base, ctx->ctr); }
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9129,7 +9166,7 @@ static void cs_execute(GM_CTX) {
         if (CMPS(R(3), 0) == 0) {
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9204,7 +9241,7 @@ static void cs_execute(GM_CTX) {
                     BL(0x8090B044u, hle_playEffect__18dWmEffectManager_cFiPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                     R(3) = gm_u32(R(30) + 704);
                     if (CMPS(R(3), -2) == 0) {
-                        R(12) = gm_u32(R(30) + 96);
+                        R(12) = gm_u32(R(30) + AC_VTABLE);
                         R(3) = R(30);
                         R(12) = gm_u32(R(12) + 104);
                         ctx->ctr = R(12);
@@ -9239,8 +9276,8 @@ static void cs_execute(GM_CTX) {
                 }
             }
         }
-        LFS(1, R(30) + 176);
-        LFS(0, R(30) + 188);
+        LFS(1, R(30) + AC_POS + 4);
+        LFS(0, R(30) + AC_LAST_POS + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (!CR_BIT(ctx, 0)) {
             return;
@@ -9282,7 +9319,7 @@ static void cs_execute(GM_CTX) {
         if (CMPS(R(3), 0) == 0) {
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9331,14 +9368,14 @@ static void cs_execute(GM_CTX) {
                 gm_set_u32(R(30) + 704, R(0));
                 return;
             }
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090B204u; ppc_call_indirect(ctx, base, ctx->ctr); }
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9352,7 +9389,7 @@ static void cs_execute(GM_CTX) {
             BL(0x8090B234u, hle_fn_2_19E560);
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9361,7 +9398,7 @@ static void cs_execute(GM_CTX) {
     }
     case 0x8090B250u: {
         BL(0x8090B254u, hle_fn_2_19E560);
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 100);
         ctx->ctr = R(12);
@@ -9379,7 +9416,7 @@ static void cs_execute(GM_CTX) {
         R(3) = R(30);
         R(4) = R(30) + 172;
         BL(0x8090B294u, hle_fn_2_199220);
-        R(4) = gm_u32(R(30) + 572);
+        R(4) = gm_u32(R(30) + WP_DIR);
         R(3) = R(30);
         BL(0x8090B2A0u, hle_fn_2_19BD60);
         R(3) = R(30);
@@ -9417,17 +9454,17 @@ static void cs_execute(GM_CTX) {
         if (CMPS(R(3), 0) == 0) {
             return;
         }
-        LFS(2, R(30) + 172);
+        LFS(2, R(30) + AC_POS);
         R(0) = 4;
-        LFS(1, R(30) + 176);
+        LFS(1, R(30) + AC_POS + 4);
         R(3) = R(30);
-        LFS(0, R(30) + 180);
-        gm_set_u32(R(30) + 572, R(0));
+        LFS(0, R(30) + AC_POS + 8);
+        gm_set_u32(R(30) + WP_DIR, R(0));
         gm_set_u32(R(30) + 576, R(0));
-        STFS(R(30) + 184, 2);
-        STFS(R(30) + 188, 1);
-        STFS(R(30) + 192, 0);
-        R(12) = gm_u32(R(30) + 96);
+        STFS(R(30) + AC_LAST_POS, 2);
+        STFS(R(30) + AC_LAST_POS + 4, 1);
+        STFS(R(30) + AC_LAST_POS + 8, 0);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
         { ctx->lr = 0x8090B34Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
@@ -9449,15 +9486,15 @@ static void cs_execute(GM_CTX) {
         BL(0x8090B378u, hle_fn_800F6AB0);
         if (CMPS(R(3), 0) != 0) {
             R(0) = 0;
-            gm_set_u8(R(30) + 292, (uint8_t)R(0));
+            gm_set_u8(R(30) + PL_ON, (uint8_t)R(0));
             R(3) = R(30);
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090B39Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
         }
-        LFS(1, R(30) + 176);
-        LFS(0, R(30) + 188);
+        LFS(1, R(30) + AC_POS + 4);
+        LFS(0, R(30) + AC_LAST_POS + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (!CR_BIT(ctx, 0)) {
             return;
@@ -9479,9 +9516,9 @@ static void cs_execute(GM_CTX) {
             STFS(sp + 8, 0);
             STFS(sp + 12, 0);
             STFS(sp + 16, 0);
-            STFS(R(30) + 220, 0);
-            STFS(R(30) + 224, 0);
-            STFS(R(30) + 228, 0);
+            STFS(R(30) + AC_SCALE, 0);
+            STFS(R(30) + AC_SCALE + 4, 0);
+            STFS(R(30) + AC_SCALE + 8, 0);
             BL(0x8090B3FCu, hle_fn_800FC040);
             if (CMPS(R(3), 0) == 0) {
                 R(0) = 5;
@@ -9490,20 +9527,20 @@ static void cs_execute(GM_CTX) {
                 R(0) = 2;
                 gm_set_u32(R(30) + 576, R(0));
             }
-            LFS(2, R(30) + 172);
+            LFS(2, R(30) + AC_POS);
             R(3) = R(30);
-            LFS(1, R(30) + 176);
-            LFS(0, R(30) + 180);
-            STFS(R(30) + 184, 2);
-            STFS(R(30) + 188, 1);
-            STFS(R(30) + 192, 0);
-            R(12) = gm_u32(R(30) + 96);
+            LFS(1, R(30) + AC_POS + 4);
+            LFS(0, R(30) + AC_POS + 8);
+            STFS(R(30) + AC_LAST_POS, 2);
+            STFS(R(30) + AC_LAST_POS + 4, 1);
+            STFS(R(30) + AC_LAST_POS + 8, 0);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090B444u; ppc_call_indirect(ctx, base, ctx->ctr); }
         }
-        LFS(1, R(30) + 176);
-        LFS(0, R(30) + 188);
+        LFS(1, R(30) + AC_POS + 4);
+        LFS(0, R(30) + AC_LAST_POS + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (!CR_BIT(ctx, 0)) {
             return;
@@ -9526,7 +9563,7 @@ static void cs_execute(GM_CTX) {
         if (CR_BIT(ctx, 2)) {
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9538,7 +9575,7 @@ static void cs_execute(GM_CTX) {
         if (CMPS(R(3), 0) == 0) {
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9553,7 +9590,7 @@ static void cs_execute(GM_CTX) {
             return;
         }
         BL(0x8090B4E0u, hle_fn_2_19B490);
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9589,7 +9626,7 @@ static void cs_execute(GM_CTX) {
             gm_set_u32(R(3) + 704, R(0));
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9599,7 +9636,7 @@ static void cs_execute(GM_CTX) {
     case 0x8090B570u: {
         BL(0x8090B574u, hle_fn_800FDF40);
         if (CMPS(R(3), 0) != 0) {
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 124);
             ctx->ctr = R(12);
@@ -9608,15 +9645,15 @@ static void cs_execute(GM_CTX) {
                 return;
             }
             R(0) = 0;
-            st16(base, (R(30) + 258), R(0));
+            st16(base, (R(30) + AC_ANG_Y), R(0));
             R(3) = R(30);
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090B5B4u; ppc_call_indirect(ctx, base, ctx->ctr); }
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9635,30 +9672,30 @@ static void cs_execute(GM_CTX) {
             R(4) = 0;
             R(5) = -1;
             BL(0x8090B5FCu, hle_fn_2_199840);
-            LFS(2, R(30) + 172);
+            LFS(2, R(30) + AC_POS);
             R(3) = 6;
-            LFS(1, R(30) + 176);
+            LFS(1, R(30) + AC_POS + 4);
             R(0) = 0;
-            LFS(0, R(30) + 180);
+            LFS(0, R(30) + AC_POS + 8);
             R(4) = R(30) + 172;
             gm_set_u32(R(30) + 576, R(3));
-            R(6) = gm_u32(R(30) + 464);
-            STFS(R(30) + 184, 2);
-            R(3) = gm_u32(R(30) + 556);
-            STFS(R(30) + 188, 1);
-            STFS(R(30) + 192, 0);
-            st16(base, (R(30) + 258), R(0));
+            R(6) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
+            STFS(R(30) + AC_LAST_POS, 2);
+            R(3) = gm_u32(R(30) + WP_POINT);
+            STFS(R(30) + AC_LAST_POS + 4, 1);
+            STFS(R(30) + AC_LAST_POS + 8, 0);
+            st16(base, (R(30) + AC_ANG_Y), R(0));
             R(5) = gm_u8(R(6) + 337);
             R(6) = gm_u8(R(6) + 338);
             BL(0x8090B63Cu, hle_fn_2_19ED50);
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x8090B650u; ppc_call_indirect(ctx, base, ctx->ctr); }
             return;
         }
-        R(12) = gm_u32(R(30) + 96);
+        R(12) = gm_u32(R(30) + AC_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -9689,13 +9726,13 @@ static void cs_execute(GM_CTX) {
     }
 }
 
-/* 0x8090B6C0: (by use) */
-static void wp_19df10(GM_CTX) {
+/* 0x8090B6C0: probably a cut's jump onto a map object (the Toad houses, the courses) (by use) */
+static void wp_cutJumpToObj(GM_CTX) {
     I2_FN(0x8090B6C0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
     NV_R(31, 0x80940000u);
-    NV_R(30, gm_u32(R(3) + 388));
+    NV_R(30, gm_u32(R(3) + PL_NEXT));
     NV_R(27, R(3));
     NV_R(28, R(4));
     NV_R(29, R(5));
@@ -9711,13 +9748,13 @@ static void wp_19df10(GM_CTX) {
     }
     LFS(2, R(28) + 0);
     R(3) = R(27);
-    STFS(R(27) + 172, 2);
+    STFS(R(27) + AC_POS, 2);
     R(4) = 4;
     R(5) = -1;
     LFS(1, R(28) + 4);
-    STFS(R(27) + 176, 1);
+    STFS(R(27) + AC_POS + 4, 1);
     LFS(0, R(28) + 8);
-    STFS(R(27) + 180, 0);
+    STFS(R(27) + AC_POS + 8, 0);
     STFS(R(27) + 612, 2);
     STFS(R(27) + 616, 1);
     STFS(R(27) + 620, 0);
@@ -9728,14 +9765,14 @@ static void wp_19df10(GM_CTX) {
     LFS(0, R(29) + 8);
     STFS(R(27) + 516, 0);
     BL(0x8090B758u, hle_fn_2_199840);
-    R(6) = gm_u32(R(27) + 464);
+    R(6) = gm_u32(R(27) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 23940);
     R(4) = 8;
     R(5) = gm_u8(R(6) + 337);
     R(6) = gm_u8(R(6) + 338);
     BL(0x8090B774u, hle_fn_80104FD0);
-    R(0) = gm_u32(R(27) + 636);
+    R(0) = gm_u32(R(27) + WP_MODE);
     if (CMPS(R(0), 6) == 0) {
         R(8) = 0x80320000u;
         R(7) = 0x80370000u;
@@ -9796,12 +9833,12 @@ static void wp_19df10(GM_CTX) {
     R(11) = sp + 64;
 }
 
-/* 0x8090B870: (by use) */
-static void wp_19e0c0(GM_CTX) {
+/* 0x8090B870: a cut's jump into the course (the sub players with it) (by use) */
+static void wp_cutCourseIn(GM_CTX) {
     I2_FN(0x8090B870u);
     NV_R(30, 1);
     NV_R(29, R(3));
-    NV_R(31, gm_u32(R(3) + 388));
+    NV_R(31, gm_u32(R(3) + PL_NEXT));
     for (;;) {
         if (CMPS(R(31), 0) == 0) break;
         GM_LOOP();
@@ -9822,11 +9859,11 @@ static void wp_19e0c0(GM_CTX) {
     NV_R(31, R(3));
     int skip_59 = 0;
     if (!CR_BIT(ctx, 2)) {
-        R(0) = gm_u32(R(29) + 592);
+        R(0) = gm_u32(R(29) + WP_ANM_KIND);
         if (CMPS(R(0), 169) != 0) {
-            R(6) = gm_u32(R(29) + 464);
+            R(6) = gm_u32(R(29) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(4) = R(29) + 172;
-            R(3) = gm_u32(R(29) + 556);
+            R(3) = gm_u32(R(29) + WP_POINT);
             R(5) = gm_u8(R(6) + 337);
             R(6) = gm_u8(R(6) + 338);
             BL(0x8090B900u, hle_fn_2_19ED50);
@@ -9846,8 +9883,8 @@ static void wp_19e0c0(GM_CTX) {
         }
     }
     if (!skip_59) {
-        LFS(1, R(29) + 176);
-        LFS(0, R(29) + 188);
+        LFS(1, R(29) + AC_POS + 4);
+        LFS(0, R(29) + AC_LAST_POS + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 0)) {
             BL(0x8090B944u, hle_fn_800FC040);
@@ -9869,14 +9906,14 @@ static void wp_19e0c0(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0x1u;
 }
 
-/* 0x8090B9A0: (by use) */
-static void wp_19e1f0(GM_CTX) {
+/* 0x8090B9A0: probably a cut's pipe (WM_DOKAN): into it and out of it (by use) */
+static void wp_cutPipe(GM_CTX) {
     I2_FN(0x8090B9A0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    LFS(2, R(3) + 172);
-    LFS(1, R(3) + 176);
-    LFS(0, R(3) + 180);
+    LFS(2, R(3) + AC_POS);
+    LFS(1, R(3) + AC_POS + 4);
+    LFS(0, R(3) + AC_POS + 8);
     STFS(R(3) + 612, 2);
     STFS(R(3) + 616, 1);
     STFS(R(3) + 620, 0);
@@ -9913,11 +9950,11 @@ static void wp_19e1f0(GM_CTX) {
         LFS(3, R(3) + 528);
         LFS(0, sp + 80);
         FS(4, F(2) * F(3));
-        LFS(2, R(31) + 180);
+        LFS(2, R(31) + AC_POS + 8);
         FS(5, F(1) * F(3));
-        LFS(1, R(31) + 176);
+        LFS(1, R(31) + AC_POS + 4);
         FS(3, F(0) * F(3));
-        LFS(0, R(31) + 172);
+        LFS(0, R(31) + AC_POS);
         FS(2, F(2) + F(4));
         STFS(sp + 44, 3);
         FS(1, F(1) + F(5));
@@ -9951,15 +9988,15 @@ static void wp_19e1f0(GM_CTX) {
     BL(0x8090BAE0u, hle_fn_2_199840);
     R(3) = R(31);
     BL(0x8090BAE8u, hle_fn_800FDC80);
-    LFS(3, R(31) + 180);
+    LFS(3, R(31) + AC_POS + 8);
     R(8) = 0x80320000u;
     LFS(0, R(31) + 516);
     R(8) = R(8) - 11364;
-    LFS(2, R(31) + 176);
+    LFS(2, R(31) + AC_POS + 4);
     R(3) = R(31);
     FS(4, F(3) - F(0));
     LFS(1, R(31) + 512);
-    LFS(3, R(31) + 172);
+    LFS(3, R(31) + AC_POS);
     R(4) = R(31) + 508;
     LFS(0, R(31) + 508);
     FS(5, F(2) - F(1));
@@ -9979,8 +10016,8 @@ static void wp_19e1f0(GM_CTX) {
     BL(0x8090BB50u, hle_fn_800F69F0);
 }
 
-/* 0x8090BB70: (by use) */
-static void wp_19e3c0(GM_CTX) {
+/* 0x8090BB70: probably a cut's jump frame (by use) */
+static void wp_cutJumpStep(GM_CTX) {
     I2_FN(0x8090BB70u);
     NV_R(31, R(3));
     BL(0x8090BB88u, hle_fn_800F6AB0);
@@ -9989,13 +10026,13 @@ static void wp_19e3c0(GM_CTX) {
         R(4) = 13;
         R(5) = -1;
         BL(0x8090BBA0u, hle_fn_2_199840);
-        R(6) = gm_u32(R(31) + 464);
+        R(6) = gm_u32(R(31) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(4) = R(31) + 172;
-        R(3) = gm_u32(R(31) + 556);
+        R(3) = gm_u32(R(31) + WP_POINT);
         R(5) = gm_u8(R(6) + 337);
         R(6) = gm_u8(R(6) + 338);
         BL(0x8090BBB8u, hle_fn_2_19ED50);
-        R(12) = gm_u32(R(31) + 96);
+        R(12) = gm_u32(R(31) + AC_VTABLE);
         R(3) = R(31);
         R(12) = gm_u32(R(12) + 104);
         ctx->ctr = R(12);
@@ -10003,15 +10040,15 @@ static void wp_19e3c0(GM_CTX) {
     }
 }
 
-/* 0x8090BBE0: (by use) */
-static void wp_19e430(GM_CTX) {
+/* 0x8090BBE0: probably a cut's star power jump (by use) */
+static void wp_cutStarJump(GM_CTX) {
     I2_FN(0x8090BBE0u);
     gptr sp = gm_frame_sp;
     R(4) = 7;
     NV_R(29, R(3));
-    LFS(2, R(3) + 172);
-    LFS(1, R(3) + 176);
-    LFS(0, R(3) + 180);
+    LFS(2, R(3) + AC_POS);
+    LFS(1, R(3) + AC_POS + 4);
+    LFS(0, R(3) + AC_POS + 8);
     STFS(R(3) + 612, 2);
     STFS(R(3) + 616, 1);
     STFS(R(3) + 620, 0);
@@ -10027,7 +10064,7 @@ static void wp_19e430(GM_CTX) {
     BL(0x8090BC40u, hle_fn_800FC2D0);
     BL(0x8090BC44u, hle_fn_800FC7F0);
     if (CMPS(R(3), 0) != 0) {
-        R(5) = gm_u32(R(29) + 556);
+        R(5) = gm_u32(R(29) + WP_POINT);
         R(4) = R(29);
         R(3) = sp + 8;
         BL(0x8090BC5Cu, hle_fn_2_19BA40);
@@ -10069,18 +10106,18 @@ static void wp_19e430(GM_CTX) {
     gm_set_u32(R(29) + 704, R(0));
 }
 
-/* 0x8090BD10: (by use) */
-static void wp_19e560(GM_CTX) {
+/* 0x8090BD10: probably a cut's jump onto the ghost house or the tower (WM_GHOST, WM_TORIDE) (by use) */
+static void wp_cutJumpOnto(GM_CTX) {
     I2_FN(0x8090BD10u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    R(12) = gm_u32(R(3) + 96);
+    R(12) = gm_u32(R(3) + AC_VTABLE);
     R(12) = gm_u32(R(12) + 100);
     ctx->ctr = R(12);
     { ctx->lr = 0x8090BD34u; ppc_call_indirect(ctx, base, ctx->ctr); }
     if (CMPS(R(3), 0) == 0) {
-        LFS(1, R(31) + 176);
-        LFS(0, R(31) + 188);
+        LFS(1, R(31) + AC_POS + 4);
+        LFS(0, R(31) + AC_LAST_POS + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 0)) {
             R(3) = R(31);
@@ -10091,9 +10128,9 @@ static void wp_19e560(GM_CTX) {
         R(3) = R(31);
         BL(0x8090BD64u, hle_fn_800F6AB0);
         if (CMPS(R(3), 0) != 0) {
-            R(6) = gm_u32(R(31) + 464);
+            R(6) = gm_u32(R(31) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(4) = R(31) + 172;
-            R(3) = gm_u32(R(31) + 556);
+            R(3) = gm_u32(R(31) + WP_POINT);
             R(5) = gm_u8(R(6) + 337);
             R(6) = gm_u8(R(6) + 338);
             BL(0x8090BD84u, hle_fn_2_19ED50);
@@ -10103,7 +10140,7 @@ static void wp_19e560(GM_CTX) {
                 R(4) = 0;
                 R(5) = -1;
                 BL(0x8090BDA0u, hle_fn_2_199840);
-                R(12) = gm_u32(R(31) + 96);
+                R(12) = gm_u32(R(31) + AC_VTABLE);
                 R(3) = R(31);
                 R(12) = gm_u32(R(12) + 104);
                 ctx->ctr = R(12);
@@ -10165,7 +10202,7 @@ static void wp_vf70(GM_CTX) {
         R(5) = 1;
         BL(0x8090BE90u, hle_fn_4_560F0);
         R(3) = 0x80430000u;
-        R(5) = gm_u32(R(27) + 556);
+        R(5) = gm_u32(R(27) + WP_POINT);
         R(4) = gm_u32(WM_MAP_P);
         R(3) = sp + 40;
         BL(0x8090BEA4u, hle_fn_80100200);
@@ -10183,11 +10220,11 @@ static void wp_vf70(GM_CTX) {
         R(5) = sp + 28;
         BL(0x8090BED8u, hle_fn_4_564B0);
     }
-    LFS(2, R(27) + 172);
+    LFS(2, R(27) + AC_POS);
     R(0) = R(28) - 2;
-    LFS(1, R(27) + 176);
+    LFS(1, R(27) + AC_POS + 4);
     cr_cmp_u(ctx, 0, R(0), 0x1u);
-    LFS(0, R(27) + 180);
+    LFS(0, R(27) + AC_POS + 8);
     R(3) = 0x80430000u;
     STFS(R(27) + 612, 2);
     STFS(R(27) + 616, 1);
@@ -10199,7 +10236,7 @@ static void wp_vf70(GM_CTX) {
     }
     if (CMPS(R(29), 0) == 0) {
         if (CMPS(R(28), 4) == 0) {
-            R(6) = gm_u32(R(27) + 464);
+            R(6) = gm_u32(R(27) + WP_MDL_MNG + PY_MDL_MNG_MDL);
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 23940);
             R(4) = 10;
@@ -10208,7 +10245,7 @@ static void wp_vf70(GM_CTX) {
             BL(0x8090BF38u, hle_fn_80104FD0);
         } else {
             if (CMPS(R(28), 3) != 0) {
-                R(6) = gm_u32(R(27) + 464);
+                R(6) = gm_u32(R(27) + WP_MDL_MNG + PY_MDL_MNG_MDL);
                 R(3) = 0x80430000u;
                 R(3) = gm_u32(R(3) - 23940);
                 R(4) = 2;
@@ -10216,7 +10253,7 @@ static void wp_vf70(GM_CTX) {
                 R(6) = gm_u8(R(6) + 338);
                 BL(0x8090BF60u, hle_fn_80104FD0);
             } else {
-                R(6) = gm_u32(R(27) + 464);
+                R(6) = gm_u32(R(27) + WP_MDL_MNG + PY_MDL_MNG_MDL);
                 R(3) = 0x80430000u;
                 R(3) = gm_u32(R(3) - 23940);
                 R(4) = 0;
@@ -10230,7 +10267,7 @@ static void wp_vf70(GM_CTX) {
     BL(0x8090BF88u, hle_fn_800FDC80);
     NV_R(30, gm_u32(R(31) + 72));
     R(3) = 0x10000u;
-    gm_set_u32(R(27) + 560, R(30));
+    gm_set_u32(R(27) + WP_NEXT_POINT, R(30));
     NV_R(26, 0x80430000u);
     R(0) = R(3) + 25880;
     R(4) = R(30);
@@ -10315,7 +10352,7 @@ static void wp_vf70(GM_CTX) {
         skip_61 = 1;
     }
     if (!skip_61) {
-        R(12) = gm_u32(R(27) + 96);
+        R(12) = gm_u32(R(27) + AC_VTABLE);
         R(3) = R(27);
         R(4) = R(28);
         R(12) = gm_u32(R(12) + 132);
@@ -10335,17 +10372,17 @@ static void wp_vf70(GM_CTX) {
             BL(0x8090C114u, hle_fn_2_199840);
         }
     }
-    gm_set_u32(R(27) + 556, R(30));
+    gm_set_u32(R(27) + WP_POINT, R(30));
     cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
     R(0) = 2;
     gm_set_u32(R(31) + 68, R(30));
     gm_set_u8(R(27) + 660, (uint8_t)R(0));
     if (CR_BIT(ctx, 2)) {
-        NV_R(26, gm_u32(R(27) + 388));
+        NV_R(26, gm_u32(R(27) + PL_NEXT));
         for (;;) {
             if (CMPS(R(26), 0) == 0) break;
             GM_LOOP();
-            R(4) = gm_u32(R(27) + 556);
+            R(4) = gm_u32(R(27) + WP_POINT);
             R(3) = R(26);
             R(5) = 1;
             BL(0x8090C144u, hle_fn_2_180E30);
@@ -10361,11 +10398,11 @@ static void wp_vf74(GM_CTX) {
     NV_R(31, R(3));
     BL(0x8090C188u, hle_fn_800F6AB0);
     if (CMPS(R(3), 0) == 0) {
-        LFS(1, R(31) + 176);
-        LFS(0, R(31) + 188);
+        LFS(1, R(31) + AC_POS + 4);
+        LFS(0, R(31) + AC_LAST_POS + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 0)) {
-            R(0) = gm_u32(R(31) + 592);
+            R(0) = gm_u32(R(31) + WP_ANM_KIND);
             if (CMPS(R(0), 6) != 0) {
                 R(3) = 0x80430000u;
                 R(3) = gm_u32(R(3) - 24148);
@@ -10415,19 +10452,19 @@ static void wp_vf74(GM_CTX) {
     R(3) = R(31);
     LFS(0, R(31) + 516);
     R(4) = 0;
-    STFS(R(31) + 172, 2);
+    STFS(R(31) + AC_POS, 2);
     R(5) = -1;
-    STFS(R(31) + 176, 1);
-    STFS(R(31) + 180, 0);
-    STFS(R(31) + 184, 2);
-    STFS(R(31) + 188, 1);
-    STFS(R(31) + 192, 0);
+    STFS(R(31) + AC_POS + 4, 1);
+    STFS(R(31) + AC_POS + 8, 0);
+    STFS(R(31) + AC_LAST_POS, 2);
+    STFS(R(31) + AC_LAST_POS + 4, 1);
+    STFS(R(31) + AC_LAST_POS + 8, 0);
     gm_set_u32(R(31) + 576, R(0));
-    gm_set_u32(R(31) + 572, R(0));
+    gm_set_u32(R(31) + WP_DIR, R(0));
     BL(0x8090C234u, hle_fn_2_199840);
-    R(6) = gm_u32(R(31) + 464);
+    R(6) = gm_u32(R(31) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(4) = R(31) + 172;
-    R(3) = gm_u32(R(31) + 556);
+    R(3) = gm_u32(R(31) + WP_POINT);
     R(5) = gm_u8(R(6) + 337);
     R(6) = gm_u8(R(6) + 338);
     BL(0x8090C24Cu, hle_fn_2_19ED50);
@@ -10437,13 +10474,13 @@ static void wp_vf74(GM_CTX) {
     R(4) = R(4) - 11364;
     R(3) = 1;
     LFS(0, R(4) + 24);
-    STFS(R(31) + 220, 0);
-    STFS(R(31) + 224, 0);
-    STFS(R(31) + 228, 0);
+    STFS(R(31) + AC_SCALE, 0);
+    STFS(R(31) + AC_SCALE + 4, 0);
+    STFS(R(31) + AC_SCALE + 8, 0);
 }
 
-/* 0x8090C2D0: (by use) */
-static void wp_19eb20(GM_CTX) {
+/* 0x8090C2D0: probably a cut's turn toward the target (by use) */
+static void wp_cutFace(GM_CTX) {
     I2_FN(0x8090C2D0u);
     gptr sp = gm_frame_sp;
     cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
@@ -10494,8 +10531,8 @@ static void wp_19eb20(GM_CTX) {
     BL(0x8090C338u, hle_fn_800F6410);
 }
 
-/* 0x8090C3B0: (by use) */
-static void wp_19ec00(GM_CTX) {
+/* 0x8090C3B0: probably a cut's world 9 object (the tables at 0x8093D8A8 / 0x8093D8B8) (by use) */
+static void wp_cutWorld9(GM_CTX) {
     I2_FN(0x8090C3B0u);
     NV_R(31, R(4));
     NV_R(30, R(3));
@@ -10537,13 +10574,13 @@ static void wp_19ec00(GM_CTX) {
     }
 }
 
-/* 0x8090C460: (by use) */
-static void wp_19ecb0(GM_CTX) {
+/* 0x8090C460: a cut's sound held on the player (by use) */
+static void wp_cutSound(GM_CTX) {
     I2_FN(0x8090C460u);
     NV_R(31, 0x80430000u);
     NV_R(29, R(4));
     NV_R(28, R(3));
-    NV_R(30, gm_u32(R(3) + 388));
+    NV_R(30, gm_u32(R(3) + PL_NEXT));
     for (;;) {
         if (CMPS(R(30), 0) == 0) break;
         GM_LOOP();
@@ -10559,7 +10596,7 @@ static void wp_19ecb0(GM_CTX) {
         }
         NV_R(30, gm_u32(R(30) + 388));
     }
-    R(6) = gm_u32(R(28) + 464);
+    R(6) = gm_u32(R(28) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 23940);
     R(4) = R(29);
@@ -10568,8 +10605,8 @@ static void wp_19ecb0(GM_CTX) {
     BL(0x8090C4E0u, hle_fn_80104FD0);
 }
 
-/* 0x8090C500: (by use) */
-static void wp_19ed50(GM_CTX) {
+/* 0x8090C500: (this, point, pos, ..): the landing's effect (pl_pointAnm, dWmEffectManager_c::playEffect) and footstep (by use) */
+static void wp_landEffect(GM_CTX) {
     I2_FN(0x8090C500u);
     R(7) = 0x80430000u;
     NV_R(30, R(6));
@@ -10603,14 +10640,14 @@ static void wp_true(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x8090C5B0: (by use) */
-static void wp_19ee00(GM_CTX) {
+/* 0x8090C5B0: probably a cut's jump set (the target, the angles) (by use) */
+static void wp_cutSetJump(GM_CTX) {
     I2_FN(0x8090C5B0u);
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
     BL(0x8090C5CCu, hle_fn_2_19B140);
     if (CMPS(R(3), 0) != 0) {
-        R(6) = gm_u32(R(30) + 464);
+        R(6) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         NV_R(31, 0x80430000u);
         R(7) = 0x80940000u;
         R(3) = gm_u32(SE_P);
@@ -10619,7 +10656,7 @@ static void wp_19ee00(GM_CTX) {
         R(6) = gm_u8(R(6) + 338);
         LFS(1, F_0);
         BL(0x8090C5F8u, hle_fn_80105060);
-        R(6) = gm_u32(R(30) + 464);
+        R(6) = gm_u32(R(30) + WP_MDL_MNG + PY_MDL_MNG_MDL);
         R(4) = 1;
         R(3) = gm_u32(R(31) - 23940);
         R(5) = gm_u8(R(6) + 337);
@@ -10631,11 +10668,11 @@ static void wp_19ee00(GM_CTX) {
         R(6) = 1;
         BL(0x8090C624u, hle_playSound__14dWmSeManager_cFiRC7mVec3_ci);
         R(3) = 0x80940000u;
-        LFS(2, R(30) + 176);
+        LFS(2, R(30) + AC_POS + 4);
         LFS(0, F_100_8C8);
         R(3) = sp + 8;
-        LFS(1, R(30) + 180);
-        LFS(3, R(30) + 172);
+        LFS(1, R(30) + AC_POS + 8);
+        LFS(3, R(30) + AC_POS);
         FS(0, F(2) - F(0));
         STFS(sp + 20, 3);
         STFS(sp + 28, 1);
@@ -10670,8 +10707,8 @@ static void wp_19ee00(GM_CTX) {
     }
 }
 
-/* 0x8090C6D0: (by use) */
-static void wp_19ef20(GM_CTX) {
+/* 0x8090C6D0: probably a cut's star or pipe step (by use) */
+static void wp_cutStarStep(GM_CTX) {
     I2_FN(0x8090C6D0u);
     gptr sp = gm_frame_sp;
     NV_R(31, 0);
@@ -10687,8 +10724,8 @@ static void wp_19ef20(GM_CTX) {
         if (CMPS(R(0), 1) == 0) {
             R(3) = R(30);
             BL(0x8090C764u, hle_fn_800F6AB0);
-            LFS(1, R(30) + 176);
-            LFS(0, R(30) + 188);
+            LFS(1, R(30) + AC_POS + 4);
+            LFS(0, R(30) + AC_LAST_POS + 4);
             cr_fcmp(ctx, 0, F(1), F(0));
             if (!CR_BIT(ctx, 0)) {
                 R(3) = R(31);
@@ -10761,7 +10798,7 @@ static void wp_19ef20(GM_CTX) {
             BL(0x8090C828u, hle_isPlayerStarMode__12daWmPlayer_cFv);
             if (CMPS(R(3), 0) == 0) {
                 R(3) = 0x80430000u;
-                R(5) = gm_u32(R(30) + 556);
+                R(5) = gm_u32(R(30) + WP_POINT);
                 R(4) = gm_u32(WM_MAP_P);
                 R(3) = sp + 28;
                 BL(0x8090C844u, hle_fn_80100200);
@@ -10864,15 +10901,15 @@ static void wp_reached(GM_CTX) {
     I2_FN(0x8090C9B0u);
     NV_R(31, R(4));
     NV_R(30, R(3));
-    R(5) = gm_u32(R(3) + 572);
+    R(5) = gm_u32(R(3) + WP_DIR);
     BL(0x8090C9D4u, hle_fn_800FDB30);
-    R(0) = gm_u32(R(30) + 592);
+    R(0) = gm_u32(R(30) + WP_ANM_KIND);
     if (CMPS(R(0), 5) == 0) {
         R(3) = 0;
         return;
     }
     if (CMPS(R(0), 6) == 0) {
-        LFS(1, R(30) + 176);
+        LFS(1, R(30) + AC_POS + 4);
         LFS(0, R(31) + 4);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 1)) {
@@ -10881,15 +10918,15 @@ static void wp_reached(GM_CTX) {
     }
 }
 
-/* 0x8090CA20: (by use) */
-static void wp_19f270(GM_CTX) {
+/* 0x8090CA20: probably a cut's course by its point name (by use) */
+static void wp_cutCourseName(GM_CTX) {
     I2_FN(0x8090CA20u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
     R(4) = 0x80430000u;
     NV_R(28, R(3));
     NV_R(27, gm_u32(WM_MAP_P));
-    R(4) = gm_u32(R(3) + 556);
+    R(4) = gm_u32(R(3) + WP_POINT);
     R(3) = R(27);
     BL(0x8090CA4Cu, hle_fn_2_174FE0);
     if (CMPS(R(3), 0) < 0) {
@@ -10898,18 +10935,18 @@ static void wp_19f270(GM_CTX) {
         return;
     }
     R(3) = 0x80430000u;
-    R(0) = gm_u32(R(28) + 556);
+    R(0) = gm_u32(R(28) + WP_POINT);
     R(4) = gm_u32(INFO_P);
     R(3) = R(27);
     gm_set_u32(R(4) + 68, R(0));
     R(0) = gm_u32(R(27) + 13192);
-    R(4) = gm_u32(R(28) + 556);
+    R(4) = gm_u32(R(28) + WP_POINT);
     NV_R(31, R(0) & 0xFFu);
     BL(0x8090CA80u, hle_fn_2_174FE0);
     R(4) = 0x10000u;
     R(5) = gm_u32(R(27) + 13196);
     R(0) = R(4) + 25880;
-    R(4) = gm_u32(R(28) + 556);
+    R(4) = gm_u32(R(28) + WP_POINT);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
     NV_R(30, R(3) & 0xFFu);
     NV_R(29, 255);
@@ -10954,8 +10991,8 @@ static void wp_19f270(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x8090CB40: (by use) */
-static void wp_19f390(GM_CTX) {
+/* 0x8090CB40: probably a cut's map entry (the table at 0x8093D8D0) (by use) */
+static void wp_cutMapEntry(GM_CTX) {
     R(4) = 0x80430000u;
     R(3) = 0x80940000u;
     R(4) = gm_u32(R(4) - 24180);
@@ -10979,8 +11016,8 @@ static void wp_nop2(GM_CTX) {
     return;
 }
 
-/* 0x8090CB90: (by use) */
-static void wp_19f3e0(GM_CTX) {
+/* 0x8090CB90: probably a cut's return to the map (the fader) (by use) */
+static void wp_cutReturn(GM_CTX) {
     I2_FN(0x8090CB90u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -10990,7 +11027,7 @@ static void wp_19f3e0(GM_CTX) {
     NV_R(27, R(3));
     NV_R(29, gm_u32(INFO_P));
     R(4) = gm_u32(R(4) + 13192);
-    R(0) = gm_u32(R(3) + 556);
+    R(0) = gm_u32(R(3) + WP_POINT);
     NV_R(28, R(4) & 0xFFu);
     gm_set_u32(R(29) + 68, R(0));
     R(4) = R(28);
@@ -11034,8 +11071,8 @@ static void wp_19f3e0(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x8090CC80: (by use) */
-static void wp_19f4d0(GM_CTX) {
+/* 0x8090CC80: probably a cut's fade out to the course: the screen position, the fader (by use) */
+static void wp_cutFadeOut(GM_CTX) {
     I2_FN(0x8090CC80u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
@@ -11146,40 +11183,40 @@ GM_HLE_INT (fn_2_1951C0, A(0), WP_SIZE) { wp_create(GM_PASS); }
 GM_HLE_VOID(fn_2_195240, A(0), WP_SIZE) { wp_selftest(GM_PASS); wp_execute(GM_PASS); }
 GM_HLE_INT (fn_2_195320, A(0), WP_SIZE) { wp_draw(GM_PASS); }
 GM_HLE_INT (fn_2_195390, A(0), WP_SIZE) { wp_doDelete(GM_PASS); }
-GM_HLE_VOID(fn_2_1953A0, A(0), WP_SIZE) { wp_1953a0(GM_PASS); }
-GM_HLE_VOID(fn_2_195430, A(0), WP_SIZE) { wp_195430(GM_PASS); }
-GM_HLE_VOID(fn_2_1954B0, A(0), WP_SIZE) { wp_1954b0(GM_PASS); }
-GM_HLE_VOID(fn_2_195500, A(0), WP_SIZE) { wp_195500(GM_PASS); }
-GM_HLE_VOID(fn_2_195690, A(0), WP_SIZE) { wp_195690(GM_PASS); }
-GM_HLE_VOID(fn_2_195730, A(0), WP_SIZE) { wp_195730(GM_PASS); }
-GM_HLE_VOID(fn_2_195800, A(0), WP_SIZE) { wp_195800(GM_PASS); }
-GM_HLE_VOID(fn_2_195900, A(0), WP_SIZE) { wp_195900(GM_PASS); }
-GM_HLE_VOID(fn_2_195980, A(0), WP_SIZE) { wp_195980(GM_PASS); }
-GM_HLE_VOID(fn_2_195B20, A(0), WP_SIZE) { wp_195b20(GM_PASS); }
-GM_HLE_VOID(fn_2_195BE0, A(0), WP_SIZE) { wp_195be0(GM_PASS); }
-GM_HLE_VOID(fn_2_195EC0, A(0), WP_SIZE) { wp_195ec0(GM_PASS); }
-GM_HLE_VOID(fn_2_196060, A(0), WP_SIZE) { wp_196060(GM_PASS); }
-GM_HLE_VOID(fn_2_196190, A(0), WP_SIZE) { wp_196190(GM_PASS); }
-GM_HLE_VOID(fn_2_196730, A(0), WP_SIZE) { wp_196730(GM_PASS); }
-GM_HLE_VOID(fn_2_1968F0, A(0), WP_SIZE) { wp_1968f0(GM_PASS); }
+GM_HLE_VOID(fn_2_1953A0, A(0), WP_SIZE) { wp_createModel(GM_PASS); }
+GM_HLE_VOID(fn_2_195430, A(0), WP_SIZE) { wp_createSubPlayers(GM_PASS); }
+GM_HLE_VOID(fn_2_1954B0, A(0), WP_SIZE) { wp_placeSubPlayers(GM_PASS); }
+GM_HLE_VOID(fn_2_195500, A(0), WP_SIZE) { wp_updateEntries(GM_PASS); }
+GM_HLE_VOID(fn_2_195690, A(0), WP_SIZE) { wp_setSubPlayerOn(GM_PASS); }
+GM_HLE_VOID(fn_2_195730, A(0), WP_SIZE) { wp_subPlayerOf(GM_PASS); }
+GM_HLE_VOID(fn_2_195800, A(0), WP_SIZE) { wp_updateCharacters(GM_PASS); }
+GM_HLE_VOID(fn_2_195900, A(0), WP_SIZE) { wp_scaleByCut(GM_PASS); }
+GM_HLE_VOID(fn_2_195980, A(0), WP_SIZE) { wp_procStep(GM_PASS); }
+GM_HLE_VOID(fn_2_195B20, A(0), WP_SIZE) { wp_calcModel(GM_PASS); }
+GM_HLE_VOID(fn_2_195BE0, A(0), WP_SIZE) { wp_createPath(GM_PASS); }
+GM_HLE_VOID(fn_2_195EC0, A(0), WP_SIZE) { wp_buildRoute(GM_PASS); }
+GM_HLE_VOID(fn_2_196060, A(0), WP_SIZE) { wp_buildRouteTo(GM_PASS); }
+GM_HLE_VOID(fn_2_196190, A(0), WP_SIZE) { wp_initPoint(GM_PASS); }
+GM_HLE_VOID(fn_2_196730, A(0), WP_SIZE) { wp_startByEntry(GM_PASS); }
+GM_HLE_VOID(fn_2_1968F0, A(0), WP_SIZE) { wp_toWait(GM_PASS); }
 GM_HLE_VOID(fn_2_196980, A(0), WP_SIZE) { proc_0(GM_PASS); }
-GM_HLE_VOID(fn_2_196BD0, A(0), WP_SIZE) { wp_196bd0(GM_PASS); }
-GM_HLE_VOID(fn_2_196CA0, A(0), WP_SIZE) { wp_196ca0(GM_PASS); }
+GM_HLE_VOID(fn_2_196BD0, A(0), WP_SIZE) { wp_setIdleKind(GM_PASS); }
+GM_HLE_VOID(fn_2_196CA0, A(0), WP_SIZE) { wp_waitAtPoint(GM_PASS); }
 GM_HLE_VOID(fn_2_196F80, A(0), WP_SIZE) { wp_calcAngle(GM_PASS); }
 GM_HLE_VOID(fn_2_197000, A(0), WP_SIZE) { proc_1(GM_PASS); }
 GM_HLE_VOID(fn_2_197060, A(0), WP_SIZE) { wp_nop3(GM_PASS); }
-GM_HLE_VOID(fn_2_197070, A(0), WP_SIZE) { wp_197070(GM_PASS); }
+GM_HLE_VOID(fn_2_197070, A(0), WP_SIZE) { wp_faceLink(GM_PASS); }
 GM_HLE_VOID(fn_2_197180, A(0), WP_SIZE) { proc_6(GM_PASS); }
 GM_HLE_VOID(fn_2_1971B8, A(0), WP_SIZE) { wp_nop4(GM_PASS); }
 GM_HLE_INT (fn_2_1971C0, A(0), WP_SIZE) { wp_walkAnmKind(GM_PASS); }
-GM_HLE_VOID(fn_2_197210, A(0), WP_SIZE) { wp_197210(GM_PASS); }
-GM_HLE_VOID(fn_2_197360, A(0), WP_SIZE) { wp_197360(GM_PASS); }
-GM_HLE_VOID(fn_2_1974C0, A(0), WP_SIZE) { wp_1974c0(GM_PASS); }
-GM_HLE_VOID(fn_2_1975E0, A(0), WP_SIZE) { wp_1975e0(GM_PASS); }
-GM_HLE_VOID(fn_2_1976F0, A(0), WP_SIZE) { wp_1976f0(GM_PASS); }
+GM_HLE_VOID(fn_2_197210, A(0), WP_SIZE) { wp_padDir0(GM_PASS); }
+GM_HLE_VOID(fn_2_197360, A(0), WP_SIZE) { wp_padDir1(GM_PASS); }
+GM_HLE_VOID(fn_2_1974C0, A(0), WP_SIZE) { wp_padDir2(GM_PASS); }
+GM_HLE_VOID(fn_2_1975E0, A(0), WP_SIZE) { wp_padDir3(GM_PASS); }
+GM_HLE_VOID(fn_2_1976F0, A(0), WP_SIZE) { wp_startProc2(GM_PASS); }
 GM_HLE_VOID(fn_2_197840, A(0), WP_SIZE) { proc_2(GM_PASS); }
-GM_HLE_VOID(fn_2_197C10, A(0), WP_SIZE) { wp_197c10(GM_PASS); }
-GM_HLE_VOID(fn_2_197FD0, A(0), WP_SIZE) { wp_197fd0(GM_PASS); }
+GM_HLE_VOID(fn_2_197C10, A(0), WP_SIZE) { wp_arrive(GM_PASS); }
+GM_HLE_VOID(fn_2_197FD0, A(0), WP_SIZE) { wp_landing(GM_PASS); }
 GM_HLE_VOID(fn_2_198180, A(0), WP_SIZE) { wp_setWalkState5(GM_PASS); }
 GM_HLE_VOID(fn_2_198190, A(0), WP_SIZE) { proc_5(GM_PASS); }
 GM_HLE_VOID(fn_2_1981F0, A(0), WP_SIZE) { wp_setWalkState3(GM_PASS); }
@@ -11190,110 +11227,110 @@ GM_HLE_VOID(fn_2_1982F0, A(0), WP_SIZE) { wp_setWalkState11(GM_PASS); }
 GM_HLE_VOID(fn_2_198300, A(0), WP_SIZE) { proc_11(GM_PASS); }
 GM_HLE_VOID(fn_2_1983D0, A(0), WP_SIZE) { wp_setWalkState4(GM_PASS); }
 GM_HLE_VOID(fn_2_1983E0, A(0), WP_SIZE) { proc_4(GM_PASS); }
-GM_HLE_VOID(fn_2_1983F0, A(0), WP_SIZE) { wp_1983f0(GM_PASS); }
+GM_HLE_VOID(fn_2_1983F0, A(0), WP_SIZE) { wp_pipeIn(GM_PASS); }
 GM_HLE_VOID(fn_2_1984A0, A(0), WP_SIZE) { proc_7(GM_PASS); }
-GM_HLE_VOID(fn_2_198590, A(0), WP_SIZE) { wp_198590(GM_PASS); }
+GM_HLE_VOID(fn_2_198590, A(0), WP_SIZE) { wp_pipeStart(GM_PASS); }
 GM_HLE_VOID(fn_2_198650, A(0), WP_SIZE) { proc_8(GM_PASS); }
-GM_HLE_VOID(fn_2_1986C0, A(0), WP_SIZE) { wp_1986c0(GM_PASS); }
+GM_HLE_VOID(fn_2_1986C0, A(0), WP_SIZE) { wp_pipeOut(GM_PASS); }
 GM_HLE_VOID(fn_2_198840, A(0), WP_SIZE) { proc_9(GM_PASS); }
-GM_HLE_INT (fn_2_1989F0, A(0), WP_SIZE) { wp_1989f0(GM_PASS); }
-GM_HLE_VOID(fn_2_198B10, A(0), WP_SIZE) { wp_198b10(GM_PASS); }
+GM_HLE_INT (fn_2_1989F0, A(0), WP_SIZE) { wp_tryWalk(GM_PASS); }
+GM_HLE_VOID(fn_2_198B10, A(0), WP_SIZE) { wp_setDirToNext(GM_PASS); }
 GM_HLE_VOID(fn_2_198BA0, A(0), WP_SIZE) { wp_turnToTarget(GM_PASS); }
 GM_HLE_VOID(fn_2_198BF0, A(0), WP_SIZE) { wp_setTargetAngle(GM_PASS); }
-GM_HLE_VOID(fn_2_198C20, A(0), WP_SIZE) { wp_198c20(GM_PASS); }
-GM_HLE_VOID(fn_2_198D00, A(0), WP_SIZE) { wp_198d00(GM_PASS); }
-GM_HLE_INT (fn_2_198DF0, A(0), WP_SIZE) { wp_198df0(GM_PASS); }
-GM_HLE_VOID(fn_2_1990E0, A(0), WP_SIZE) { wp_1990e0(GM_PASS); }
-GM_HLE_VOID(fn_2_199220, A(0), WP_SIZE) { wp_199220(GM_PASS); }
-GM_HLE_VOID(fn_2_199480, A(0), WP_SIZE) { wp_199480(GM_PASS); }
-GM_HLE_INT (fn_2_1994A0, A(0), WP_SIZE) { wp_1994a0(GM_PASS); }
-GM_HLE_VOID(fn_2_1994C0, A(0), WP_SIZE) { wp_1994c0(GM_PASS); }
-GM_HLE_INT (fn_2_199630, A(0), WP_SIZE) { wp_199630(GM_PASS); }
-GM_HLE_INT (fn_2_199740, A(0), WP_SIZE) { wp_199740(GM_PASS); }
+GM_HLE_VOID(fn_2_198C20, A(0), WP_SIZE) { wp_walkKindOf(GM_PASS); }
+GM_HLE_VOID(fn_2_198D00, A(0), WP_SIZE) { wp_setWalkSpeed(GM_PASS); }
+GM_HLE_INT (fn_2_198DF0, A(0), WP_SIZE) { wp_setWalkAnm(GM_PASS); }
+GM_HLE_VOID(fn_2_1990E0, A(0), WP_SIZE) { wp_beginWalk(GM_PASS); }
+GM_HLE_VOID(fn_2_199220, A(0), WP_SIZE) { wp_nextAuto(GM_PASS); }
+GM_HLE_VOID(fn_2_199480, A(0), WP_SIZE) { wp_curPointCourse(GM_PASS); }
+GM_HLE_INT (fn_2_1994A0, A(0), WP_SIZE) { wp_lastCourse(GM_PASS); }
+GM_HLE_VOID(fn_2_1994C0, A(0), WP_SIZE) { wp_chooseLink(GM_PASS); }
+GM_HLE_INT (fn_2_199630, A(0), WP_SIZE) { wp_checkPoint(GM_PASS); }
+GM_HLE_INT (fn_2_199740, A(0), WP_SIZE) { wp_pointLetter(GM_PASS); }
 GM_HLE_VOID(fn_2_199840, A(0), WP_SIZE) { wp_setAnm(GM_PASS); }
 GM_HLE_VOID(fn_2_1998AC, A(0), WP_SIZE) { wp_nop5(GM_PASS); }
-GM_HLE_VOID(fn_2_1998B0, A(0), WP_SIZE) { wp_1998b0(GM_PASS); }
-GM_HLE_INT (fn_2_199930, A(0), WP_SIZE) { wp_199930(GM_PASS); }
-GM_HLE_VOID(fn_2_1999E0, A(0), WP_SIZE) { wp_1999e0(GM_PASS); }
-GM_HLE_INT (fn_2_199B00, A(0), WP_SIZE) { wp_199b00(GM_PASS); }
-GM_HLE_INT (fn_2_199B70, A(0), WP_SIZE) { wp_199b70(GM_PASS); }
-GM_HLE_INT (fn_2_199BF0, A(0), WP_SIZE) { wp_199bf0(GM_PASS); }
-GM_HLE_VOID(fn_2_199C50, A(0), WP_SIZE) { wp_199c50(GM_PASS); }
-GM_HLE_INT (fn_2_199C70, A(0), WP_SIZE) { wp_199c70(GM_PASS); }
-GM_HLE_INT (fn_2_199D90, A(0), WP_SIZE) { wp_199d90(GM_PASS); }
-GM_HLE_VOID(fn_2_199DF0, A(0), WP_SIZE) { wp_199df0(GM_PASS); }
-GM_HLE_VOID(fn_2_199F20, A(0), WP_SIZE) { wp_199f20(GM_PASS); }
+GM_HLE_VOID(fn_2_1998B0, A(0), WP_SIZE) { wp_setSubAnmRate(GM_PASS); }
+GM_HLE_INT (fn_2_199930, A(0), WP_SIZE) { wp_neighbourOf(GM_PASS); }
+GM_HLE_VOID(fn_2_1999E0, A(0), WP_SIZE) { wp_canPass(GM_PASS); }
+GM_HLE_INT (fn_2_199B00, A(0), WP_SIZE) { wp_pressSwitch(GM_PASS); }
+GM_HLE_INT (fn_2_199B70, A(0), WP_SIZE) { wp_nextHasFlag800(GM_PASS); }
+GM_HLE_INT (fn_2_199BF0, A(0), WP_SIZE) { wp_curHasFlag4000(GM_PASS); }
+GM_HLE_VOID(fn_2_199C50, A(0), WP_SIZE) { wp_nextSlopeY(GM_PASS); }
+GM_HLE_INT (fn_2_199C70, A(0), WP_SIZE) { wp_slopeY(GM_PASS); }
+GM_HLE_INT (fn_2_199D90, A(0), WP_SIZE) { wp_curHasFlag400(GM_PASS); }
+GM_HLE_VOID(fn_2_199DF0, A(0), WP_SIZE) { wp_initCourse(GM_PASS); }
+GM_HLE_VOID(fn_2_199F20, A(0), WP_SIZE) { wp_courseByEntry(GM_PASS); }
 GM_HLE_VOID(fn_2_19A1F0, A(0), WP_SIZE) { wp_mdlPos(GM_PASS); }
 GM_HLE_VOID(fn_2_19A210, A(0), WP_SIZE) { wp_mdlPos2(GM_PASS); }
-GM_HLE_INT (fn_2_19A230, A(0), WP_SIZE) { wp_19a230(GM_PASS); }
-GM_HLE_INT (fn_2_19A2C0, A(0), WP_SIZE) { wp_19a2c0(GM_PASS); }
-GM_HLE_INT (fn_2_19A390, A(0), WP_SIZE) { wp_19a390(GM_PASS); }
-GM_HLE_INT (fn_2_19A4B0, A(0), WP_SIZE) { wp_19a4b0(GM_PASS); }
-GM_HLE_INT (fn_2_19A570, A(0), WP_SIZE) { wp_19a570(GM_PASS); }
-GM_HLE_INT (fn_2_19A630, A(0), WP_SIZE) { wp_19a630(GM_PASS); }
-GM_HLE_INT (fn_2_19A6B0, A(0), WP_SIZE) { wp_19a6b0(GM_PASS); }
-GM_HLE_VOID(fn_2_19A750, A(0), WP_SIZE) { wp_19a750(GM_PASS); }
-GM_HLE_VOID(fn_2_19A810, A(0), WP_SIZE) { wp_19a810(GM_PASS); }
-GM_HLE_VOID(fn_2_19AB40, A(0), WP_SIZE) { wp_19ab40(GM_PASS); }
-GM_HLE_VOID(fn_2_19ACE0, A(0), WP_SIZE) { wp_19ace0(GM_PASS); }
+GM_HLE_INT (fn_2_19A230, A(0), WP_SIZE) { wp_atStart(GM_PASS); }
+GM_HLE_INT (fn_2_19A2C0, A(0), WP_SIZE) { wp_moved(GM_PASS); }
+GM_HLE_INT (fn_2_19A390, A(0), WP_SIZE) { wp_pointKind(GM_PASS); }
+GM_HLE_INT (fn_2_19A4B0, A(0), WP_SIZE) { wp_linkOpen(GM_PASS); }
+GM_HLE_INT (fn_2_19A570, A(0), WP_SIZE) { wp_worldEnd(GM_PASS); }
+GM_HLE_INT (fn_2_19A630, A(0), WP_SIZE) { wp_cutAllows(GM_PASS); }
+GM_HLE_INT (fn_2_19A6B0, A(0), WP_SIZE) { wp_stopsAt(GM_PASS); }
+GM_HLE_VOID(fn_2_19A750, A(0), WP_SIZE) { wp_pickNext(GM_PASS); }
+GM_HLE_VOID(fn_2_19A810, A(0), WP_SIZE) { wp_pickByPad(GM_PASS); }
+GM_HLE_VOID(fn_2_19AB40, A(0), WP_SIZE) { wp_pickByRoute(GM_PASS); }
+GM_HLE_VOID(fn_2_19ACE0, A(0), WP_SIZE) { wp_pickBack(GM_PASS); }
 GM_HLE_INT (fn_2_19AE40, A(0), WP_SIZE) { wp_flagKind(GM_PASS); }
-GM_HLE_VOID(fn_2_19AE90, A(0), WP_SIZE) { wp_19ae90(GM_PASS); }
-GM_HLE_VOID(fn_2_19AF40, A(0), WP_SIZE) { wp_19af40(GM_PASS); }
+GM_HLE_VOID(fn_2_19AE90, A(0), WP_SIZE) { wp_walkTarget(GM_PASS); }
+GM_HLE_VOID(fn_2_19AF40, A(0), WP_SIZE) { wp_groundY(GM_PASS); }
 GM_HLE_INT (fn_2_19AFA0, A(0), WP_SIZE) { wp_flagTest(GM_PASS); }
-GM_HLE_VOID(fn_2_19AFF0, A(0), WP_SIZE) { wp_19aff0(GM_PASS); }
-GM_HLE_INT (fn_2_19B000, A(0), WP_SIZE) { wp_19b000(GM_PASS); }
-GM_HLE_INT (fn_2_19B040, A(0), WP_SIZE) { wp_19b040(GM_PASS); }
-GM_HLE_VOID(fn_2_19B0A0, A(0), WP_SIZE) { wp_19b0a0(GM_PASS); }
-GM_HLE_INT (fn_2_19B0B0, A(0), WP_SIZE) { wp_19b0b0(GM_PASS); }
+GM_HLE_VOID(fn_2_19AFF0, A(0), WP_SIZE) { wp_isCutPlaying(GM_PASS); }
+GM_HLE_INT (fn_2_19B000, A(0), WP_SIZE) { wp_allWalkDone(GM_PASS); }
+GM_HLE_INT (fn_2_19B040, A(0), WP_SIZE) { wp_playersDone(GM_PASS); }
+GM_HLE_VOID(fn_2_19B0A0, A(0), WP_SIZE) { wp_anmDone(GM_PASS); }
+GM_HLE_INT (fn_2_19B0B0, A(0), WP_SIZE) { wp_isEntryMode1(GM_PASS); }
 GM_HLE_INT (fn_2_19B120, A(0), WP_SIZE) { wp_isInfoMode3(GM_PASS); }
-GM_HLE_VOID(fn_2_19B140, A(0), WP_SIZE) { wp_19b140(GM_PASS); }
-GM_HLE_VOID(fn_2_19B1E0, A(0), WP_SIZE) { wp_19b1e0(GM_PASS); }
-GM_HLE_VOID(fn_2_19B2D0, A(0), WP_SIZE) { wp_19b2d0(GM_PASS); }
-GM_HLE_VOID(fn_2_19B490, A(0), WP_SIZE) { wp_19b490(GM_PASS); }
-GM_HLE_INT (fn_2_19B540, A(0), WP_SIZE) { wp_19b540(GM_PASS); }
+GM_HLE_VOID(fn_2_19B140, A(0), WP_SIZE) { wp_enemyAt(GM_PASS); }
+GM_HLE_VOID(fn_2_19B1E0, A(0), WP_SIZE) { wp_startPoint(GM_PASS); }
+GM_HLE_VOID(fn_2_19B2D0, A(0), WP_SIZE) { wp_placeAtStart(GM_PASS); }
+GM_HLE_VOID(fn_2_19B490, A(0), WP_SIZE) { wp_placeAtW1X0(GM_PASS); }
+GM_HLE_INT (fn_2_19B540, A(0), WP_SIZE) { wp_curHasFlag400b(GM_PASS); }
 GM_HLE_INT (fn_2_19B5E0, A(0), WP_SIZE) { wp_isInfoMode2(GM_PASS); }
-GM_HLE_INT (fn_2_19B600, A(0), WP_SIZE) { wp_19b600(GM_PASS); }
-GM_HLE_VOID(fn_2_19B6A0, A(0), WP_SIZE) { wp_19b6a0(GM_PASS); }
-GM_HLE_INT (fn_2_19B8E0, A(0), WP_SIZE) { wp_19b8e0(GM_PASS); }
-GM_HLE_INT (fn_2_19B9A0, A(0), WP_SIZE) { wp_19b9a0(GM_PASS); }
-GM_HLE_VOID(fn_2_19BA40, A(0), WP_SIZE) { wp_19ba40(GM_PASS); }
-GM_HLE_VOID(fn_2_19BAF0, A(0), WP_SIZE) { wp_19baf0(GM_PASS); }
-GM_HLE_VOID(fn_2_19BBC0, A(0), WP_SIZE) { wp_19bbc0(GM_PASS); }
-GM_HLE_VOID(fn_2_19BC20, A(0), WP_SIZE) { wp_19bc20(GM_PASS); }
+GM_HLE_INT (fn_2_19B600, A(0), WP_SIZE) { wp_isF001(GM_PASS); }
+GM_HLE_VOID(fn_2_19B6A0, A(0), WP_SIZE) { wp_routeDist(GM_PASS); }
+GM_HLE_INT (fn_2_19B8E0, A(0), WP_SIZE) { wp_enemyNear(GM_PASS); }
+GM_HLE_INT (fn_2_19B9A0, A(0), WP_SIZE) { wp_findEnemy(GM_PASS); }
+GM_HLE_VOID(fn_2_19BA40, A(0), WP_SIZE) { wp_pointPos(GM_PASS); }
+GM_HLE_VOID(fn_2_19BAF0, A(0), WP_SIZE) { wp_turnToward(GM_PASS); }
+GM_HLE_VOID(fn_2_19BBC0, A(0), WP_SIZE) { wp_allWait(GM_PASS); }
+GM_HLE_VOID(fn_2_19BC20, A(0), WP_SIZE) { wp_leadAnmDone(GM_PASS); }
 GM_HLE_VOID(fn_2_19BC30, A(0), WP_SIZE) { wp_keepPlayerMode(GM_PASS); }
-GM_HLE_INT (fn_2_19BCD0, A(0), WP_SIZE) { wp_19bcd0(GM_PASS); }
-GM_HLE_VOID(fn_2_19BD60, A(0), WP_SIZE) { wp_19bd60(GM_PASS); }
-GM_HLE_VOID(fn_2_19BDE0, A(0), WP_SIZE) { wp_19bde0(GM_PASS); }
-GM_HLE_VOID(fn_2_19C030, A(0), WP_SIZE) { wp_19c030(GM_PASS); }
-GM_HLE_VOID(fn_2_19C110, A(0), WP_SIZE) { wp_19c110(GM_PASS); }
+GM_HLE_INT (fn_2_19BCD0, A(0), WP_SIZE) { wp_updateStar(GM_PASS); }
+GM_HLE_VOID(fn_2_19BD60, A(0), WP_SIZE) { wp_resetCamera(GM_PASS); }
+GM_HLE_VOID(fn_2_19BDE0, A(0), WP_SIZE) { wp_cameraTarget(GM_PASS); }
+GM_HLE_VOID(fn_2_19C030, A(0), WP_SIZE) { wp_cutWait(GM_PASS); }
+GM_HLE_VOID(fn_2_19C110, A(0), WP_SIZE) { wp_cutPointPos(GM_PASS); }
 GM_HLE_VOID(fn_2_19C1A0, A(0), WP_SIZE) { wp_processCutsceneCommand(GM_PASS); }
 GM_HLE_VOID(fn_2_19C210, A(0), WP_SIZE) { cs_begin(GM_PASS); }
 GM_HLE_VOID(fn_2_19D2A0, A(0), WP_SIZE) { cs_execute(GM_PASS); }
-GM_HLE_VOID(fn_2_19DF10, A(0), WP_SIZE) { wp_19df10(GM_PASS); }
-GM_HLE_INT (fn_2_19E0C0, A(0), WP_SIZE) { wp_19e0c0(GM_PASS); }
-GM_HLE_VOID(fn_2_19E1F0, A(0), WP_SIZE) { wp_19e1f0(GM_PASS); }
-GM_HLE_VOID(fn_2_19E3C0, A(0), WP_SIZE) { wp_19e3c0(GM_PASS); }
-GM_HLE_VOID(fn_2_19E430, A(0), WP_SIZE) { wp_19e430(GM_PASS); }
-GM_HLE_VOID(fn_2_19E560, A(0), WP_SIZE) { wp_19e560(GM_PASS); }
+GM_HLE_VOID(fn_2_19DF10, A(0), WP_SIZE) { wp_cutJumpToObj(GM_PASS); }
+GM_HLE_INT (fn_2_19E0C0, A(0), WP_SIZE) { wp_cutCourseIn(GM_PASS); }
+GM_HLE_VOID(fn_2_19E1F0, A(0), WP_SIZE) { wp_cutPipe(GM_PASS); }
+GM_HLE_VOID(fn_2_19E3C0, A(0), WP_SIZE) { wp_cutJumpStep(GM_PASS); }
+GM_HLE_VOID(fn_2_19E430, A(0), WP_SIZE) { wp_cutStarJump(GM_PASS); }
+GM_HLE_VOID(fn_2_19E560, A(0), WP_SIZE) { wp_cutJumpOnto(GM_PASS); }
 GM_HLE_VOID(fn_2_19E690, A(0), WP_SIZE) { wp_vf70(GM_PASS); }
 GM_HLE_INT (fn_2_19E9C0, A(0), WP_SIZE) { wp_vf74(GM_PASS); }
-GM_HLE_VOID(fn_2_19EB20, A(0), WP_SIZE) { wp_19eb20(GM_PASS); }
-GM_HLE_VOID(fn_2_19EC00, A(0), WP_SIZE) { wp_19ec00(GM_PASS); }
-GM_HLE_VOID(fn_2_19ECB0, A(0), WP_SIZE) { wp_19ecb0(GM_PASS); }
-GM_HLE_VOID(fn_2_19ED50, A(0), WP_SIZE) { wp_19ed50(GM_PASS); }
+GM_HLE_VOID(fn_2_19EB20, A(0), WP_SIZE) { wp_cutFace(GM_PASS); }
+GM_HLE_VOID(fn_2_19EC00, A(0), WP_SIZE) { wp_cutWorld9(GM_PASS); }
+GM_HLE_VOID(fn_2_19ECB0, A(0), WP_SIZE) { wp_cutSound(GM_PASS); }
+GM_HLE_VOID(fn_2_19ED50, A(0), WP_SIZE) { wp_landEffect(GM_PASS); }
 GM_HLE_VOID(fn_2_19EDE0, A(0), WP_SIZE) { wp_nop1(GM_PASS); }
 GM_HLE_INT (fn_2_19EDF0, A(0), WP_SIZE) { wp_true(GM_PASS); }
-GM_HLE_VOID(fn_2_19EE00, A(0), WP_SIZE) { wp_19ee00(GM_PASS); }
-GM_HLE_INT (fn_2_19EF20, A(0), WP_SIZE) { wp_19ef20(GM_PASS); }
+GM_HLE_VOID(fn_2_19EE00, A(0), WP_SIZE) { wp_cutSetJump(GM_PASS); }
+GM_HLE_INT (fn_2_19EF20, A(0), WP_SIZE) { wp_cutStarStep(GM_PASS); }
 GM_HLE_VOID(fn_2_19F120, A(0), WP_SIZE) { wp_vf80(GM_PASS); }
 GM_HLE_VOID(fn_2_19F140, A(0), WP_SIZE) { wp_vf78(GM_PASS); }
 GM_HLE_INT (fn_2_19F1A0, A(0), WP_SIZE) { wp_vf7C(GM_PASS); }
 GM_HLE_INT (fn_2_19F200, A(0), WP_SIZE) { wp_reached(GM_PASS); }
-GM_HLE_VOID(fn_2_19F270, A(0), WP_SIZE) { wp_19f270(GM_PASS); }
-GM_HLE_VOID(fn_2_19F390, A(0), WP_SIZE) { wp_19f390(GM_PASS); }
+GM_HLE_VOID(fn_2_19F270, A(0), WP_SIZE) { wp_cutCourseName(GM_PASS); }
+GM_HLE_VOID(fn_2_19F390, A(0), WP_SIZE) { wp_cutMapEntry(GM_PASS); }
 GM_HLE_VOID(fn_2_19F3D4, A(0), WP_SIZE) { wp_nop2(GM_PASS); }
-GM_HLE_VOID(fn_2_19F3E0, A(0), WP_SIZE) { wp_19f3e0(GM_PASS); }
-GM_HLE_VOID(fn_2_19F4D0, A(0), WP_SIZE) { wp_19f4d0(GM_PASS); }
+GM_HLE_VOID(fn_2_19F3E0, A(0), WP_SIZE) { wp_cutReturn(GM_PASS); }
+GM_HLE_VOID(fn_2_19F4D0, A(0), WP_SIZE) { wp_cutFadeOut(GM_PASS); }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=wmplayer2)
    The functions that work on the object alone (the walk kind, the facing / angle fields, the
