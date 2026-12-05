@@ -6,6 +6,67 @@ without re-deriving it.
 
 ---
 
+## 2026-12-05 - Claude: stage 6 - the first menus merged (menu-charchange, menu-coin-course, menu-file)
+
+Three parallel branches from e2b17b1 (with the user's own commit dae7b88 on main_working in
+between): the character select, the Star Coin screen / continue / course clear / world map menu
+/ time up, and the file select / title / pairing / game over - 964 functions, 2,006 stage-6
+functions in all. Merged one after another; each branch moved functions out of the
+transliteration gm_bs_bases.c, so that file is taken from e2b17b1 without all three sides'
+moved functions (734), and the build lists and hle_funcs.txt take all three sections. Each
+worker's notes in `HANDOFF_menu-charchange.md`, `HANDOFF_menu-coin-course.md`,
+`HANDOFF_menu-file.md`.
+
+- **gm_verify.c**: `RT_GM_VERIFY=count:<list>` (from two of the branches, identical): runs the
+  natives once and counts which of the listed an input reaches. The list buffer grows from 16 KB
+  to 128 KB and a name's key from 96 to 512 characters: the list of every stage-6 function is
+  23,819 characters now, and 80 listed names are longer than the old key held (such a name was
+  never matched, so its native always ran even in an `orig:` run).
+- New directed tests (inert without their variable; tools/ab_inputs/README.md):
+  `RT_TEST_CHARSEL`, `RT_TEST_MENUS`, `RT_TEST_FILESEL`, `RT_TEST_LIVES`.
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 2,006>`, the
+whole list now matched): s_stock_quicksave identical over the whole input (53,222 fields, the
+save included - the workers' 480-s runs stopped before it) and identical to its baseline
+(32,314); the goal recipe identical (21,066); d_no_input identical (21,279) and identical to
+its baseline; the Windows compile of every changed file clean. The directed tests' A/Bs are the
+workers' (their handoffs).
+
+---
+
+## 2026-12-05 - Claude: stage 6 - the file select, its cards, the title, the pairing screen and the game over (menu-file)
+
+dDateFile_c, dDemoMessage_c, dDrawGame_c, dEasyPairing_c, dEventOpeningTitle_c, dFileSelect_c and
+dGameOver_c (d_basesNP, 0x8077CB20-0x8078984F) are native: 454 functions in gm_file_select.c,
+structured, their 75 states named from the StateIDs; 139 moved out of the transliteration. The
+title's opening check stays rt_menu.c's. `RT_TEST_FILESEL=<frames>` walks the file select's and
+the pairing screen's states, `RT_TEST_LIVES=<n>` makes a death a game over. Strict A/B identical on
+quicksave / 1-1 / no input / goal and with both tests.
+
+---
+
+## 2026-12-05 - Claude: stage 6 - the Star Coin screen, the continue, the course clear, the world map's menu and the time up (menu-coin-course)
+
+dCollectionCoin_c, dCollectionCoinBase_c, dCollectionCoinDate_c, dContinue_c, dCourseClear_c,
+dCourseSelectMenu_c and dCourseTimeUp_c (d_basesNP, 0x80773F70-0x8077CB1F) are native: 312
+functions in gm_coin_course.c, structured, their states named from the StateIDs; 131 moved out of
+the transliteration. `RT_TEST_MENUS=<frames>` opens the screens the stock menus don't;
+`RT_GM_VERIFY=count:<list>` counts which natives an input reaches. Strict A/B identical on
+quicksave / 1-1 / no input / goal and with the test.
+
+---
+
+## 2026-12-05 - Claude: stage 6 - the character select's layout classes (menu-charchange)
+
+dCharacterChangeIndicator_c, dCharacterChangeSelectArrow_c, dCharacterChangeSelectBase_c and
+dCharacterChangeSelectContents_c (d_basesNP, 0x8076D8C0-0x80773F6F) are native: 198 functions in
+gm_char_change.c, structured (no gotos), their states named from the StateIDs; 101 moved out of the
+transliteration. The roster's overrides (rt_chars.c) and the game setup's (rt_gamesetup.c) stay
+theirs. `RT_TEST_CHARSEL=<frames>` walks player 1's card through the base's states; strict A/B
+identical on quicksave / 1-1 / no input / goal and with the test.
+
+---
+
 ## 2026-12-05 - Claude: stage 6 - wm-rel-objects, wm-restructure, wm-coverage and wm-names merged
 
 Four more parallel branches, each from 6aefd7f, merged without conflicts (wm-rel-objects a

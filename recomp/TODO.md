@@ -43,7 +43,9 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     daWmSubPlayer_c and daWmStop_c (dCsvData_c, dWmDemoActor_c, dWmEnPath_c, dWmEnemy_c, dWmLib, the scene
     classes, dWmEffectManager_c: `gm_wm_*.c`, `gm_sc_stage.c`; done in parallel, the assignments
     in the user's local coordination notes, not in the repo); and the world map's REL objects (note block, Peach, Peach's castle, sand pillar, ...) - the
-    whole world map; next: the menus
+    whole world map; the menus' character select, Star Coin screen / continue / course clear /
+    world map menu / time up and file select / title / pairing / game over; next: the other menus
+    and the scenes (the user's local coordination notes)
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back

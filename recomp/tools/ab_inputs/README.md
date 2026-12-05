@@ -27,7 +27,13 @@
 > on the world map or at boot: s_stock_1-1 or s_stock_quicksave reach them. Code no input reaches: `RT_TEST_YOSHI=<color 0-3>`
 > (player 1 starts every area on a Yoshi), `RT_TEST_WORLD=<1-9>` (that world's map whatever the
 > save says), `RT_TEST_PLAYERS=<2-4>` (players 2..n in the game: the sub players walk) - inert
-> without the variable; details in HANDOFF_wm-coverage.md. Baseline for these: the same binary with
+> without the variable; details in HANDOFF_wm-coverage.md. The menus: `RT_TEST_CHARSEL=<frames>` (player 1's
+> character card steps through its 19 states), `RT_TEST_MENUS=<frames>` (opens the Star Coin
+> screen, the continue and the world map's menu), `RT_TEST_FILESEL=<frames>` (the file select and
+> the pairing screen step through their states, copy and delete included - on the run's own nand
+> copy), `RT_TEST_LIVES=<n>` (every player starts each area with n lives: 1 makes a death a game
+> over). Their wrappers are the classes' preExecutes: leave those out of an `orig:` list, or the
+> hook doesn't run in the PowerPC run (HANDOFF_menu-*.md). Baseline for these: the same binary with
 > `RT_GM_VERIFY=orig:<the functions>`.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with

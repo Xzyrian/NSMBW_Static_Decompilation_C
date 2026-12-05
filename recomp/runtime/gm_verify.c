@@ -30,7 +30,7 @@
 #include <signal.h>
 
 static int verify_mode = -1;                 /* -1 unknown, 0 off, 1 all, 2 listed, 3 all orig, 4 listed orig, 5 listed counted */
-static char verify_list[16384];
+static char verify_list[1 << 17];          /* (RT_GM_VERIFY lists of every stage-6 function run past 16 KB) */
 static int verify_fatal, verify_regs;
 
 int gm_verifying(void) {
@@ -67,7 +67,7 @@ void gm_verify(const char *name, ppc_context *ctx, uint8_t *base, gm_native_fn n
                const gptr *ranges, int nranges, int flags) {
     if (verify_mode == 3) { orig(ctx, base); return; }
     if (verify_mode == 2 || verify_mode == 4 || verify_mode == 5) {
-        char k[96]; snprintf(k, sizeof k, ",%s,", name);
+        char k[512]; snprintf(k, sizeof k, ",%s,", name);
         int listed = strstr(verify_list, k) != NULL;
         if (verify_mode == 5 && listed) {              /* (RT_GM_VERIFY=count:<list>: which of them run, with no second run to disturb them) */
             static int reg; if (!reg) { reg = 1; atexit(report); signal(SIGTERM, on_signal); signal(SIGINT, on_signal); }
