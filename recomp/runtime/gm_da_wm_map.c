@@ -11,7 +11,11 @@
  *
  * Converted from the recompiled bodies by a script, the branches restructured by a second one (no
  * PowerPC-branch gotos; jump tables as switches over CTR's case address, forward jumps out of loops
- * as flags), then named. Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
+ * as flags), then named. Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives.
+ * Names (wm-names): every function named by use (from NSMBW-Decomp where it has one); a comment
+ * that starts "probably" reads the function's calls and fields, not every branch of it. The
+ * main this-fields are #defines (AC_ / DA_ as gm_wm_demo_actor.c names them, the class's own by use).
+ */
 #include "gm_wm_actors.h"
 RT_STATE_FILE                                   /* (game code: its variables are part of a save state) */
 
@@ -38,6 +42,26 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define WM_SCENE_NO         0x8042A24Eu /* u8 dScWMap_c::m_SceneNo */
 #define WM_WORLD_NO         0x8042A24Du /* u8 dScWMap_c::m_WorldNo */
 
+/* the fields: dBaseActor_c / dWmDemoActor_c's (named as gm_wm_demo_actor.c names them) and the
+   class's own, by use (wm-names) */
+#define AC_VTABLE           96          /* (dBase_c's vtable pointer) */
+#define AC_POS              172         /* mVec3_c mPos */
+#define AC_SCALE            220         /* mVec3_c mScale */
+#define AC_ANG_X            256         /* s16 mAngle.x (.y + 2, .z + 4) */
+#define AC_ANG_Y            258         /* s16 mAngle.y */
+#define DA_CUT_END          313         /* bool dWmDemoActor_c::mIsCutEnd */
+#define NL_COUNT            160         /* a name list (16 x 10 bytes): its count */
+#define NL_CUR              164         /* ..its current entry (by use) */
+#define MA_STATE            548         /* the state: an index into the table at 0x8093CA08 (by use) */
+#define MP_OPEN_A           12672       /* the routes the course just cleared opens: a name list (by use) */
+#define MP_OPEN_C           13008       /* the third: the animations started (by use) */
+#define MP_MODE             13176       /* the mode: 0 start, 1 demo (the table at 0x8093CA28, by use) */
+#define MP_OPENING          13180       /* 1 while the opening plays (by use) */
+#define MP_OPEN_FLAG        13188       /* u8 (by use) */
+#define MP_WORLD            13192       /* the world (by use) */
+#define MP_CUR_IDX          13196       /* int currIdx: the current map (NSMBW-Decomp) */
+#define MP_MAP_COUNT        13200       /* the number of maps (by use) */
+
 /* 0x808DE630: the profile's build (WM_MANTA): new daWmManta_c (552 bytes) */
 static void ma_build(GM_CTX) {
     I2_FN(0x808DE630u);
@@ -48,15 +72,15 @@ static void ma_build(GM_CTX) {
     }
 }
 
-/* 0x808DE660: (by use) */
-static void ma_170eb0(GM_CTX) {
+/* 0x808DE660: daWmManta_c::daWmManta_c (by use): dWmDemoActor_c(), the vtable, the heap allocator, the model */
+static void ma_ctor(GM_CTX) {
     I2_FN(0x808DE660u);
     NV_R(31, R(3));
     BL(0x808DE678u, hle_fn_800F5FD0);
     R(4) = 0x80980000u;
     R(3) = R(31) + 392;
     R(4) = R(4) + 17968;
-    gm_set_u32(R(31) + 96, R(4));
+    gm_set_u32(R(31) + AC_VTABLE, R(4));
     BL(0x808DE68Cu, __ct__16dHeapAllocator_cFv_80069020);
     R(0) = 0;
     gm_set_u32(R(31) + 420, R(0));
@@ -118,10 +142,10 @@ static void ma_create(GM_CTX) {
     NV_R(31, R(3));
     BL(0x808DE7A8u, hle_fn_2_171120);
     R(4) = 0x80940000u;
-    LFS(3, R(31) + 172);
-    LFS(2, R(31) + 176);
+    LFS(3, R(31) + AC_POS);
+    LFS(2, R(31) + AC_POS + 4);
     R(3) = R(31);
-    LFS(1, R(31) + 180);
+    LFS(1, R(31) + AC_POS + 8);
     LFS(0, F_250);
     STFS(R(31) + 296, 3);
     STFS(R(31) + 300, 2);
@@ -144,14 +168,14 @@ static void ma_execute(GM_CTX) {
     NV_R(31, gm_u32(CS_SEQ_MNG_P));
     R(3) = R(31);
     BL(0x808DE828u, hle_GetCutName__11dCsSeqMng_cFv);
-    R(12) = gm_u32(R(30) + 96);
+    R(12) = gm_u32(R(30) + AC_VTABLE);
     R(4) = R(3);
     R(3) = R(30);
     R(5) = gm_u8(R(31) + 356);
     R(12) = gm_u32(R(12) + 96);
     ctx->ctr = R(12);
     { ctx->lr = 0x808DE844u; ppc_call_indirect(ctx, base, ctx->ctr); }
-    R(0) = gm_u32(R(30) + 548);
+    R(0) = gm_u32(R(30) + MA_STATE);
     R(4) = 0x80940000u;
     R(4) = R(4) - 13816;
     R(3) = R(30);
@@ -180,8 +204,8 @@ static void ma_doDelete(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808DE8D0: (by use) */
-static void ma_171120(GM_CTX) {
+/* 0x808DE8D0: the model "togezo" (g3d/togezo.brres) on a frame heap (by use) */
+static void ma_createModel(GM_CTX) {
     I2_FN(0x808DE8D0u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80370000u;
@@ -218,18 +242,18 @@ static void ma_171120(GM_CTX) {
     BL(0x808DE964u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
 }
 
-/* 0x808DE980: (by use) */
-static void ma_1711d0(GM_CTX) {
+/* 0x808DE980: (this, model): the model's matrix from the position and angle, its scale, calcWorld (by use) */
+static void ma_calcModel(GM_CTX) {
     I2_FN(0x808DE980u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(4));
     NV_R(30, R(3));
-    LFS(3, R(3) + 180);
-    LFS(2, R(3) + 176);
-    LFS(1, R(3) + 172);
-    R(5) = (int16_t)ld16(base, (R(3) + 256));
-    R(4) = (int16_t)ld16(base, (R(3) + 258));
-    R(0) = (int16_t)ld16(base, (R(3) + 260));
+    LFS(3, R(3) + AC_POS + 8);
+    LFS(2, R(3) + AC_POS + 4);
+    LFS(1, R(3) + AC_POS);
+    R(5) = (int16_t)ld16(base, (R(3) + AC_ANG_X));
+    R(4) = (int16_t)ld16(base, (R(3) + AC_ANG_Y));
+    R(0) = (int16_t)ld16(base, (R(3) + AC_ANG_X + 4));
     R(3) = R(3) + 124;
     STFS(sp + 28, 1);
     STFS(sp + 32, 2);
@@ -260,43 +284,43 @@ static void ma_1711d0(GM_CTX) {
     BL(0x808DEA24u, hle_calcWorld__Q23m3d5mdl_cFb);
 }
 
-/* 0x808DEA40: (by use) */
-static void ma_171290(GM_CTX) {
+/* 0x808DEA40: the scale 1.8 each way, then the wait state (by use) */
+static void ma_initScale(GM_CTX) {
     R(4) = 0x80940000u;
     LFS(0, F_1_8);
-    STFS(R(3) + 220, 0);
-    STFS(R(3) + 224, 0);
-    STFS(R(3) + 228, 0);
+    STFS(R(3) + AC_SCALE, 0);
+    STFS(R(3) + AC_SCALE + 4, 0);
+    STFS(R(3) + AC_SCALE + 8, 0);
     hle_fn_2_1712B0(ctx, base); return;
 }
 
-/* 0x808DEA60: (by use) */
-static void ma_1712b0(GM_CTX) {
+/* 0x808DEA60: the state (+ 548) 0: the wait (its table at 0x8093CA08) (by use) */
+static void ma_setStateWait(GM_CTX) {
     R(0) = 0;
-    gm_set_u32(R(3) + 548, R(0));
+    gm_set_u32(R(3) + MA_STATE, R(0));
 }
 
-/* 0x808DEA70: (by use) */
-static void ma_1712c0(GM_CTX) {
+/* 0x808DEA70: the wait state (empty) (by use) */
+static void ma_stateWait(GM_CTX) {
     return;
 }
 
 /* 0x808DEA80: daWmManta_c::processCutsceneCommand (vtable) */
 static void ma_processCutsceneCommand(GM_CTX) {
     if (CMPS(R(4), -1) == 0) return;
-    R(12) = gm_u32(R(3) + 96);
+    R(12) = gm_u32(R(3) + AC_VTABLE);
     R(12) = gm_u32(R(12) + 104);
     ctx->ctr = R(12);
     { ppc_call_indirect(ctx, base, ctx->ctr); return; }
 }
 
-/* 0x808DEA98: (by use) */
-static void ma_1712e8(GM_CTX) {
+/* 0x808DEA98: (empty; no reference to it found) (by use) */
+static void ma_empty(GM_CTX) {
     return;
 }
 
-/* 0x808DEAA0: (by use) */
-static void ma_1712f0(GM_CTX) {
+/* 0x808DEAA0: the map's model count: 1 if the model "CS_W<world>" exists, otherwise how many of "CS_W<world>a", "..b" .. do (by use) */
+static void mp_subMapCount(GM_CTX) {
     I2_FN(0x808DEAA0u);
     gptr sp = gm_frame_sp;
     R(4) = 16;
@@ -348,8 +372,8 @@ static void ma_1712f0(GM_CTX) {
     }
 }
 
-/* 0x808DEB80: (by use) */
-static void ma_1713d0(GM_CTX) {
+/* 0x808DEB80: daWmMap_c::GetCurrentWorld (NSMBW-Decomp, unofficial): dScWMap_c::m_WorldNo */
+static void mp_GetCurrentWorld(GM_CTX) {
     R(3) = 0x80430000u;
     R(3) = gm_u8(R(3) - 23987);
 }
@@ -373,7 +397,7 @@ static void mp_ctor(GM_CTX) {
     R(4) = 0x80980000u;
     R(3) = R(31) + 388;
     R(4) = R(4) + 18744;
-    gm_set_u32(R(31) + 96, R(4));
+    gm_set_u32(R(31) + AC_VTABLE, R(4));
     BL(0x808DEBFCu, __ct__16dHeapAllocator_cFv_80069020);
     R(4) = 0x808E0000u;
     R(5) = 0x800F0000u;
@@ -404,8 +428,8 @@ static void mp_ctor(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808DEC80: (by use) */
-static void mp_1714d0(GM_CTX) {
+/* 0x808DEC80: a map model's constructor (3064 bytes, four at + 416): its m3d::mdl_c, three allocators, 16 animations of 72 bytes, the member at + 2012 (by use) */
+static void mp_mapModel_ctor(GM_CTX) {
     I2_FN(0x808DEC80u);
     R(4) = 0x80320000u;
     R(4) = R(4) - 17480;
@@ -457,8 +481,8 @@ static void mp_1714d0(GM_CTX) {
     gm_set_u32(R(29) + 2012, R(4));
 }
 
-/* 0x808DED80: (by use) */
-static void mp_1715d0(GM_CTX) {
+/* 0x808DED80: a map model's animation (72 bytes): its m3d::fanm_c at + 16 (by use) */
+static void mp_mapAnm_ctor(GM_CTX) {
     I2_FN(0x808DED80u);
     NV_R(31, R(3) + 16);
     NV_R(30, R(3));
@@ -470,8 +494,8 @@ static void mp_1715d0(GM_CTX) {
     gm_set_u32(R(31) + 0, R(4));
 }
 
-/* 0x808DEDD0: (by use) */
-static void mp_171620(GM_CTX) {
+/* 0x808DEDD0: its destructor (this, flags) (by use) */
+static void mp_mapAnm_dtor(GM_CTX) {
     I2_FN(0x808DEDD0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(4));
@@ -491,8 +515,8 @@ static void mp_171620(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x808DEE30: a member function in the table at 0x809849A8 (entry 2, by use) */
-static void mp_mf2(GM_CTX) {
+/* 0x808DEE30: the destructor (this, flags) of a map model's member at + 2012 (vtable 0x809849C0) (by use) */
+static void mp_mapModelPart_dtor(GM_CTX) {
     I2_FN(0x808DEE30u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
@@ -504,8 +528,8 @@ static void mp_mf2(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808DEE70: (by use) */
-static void mp_1716c0(GM_CTX) {
+/* 0x808DEE70: dCsvData_c's constructor, inline (four at + 13204, 91,416 bytes each): the vtable 0x8031BE20, + 12 / + 16 / + 20 cleared (by use) */
+static void mp_csvData_ctor(GM_CTX) {
     R(4) = 0x80320000u;
     R(0) = 0;
     R(4) = R(4) - 16864;
@@ -515,8 +539,8 @@ static void mp_1716c0(GM_CTX) {
     gm_set_u32(R(3) + 20, R(0));
 }
 
-/* 0x808DEE90: (by use) */
-static void mp_1716e0(GM_CTX) {
+/* 0x808DEE90: dWmConnect_c's constructor, inline (four at + 0x5C7F4, 16,136 bytes each): the vtable 0x809849A8, its 192 points of 84 bytes (by use) */
+static void mp_connect_ctor(GM_CTX) {
     I2_FN(0x808DEE90u);
     R(6) = 0x80980000u;
     R(4) = 0x808E0000u;
@@ -533,15 +557,15 @@ static void mp_1716e0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808DEEF0: (by use) */
-static void mp_171740(GM_CTX) {
+/* 0x808DEEF0: a dWmConnect_c point's constructor: its vtable 0x809849B4 (by use) */
+static void mp_point_ctor(GM_CTX) {
     R(4) = 0x80980000u;
     R(4) = R(4) + 18868;
     gm_set_u32(R(3) + 0, R(4));
 }
 
-/* 0x808DEF00: a member function in the table at 0x809849A8 (entry 1, by use) */
-static void mp_mf1(GM_CTX) {
+/* 0x808DEF00: a dWmConnect_c point's destructor (this, flags) (by use) */
+static void mp_point_dtor(GM_CTX) {
     I2_FN(0x808DEF00u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
@@ -553,8 +577,8 @@ static void mp_mf1(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808DEF40: a member function in the table at 0x809849A8 (entry 0, by use) */
-static void mp_mf0(GM_CTX) {
+/* 0x808DEF40: dWmConnect_c's destructor (this, flags): its points destroyed (by use) */
+static void mp_connect_dtor(GM_CTX) {
     I2_FN(0x808DEF40u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(4));
@@ -649,25 +673,25 @@ static void mp_create(GM_CTX) {
     STFS(R(4) - 15108, 1);
     STFS(R(4) - 15104, 1);
     STFS(R(4) - 15100, 1);
-    STFS(R(3) + 172, 0);
-    STFS(R(3) + 176, 0);
-    STFS(R(3) + 180, 0);
+    STFS(R(3) + AC_POS, 0);
+    STFS(R(3) + AC_POS + 4, 0);
+    STFS(R(3) + AC_POS + 8, 0);
     BL(0x808DF10Cu, hle_fn_2_1713D0);
     R(0) = R(3) & 0xFFu;
-    gm_set_u32(R(29) + 13192, R(0));
+    gm_set_u32(R(29) + MP_WORLD, R(0));
     R(3) = 0x80430000u;
     R(0) = gm_u8(WM_SCENE_NO);
-    gm_set_u32(R(29) + 13196, R(0));
+    gm_set_u32(R(29) + MP_CUR_IDX, R(0));
     BL(0x808DF124u, hle_fn_2_1712F0);
     NV_R(31, R(29) + 13204);
-    gm_set_u32(R(29) + 13200, R(3));
+    gm_set_u32(R(29) + MP_MAP_COUNT, R(3));
     NV_R(25, R(31));
     NV_R(26, 0);
     for (;;) {
-        R(0) = gm_u32(R(29) + 13200);
+        R(0) = gm_u32(R(29) + MP_MAP_COUNT);
         if (CMPS(R(26), R(0)) >= 0) break;
         GM_LOOP();
-        R(4) = gm_u32(R(29) + 13192);
+        R(4) = gm_u32(R(29) + MP_WORLD);
         R(3) = R(25);
         R(5) = R(26);
         BL(0x808DF148u, hle_fn_800F35A0);
@@ -688,10 +712,10 @@ static void mp_create(GM_CTX) {
     NV_R(27, R(30));
     NV_R(24, 0);
     for (;;) {
-        R(0) = gm_u32(R(29) + 13200);
+        R(0) = gm_u32(R(29) + MP_MAP_COUNT);
         if (CMPS(R(24), R(0)) >= 0) break;
         GM_LOOP();
-        R(4) = gm_u32(R(29) + 13192);
+        R(4) = gm_u32(R(29) + MP_WORLD);
         R(3) = R(27);
         R(5) = R(24);
         BL(0x808DF1A4u, fn_800EE470);
@@ -780,7 +804,7 @@ static void mp_create(GM_CTX) {
     NV_R(21, 0);
     NV_R(27, R(27) - 14348);
     for (;;) {
-        R(0) = gm_u32(R(29) + 13200);
+        R(0) = gm_u32(R(29) + MP_MAP_COUNT);
         if (CMPS(R(21), R(0)) >= 0) break;
         GM_LOOP();
         R(3) = R(31);
@@ -807,7 +831,7 @@ static void mp_create(GM_CTX) {
     BL(0x808DF350u, hle_fn_2_173C50);
     NV_R(21, 0);
     for (;;) {
-        R(0) = gm_u32(R(29) + 13200);
+        R(0) = gm_u32(R(29) + MP_MAP_COUNT);
         if (CMPS(R(21), R(0)) >= 0) break;
         GM_LOOP();
         R(3) = R(30);
@@ -832,18 +856,18 @@ static void mp_execute(GM_CTX) {
     R(4) = 0x80940000u;
     R(4) = R(4) - 13784;
     NV_R(31, R(3));
-    R(0) = gm_u32(R(3) + 13176);
+    R(0) = gm_u32(R(3) + MP_MODE);
     R(0) = ((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
     BL(0x808DF3DCu, __ptmf_scall_802DCBFC);
-    R(0) = gm_u32(R(31) + 13196);
+    R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
     BL(0x808DF3F4u, fn_800EFC70);
     R(3) = R(31);
     BL(0x808DF3FCu, hle_fn_2_175A90);
-    R(0) = gm_u32(R(31) + 13196);
+    R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
@@ -860,7 +884,7 @@ static void mp_draw(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(R(4) - 15296);
     BL(0x808DF450u, fn_800F2470);
-    R(0) = gm_u32(R(31) + 13196);
+    R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
@@ -874,25 +898,25 @@ static void mp_doDelete(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808DF490: + 13176 = 0 (by use) */
-static void mp_clear13176(GM_CTX) {
+/* 0x808DF490: the mode (+ 13176) 0: the start (by use) */
+static void mp_setModeStart(GM_CTX) {
     R(0) = 0;
-    gm_set_u32(R(3) + 13176, R(0));
+    gm_set_u32(R(3) + MP_MODE, R(0));
 }
 
-/* 0x808DF4A0: (by use) */
-static void mp_171cf0(GM_CTX) {
+/* 0x808DF4A0: mode 0 (the table at 0x8093CA28): straight to mode 1 (by use) */
+static void mp_modeStart(GM_CTX) {
     hle_fn_2_171D00(ctx, base); return;
 }
 
-/* 0x808DF4B0: + 13176 = 1 (by use) */
-static void mp_set13176(GM_CTX) {
+/* 0x808DF4B0: the mode (+ 13176) 1: the demo (by use) */
+static void mp_setModeDemo(GM_CTX) {
     R(0) = 1;
-    gm_set_u32(R(3) + 13176, R(0));
+    gm_set_u32(R(3) + MP_MODE, R(0));
 }
 
-/* 0x808DF4C0: (by use) */
-static void mp_171d10(GM_CTX) {
+/* 0x808DF4C0: mode 1, each frame: the current cut's map work - the routes a clear opens, the camera, the pipes, the map's actors (by use) */
+static void mp_modeDemo(GM_CTX) {
     I2_FN(0x808DF4C0u);
     gptr sp = gm_frame_sp;
     R(4) = 0x80430000u;
@@ -938,19 +962,19 @@ static void mp_171d10(GM_CTX) {
                         BL(0x808DF548u, hle_fn_2_172FC0);
                         if (CMPS(R(3), 0) != 0) {
                             NV_R(29, 1);
-                            gm_set_u32(R(30) + 13180, R(29));
+                            gm_set_u32(R(30) + MP_OPENING, R(29));
                             R(3) = R(30);
                             BL(0x808DF560u, hle_fn_2_173000);
                             R(3) = R(30);
                             BL(0x808DF568u, hle_fn_2_1730C0);
-                            gm_set_u8(R(30) + 13188, (uint8_t)R(29));
+                            gm_set_u8(R(30) + MP_OPEN_FLAG, (uint8_t)R(29));
                         } else {
                             R(0) = 0;
-                            gm_set_u8(R(30) + 13188, (uint8_t)R(0));
+                            gm_set_u8(R(30) + MP_OPEN_FLAG, (uint8_t)R(0));
                         }
                     }
                 } else {
-                    R(0) = gm_u32(R(30) + 13196);
+                    R(0) = gm_u32(R(30) + MP_CUR_IDX);
                     R(4) = 0x80320000u;
                     R(4) = R(4) - 13904;
                     R(3) = R(30) + 0x70000u;
@@ -1024,7 +1048,7 @@ static void mp_171d10(GM_CTX) {
             }
             R(3) = R(30);
             BL(0x808DF714u, hle_fn_2_175BE0);
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             NV_R(29, R(3));
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
@@ -1040,7 +1064,7 @@ static void mp_171d10(GM_CTX) {
             if (CMPS(R(29), 0) == 0) {
                 return;
             }
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
@@ -1064,7 +1088,7 @@ static void mp_171d10(GM_CTX) {
                 R(6) = 1;
                 BL(0x808DF7A0u, hle_fn_2_173DD0);
             }
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
@@ -1076,7 +1100,7 @@ static void mp_171d10(GM_CTX) {
             if (CMPS(R(0), 0) != 0) {
                 return;
             }
-            R(12) = gm_u32(R(30) + 96);
+            R(12) = gm_u32(R(30) + AC_VTABLE);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
@@ -1084,12 +1108,12 @@ static void mp_171d10(GM_CTX) {
             return;
         }
         R(0) = 1;
-        gm_set_u8(R(30) + 313, (uint8_t)R(0));
+        gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
         return;
     }
-    R(0) = gm_u8(R(30) + 13188);
+    R(0) = gm_u8(R(30) + MP_OPEN_FLAG);
     if (CMPS(R(0), 0) != 0) {
-        R(0) = gm_u32(R(30) + 13180);
+        R(0) = gm_u32(R(30) + MP_OPENING);
         if (CMPS(R(0), 0) != 0) {
             if (CMPS(R(0), 1) == 0) {
                 R(3) = R(30);
@@ -1098,7 +1122,7 @@ static void mp_171d10(GM_CTX) {
                     return;
                 }
                 R(0) = 1;
-                gm_set_u8(R(30) + 313, (uint8_t)R(0));
+                gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
                 return;
             }
             return;
@@ -1109,15 +1133,15 @@ static void mp_171d10(GM_CTX) {
             return;
         }
         R(0) = 1;
-        gm_set_u32(R(30) + 13180, R(0));
+        gm_set_u32(R(30) + MP_OPENING, R(0));
         return;
     }
     R(0) = 1;
-    gm_set_u8(R(30) + 313, (uint8_t)R(0));
+    gm_set_u8(R(30) + DA_CUT_END, (uint8_t)R(0));
 }
 
-/* 0x808DF810: (by use) */
-static void mp_172060(GM_CTX) {
+/* 0x808DF810: whether the course just played (dInfo_c + 84) is first cleared now and opens something: not of type 5 / 7 / 9, not an airship cleared with the airship elsewhere, not 0x25 in world 8 (by use) */
+static void mp_isNewClear(GM_CTX) {
     I2_FN(0x808DF810u);
     R(4) = 0x80430000u;
     NV_R(29, R(3));
@@ -1136,14 +1160,14 @@ static void mp_172060(GM_CTX) {
                 R(3) = 0;
                 return;
             }
-            R(3) = gm_u32(R(29) + 13192);
+            R(3) = gm_u32(R(29) + MP_WORLD);
             R(4) = R(30);
             BL(0x808DF888u, hle_fn_800FD310);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = 0;
                 return;
             }
-            R(3) = gm_u32(R(29) + 13192);
+            R(3) = gm_u32(R(29) + MP_WORLD);
             if (CMPS(R(3), 7) == 0) {
                 if (CMPU(R(30), 0x25u) == 0) {
                     R(3) = 0;
@@ -1154,7 +1178,7 @@ static void mp_172060(GM_CTX) {
             R(4) = R(30);
             BL(0x808DF8C0u, hle_IsCourseFirstOmoteClear__6dWmLibFiii);
             if (CMPS(R(3), 0) == 0) {
-                R(3) = gm_u32(R(29) + 13192);
+                R(3) = gm_u32(R(29) + MP_WORLD);
                 R(4) = R(30);
                 R(5) = gm_u32(R(31) + 68);
                 BL(0x808DF8D8u, hle_IsCourseFirstUraClear__6dWmLibFiii);
@@ -1170,20 +1194,20 @@ static void mp_172060(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x808DF910: (by use) */
-static void mp_172160(GM_CTX) {
+/* 0x808DF910: (this, point, k): whether point's neighbour k exists (by use) */
+static void mp_hasNeighbour(GM_CTX) {
     I2_FN(0x808DF910u);
     gptr sp = gm_frame_sp;
     R(6) = 0x10000u;
     R(0) = R(6) + 25880;
     NV_R(31, R(5));
     NV_R(30, R(3));
-    R(7) = gm_u32(R(3) + 13196);
+    R(7) = gm_u32(R(3) + MP_CUR_IDX);
     R(0) = ((int32_t)R(7) * (int32_t)R(0));
     R(3) = R(3) + R(0);
     R(3) = R(3) + 13204;
     BL(0x808DF948u, hle_fn_800F56B0);
-    R(0) = gm_u32(R(30) + 13196);
+    R(0) = gm_u32(R(30) + MP_CUR_IDX);
     R(6) = R(30) + 0x60000u;
     R(4) = R(3);
     R(5) = R(31);
@@ -1198,19 +1222,19 @@ static void mp_172160(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0x1u;
 }
 
-/* 0x808DF990: (by use) */
-static void mp_1721e0(GM_CTX) {
+/* 0x808DF990: (this, point, k): point's neighbour k (dWmConnect_c), 0 (by use) */
+static void mp_neighbour(GM_CTX) {
     I2_FN(0x808DF990u);
     R(6) = 0x10000u;
     R(0) = R(6) + 25880;
     NV_R(31, R(5));
     NV_R(30, R(3));
-    R(7) = gm_u32(R(3) + 13196);
+    R(7) = gm_u32(R(3) + MP_CUR_IDX);
     R(0) = ((int32_t)R(7) * (int32_t)R(0));
     R(3) = R(3) + R(0);
     R(3) = R(3) + 13204;
     BL(0x808DF9C8u, hle_fn_800F56B0);
-    R(0) = gm_u32(R(30) + 13196);
+    R(0) = gm_u32(R(30) + MP_CUR_IDX);
     R(6) = R(30) + 0x60000u;
     R(4) = R(3);
     R(5) = R(31);
@@ -1220,13 +1244,13 @@ static void mp_1721e0(GM_CTX) {
     BL(0x808DF9E8u, hle_fn_800F3270);
 }
 
-/* 0x808DFA00: (by use) */
-static void mp_172250(GM_CTX) {
+/* 0x808DFA00: (this, point, k): whether the route to point's neighbour k is open - a route of one of the maps between the two points whose courses are cleared and whose switch allows it (by use) */
+static void mp_isLinkOpen(GM_CTX) {
     I2_FN(0x808DFA00u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
     R(6) = 0x10000u;
-    R(7) = gm_u32(R(3) + 13196);
+    R(7) = gm_u32(R(3) + MP_CUR_IDX);
     R(0) = R(6) + 25880;
     NV_R(27, R(3));
     R(0) = ((int32_t)R(7) * (int32_t)R(0));
@@ -1234,7 +1258,7 @@ static void mp_172250(GM_CTX) {
     R(3) = R(3) + R(0);
     R(3) = R(3) + 13204;
     BL(0x808DFA38u, hle_fn_800F56B0);
-    R(0) = gm_u32(R(27) + 13196);
+    R(0) = gm_u32(R(27) + MP_CUR_IDX);
     NV_R(30, R(3));
     R(3) = R(27) + 0x60000u;
     R(5) = R(19);
@@ -1255,7 +1279,7 @@ static void mp_172250(GM_CTX) {
     NV_R(28, 0);
     NV_R(23, 0);
     for (;;) {
-        R(0) = gm_u32(R(27) + 13200);
+        R(0) = gm_u32(R(27) + MP_MAP_COUNT);
         if (CMPS(R(23), R(0)) >= 0) break;
         GM_LOOP();
         NV_R(22, 0);
@@ -1327,7 +1351,7 @@ static void mp_172250(GM_CTX) {
     NV_R(25, R(27));
     NV_R(20, 0);
     for (;;) {
-        R(0) = gm_u32(R(27) + 13200);
+        R(0) = gm_u32(R(27) + MP_MAP_COUNT);
         if (CMPS(R(20), R(0)) >= 0) break;
         GM_LOOP();
         NV_R(21, 0);
@@ -1399,7 +1423,7 @@ static void mp_172250(GM_CTX) {
     NV_R(26, R(27));
     NV_R(19, 0);
     for (;;) {
-        R(0) = gm_u32(R(27) + 13200);
+        R(0) = gm_u32(R(27) + MP_MAP_COUNT);
         if (CMPS(R(19), R(0)) >= 0) break;
         GM_LOOP();
         NV_R(20, 0);
@@ -1522,12 +1546,12 @@ static void mp_172250(GM_CTX) {
     R(11) = sp + 64;
 }
 
-/* 0x808DFE60: (by use) */
-static void mp_1726b0(GM_CTX) {
+/* 0x808DFE60: the map's enemies (WM_KURIBO, WM_PUKU, ... by world): their start points from dInfo_c's map enemy info or at random, their revival counts (by use) */
+static void mp_createEnemies(GM_CTX) {
     I2_FN(0x808DFE60u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 96;
-    R(0) = gm_u32(R(3) + 13192);
+    R(0) = gm_u32(R(3) + MP_WORLD);
     NV_R(24, R(3));
     NV_R(30, 0);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -1612,14 +1636,14 @@ static void mp_1726b0(GM_CTX) {
             }
         }
         if (!skip_14) {
-            R(4) = gm_u32(R(24) + 13192);
+            R(4) = gm_u32(R(24) + MP_WORLD);
             R(3) = R(29);
             R(5) = R(28);
             R(6) = sp + 24;
             BL(0x808DFF38u, hle_GetMapEnemyInfo__7dInfo_cFiiRQ27dInfo_c7enemy_s);
             NV_R(27, gm_u32(sp + 28));
             R(4) = R(28);
-            R(3) = gm_u32(R(24) + 13192);
+            R(3) = gm_u32(R(24) + MP_WORLD);
             BL(0x808DFF48u, hle_getEnemyRevivalCount__6dWmLibFii);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(26, R(3));
@@ -1628,7 +1652,7 @@ static void mp_1726b0(GM_CTX) {
                 BL(0x808DFF5Cu, hle_fn_800F7400);
                 if (CMPS(R(3), 0) != 0) {
                     NV_R(25, R(26) - 1);
-                    R(3) = gm_u32(R(24) + 13192);
+                    R(3) = gm_u32(R(24) + MP_WORLD);
                     R(4) = R(28);
                     R(5) = R(25);
                     BL(0x808DFF78u, hle_fn_800FC190);
@@ -1645,7 +1669,7 @@ static void mp_1726b0(GM_CTX) {
                         NV_R(21, R(3));
                         if (CR_BIT(ctx, 2)) {
                             if (CMPS(R(28), 1) == 0) {
-                                R(4) = gm_u32(R(24) + 13192);
+                                R(4) = gm_u32(R(24) + MP_WORLD);
                                 R(3) = R(29);
                                 R(6) = sp + 8;
                                 R(5) = 0;
@@ -1660,7 +1684,7 @@ static void mp_1726b0(GM_CTX) {
                                 NV_R(21, R(3) - R(0));
                             }
                         }
-                        R(4) = gm_u32(R(24) + 13192);
+                        R(4) = gm_u32(R(24) + MP_WORLD);
                         R(3) = R(29);
                         R(5) = R(28);
                         R(6) = 0;
@@ -1691,22 +1715,22 @@ static void mp_1726b0(GM_CTX) {
                                     GM_LOOP();
                                 }
                             }
-                            R(4) = gm_u32(R(24) + 13192);
+                            R(4) = gm_u32(R(24) + MP_WORLD);
                             R(3) = R(29);
                             R(5) = R(28);
                             R(6) = 0;
                             BL(0x808E0058u, hle_FUN_800bbc40__7dInfo_cFiii);
                         }
                     }
-                    R(4) = gm_u32(R(24) + 13192);
+                    R(4) = gm_u32(R(24) + MP_WORLD);
                     R(3) = R(29);
-                    R(6) = gm_u32(R(24) + 13196);
+                    R(6) = gm_u32(R(24) + MP_CUR_IDX);
                     R(5) = R(28);
                     R(7) = R(21);
                     BL(0x808E0070u, hle_SetMapEnemyInfo__7dInfo_cFiiii);
                 }
                 if (CMPU(R(31), 0x292u) == 0) {
-                    R(4) = gm_u32(R(24) + 13192);
+                    R(4) = gm_u32(R(24) + MP_WORLD);
                     R(3) = R(29);
                     R(5) = R(28);
                     R(6) = 0;
@@ -1747,7 +1771,7 @@ static void mp_1726b0(GM_CTX) {
     }
     BL(0x808E00F8u, hle_fn_800FC7F0);
     if (CMPS(R(3), 0) != 0) {
-        R(0) = gm_u32(R(24) + 13196);
+        R(0) = gm_u32(R(24) + MP_CUR_IDX);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0x80430000u;
             NV_R(21, 1);
@@ -1768,8 +1792,8 @@ static void mp_1726b0(GM_CTX) {
     R(11) = sp + 96;
 }
 
-/* 0x808E0160: (by use) */
-static void mp_1729b0(GM_CTX) {
+/* 0x808E0160: (this, kind): an enemy's start node - the saved one or a random one of the "F" nodes (by use) */
+static void mp_enemyStartNode(GM_CTX) {
     I2_FN(0x808E0160u);
     gptr sp = gm_frame_sp;
     R(6) = 0x80430000u;
@@ -1824,8 +1848,8 @@ static void mp_1729b0(GM_CTX) {
     }
 }
 
-/* 0x808E0260: (by use) */
-static void mp_172ab0(GM_CTX) {
+/* 0x808E0260: probably (this, ?, ?): a random point of the current map that is not a key point, has no course actor and suits the kind (by use) */
+static void mp_randomPoint(GM_CTX) {
     I2_FN(0x808E0260u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -1837,12 +1861,12 @@ static void mp_172ab0(GM_CTX) {
     NV_R(31, R(5));
     NV_R(28, R(6) + 25880);
     for (;;) {
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         R(0) = ((int32_t)R(0) * (int32_t)R(28));
         R(3) = R(29) + R(0);
         R(3) = gm_u32(R(3) + 13216);
         BL(0x808E02A4u, rndInt__8dGameComFUl_800B2EE0);
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         NV_R(26, R(3));
         R(4) = R(26);
         NV_R(25, 1);
@@ -1854,7 +1878,7 @@ static void mp_172ab0(GM_CTX) {
         if (CMPS(R(3), 1) == 0) {
             NV_R(25, 0);
         }
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         R(4) = R(26);
         R(0) = ((int32_t)R(0) * (int32_t)R(28));
         R(3) = R(29) + R(0);
@@ -1924,8 +1948,8 @@ static void mp_172ab0(GM_CTX) {
     R(3) = R(26);
 }
 
-/* 0x808E03C0: (by use) */
-static void mp_172c10(GM_CTX) {
+/* 0x808E03C0: a dWmEnemy_c's current path point (+ 1672, + 8), -1 while it revives (fn_800F87E0) (by use) */
+static void en_curPointIdx(GM_CTX) {
     I2_FN(0x808E03C0u);
     NV_R(31, R(3));
     BL(0x808E03D8u, hle_fn_800F87E0);
@@ -1937,8 +1961,8 @@ static void mp_172c10(GM_CTX) {
     }
 }
 
-/* 0x808E0410: (by use) */
-static void mp_172c60(GM_CTX) {
+/* 0x808E0410: a dWmEnemy_c's next path point: dWmEnPath_c (+ 388)::GetNextPointIdx (by use) */
+static void en_nextPointIdx(GM_CTX) {
     R(3) = R(3) + 388;
     hle_fn_800F71C0(ctx, base); return;
 }
@@ -2002,8 +2026,8 @@ static void mp_clearTable(GM_CTX) {
     gm_set_u32(R(3) + 164, R(0));
 }
 
-/* 0x808E04F0: (by use) */
-static void mp_172d40(GM_CTX) {
+/* 0x808E04F0: (list, name): name (10 bytes) added to a list of 16 (its count at + 160) (by use) */
+static void nl_add(GM_CTX) {
     I2_FN(0x808E04F0u);
     R(5) = 10;
     NV_R(31, R(3));
@@ -2016,8 +2040,8 @@ static void mp_172d40(GM_CTX) {
     gm_set_u32(R(31) + 160, R(0));
 }
 
-/* 0x808E0540: (by use) */
-static void mp_172d90(GM_CTX) {
+/* 0x808E0540: probably the three lists (+ 12672, + 12840, + 13008) of routes and points the course just cleared opens (by use) */
+static void mp_collectOpenings(GM_CTX) {
     I2_FN(0x808E0540u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
@@ -2055,7 +2079,7 @@ static void mp_172d90(GM_CTX) {
     R(3) = gm_u32(R(27) + 80);
     R(5) = sp + 8;
     R(0) = gm_u32(R(27) + 84);
-    NV_R(27, gm_u32(R(29) + 13196));
+    NV_R(27, gm_u32(R(29) + MP_CUR_IDX));
     R(3) = R(3) & 0xFFu;
     R(4) = R(0) & 0xFFu;
     BL(0x808E05BCu, hle_fn_800F9370);
@@ -2089,7 +2113,7 @@ static void mp_172d90(GM_CTX) {
         NV_R(26, R(26) + 1);
     }
     NV_R(27, 0x10000u);
-    R(3) = gm_u32(R(29) + 13196);
+    R(3) = gm_u32(R(29) + MP_CUR_IDX);
     R(0) = R(27) + 25880;
     R(4) = R(31);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
@@ -2103,7 +2127,7 @@ static void mp_172d90(GM_CTX) {
     for (;;) {
         if (CMPS(R(26), R(28)) >= 0) break;
         GM_LOOP();
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         R(4) = R(31);
         R(5) = R(30);
         R(6) = R(26);
@@ -2111,7 +2135,7 @@ static void mp_172d90(GM_CTX) {
         R(3) = R(29) + R(0);
         R(3) = R(3) + 13204;
         BL(0x808E0680u, hle_fn_800F5730);
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         NV_R(25, R(3));
         R(4) = R(25);
         R(0) = ((int32_t)R(0) * 3064);
@@ -2126,7 +2150,7 @@ static void mp_172d90(GM_CTX) {
         NV_R(26, R(26) + 1);
     }
     NV_R(28, 0x10000u);
-    R(3) = gm_u32(R(29) + 13196);
+    R(3) = gm_u32(R(29) + MP_CUR_IDX);
     R(0) = R(28) + 25880;
     R(4) = R(31);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
@@ -2140,7 +2164,7 @@ static void mp_172d90(GM_CTX) {
     for (;;) {
         if (CMPS(R(25), R(27)) >= 0) break;
         GM_LOOP();
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         R(4) = R(31);
         R(5) = R(30);
         R(6) = R(25);
@@ -2148,7 +2172,7 @@ static void mp_172d90(GM_CTX) {
         R(3) = R(29) + R(0);
         R(3) = R(3) + 13204;
         BL(0x808E0710u, hle_fn_800F59A0);
-        R(0) = gm_u32(R(29) + 13196);
+        R(0) = gm_u32(R(29) + MP_CUR_IDX);
         NV_R(26, R(3));
         R(4) = R(26);
         R(0) = ((int32_t)R(0) * 3064);
@@ -2165,9 +2189,9 @@ static void mp_172d90(GM_CTX) {
     R(11) = sp + 64;
 }
 
-/* 0x808E0770: (by use) */
-static void mp_172fc0(GM_CTX) {
-    R(0) = gm_u32(R(3) + 12832);
+/* 0x808E0770: whether one of the three lists is not empty (by use) */
+static void mp_hasOpenings(GM_CTX) {
+    R(0) = gm_u32(R(3) + MP_OPEN_A + NL_COUNT);
     if (CMPS(R(0), 0) == 0) {
         R(0) = gm_u32(R(3) + 13168);
         if (CMPS(R(0), 0) == 0) {
@@ -2181,8 +2205,8 @@ static void mp_172fc0(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808E07B0: (by use) */
-static void mp_173000(GM_CTX) {
+/* 0x808E07B0: probably each name of the third list (+ 13008): its animation on the current map model started (fn_800F0630) (by use) */
+static void mp_startOpenAnms(GM_CTX) {
     I2_FN(0x808E07B0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
@@ -2192,10 +2216,10 @@ static void mp_173000(GM_CTX) {
     NV_R(30, 0x80940000u);
     NV_R(31, 0x80940000u);
     for (;;) {
-        R(0) = gm_u32(R(27) + 13168);
+        R(0) = gm_u32(R(27) + MP_OPEN_C + NL_COUNT);
         if (CMPS(R(28), R(0)) >= 0) break;
         GM_LOOP();
-        R(0) = gm_u32(R(27) + 13196);
+        R(0) = gm_u32(R(27) + MP_CUR_IDX);
         R(4) = R(29);
         LFS(1, R(30) - 13792);
         R(0) = ((int32_t)R(0) * 3064);
@@ -2209,10 +2233,10 @@ static void mp_173000(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x808E0830: (by use) */
-static void mp_173080(GM_CTX) {
+/* 0x808E0830: probably whether the current map model's open animations are done (fn_800F0730 returns 0) (by use) */
+static void mp_openAnmsDone(GM_CTX) {
     I2_FN(0x808E0830u);
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
@@ -2221,8 +2245,8 @@ static void mp_173080(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x808E0870: (by use) */
-static void mp_1730c0(GM_CTX) {
+/* 0x808E0870: probably + 0x6C444 moved to + 0x6C448, + 0x6C444 cleared (by use) */
+static void mp_keepOpenFlag(GM_CTX) {
     R(4) = R(3) + 0x70000u;
     R(0) = 0;
     R(3) = gm_u32(R(4) - 15292);
@@ -2230,13 +2254,13 @@ static void mp_1730c0(GM_CTX) {
     gm_set_u32(R(4) - 15292, R(0));
 }
 
-/* 0x808E0890: (by use) */
-static void mp_1730e0(GM_CTX) {
+/* 0x808E0890: the route opening's step (a tail call) (by use) */
+static void mp_openDemo(GM_CTX) {
     hle_fn_2_1730F0(ctx, base); return;
 }
 
-/* 0x808E08A0: (by use) */
-static void mp_1730f0(GM_CTX) {
+/* 0x808E08A0: probably the route opening, step by step (the switch at 0x80984734): each route of the first list (+ 12672) shown, the stones, the camera, the sounds (by use) */
+static void mp_openDemoStep(GM_CTX) {
     I2_FN(0x808E08A0u);
     gptr sp = gm_frame_sp;
     R(6) = R(3) + 0x70000u;
@@ -2261,15 +2285,15 @@ static void mp_1730f0(GM_CTX) {
         for (;;) {
             if (CMPS(R(3), 0) != 0) break;
             GM_LOOP();
-            R(3) = gm_u32(R(30) + 12832);
-            R(4) = gm_u32(R(30) + 12836);
+            R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(0) = R(3) - 1;
             if (CMPS(R(4), R(0)) == 0) {
                 R(3) = 1;
                 return;
             }
             R(0) = R(4) + 1;
-            gm_set_u32(R(30) + 12836, R(0));
+            gm_set_u32(R(30) + MP_OPEN_A + NL_CUR, R(0));
             R(3) = R(30);
             BL(0x808E092Cu, hle_fn_2_173920);
         }
@@ -2462,7 +2486,7 @@ static void mp_1730f0(GM_CTX) {
             BL(0x808E0BB0u, hle_fn_2_173940);
             if (CMPS(R(3), 0) >= 0) {
                 R(4) = 0x10000u;
-                R(5) = gm_u32(R(30) + 13196);
+                R(5) = gm_u32(R(30) + MP_CUR_IDX);
                 R(0) = R(4) + 25880;
                 R(0) = ((int32_t)R(5) * (int32_t)R(0));
                 R(4) = R(3);
@@ -2482,8 +2506,8 @@ static void mp_1730f0(GM_CTX) {
             STFS(sp + 8, 0);
             STFS(sp + 12, 0);
             STFS(sp + 16, 0);
-            R(3) = gm_u32(R(30) + 13196);
-            R(0) = gm_u32(R(30) + 12836);
+            R(3) = gm_u32(R(30) + MP_CUR_IDX);
+            R(0) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(3) = ((int32_t)R(3) * 3064);
             R(0) = ((int32_t)R(0) * 10);
             R(3) = R(30) + R(3);
@@ -2556,7 +2580,7 @@ static void mp_1730f0(GM_CTX) {
         LFS(0, R(5) - 13756);
         R(4) = ((int32_t)R(0) * 3064);
         FS(1, F(1) - F(2));
-        R(0) = gm_u32(R(30) + 12836);
+        R(0) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(3) = R(3) + R(4);
         FS(31, F(0) / F(1));
         R(0) = ((int32_t)R(0) * 10);
@@ -2570,9 +2594,9 @@ static void mp_1730f0(GM_CTX) {
         R(12) = gm_u32(R(12) + 24);
         ctx->ctr = R(12);
         { ctx->lr = 0x808E0D2Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
-        R(3) = gm_u32(R(30) + 13196);
+        R(3) = gm_u32(R(30) + MP_CUR_IDX);
         FU(1) = FU(31);
-        R(0) = gm_u32(R(30) + 12836);
+        R(0) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(3) = ((int32_t)R(3) * 3064);
         R(0) = ((int32_t)R(0) * 10);
         R(3) = R(30) + R(3);
@@ -2584,8 +2608,8 @@ static void mp_1730f0(GM_CTX) {
             R(3) = 0;
             return;
         }
-        R(3) = gm_u32(R(30) + 12832);
-        R(4) = gm_u32(R(30) + 12836);
+        R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+        R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(0) = R(3) - 1;
         if (CMPS(R(4), R(0)) == 0) {
             R(4) = R(30) + 0x70000u;
@@ -2597,10 +2621,10 @@ static void mp_1730f0(GM_CTX) {
             return;
         }
         for (;;) {
-            R(4) = gm_u32(R(30) + 12836);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(3) = R(30);
             R(0) = R(4) + 1;
-            gm_set_u32(R(30) + 12836, R(0));
+            gm_set_u32(R(30) + MP_OPEN_A + NL_CUR, R(0));
             BL(0x808E0D9Cu, hle_fn_2_175540);
             if (CMPS(R(3), 0) != 0) {
                 R(4) = R(30) + 0x70000u;
@@ -2611,8 +2635,8 @@ static void mp_1730f0(GM_CTX) {
                 R(3) = 0;
                 return;
             }
-            R(3) = gm_u32(R(30) + 12832);
-            R(4) = gm_u32(R(30) + 12836);
+            R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(0) = R(3) - 1;
             if (CMPS(R(4), R(0)) == 0) break;
             GM_LOOP();
@@ -2627,7 +2651,7 @@ static void mp_1730f0(GM_CTX) {
     }
     case 0x808E0DE8u: {
         R(4) = gm_u32(R(3) + 13196);
-        R(0) = gm_u32(R(30) + 12836);
+        R(0) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(4) = ((int32_t)R(4) * 3064);
         R(3) = R(3) + R(4);
         R(0) = ((int32_t)R(0) * 10);
@@ -2639,8 +2663,8 @@ static void mp_1730f0(GM_CTX) {
             R(3) = 0;
             return;
         }
-        R(3) = gm_u32(R(30) + 12832);
-        R(4) = gm_u32(R(30) + 12836);
+        R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+        R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(0) = R(3) - 1;
         if (CMPS(R(4), R(0)) == 0) {
             R(4) = R(30) + 0x70000u;
@@ -2652,10 +2676,10 @@ static void mp_1730f0(GM_CTX) {
             return;
         }
         for (;;) {
-            R(4) = gm_u32(R(30) + 12836);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(3) = R(30);
             R(0) = R(4) + 1;
-            gm_set_u32(R(30) + 12836, R(0));
+            gm_set_u32(R(30) + MP_OPEN_A + NL_CUR, R(0));
             BL(0x808E0E54u, hle_fn_2_175540);
             if (CMPS(R(3), 0) != 0) {
                 R(4) = R(30) + 0x70000u;
@@ -2666,8 +2690,8 @@ static void mp_1730f0(GM_CTX) {
                 R(3) = 0;
                 return;
             }
-            R(3) = gm_u32(R(30) + 12832);
-            R(4) = gm_u32(R(30) + 12836);
+            R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(0) = R(3) - 1;
             if (CMPS(R(4), R(0)) == 0) break;
             GM_LOOP();
@@ -2682,7 +2706,7 @@ static void mp_1730f0(GM_CTX) {
     }
     case 0x808E0EA0u: {
         R(4) = gm_u32(R(3) + 13196);
-        R(0) = gm_u32(R(30) + 12836);
+        R(0) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(4) = ((int32_t)R(4) * 3064);
         R(3) = R(3) + R(4);
         R(0) = ((int32_t)R(0) * 10);
@@ -2694,8 +2718,8 @@ static void mp_1730f0(GM_CTX) {
             R(3) = 0;
             return;
         }
-        R(3) = gm_u32(R(30) + 12832);
-        R(4) = gm_u32(R(30) + 12836);
+        R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+        R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(0) = R(3) - 1;
         if (CMPS(R(4), R(0)) == 0) {
             R(4) = R(30) + 0x70000u;
@@ -2707,10 +2731,10 @@ static void mp_1730f0(GM_CTX) {
             return;
         }
         for (;;) {
-            R(4) = gm_u32(R(30) + 12836);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(3) = R(30);
             R(0) = R(4) + 1;
-            gm_set_u32(R(30) + 12836, R(0));
+            gm_set_u32(R(30) + MP_OPEN_A + NL_CUR, R(0));
             BL(0x808E0F0Cu, hle_fn_2_175540);
             if (CMPS(R(3), 0) != 0) {
                 R(4) = R(30) + 0x70000u;
@@ -2721,8 +2745,8 @@ static void mp_1730f0(GM_CTX) {
                 R(3) = 0;
                 return;
             }
-            R(3) = gm_u32(R(30) + 12832);
-            R(4) = gm_u32(R(30) + 12836);
+            R(3) = gm_u32(R(30) + MP_OPEN_A + NL_COUNT);
+            R(4) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
             R(0) = R(3) - 1;
             if (CMPS(R(4), R(0)) == 0) break;
             GM_LOOP();
@@ -2842,17 +2866,17 @@ static void mp_1730f0(GM_CTX) {
     }
 }
 
-/* 0x808E10D0: (by use) */
-static void mp_173920(GM_CTX) {
-    R(0) = gm_u32(R(3) + 12836);
+/* 0x808E10D0: the current route of the first list (+ 12836)'s animation state (by use) */
+static void mp_curRouteAnm(GM_CTX) {
+    R(0) = gm_u32(R(3) + MP_OPEN_A + NL_CUR);
     R(0) = ((int32_t)R(0) * 10);
     R(4) = R(3) + R(0);
     R(4) = R(4) + 12672;
     hle_fn_2_1739B0(ctx, base); return;
 }
 
-/* 0x808E10F0: (by use) */
-static void mp_173940(GM_CTX) {
+/* 0x808E10F0: the current route's end point's index, -1 (by use) */
+static void mp_curRouteEnd(GM_CTX) {
     I2_FN(0x808E10F0u);
     gptr sp = gm_frame_sp;
     NV_R(31, -1);
@@ -2861,7 +2885,7 @@ static void mp_173940(GM_CTX) {
     R(0) = R(3) & 0x1u;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
-        R(0) = gm_u32(R(30) + 12836);
+        R(0) = gm_u32(R(30) + MP_OPEN_A + NL_CUR);
         R(4) = sp + 8;
         R(0) = ((int32_t)R(0) * 10);
         R(3) = R(30) + R(0);
@@ -2875,13 +2899,13 @@ static void mp_173940(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808E1160: (by use) */
-static void mp_1739b0(GM_CTX) {
+/* 0x808E1160: probably (this, name): the current map model's animation of a route - 1 running, 2 shown .. (fn_800F0D50 / CC0 / C10 / B60) (by use) */
+static void mp_routeAnmState(GM_CTX) {
     I2_FN(0x808E1160u);
     NV_R(31, 0);
     NV_R(30, R(4));
     NV_R(29, R(3));
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
@@ -2891,7 +2915,7 @@ static void mp_1739b0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    R(0) = gm_u32(R(29) + 13196);
+    R(0) = gm_u32(R(29) + MP_CUR_IDX);
     R(4) = R(30);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(29) + R(0);
@@ -2900,7 +2924,7 @@ static void mp_1739b0(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         NV_R(31, R(31) | 0x2u);
     }
-    R(0) = gm_u32(R(29) + 13196);
+    R(0) = gm_u32(R(29) + MP_CUR_IDX);
     R(4) = R(30);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(29) + R(0);
@@ -2909,7 +2933,7 @@ static void mp_1739b0(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         NV_R(31, R(31) | 0x4u);
     }
-    R(0) = gm_u32(R(29) + 13196);
+    R(0) = gm_u32(R(29) + MP_CUR_IDX);
     R(4) = R(30);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(29) + R(0);
@@ -2921,8 +2945,8 @@ static void mp_1739b0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808E1240: (by use) */
-static void mp_173a90(GM_CTX) {
+/* 0x808E1240: (out, this): the current route's start point's position (by use) */
+static void mp_curRouteStartPos(GM_CTX) {
     I2_FN(0x808E1240u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(4));
@@ -2981,8 +3005,8 @@ static void mp_173a90(GM_CTX) {
     STFS(R(30) + 8, 0);
 }
 
-/* 0x808E1330: (by use) */
-static void mp_173b80(GM_CTX) {
+/* 0x808E1330: (out, this): the current route's end point's position (by use) */
+static void mp_curRouteEndPos(GM_CTX) {
     I2_FN(0x808E1330u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(4));
@@ -3036,8 +3060,8 @@ static void mp_173b80(GM_CTX) {
     BL(0x808E13C4u, hle_fn_2_175420);
 }
 
-/* 0x808E1400: (by use) */
-static void mp_173c50(GM_CTX) {
+/* 0x808E1400: probably at create: the routes of the cleared courses shown (by use) */
+static void mp_initRouteAnms(GM_CTX) {
     I2_FN(0x808E1400u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -3050,12 +3074,12 @@ static void mp_173c50(GM_CTX) {
     NV_R(25, 0);
     NV_R(31, 0x80940000u);
     for (;;) {
-        R(0) = gm_u32(R(22) + 13200);
+        R(0) = gm_u32(R(22) + MP_MAP_COUNT);
         if (CMPS(R(25), R(0)) >= 0) break;
         GM_LOOP();
         NV_R(24, 0);
         for (;;) {
-            NV_R(27, gm_u32(R(22) + 13192));
+            NV_R(27, gm_u32(R(22) + MP_WORLD));
             R(3) = R(26);
             R(4) = R(24);
             BL(0x808E144Cu, hle_fn_800F56B0);
@@ -3133,8 +3157,8 @@ static void mp_173c50(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x808E1580: (by use) */
-static void mp_173dd0(GM_CTX) {
+/* 0x808E1580: probably (this, name): a route's animation set, shown or hidden (by use) */
+static void mp_setRouteAnm(GM_CTX) {
     I2_FN(0x808E1580u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -3181,7 +3205,7 @@ static void mp_173dd0(GM_CTX) {
                 skip_19 = 1;
             }
             if (!skip_19) {
-                R(0) = gm_u32(R(23) + 13196);
+                R(0) = gm_u32(R(23) + MP_CUR_IDX);
                 FU(1) = FU(30);
                 R(4) = R(26);
                 R(0) = ((int32_t)R(0) * 3064);
@@ -3191,7 +3215,7 @@ static void mp_173dd0(GM_CTX) {
             }
         }
         if (!skip_19) {
-            R(3) = gm_u32(R(23) + 13196);
+            R(3) = gm_u32(R(23) + MP_CUR_IDX);
             if (CMPS(R(24), R(3)) == 0) {
                 R(0) = R(31) & 0x4u;
                 CR0(ctx, R(0));
@@ -3208,7 +3232,7 @@ static void mp_173dd0(GM_CTX) {
                 R(0) = R(31) & 0x2u;
                 CR0(ctx, R(0));
                 if (!CR_BIT(ctx, 2)) {
-                    R(0) = gm_u32(R(23) + 13196);
+                    R(0) = gm_u32(R(23) + MP_CUR_IDX);
                     cr_fcmp(ctx, 0, F(31), F(30));
                     R(4) = R(26);
                     R(0) = ((int32_t)R(0) * 3064);
@@ -3221,7 +3245,7 @@ static void mp_173dd0(GM_CTX) {
                 R(0) = R(31) & 0x8u;
                 CR0(ctx, R(0));
                 if (!CR_BIT(ctx, 2)) {
-                    R(0) = gm_u32(R(23) + 13196);
+                    R(0) = gm_u32(R(23) + MP_CUR_IDX);
                     cr_fcmp(ctx, 0, F(31), F(30));
                     R(4) = R(26);
                     R(0) = ((int32_t)R(0) * 3064);
@@ -3238,8 +3262,8 @@ static void mp_173dd0(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x808E1720: (by use) */
-static void mp_173f70(GM_CTX) {
+/* 0x808E1720: (this, route): whether its start point is the map's start ("W?S", kind 2) (by use) */
+static void mp_routeFromStart(GM_CTX) {
     I2_FN(0x808E1720u);
     gptr sp = gm_frame_sp;
     R(3) = R(4);
@@ -3252,12 +3276,12 @@ static void mp_173f70(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x808E1760: (by use) */
-static void mp_173fb0(GM_CTX) {
+/* 0x808E1760: at create: the map model's nodes walked - each node's actor (the course and object actors, the start, the decorations) created (by use) */
+static void mp_createNodeActors(GM_CTX) {
     I2_FN(0x808E1760u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 96;
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     NV_R(21, R(3));
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
@@ -3271,7 +3295,7 @@ static void mp_173fb0(GM_CTX) {
     R(3) = gm_u32(SAVE_MNG_P);
     BL(0x808E17A8u, hle_getSaveGame__10dSaveMng_cFSc);
     R(3) = 0x80430000u;
-    R(0) = gm_u32(R(21) + 13196);
+    R(0) = gm_u32(R(21) + MP_CUR_IDX);
     R(3) = gm_u8(R(3) - 23986);
     NV_R(26, 0);
     if (CMPS(R(3), R(0)) == 0) {
@@ -3305,7 +3329,7 @@ static void mp_173fb0(GM_CTX) {
         } else {
             NV_R(31, 0);
         }
-        R(0) = gm_u32(R(21) + 13196);
+        R(0) = gm_u32(R(21) + MP_CUR_IDX);
         R(4) = R(31);
         NV_R(23, 0);
         R(0) = ((int32_t)R(0) * (int32_t)R(28));
@@ -3336,7 +3360,7 @@ static void mp_173fb0(GM_CTX) {
                 R(4) = R(25);
                 R(5) = sp + 28;
                 BL(0x808E188Cu, hle_GetNodePos__9daWmMap_cFlR7mVec3_c);
-                R(3) = gm_u32(R(21) + 13196);
+                R(3) = gm_u32(R(21) + MP_CUR_IDX);
                 R(0) = R(29) + 25880;
                 R(4) = R(22);
                 R(5) = 2;
@@ -3347,7 +3371,7 @@ static void mp_173fb0(GM_CTX) {
                 if (CMPS(R(3), 0) != 0) {
                     NV_R(24, R(24) | 0xFFu);
                 }
-                R(3) = gm_u32(R(21) + 13196);
+                R(3) = gm_u32(R(21) + MP_CUR_IDX);
                 R(0) = R(29) + 25880;
                 R(4) = R(22);
                 R(5) = 1024;
@@ -3372,7 +3396,7 @@ static void mp_173fb0(GM_CTX) {
                     skip_21 = 1;
                 }
                 if (!skip_21) {
-                    R(3) = gm_u32(R(21) + 13196);
+                    R(3) = gm_u32(R(21) + MP_CUR_IDX);
                     R(0) = R(29) + 25880;
                     R(4) = R(22);
                     R(5) = 0x100000u;
@@ -3392,7 +3416,7 @@ static void mp_173fb0(GM_CTX) {
                         skip_21 = 1;
                     }
                     if (!skip_21) {
-                        R(3) = gm_u32(R(21) + 13196);
+                        R(3) = gm_u32(R(21) + MP_CUR_IDX);
                         R(0) = R(29) + 25880;
                         R(4) = R(22);
                         R(5) = 2048;
@@ -3457,7 +3481,7 @@ static void mp_173fb0(GM_CTX) {
                             ctx->ctr = R(3);
                             switch (ctx->ctr) {                    /* (the jump table: CTR = the case's address) */
                             case 0x808E1A20u: {
-                                R(0) = gm_u32(R(21) + 13196);
+                                R(0) = gm_u32(R(21) + MP_CUR_IDX);
                                 R(3) = R(21) + 0x60000u;
                                 R(4) = R(31);
                                 R(0) = ((int32_t)R(0) * 16136);
@@ -3481,7 +3505,7 @@ static void mp_173fb0(GM_CTX) {
                                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                 int skip_23 = 0;
                                 if (!CR_BIT(ctx, 2)) {
-                                    R(0) = gm_u32(R(21) + 13192);
+                                    R(0) = gm_u32(R(21) + MP_WORLD);
                                     R(0) = R(0) & 0xFFu;
                                     R(3) = R(27) + R(0);
                                     R(0) = gm_u8(R(3) + 917);
@@ -3511,7 +3535,7 @@ static void mp_173fb0(GM_CTX) {
                                         skip_23 = 1;
                                     }
                                     if (!skip_23) {
-                                        R(0) = gm_u32(R(21) + 13192);
+                                        R(0) = gm_u32(R(21) + MP_WORLD);
                                         R(0) = R(0) & 0xFFu;
                                         R(3) = R(27) + R(0);
                                         R(0) = gm_u8(R(3) + 927);
@@ -3533,7 +3557,7 @@ static void mp_173fb0(GM_CTX) {
                                 if (!skip_23) {
                                     BL(0x808E1B1Cu, hle_CheckIfSinglePlayer);
                                     if (CMPS(R(3), 0) != 0) {
-                                        R(3) = gm_u32(R(21) + 13192);
+                                        R(3) = gm_u32(R(21) + MP_WORLD);
                                         R(0) = R(3) & 0xFFu;
                                         R(4) = R(27) + R(0);
                                         R(0) = gm_u8(R(4) + 917);
@@ -3582,7 +3606,7 @@ static void mp_173fb0(GM_CTX) {
                             skip_25 = 1;
                         }
                         if (!skip_25) {
-                            R(3) = gm_u32(R(21) + 13196);
+                            R(3) = gm_u32(R(21) + MP_CUR_IDX);
                             R(0) = R(29) + 25880;
                             R(4) = gm_u32(R(20) + 8);
                             R(0) = ((int32_t)R(3) * (int32_t)R(0));
@@ -3645,7 +3669,7 @@ static void mp_173fb0(GM_CTX) {
         R(0) = 0;
         gm_set_u32(R(3) + 388, R(0));
     }
-    R(0) = gm_u32(R(21) + 13192);
+    R(0) = gm_u32(R(21) + MP_WORLD);
     if (CMPS(R(0), 1) != 0) {
         if (CMPS(R(0), 3) != 0) {
             if (CMPS(R(0), 6) == 0) {
@@ -3691,17 +3715,17 @@ static void mp_173fb0(GM_CTX) {
                 R(6) = 0;
                 R(7) = 0;
                 BL(0x808E1D4Cu, hle_fn_800F2A00);
-                R(3) = gm_u32(R(21) + 13192);
+                R(3) = gm_u32(R(21) + MP_WORLD);
                 BL(0x808E1D54u, hle_fn_800FC970);
                 if (CMPS(R(3), 0) != 0) {
                     NV_R(20, 0x80430000u);
-                    R(4) = gm_u32(R(21) + 13192);
+                    R(4) = gm_u32(R(21) + MP_WORLD);
                     R(3) = gm_u32(INFO_P);
                     R(5) = 0;
                     BL(0x808E1D70u, hle_fn_800BBC50);
                     R(3) = gm_u32(R(20) - 24708);
                     R(5) = 0;
-                    R(4) = gm_u32(R(21) + 13192);
+                    R(4) = gm_u32(R(21) + MP_WORLD);
                     BL(0x808E1D80u, hle_fn_800BBC60);
                     R(3) = 0;
                     BL(0x808E1DC0u, hle_fn_2_1613F0);
@@ -3748,8 +3772,8 @@ static void mp_173fb0(GM_CTX) {
     R(11) = sp + 96;
 }
 
-/* 0x808E1DE0: (by use) */
-static void mp_174630(GM_CTX) {
+/* 0x808E1DE0: probably the start point's node "W<world>S" and its actor (by use) */
+static void mp_createStart(GM_CTX) {
     I2_FN(0x808E1DE0u);
     gptr sp = gm_frame_sp;
     R(7) = 0;
@@ -3759,13 +3783,13 @@ static void mp_174630(GM_CTX) {
     NV_R(29, R(3));
     gm_set_u8(sp + 8, (uint8_t)R(0));
     R(0) = 83;
-    R(6) = gm_u32(R(3) + 13192);
+    R(6) = gm_u32(R(3) + MP_WORLD);
     R(6) = R(6) + 49;
     gm_set_u8(sp + 9, (uint8_t)R(6));
     gm_set_u8(sp + 10, (uint8_t)R(0));
     gm_set_u8(sp + 11, (uint8_t)R(7));
     BL(0x808E1E2Cu, hle_fn_80100530);
-    R(5) = gm_u32(R(29) + 13196);
+    R(5) = gm_u32(R(29) + MP_CUR_IDX);
     NV_R(31, R(3));
     R(3) = R(29);
     R(4) = sp + 8;
@@ -3816,8 +3840,8 @@ static void mp_174630(GM_CTX) {
     }
 }
 
-/* 0x808E1F10: (by use) */
-static void mp_174760(GM_CTX) {
+/* 0x808E1F10: (this, node, ?): a node named after a map object (the table at 0x8093CA50: cobKinokoRed .. cobPeachCastle) - its actor created (by use) */
+static void mp_createObjActor(GM_CTX) {
     I2_FN(0x808E1F10u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -3867,7 +3891,7 @@ static void mp_174760(GM_CTX) {
         }
         R(5) = sp + 8;
         BL(0x808E1FD4u, hle_GetNodePos__9daWmMap_cFlR7mVec3_c);
-        R(0) = gm_u32(R(28) + 13196);
+        R(0) = gm_u32(R(28) + MP_CUR_IDX);
         R(3) = R(28) + 0x60000u;
         R(4) = gm_u32(R(27) + 8);
         R(0) = ((int32_t)R(0) * 16136);
@@ -3911,7 +3935,7 @@ static void mp_174760(GM_CTX) {
         }
         if (CMPS(R(31), 0) != 0) {
             if (CMPS(R(31), 1) == 0) {
-                R(3) = gm_u32(R(28) + 13192);
+                R(3) = gm_u32(R(28) + MP_WORLD);
                 R(4) = R(27);
                 R(5) = 128;
                 BL(0x808E20B4u, hle_fn_80102700);
@@ -3920,7 +3944,7 @@ static void mp_174760(GM_CTX) {
                 return;
             }
             if (CMPS(R(31), 2) == 0) {
-                R(3) = gm_u32(R(28) + 13192);
+                R(3) = gm_u32(R(28) + MP_WORLD);
                 R(4) = R(27);
                 R(5) = 512;
                 BL(0x808E20C8u, hle_fn_80102700);
@@ -3932,7 +3956,7 @@ static void mp_174760(GM_CTX) {
             R(11) = sp + 48;
             return;
         }
-        R(3) = gm_u32(R(28) + 13192);
+        R(3) = gm_u32(R(28) + MP_WORLD);
         R(4) = R(27);
         R(5) = 256;
         BL(0x808E20A0u, hle_fn_80102700);
@@ -3942,8 +3966,8 @@ static void mp_174760(GM_CTX) {
     }
 }
 
-/* 0x808E20F0: (by use) */
-static void mp_174940(GM_CTX) {
+/* 0x808E20F0: (this, node): a node named after a decoration (the table at 0x8093CAA8: cobKiller .. Pakkun) - its actor created (by use) */
+static void mp_createDecoration(GM_CTX) {
     I2_FN(0x808E20F0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -4031,8 +4055,8 @@ static void mp_174940(GM_CTX) {
     }
 }
 
-/* 0x808E2260: (by use) */
-static void mp_174ab0(GM_CTX) {
+/* 0x808E2260: (this, route): whether a route's courses are cleared (by use) */
+static void mp_isRouteCleared(GM_CTX) {
     I2_FN(0x808E2260u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
@@ -4042,7 +4066,7 @@ static void mp_174ab0(GM_CTX) {
     NV_R(30, 0);
     int skip_27 = 0;
     for (;;) {
-        R(0) = gm_u32(R(26) + 13200);
+        R(0) = gm_u32(R(26) + MP_MAP_COUNT);
         if (CMPS(R(30), R(0)) >= 0) break;
         GM_LOOP();
         NV_R(29, 0);
@@ -4119,8 +4143,8 @@ static void mp_174ab0(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x808E2390: (by use) */
-static void mp_174be0(GM_CTX) {
+/* 0x808E2390: probably (this, a, b): whether the switch (dInfo_c, fn_800BBC70) allows the route between the points a and b (by use) */
+static void mp_isRouteSwitchOk(GM_CTX) {
     I2_FN(0x808E2390u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
@@ -4128,7 +4152,7 @@ static void mp_174be0(GM_CTX) {
     R(3) = 0x80430000u;
     NV_R(28, R(4));
     R(3) = gm_u32(R(3) - 24708);
-    R(4) = gm_u32(R(27) + 13192);
+    R(4) = gm_u32(R(27) + MP_WORLD);
     NV_R(29, R(5));
     BL(0x808E23C0u, hle_fn_800BBC70);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -4139,7 +4163,7 @@ static void mp_174be0(GM_CTX) {
         return;
     }
     NV_R(31, 0x10000u);
-    R(3) = gm_u32(R(27) + 13196);
+    R(3) = gm_u32(R(27) + MP_CUR_IDX);
     R(0) = R(31) + 25880;
     R(4) = R(28);
     R(0) = ((int32_t)R(3) * (int32_t)R(0));
@@ -4147,7 +4171,7 @@ static void mp_174be0(GM_CTX) {
     R(3) = R(27) + R(0);
     R(3) = R(3) + 13204;
     BL(0x808E23F8u, hle_fn_800F5850);
-    R(5) = gm_u32(R(27) + 13196);
+    R(5) = gm_u32(R(27) + MP_CUR_IDX);
     R(0) = R(31) + 25880;
     R(4) = R(3);
     R(0) = ((int32_t)R(5) * (int32_t)R(0));
@@ -4194,8 +4218,8 @@ static void mp_174be0(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x808E2480: (by use) */
-static void mp_174cd0(GM_CTX) {
+/* 0x808E2480: (this, route): whether the course of the route's point is cleared, either exit (by use) */
+static void mp_routeCourseCleared(GM_CTX) {
     I2_FN(0x808E2480u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -4210,7 +4234,7 @@ static void mp_174cd0(GM_CTX) {
     NV_R(30, gm_u32(D_8042CF84));
     NV_R(29, 0);
     for (;;) {
-        R(0) = gm_u32(R(25) + 13200);
+        R(0) = gm_u32(R(25) + MP_MAP_COUNT);
         if (CMPS(R(29), R(0)) >= 0) break;
         GM_LOOP();
         NV_R(28, 0);
@@ -4245,7 +4269,7 @@ static void mp_174cd0(GM_CTX) {
                     if (!skip_28) {
                         R(3) = 1;
                     } else {
-                        R(3) = gm_u32(R(25) + 13192);
+                        R(3) = gm_u32(R(25) + MP_WORLD);
                         BL(0x808E2528u, hle_IsCourseOmoteClear__6dWmLibFii);
                     }
                     if (CMPS(R(3), 0) != 0) {
@@ -4286,7 +4310,7 @@ static void mp_174cd0(GM_CTX) {
                     if (!skip_29) {
                         R(3) = 1;
                     } else {
-                        R(3) = gm_u32(R(25) + 13192);
+                        R(3) = gm_u32(R(25) + MP_WORLD);
                         BL(0x808E25B8u, hle_IsCourseUraClear__6dWmLibFii);
                     }
                     if (CMPS(R(3), 0) != 0) {
@@ -4309,11 +4333,11 @@ static void mp_174cd0(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x808E2630: (by use) */
-static void mp_174e80(GM_CTX) {
+/* 0x808E2630: (this, point index, k): its neighbour k's index, -1 (by use) */
+static void mp_neighbourIndex(GM_CTX) {
     I2_FN(0x808E2630u);
     NV_R(30, R(5));
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(3) = R(3) + 0x60000u;
     R(0) = ((int32_t)R(0) * 16136);
     R(3) = R(3) + R(0);
@@ -4337,12 +4361,12 @@ static void mp_174e80(GM_CTX) {
     R(3) = -1;
 }
 
-/* 0x808E26C0: (by use) */
-static void mp_174f10(GM_CTX) {
+/* 0x808E26C0: (this, point index, k): the route action of its link k (by use) */
+static void mp_linkAction(GM_CTX) {
     I2_FN(0x808E26C0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(5));
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(3) = R(3) + 0x60000u;
     R(0) = ((int32_t)R(0) * 16136);
     R(3) = R(3) + R(0);
@@ -4354,10 +4378,10 @@ static void mp_174f10(GM_CTX) {
     R(3) = gm_u32(R(3) + 48);
 }
 
-/* 0x808E2710: (by use) */
-static void mp_174f60(GM_CTX) {
+/* 0x808E2710: (this, point index): the first of its links' actions that is set, -1 (by use) */
+static void mp_firstLinkAction(GM_CTX) {
     I2_FN(0x808E2710u);
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(3) = R(3) + 0x60000u;
     R(0) = ((int32_t)R(0) * 16136);
     R(3) = R(3) + R(0);
@@ -4384,10 +4408,10 @@ static void mp_174f60(GM_CTX) {
     R(3) = R(0);
 }
 
-/* 0x808E2790: (by use) */
-static void mp_174fe0(GM_CTX) {
+/* 0x808E2790: (this, point index): its course number, -1 (by use) */
+static void mp_pointCourse(GM_CTX) {
     I2_FN(0x808E2790u);
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(3) = R(3) + 0x60000u;
     R(0) = ((int32_t)R(0) * 16136);
     R(3) = R(3) + R(0);
@@ -4400,10 +4424,10 @@ static void mp_174fe0(GM_CTX) {
     }
 }
 
-/* 0x808E27E0: (by use) */
-static void mp_175030(GM_CTX) {
+/* 0x808E27E0: (this, point index): whether the walk stops there (+ 80) (by use) */
+static void mp_pointStops(GM_CTX) {
     I2_FN(0x808E27E0u);
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(3) = R(3) + 0x60000u;
     R(0) = ((int32_t)R(0) * 16136);
     R(3) = R(3) + R(0);
@@ -4412,12 +4436,12 @@ static void mp_175030(GM_CTX) {
     R(3) = gm_u32(R(3) + 80);
 }
 
-/* 0x808E2820: (by use) */
-static void mp_175070(GM_CTX) {
+/* 0x808E2820: probably a route of the opening shown along its points ("Rstone": the stones' sound) (by use) */
+static void mp_openRouteStep(GM_CTX) {
     I2_FN(0x808E2820u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 80;
-    NV_R(27, gm_u32(R(3) + 12836));
+    NV_R(27, gm_u32(R(3) + MP_OPEN_A + NL_CUR));
     NV_R(31, 0x80940000u);
     NV_R(26, R(3));
     R(0) = ((int32_t)R(27) * 10);
@@ -4452,7 +4476,7 @@ static void mp_175070(GM_CTX) {
             GM_LOOP();
         }
     }
-    R(0) = gm_u32(R(26) + 13196);
+    R(0) = gm_u32(R(26) + MP_CUR_IDX);
     R(4) = R(30);
     LFS(1, R(31) + 4);
     R(0) = ((int32_t)R(0) * 3064);
@@ -4461,9 +4485,9 @@ static void mp_175070(GM_CTX) {
     R(3) = R(3) + 416;
     BL(0x808E28C8u, fn_800F0090);
     if (CMPS(R(3), 0) == 0) {
-        R(3) = gm_u32(R(26) + 13196);
+        R(3) = gm_u32(R(26) + MP_CUR_IDX);
         NV_R(28, 0);
-        R(0) = gm_u32(R(26) + 12836);
+        R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
         R(3) = ((int32_t)R(3) * 3064);
         R(0) = ((int32_t)R(0) * 10);
         R(3) = R(26) + R(3);
@@ -4472,8 +4496,8 @@ static void mp_175070(GM_CTX) {
         R(4) = R(4) + 12672;
         BL(0x808E28F8u, fn_800F0CC0);
         if (CMPS(R(3), 0) != 0) {
-            R(3) = gm_u32(R(26) + 13196);
-            R(0) = gm_u32(R(26) + 12836);
+            R(3) = gm_u32(R(26) + MP_CUR_IDX);
+            R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
             R(3) = ((int32_t)R(3) * 3064);
             LFS(1, R(31) + 4);
             LFS(2, R(31) + 40);
@@ -4485,8 +4509,8 @@ static void mp_175070(GM_CTX) {
             BL(0x808E292Cu, fn_800F0630);
             NV_R(28, 1);
         }
-        R(3) = gm_u32(R(26) + 13196);
-        R(0) = gm_u32(R(26) + 12836);
+        R(3) = gm_u32(R(26) + MP_CUR_IDX);
+        R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
         R(3) = ((int32_t)R(3) * 3064);
         R(0) = ((int32_t)R(0) * 10);
         R(3) = R(26) + R(3);
@@ -4495,8 +4519,8 @@ static void mp_175070(GM_CTX) {
         R(4) = R(4) + 12672;
         BL(0x808E2954u, fn_800F0C10);
         if (CMPS(R(3), 0) != 0) {
-            R(3) = gm_u32(R(26) + 13196);
-            R(0) = gm_u32(R(26) + 12836);
+            R(3) = gm_u32(R(26) + MP_CUR_IDX);
+            R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
             R(3) = ((int32_t)R(3) * 3064);
             LFS(1, R(31) + 4);
             LFS(2, R(31) + 8);
@@ -4510,29 +4534,29 @@ static void mp_175070(GM_CTX) {
         }
         if (CMPS(R(28), 0) > 0) {
             for (;;) {
-                R(0) = gm_u32(R(26) + 12832);
+                R(0) = gm_u32(R(26) + MP_OPEN_A + NL_COUNT);
                 if (CMPS(R(27), R(0)) >= 0) break;
                 GM_LOOP();
-                R(3) = gm_u32(R(26) + 12836);
+                R(3) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
                 R(4) = R(30);
                 R(5) = R(29);
                 R(0) = R(3) + 1;
-                gm_set_u32(R(26) + 12836, R(0));
+                gm_set_u32(R(26) + MP_OPEN_A + NL_CUR, R(0));
                 R(0) = ((int32_t)R(0) * 10);
                 R(3) = R(26) + R(0);
                 NV_R(28, R(3) + 12672);
                 R(3) = R(28);
                 BL(0x808E29C0u, hle_strncmp);
                 if (CMPS(R(3), 0) != 0) break;
-                R(0) = gm_u32(R(26) + 13196);
+                R(0) = gm_u32(R(26) + MP_CUR_IDX);
                 R(4) = R(28);
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(26) + R(0);
                 R(3) = R(3) + 416;
                 BL(0x808E29E0u, fn_800F0CC0);
                 if (CMPS(R(3), 0) != 0) {
-                    R(3) = gm_u32(R(26) + 13196);
-                    R(0) = gm_u32(R(26) + 12836);
+                    R(3) = gm_u32(R(26) + MP_CUR_IDX);
+                    R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
                     R(3) = ((int32_t)R(3) * 3064);
                     LFS(1, R(31) + 4);
                     LFS(2, R(31) + 40);
@@ -4543,8 +4567,8 @@ static void mp_175070(GM_CTX) {
                     R(4) = R(4) + 12672;
                     BL(0x808E2A14u, fn_800F0630);
                 }
-                R(3) = gm_u32(R(26) + 13196);
-                R(0) = gm_u32(R(26) + 12836);
+                R(3) = gm_u32(R(26) + MP_CUR_IDX);
+                R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
                 R(3) = ((int32_t)R(3) * 3064);
                 R(0) = ((int32_t)R(0) * 10);
                 R(3) = R(26) + R(3);
@@ -4553,8 +4577,8 @@ static void mp_175070(GM_CTX) {
                 R(4) = R(4) + 12672;
                 BL(0x808E2A38u, fn_800F0C10);
                 if (CMPS(R(3), 0) != 0) {
-                    R(3) = gm_u32(R(26) + 13196);
-                    R(0) = gm_u32(R(26) + 12836);
+                    R(3) = gm_u32(R(26) + MP_CUR_IDX);
+                    R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
                     R(3) = ((int32_t)R(3) * 3064);
                     LFS(1, R(31) + 4);
                     LFS(2, R(31) + 8);
@@ -4567,16 +4591,16 @@ static void mp_175070(GM_CTX) {
                 }
                 NV_R(27, R(27) + 1);
             }
-            R(4) = gm_u32(R(26) + 12836);
+            R(4) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
             R(3) = (uint32_t)-(int32_t)R(4);
             R(0) = R(4) - 1;
             R(3) = R(3) & ~R(4);
             { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x7FFFFFFFu) != 0; R(3) = (v_ >> 31); }
             R(0) = R(0) & R(3);
-            gm_set_u32(R(26) + 12836, R(0));
+            gm_set_u32(R(26) + MP_OPEN_A + NL_CUR, R(0));
         }
     }
-    R(0) = gm_u32(R(26) + 12836);
+    R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
     R(4) = 0x80980000u;
     R(4) = R(4) + 18648;
     R(5) = 6;
@@ -4620,8 +4644,8 @@ static void mp_175070(GM_CTX) {
     R(11) = sp + 80;
 }
 
-/* 0x808E2B60: (by use) */
-static void mp_1753b0(GM_CTX) {
+/* 0x808E2B60: whether all 192 WM_COURSE actors are ready (fn_2_1611F0) (by use) */
+static void mp_allCoursesReady(GM_CTX) {
     I2_FN(0x808E2B60u);
     NV_R(31, 1);
     NV_R(30, 0);
@@ -4643,8 +4667,8 @@ static void mp_1753b0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x808E2BD0: (by use) */
-static void mp_175420(GM_CTX) {
+/* 0x808E2BD0: probably the opening's next route animation (by use) */
+static void mp_nextRouteAnm(GM_CTX) {
     I2_FN(0x808E2BD0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(4));
@@ -4709,12 +4733,12 @@ static void mp_175420(GM_CTX) {
     STFS(R(30) + 8, 0);
 }
 
-/* 0x808E2CF0: (by use) */
-static void mp_175540(GM_CTX) {
+/* 0x808E2CF0: probably whether the opening's route animations are done (by use) */
+static void mp_routeAnmsDone(GM_CTX) {
     I2_FN(0x808E2CF0u);
     NV_R(30, R(3));
-    R(4) = gm_u32(R(3) + 12836);
-    R(0) = gm_u32(R(3) + 13196);
+    R(4) = gm_u32(R(3) + MP_OPEN_A + NL_CUR);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     R(4) = ((int32_t)R(4) * 10);
     R(4) = R(3) + R(4);
     R(0) = ((int32_t)R(0) * 3064);
@@ -4724,21 +4748,21 @@ static void mp_175540(GM_CTX) {
     R(3) = R(3) + 416;
     BL(0x808E2D30u, fn_800F0C10);
     if (CMPS(R(3), 0) == 0) {
-        R(0) = gm_u32(R(30) + 13196);
+        R(0) = gm_u32(R(30) + MP_CUR_IDX);
         R(4) = R(31);
         R(0) = ((int32_t)R(0) * 3064);
         R(3) = R(30) + R(0);
         R(3) = R(3) + 416;
         BL(0x808E2D50u, fn_800F0CC0);
         if (CMPS(R(3), 0) == 0) {
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(4) = R(31);
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
             BL(0x808E2D70u, fn_800F0B60);
             if (CMPS(R(3), 0) == 0) {
-                R(0) = gm_u32(R(30) + 13196);
+                R(0) = gm_u32(R(30) + MP_CUR_IDX);
                 R(4) = R(31);
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(30) + R(0);
@@ -4754,12 +4778,12 @@ static void mp_175540(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808E2DC0: (by use) */
-static void mp_175610(GM_CTX) {
+/* 0x808E2DC0: (this, ?, point index): whether the point has one neighbour only (not world 8's "W8C0") (by use) */
+static void mp_isDeadEnd(GM_CTX) {
     I2_FN(0x808E2DC0u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
-    R(0) = gm_u32(R(3) + 13196);
+    R(0) = gm_u32(R(3) + MP_CUR_IDX);
     NV_R(28, R(5));
     R(5) = R(3) + 0x60000u;
     NV_R(27, R(3));
@@ -4804,8 +4828,8 @@ static void mp_175610(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x808E2E90: (by use) */
-static void mp_1756e0(GM_CTX) {
+/* 0x808E2E90: (this, point index): whether it is world 7's point "F7C0" (the table at 0x809846E0) (by use) */
+static void mp_isF7C0(GM_CTX) {
     I2_FN(0x808E2E90u);
     R(5) = 0x80430000u;
     R(6) = 0x80980000u;
@@ -4823,8 +4847,8 @@ static void mp_1756e0(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x808E2EF0: (by use) */
-static void mp_175740(GM_CTX) {
+/* 0x808E2EF0: (out, this, map): the position of the map's start point (by use) */
+static void mp_startPos(GM_CTX) {
     I2_FN(0x808E2EF0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(4));
@@ -4843,16 +4867,16 @@ static void mp_175740(GM_CTX) {
     STFS(R(30) + 8, 0);
 }
 
-/* 0x808E2F60: (by use) */
-static void mp_1757b0(GM_CTX) {
+/* 0x808E2F60: probably at create: the map's effects (+ 18080, dWmEffectManager_c) (by use) */
+static void mp_createEffects(GM_CTX) {
     I2_FN(0x808E2F60u);
     NV_R(31, 0x80980000u);
     NV_R(31, R(31) + 18080);
     NV_R(30, R(3));
-    R(0) = gm_u32(R(3) + 13192);
+    R(0) = gm_u32(R(3) + MP_WORLD);
     if (CMPS(R(0), 2) != 0) {
         if (CMPS(R(0), 4) == 0) {
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             NV_R(29, 0x80430000u);
             R(3) = gm_u32(EF_MGR_P);
             R(6) = R(31) + 600;
@@ -4863,7 +4887,7 @@ static void mp_1757b0(GM_CTX) {
             R(5) = R(30) + R(0);
             R(5) = R(5) + 424;
             BL(0x808E303Cu, hle_fn_80103310);
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(6) = R(31) + 608;
             R(3) = gm_u32(R(29) - 23956);
             R(4) = 29;
@@ -4876,7 +4900,7 @@ static void mp_1757b0(GM_CTX) {
             return;
         }
         if (CMPS(R(0), 7) == 0) {
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             NV_R(29, 0x80430000u);
             R(3) = gm_u32(EF_MGR_P);
             R(6) = R(31) + 616;
@@ -4887,7 +4911,7 @@ static void mp_1757b0(GM_CTX) {
             R(5) = R(30) + R(0);
             R(5) = R(5) + 424;
             BL(0x808E3094u, hle_fn_80103310);
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(6) = R(31) + 616;
             R(3) = gm_u32(R(29) - 23956);
             R(4) = 31;
@@ -4897,7 +4921,7 @@ static void mp_1757b0(GM_CTX) {
             R(5) = R(30) + R(0);
             R(5) = R(5) + 424;
             BL(0x808E30BCu, hle_fn_80103310);
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(8) = R(30) + 0x70000u;
             R(3) = gm_u32(R(29) - 23956);
             R(6) = R(31) + 624;
@@ -4908,7 +4932,7 @@ static void mp_1757b0(GM_CTX) {
             R(5) = R(30) + R(0);
             R(5) = R(5) + 424;
             BL(0x808E30E8u, hle_fn_80103410);
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(8) = R(30) + 0x70000u;
             gm_set_u32(R(8) - 15128, R(3));
             R(6) = R(31) + 636;
@@ -4925,7 +4949,7 @@ static void mp_1757b0(GM_CTX) {
             return;
         }
         if (CMPS(R(0), 8) == 0) {
-            R(0) = gm_u32(R(30) + 13196);
+            R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 23956);
             R(6) = R(31) + 648;
@@ -4966,8 +4990,8 @@ static void mp_1757b0(GM_CTX) {
     BL(0x808E300Cu, hle_fn_80103310);
 }
 
-/* 0x808E3170: (by use) */
-static void mp_1759c0(GM_CTX) {
+/* 0x808E3170: at create: the nodes of the world's clip table (0x8031C9B0, 240 bytes a world) in the model (+ 0x6C450) (by use) */
+static void mp_findClipNodes(GM_CTX) {
     I2_FN(0x808E3170u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 48;
@@ -4980,7 +5004,7 @@ static void mp_1759c0(GM_CTX) {
     NV_R(30, 0x80980000u);
     NV_R(31, -1);
     for (;;) {
-        R(0) = gm_u32(R(24) + 13192);
+        R(0) = gm_u32(R(24) + MP_WORLD);
         R(4) = R(30) + 18736;
         R(0) = ((int32_t)R(0) * 240);
         R(0) = R(28) + R(0);
@@ -4991,7 +5015,7 @@ static void mp_1759c0(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         int skip_30 = 0;
         if (!CR_BIT(ctx, 2)) {
-            R(0) = gm_u32(R(24) + 13196);
+            R(0) = gm_u32(R(24) + MP_CUR_IDX);
             if (CMPS(R(0), 0) == 0) skip_30 = 1;
         }
         if (!skip_30) {
@@ -5022,8 +5046,8 @@ static void mp_1759c0(GM_CTX) {
     R(11) = sp + 48;
 }
 
-/* 0x808E3240: (by use) */
-static void mp_175a90(GM_CTX) {
+/* 0x808E3240: each frame: those nodes' spheres against the view (dWmViewClip_c::CheckClipSphere) (by use) */
+static void mp_clipNodes(GM_CTX) {
     I2_FN(0x808E3240u);
     gptr sp = gm_frame_sp;
     R(11) = sp + 64;
@@ -5045,11 +5069,11 @@ static void mp_175a90(GM_CTX) {
         BL(0x808E3294u, hle_GetNodePos__9daWmMap_cFlR7mVec3_c);
         LFS(0, sp + 12);
         STFS(R(30) - 15264, 0);
-        R(0) = gm_u32(R(25) + 13192);
+        R(0) = gm_u32(R(25) + MP_WORLD);
         LFS(0, sp + 16);
         R(3) = ((int32_t)R(0) * 240);
         STFS(R(30) - 15260, 0);
-        R(0) = gm_u32(R(25) + 13196);
+        R(0) = gm_u32(R(25) + MP_CUR_IDX);
         LFS(0, sp + 20);
         R(3) = R(28) + R(3);
         STFS(R(30) - 15256, 0);
@@ -5077,7 +5101,7 @@ static void mp_175a90(GM_CTX) {
                 skip_31 = 1;
             }
             if (!skip_31) {
-                R(0) = gm_u32(R(25) + 13196);
+                R(0) = gm_u32(R(25) + MP_CUR_IDX);
                 R(3) = R(29) + 0x70000u;
                 R(4) = gm_u32(R(3) - 15248);
                 R(5) = 0;
@@ -5091,7 +5115,7 @@ static void mp_175a90(GM_CTX) {
         }
         if (!skip_31) {
             if (CMPS(R(24), 0) != 0) {
-                R(0) = gm_u32(R(25) + 13196);
+                R(0) = gm_u32(R(25) + MP_CUR_IDX);
                 R(3) = R(29) + 0x70000u;
                 R(4) = gm_u32(R(3) - 15248);
                 R(5) = 1;
@@ -5112,8 +5136,8 @@ static void mp_175a90(GM_CTX) {
     R(11) = sp + 64;
 }
 
-/* 0x808E3390: (by use) */
-static void mp_175be0(GM_CTX) {
+/* 0x808E3390: probably a cut's actors - the house lights, the pipes, the cameras, the map enemies - and their sounds (by use) */
+static void mp_demoActors(GM_CTX) {
     I2_FN(0x808E3390u);
     gptr sp = gm_frame_sp;
     R(4) = R(3) + 0x70000u;
@@ -5375,90 +5399,90 @@ static void mp_destroy(GM_CTX) {
 #define A(i) GM_ARG(i)
 static void ms_selftests(GM_CTX);   /* (below: RT_GM_SELFTEST=wmmap2 / wmsub) */
 GM_HLE_VOID(fn_2_170E80, A(0), MA_SIZE) { ma_build(GM_PASS); }
-GM_HLE_INT (fn_2_170EB0, A(0), MA_SIZE) { ma_170eb0(GM_PASS); }
+GM_HLE_INT (fn_2_170EB0, A(0), MA_SIZE) { ma_ctor(GM_PASS); }
 GM_HLE_INT (fn_2_170F30, A(0), MA_SIZE) { ma_dtor(GM_PASS); }
 GM_HLE_INT (fn_2_170FE0, A(0), MA_SIZE) { ma_create(GM_PASS); }
 GM_HLE_INT (fn_2_171050, A(0), MA_SIZE) { ma_execute(GM_PASS); }
 GM_HLE_INT (fn_2_1710E0, A(0), MA_SIZE) { ma_draw(GM_PASS); }
 GM_HLE_INT (fn_2_171110, A(0), MA_SIZE) { ma_doDelete(GM_PASS); }
-GM_HLE_VOID(fn_2_171120, A(0), MA_SIZE) { ma_171120(GM_PASS); }
-GM_HLE_VOID(fn_2_1711D0, A(0), MA_SIZE) { ma_1711d0(GM_PASS); }
-GM_HLE_VOID(fn_2_171290, A(0), MA_SIZE) { ma_171290(GM_PASS); }
-GM_HLE_VOID(fn_2_1712B0, A(0), MA_SIZE) { ma_1712b0(GM_PASS); }
-GM_HLE_VOID(fn_2_1712C0, A(0), MA_SIZE) { ma_1712c0(GM_PASS); }
+GM_HLE_VOID(fn_2_171120, A(0), MA_SIZE) { ma_createModel(GM_PASS); }
+GM_HLE_VOID(fn_2_1711D0, A(0), MA_SIZE) { ma_calcModel(GM_PASS); }
+GM_HLE_VOID(fn_2_171290, A(0), MA_SIZE) { ma_initScale(GM_PASS); }
+GM_HLE_VOID(fn_2_1712B0, A(0), MA_SIZE) { ma_setStateWait(GM_PASS); }
+GM_HLE_VOID(fn_2_1712C0, A(0), MA_SIZE) { ma_stateWait(GM_PASS); }
 GM_HLE_VOID(fn_2_1712D0, A(0), MA_SIZE) { ma_processCutsceneCommand(GM_PASS); }
-GM_HLE_VOID(fn_2_1712E8, A(0), MA_SIZE) { ma_1712e8(GM_PASS); }
-GM_HLE_INT (fn_2_1712F0, A(0), MA_SIZE) { ma_1712f0(GM_PASS); }
-GM_HLE_INT (fn_2_1713D0, A(0), MA_SIZE) { ma_1713d0(GM_PASS); }
+GM_HLE_VOID(fn_2_1712E8, A(0), MA_SIZE) { ma_empty(GM_PASS); }
+GM_HLE_INT (fn_2_1712F0, A(0), MA_SIZE) { mp_subMapCount(GM_PASS); }
+GM_HLE_INT (fn_2_1713D0, A(0), MA_SIZE) { mp_GetCurrentWorld(GM_PASS); }
 GM_HLE_VOID(fn_2_1713E0, A(0), OBJ_SIZE) { mp_build(GM_PASS); }
 GM_HLE_INT (fn_2_171420, A(0), OBJ_SIZE) { mp_ctor(GM_PASS); }
-GM_HLE_VOID(fn_2_1714D0, A(0), OBJ_SIZE) { mp_1714d0(GM_PASS); }
-GM_HLE_VOID(fn_2_1715D0, A(0), OBJ_SIZE) { mp_1715d0(GM_PASS); }
-GM_HLE_INT (fn_2_171620, A(0), OBJ_SIZE) { mp_171620(GM_PASS); }
-GM_HLE_INT (fn_2_171680, A(0), OBJ_SIZE) { mp_mf2(GM_PASS); }
-GM_HLE_VOID(fn_2_1716C0, A(0), OBJ_SIZE) { mp_1716c0(GM_PASS); }
-GM_HLE_INT (fn_2_1716E0, A(0), OBJ_SIZE) { mp_1716e0(GM_PASS); }
-GM_HLE_VOID(fn_2_171740, A(0), OBJ_SIZE) { mp_171740(GM_PASS); }
-GM_HLE_INT (fn_2_171750, A(0), OBJ_SIZE) { mp_mf1(GM_PASS); }
-GM_HLE_INT (fn_2_171790, A(0), OBJ_SIZE) { mp_mf0(GM_PASS); }
+GM_HLE_VOID(fn_2_1714D0, A(0), OBJ_SIZE) { mp_mapModel_ctor(GM_PASS); }
+GM_HLE_VOID(fn_2_1715D0, A(0), OBJ_SIZE) { mp_mapAnm_ctor(GM_PASS); }
+GM_HLE_INT (fn_2_171620, A(0), OBJ_SIZE) { mp_mapAnm_dtor(GM_PASS); }
+GM_HLE_INT (fn_2_171680, A(0), OBJ_SIZE) { mp_mapModelPart_dtor(GM_PASS); }
+GM_HLE_VOID(fn_2_1716C0, A(0), OBJ_SIZE) { mp_csvData_ctor(GM_PASS); }
+GM_HLE_INT (fn_2_1716E0, A(0), OBJ_SIZE) { mp_connect_ctor(GM_PASS); }
+GM_HLE_VOID(fn_2_171740, A(0), OBJ_SIZE) { mp_point_ctor(GM_PASS); }
+GM_HLE_INT (fn_2_171750, A(0), OBJ_SIZE) { mp_point_dtor(GM_PASS); }
+GM_HLE_INT (fn_2_171790, A(0), OBJ_SIZE) { mp_connect_dtor(GM_PASS); }
 GM_HLE_INT (fn_2_171800, A(0), OBJ_SIZE) { mp_dtor(GM_PASS); }
 GM_HLE_INT (fn_2_1718F0, A(0), OBJ_SIZE) { mp_create(GM_PASS); }
 GM_HLE_INT (fn_2_171C00, A(0), OBJ_SIZE) { ms_selftests(GM_PASS); mp_execute(GM_PASS); }
 GM_HLE_INT (fn_2_171C80, A(0), OBJ_SIZE) { mp_draw(GM_PASS); }
 GM_HLE_INT (fn_2_171CD0, A(0), OBJ_SIZE) { mp_doDelete(GM_PASS); }
-GM_HLE_VOID(fn_2_171CE0, A(0), OBJ_SIZE) { mp_clear13176(GM_PASS); }
-GM_HLE_VOID(fn_2_171CF0, A(0), OBJ_SIZE) { mp_171cf0(GM_PASS); }
-GM_HLE_VOID(fn_2_171D00, A(0), OBJ_SIZE) { mp_set13176(GM_PASS); }
-GM_HLE_VOID(fn_2_171D10, A(0), OBJ_SIZE) { mp_171d10(GM_PASS); }
-GM_HLE_INT (fn_2_172060, A(0), OBJ_SIZE) { mp_172060(GM_PASS); }
-GM_HLE_INT (fn_2_172160, A(0), OBJ_SIZE) { mp_172160(GM_PASS); }
-GM_HLE_VOID(fn_2_1721E0, A(0), OBJ_SIZE) { mp_1721e0(GM_PASS); }
-GM_HLE_VOID(fn_2_172250, A(0), OBJ_SIZE) { mp_172250(GM_PASS); }
-GM_HLE_VOID(fn_2_1726B0, A(0), OBJ_SIZE) { mp_1726b0(GM_PASS); }
-GM_HLE_INT (fn_2_1729B0, A(0), OBJ_SIZE) { mp_1729b0(GM_PASS); }
-GM_HLE_INT (fn_2_172AB0, A(0), OBJ_SIZE) { mp_172ab0(GM_PASS); }
-GM_HLE_INT (fn_2_172C10, A(0), OBJ_SIZE) { mp_172c10(GM_PASS); }
-GM_HLE_VOID(fn_2_172C60, A(0), OBJ_SIZE) { mp_172c60(GM_PASS); }
+GM_HLE_VOID(fn_2_171CE0, A(0), OBJ_SIZE) { mp_setModeStart(GM_PASS); }
+GM_HLE_VOID(fn_2_171CF0, A(0), OBJ_SIZE) { mp_modeStart(GM_PASS); }
+GM_HLE_VOID(fn_2_171D00, A(0), OBJ_SIZE) { mp_setModeDemo(GM_PASS); }
+GM_HLE_VOID(fn_2_171D10, A(0), OBJ_SIZE) { mp_modeDemo(GM_PASS); }
+GM_HLE_INT (fn_2_172060, A(0), OBJ_SIZE) { mp_isNewClear(GM_PASS); }
+GM_HLE_INT (fn_2_172160, A(0), OBJ_SIZE) { mp_hasNeighbour(GM_PASS); }
+GM_HLE_VOID(fn_2_1721E0, A(0), OBJ_SIZE) { mp_neighbour(GM_PASS); }
+GM_HLE_VOID(fn_2_172250, A(0), OBJ_SIZE) { mp_isLinkOpen(GM_PASS); }
+GM_HLE_VOID(fn_2_1726B0, A(0), OBJ_SIZE) { mp_createEnemies(GM_PASS); }
+GM_HLE_INT (fn_2_1729B0, A(0), OBJ_SIZE) { mp_enemyStartNode(GM_PASS); }
+GM_HLE_INT (fn_2_172AB0, A(0), OBJ_SIZE) { mp_randomPoint(GM_PASS); }
+GM_HLE_INT (fn_2_172C10, A(0), OBJ_SIZE) { en_curPointIdx(GM_PASS); }
+GM_HLE_VOID(fn_2_172C60, A(0), OBJ_SIZE) { en_nextPointIdx(GM_PASS); }
 GM_HLE_VOID(fn_2_172C70, A(0), OBJ_SIZE) { mp_clearTable(GM_PASS); }
-GM_HLE_VOID(fn_2_172D40, A(0), OBJ_SIZE) { mp_172d40(GM_PASS); }
-GM_HLE_VOID(fn_2_172D90, A(0), OBJ_SIZE) { mp_172d90(GM_PASS); }
-GM_HLE_INT (fn_2_172FC0, A(0), OBJ_SIZE) { mp_172fc0(GM_PASS); }
-GM_HLE_VOID(fn_2_173000, A(0), OBJ_SIZE) { mp_173000(GM_PASS); }
-GM_HLE_INT (fn_2_173080, A(0), OBJ_SIZE) { mp_173080(GM_PASS); }
-GM_HLE_VOID(fn_2_1730C0, A(0), OBJ_SIZE) { mp_1730c0(GM_PASS); }
-GM_HLE_VOID(fn_2_1730E0, A(0), OBJ_SIZE) { mp_1730e0(GM_PASS); }
-GM_HLE_INT (fn_2_1730F0, A(0), OBJ_SIZE) { mp_1730f0(GM_PASS); }
-GM_HLE_VOID(fn_2_173920, A(0), OBJ_SIZE) { mp_173920(GM_PASS); }
-GM_HLE_INT (fn_2_173940, A(0), OBJ_SIZE) { mp_173940(GM_PASS); }
-GM_HLE_INT (fn_2_1739B0, A(0), OBJ_SIZE) { mp_1739b0(GM_PASS); }
-GM_HLE_VOID(fn_2_173A90, A(0), OBJ_SIZE) { mp_173a90(GM_PASS); }
-GM_HLE_VOID(fn_2_173B80, A(0), OBJ_SIZE) { mp_173b80(GM_PASS); }
-GM_HLE_VOID(fn_2_173C50, A(0), OBJ_SIZE) { mp_173c50(GM_PASS); }
-GM_HLE_VOID(fn_2_173DD0, A(0), OBJ_SIZE) { mp_173dd0(GM_PASS); }
-GM_HLE_INT (fn_2_173F70, A(0), OBJ_SIZE) { mp_173f70(GM_PASS); }
-GM_HLE_VOID(fn_2_173FB0, A(0), OBJ_SIZE) { mp_173fb0(GM_PASS); }
-GM_HLE_VOID(fn_2_174630, A(0), OBJ_SIZE) { mp_174630(GM_PASS); }
-GM_HLE_VOID(fn_2_174760, A(0), OBJ_SIZE) { mp_174760(GM_PASS); }
-GM_HLE_VOID(fn_2_174940, A(0), OBJ_SIZE) { mp_174940(GM_PASS); }
-GM_HLE_VOID(fn_2_174AB0, A(0), OBJ_SIZE) { mp_174ab0(GM_PASS); }
-GM_HLE_VOID(fn_2_174BE0, A(0), OBJ_SIZE) { mp_174be0(GM_PASS); }
-GM_HLE_VOID(fn_2_174CD0, A(0), OBJ_SIZE) { mp_174cd0(GM_PASS); }
-GM_HLE_INT (fn_2_174E80, A(0), OBJ_SIZE) { mp_174e80(GM_PASS); }
-GM_HLE_INT (fn_2_174F10, A(0), OBJ_SIZE) { mp_174f10(GM_PASS); }
-GM_HLE_INT (fn_2_174F60, A(0), OBJ_SIZE) { mp_174f60(GM_PASS); }
-GM_HLE_INT (fn_2_174FE0, A(0), OBJ_SIZE) { mp_174fe0(GM_PASS); }
-GM_HLE_INT (fn_2_175030, A(0), OBJ_SIZE) { mp_175030(GM_PASS); }
-GM_HLE_VOID(fn_2_175070, A(0), OBJ_SIZE) { mp_175070(GM_PASS); }
-GM_HLE_INT (fn_2_1753B0, A(0), OBJ_SIZE) { mp_1753b0(GM_PASS); }
-GM_HLE_VOID(fn_2_175420, A(0), OBJ_SIZE) { mp_175420(GM_PASS); }
-GM_HLE_INT (fn_2_175540, A(0), OBJ_SIZE) { mp_175540(GM_PASS); }
-GM_HLE_VOID(fn_2_175610, A(0), OBJ_SIZE) { mp_175610(GM_PASS); }
-GM_HLE_INT (fn_2_1756E0, A(0), OBJ_SIZE) { mp_1756e0(GM_PASS); }
-GM_HLE_VOID(fn_2_175740, A(0), OBJ_SIZE) { mp_175740(GM_PASS); }
-GM_HLE_VOID(fn_2_1757B0, A(0), OBJ_SIZE) { mp_1757b0(GM_PASS); }
-GM_HLE_VOID(fn_2_1759C0, A(0), OBJ_SIZE) { mp_1759c0(GM_PASS); }
-GM_HLE_VOID(fn_2_175A90, A(0), OBJ_SIZE) { mp_175a90(GM_PASS); }
-GM_HLE_VOID(fn_2_175BE0, A(0), OBJ_SIZE) { mp_175be0(GM_PASS); }
+GM_HLE_VOID(fn_2_172D40, A(0), OBJ_SIZE) { nl_add(GM_PASS); }
+GM_HLE_VOID(fn_2_172D90, A(0), OBJ_SIZE) { mp_collectOpenings(GM_PASS); }
+GM_HLE_INT (fn_2_172FC0, A(0), OBJ_SIZE) { mp_hasOpenings(GM_PASS); }
+GM_HLE_VOID(fn_2_173000, A(0), OBJ_SIZE) { mp_startOpenAnms(GM_PASS); }
+GM_HLE_INT (fn_2_173080, A(0), OBJ_SIZE) { mp_openAnmsDone(GM_PASS); }
+GM_HLE_VOID(fn_2_1730C0, A(0), OBJ_SIZE) { mp_keepOpenFlag(GM_PASS); }
+GM_HLE_VOID(fn_2_1730E0, A(0), OBJ_SIZE) { mp_openDemo(GM_PASS); }
+GM_HLE_INT (fn_2_1730F0, A(0), OBJ_SIZE) { mp_openDemoStep(GM_PASS); }
+GM_HLE_VOID(fn_2_173920, A(0), OBJ_SIZE) { mp_curRouteAnm(GM_PASS); }
+GM_HLE_INT (fn_2_173940, A(0), OBJ_SIZE) { mp_curRouteEnd(GM_PASS); }
+GM_HLE_INT (fn_2_1739B0, A(0), OBJ_SIZE) { mp_routeAnmState(GM_PASS); }
+GM_HLE_VOID(fn_2_173A90, A(0), OBJ_SIZE) { mp_curRouteStartPos(GM_PASS); }
+GM_HLE_VOID(fn_2_173B80, A(0), OBJ_SIZE) { mp_curRouteEndPos(GM_PASS); }
+GM_HLE_VOID(fn_2_173C50, A(0), OBJ_SIZE) { mp_initRouteAnms(GM_PASS); }
+GM_HLE_VOID(fn_2_173DD0, A(0), OBJ_SIZE) { mp_setRouteAnm(GM_PASS); }
+GM_HLE_INT (fn_2_173F70, A(0), OBJ_SIZE) { mp_routeFromStart(GM_PASS); }
+GM_HLE_VOID(fn_2_173FB0, A(0), OBJ_SIZE) { mp_createNodeActors(GM_PASS); }
+GM_HLE_VOID(fn_2_174630, A(0), OBJ_SIZE) { mp_createStart(GM_PASS); }
+GM_HLE_VOID(fn_2_174760, A(0), OBJ_SIZE) { mp_createObjActor(GM_PASS); }
+GM_HLE_VOID(fn_2_174940, A(0), OBJ_SIZE) { mp_createDecoration(GM_PASS); }
+GM_HLE_VOID(fn_2_174AB0, A(0), OBJ_SIZE) { mp_isRouteCleared(GM_PASS); }
+GM_HLE_VOID(fn_2_174BE0, A(0), OBJ_SIZE) { mp_isRouteSwitchOk(GM_PASS); }
+GM_HLE_VOID(fn_2_174CD0, A(0), OBJ_SIZE) { mp_routeCourseCleared(GM_PASS); }
+GM_HLE_INT (fn_2_174E80, A(0), OBJ_SIZE) { mp_neighbourIndex(GM_PASS); }
+GM_HLE_INT (fn_2_174F10, A(0), OBJ_SIZE) { mp_linkAction(GM_PASS); }
+GM_HLE_INT (fn_2_174F60, A(0), OBJ_SIZE) { mp_firstLinkAction(GM_PASS); }
+GM_HLE_INT (fn_2_174FE0, A(0), OBJ_SIZE) { mp_pointCourse(GM_PASS); }
+GM_HLE_INT (fn_2_175030, A(0), OBJ_SIZE) { mp_pointStops(GM_PASS); }
+GM_HLE_VOID(fn_2_175070, A(0), OBJ_SIZE) { mp_openRouteStep(GM_PASS); }
+GM_HLE_INT (fn_2_1753B0, A(0), OBJ_SIZE) { mp_allCoursesReady(GM_PASS); }
+GM_HLE_VOID(fn_2_175420, A(0), OBJ_SIZE) { mp_nextRouteAnm(GM_PASS); }
+GM_HLE_INT (fn_2_175540, A(0), OBJ_SIZE) { mp_routeAnmsDone(GM_PASS); }
+GM_HLE_VOID(fn_2_175610, A(0), OBJ_SIZE) { mp_isDeadEnd(GM_PASS); }
+GM_HLE_INT (fn_2_1756E0, A(0), OBJ_SIZE) { mp_isF7C0(GM_PASS); }
+GM_HLE_VOID(fn_2_175740, A(0), OBJ_SIZE) { mp_startPos(GM_PASS); }
+GM_HLE_VOID(fn_2_1757B0, A(0), OBJ_SIZE) { mp_createEffects(GM_PASS); }
+GM_HLE_VOID(fn_2_1759C0, A(0), OBJ_SIZE) { mp_findClipNodes(GM_PASS); }
+GM_HLE_VOID(fn_2_175A90, A(0), OBJ_SIZE) { mp_clipNodes(GM_PASS); }
+GM_HLE_VOID(fn_2_175BE0, A(0), OBJ_SIZE) { mp_demoActors(GM_PASS); }
 GM_HLE_VOID(fn_2_175EB0, A(0), OBJ_SIZE) { mp_sinit(GM_PASS); }
 GM_HLE_VOID(fn_2_175F40, A(0), OBJ_SIZE) { mp_destroy(GM_PASS); }
 
