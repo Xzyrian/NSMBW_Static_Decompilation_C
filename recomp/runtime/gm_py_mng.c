@@ -1414,12 +1414,22 @@ static void py_test_yoshi(void) {
     gm_set_u32(item, gm_u32(item) | TEST_YOSHI_ITEM);
     gm_set_u8(PY_YOSHI_COLOR, (uint8_t)color);
 }
+/* RT_TEST_LIVES=<n> (a directed test, inert without the variable - menu-file,
+   HANDOFF_menu-file.md): every player starts each stage area with n lives (daPyMng_c::mRest), so
+   a death with 1 left is a game over and the game over screen (dGameOver_c) plays. */
+static void py_test_lives(void) {
+    static int n = -1;
+    if (n < 0) { const char *e = getenv("RT_TEST_LIVES"); n = e && *e ? atoi(e) : 0; }
+    if (n <= 0) return;
+    for (int i = 0; i < 4; i++) gm_set_u32(PY_REST + 4 * i, (uint32_t)n);
+}
 static void py_initStage(GM_CTX) {
     I2_FN(0x8005EB10u);
     gptr sp = FRAME_SP;
     NV_R(30, PY_BSS);
     ctx->lr = 0x8005EB30u; py_checkCorrectCreateInfo(GM_PASS);
     py_test_yoshi();
+    py_test_lives();
     NV_R(31, 0); gm_set_u32(PY_NUM, 0); NV_R(27, 0); NV_R(29, PY_STAR_TIME);
     gm_set_u32(PY_CTRL_PLR_NO, 0); NV_R(28, PY_STAR_COUNT); gm_set_u8(PY_ACT_INFO, 0);
     for (;;) {
