@@ -43,7 +43,7 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     daWmSubPlayer_c and daWmStop_c (dCsvData_c, dWmDemoActor_c, dWmEnPath_c, dWmEnemy_c, dWmLib, the scene
     classes, dWmEffectManager_c: `gm_wm_*.c`, `gm_sc_stage.c`; done in parallel, the assignments
     in the user's local coordination notes, not in the repo); and the world map's REL objects (note block, Peach, Peach's castle, sand pillar, ...) - the
-    whole world map; the menus' character select, Star Coin screen / continue / course clear /
+    world map's core (its map actors WM_* are still open); the menus' character select, Star Coin screen / continue / course clear /
     world map menu / time up and file select / title / pairing / game over; the other menus
     and the scenes - every menu and scene row (the user's local coordination notes); next: to be
     scoped (the stage objects, enemies and bosses still in the transliterations)

@@ -21,6 +21,12 @@ to its baseline (32,314); the goal recipe identical (21,635); d_no_input identic
 identical to its baseline (24,219); the Windows compile of every changed file clean. The directed
 tests' A/Bs are the workers' (their handoffs).
 
+**Correction:** the 2026-12-04 / 12-05 entries call the world map "whole" - its core is (the
+DOL region, the player, the map, the sub players, the objects between them), but its own map
+actors (WM_ANTLION .. WM_KOOPASHIP, WM_SWITCH .. WM_BOSS_*, WM_IBARA .. WM_SURRENDER; about 1,250
+functions in d_basesNP) are still transliterated or recompiled only. They are rows wm-actors-01..04
+of the next set (the coordination notes), with the stage objects, the enemies and the bosses.
+
 ---
 
 ## 2026-12-06 - Claude: stage 6 - RT_TEST_PROGRESS, a save-progress hook for the world map (wm-progress, partial)
