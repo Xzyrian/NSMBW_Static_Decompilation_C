@@ -33,7 +33,11 @@
 > the pairing screen step through their states, copy and delete included - on the run's own nand
 > copy), `RT_TEST_LIVES=<n>` (every player starts each area with n lives: 1 makes a death a game
 > over). Their wrappers are the classes' preExecutes: leave those out of an `orig:` list, or the
-> hook doesn't run in the PowerPC run (HANDOFF_menu-*.md). Baseline for these: the same binary with
+> hook doesn't run in the PowerPC run (HANDOFF_menu-*.md). The other menus and scenes: `RT_TEST_WINDOWS`,
+> `RT_TEST_MODEMODEL`, `RT_TEST_MULTI`, `RT_TEST_RESULT`, `RT_TEST_STOCK`, `RT_TEST_SCENE`,
+> `RT_TEST_WMMENU` (each opens or steps its screens; same rule for an `orig:` list), and
+> `RT_TEST_PROGRESS=<1-9>` (worlds 1..n unlocked and 1..n-1 cleared in the save before the map
+> loads; with `RT_TEST_WORLD=n`) - usage in each row's HANDOFF_<row>.md. Baseline for these: the same binary with
 > `RT_GM_VERIFY=orig:<the functions>`.
 
 Each file is one `RT_AUTOPRESS` value (`seconds:mask:ms`, comma separated; with

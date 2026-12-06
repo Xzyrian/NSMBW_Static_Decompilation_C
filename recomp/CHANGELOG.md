@@ -6,6 +6,108 @@ without re-deriving it.
 
 ---
 
+## 2026-12-06 - Claude: stage 6 - the other menus, the scenes and wm-progress merged
+
+Eight more branches, stacked by one worker on 0711f0d (menu-windows, menu-mode-model, menu-multi,
+menu-result, menu-select-stock, scenes-a, scenes-b, then wm-progress): a fast-forward, no
+conflicts. With them every menu and scene row is native and structured (no gotos) - 2,232 more
+functions, 4,238 stage-6 functions in all; the transliteration gm_bs_bases.c lost the 28,764 lines
+they moved out. wm-progress is partial: its save-progress hook works but doesn't reach the world
+map's open items (its notes). Each worker's notes in `HANDOFF_<row>.md`.
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 4,238>`):
+s_stock_quicksave identical over the whole input (54,413 fields, the save included) and identical
+to its baseline (32,314); the goal recipe identical (21,635); d_no_input identical (22,339) and
+identical to its baseline (24,219); the Windows compile of every changed file clean. The directed
+tests' A/Bs are the workers' (their handoffs).
+
+---
+
+## 2026-12-06 - Claude: stage 6 - RT_TEST_PROGRESS, a save-progress hook for the world map (wm-progress, partial)
+
+`RT_TEST_PROGRESS=<n>` unlocks worlds 1-n and clears worlds 1-(n-1) in the current save before the
+world map opens (with `RT_TEST_WORLD=n`). It changes the map's progress code (no first-entry
+cutscene, cleared courses) but does not yet reach the map enemies' modes, the manta, the stop
+marker or 0x800FCCA0. Strict A/B identical.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the stage and world-map scenes' REL parts, the world select, the world-map camera and menus (scenes-b)
+
+dScStage_c's and dScWMap_c's REL parts, dWorldSelect_c, dWorldSelectGuide_c, dWorldCamera_c and
+dCourseSelectManager_c (d_basesNP, 0x80923C20-0x80932F6F) are native: 390 functions in
+gm_scenes_b.c, structured, their 48 states named from the StateIDs; 142 moved out of the
+transliteration (wm-coverage's RT_TEST_WORLD / RT_TEST_PLAYERS with them). `RT_TEST_WMMENU=<frames>`
+walks the world map's menus and the world select. Strict A/B identical on quicksave / 1-1 / no
+input / goal and with the tests.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the title, course-in, results, World 9 demo, game over and movie scenes (scenes-a)
+
+dOtasukeInfo_c, dScGameSetup_c, dScMulti_c, dScResult_c, dScWorld9DeMo_c, dScAutoSelect_c,
+dScCrsin_c, dScGameOver_c, dScMovie_c, dScRestartCrsin_c and dScSelect_c (d_basesNP,
+0x809160F0-0x80923C1F) are native: 488 functions in gm_scenes_a.c, structured, their 51 states
+named from the StateIDs; 144 moved out of the transliteration; the four GAME_SETUP functions
+rt_gamesetup.c overrides stay its. `RT_TEST_SCENE=<profile>[,<at>[,<param>]]` sends the title to
+any scene. Strict A/B identical on quicksave / 1-1 / no input / goal and with the test on four
+scenes.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the players' choice, the menus' background, the credits' count, the item stock, THE END and the time-up (menu-select-stock)
+
+dSelectPlayer_c, dSequenceBG_c, dStaffCreditScore_c, dStockItem_c, dStockItemShadow_c, dTheEnd_c
+and dTimeUp_c (d_basesNP, 0x807ABE20-0x807B40AF) are native: 280 functions in
+gm_menu_select_stock.c, structured (one function by hand), their 32 states named from the
+StateIDs; 74 moved out of the transliteration. `RT_TEST_STOCK=<frames>[,<at>]` creates the
+credits' count, THE END and the time-up and walks the five state classes' states. Strict A/B
+identical on quicksave / 1-1 / no input / goal and with the test.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the multiplayer results (menu-result)
+
+dPointResultDateFile_c, dPointResultDateFileFree_c and dPointResultMulti_c (d_basesNP,
+0x807A3F90-0x807ABE1F) are native: 242 functions in gm_menu_result.c, structured, their 40 states
+named from the StateIDs; 3 moved out of the transliteration. `RT_TEST_RESULT=<frames>[,<at>]`
+creates the results in the title and walks their states once. Strict A/B identical on quicksave /
+1-1 / no input / goal and with the test.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the multiplayer course select, the players' screen and the Super Guide's questions (menu-multi)
+
+dMultiCourseSelect_c, dMultiCourseSelectContents_c, dNumberOfPeopleChange_c and dOtehonClear_c
+(d_basesNP, 0x80798960-0x807A3F8F) are native: 281 functions in gm_menu_multi.c, structured, their
+44 states named from the StateIDs; 25 moved out of the transliteration; the six players'-screen
+functions rt_gamesetup.c overrides stay its. `RT_TEST_MULTI=<frames>` creates a course select and
+walks the four classes' states. Strict A/B identical on quicksave / 1-1 / no input / goal and with
+the test.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the mode select and the hint movies' menu (menu-mode-model)
+
+dModeSelect_c and the model play classes - dModelPlayManager_c, dModelPlayBase_c,
+dModelPlayDate_c, dModelPlayArrow_c, dModelPlayGuide_c (d_basesNP, 0x80790490-0x8079895F) - are
+native: 299 functions in gm_menu_mode_model.c, structured (the manager's jump table as a switch),
+their 39 states named from the StateIDs; 31 moved out of the transliteration.
+`RT_TEST_MODEMODEL=<frames>[,<at>]` creates the hint movies' menu and walks its states. Strict
+A/B identical on quicksave / 1-1 / no input / goal and with the test.
+
+---
+
+## 2026-12-06 - Claude: stage 6 - the info, letter and message windows and the Toad houses' mini games (menu-windows)
+
+dInfoWindow_c, dLetterWindow_c, dMessageWindow_c, dMiniGameCannon_c and dMiniGameWire_c
+(d_basesNP, 0x80789850-0x8079048F) are native: 252 functions in gm_menu_windows.c, structured,
+their 37 states named from the StateIDs; 30 moved out of the transliteration.
+`RT_TEST_WINDOWS=<frames>` walks the windows' states and creates and walks the two mini games.
+Strict A/B identical on quicksave / 1-1 / no input / goal and with the test.
+
+---
+
 ## 2026-12-05 - Claude: stage 6 - the first menus merged (menu-charchange, menu-coin-course, menu-file)
 
 Three parallel branches from e2b17b1 (with the user's own commit dae7b88 on main_working in
