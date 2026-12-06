@@ -581,7 +581,7 @@ static void wp_updateCharacters(GM_CTX) {
     }
     R(3) = R(28);
     R(4) = 0;
-    BL(0x80903018u, fn_2_1C3A40_809311F0);
+    BL(0x80903018u, hle_fn_2_1C3A40);
     R(4) = R(3);
     R(3) = gm_u32(R(26) + WP_MDL_MNG + PY_MDL_MNG_MDL);
     R(12) = gm_u32(R(3) + 0);
@@ -600,7 +600,7 @@ static void wp_updateCharacters(GM_CTX) {
         if (CMPS(R(0), 3) == 0) {
             R(3) = R(28);
             R(4) = R(27);
-            BL(0x80903064u, fn_2_1C3A40_809311F0);
+            BL(0x80903064u, hle_fn_2_1C3A40);
             R(4) = gm_u32(R(29) + 0);
             R(5) = R(3);
             R(3) = R(26);
@@ -2834,7 +2834,7 @@ static void wp_startProc2(GM_CTX) {
     }
     NV_R(31, 0x809A0000u);
     R(3) = gm_u32(D_809A2398);
-    BL(0x80904FB4u, fn_2_1C3950_80931100);
+    BL(0x80904FB4u, hle_fn_2_1C3950);
     R(5) = gm_u32(R(31) + 9112);
     R(3) = gm_u32(R(5) + 1332);
     R(4) = gm_u8(R(5) + 1350);
@@ -4042,7 +4042,7 @@ static void wp_setDirToNext(GM_CTX) {
     BL(0x8090631Cu, hle_fn_2_19A750);
     R(3) = 0x809A0000u;
     R(3) = gm_u32(R(3) + 9112);
-    BL(0x80906328u, fn_2_1C3950_80931100);
+    BL(0x80906328u, hle_fn_2_1C3950);
 }
 
 /* 0x80906350: the target angle set (wp_setTargetAngle), the angle (+ 256 .. 260) = it */
@@ -5097,9 +5097,9 @@ static void wp_pressSwitch(GM_CTX) {
     R(0) = rotl32(R(0), 16) & 0x1u;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
-        BL(0x809072E4u, fn_2_1BA6F0_80927EA0);
+        BL(0x809072E4u, hle_fn_2_1BA6F0);
     } else {
-        BL(0x809072ECu, fn_2_1BA710_80927EC0);
+        BL(0x809072ECu, hle_fn_2_1BA710);
     }
     R(3) = 0x80430000u;
     R(4) = 42;
