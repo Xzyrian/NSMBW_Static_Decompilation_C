@@ -10866,6 +10866,7 @@ static void oc_destroyForceList(GM_CTX) {
 #define A(i) GM_ARG(i)
 static void mu_test_walk(GM_CTX, int which);   /* (below: RT_TEST_MULTI) */
 static void mu_selftest(GM_CTX);       /* (below: RT_GM_SELFTEST=multi) */
+void mr_test_host(GM_CTX);                    /* (gm_menu_result.c: RT_TEST_RESULT's host) */
 GM_HLE_VOID(fn_2_2B1B0, A(0), MCS_SIZE) { mcs_build(GM_PASS); }
 GM_HLE_VOID(fn_2_2B1E0, A(0), MCS_SIZE) { mcs_ctor(GM_PASS); }
 GM_HLE_INT (fn_2_2B2F0, A(0), MCS_SIZE) { mcs_state_dtor(GM_PASS); }
@@ -11035,7 +11036,7 @@ GM_HLE_INT (fn_2_320F0, A(0), NP_SIZE) { np_sw_dtor(GM_PASS); }
 GM_HLE_INT (fn_2_32160, A(0), NP_SIZE) { np_dtor(GM_PASS); }
 GM_HLE_INT (fn_2_32220, A(0), NP_SIZE) { np_create(GM_PASS); }
 GM_HLE_INT (fn_2_32560, A(0), NP_SIZE) { np_initLayout(GM_PASS); }
-GM_HLE_INT (fn_2_326D0, A(0), NP_SIZE) { mu_test_walk(GM_PASS, 2); np_preExecute(GM_PASS); }
+GM_HLE_INT (fn_2_326D0, A(0), NP_SIZE) { mu_test_walk(GM_PASS, 2); mr_test_host(GM_PASS); np_preExecute(GM_PASS); }
 GM_HLE_INT (fn_2_32730, A(0), NP_SIZE) { mu_selftest(GM_PASS); np_execute(GM_PASS); }
 GM_HLE_VOID(fn_2_32810, A(0), NP_SIZE) { np_sw_executeState(GM_PASS); }
 GM_HLE_INT (fn_2_32820, A(0), NP_SIZE) { np_draw(GM_PASS); }
@@ -11149,18 +11150,19 @@ GM_HLE_VOID(fn_2_36040, A(0), OC_SIZE) { oc_sinit(GM_PASS); }
 GM_HLE_VOID(fn_2_366D0, A(0), OC_SIZE) { oc_destroyForceList(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_MULTI)
-   RT_TEST_MULTI=<frames> (inert without the variable - menu-multi, HANDOFF_menu-multi.md): no input
-   reaches the multiplayer course select (its scene, MULTI_PLAY_COURSE_SELECT, creates it), and the
-   players' screen and the Super Guide's questions only wait in their first states. With the
-   variable, in the classes' preExecute wrappers: once, 300 frames after the players' screen's
-   first (the cards' picture archive, Layout/textures/MultiCorseSelectTexture, queued at its
-   first and waited for as the scene does), a course select is created as its child as the scene does it (fBase_c::createChild: the
-   select, its cards (+ 732 ..: two, in turn - the layout heap outside that scene has no room for
-   twenty) and a yes / no window (+ 192 of the scene; here unused)); then each of these objects -
-   and the players' screen and the Super Guide's questions themselves - every <frames> frames goes
-   to the next of its states through its state machine's changeState (as rt_gamesetup.c's
-   change_state does), the created ones shown (their visible flag) once loaded, the questions switched on (+ 180 / + 181); never to the
-   states that hand over to a scene change (NextSceneWait, StoryModeCourseSelectExitWait,
+   RT_TEST_MULTI=<frames> (inert without the variable - menu-multi, HANDOFF_menu-multi.md): no
+   input reaches the multiplayer course select (its scene, MULTI_PLAY_COURSE_SELECT, creates it),
+   and the players' screen and the Super Guide's questions only wait in their first states. With
+   the variable, in the classes' preExecute wrappers: once, 300 frames after the players'
+   screen's first (the cards' picture archive, Layout/textures/MultiCorseSelectTexture, queued at
+   its first and waited for as the scene does), a course select is created as its child as the
+   scene does it (fBase_c::createChild: the select, its cards (+ 732 ..: two, in turn - the
+   layout heap outside that scene has no room for twenty) and a yes / no window (+ 192 of the
+   scene; here unused)); then each of these objects - and the players' screen and the Super
+   Guide's questions themselves - every <frames> frames goes to the next of its states through
+   its state machine's changeState (as rt_gamesetup.c's change_state does), the created ones
+   shown (their visible flag) once loaded, the questions switched on (+ 180 / + 181); never to
+   the states that hand over to a scene change (NextSceneWait, StoryModeCourseSelectExitWait,
    SceneChangeWait). A test of the code, not a game. */
 static const uint32_t mu_test_mcs[] = { MCS_SID_DISPWAIT, MCS_SID_OPENANIMEENDWAIT, MCS_SID_CLEARWAKUANIMEENDWAIT, MCS_SID_ARROWONSTAGEEXITANIMEENDWAIT, MCS_SID_CHANGEANIMEENDWAIT, MCS_SID_KEYWAIT, MCS_SID_SUCCESSIONKEYWAIT, MCS_SID_WORLDSELECTBEFOREBUTTONRETURN, MCS_SID_WORLDSELECT, MCS_SID_SUCCESSIONWORLDSELECT, MCS_SID_CROSSMARKTORETURNARROW, MCS_SID_WORLDSELECTARROWANIMEENDWAIT, MCS_SID_NEXTPAGEBEFOREBUTTONRETURN, MCS_SID_NEXTPAGESCROLL, MCS_SID_HITANIMEENDWAIT, MCS_SID_EXITANIMEENDWAIT, MCS_SID_PAUSEWAIT };
 static const uint32_t mu_test_mcc[] = { MCC_SID_DISPWAIT, MCC_SID_ACTIONWAIT, MCC_SID_ONANIMEENDWAIT, MCC_SID_HITANIMEENDWAIT, MCC_SID_PAUSEANIMEENDWAIT, MCC_SID_OFFANIMEENDWAIT, MCC_SID_CLEARANIMEENDWAIT };
@@ -11233,18 +11235,18 @@ static void mu_test_walk(GM_CTX, int which) {
 }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=multi)
-   The functions that work on the object and the pointers in it alone - the empty ones, the states'
-   initializes and finalizes that only show / hide panes and set the object's flags, the state
-   templates' disposes, the course select's world choice (mcs_stepWorld, mcs_countWorlds,
+   The functions that work on the object and the pointers in it alone - the empty ones, the
+   states' initializes and finalizes that only show / hide panes and set the object's flags, the
+   state templates' disposes, the course select's world choice (mcs_stepWorld, mcs_countWorlds,
    mcs_anyWorldFrom: the choice + 1280 kept to the eleven worlds) and its entry list
    (mcs_shiftEntries), the rodata lookups (mcs_tableAt, mcs_byteAt, mcs_courseByte, mcc_tableAt,
-   np_tableAt), mcc_showName, mcs_panePos - over a scratch object whose words are small numbers or
-   pointers into the scratch (a small number used as a pointer reaches the low 128 KB: compared
-   and put back too); run once from the players' screen's execute. Not here: what needs the
-   layouts, the animations, the sounds, the remotes (np_storeEntries, np_storeChoices and the
+   np_tableAt), mcc_showName, mcs_panePos - over a scratch object whose words are small numbers
+   or pointers into the scratch (a small number used as a pointer reaches the low 128 KB:
+   compared and put back too); run once from the players' screen's execute. Not here: what needs
+   the layouts, the animations, the sounds, the remotes (np_storeEntries, np_storeChoices and the
    InitialSetup finalize write the remote and player managers), the state machines' calls, the
-   players' screen's StoryModeCourseSelectExitWait initialize (it writes through its players' card
-   pointers, + 1732 of them). */
+   players' screen's StoryModeCourseSelectExitWait initialize (it writes through its players'
+   card pointers, + 1732 of them). */
 #define MU_SCRATCH          0x80380000u
 #define MU_SCRATCH_LEN      0x2000
 #define MU_S_PTR            (MU_SCRATCH + 0x1FF0)
