@@ -65576,6 +65576,208 @@ static void whiteblock_base_state_upmove_c9c80(GM_CTX) {
     R(3) = (0 + 0x80350000u);
     R(3) = (R(3) + 10804);
 }
+/* (static initialiser of daEnWrturn_c: its state objects Wait 0x80B1C890 and Move 0x80B1C8D0
+   (vtable 0x80B106E0, functions from 0x80B10660), named (0x80B106A8, 0x80B106C4) and registered
+   for destruction with 0x80ACB680) */
+static void wrturn_static_init_cb4c0(GM_CTX) {
+    GM_FN(0x80ACB4C0); GM_NV_KEEP; GM_LR_KEEP;
+    uint32_t lr = ctx->lr; gptr f = gm_frame_sp; (void)lr; (void)f;
+    R(0) = ctx->lr;
+    R(11) = (f + 112);
+    R(29) = (0 + 0x80B10000u);
+    R(28) = (0 + 0x80B20000u);
+    R(29) = (R(29) + 896);
+    R(3) = (R(29) + 736);
+    R(27) = ld32(base, (R(29) + 736));
+    R(6) = (R(29) + 748);
+    R(5) = (R(29) + 760);
+    R(12) = ld32(base, (R(3) + 4));
+    R(28) = (R(28) + -14208);
+    R(11) = ld32(base, (R(3) + 8));
+    R(4) = (R(29) + 808);
+    R(10) = ld32(base, (R(29) + 748));
+    R(3) = (R(28) + 16);
+    R(9) = ld32(base, (R(6) + 4));
+    R(8) = ld32(base, (R(6) + 8));
+    R(7) = ld32(base, (R(29) + 760));
+    R(6) = ld32(base, (R(5) + 4));
+    R(0) = ld32(base, (R(5) + 8));
+    st32(base, (f + 44), R(27));
+    st32(base, (f + 48), R(12));
+    st32(base, (f + 52), R(11));
+    st32(base, (f + 56), R(10));
+    st32(base, (f + 60), R(9));
+    st32(base, (f + 64), R(8));
+    st32(base, (f + 68), R(7));
+    st32(base, (f + 72), R(6));
+    st32(base, (f + 76), R(0));
+    GM_CALLV(0x80ACB544u, 0x8015F7C0u, 0);
+    R(30) = (0 + 0x80B10000u);
+    R(3) = (R(28) + 16);
+    R(27) = ld32(base, (f + 68));
+    R(30) = (R(30) + 1760);
+    R(12) = ld32(base, (f + 72));
+    R(31) = (0 + 0x80AD0000u);
+    R(11) = ld32(base, (f + 76));
+    R(4) = (R(31) + -18816);
+    R(10) = ld32(base, (f + 56));
+    R(5) = (R(28) + 0);
+    R(9) = ld32(base, (f + 60));
+    R(8) = ld32(base, (f + 64));
+    R(7) = ld32(base, (f + 44));
+    R(6) = ld32(base, (f + 48));
+    R(0) = ld32(base, (f + 52));
+    st32(base, (R(28) + 16), R(30));
+    st32(base, (R(3) + 12), R(27));
+    st32(base, (R(3) + 16), R(12));
+    st32(base, (R(3) + 20), R(11));
+    st32(base, (R(3) + 24), R(10));
+    st32(base, (R(3) + 28), R(9));
+    st32(base, (R(3) + 32), R(8));
+    st32(base, (R(3) + 36), R(7));
+    st32(base, (R(3) + 40), R(6));
+    st32(base, (R(3) + 44), R(0));
+    GM_CALLV(0x80ACB5ACu, 0x809A2E40u, 0);
+    R(3) = (R(29) + 772);
+    R(6) = (R(29) + 784);
+    R(5) = (R(29) + 796);
+    R(27) = ld32(base, (R(29) + 772));
+    R(12) = ld32(base, (R(3) + 4));
+    R(4) = (R(29) + 836);
+    R(11) = ld32(base, (R(3) + 8));
+    R(3) = (R(28) + 80);
+    R(10) = ld32(base, (R(29) + 784));
+    R(9) = ld32(base, (R(6) + 4));
+    R(8) = ld32(base, (R(6) + 8));
+    R(7) = ld32(base, (R(29) + 796));
+    R(6) = ld32(base, (R(5) + 4));
+    R(0) = ld32(base, (R(5) + 8));
+    st32(base, (f + 8), R(27));
+    st32(base, (f + 12), R(12));
+    st32(base, (f + 16), R(11));
+    st32(base, (f + 20), R(10));
+    st32(base, (f + 24), R(9));
+    st32(base, (f + 28), R(8));
+    st32(base, (f + 32), R(7));
+    st32(base, (f + 36), R(6));
+    st32(base, (f + 40), R(0));
+    GM_CALLV(0x80ACB60Cu, 0x8015F7C0u, 0);
+    R(3) = (R(28) + 80);
+    R(29) = ld32(base, (f + 32));
+    R(12) = ld32(base, (f + 36));
+    R(7) = R(27) |R(27);
+    R(11) = ld32(base, (f + 40));
+    R(4) = (R(31) + -18816);
+    R(10) = ld32(base, (f + 20));
+    R(5) = (R(28) + 64);
+    R(9) = ld32(base, (f + 24));
+    R(8) = ld32(base, (f + 28));
+    R(6) = ld32(base, (f + 12));
+    R(0) = ld32(base, (f + 16));
+    st32(base, (R(28) + 80), R(30));
+    st32(base, (R(3) + 12), R(29));
+    st32(base, (R(3) + 16), R(12));
+    st32(base, (R(3) + 20), R(11));
+    st32(base, (R(3) + 24), R(10));
+    st32(base, (R(3) + 28), R(9));
+    st32(base, (R(3) + 32), R(8));
+    st32(base, (R(3) + 36), R(7));
+    st32(base, (R(3) + 40), R(6));
+    st32(base, (R(3) + 44), R(0));
+    GM_CALLV(0x80ACB668u, 0x809A2E40u, 0);
+    R(11) = (f + 112);
+    R(0) = lr;
+}
+/* (static initialiser of daEnWoodBox_c: its state object Wait 0x80B1C910 (vtable 0x80B10BA8,
+   functions from 0x80B10B68, name 0x80B10B8C) registered for destruction with 0x80ACC930; then
+   two 4-float records at 0x80B10724 and 0x80B10740 from the constants 0x80AD5A6C, 0x80AD59DC,
+   0x80AD59D4, 0x80AD59C0) */
+static void woodbox_static_init_cc7c0(GM_CTX) {
+    GM_FN(0x80ACC7C0); GM_NV_KEEP; GM_LR_KEEP;
+    uint32_t lr = ctx->lr; gptr f = gm_frame_sp; (void)lr; (void)f;
+    R(0) = ctx->lr;
+    R(11) = (f + 112);
+    R(30) = (0 + 0x80B10000u);
+    R(31) = (0 + 0x80AD0000u);
+    R(30) = (R(30) + 1816);
+    R(27) = (0 + 0x80B20000u);
+    R(3) = (R(30) + 1104);
+    R(28) = ld32(base, (R(30) + 1104));
+    R(6) = (R(30) + 1116);
+    R(5) = (R(30) + 1128);
+    R(12) = ld32(base, (R(3) + 4));
+    R(31) = (R(31) + 22896);
+    R(11) = ld32(base, (R(3) + 8));
+    R(4) = (R(30) + 1140);
+    R(10) = ld32(base, (R(30) + 1116));
+    R(3) = (R(27) + -14064);
+    R(9) = ld32(base, (R(6) + 4));
+    R(8) = ld32(base, (R(6) + 8));
+    R(7) = ld32(base, (R(30) + 1128));
+    R(6) = ld32(base, (R(5) + 4));
+    R(0) = ld32(base, (R(5) + 8));
+    st32(base, (f + 40), R(28));
+    st32(base, (f + 44), R(12));
+    st32(base, (f + 48), R(11));
+    st32(base, (f + 52), R(10));
+    st32(base, (f + 56), R(9));
+    st32(base, (f + 60), R(8));
+    st32(base, (f + 64), R(7));
+    st32(base, (f + 68), R(6));
+    st32(base, (f + 72), R(0));
+    GM_CALLV(0x80ACC848u, 0x8015F7C0u, 0);
+    R(28) = (0 + 0x80B10000u);
+    R(3) = (R(27) + -14064);
+    R(29) = ld32(base, (f + 64));
+    R(28) = (R(28) + 2984);
+    R(12) = ld32(base, (f + 68));
+    R(4) = (0 + 0x80AD0000u);
+    R(11) = ld32(base, (f + 72));
+    R(5) = (0 + 0x80B20000u);
+    R(10) = ld32(base, (f + 52));
+    R(4) = (R(4) + -14032);
+    R(9) = ld32(base, (f + 56));
+    R(5) = (R(5) + -14080);
+    R(8) = ld32(base, (f + 60));
+    R(7) = ld32(base, (f + 40));
+    R(6) = ld32(base, (f + 44));
+    R(0) = ld32(base, (f + 48));
+    st32(base, (R(27) + -14064), R(28));
+    st32(base, (R(3) + 12), R(29));
+    st32(base, (R(3) + 16), R(12));
+    st32(base, (R(3) + 20), R(11));
+    st32(base, (R(3) + 24), R(10));
+    st32(base, (R(3) + 28), R(9));
+    st32(base, (R(3) + 32), R(8));
+    st32(base, (R(3) + 36), R(7));
+    st32(base, (R(3) + 40), R(6));
+    st32(base, (R(3) + 44), R(0));
+    GM_CALLV(0x80ACC8B4u, 0x809A2E40u, 0);
+    { uint32_t ea_ = (R(31) + 252); ctx->f[3].d = ctx->ps1[3] = ldfs(base, ea_); }
+    R(4) = (R(30) + 12);
+    { uint32_t ea_ = (R(31) + 108); ctx->f[2].d = ctx->ps1[2] = ldfs(base, ea_); }
+    R(3) = (R(30) + 40);
+    { uint32_t ea_ = (R(31) + 100); ctx->f[1].d = ctx->ps1[1] = ldfs(base, ea_); }
+    R(11) = (f + 112);
+    { uint32_t ea_ = (R(31) + 80); ctx->f[0].d = ctx->ps1[0] = ldfs(base, ea_); }
+    { uint32_t ea_ = (R(30) + 12); stfs(base, ea_, ctx->f[3].d); }
+    { uint32_t ea_ = (R(4) + 4); stfs(base, ea_, ctx->f[2].d); }
+    { uint32_t ea_ = (R(4) + 8); stfs(base, ea_, ctx->f[1].d); }
+    { uint32_t ea_ = (R(4) + 12); stfs(base, ea_, ctx->f[0].d); }
+    { uint32_t ea_ = (R(30) + 40); stfs(base, ea_, ctx->f[3].d); }
+    { uint32_t ea_ = (R(3) + 4); stfs(base, ea_, ctx->f[2].d); }
+    { uint32_t ea_ = (R(3) + 8); stfs(base, ea_, ctx->f[1].d); }
+    { uint32_t ea_ = (R(3) + 12); stfs(base, ea_, ctx->f[0].d); }
+    { uint32_t ea_ = (f + 32); stfs(base, ea_, ctx->f[3].d); }
+    { uint32_t ea_ = (f + 36); stfs(base, ea_, ctx->f[2].d); }
+    { uint32_t ea_ = (f + 24); stfs(base, ea_, ctx->f[1].d); }
+    { uint32_t ea_ = (f + 28); stfs(base, ea_, ctx->f[0].d); }
+    { uint32_t ea_ = (f + 16); stfs(base, ea_, ctx->f[3].d); }
+    { uint32_t ea_ = (f + 20); stfs(base, ea_, ctx->f[2].d); }
+    { uint32_t ea_ = (f + 8); stfs(base, ea_, ctx->f[1].d); }
+    { uint32_t ea_ = (f + 12); stfs(base, ea_, ctx->f[0].d); }
+    R(0) = lr;
+}
 
 /* ================================================================== entry points */
 #define A(i) GM_ARG(i)
@@ -66411,33 +66613,3 @@ E(fn_3_118BD0, 4) { en_80b0d31c_check_player_bb9a0(GM_PASS); }
 E(fn_3_118CA0, 4) { en_80b0d31c_area_free_bba70(GM_PASS); }
 E(fn_3_118E30, 4) { en_80b0d31c_find_overlap_bbc00(GM_PASS); }
 E(fn_3_118F20, 4) { en_80b0d31c_dtor_bbcf0(GM_PASS); }
-E(fn_3_1196B0, 4) { wakiigapuku_static_init_bc480(GM_PASS); }
-E(fn_3_119AB0, 4) { wakijugem_build_bc880(GM_PASS); }
-E(fn_3_119B00, 4) { wakijugem_create_bc8d0(GM_PASS); }
-E(fn_3_119B70, 4) { wakijugem_execute_bc940(GM_PASS); }
-E(fn_3_119BC0, 4) { wakijugem_player_in_rect_bc990(GM_PASS); }
-E(fn_3_119D40, 4) { wakijugem_spawn_jugem_bcb10(GM_PASS); }
-E(fn_3_119DF0, 4) { wakijugem_spawn_tick_bcbc0(GM_PASS); }
-E(fn_3_119E60, 4) { wakijugem_hand_over_bcc30(GM_PASS); }
-E(fn_3_119E80, 4) { wakijugem_stop_bcc50(GM_PASS); }
-E(fn_3_119F60, 4) { wakijugem_dtor_bcd30(GM_PASS); }
-E(fn_3_119FC0, 4) { wakijugem_static_init_bcd90(GM_PASS); }
-E(fn_3_11BD80, 4) { walkpakkun_static_init_beb50(GM_PASS); }
-E(fn_3_11C310, 4) { walkpakkun_base_state_diefall_bf0e0(GM_PASS); }
-E(fn_3_11F220, 4) { wanwan_static_init_c1ff0(GM_PASS); }
-E(fn_3_11F940, 4) { wanwan_base_state_diefall_c2710(GM_PASS); }
-E(fn_3_11F950, 4) { wanwan_base_state_eatout_c2720(GM_PASS); }
-E(fn_3_1205B0, 4) { wanpile_static_init_c3380(GM_PASS); }
-E(fn_3_1208F0, 4) { blockhelp_build_c36c0(GM_PASS); }
-E(fn_3_1209D0, 4) { blockhelp_create_c37a0(GM_PASS); }
-E(fn_3_120D70, 4) { blockhelp_do_delete_c3b40(GM_PASS); }
-E(fn_3_121240, 4) { blockhelp_dtor_c4010(GM_PASS); }
-E(fn_3_1212E0, 4) { blockhelp_static_init_c40b0(GM_PASS); }
-E(fn_3_121E50, 4) { waterbubblebullet_static_init_c4c20(GM_PASS); }
-E(fn_3_122770, 4) { waterpaipo_static_init_c5540(GM_PASS); }
-E(fn_3_1241F0, 4) { waterpakkun_static_init_c6fc0(GM_PASS); }
-E(fn_3_124780, 4) { waterpakkun_base_state_diefall_c7550(GM_PASS); }
-E(fn_3_125560, 4) { whiteblock_base_state_wait_c8330(GM_PASS); }
-E(fn_3_126A60, 4) { whiteblock_static_init_c9830(GM_PASS); }
-E(fn_3_126EA0, 4) { whiteblock_base_state_downmove_c9c70(GM_PASS); }
-E(fn_3_126EB0, 4) { whiteblock_base_state_upmove_c9c80(GM_PASS); }
