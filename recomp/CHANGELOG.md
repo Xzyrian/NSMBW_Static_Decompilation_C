@@ -6,6 +6,24 @@ without re-deriving it.
 
 ---
 
+## 2026-12-09 - Claude: stage 6 - en-16: the ceiling spiny, the Pokey, the Cooligan, the snake block and the Star Coin (`gm_en_16.c`)
+
+- **Stage 6: en-16 - eight more d_enemiesNP units decompiled (364 functions, 10 profiles).**
+  `runtime/gm_en_16.c`: daEnSakasaTogezo_c (the ceiling spiny), daEnSanbo_c / daEnSanboEl_c /
+  daEnSanboParts_c (the Pokey and its segments), daEnSlipPenguin_c, daEnSlipPenguin2_c (Cooligan),
+  daEnSnakeBlock_c and daEnStarCoin_c (EN_STAR_COIN, _LINE, _VOLT). 25 functions moved out of
+  gm_en_enemies.c, the rest were recompiled only. Register-exact, structured (no gotos). Directed
+  test `RT_TEST_EN16` (spawns from 2-5's Pokey), self-test en16. Verified: strict A/B identical on
+  s_stock_quicksave, s_stock_1-1, d_no_input and eleven course / spawn runs; register verify 95
+  functions (second-run artifacts only); self-test 23,400 calls, 0 different. HANDOFF_en-16.md.
+
+Merged as a fast-forward (the worker merged e40c7d6 into the branch first). Verified on the merged build against `RT_GM_VERIFY=orig:<all 6,174 stage-6 functions>`:
+s_stock_quicksave identical (43,049 fields, past the save) and identical to its baseline
+(32,314); the goal recipe identical (17,506); d_no_input identical (16,936) and identical to its
+baseline (24,219); the Windows compile clean.
+
+---
+
 ## 2026-12-09 - Claude: stage 6 - profile, obj-01, obj-02, en-17, en-18 and en-19 merged
 
 Six more rows from 9d0d6e0 (obj-02 stacked on obj-01), merged one after another: 1,572 more
