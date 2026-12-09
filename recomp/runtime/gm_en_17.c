@@ -2749,7 +2749,7 @@ static void syb_preExecute(GM_CTX) {
                 R(4) = R(30) + 2472;
                 R(5) = R(30) + 2476;
                 R(6) = rotl32(R(0), 24) & 0x1u;
-                BL(0x80AAD778u, fn_2_4B7E0_807B8F90);
+                BL(0x80AAD778u, hle_fn_2_4B7E0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(0) = gm_u32(R(30) + 2476);

@@ -45,8 +45,9 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     in the user's local coordination notes, not in the repo); and the world map's REL objects (note block, Peach, Peach's castle, sand pillar, ...) - the
     world map's core (its map actors WM_* are still open); the menus' character select, Star Coin screen / continue / course clear /
     world map menu / time up and file select / title / pairing / game over; the other menus
-    and the scenes - every menu and scene row (the user's local coordination notes); next: to be
-    scoped (the stage objects, enemies and bosses still in the transliterations)
+    and the scenes - every menu and scene row (the user's local coordination notes); the stage objects, enemies and
+    bosses are rows in progress (profile, obj-01, obj-02, en-17 .. en-19 merged); the rest open in the
+    local coordination notes
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is
   made for Dolphin / one console; online should take many more than 8, and local play goes back
