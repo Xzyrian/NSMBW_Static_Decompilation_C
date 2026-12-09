@@ -15,6 +15,8 @@ RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.
           (0x80076800, 0x80084000),
           # (instance 2: the stage-objects module d_basesNP, linked: gm_bs_*.c)
           (0x8076D8C0, 0x80933800),
+          # (stage 6 profile: d_profileNP's game code, linked - gm_profile.c)
+          (0x807686D0, 0x8076A598),
           # (instance 2: the boss module d_en_bossNP, linked: gm_eb_boss.c)
           (0x80B1CA50, 0x80B74000),
           # (instance 2: the player family and the world map in the DOL: gm_pf_family.c, gm_wmc_worldmap.c)
