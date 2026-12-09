@@ -1,6 +1,7 @@
 # HANDOFF: stage 6, en-16 (d_enemiesNP, profiles built at 0x80A9B6E0-0x80AA9810: EN_SAKASA_TOGEZO .. EN_STAR_COIN_VOLT)
 
-Branch `stage6/en-16`, from `main_working` 9d0d6e0 (still the latest when pushed). One new file,
+Branch `stage6/en-16`, from `main_working` 9d0d6e0, with `main_working` e40c7d6 (profile, obj-01,
+obj-02, en-17, en-18, en-19 merged) merged in before the push. One new file,
 `runtime/gm_en_16.c` (364 functions, register-exact, structured).
 
 ## Extents
@@ -104,6 +105,11 @@ length):
 | 3-1 (Cooligans), areas 1 and 2 | 11,013 / 11,262 | 0 |
 | 3-24 at x 1800 and x 7200 | 11,961 / 11,086 | 0 |
 | 1-2 area 2 (a star coin) | 10,801 | 0 |
+
+After merging e40c7d6 (the shared files taken from it, this row's changes made again on them:
+the 25 functions out of gm_en_enemies.c and hle_funcs.txt, the section, the build lists,
+gm_prologue.c regenerated), rebuilt and run again: 2-5 with the seven spawns 10,879 fields,
+s_stock_1-1 27,359, 2-33 12,069 - 0 different.
 
 The first 2-5 runs differed (from field 4784): the converter fix above. The rows after the fix
 are those in the table; the stock inputs and 2-33 ran before it - the fix changed four functions

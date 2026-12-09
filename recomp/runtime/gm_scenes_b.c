@@ -15373,6 +15373,7 @@ static void sw_test_players(void);   /* (below: RT_TEST_PLAYERS) */
 static void sb_test_walk(GM_CTX, int which);   /* (below: RT_TEST_WMMENU) */
 static void sb_selftest(GM_CTX);       /* (below: RT_GM_SELFTEST=scenesb) */
 static void sw_test_progress(GM_CTX);   /* (below: RT_TEST_PROGRESS) */
+void obj_test_spawn(GM_CTX);            /* (gm_obj_01.c: RT_TEST_SPAWN) */
 GM_HLE_VOID(fn_2_1B6470, A(0), ST_SIZE) { st_build(GM_PASS); }
 GM_HLE_INT (fn_2_1B64A0, A(0), ST_SIZE) { st_23c50(GM_PASS); }
 GM_HLE_INT (fn_2_1B6540, A(0), ST_SIZE) { st_23cf0(GM_PASS); }
@@ -15399,7 +15400,7 @@ GM_HLE_VOID(fn_2_1B7E10, A(0), ST_SIZE) { st_255c0(GM_PASS); }
 GM_HLE_VOID(fn_2_1B7FA0, A(0), ST_SIZE) { st_doDelete(GM_PASS); }
 GM_HLE_VOID(fn_2_1B8250, A(0), ST_SIZE) { st_pauseCheck(GM_PASS); }
 GM_HLE_INT (fn_2_1B8290, A(0), ST_SIZE) { st_preExecute(GM_PASS); }
-GM_HLE_INT (fn_2_1B82C0, A(0), ST_SIZE) { st_execute(GM_PASS); }
+GM_HLE_INT (fn_2_1B82C0, A(0), ST_SIZE) { obj_test_spawn(GM_PASS); st_execute(GM_PASS); }
 GM_HLE_INT (fn_2_1B8370, A(0), ST_SIZE) { st_draw(GM_PASS); }
 GM_HLE_VOID(fn_2_1B8380, A(0), ST_SIZE) { st_clearDraw(GM_PASS); }
 GM_HLE_VOID(fn_2_1B83A0, A(0), ST_SIZE) { st_initStage(GM_PASS); }

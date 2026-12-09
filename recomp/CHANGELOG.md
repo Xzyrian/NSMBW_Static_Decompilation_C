@@ -6,6 +6,109 @@ without re-deriving it.
 
 ---
 
+## 2026-12-09 - Claude: stage 6 - profile, obj-01, obj-02, en-17, en-18 and en-19 merged
+
+Six more rows from 9d0d6e0 (obj-02 stacked on obj-01), merged one after another: 1,572 more
+functions, 5,810 stage-6 functions in all. en-17's worker stopped at a usage limit after pushing;
+its branch is complete (its handoff's verification and open items are filled in).
+
+- **The merge:** the three enemy rows each moved functions out of the enemy transliteration
+  gm_en_enemies.c; the first resolution kept only their E() lines' removal, so a follow-up commit
+  takes every line the three deleted (5,557 + 2,349 + 204, disjoint) - no moved body is left. The
+  build lists and hle_funcs.txt take every section. One call by plain symbol to a function obj-01
+  now lists switches to its `hle_` entry (gm_en_17.c: fn_2_4B7E0).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 5,810>`):
+s_stock_quicksave identical over the whole input (55,103 fields, the save included) and identical
+to its baseline (32,314); the goal recipe identical (21,012); d_no_input identical (18,196) and
+identical to its baseline (24,219); the Windows compile of every changed file clean. The course
+runs and directed tests' A/Bs are the workers' (their handoffs).
+
+---
+
+## 2026-12-09 - Claude: stage 6 - en-17: fifteen d_enemiesNP units, the giant skewers .. the pipe spawner (`gm_en_17.c`)
+
+- **Stage 6: en-17 - fifteen more d_enemiesNP units decompiled (360 functions, 17 profiles).**
+  `runtime/gm_en_17.c`: the giant skewers (EN_SUPER_BIGPILE_LEFT / _RIGHT), daEnSwitchdoor_c,
+  daEnSyncroBarnar_c (the fire burners), daEnTarzanrope_c, daEnTeresa_c (EN_TERESA and
+  EN_BIG_TERESA: the Boos), daEnTestman_c, daEnTobiPuku_c, daEnTogeMet_c (spike top),
+  daEnTogeTekkyu_c (spiked ball), daEnTogezo_c (spiny), daEnToridedoor_c (the tower boss's door),
+  daEnTrplnWall_c, daEnUnizoo_c (EN_UNIZOO and EN_UNIRA: the sea urchins) and
+  daEnDokanWakidashi_c (the pipe spawner). 82 functions moved out of gm_en_enemies.c, the rest were
+  recompiled only. Register-exact, structured (no gotos). Directed test `RT_TEST_EN17`, self-test
+  en17. Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input and fifteen
+  course runs; register verify 105 functions (second-run artifacts only); self-test 16,500 calls,
+  0 different. HANDOFF_en-17.md.
+
+---
+
+## 2026-12-09 - Claude: stage 6 - en-18: twelve d_enemiesNP units, daEnWakiIgaPuku_c .. daEnWhiteBlock_c (`gm_en_18.c`)
+
+- **Stage 6: en-18 - twelve more d_enemiesNP units decompiled (355 functions).**
+  `runtime/gm_en_18.c`: daEnWakiIgaPuku_c (EN_WAKI_IGAPUKU), daEnWakiJugem_c (EN_WAKI_JUGEM,
+  Lakitu's spawner), daEnWalkPakkun_c (EN_WALK_PAKKUN), daEnWallinsect_c (EN_WALLINSECT),
+  daEnWanWan_c (EN_WANWAN, the chain chomp) and daEnWanPile_c (EN_WANWAN_PILE, its stake),
+  daEnBlockHelp_c (EN_BLOCK_HELP, the Super Guide block), daEnWaterBubbleBullet_c,
+  daEnWaterPaipo_c, daEnWaterPakkun_c (the spitting piranha), daEnWaterstream_c and
+  daEnWhiteBlock_c. 30 functions moved out of gm_en_enemies.c, the rest were recompiled only.
+  Register-exact, structured (no gotos); names from the profiles, StateIDs, PTMFs and vtable slots,
+  helpers by address with their calls. Directed test `RT_TEST_EN18` (spawns beside player 1 from
+  4-1's water stream). Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1,
+  d_no_input and twelve course runs; register verify 113 functions (second-run artifacts only);
+  self-test en18 25,800 calls, 0 different. HANDOFF_en-18.md.
+
+---
+
+## 2026-12-09 - Claude: stage 6 - en-19: d_enemiesNP's last units, the turning fences, the boxes, the arrow sign, the zoom (`gm_en_19.c`)
+
+- **Stage 6: en-19 - d_enemiesNP's last units decompiled (66 functions).** `runtime/gm_en_19.c`:
+  daEnWrturn_c (EN_WIRE_TURN / EN_BIG_WIRE_TURN, the castles' turning fences: the collision
+  callback that takes a player's punch, the Wait / Move states, the caught players' and actors'
+  moves, the big fence's background tiles), daEnWoodBox_c (EN_WOODBOX, the wooden and iron boxes:
+  their physics callbacks, the fall and its quake, the break), daEnYajirushi_c (EN_YAJIRUSHI, the
+  arrow sign - no course places it) and daEnZoom_c (EN_ZOOM, 2-5's zoom zone). The two static
+  inits moved out of gm_en_enemies.c, the rest were recompiled only. Register-exact, structured (no
+  gotos), names from the StateIDs, the profiles and the vtable slots, the rest by use. Directed
+  tests `RT_TEST_EN19` (spawns beside player 1, archives queued) and `RT_TEST_EN19_TURN` (the
+  fences turn on their own), both from 4-castle. Verified: strict A/B identical on
+  s_stock_quicksave, s_stock_1-1, d_no_input and six course runs (4-castle with and without the
+  hooks, the big fence, 4-tower, 4-airship, 2-5); register verify 40 functions, only second-run
+  artifacts (polls, sound handles); self-test en19 3,300 calls, 0 different. HANDOFF_en-19.md.
+
+---
+
+## 2026-12-09 - Claude: stage 6 - obj-02: the barrel, the wind tag, Bowser Jr.'s bomb, the boomerang, the boss demos' actors .. (`gm_obj_02.c`)
+
+daBlockOneUp_c, daBlockTaru_c, daBlockWindTag_c, daBombJrC_c, daBoomerang_c, daBossKameckDemo_c, daBossKoopaBGEffect_c, daBossKoopaDemo_c, daBossKoopaJrDemo_c, daBossKoopaRubble_c, daBossKoopaScaffold_c, daBranch_c and daBrosIceball_c (d_basesNP, 0x807C0E70-0x807D5B0F) are native: 373 functions in gm_obj_02.c, structured, their states named from the StateIDs; 97 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and nine course runs.
+
+---
+
+## 2026-12-09 - Claude: stage 6 - obj-01: the background liquids, the coin battle's actors, the music blocks and the other stage objects up to BLOCK_LIGHT (`gm_obj_01.c`)
+
+daBGpolygon_c (AC_BG_WATER / LAVA / POISON / SAND / CLOUD / MOYA), daAutoScroolSwich_c, dAwa_c,
+daBarnarMgr_c, daBattleGame_c, daBattleKinopio_c, daBattleItem_c, daBeltNeedle_c, daBgCenter_c,
+daBgmInterlockingDummyBlock_c and its manager, daBigShell_c, daBigHanaMgr_c, daCopyRight_c,
+daBlockCoin_c, daBlockGroup_c and daBlockLight_c (d_basesNP, 0x807B40B0-0x807C0E6F) are native:
+350 functions in gm_obj_01.c, structured, their 33 states named from the StateIDs; 47 moved out of
+the transliteration. `RT_TEST_SPAWN` creates any profile beside player 1 in a course (the
+archive loaded first if asked). Strict A/B identical on quicksave / 1-1 / no input / goal and
+eleven course runs.
+
+---
+
+## 2026-12-09 - Claude: stage 6 - profile: d_profileNP's game code (`gm_profile.c`)
+
+- **Stage 6: profile - d_profileNP's game code decompiled (68 functions).** `runtime/gm_profile.c`:
+  the profile list's prolog / epilog hooks (initProfile, finalizeProlog / finalizeEpilog),
+  dControllerInformation_c (the "hold the Wii Remote sideways" screen) and dYesNoWindow_c (the
+  yes / no and OK windows: save, quick save, return to the map, hint movies; its 8 states and the
+  module's state-template copies). Names from NSMBW-Decomp, this version's offsets. All were
+  recompiled only. Register-exact, structured (jump tables as compares, compare chains as
+  if / else). Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1 and d_no_input;
+  self-test profile 3,600 calls, 0 different; register verify only poll-count artifacts. HANDOFF_profile.md.
+
+---
+
 ## 2026-12-06 - Claude: stage 6 - the other menus, the scenes and wm-progress merged
 
 Eight more branches, stacked by one worker on 0711f0d (menu-windows, menu-mode-model, menu-multi,
