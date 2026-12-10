@@ -3724,7 +3724,7 @@ static void sw_271d0(GM_CTX) {
     BL(0x80927258u, hle_fn_2_173FB0);
     R(3) = R(29);
     BL(0x80927260u, hle_fn_2_1726B0);
-    BL(0x80927264u, fn_2_170A00_808DE1B0);
+    BL(0x80927264u, hle_fn_2_170A00);
     R(3) = 0x809A0000u;
     NV_R(25, 0);
     NV_R(28, gm_u32(SW_BSS_2398));

@@ -452,10 +452,10 @@ static void wp_updateEntries(GM_CTX) {
     BL(0x80902DA4u, hle_CheckIfSinglePlayer);
     if (CMPU(R(27), R(3)) != 0) {
         if (CMPS(R(27), 0) != 0) {
-            BL(0x80902DB8u, fn_2_16ADC0_808D8570);
+            BL(0x80902DB8u, hle_fn_2_16ADC0);
         } else {
             BL(0x80902DC0u, hle_fn_800FD0B0);
-            BL(0x80902DC4u, fn_2_16AE40_808D85F0);
+            BL(0x80902DC4u, hle_fn_2_16AE40);
         }
     }
     R(5) = 0x80350000u;
@@ -1815,7 +1815,7 @@ static void proc_0(GM_CTX) {
                     R(0) = 1;
                     gm_set_u8(R(5) + 1349, (uint8_t)R(0));
                 }
-                BL(0x809041DCu, fn_2_16AF80_808D8730);
+                BL(0x809041DCu, hle_fn_2_16AF80);
                 R(3) = 0x80430000u;
                 R(4) = 0x80430000u;
                 R(6) = gm_u32(WCAMERA_P);
@@ -2004,7 +2004,7 @@ static void wp_waitAtPoint(GM_CTX) {
     NV_R(27, R(3));
     BL(0x8090448Cu, hle_GetCourseTypeFromCourseNo__6dWmLibFi);
     NV_R(30, R(3));
-    BL(0x80904494u, fn_2_16AF80_808D8730);
+    BL(0x80904494u, hle_fn_2_16AF80);
     if (CMPU(R(30), 0xAu) <= 0) {
         R(3) = 0x80990000u;
         R(0) = rotl32(R(30), 2) & 0xFFFFFFFCu;
@@ -9093,7 +9093,7 @@ static void cs_execute(GM_CTX) {
                 return;
             }
             R(3) = 0;
-            BL(0x8090AE40u, fn_2_170980_808DE130);
+            BL(0x8090AE40u, hle_fn_2_170980);
             LFS(0, R(31) + 236);
             R(3) = 0;
             R(0) = 1;
@@ -10232,7 +10232,7 @@ static void wp_vf70(GM_CTX) {
     NV_R(31, gm_u32(INFO_P));
     if (!CR_BIT(ctx, 1)) {
         R(3) = 1;
-        BL(0x8090BF0Cu, fn_2_170980_808DE130);
+        BL(0x8090BF0Cu, hle_fn_2_170980);
     }
     if (CMPS(R(29), 0) == 0) {
         if (CMPS(R(28), 4) == 0) {
