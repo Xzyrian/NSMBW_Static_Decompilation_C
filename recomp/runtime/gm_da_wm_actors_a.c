@@ -5470,10 +5470,10 @@ static void co_create(GM_CTX) {
                     BL(0x808CDEFCu, hle_fn_800FD8C0);
                     if (CMPS(R(3), 0) != 0) {
                         R(3) = R(31);
-                        BL(0x808CDF0Cu, fn_2_1899F0_808F71A0);
+                        BL(0x808CDF0Cu, hle_fn_2_1899F0);
                         R(4) = 0;
                         R(5) = 4;
-                        BL(0x808CDF18u, fn_2_189960_808F7110);
+                        BL(0x808CDF18u, hle_fn_2_189960);
                         R(3) = 0x80430000u;
                         LFS(0, R(29) + 172);
                         R(8) = gm_u32(R(3) - 24160);
