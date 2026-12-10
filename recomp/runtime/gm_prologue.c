@@ -6717,22 +6717,132 @@ static const int16_t e_80A775A0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A77630[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
 static const int16_t e_80A77760[] = { 180, 0x400, 156, 0x11B, 160, 0x11C, 164, 0x11D, 168, 0x11E, 172, 0x11F };
 static const int16_t e_80A78C60[] = { 148, 0x400, 124, 0x11B, 128, 0x11C, 132, 0x11D, 136, 0x11E, 140, 0x11F };
+static const int16_t e_80A7AB80[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7ACB0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7AD90[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7AE10[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7B080[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7B1A0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7B200[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7B310[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A7B400[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7B470[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7B500[] = { 52, 0x400, 44, 0x11F, 40, 0x11E };
+static const int16_t e_80A7B5E0[] = { 84, 0x400, 76, 0x11F, 72, 0x11E, 68, 0x11D };
+static const int16_t e_80A7B740[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7B840[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A7B8F0[] = { 148, 0x400, 124, 0x11B, 128, 0x11C, 132, 0x11D, 136, 0x11E, 140, 0x11F };
+static const int16_t e_80A7BCF0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7BD60[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A7BE10[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A7BED0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7BF30[] = { 52, 0x400, 44, 0x11F };
+static const int16_t e_80A7C040[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7C150[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7C260[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7C340[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7C420[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A7C590[] = { 100, 0x400, 80, 0x21F, 88, 0x31F, 64, 0x21E, 72, 0x31E, 48, 0x21D, 56, 0x31D, 32, 0x21C, 40, 0x31C, 16, 0x21B, 24, 0x31B, 12, 0x11F };
+static const int16_t e_80A7C850[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A7C960[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7C9F0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A7CAC0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A7CB40[] = { 180, 0x400, 156, 0x11B, 160, 0x11C, 164, 0x11D, 168, 0x11E, 172, 0x11F };
+static const int16_t e_80A7D000[] = { 20, 0x400 };
+static const int16_t e_80A7D250[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7D320[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7D4C0[] = { 84, 0x400, 64, 0x21F, 72, 0x31F, 48, 0x21E, 56, 0x31E, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_80A7D6F0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7D750[] = { 20, 0x400 };
+static const int16_t e_80A7D780[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7D860[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A7D900[] = { 52, 0x400, 44, 0x11F, 40, 0x11E };
+static const int16_t e_80A7DA60[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_80A7DB40[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7DC30[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7DCA0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7DD90[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A7DE30[] = { 148, 0x400, 124, 0x11B, 128, 0x11C, 132, 0x11D, 136, 0x11E, 140, 0x11F };
+static const int16_t e_80A7E230[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7E290[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7E330[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7E400[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A7E4C0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7E520[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7E620[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7E810[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7E890[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A7E910[] = { 180, 0x400, 156, 0x11B, 160, 0x11C, 164, 0x11D, 168, 0x11E, 172, 0x11F };
+static const int16_t e_80A7EDD0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A7EF10[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_80A7F0D0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7F120[] = { 100, 0x400, 92, 0x11F };
+static const int16_t e_80A7F1E0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A7F250[] = { 68, 0x400, 60, 0x11F };
+static const int16_t e_80A7F290[] = { 20, 0x400 };
+static const int16_t e_80A7F2D0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7F510[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7F600[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A7F6E0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A7F7E0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A7F8A0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A7F960[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A7FA40[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A7FB40[] = { 148, 0x400, 124, 0x11B, 128, 0x11C, 132, 0x11D, 136, 0x11E, 140, 0x11F };
+static const int16_t e_80A7FF40[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A80030[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A80250[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_80A80370[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A803E0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A804F0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A80610[] = { 52, 0x400, 44, 0x11F };
+static const int16_t e_80A80720[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_80A807A0[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_80A80820[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A808B0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A809F0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A80AF0[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_80A80D40[] = { 100, 0x400, 92, 0x11F, 88, 0x11E, 84, 0x11D };
+static const int16_t e_80A80F20[] = { 52, 0x400, 32, 0x21F, 40, 0x31F, 28, 0x11F };
+static const int16_t e_80A80FE0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A81080[] = { 36, 0x400, 16, 0x21F, 24, 0x31F, 12, 0x11F };
+static const int16_t e_80A81130[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A81220[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A81310[] = { 180, 0x400, 156, 0x11B, 160, 0x11C, 164, 0x11D, 168, 0x11E, 172, 0x11F };
+static const int16_t e_80A817D0[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_80A81930[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A81A00[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_80A81AC0[] = { 84, 0x400, 76, 0x11F };
+static const int16_t e_80A81B40[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A81BB0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A81CA0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A81D10[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A81E40[] = { 20, 0x400 };
+static const int16_t e_80A81EC0[] = { 116, 0x400, 108, 0x11F };
+static const int16_t e_80A820C0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A82190[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A82300[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A82530[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A825F0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A82650[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A82770[] = { 116, 0x400, 92, 0x11B, 96, 0x11C, 100, 0x11D, 104, 0x11E, 108, 0x11F };
 static const int16_t e_80A82AB0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A82B90[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A82C70[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
 static const int16_t e_80A82F10[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A83060[] = { 100, 0x400, 92, 0x11F };
+static const int16_t e_80A831F0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A83240[] = { 68, 0x400, 60, 0x11F, 56, 0x11E, 52, 0x11D };
+static const int16_t e_80A833B0[] = { 52, 0x400, 32, 0x21F, 40, 0x31F, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A83460[] = { 100, 0x400, 80, 0x21F, 88, 0x31F, 64, 0x21E, 72, 0x31E, 44, 0x11B, 48, 0x11C, 52, 0x11D, 56, 0x11E, 60, 0x11F };
+static const int16_t e_80A83560[] = { 52, 0x400, 28, 0x11B, 32, 0x11C, 36, 0x11D, 40, 0x11E, 44, 0x11F };
 static const int16_t e_80A83700[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_80A83810[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A83A10[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
 static const int16_t e_80A83D60[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A83E00[] = { 20, 0x400 };
+static const int16_t e_80A83E30[] = { 20, 0x400 };
+static const int16_t e_80A83F10[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A84000[] = { 68, 0x400, 60, 0x11F, 56, 0x11E, 52, 0x11D };
 static const int16_t e_80A84290[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
 static const int16_t e_80A843E0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
@@ -6740,32 +6850,108 @@ static const int16_t e_80A845D0[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D
 static const int16_t e_80A84690[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A846E0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A84730[] = { 84, 0x400, 76, 0x11F };
+static const int16_t e_80A847B0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
 static const int16_t e_80A849A0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
 static const int16_t e_80A84A10[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A84AA0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A84B80[] = { 20, 0x400 };
 static const int16_t e_80A84BF0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A84CE0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A84E80[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A84F30[] = { 36, 0x400, 28, 0x11F };
 static const int16_t e_80A851D0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A85250[] = { 36, 0x400, 24, 0x21F, 20, 0x11F, 16, 0x11E };
+static const int16_t e_80A852C0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A853A0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A854E0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A855F0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A85750[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A85830[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A859E0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A85B60[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A85BA0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A85C70[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A85D60[] = { 180, 0x400, 156, 0x11B, 160, 0x11C, 164, 0x11D, 168, 0x11E, 172, 0x11F };
+static const int16_t e_80A86220[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A86330[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A86430[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A86540[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A865B0[] = { 68, 0x400, 60, 0x11F };
+static const int16_t e_80A86750[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A867C0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A86840[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A868C0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A86940[] = { 84, 0x400, 60, 0x11B, 64, 0x11C, 68, 0x11D, 72, 0x11E, 76, 0x11F };
+static const int16_t e_80A86BB0[] = { 100, 0x400, 80, 0x21F, 88, 0x31F, 60, 0x11B, 64, 0x11C, 68, 0x11D, 72, 0x11E, 76, 0x11F };
+static const int16_t e_80A86D60[] = { 116, 0x400, 96, 0x21F, 104, 0x31F, 80, 0x21E, 88, 0x31E, 76, 0x11F, 72, 0x11E, 68, 0x11D, 64, 0x11C };
+static const int16_t e_80A86EA0[] = { 52, 0x400, 44, 0x11F, 40, 0x11E };
+static const int16_t e_80A87060[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A870F0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A871A0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A87210[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A872E0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A87360[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A87470[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A875C0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A87730[] = { 84, 0x400, 76, 0x11F, 72, 0x11E, 68, 0x11D };
+static const int16_t e_80A87A00[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A87B00[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A87BF0[] = { 52, 0x400, 44, 0x11F, 40, 0x11E };
+static const int16_t e_80A87D00[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A87DF0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A87EB0[] = { 324, 0x400, 300, 0x11B, 304, 0x11C, 308, 0x11D, 312, 0x11E, 316, 0x11F };
 static const int16_t e_80A88660[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A88720[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A887E0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A888A0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A88960[] = { 68, 0x400, 44, 0x11B, 48, 0x11C, 52, 0x11D, 56, 0x11E, 60, 0x11F };
 static const int16_t e_80A88FE0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A89070[] = { 20, 0x400 };
 static const int16_t e_80A890B0[] = { 212, 0x400, 204, 0x11F, 200, 0x11E };
+static const int16_t e_80A89300[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A893D0[] = { 68, 0x400, 20, 0x115, 24, 0x116, 28, 0x117, 32, 0x118, 36, 0x119, 40, 0x11A, 44, 0x11B, 48, 0x11C, 52, 0x11D, 56, 0x11E, 60, 0x11F };
+static const int16_t e_80A89560[] = { 44, 0x11F, 8, 0x11F };
+static const int16_t e_80A89610[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A896C0[] = { 100, 0x400, 64, 0x118, 68, 0x119, 72, 0x11A, 76, 0x11B, 80, 0x11C, 84, 0x11D, 88, 0x11E, 92, 0x11F };
+static const int16_t e_80A89880[] = { 116, 0x400, 84, 0x119, 88, 0x11A, 92, 0x11B, 96, 0x11C, 100, 0x11D, 104, 0x11E, 108, 0x11F };
+static const int16_t e_80A89A50[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A89BA0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A89BF0[] = { 116, 0x400, 108, 0x11F };
+static const int16_t e_80A89E40[] = { 20, 0x400 };
+static const int16_t e_80A89F20[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A89F90[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A8A000[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D, 32, 0x11C };
+static const int16_t e_80A8A150[] = { 68, 0x400, 60, 0x11F, 56, 0x11E, 52, 0x11D, 48, 0x11C };
 static const int16_t e_80A8A3A0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A8A400[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8A4F0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A8A580[] = { 68, 0x400, 60, 0x11F, 56, 0x11E, 52, 0x11D };
+static const int16_t e_80A8A6C0[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_80A8A730[] = { 52, 0x400, 44, 0x11F };
+static const int16_t e_80A8A8D0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A8A980[] = { 100, 0x400, 80, 0x21F, 88, 0x31F, 76, 0x11F, 72, 0x11E };
+static const int16_t e_80A8AAE0[] = { 68, 0x400, 48, 0x21F, 56, 0x31F, 44, 0x11F };
+static const int16_t e_80A8AB70[] = { 20, 0x400 };
+static const int16_t e_80A8ABF0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A8AE20[] = { 100, 0x400, 92, 0x11F, 88, 0x11E, 84, 0x11D, 80, 0x11C };
+static const int16_t e_80A8B120[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80A8B280[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8B2F0[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_80A8B460[] = { 100, 0x400, 92, 0x11F, 88, 0x11E, 84, 0x11D, 80, 0x11C };
+static const int16_t e_80A8B6F0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_80A8B860[] = { 36, 0x400, 28, 0x11F };
 static const int16_t e_80A8B980[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80A8B9D0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A8BB20[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_80A8BBD0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8BC20[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8BDA0[] = { 36, 0x400, 28, 0x11F };
+static const int16_t e_80A8BE40[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8BEE0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8BFB0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_80A8C110[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80A8C3C0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80A8C410[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_80A8C5E0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80A8C670[] = { 596, 0x400, 564, 0x119, 568, 0x11A, 572, 0x11B, 576, 0x11C, 580, 0x11D, 584, 0x11E, 588, 0x11F };
 static const int16_t e_80A8E450[] = { 68, 0x400, 60, 0x11F, 56, 0x11E, 52, 0x11D };
@@ -14343,22 +14529,133 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80A77630u, 32, 5, e_80A77630 },   /* fn_3_D4860 */
     { 0x80A77760u, 176, 6, e_80A77760 },   /* fn_3_D4990 */
     { 0x80A78C60u, 144, 6, e_80A78C60 },   /* fn_3_D5E90 */
+    { 0x80A7AB80u, 32, 4, e_80A7AB80 },   /* fn_3_D7DB0 */
+    { 0x80A7ACB0u, 32, 4, e_80A7ACB0 },   /* fn_3_D7EE0 */
+    { 0x80A7AD90u, 16, 2, e_80A7AD90 },   /* fn_3_D7FC0 */
+    { 0x80A7AE10u, 32, 4, e_80A7AE10 },   /* fn_3_D8040 */
+    { 0x80A7B080u, 16, 2, e_80A7B080 },   /* fn_3_D82B0 */
+    { 0x80A7B1A0u, 16, 2, e_80A7B1A0 },   /* fn_3_D83D0 */
+    { 0x80A7B200u, 16, 2, e_80A7B200 },   /* fn_3_D8430 */
+    { 0x80A7B310u, 16, 3, e_80A7B310 },   /* fn_3_D8540 */
+    { 0x80A7B400u, 16, 2, e_80A7B400 },   /* fn_3_D8630 */
+    { 0x80A7B470u, 16, 2, e_80A7B470 },   /* fn_3_D86A0 */
+    { 0x80A7B500u, 48, 3, e_80A7B500 },   /* fn_3_D8730 */
+    { 0x80A7B5E0u, 80, 4, e_80A7B5E0 },   /* fn_3_D8810 */
+    { 0x80A7B740u, 16, 2, e_80A7B740 },   /* fn_3_D8970 */
+    { 0x80A7B840u, 16, 3, e_80A7B840 },   /* fn_3_D8A70 */
     { 0x80A7B8F0u, 144, 6, e_80A7B8F0 },   /* fn_3_D8B20 */
+    { 0x80A7BCF0u, 16, 2, e_80A7BCF0 },   /* fn_3_D8F20 */
+    { 0x80A7BD60u, 16, 3, e_80A7BD60 },   /* fn_3_D8F90 */
+    { 0x80A7BE10u, 32, 3, e_80A7BE10 },   /* fn_3_D9040 */
+    { 0x80A7BED0u, 16, 2, e_80A7BED0 },   /* fn_3_D9100 */
+    { 0x80A7BF30u, 48, 2, e_80A7BF30 },   /* fn_3_D9160 */
+    { 0x80A7C040u, 16, 2, e_80A7C040 },   /* fn_3_D9270 */
+    { 0x80A7C150u, 16, 2, e_80A7C150 },   /* fn_3_D9380 */
+    { 0x80A7C260u, 16, 2, e_80A7C260 },   /* fn_3_D9490 */
+    { 0x80A7C340u, 16, 2, e_80A7C340 },   /* fn_3_D9570 */
+    { 0x80A7C420u, 16, 3, e_80A7C420 },   /* fn_3_D9650 */
+    { 0x80A7C590u, 96, 12, e_80A7C590 },   /* fn_3_D97C0 */
+    { 0x80A7C850u, 32, 5, e_80A7C850 },   /* fn_3_D9A80 */
+    { 0x80A7C960u, 16, 2, e_80A7C960 },   /* fn_3_D9B90 */
+    { 0x80A7C9F0u, 32, 5, e_80A7C9F0 },   /* fn_3_D9C20 */
+    { 0x80A7CAC0u, 16, 3, e_80A7CAC0 },   /* fn_3_D9CF0 */
     { 0x80A7CB40u, 176, 6, e_80A7CB40 },   /* fn_3_D9D70 */
+    { 0x80A7D000u, 16, 1, e_80A7D000 },   /* fn_3_DA230 */
+    { 0x80A7D250u, 16, 2, e_80A7D250 },   /* fn_3_DA480 */
+    { 0x80A7D320u, 16, 2, e_80A7D320 },   /* fn_3_DA550 */
+    { 0x80A7D4C0u, 80, 8, e_80A7D4C0 },   /* fn_3_DA6F0 */
+    { 0x80A7D6F0u, 16, 2, e_80A7D6F0 },   /* fn_3_DA920 */
+    { 0x80A7D750u, 16, 1, e_80A7D750 },   /* fn_3_DA980 */
+    { 0x80A7D780u, 16, 2, e_80A7D780 },   /* fn_3_DA9B0 */
+    { 0x80A7D860u, 16, 3, e_80A7D860 },   /* fn_3_DAA90 */
+    { 0x80A7D900u, 48, 3, e_80A7D900 },   /* fn_3_DAB30 */
+    { 0x80A7DA60u, 32, 2, e_80A7DA60 },   /* fn_3_DAC90 */
+    { 0x80A7DB40u, 16, 2, e_80A7DB40 },   /* fn_3_DAD70 */
+    { 0x80A7DC30u, 16, 2, e_80A7DC30 },   /* fn_3_DAE60 */
+    { 0x80A7DCA0u, 16, 2, e_80A7DCA0 },   /* fn_3_DAED0 */
+    { 0x80A7DD90u, 32, 4, e_80A7DD90 },   /* fn_3_DAFC0 */
     { 0x80A7DE30u, 144, 6, e_80A7DE30 },   /* fn_3_DB060 */
+    { 0x80A7E230u, 16, 2, e_80A7E230 },   /* fn_3_DB460 */
+    { 0x80A7E290u, 32, 4, e_80A7E290 },   /* fn_3_DB4C0 */
+    { 0x80A7E330u, 32, 4, e_80A7E330 },   /* fn_3_DB560 */
+    { 0x80A7E400u, 16, 3, e_80A7E400 },   /* fn_3_DB630 */
+    { 0x80A7E4C0u, 16, 2, e_80A7E4C0 },   /* fn_3_DB6F0 */
+    { 0x80A7E520u, 16, 2, e_80A7E520 },   /* fn_3_DB750 */
+    { 0x80A7E620u, 16, 2, e_80A7E620 },   /* fn_3_DB850 */
+    { 0x80A7E810u, 16, 2, e_80A7E810 },   /* fn_3_DBA40 */
+    { 0x80A7E890u, 16, 3, e_80A7E890 },   /* fn_3_DBAC0 */
     { 0x80A7E910u, 176, 6, e_80A7E910 },   /* fn_3_DBB40 */
+    { 0x80A7EDD0u, 32, 5, e_80A7EDD0 },   /* fn_3_DC000 */
+    { 0x80A7EF10u, 48, 4, e_80A7EF10 },   /* fn_3_DC140 */
+    { 0x80A7F0D0u, 16, 2, e_80A7F0D0 },   /* fn_3_DC300 */
+    { 0x80A7F120u, 96, 2, e_80A7F120 },   /* fn_3_DC350 */
+    { 0x80A7F1E0u, 32, 3, e_80A7F1E0 },   /* fn_3_DC410 */
+    { 0x80A7F250u, 64, 2, e_80A7F250 },   /* fn_3_DC480 */
+    { 0x80A7F290u, 16, 1, e_80A7F290 },   /* fn_3_DC4C0 */
+    { 0x80A7F2D0u, 32, 4, e_80A7F2D0 },   /* fn_3_DC500 */
+    { 0x80A7F510u, 16, 2, e_80A7F510 },   /* fn_3_DC740 */
+    { 0x80A7F600u, 32, 3, e_80A7F600 },   /* fn_3_DC830 */
+    { 0x80A7F6E0u, 32, 3, e_80A7F6E0 },   /* fn_3_DC910 */
+    { 0x80A7F7E0u, 32, 3, e_80A7F7E0 },   /* fn_3_DCA10 */
+    { 0x80A7F8A0u, 16, 2, e_80A7F8A0 },   /* fn_3_DCAD0 */
+    { 0x80A7F960u, 32, 4, e_80A7F960 },   /* fn_3_DCB90 */
+    { 0x80A7FA40u, 32, 4, e_80A7FA40 },   /* fn_3_DCC70 */
     { 0x80A7FB40u, 144, 6, e_80A7FB40 },   /* fn_3_DCD70 */
+    { 0x80A7FF40u, 32, 4, e_80A7FF40 },   /* fn_3_DD170 */
+    { 0x80A80030u, 32, 3, e_80A80030 },   /* fn_3_DD260 */
+    { 0x80A80250u, 48, 4, e_80A80250 },   /* fn_3_DD480 */
+    { 0x80A80370u, 16, 2, e_80A80370 },   /* fn_3_DD5A0 */
+    { 0x80A803E0u, 16, 2, e_80A803E0 },   /* fn_3_DD610 */
+    { 0x80A804F0u, 16, 2, e_80A804F0 },   /* fn_3_DD720 */
+    { 0x80A80610u, 48, 2, e_80A80610 },   /* fn_3_DD840 */
+    { 0x80A80720u, 32, 2, e_80A80720 },   /* fn_3_DD950 */
+    { 0x80A807A0u, 32, 2, e_80A807A0 },   /* fn_3_DD9D0 */
+    { 0x80A80820u, 16, 3, e_80A80820 },   /* fn_3_DDA50 */
+    { 0x80A808B0u, 32, 5, e_80A808B0 },   /* fn_3_DDAE0 */
+    { 0x80A809F0u, 16, 3, e_80A809F0 },   /* fn_3_DDC20 */
+    { 0x80A80AF0u, 48, 4, e_80A80AF0 },   /* fn_3_DDD20 */
+    { 0x80A80D40u, 96, 4, e_80A80D40 },   /* fn_3_DDF70 */
+    { 0x80A80F20u, 48, 4, e_80A80F20 },   /* fn_3_DE150 */
+    { 0x80A80FE0u, 16, 2, e_80A80FE0 },   /* fn_3_DE210 */
+    { 0x80A81080u, 32, 4, e_80A81080 },   /* fn_3_DE2B0 */
+    { 0x80A81130u, 16, 2, e_80A81130 },   /* fn_3_DE360 */
+    { 0x80A81180u, 32, 0, 0 },   /* fn_3_DE3B0 */
+    { 0x80A81220u, 16, 3, e_80A81220 },   /* fn_3_DE450 */
     { 0x80A81310u, 176, 6, e_80A81310 },   /* fn_3_DE540 */
+    { 0x80A817D0u, 32, 6, e_80A817D0 },   /* fn_3_DEA00 */
+    { 0x80A81930u, 16, 3, e_80A81930 },   /* fn_3_DEB60 */
+    { 0x80A81A00u, 48, 4, e_80A81A00 },   /* fn_3_DEC30 */
+    { 0x80A81AC0u, 80, 2, e_80A81AC0 },   /* fn_3_DECF0 */
+    { 0x80A81B40u, 32, 3, e_80A81B40 },   /* fn_3_DED70 */
+    { 0x80A81BB0u, 16, 3, e_80A81BB0 },   /* fn_3_DEDE0 */
+    { 0x80A81CA0u, 16, 2, e_80A81CA0 },   /* fn_3_DEED0 */
+    { 0x80A81D10u, 16, 2, e_80A81D10 },   /* fn_3_DEF40 */
+    { 0x80A81E40u, 16, 1, e_80A81E40 },   /* fn_3_DF070 */
+    { 0x80A81EC0u, 112, 2, e_80A81EC0 },   /* fn_3_DF0F0 */
+    { 0x80A820C0u, 16, 2, e_80A820C0 },   /* fn_3_DF2F0 */
+    { 0x80A82190u, 32, 3, e_80A82190 },   /* fn_3_DF3C0 */
+    { 0x80A82300u, 32, 4, e_80A82300 },   /* fn_3_DF530 */
+    { 0x80A82530u, 16, 2, e_80A82530 },   /* fn_3_DF760 */
+    { 0x80A825F0u, 16, 2, e_80A825F0 },   /* fn_3_DF820 */
+    { 0x80A82650u, 32, 4, e_80A82650 },   /* fn_3_DF880 */
     { 0x80A82770u, 112, 6, e_80A82770 },   /* fn_3_DF9A0 */
     { 0x80A82AB0u, 32, 4, e_80A82AB0 },   /* fn_3_DFCE0 */
     { 0x80A82B90u, 32, 4, e_80A82B90 },   /* fn_3_DFDC0 */
     { 0x80A82C70u, 32, 3, e_80A82C70 },   /* fn_3_DFEA0 */
     { 0x80A82F10u, 16, 2, e_80A82F10 },   /* fn_3_E0140 */
     { 0x80A83060u, 96, 2, e_80A83060 },   /* fn_3_E0290 */
+    { 0x80A831F0u, 16, 2, e_80A831F0 },   /* fn_3_E0420 */
     { 0x80A83240u, 64, 4, e_80A83240 },   /* fn_3_E0470 */
+    { 0x80A833B0u, 48, 6, e_80A833B0 },   /* fn_3_E05E0 */
+    { 0x80A83460u, 96, 10, e_80A83460 },   /* fn_3_E0690 */
+    { 0x80A83560u, 48, 6, e_80A83560 },   /* fn_3_E0790 */
     { 0x80A83700u, 32, 7, e_80A83700 },   /* fn_3_E0930 */
+    { 0x80A83810u, 32, 4, e_80A83810 },   /* fn_3_E0A40 */
     { 0x80A83A10u, 32, 7, e_80A83A10 },   /* fn_3_E0C40 */
     { 0x80A83D60u, 16, 2, e_80A83D60 },   /* fn_3_E0F90 */
+    { 0x80A83E00u, 16, 1, e_80A83E00 },   /* fn_3_E1030 */
+    { 0x80A83E30u, 16, 1, e_80A83E30 },   /* fn_3_E1060 */
+    { 0x80A83F10u, 32, 4, e_80A83F10 },   /* fn_3_E1140 */
     { 0x80A84000u, 64, 4, e_80A84000 },   /* fn_3_E1230 */
     { 0x80A84290u, 32, 5, e_80A84290 },   /* fn_3_E14C0 */
     { 0x80A843E0u, 32, 3, e_80A843E0 },   /* fn_3_E1610 */
@@ -14366,32 +14663,110 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80A84690u, 16, 2, e_80A84690 },   /* fn_3_E18C0 */
     { 0x80A846E0u, 16, 2, e_80A846E0 },   /* fn_3_E1910 */
     { 0x80A84730u, 80, 2, e_80A84730 },   /* fn_3_E1960 */
+    { 0x80A847B0u, 32, 5, e_80A847B0 },   /* fn_3_E19E0 */
     { 0x80A849A0u, 32, 3, e_80A849A0 },   /* fn_3_E1BD0 */
     { 0x80A84A10u, 16, 2, e_80A84A10 },   /* fn_3_E1C40 */
+    { 0x80A84AA0u, 16, 2, e_80A84AA0 },   /* fn_3_E1CD0 */
     { 0x80A84B80u, 16, 1, e_80A84B80 },   /* fn_3_E1DB0 */
     { 0x80A84BF0u, 32, 4, e_80A84BF0 },   /* fn_3_E1E20 */
+    { 0x80A84CE0u, 32, 5, e_80A84CE0 },   /* fn_3_E1F10 */
+    { 0x80A84E80u, 16, 2, e_80A84E80 },   /* fn_3_E20B0 */
+    { 0x80A84F30u, 32, 2, e_80A84F30 },   /* fn_3_E2160 */
     { 0x80A851D0u, 16, 2, e_80A851D0 },   /* fn_3_E2400 */
     { 0x80A85250u, 32, 4, e_80A85250 },   /* fn_3_E2480 */
+    { 0x80A852C0u, 16, 3, e_80A852C0 },   /* fn_3_E24F0 */
+    { 0x80A853A0u, 16, 2, e_80A853A0 },   /* fn_3_E25D0 */
+    { 0x80A854E0u, 16, 3, e_80A854E0 },   /* fn_3_E2710 */
+    { 0x80A855F0u, 16, 2, e_80A855F0 },   /* fn_3_E2820 */
     { 0x80A85750u, 16, 3, e_80A85750 },   /* fn_3_E2980 */
     { 0x80A85830u, 16, 3, e_80A85830 },   /* fn_3_E2A60 */
     { 0x80A859E0u, 16, 3, e_80A859E0 },   /* fn_3_E2C10 */
+    { 0x80A85B60u, 16, 2, e_80A85B60 },   /* fn_3_E2D90 */
     { 0x80A85BA0u, 16, 3, e_80A85BA0 },   /* fn_3_E2DD0 */
     { 0x80A85C70u, 32, 4, e_80A85C70 },   /* fn_3_E2EA0 */
     { 0x80A85D60u, 176, 6, e_80A85D60 },   /* fn_3_E2F90 */
+    { 0x80A86220u, 32, 5, e_80A86220 },   /* fn_3_E3450 */
+    { 0x80A86330u, 16, 3, e_80A86330 },   /* fn_3_E3560 */
+    { 0x80A86430u, 32, 4, e_80A86430 },   /* fn_3_E3660 */
+    { 0x80A86540u, 16, 2, e_80A86540 },   /* fn_3_E3770 */
+    { 0x80A865B0u, 64, 2, e_80A865B0 },   /* fn_3_E37E0 */
+    { 0x80A86750u, 16, 3, e_80A86750 },   /* fn_3_E3980 */
+    { 0x80A867C0u, 16, 3, e_80A867C0 },   /* fn_3_E39F0 */
+    { 0x80A86840u, 16, 3, e_80A86840 },   /* fn_3_E3A70 */
+    { 0x80A868C0u, 16, 3, e_80A868C0 },   /* fn_3_E3AF0 */
+    { 0x80A86940u, 80, 6, e_80A86940 },   /* fn_3_E3B70 */
+    { 0x80A86BB0u, 96, 8, e_80A86BB0 },   /* fn_3_E3DE0 */
+    { 0x80A86D60u, 112, 9, e_80A86D60 },   /* fn_3_E3F90 */
+    { 0x80A86EA0u, 48, 3, e_80A86EA0 },   /* fn_3_E40D0 */
+    { 0x80A87060u, 16, 2, e_80A87060 },   /* fn_3_E4290 */
+    { 0x80A870F0u, 32, 4, e_80A870F0 },   /* fn_3_E4320 */
+    { 0x80A871A0u, 16, 2, e_80A871A0 },   /* fn_3_E43D0 */
+    { 0x80A87210u, 16, 2, e_80A87210 },   /* fn_3_E4440 */
+    { 0x80A872E0u, 16, 2, e_80A872E0 },   /* fn_3_E4510 */
+    { 0x80A87360u, 16, 3, e_80A87360 },   /* fn_3_E4590 */
+    { 0x80A87470u, 16, 2, e_80A87470 },   /* fn_3_E46A0 */
+    { 0x80A875C0u, 32, 3, e_80A875C0 },   /* fn_3_E47F0 */
+    { 0x80A87690u, 16, 0, 0 },   /* fn_3_E48C0 */
+    { 0x80A87730u, 80, 4, e_80A87730 },   /* fn_3_E4960 */
+    { 0x80A87A00u, 16, 2, e_80A87A00 },   /* fn_3_E4C30 */
+    { 0x80A87B00u, 16, 2, e_80A87B00 },   /* fn_3_E4D30 */
+    { 0x80A87BF0u, 48, 3, e_80A87BF0 },   /* fn_3_E4E20 */
+    { 0x80A87D00u, 16, 2, e_80A87D00 },   /* fn_3_E4F30 */
+    { 0x80A87DF0u, 16, 3, e_80A87DF0 },   /* fn_3_E5020 */
     { 0x80A87EB0u, 320, 6, e_80A87EB0 },   /* fn_3_E50E0 */
     { 0x80A88660u, 32, 4, e_80A88660 },   /* fn_3_E5890 */
     { 0x80A88720u, 32, 4, e_80A88720 },   /* fn_3_E5950 */
+    { 0x80A887E0u, 32, 4, e_80A887E0 },   /* fn_3_E5A10 */
+    { 0x80A888A0u, 32, 4, e_80A888A0 },   /* fn_3_E5AD0 */
     { 0x80A88960u, 64, 6, e_80A88960 },   /* fn_3_E5B90 */
     { 0x80A88FE0u, 16, 2, e_80A88FE0 },   /* fn_3_E6210 */
     { 0x80A89070u, 16, 1, e_80A89070 },   /* fn_3_E62A0 */
     { 0x80A890B0u, 208, 3, e_80A890B0 },   /* fn_3_E62E0 */
+    { 0x80A89300u, 32, 5, e_80A89300 },   /* fn_3_E6530 */
+    { 0x80A893D0u, 64, 12, e_80A893D0 },   /* fn_3_E6600 */
+    { 0x80A89560u, 48, 2, e_80A89560 },   /* fn_3_E6790 */
+    { 0x80A89610u, 32, 3, e_80A89610 },   /* fn_3_E6840 */
+    { 0x80A896C0u, 96, 9, e_80A896C0 },   /* fn_3_E68F0 */
+    { 0x80A89880u, 112, 8, e_80A89880 },   /* fn_3_E6AB0 */
+    { 0x80A89A50u, 32, 5, e_80A89A50 },   /* fn_3_E6C80 */
+    { 0x80A89BA0u, 16, 2, e_80A89BA0 },   /* fn_3_E6DD0 */
+    { 0x80A89BF0u, 112, 2, e_80A89BF0 },   /* fn_3_E6E20 */
+    { 0x80A89E40u, 16, 1, e_80A89E40 },   /* fn_3_E7070 */
+    { 0x80A89F20u, 16, 2, e_80A89F20 },   /* fn_3_E7150 */
     { 0x80A89F90u, 16, 2, e_80A89F90 },   /* fn_3_E71C0 */
     { 0x80A8A000u, 48, 5, e_80A8A000 },   /* fn_3_E7230 */
+    { 0x80A8A150u, 64, 5, e_80A8A150 },   /* fn_3_E7380 */
+    { 0x80A8A300u, 48, 0, 0 },   /* fn_3_E7530 */
     { 0x80A8A3A0u, 16, 2, e_80A8A3A0 },   /* fn_3_E75D0 */
     { 0x80A8A400u, 16, 2, e_80A8A400 },   /* fn_3_E7630 */
+    { 0x80A8A4F0u, 32, 3, e_80A8A4F0 },   /* fn_3_E7720 */
+    { 0x80A8A580u, 64, 4, e_80A8A580 },   /* fn_3_E77B0 */
+    { 0x80A8A6C0u, 32, 2, e_80A8A6C0 },   /* fn_3_E78F0 */
+    { 0x80A8A730u, 48, 2, e_80A8A730 },   /* fn_3_E7960 */
+    { 0x80A8A8D0u, 16, 3, e_80A8A8D0 },   /* fn_3_E7B00 */
+    { 0x80A8A980u, 96, 5, e_80A8A980 },   /* fn_3_E7BB0 */
+    { 0x80A8AAE0u, 64, 4, e_80A8AAE0 },   /* fn_3_E7D10 */
+    { 0x80A8AB70u, 16, 1, e_80A8AB70 },   /* fn_3_E7DA0 */
+    { 0x80A8ABF0u, 32, 3, e_80A8ABF0 },   /* fn_3_E7E20 */
+    { 0x80A8AE20u, 96, 5, e_80A8AE20 },   /* fn_3_E8050 */
+    { 0x80A8B120u, 16, 3, e_80A8B120 },   /* fn_3_E8350 */
+    { 0x80A8B280u, 16, 2, e_80A8B280 },   /* fn_3_E84B0 */
+    { 0x80A8B2F0u, 48, 4, e_80A8B2F0 },   /* fn_3_E8520 */
+    { 0x80A8B460u, 96, 5, e_80A8B460 },   /* fn_3_E8690 */
+    { 0x80A8B6F0u, 32, 3, e_80A8B6F0 },   /* fn_3_E8920 */
+    { 0x80A8B860u, 32, 2, e_80A8B860 },   /* fn_3_E8A90 */
     { 0x80A8B980u, 16, 2, e_80A8B980 },   /* fn_3_E8BB0 */
     { 0x80A8B9D0u, 16, 3, e_80A8B9D0 },   /* fn_3_E8C00 */
     { 0x80A8BB20u, 32, 2, e_80A8BB20 },   /* fn_3_E8D50 */
+    { 0x80A8BBD0u, 16, 2, e_80A8BBD0 },   /* fn_3_E8E00 */
+    { 0x80A8BC20u, 16, 2, e_80A8BC20 },   /* fn_3_E8E50 */
+    { 0x80A8BDA0u, 32, 2, e_80A8BDA0 },   /* fn_3_E8FD0 */
+    { 0x80A8BE40u, 16, 2, e_80A8BE40 },   /* fn_3_E9070 */
+    { 0x80A8BEE0u, 16, 2, e_80A8BEE0 },   /* fn_3_E9110 */
+    { 0x80A8BFB0u, 32, 4, e_80A8BFB0 },   /* fn_3_E91E0 */
+    { 0x80A8C110u, 32, 5, e_80A8C110 },   /* fn_3_E9340 */
+    { 0x80A8C3C0u, 16, 2, e_80A8C3C0 },   /* fn_3_E95F0 */
+    { 0x80A8C410u, 32, 4, e_80A8C410 },   /* fn_3_E9640 */
     { 0x80A8C5E0u, 16, 3, e_80A8C5E0 },   /* fn_3_E9810 */
     { 0x80A8C670u, 592, 8, e_80A8C670 },   /* fn_3_E98A0 */
     { 0x80A8E450u, 64, 4, e_80A8E450 },   /* fn_3_EB680 */
@@ -15231,7 +15606,7 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80B73820u, 48, 8, e_80B73820 },   /* fn_4_56DD0 */
     { 0x80B73990u, 32, 3, e_80B73990 },   /* fn_4_56F40 */
 };
-const int gm_prologue_count = 7638;
+const int gm_prologue_count = 7827;
 
 uint32_t gm_psq_last_;
 static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */
