@@ -4792,7 +4792,7 @@ static void si_initializeState_WindowOpenAnimeEndWait(GM_CTX) {
     for (;;) {
         R(3) = gm_u32(R(28) + 756);
         gm_set_u8(R(3) + 521, (uint8_t)R(30));
-        BL(0x807B0B84u, fn_2_1677A0_808D4F50);
+        BL(0x807B0B84u, hle_fn_2_1677A0);
         R(0) = gm_u32(R(28) + 2228);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(R(28) + 756);
@@ -5358,7 +5358,7 @@ static void si_finalizeState_WindowCloseAnimeEndWait(GM_CTX) {
     for (;;) {
         R(3) = gm_u32(R(30) + 756);
         gm_set_u8(R(3) + 521, (uint8_t)R(31));
-        BL(0x807B1494u, fn_2_1677A0_808D4F50);
+        BL(0x807B1494u, hle_fn_2_1677A0);
         NV_R(29, R(29) + 1);
         NV_R(30, R(30) + 4);
         if (CMPS(R(29), 7) >= 0) break;

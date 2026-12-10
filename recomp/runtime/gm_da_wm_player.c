@@ -3159,7 +3159,7 @@ static void wp_arrive(GM_CTX) {
     R(3) = R(30);
     BL(0x809054B0u, hle_fn_2_19B540);
     if (CMPS(R(3), 0) != 0) {
-        BL(0x809054BCu, fn_2_15BEF0_808C96A0);
+        BL(0x809054BCu, hle_fn_2_15BEF0);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(30);
             BL(0x809054CCu, hle_fn_2_198250);
@@ -10148,7 +10148,7 @@ static void wp_cutJumpOnto(GM_CTX) {
                 R(3) = R(31);
                 BL(0x8090BDBCu, hle_fn_2_19B140);
                 if (CMPS(R(3), 0) != 0) {
-                    BL(0x8090BDC8u, fn_2_15C0A0_808C9850);
+                    BL(0x8090BDC8u, hle_fn_2_15C0A0);
                 }
             } else {
                 R(0) = R(3) - 1;
