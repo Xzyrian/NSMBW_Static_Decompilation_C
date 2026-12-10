@@ -6,6 +6,125 @@ without re-deriving it.
 
 ---
 
+## 2026-12-10 - Claude: stage 6 - en-12 .. en-15, wm-actors-01 and wm-actors-02 merged
+
+Six more rows, each from d9802fe, merged one after another: 2,086 more functions, 8,260 stage-6
+functions in all. The enemy rows each moved functions out of gm_en_enemies.c and the world-map
+rows out of gm_bs_bases.c: both transliterations are now d9802fe's less every line
+the branches deleted (checked against a fresh union of the six branches' deletions: 15,750 and
+6,695 lines, identical to the merged files). Two calls by plain symbol to functions another row
+now lists switch to their `hle_` entries (gm_en_14.c: fn_3_D0650; gm_da_wm_kinoko.c:
+fn_2_15F8C0).
+
+- **gm_verify.c**: `RT_GM_VERIFY=orig:@<file>` (and `count:@`, `@` alone) reads the list from a
+  file, commas or newlines - the list of every stage-6 function is 95 KB now, near the 128 KB an
+  environment variable can hold; the buffer grows to 1 MB.
+- New directed tests: `RT_TEST_WMACTOR` (world-map actors created by a Toad house; leave its
+  execute fn_2_16B4B0 out of an `orig:` list), `RT_TEST_EN12` .. `RT_TEST_EN15` (enemy spawns).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:<all 8,260>`):
+s_stock_quicksave identical (35,595 fields, past the save) and identical to its baseline
+(32,314); the goal recipe identical (14,360); d_no_input identical (13,027) and identical to its
+baseline (22,457 compared); the Windows compile of every changed file clean; `count:@<file>`
+checked to read the whole list. The course runs and directed tests' A/Bs are the workers'.
+
+---
+
+## 2026-12-10 - Claude: stage 6 - wm-actors-01: the world map's courses, castles, pipes and map enemies (`gm_da_wm_actors_a.c`)
+
+**Eighteen world-map actor classes are the game's own code** (374 functions of d_basesNP
+0x808C8400-0x808D78CF, gm_da_wm_actors_a.c): WM_ANTLION / _MNG, WM_BOARD, WM_BUBBLE, WM_CANNON,
+WM_CASTLE, WM_CLOUD, WM_COURSE, WM_DANCE_PAKKUN, WM_DOKAN, WM_DOKANROUTE, WM_GHOST, WM_GRID,
+WM_HANACHAN, WM_ISLAND, WM_ITEM, WM_KILLER and WM_KILLERBULLET. Register-exact and structured (no
+gotos); 81 functions moved out of gm_bs_bases.c.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 374>`; register-exact verify):
+s_stock_1-1, s_stock_quicksave, d_no_input, the goal recipe and Worlds 5 / 6 identical (38,045 /
+37,900 / 18,303 / 24,205 / 16,099 / 14,579 fields); register verify over 2.4 / 2.2 / 2.8 million
+calls (the double run's animation / draw-entry / list differences only); self-test wmactorsa 75
+functions, 119,465 calls, 0 different.
+
+**Open:** the antlion, its manager and the board are reached by no input; the cutscene code.
+
+---
+
+## 2026-12-10 - Claude: stage 6 - wm-actors-02: the world map's Toad houses, Toad, Bowser Jr. and the airship (`gm_da_wm_kinoko.c`)
+
+**The world map's Toad houses, the Toad balloon, Toad, Bowser Jr. and the airship are the game's
+own code** (147 functions of d_basesNP 0x808D78D0-0x808DE62F, gm_da_wm_kinoko.c): the profiles
+WM_KINOBALLOON, WM_KINOKO_1UP / _BASE / _RED / _STAR, WM_KINOPIO, WM_KOOPAJR and WM_KOOPASHIP.
+Register-exact and structured (no gotos); 37 functions moved out of gm_bs_bases.c. New directed
+test `RT_TEST_WMACTOR` (creates a world-map actor on the map, its archive loaded first).
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 147>`; register-exact verify):
+s_stock_1-1, s_stock_quicksave, d_no_input, RT_TEST_WMACTOR and the goal recipe identical (38,800
+/ 40,888 / 19,904 / 21,980 / 28,876 fields); register verify over 74 entries (the double
+run's draw-entry / animation / sound-handle differences only); self-test wmkinoko 31 functions, 17,541
+calls, 0 different.
+
+**Open:** the cutscene code (Toad's and Bowser Jr.'s cutscene commands, the airship's) is reached
+by no input.
+
+---
+
+## 2026-12-10 - Claude: stage 6 - en-12: thirteen d_enemiesNP units, EN_LIFT_BURANKO .. EN_MET (`gm_en_12.c`)
+
+- **Stage 6: en-12 - thirteen more d_enemiesNP units decompiled (382 functions, 16 profiles).**
+  `runtime/gm_en_12.c`: daEnLiftBuranko_c, daEnLiftHammerBros_c, daEnLiftRemoconTrpln_c,
+  daEnLiftRotHalf_c, daEnLiftZenToge_c, daEnLineBirikyu_c, daEnMadopu_c, daEnMameKuribo_c,
+  daEnManholeChoropu_c, daEnMaruta_c, daEnMaxUe_c (the four EN_MAX_UE profiles), daEnMechaKoopa_c,
+  daEnMet_c. 23 functions moved out of gm_en_enemies.c, the rest were recompiled only.
+  Register-exact, structured (no gotos). Directed test `RT_TEST_EN12` (spawns from 1-5's
+  EN_MAX_UE actors), self-test en12. Verified: strict A/B identical on s_stock_quicksave,
+  s_stock_1-1, d_no_input and fourteen course / spawn runs; register verify 56 functions
+  (second-run artifacts only); self-test 19,500 calls, 0 different. HANDOFF_en-12.md.
+
+---
+
+## 2026-12-10 - Claude: stage 6 - en-13: ten d_enemiesNP units, EN_MIDDLE_KURIBO .. EN_OBJ_POL_NEEDLE_UD (`gm_en_13.c`)
+
+- **Stage 6: en-13 - ten more d_enemiesNP units decompiled (396 functions, 20 profiles).**
+  `runtime/gm_en_13.c`: daEnMiddleKuribo_c, daEnMistMan_c, daEnMouse_c, daEnNetNokoLR_c /
+  daEnNetNokoUD_c (the climbing Koopas), daEnNoko_c (the Koopa Troopa), daEnObakedoor_c,
+  daEnObjBlock_c (the six object block profiles), daEnOP_c and the six needle classes built on it.
+  94 functions moved out of gm_en_enemies.c, the rest were recompiled only. Register-exact,
+  structured (no gotos; one function written by hand). Directed test `RT_TEST_EN13` (spawns from
+  1-20's Koopas), self-test en13. Verified: strict A/B identical on s_stock_quicksave,
+  s_stock_1-1, d_no_input and eleven course / spawn runs; register verify 102 functions
+  (second-run artifacts only); self-test 27,300 calls, 0 different. HANDOFF_en-13.md.
+
+---
+
+## 2026-12-10 - Claude: stage 6 - en-14: thirteen d_enemiesNP units, EN_OBJ_POL_TORIDE .. EN_TOGEPUKU (`gm_en_14.c`)
+
+- **Stage 6: en-14 - thirteen more d_enemiesNP units decompiled (413 functions, 17 profiles).**
+  `runtime/gm_en_14.c`: daEnObjPolToride_c, daEnObjRotationBlock_c, daEnOnewayGate_c, the pair
+  objects (daEnPairObjChild_c, daEnPairObjChildToride_c, daEnPairObjParent_c), daEnParaBomhei_c,
+  daEnPataBlock_c, daEnPataKuribo_c (Paragoomba), daEnPataMet_c (EN_PATAMET / EN_BIG_PATAMET),
+  daEnPata_c (Paratroopa), daEnPolter_c and daEnPuku_c (EN_PUKUPUKU, EN_MIDDLE_PUKU, EN_PUKUCOIN,
+  EN_TOGEPUKU). 67 functions moved out of gm_en_enemies.c, the rest were recompiled only.
+  Register-exact, structured (no gotos). Directed test `RT_TEST_EN14` (spawns from 1-4's cheep
+  cheeps), self-test en14. Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1,
+  d_no_input and fifteen course / spawn runs; register verify 90 functions (second-run artifacts
+  only); self-test 35,100 calls, 0 different. HANDOFF_en-14.md.
+
+---
+
+## 2026-12-10 - Claude: stage 6 - en-15: fifteen d_enemiesNP units, EN_PUKUPUKU_PARENT .. EN_RULETBLOCK (`gm_en_15.c`)
+
+- **Stage 6: en-15 - fifteen more d_enemiesNP units decompiled (374 functions, 16 profiles).**
+  `runtime/gm_en_15.c`: daEnPukuPukuParent_c, the rail polygons (daEnRailPolyChild_c,
+  daEnRailPolyIce_c, daEnRailPolyParent_c, daEnRailPoly_c), daEnRedRing_c and daEnRedcoin_c,
+  daEnRemoconCannon_c, daEnRemoconTorimochi_c, daEnReverse_c, daEnLrStopUp_c (EN_LR_STOP_UP /
+  _DW), daEnRotBlock_c, daEnRotPakkun_c, daEnRotarionGhost_c and daEnRouletBlock_c. 19 functions
+  moved out of gm_en_enemies.c, the rest were recompiled only. Register-exact, structured (no
+  gotos). Directed test `RT_TEST_EN15` (spawns from the x-36 courses' LR stops), self-test en15.
+  Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input and nine course /
+  spawn runs; register verify 64 functions (second-run artifacts only); self-test 25,500 calls,
+  0 different. HANDOFF_en-15.md.
+
+---
+
 ## 2026-12-09 - Claude: stage 6 - en-16: the ceiling spiny, the Pokey, the Cooligan, the snake block and the Star Coin (`gm_en_16.c`)
 
 - **Stage 6: en-16 - eight more d_enemiesNP units decompiled (364 functions, 10 profiles).**

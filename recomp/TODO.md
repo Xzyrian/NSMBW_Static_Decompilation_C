@@ -46,7 +46,7 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     world map's core (its map actors WM_* are still open); the menus' character select, Star Coin screen / continue / course clear /
     world map menu / time up and file select / title / pairing / game over; the other menus
     and the scenes - every menu and scene row (the user's local coordination notes); the stage objects, enemies and
-    bosses are rows in progress (profile, obj-01, obj-02, en-16 .. en-19 merged); the rest open in the
+    bosses are rows in progress (profile, obj-01, obj-02, en-12 .. en-19, wm-actors-01 / 02 merged); the rest open in the
     local coordination notes
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is

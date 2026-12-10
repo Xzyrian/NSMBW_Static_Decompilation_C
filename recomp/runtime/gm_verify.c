@@ -30,7 +30,7 @@
 #include <signal.h>
 
 static int verify_mode = -1;                 /* -1 unknown, 0 off, 1 all, 2 listed, 3 all orig, 4 listed orig, 5 listed counted */
-static char verify_list[1 << 17];          /* (RT_GM_VERIFY lists of every stage-6 function run past 16 KB) */
+static char verify_list[1 << 20];          /* (RT_GM_VERIFY lists of every stage-6 function run past 16 KB) */
 static int verify_fatal, verify_regs;
 
 int gm_verifying(void) {
@@ -38,7 +38,19 @@ int gm_verifying(void) {
         const char *e = getenv("RT_GM_VERIFY");
         verify_mode = !e || !*e || !strcmp(e, "0") ? 0 : !strcmp(e, "1") ? 1 : !strcmp(e, "orig") ? 3 : !strncmp(e, "orig:", 5) ? 4 : !strncmp(e, "count:", 6) ? 5 : 2;
         if (verify_mode == 2 || verify_mode == 4 || verify_mode == 5)
-            snprintf(verify_list, sizeof verify_list, ",%s,", e + (verify_mode == 4 ? 5 : verify_mode == 5 ? 6 : 0));
+        {
+            const char *l = e + (verify_mode == 4 ? 5 : verify_mode == 5 ? 6 : 0);
+            FILE *lf = *l == '@' ? fopen(l + 1, "rb") : NULL;
+            if (lf) {                        /* "@file": the list in a file (commas or newlines) - past the
+                                                128 KB an environment variable can hold */
+                size_t n = fread(verify_list + 1, 1, sizeof verify_list - 3, lf);
+                fclose(lf);
+                verify_list[0] = ','; verify_list[n + 1] = ','; verify_list[n + 2] = 0;
+                for (size_t i = 1; i <= n; i++)
+                    if (verify_list[i] == '\n' || verify_list[i] == '\r' || verify_list[i] == ' ') verify_list[i] = ',';
+            } else
+                snprintf(verify_list, sizeof verify_list, ",%s,", l);
+        }
         verify_fatal = getenv("RT_GM_VERIFY_FATAL") != NULL;
         verify_regs = getenv("RT_GM_VERIFY_REGS") != NULL;
         if (verify_mode == 3) rt_log("gm", "running the PowerPC versions of the decompiled functions");

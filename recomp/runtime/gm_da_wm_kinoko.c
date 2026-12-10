@@ -3347,7 +3347,7 @@ static void kj_16d910(GM_CTX) {
             if (CR_BIT(ctx, 2)) {
                 LFS(1, R(31) + 140);
                 LFS(2, R(31) + 144);
-                BL(0x808DB1D8u, fn_2_15F8C0_808CD070);
+                BL(0x808DB1D8u, hle_fn_2_15F8C0);
                 R(3) = 0x80430000u;
                 R(5) = R(30) + 172;
                 R(3) = gm_u32(R(3) - 23940);

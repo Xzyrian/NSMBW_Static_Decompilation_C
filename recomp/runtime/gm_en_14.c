@@ -11510,7 +11510,7 @@ static void pp_eatIn(GM_CTX) {
     NV_R(31, R(3));
     BL(0x80A85B78u, fn_8003A570);
     R(3) = R(31);
-    BL(0x80A85B80u, fn_3_D0650_80A73420);
+    BL(0x80A85B80u, hle_fn_3_D0650);
 }
 
 /* 0x80A85BA0: vf308 (vtable + 0x308) (past dEn_c's slots: the class's own) - (gm_en_enemies.c, pata_not_flying_85ba0: daEnPata_c slot +776: 0 in UDfly 0x80B19E30 or LRfly 0x80B19E70, else 1) */
