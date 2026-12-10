@@ -5656,7 +5656,7 @@ static void ws_292c0(GM_CTX) {
         GM_LOOP();
         R(3) = gm_u32(R(31) + 584);
         gm_set_u8(R(3) + 629, (uint8_t)R(28));
-        BL(0x80929300u, fn_2_166E00_808D45B0);
+        BL(0x80929300u, hle_fn_2_166E00);
         NV_R(31, R(31) + 4);
         NV_R(29, R(29) + 1);
     }
@@ -5829,7 +5829,7 @@ static void ws_executeState_OnStageWait(GM_CTX) {
         gm_set_u32(R(3) + 620, R(4));
         R(3) = gm_u32(R(31) + 616);
         gm_set_u8(R(3) + 629, (uint8_t)R(0));
-        BL(0x809295C8u, fn_2_166E00_808D45B0);
+        BL(0x809295C8u, hle_fn_2_166E00);
         R(4) = 0x80940000u;
         R(3) = gm_u32(R(31) + 616);
         LFS(0, F_500);
@@ -5838,7 +5838,7 @@ static void ws_executeState_OnStageWait(GM_CTX) {
         R(3) = gm_u32(R(31) + 616);
         R(0) = gm_u8(R(31) + 688);
         gm_set_u8(R(3) + 629, (uint8_t)R(0));
-        BL(0x809295ECu, fn_2_166E00_808D45B0);
+        BL(0x809295ECu, hle_fn_2_166E00);
     }
     R(4) = gm_u32(R(31) + 660);
     R(0) = rotl32(R(27), 2) & 0xFFFFFFFCu;

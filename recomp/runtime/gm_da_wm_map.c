@@ -4654,7 +4654,7 @@ static void mp_allCoursesReady(GM_CTX) {
         R(3) = 638;
         BL(0x808E2B88u, hle_fn_800F9BE0);
         if (CMPS(R(3), 0) != 0) {
-            BL(0x808E2B94u, fn_2_1611F0_808CE9A0);
+            BL(0x808E2B94u, hle_fn_2_1611F0);
             R(3) = R(31) & R(3);
             R(0) = (uint32_t)-(int32_t)R(3);
             R(0) = R(0) | R(3);
