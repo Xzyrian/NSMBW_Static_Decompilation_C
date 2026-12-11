@@ -7681,7 +7681,7 @@ static void lb_execute(GM_CTX) {
     NV_R(31, R(3));
     BL(0x807DE078u, hle_fn_2_70F40);
     R(3) = R(31);
-    BL(0x807DE080u, fn_2_C3C80_80831430);
+    BL(0x807DE080u, hle_fn_2_C3C80);
 }
 
 /* 0x807DE0A0: daCastleLemmyBall_c::create (vtable 0x80957590 + 0x8) */
@@ -7691,7 +7691,7 @@ static void lb_create(GM_CTX) {
     R(11) = sp + 48;
     NV_R(25, R(3));
     NV_R(29, LB_RO_6710);
-    BL(0x807DE0CCu, fn_2_C3870_80831020);
+    BL(0x807DE0CCu, hle_fn_2_C3870);
     LFS(1, R(29) + 56);
     R(0) = 0;
     LFS(0, R(29) + 60);

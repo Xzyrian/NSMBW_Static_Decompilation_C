@@ -4739,7 +4739,7 @@ static void jf_13ae0(GM_CTX) {
         R(0) = R(0) | 0x2u;
         gm_set_u8(R(3) + 161, (uint8_t)R(0));
         R(3) = R(31);
-        BL(0x80813BB8u, fn_2_C2020_8082F7D0);
+        BL(0x80813BB8u, hle_fn_2_C2020);
     }
 }
 
