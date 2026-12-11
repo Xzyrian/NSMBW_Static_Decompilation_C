@@ -86,11 +86,11 @@ the draws> RT_GM_VERIFY_REGS=1`):
 Every difference is the second run's (the PowerPC version runs first, then the native, on the same state: loops over the actor lists and timers the first run already stepped, the registers its callees leave, the objects' counters, animation frames and collider links it already moved):
 - fjc_f22d0: the collider's list link (+0x159/+0x15A, in the ActivePhysics at +328) that ActivePhysics_AddToList sets from a global count the first run already stepped
 - fjc_f2420: the dBg_ctr's list link (+0x58A) that dBg_ctr_c::entry sets from a count the first run already stepped
-- fjcm_mvtB5D8_14: the array it allocates (the pointer at +0x14), as above
-- fjcm_mvtB5D8_C: the array it allocates (the pointer at +8): the first run's block is still held, so the second run gets another address
-- fjcm_mvtB7D4_10: the array it allocates (the pointer at +8), as above
+- fjcm_mvtB5D8_14: the array it allocates (the pointer at +0x14): the first run's block is still held, so the second run gets another address
+- fjcm_mvtB5D8_C: the array it allocates (the pointer at +8), as fjcm_mvtB5D8_14
+- fjcm_mvtB7D4_10: the array it allocates (the pointer at +8), as fjcm_mvtB5D8_14
 - fre_f72a0: poll counts: the sound-position loop the first run already stepped
-- gr_executeState_Bind: the collider's list link (+0x15A), as above
+- gr_executeState_Bind: the collider's list link (+0x15A), as fjc_f22d0
 The strict A/B of the same runs is identical.
 
 **Self-test** (`RT_GM_SELFTEST=obj05`, x_mixed, `RT_WARP=7,37,0,2`): 82 functions x 300 rounds over a scratch
