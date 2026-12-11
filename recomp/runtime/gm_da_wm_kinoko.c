@@ -4902,10 +4902,10 @@ static void sh_processCutsceneCommand(GM_CTX) {
                 STFS(R(27) + 280, 0);
                 STFS(R(27) + 276, 0);
                 R(3) = gm_u8(R(3) - 23987);
-                BL(0x808DC998u, fn_2_1899F0_808F71A0);
+                BL(0x808DC998u, hle_fn_2_1899F0);
                 R(4) = 0;
                 R(5) = 0;
-                BL(0x808DC9A4u, fn_2_189960_808F7110);
+                BL(0x808DC9A4u, hle_fn_2_189960);
                 R(0) = 0;
                 gm_set_u8(R(3) + 292, R(0));
                 gm_set_u8(R(27) + 968, R(0));
@@ -6643,7 +6643,7 @@ GM_HLE_INT (fn_2_170E60, 0, 0) { sh_destroy(GM_PASS); }
    first Toad house's position plus (dx, 0, dz), the house its parent, through
    dBaseActor_c::construct as the map's own creators do (the castle's Bowser Jr. and airship, the
    map player's Toad). <arc>: an Object archive the actor needs and the map may not load (Bowser
-   Jr.'s koopaJr), queued first (dResMng_c's QueueArcLoad, as RT_TEST_SPAWN does) and waited for. Run
+   Jr.'s koopaJr; <dir>/<name> for another directory: WorldMap/cobHatenaSwitch), queued first (dResMng_c's QueueArcLoad, as RT_TEST_SPAWN does) and waited for. Run
    from daWmKinokoBase_c::execute's hle entry (every map has a Toad house): leave fn_2_16B4B0 out of
    an RT_GM_VERIFY=orig: list, or the hook doesn't run in the PowerPC run. Toad (WM_KINOPIO, 682),
    Bowser Jr. (WM_KOOPAJR, 675) and the airship's other parameters are made only by cutscenes no
@@ -6657,10 +6657,12 @@ GM_HLE_INT (fn_2_170E60, 0, 0) { sh_destroy(GM_PASS); }
 #define TA_QUEUE_ARC_LOAD   0x800DF840u /* QueueArcLoad(dResMng's list, dir, name, 0) */
 #define TA_ARCS_LOADING     0x800DF4E0u /* EnsureAllArcsAreLoaded(dResMng's list + 4): 0 once all are in */
 #define TA_MAX              8
-#define TA_BUF_LEN          (32 + 16 + 32 * TA_MAX) /* the position and angle, "Object", the archives' names */
+#define TA_DIR_LEN          12          /* (a directory's name in an archive's slot, then the name) */
+#define TA_SLOT             48
+#define TA_BUF_LEN          (32 + 16 + TA_SLOT * TA_MAX) /* the position and angle, "Object", the archives' names */
 #define TA_OBJ_DIR          "Object"
 enum { TA_WAIT, TA_LOADING, TA_DONE };
-typedef struct { unsigned long long frame; uint32_t prof, param; float dx, dz; char arc[28]; int state; } ta_actor_t;
+typedef struct { unsigned long long frame; uint32_t prof, param; float dx, dz; char arc[40]; int state; } ta_actor_t;
 static void ta_put_str(GM_CTX, uint32_t at, const char *s) {
     (void)ctx;
     do gm_set_u8(at++, (uint8_t)*s); while (*s++);
@@ -6675,7 +6677,7 @@ static void wk_test_actor(GM_CTX) {
         while (e && *e && n < TA_MAX) {
             ta_actor_t *a = &t[n];
             memset(a, 0, sizeof *a);
-            if (sscanf(e, "%llu:%u:%x:%f:%f:%27[^;]", &a->frame, &a->prof, &a->param, &a->dx, &a->dz, a->arc) >= 3) n++;
+            if (sscanf(e, "%llu:%u:%x:%f:%f:%39[^;]", &a->frame, &a->prof, &a->param, &a->dx, &a->dz, a->arc) >= 3) n++;
             e = strchr(e, ';');
             if (e) e++;
         }
@@ -6691,9 +6693,20 @@ static void wk_test_actor(GM_CTX) {
         }
         if (!buf) { *ctx = keep; return; }
         if (a->state == TA_WAIT && a->arc[0]) {
-            const uint32_t name = buf + 48 + 32 * (uint32_t)i;
-            ta_put_str(GM_PASS, name, a->arc);
-            rt_gcall(ctx, base, TA_QUEUE_ARC_LOAD, 4, gm_u32(TA_RES_MNG), buf + 32, name, 0);
+            uint32_t name = buf + 48 + TA_SLOT * (uint32_t)i;
+            const char *slash = strchr(a->arc, '/');
+            uint32_t dir = buf + 32;                    /* (Object, or the directory given: "WorldMap/cobX") */
+            if (slash) {
+                char d[16];
+                snprintf(d, sizeof d, "%.*s", (int)(slash - a->arc), a->arc);
+                ta_put_str(GM_PASS, name, d);
+                dir = name;
+                name += TA_DIR_LEN;
+                ta_put_str(GM_PASS, name, slash + 1);
+            } else {
+                ta_put_str(GM_PASS, name, a->arc);
+            }
+            rt_gcall(ctx, base, TA_QUEUE_ARC_LOAD, 4, gm_u32(TA_RES_MNG), dir, name, 0);
             rt_log("test", "RT_TEST_WMACTOR: the archive %s queued", a->arc);
             a->state = TA_LOADING;
             *ctx = keep;
