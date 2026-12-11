@@ -1710,7 +1710,7 @@ static void mp_createEnemies(GM_CTX) {
                                     BL(0x808E0030u, hle_fn_2_1729B0);
                                     NV_R(21, R(3));
                                     R(4) = R(22);
-                                    BL(0x808E003Cu, fn_2_18CFC0_808FA770);
+                                    BL(0x808E003Cu, hle_fn_2_18CFC0);
                                     if (CMPS(R(3), 0) == 0) break;
                                     GM_LOOP();
                                 }
