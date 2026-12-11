@@ -16190,7 +16190,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
     }
     case 0x807D1D34u: {
         R(3) = gm_u32(R(31) + 1060);
-        BL(0x807D1D3Cu, fn_2_1210B0_8088E860);
+        BL(0x807D1D3Cu, hle_fn_2_1210B0);
         R(4) = 0x80430000u;
         R(3) = gm_u32(R(31) + 1060);
         R(4) = gm_u32(R(4) - 25440);
@@ -16198,7 +16198,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         R(4) = R(31) + R(0);
         R(4) = gm_u32(R(4) + 1032);
-        BL(0x807D1D5Cu, fn_2_121170_8088E920);
+        BL(0x807D1D5Cu, hle_fn_2_121170);
         R(3) = gm_u32(R(31) + 864);
         R(0) = 150;
         gm_set_u32(R(31) + 976, R(0));
@@ -16340,7 +16340,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
         }
         R(3) = gm_u32(R(31) + 1060);
         R(4) = gm_u32(R(31) + 1056);
-        BL(0x807D1F50u, fn_2_121170_8088E920);
+        BL(0x807D1F50u, hle_fn_2_121170);
         R(3) = gm_u32(R(31) + 1060);
         R(0) = gm_u32(R(3) + 288);
         R(0) = R(0) & 0xFFFFFFF7u;
@@ -16401,7 +16401,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
         if (!CR_BIT(ctx, 0)) {
             return;
         }
-        BL(0x807D2030u, fn_2_121150_8088E900);
+        BL(0x807D2030u, hle_fn_2_121150);
         R(3) = gm_u32(R(31) + 864);
         R(0) = 20;
         gm_set_u32(R(31) + 976, R(0));

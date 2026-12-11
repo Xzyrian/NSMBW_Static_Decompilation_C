@@ -6922,7 +6922,7 @@ static void pm_noop_97798(GM_CTX) {
 static void pm_finalizeState_ExitEndWait(GM_CTX) {
     R(3) = 0x809A0000u;
     R(3) = gm_u32(R(3) - 7904);
-    fn_2_1208F0_8088E0A0(ctx, base); return;
+    hle_fn_2_1208F0(ctx, base); return;
 }
 
 /* 0x807977B0: sFStateFct_c::build(id): the factory's state (+ 4) with the id set (+ 12), 0 for a null id (by use) */

@@ -15623,7 +15623,7 @@ static void pcb_8d420(GM_CTX) {
             }
             R(3) = 0x809A0000u;
             R(3) = gm_u32(R(3) - 7904);
-            BL(0x8088D534u, fn_2_120890_8088E040);
+            BL(0x8088D534u, hle_fn_2_120890);
             R(3) = 1;
             return;
         }
@@ -15855,7 +15855,7 @@ static void pcsm_build(GM_CTX) {
     R(3) = 920;
     BL(0x8088DC74u, hle_AllocateMemoryBlock);
     if (CMPS(R(3), 0) != 0) {
-        BL(0x8088DC80u, fn_2_120510_8088DCC0);
+        BL(0x8088DC80u, hle_fn_2_120510);
     }
 }
 
