@@ -6,6 +6,92 @@ without re-deriving it.
 
 ---
 
+## 2026-12-11 - Claude: stage 6 - en-10, en-11, wm-actors-03 and wm-actors-04 merged (the world map's actors done)
+
+Four more rows, each from 8608447, merged one after another: 1,444 more functions, 9,704 stage-6
+functions in all. With wm-actors-03 / 04 the world map's own map actors are done too - with the
+earlier rows, now the whole world map. Both transliterations are 8608447's less every line the
+branches deleted (checked against a fresh union of the deletions: 4,879 and 8,884 lines). The two
+world-map rows made the same `hle_` switches in the shared world-map files (merged cleanly); one
+more call by plain symbol (gm_da_wm_actors_b.c: dCsSeqMng_c's FUN_80915600, which wm-actors-04
+lists) switches to its `hle_` entry. The verify list is read from a file
+(`RT_GM_VERIFY=orig:@<file>`).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:@<all 9,704>`):
+s_stock_quicksave identical (37,090 fields, past the save) and identical to its baseline
+(32,314); the goal recipe identical (14,250); d_no_input identical (13,408) and identical to its
+baseline (24,219); the Windows compile of every changed file clean. The course runs and directed
+tests' A/Bs are the workers'.
+
+---
+
+## 2026-12-11 - Claude: stage 6 - wm-actors-03: the world map's fortresses, Koopalings, Hammer Bros. and the other map actors (`gm_da_wm_actors_b.c`)
+
+**Nineteen world-map actor classes are the game's own code** (364 functions of d_basesNP
+0x808EF8E0-0x808FCB5F, gm_da_wm_actors_b.c): WM_SWITCH, WM_TERESA, WM_TOGEZO, WM_TORIDE, WM_TOWER,
+WM_TREASURESHIP, WM_YOGANPILLAR, WM_BOSS_BASE and the eight WM_BOSS_* (Iggy, Kamek, Larry, Lemmy,
+Ludwig, Morton, Roy, Wendy), WM_BROS, WM_CS_W3_PALM and WM_DIRECTOR. Register-exact and
+structured (no gotos); 71 functions moved out of gm_bs_bases.c. RT_TEST_WMACTOR loads archives
+from other directories (`WorldMap/cobX`). The script converter no longer drops a poll when it
+merges a polled edge into a condition.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 364>`; register-exact verify):
+s_stock_1-1, s_stock_quicksave, d_no_input, the goal recipe, RT_TEST_WMACTOR and Worlds 3 / 8
+identical (40,095 / 46,283 / 23,457 / 32,608 / 27,273 / 20,007 / 19,705 fields); register verify
+over 5.8 million calls (the double run's animation / draw-entry / cutscene differences only);
+self-test wmactorsb 78 functions, 50,602 calls, 0 different.
+
+**Open:** WM_TOWER / WM_TREASURESHIP have no archive (unused); the cutscene code.
+
+---
+
+## 2026-12-11 - Claude: stage 6 - wm-actors-04: the world map's enemies and the stage actors after them (`gm_da_wm_actors_c.c`)
+
+**Seventeen classes are the game's own code** (368 functions of d_basesNP 0x808FCB60-0x8091579F,
+gm_da_wm_actors_c.c): the world map's WM_IBARA, WM_JUGEM, WM_KOOPA_CASTLE, WM_KURIBO, WM_PAKKUN,
+WM_PAKKUNHEAD, WM_PUKU, WM_SURRENDER and WM_CS_SEQ_MNG, WM_PLAYER's remaining functions, and the
+stage's YOGAN_INTERMITTENT, AC_YOSHI_EGG, YOSHI_FIRE, AC_ENDING_MAIN, ZOOM_PIPE / _DOWN and CAMERA.
+Register-exact and structured (no gotos); 102 functions moved out of gm_bs_bases.c. With
+wm-actors-01..04 every world-map actor unit of d_basesNP is native.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 368>`; register-exact verify):
+s_stock_1-1, s_stock_quicksave, d_no_input, the goal recipe, RT_TEST_SPAWN and Worlds 5 / 8
+identical (54,978 / 38,859 / 19,753 / 26,697 / 19,753 / 16,209 / 15,361 fields); register verify
+over 6.2 million calls (the double run's animation / draw-entry / cutscene-queue differences
+only); self-test wmactorsc 80 functions, 72,532 calls, 0 different.
+
+**Open:** the ending and the white flag are not reached by an input; the cutscene code.
+
+---
+
+## 2026-12-11 - Claude: stage 6 - en-10: eight d_enemiesNP units, EN_JUMPDAI .. EN_KERONPA (`gm_en_10.c`)
+
+- **Stage 6: en-10 - eight more d_enemiesNP units decompiled (352 functions, 9 profiles).**
+  `runtime/gm_en_10.c`: daEnJumpdai_c, daEnJumpPuku_c, daEnKaitenHoudai_c, daEnKanibo_c,
+  daEnKanitama_c, daEnKanon_c (EN_KARON / EN_BIGKARON), daEnKanonHead_c, daEnKeronpa_c. 17
+  functions moved out of gm_en_enemies.c, the rest were recompiled only. Register-exact,
+  structured (no gotos). One call into en-11's range goes by address, so either merge order
+  builds. Directed test `RT_TEST_EN10` (spawns from 3-35's trampolines), self-test en10.
+  Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input and fourteen
+  course / spawn runs; register verify 83 functions (second-run artifacts only); self-test
+  19,800 calls, 0 different. HANDOFF_en-10.md.
+
+---
+
+## 2026-12-11 - Claude: stage 6 - en-11: nine d_enemiesNP units, EN_KILLER .. EN_LARGE_KURIBO (`gm_en_11.c`)
+
+- **Stage 6: en-11 - nine more d_enemiesNP units decompiled (360 functions, 14 profiles).**
+  `runtime/gm_en_11.c`: daEnKiller_c (the four Bullet Bill profiles), daEnKild_c (the three Bill
+  Blaster profiles), daEnKingKiller_c, daEnKoopadoor_c, daEnKopone_c, daEnKuribo_c,
+  daEnLandBarrel_c, daEnLargeBarnar_c, daEnLargeKuribo_c. 35 functions moved out of
+  gm_en_enemies.c, the rest were recompiled only. Register-exact, structured (no gotos).
+  Directed test `RT_TEST_EN11` (spawns from 3-2's first Bill Blaster), self-test en11. Verified:
+  strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input and twenty-three course / spawn
+  runs; register verify 114 functions (second-run artifacts only); self-test 18,300 calls,
+  0 different. HANDOFF_en-11.md.
+
+---
+
 ## 2026-12-10 - Claude: stage 6 - en-12 .. en-15, wm-actors-01 and wm-actors-02 merged
 
 Six more rows, each from d9802fe, merged one after another: 2,086 more functions, 8,260 stage-6

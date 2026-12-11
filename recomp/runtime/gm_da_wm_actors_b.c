@@ -4298,7 +4298,7 @@ static void yp_execute(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x808F4200u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x808F4208u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808F4208u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808F4218u, hle_GetCutName__11dCsSeqMng_cFv);
