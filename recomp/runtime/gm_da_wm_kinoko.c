@@ -152,7 +152,7 @@ static void kb_execute(GM_CTX) {
     NV_R(30, R(3));
     NV_R(31, gm_u32(R(4) - 24148));
     R(3) = R(31);
-    BL(0x808D7AE8u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808D7AE8u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808D7AF8u, hle_GetCutName__11dCsSeqMng_cFv);
@@ -165,7 +165,7 @@ static void kb_execute(GM_CTX) {
         { ctx->lr = 0x808D7B14u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(31);
-    BL(0x808D7B1Cu, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808D7B1Cu, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) == 0 || !((R(3) = R(31), BL(0x808D7B2Cu, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 112) != 0))) {
         R(0) = gm_u32(R(30) + 496);
         R(4) = 0x80940000u;
@@ -1951,7 +1951,7 @@ static void kp_execute(GM_CTX) {
     NV_R(30, R(3));
     NV_R(31, gm_u32(R(4) - 24148));
     R(3) = R(31);
-    BL(0x808D9A98u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808D9A98u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808D9AA8u, hle_GetCutName__11dCsSeqMng_cFv);
@@ -2722,7 +2722,7 @@ static void kp_16c7e0(GM_CTX) {
             break;
         case 0x808DA6CCu:
             R(3) = gm_u32(R(30) + 440);
-            BL(0x808DA6D4u, fn_2_1928F0_809000A0);
+            BL(0x808DA6D4u, hle_fn_2_1928F0);
             R(0) = 18;
             gm_set_u32(R(30) + 424, R(0));
             break;
@@ -2757,7 +2757,7 @@ static void kp_16c7e0(GM_CTX) {
                 STFS(R(30) + 172, 0);
             }
             R(3) = gm_u32(R(30) + 440);
-            BL(0x808DA774u, fn_2_192900_809000B0);
+            BL(0x808DA774u, hle_fn_2_192900);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = 0;
                 R(0) = 14;
@@ -3000,7 +3000,7 @@ static void kj_execute(GM_CTX) {
     NV_R(29, R(3));
     NV_R(30, gm_u32(R(4) - 24148));
     R(3) = R(30);
-    BL(0x808DAC14u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808DAC14u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(30);
         BL(0x808DAC24u, hle_GetCutName__11dCsSeqMng_cFv);

@@ -1542,7 +1542,7 @@ static void bd_execute(GM_CTX) {
     R(3) = 0x80430000u;
     NV_R(31, gm_u32(R(3) - 24148));
     R(3) = R(31);
-    BL(0x808C9C4Cu, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808C9C4Cu, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808C9C5Cu, hle_GetCutName__11dCsSeqMng_cFv);
@@ -2195,7 +2195,7 @@ static void bb_execute(GM_CTX) {
     NV_R(30, R(3));
     NV_R(31, gm_u32(R(4) - 24148));
     R(3) = R(31);
-    BL(0x808CA798u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808CA798u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808CA7A8u, hle_GetCutName__11dCsSeqMng_cFv);
@@ -2208,8 +2208,8 @@ static void bb_execute(GM_CTX) {
         { ctx->lr = 0x808CA7C4u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(31);
-    BL(0x808CA7CCu, FUN_80915600__11dCsSeqMng_cFv_80915610);
-    if ((CMPS(R(3), 0) != 0 && (R(3) = R(31), BL(0x808CA7DCu, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 56) == 0)) || (R(3) = R(31), BL(0x808CA7ECu, FUN_80915600__11dCsSeqMng_cFv_80915610), CMPS(R(3), 0) == 0) || (R(0) = gm_u32(R(30) + 920), CMPS(R(0), 2) == 0)) {
+    BL(0x808CA7CCu, hle_FUN_80915600__11dCsSeqMng_cFv);
+    if ((CMPS(R(3), 0) != 0 && (R(3) = R(31), BL(0x808CA7DCu, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 56) == 0)) || (R(3) = R(31), BL(0x808CA7ECu, hle_FUN_80915600__11dCsSeqMng_cFv), CMPS(R(3), 0) == 0) || (R(0) = gm_u32(R(30) + 920), CMPS(R(0), 2) == 0)) {
         R(4) = 0x80980000u;
         R(3) = 0x809A0000u;
         R(4) = R(4) + 7720;
@@ -2236,7 +2236,7 @@ static void bb_execute(GM_CTX) {
         BL(0x808CA880u, hle_fn_801037C0);
     }
     R(3) = R(31);
-    BL(0x808CA888u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808CA888u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) == 0 || (R(3) = R(31), BL(0x808CA898u, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 56) == 0)) {
         R(3) = R(30);
         BL(0x808CA8A8u, hle_fn_2_15E410);
@@ -4921,7 +4921,7 @@ static void cl_execute(GM_CTX) {
     R(3) = 0x80430000u;
     NV_R(31, gm_u32(R(3) - 24148));
     R(3) = R(31);
-    BL(0x808CD62Cu, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808CD62Cu, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808CD63Cu, hle_GetCutName__11dCsSeqMng_cFv);
@@ -12880,7 +12880,7 @@ static void kl_execute(GM_CTX) {
     R(3) = 0x80430000u;
     NV_R(31, gm_u32(R(3) - 24148));
     R(3) = R(31);
-    BL(0x808D626Cu, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x808D626Cu, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x808D627Cu, hle_GetCutName__11dCsSeqMng_cFv);
@@ -12893,7 +12893,7 @@ static void kl_execute(GM_CTX) {
         { ctx->lr = 0x808D6298u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(0) = gm_u32(R(30) + 432);
-    if ((CMPS(R(0), 3) == 0 || ((R(3) = R(31), BL(0x808D62ACu, FUN_80915600__11dCsSeqMng_cFv_80915610), CMPS(R(3), 0) != 0) && (R(3) = R(31), BL(0x808D62BCu, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 56) == 0)) || (R(0) = gm_u8(R(30) + 517), CMPS(R(0), 0) != 0) || (R(3) = R(31), BL(0x808D62D8u, FUN_80915600__11dCsSeqMng_cFv_80915610), CMPS(R(3), 0) == 0)) && (R(3) = R(31), BL(0x808D62E8u, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 77) != 0) && (R(3) = R(31), BL(0x808D62F8u, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 76) != 0)) {
+    if ((CMPS(R(0), 3) == 0 || ((R(3) = R(31), BL(0x808D62ACu, hle_FUN_80915600__11dCsSeqMng_cFv), CMPS(R(3), 0) != 0) && (R(3) = R(31), BL(0x808D62BCu, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 56) == 0)) || (R(0) = gm_u8(R(30) + 517), CMPS(R(0), 0) != 0) || (R(3) = R(31), BL(0x808D62D8u, hle_FUN_80915600__11dCsSeqMng_cFv), CMPS(R(3), 0) == 0)) && (R(3) = R(31), BL(0x808D62E8u, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 77) != 0) && (R(3) = R(31), BL(0x808D62F8u, hle_GetCutName__11dCsSeqMng_cFv), CMPS(R(3), 76) != 0)) {
         R(0) = gm_u32(R(30) + 432);
         R(4) = 0x80940000u;
         R(4) = R(4) - 14712;

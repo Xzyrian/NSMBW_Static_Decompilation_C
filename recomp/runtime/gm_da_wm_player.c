@@ -626,7 +626,7 @@ static void wp_scaleByCut(GM_CTX) {
     R(4) = 0x80430000u;
     NV_R(31, R(3));
     R(3) = gm_u32(CS_SEQ_MNG_P);
-    BL(0x809030D0u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+    BL(0x809030D0u, hle_FUN_80915600__11dCsSeqMng_cFv);
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u32(R(31) + WP_PROC);
         if (CMPS(R(0), 9) != 0) {
@@ -1785,10 +1785,10 @@ static void proc_0(GM_CTX) {
     R(3) = 0x80430000u;
     NV_R(30, gm_u32(CS_SEQ_MNG_P));
     R(3) = R(30);
-    BL(0x80904164u, fn_2_1A7E90_80915640);
+    BL(0x80904164u, hle_fn_2_1A7E90);
     if (CMPS(R(3), 0) == 0) {
         R(3) = R(30);
-        BL(0x80904174u, FUN_80915600__11dCsSeqMng_cFv_80915610);
+        BL(0x80904174u, hle_FUN_80915600__11dCsSeqMng_cFv);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             BL(0x80904184u, hle_fn_800FD390);
@@ -3186,7 +3186,7 @@ static void wp_arrive(GM_CTX) {
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
-            BL(0x809056F4u, fn_2_19F7E0_8090CF90);
+            BL(0x809056F4u, hle_fn_2_19F7E0);
             R(4) = 0x809A0000u;
             R(3) = R(30);
             R(0) = gm_u32(D_809A0DD8);
@@ -3263,7 +3263,7 @@ static void wp_arrive(GM_CTX) {
             BL(0x809055A4u, hle_fn_2_197FD0);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x809055B0u, fn_2_19F7E0_8090CF90);
+            BL(0x809055B0u, hle_fn_2_19F7E0);
             R(3) = R(30);
             BL(0x809055B8u, hle_fn_2_1983D0);
             R(3) = R(30);
@@ -5442,7 +5442,7 @@ static void wp_courseByEntry(GM_CTX) {
         NV_R(31, 0x80430000u);
         for (;;) {
             R(3) = R(26);
-            BL(0x80907820u, fn_2_193AA0_80901250);
+            BL(0x80907820u, hle_fn_2_193AA0);
             if (CMPS(R(3), 0) != 0) {
                 R(12) = gm_u32(R(3) + 96);
                 R(12) = gm_u32(R(12) + 112);
@@ -7823,7 +7823,7 @@ static void cs_begin(GM_CTX) {
         BL(0x80909D74u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
         R(3) = R(28);
         R(4) = 1;
-        BL(0x80909D80u, fn_2_19F7E0_8090CF90);
+        BL(0x80909D80u, hle_fn_2_19F7E0);
         R(11) = sp + 320;
         return;
     }
@@ -10987,7 +10987,7 @@ static void wp_cutCourseName(GM_CTX) {
     STFS(R(7) + 4, 0);
     LFS(0, R(8) + 44);
     STFS(R(7) + 8, 0);
-    BL(0x8090CB24u, fn_2_19F670_8090CE20);
+    BL(0x8090CB24u, hle_fn_2_19F670);
     R(11) = sp + 32;
 }
 
@@ -11031,7 +11031,7 @@ static void wp_cutReturn(GM_CTX) {
     NV_R(28, R(4) & 0xFFu);
     gm_set_u32(R(29) + 68, R(0));
     R(4) = R(28);
-    BL(0x8090CBD0u, fn_2_19F8F0_8090D0A0);
+    BL(0x8090CBD0u, hle_fn_2_19F8F0);
     NV_R(31, 0x80430000u);
     NV_R(30, R(3));
     R(4) = gm_u8(WM_WORLD_NO);
@@ -11067,7 +11067,7 @@ static void wp_cutReturn(GM_CTX) {
     STFS(R(7) + 4, 0);
     LFS(0, R(9) + 44);
     STFS(R(7) + 8, 0);
-    BL(0x8090CC60u, fn_2_19F670_8090CE20);
+    BL(0x8090CC60u, hle_fn_2_19F670);
     R(11) = sp + 48;
 }
 
@@ -11165,7 +11165,7 @@ static void wp_cutFadeOut(GM_CTX) {
             R(4) = R(4) & 0xFFu;
             R(5) = R(5) & 0xFFu;
             R(6) = R(0) & 0xFFu;
-            BL(0x8090CE00u, fn_2_19F670_8090CE20);
+            BL(0x8090CE00u, hle_fn_2_19F670);
             R(11) = sp + 64;
             return;
         }
