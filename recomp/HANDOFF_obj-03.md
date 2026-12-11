@@ -1,6 +1,6 @@
 # HANDOFF: stage 6, obj-03 (the cannon pipes, the castles' boss doors and keys, the Koopalings' castle scenes, Lemmy's balls, the midway flag and the other stage objects built at 0x807D5B10-0x807E2050)
 
-Branch `stage6/obj-03`, from main_working 8608447 (still the latest at the push).
+Branch `stage6/obj-03`, from main_working 8608447, with main_working a510baf merged in (the latest at the push).
 
 ## Extents
 
@@ -53,20 +53,20 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, the comm
 
 | input | fields compared | different |
 |---|---|---|
-| s_stock_quicksave (480 s) | 15,913 | 0 |
-| s_stock_1-1 (300 s) | 10,155 | 0 |
-| d_no_input (300 s) | 10,110 | 0 |
-| the goal recipe (420 s) | 12,516 | 0 |
-| 3-castle, area 2 at Lemmy (`RT_TEST_POS`: the castle scenes, Lemmy's balls, the boss door) | 6,788 | 0 |
-| 2-2, area 3 (the cannon pipes) | 6,188 | 0 |
-| 6-4 at the Monty Moles (`RT_TEST_POS`: their shadows) | 6,215 | 0 |
-| 4-1, area 2 (the water bubbles) | 9,495 | 0 |
-| 2-ghost house at the flip blocks (`RT_TEST_POS`) | 11,312 | 0 |
-| 3-tower 2 (the cage blocks) | 11,344 | 0 |
-| 1-1 at the midway flag (`RT_TEST_POS`) | 11,832 | 0 |
-| 1-1, `RT_TEST_SPAWN` (the boss door, the boss key, Lemmy's thrown ball, the Monty Mole's shadow) | 11,336 | 0 |
+| s_stock_quicksave (480 s) | 15,456 | 0 |
+| s_stock_1-1 (300 s) | 8,807 | 0 |
+| d_no_input (300 s) | 10,844 | 0 |
+| the goal recipe (420 s) | 12,482 | 0 |
+| 3-castle, area 2 at Lemmy (`RT_TEST_POS`: the castle scenes, Lemmy's balls, the boss door) | 7,687 | 0 |
+| 2-2, area 3 (the cannon pipes) | 7,854 | 0 |
+| 6-4 at the Monty Moles (`RT_TEST_POS`: their shadows) | 8,296 | 0 |
+| 4-1, area 2 (the water bubbles) | 9,462 | 0 |
+| 2-ghost house at the flip blocks (`RT_TEST_POS`) | 5,761 | 0 |
+| 3-tower 2 (the cage blocks) | 5,733 | 0 |
+| 1-1 at the midway flag (`RT_TEST_POS`) | 5,686 | 0 |
+| 1-1, `RT_TEST_SPAWN` (the boss door, the boss key, Lemmy's thrown ball, the Monty Mole's shadow) | 8,493 | 0 |
 
-All course runs: x_mixed.txt, 200 s, `RT_WARP` to the course (and `RT_TEST_POS` where the object is far from the entrance). Made and run on main_working 8608447 (obj-01 / obj-02 merged).
+All course runs: x_mixed.txt, 200 s, `RT_WARP` to the course (and `RT_TEST_POS` where the object is far from the entrance). Made on main_working 8608447; the branch then merged main_working a510baf (en-10, en-11, wm-actors-03 / 04), and these runs are the merged build's (the first pass, on 8608447 alone, was identical too).
 
 **Reach** (`RT_GM_VERIFY=count:<all 358>` on the four stock inputs and the course / spawn runs):
 **164 of the 358** run - daWaterBubble_c 6 / 6, daCageBlock_c 5 / 12, daCannonPipe_c 21 / 82, daCastleBossDoor_c 20 / 24, daCastleBossKey_c 16 / 37, daCastleKokoopaDemo1st_c 23 / 33, daCastleKokoopaDemo2nd_c 2 / 21, daCastleLemmyBall_c 25 / 66, daCastleLemmyThrowBall_c 13 / 24, daChengeBlock_c 5 / 6, daChoropooShadow_c 10 / 13, daChukanPoint_c 18 / 34; with the self-test, **227**.
