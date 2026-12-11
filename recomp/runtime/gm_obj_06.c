@@ -8410,7 +8410,7 @@ static void jcb_70c0(GM_CTX) {
         R(0) = gm_u32(R(30) + 1848);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(30);
-            BL(0x80807148u, fn_2_A3C40_808113F0);
+            BL(0x80807148u, hle_fn_2_A3C40);
             if (CMPS(R(3), 0) != 0) {
                 LFS(3, R(30) + 176);
                 LFS(2, R(28) + AC_POS_Y);
@@ -8466,7 +8466,7 @@ static void jcb_71f0(GM_CTX) {
             continue;
         }
         R(3) = R(31);
-        BL(0x8080724Cu, fn_2_A3C40_808113F0);
+        BL(0x8080724Cu, hle_fn_2_A3C40);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -10177,7 +10177,7 @@ static void jcb_executeState_AlignMove(GM_CTX) {
                 }
                 if (!skip_11) {
                     R(3) = gm_u32(R(31) + 3500);
-                    BL(0x80808F50u, fn_2_A3C40_808113F0);
+                    BL(0x80808F50u, hle_fn_2_A3C40);
                     if (CMPS(R(3), 0) == 0) {
                         skip_11 = 1;
                     }
@@ -10214,7 +10214,7 @@ static void jcb_executeState_AlignMove(GM_CTX) {
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     gm_set_u32(R(31) + 3500, R(3));
                     if (!CR_BIT(ctx, 2)) {
-                        BL(0x80808FCCu, fn_2_A3C40_808113F0);
+                        BL(0x80808FCCu, hle_fn_2_A3C40);
                         if (CMPS(R(3), 0) != 0) {
                             R(3) = gm_u32(R(31) + 3500);
                             R(3) = gm_u32(R(3) + 1848);

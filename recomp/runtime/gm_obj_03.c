@@ -5814,7 +5814,7 @@ static void kd1_dbb30(GM_CTX) {
         }
         if (CMPS(R(0), 4) == 0) {
             R(3) = gm_u32(R(3) + 1092);
-            BL(0x807DBD60u, fn_2_ABAA0_80819250);
+            BL(0x807DBD60u, hle_fn_2_ABAA0);
             if (CMPS(R(3), 0) == 0) {
                 R(11) = sp + 32;
                 return;

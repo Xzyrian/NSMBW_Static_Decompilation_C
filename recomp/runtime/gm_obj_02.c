@@ -6668,7 +6668,7 @@ static void bkd_c8050(GM_CTX) {
             R(4) = 0;
             BL(0x807C81C8u, hle_search__7fBase_cF6ActorsP7fBase_c);
             NV_R(27, R(3));
-            BL(0x807C81D0u, fn_2_ABAA0_80819250);
+            BL(0x807C81D0u, hle_fn_2_ABAA0);
             if (CMPS(R(3), 0) == 0) {
                 R(11) = sp + 48;
                 return;
@@ -16035,7 +16035,7 @@ static void bkj_d1830(GM_CTX) {
             return;
         }
         R(3) = gm_u32(R(31) + 1056);
-        BL(0x807D1B00u, fn_2_A9870_80817020);
+        BL(0x807D1B00u, hle_fn_2_A9870);
         R(3) = gm_u32(R(31) + 864);
         R(0) = R(3) + 1;
         gm_set_u32(R(31) + 864, R(0));
@@ -16078,7 +16078,7 @@ static void bkj_d1830(GM_CTX) {
             GM_LOOP();
         }
         R(3) = gm_u32(R(31) + 1056);
-        BL(0x807D1B94u, fn_2_A98D0_80817080);
+        BL(0x807D1B94u, hle_fn_2_A98D0);
         if (CMPS(R(3), 0) == 0) {
             R(11) = sp + 32;
             return;
