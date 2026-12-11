@@ -3453,7 +3453,7 @@ static void bjc_c4540(GM_CTX) {
         R(0) = gm_u8(R(3) + 0);
         R(3) = R(31);
         R(4) = (int8_t)R(0);
-        BL(0x807C45BCu, fn_2_9E910_8080C0C0);
+        BL(0x807C45BCu, hle_fn_2_9E910);
     }
 }
 
