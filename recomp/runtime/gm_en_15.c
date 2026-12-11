@@ -8728,7 +8728,7 @@ static void rmc_f5C40(GM_CTX) {
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(4) = R(30);
-                        BL(0x80A95CA8u, fn_2_F8EB0_80866660);
+                        BL(0x80A95CA8u, hle_fn_2_F8EB0);
                     }
                 }
             }
