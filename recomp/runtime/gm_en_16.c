@@ -8296,7 +8296,7 @@ static void sp2_f37F0(GM_CTX) {
             R(0) = rotl32(R(0), 3) & 0x1u;
             R(0) = cntlzw(R(0));
             R(4) = rotl32(R(0), 27) & 0x7FFFFFFu;
-            BL(0x80AA3848u, fn_2_13A4A0_808A7C50);
+            BL(0x80AA3848u, hle_fn_2_13A4A0);
         }
         R(0) = 0;
         gm_set_u32(R(31) + 1472, R(0));

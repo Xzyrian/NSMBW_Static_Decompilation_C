@@ -12630,7 +12630,7 @@ static void rg_executeState_RotetionMove(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = gm_u32(R(31) + 2020);
         R(5) = sp + 8;
-        BL(0x80A9A03Cu, fn_2_1329B0_808A0160);
+        BL(0x80A9A03Cu, hle_fn_2_1329B0);
         LFS(0, sp + 8);
         STFS(R(31) + AC_POS_X, 0);
         LFS(0, sp + 12);
