@@ -11353,7 +11353,7 @@ static void blt_create(GM_CTX) {
     R(4) = 0;
     BL(0x807C0634u, hle_setFrameForEntry__Q23m3d8anmClrFfi);
     R(3) = R(30);
-    BL(0x807C063Cu, fn_2_76180_807E3930);
+    BL(0x807C063Cu, hle_fn_2_76180);
     R(3) = 1;
 }
 
@@ -11401,7 +11401,7 @@ static void blt_execute(GM_CTX) {
     R(3) = R(31) + 1200;
     BL(0x807C0710u, hle_calc__9dBg_ctr_cFv);
     R(3) = R(31);
-    BL(0x807C0718u, fn_2_76180_807E3930);
+    BL(0x807C0718u, hle_fn_2_76180);
     R(3) = 1;
 }
 
