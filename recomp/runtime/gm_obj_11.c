@@ -1689,7 +1689,7 @@ static void lw_501a0(GM_CTX) {
 
 /* 0x80850280: not read further (by use): no calls; fields + 180 */
 static void lw_50280(GM_CTX) {
-    GM_FN(0x80850280u); GM_NV_KEEP;
+    GM_FRAME(80); GM_NV_KEEP;   /* (the PowerPC code makes its 80-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(4) = 0x80940000u;
     LFS(2, F_8);
@@ -4511,7 +4511,7 @@ static void lzs_53650(GM_CTX) {
 
 /* 0x80853670: not read further (by use): no calls; fields + 1427 */
 static void lzs_53670(GM_CTX) {
-    GM_FN(0x80853670u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = LZS_RO_9368;
     FU(0) = FU(2) ^ 0x8000000000000000ull;

@@ -6,6 +6,161 @@ without re-deriving it.
 
 ---
 
+## 2026-12-12 - Claude: stage 6 - obj-03 .. obj-18 and two fix branches merged
+
+The stage-object rows obj-03 .. obj-18, stacked by one worker on a510baf (a fast-forward), then
+`fix/stage6-regressions` and `fix/idle-crash` (both from a510baf, merged cleanly): 5,818 more
+functions, 15,522 stage-6 functions in all - every stage-object row is done.
+
+- **The late-frame mistake in the new rows too:** fix/stage6-regressions found natives whose
+  PowerPC body makes its stack frame after a few instructions, so `GM_FN` made none and their
+  locals overwrote the caller's frame (Roy's endless shake). Its checker,
+  `tools/gm_check_frames.py`, run on the merged tree found twelve more in the object rows it
+  hadn't seen (obj-06, obj-11 x2, obj-12, obj-13, obj-14 x5, obj-17 x2) - each now `GM_FRAME(n)`;
+  the checker passes on the whole tree. Run it on every merge from now on.
+- Workers' notes worth keeping: obj-11's daLiftWaterWheel_c::executeState_Move leaves a different
+  r29 under the register verify (the strict A/B is identical; not explained); obj-08's daLadder_c
+  pointer at +0x404 (1 call in 259, put down to the first run's state); the spawn tests of nine rows
+  crash in the PowerPC code too, so those spawns are left out; obj-04 / 05 name a few member-object
+  offsets with actor field names (values right).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:@<all 15,522>`):
+s_stock_quicksave identical (38,468 fields, past the save) and identical to its baseline
+(32,314); the goal recipe identical (14,959); d_no_input identical (12,762) and identical to its
+baseline (24,219); Roy's castle recipe (`r_castle_roy.txt`) identical (11,716) and the quake's
+target back to 0 at frame ~6,580 (it stayed 2 before the fix); `tools/gm_check_frames.py` clean;
+the Windows compile of every changed file clean. The course runs, spawn tests, register verifies
+and self-tests are the workers' (their handoffs).
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the cannon pipes, the castles' boss doors and keys, the Koopalings' castle scenes, Lemmy's balls, the midway flag and the other stage objects at 0x807D5B10 (obj-03)
+
+daWaterBubble_c, daCageBlock_c, daCannonPipe_c, daCastleBossDoor_c, daCastleBossKey_c, daCastleKokoopaDemo1st_c / 2nd_c, daCastleLemmyBall_c, daCastleLemmyThrowBall_c, daChengeBlock_c, daChoropooShadow_c and daChukanPoint_c (d_basesNP, 0x807D5B10-0x807E38AF) are native: 358 functions in gm_obj_03.c, structured, their states named from the StateIDs; 47 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and eight course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects CIRCLE_RIGHT .. AC_FLOOR_HOLE_DOKAN (obj-04)
+
+daCircleRight_c, daDokanCannon_c, daDummyActor_c, daDummyDoor_c, daDummyDoorChild_c, daDummyDoorParent_c, daElasticKinoko_c, daElasticKinokoParent_c, daFallFire_c, daFireBlitz_c, daFireBall_Bros_c, daFireBall_Pakkun_c, daFlagObj_c, daFloorDokanEight_c, daFloorGyration_c and daFloorHoleDokan_c (d_basesNP, 0x807E38B0-0x807F0DAF) are native: 358 functions in gm_obj_04.c, structured, their states named from the StateIDs; 61 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 6 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects FLOOR_JR_A .. HAMMER (obj-05)
+
+daFloorJrA_c, daFloorJrB_c, daFloorJrC_c, daFloorJrCMgr_c, daFlydokanDown_c, daFlydokanLeft_c, daFlydokanRight_c, daFlydokanUp_c, daFooBall_c, daFreefall_c, daFreezer_c, daGabonRock_c, daGearGyration_c, daGroupid_c and daHammer_c (d_basesNP, 0x807F0DB0-0x807FD83F) are native: 359 functions in gm_obj_05.c, structured, their states named from the StateIDs; 16 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects HANA_MOUNTAIN .. JR_CLOWN_C (obj-06)
+
+daHanaMountain_c, daHandLight_c, daIceAshiba_c, daIceAshibaRail_c, daIceAshibaWater_c, daIceCube_c, daIceLump_c, daIntermittent_c, daItemKey_c, daIwaoRock_c, daJrClownA_c, daJrClownB_c and daJrClownC_c (d_basesNP, 0x807FD840-0x8080EC4F) are native: 391 functions in gm_obj_06.c, structured, their states named from the StateIDs; 24 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects JR_CLOWN_FOR_JR_C_DEMO .. KAZAN_ROCK (obj-07)
+
+daJrClownForJrCDemo_c, daJrClownForPlayer_c, daJrFire_c, daJrFloorFireMgr_c, daJrFloorFire_c, daKameckForAirshipDemo_c, daKameckForCastleDemo_c, daKameckMagic_c, daKanbanArrow_c, daKatamukiyuka_c, daKawanagare_c, daKazanMgr_c and daKazanRock_c (d_basesNP, 0x8080EC50-0x8081FDBF) are native: 372 functions in gm_obj_07.c, structured, their states named from the StateIDs; 96 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 3 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects KERONPA_FIRE .. LADDER (obj-08)
+
+daKeronpaFire_c, daKinokoLift_c, daKinokoLiftParent_c, daKokoopaBall_c, daKokoopaRing_c, daKokoopaSearchFire_c, daKokoopaThreewayBlitz_c, daKoopaFire_c, daKoopaJrForCastleDemo_c, daKoopaShipForAirshipDemo_c, daKoopaShipForCastleDemo_c and daLadder_c (d_basesNP, 0x8081FDC0-0x8082ED6F) are native: 362 functions in gm_obj_08.c, structured, their states named from the StateIDs; 57 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 2 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects LARRY_FIRE .. AC_LIFT_REMOCON_BALANCE (obj-09)
+
+daLarryFire_c, daLastactorStage_c, daLemmyBall_c, daLemmyFoothold_c, daLemmyFootholdMain_c, daLiftBalance_c, daLiftDokan_c, daLiftDownOn_c, daLiftDownOnNormal_c, daLiftFall_c, daLiftHuriko_c, daLiftHurikoCenter_c, daLiftIceSpring_c, daLiftLine_c, daLiftObjbgHMove_c, daLiftObjbgVMove_c and daRemoconBalance_c (d_basesNP, 0x8082ED70-0x8083EAFF) are native: 389 functions in gm_obj_09.c, structured, their states named from the StateIDs; 85 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 4 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects AC_LIFT_REMOCON_BALANCE_CLINCH .. AC_LIFT_SPINROTATION_SYNC (obj-10)
+
+daLiftRemoconBalanceClinch_c, daLiftRemoconSeesaw_c, daLiftRemoconXline_c, daLiftRideHMove_c, daLiftRideOff_c, daLiftRideVMove_c, daLiftRideMove_c, daLiftScales_c, daLiftScalesStep_c, daLiftSeesaw_c, daLiftSlideKinoko_c, daLiftSpinRotation_c and daLiftSpinRotationSync_c (d_basesNP, 0x8083EB00-0x8084E8CF) are native: 362 functions in gm_obj_10.c, structured, their states named from the StateIDs; 151 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects LIFT_TORIDE_ROLL .. CASTLE_LUDWIG_BLITZ_MGR (obj-11)
+
+daLiftTorideRoll_c, daWakilift_c, daWakiliftStep_c, daLiftWaterWheel_c, daEnLw_c, daLiftZenHammer_c, daLiftZenKaitenKanaami_c, daLiftZenKaihei_c, daLiftZenShiro_c, daLiftZenShiroYogan_c, daLiftZenSuisya_c, daLightBlock_c, daLineKinokoBlock_c, daLineSpinLift_c, daLineTrain_c, daCastleLudwigBlitz_c and daLudwigFire_c (d_basesNP, 0x8084E8D0-0x8085CD2F) are native: 353 functions in gm_obj_11.c, structured, their states named from the StateIDs; 45 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects MANHOLE .. MINI_GAME_WIRE_MESH_MGR_OBJ (obj-12)
+
+daManhole_c, daManta_c, daMantaMgr_c, daMantaMgr2_c, daMdActor_c, daMegaHammer_c, daMiddleBgForCastleLudwig_c, daMiddleBGForCastleLudwig_c, daMiniGameBalloon_c, daMiniGameBalloonStick_c, daMiniGameGunBatteryMgr_c, daMiniGameGunBatteryMgrObj_c, daMiniGameKinopio_c, daMiniGameWireMesh_c, daMiniGameWireMeshMgr_c and daMiniGameWireMeshMgrObj_c (d_basesNP, 0x8085CD30-0x8086C8FF) are native: 376 functions in gm_obj_12.c, structured, their states named from the StateIDs; 23 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 3 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects MIST_INTERMITTENT .. OBJ_IGGY_WANWAN (obj-13)
+
+daMistIntermittent_c, daMouseHole_c, daMtHanachan_c, daNeedleForKoopaJrB_c, daNextGotoBlock_c, daNiceBoat_c, daNiceCoin_c, daNoboribouObake_c, daNut_c, daObjCenter_c, daObjCenter2_c, daObjClearBlock_c, daObjFruittree_c, daObjGrass_c, daObjIggySled_c and daObjIggyWanwan_c (d_basesNP, 0x8086C900-0x8087C8FF) are native: 350 functions in gm_obj_13.c, structured, their states named from the StateIDs; 98 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects OBJ_KAMECK .. PEACH_CASTLE_SEQUENCE_MGR (obj-14)
+
+daObjKameck_c, daObjKinoko_c, daObjLarry_c, daObjLudwig_c, daObjMorton_c, daObjMoveOnGhost_c, daObjPipeDown_c, daObjPipeLeft_c, daObjPipeRight_c, daObjPipeUp_c, daObjPipeUpNg_c, daObjRoy_c, daObjSeaweed_c, daObjSnow_c, daObjSparks_c, daObjSpinAshiba_c, daObjSpinChild_c, daObjSpinParent_c, daObjWendy_c, daPalmTree_c, daPeachCastleBlock_c and daPeachCastleSequenceMgr_c (d_basesNP, 0x8087C900-0x8088DC8F) are native: 350 functions in gm_obj_14.c, structured, their states named from the StateIDs; 58 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects PEACH_CASTLE_SEQUENCE_MGR_OBJ .. AC_ROT_CANNON (obj-15)
+
+daPeachCastleSequenceMgrObj_c, daPeachForAirshipDemo_c, daPeachForCastleDemo_c, daPowBlock_c, daPropBlock_c, daRemoDoor_c, daRemoLineLift_c, daRemoSlideDoor_c, daReverseblock_c, daRiverBarrel_c, daRiverCoin_c, daRiverItem_c, daRiverLift_c, daRiverMgr_c, daRiverPaipo_c, daRiverPakkun_c, daRiverPuku_c, daRiverStarcoin_c, daRotBarnar_c, daLiftRotationFullChika_c, daLiftRotationFullColor_c, daLiftRotationFullKinoko_c, daHouseLight_c and daRotCannon_c (d_basesNP, 0x8088DC90-0x8089C8DF) are native: 372 functions in gm_obj_15.c, structured, their states named from the StateIDs; 61 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects ROT_DOKAN .. TAG_ENVSOUND (obj-16)
+
+daRotDokan_c, daRotDokanCannon_c, daRotarionGhostParent_c, daShipCannon_c, daShipGear_c, daShipWindow_c, daSinkdokanDown_c, daSinkdokanLeft_c, daSinkdokanRight_c, daSinkdokanUp_c, daSlideBlock_c, daSlipPenguin2Glasses_c, daSlowQuickTag_c, daLightWater_c, daSpana_c, daSpinWire_c, daStand_c, daStrongBox_c and daTagEnvsound_c (d_basesNP, 0x8089C8E0-0x808AC62F) are native: 350 functions in gm_obj_16.c, structured, their states named from the StateIDs; 34 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects TAG_SCROLL .. AC_WAKI_TOBIPUKU (obj-17)
+
+daTagScroll_c, daTagThunder_c, daTagWater_c, daTagWind_c, daTarzanRope_c, daTarzanTsuta_c, daTarzanIvy_c, daTeamPukuPuku_c, daTopBGForCastleLudwig_c, daTorchiLight_c, daTorideKokoopaDemo_c, daUnitChikuwa_c, daUnitRail_c, daUnteiRope_c, daWakiAnkoh_c, daWakiFire_c, daWakiIceAshiba_c, daWakiIceAshibaWater_c, daWakiKeronpa_c, daWakiKiller_c, daWakiKokoopaFire_c, daWakiKoopaFire_c, daWakiParabom_c, daWakiPukuPuku_c, daWakiSearchMagKiller_c, daWakiSlipPenguin2_c and daWakiTobiPuku_c (d_basesNP, 0x808AC630-0x808BB7AF) are native: 362 functions in gm_obj_17.c, structured, their states named from the StateIDs; 68 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: stage 6 - the stage objects WAKI_TOGETEKKYU .. WM_ANCHOR (obj-18)
+
+daWakiTogetekkyu_c, daWakiWoodBox_c, daWallinsectMgr_c, daWarpCannon_c, daWaterBubbleCannon_c, daWaterBubbleParent_c, daWaterLift_c, daWaterMove_c, daWaterXinfinitMove_c, daWaterAllRail_c, daWireCircle_c, daWireFoothold_c, daWireMove_c, daWireRemocon_c, da2DPlayer_c and daWmAnchor_c (d_basesNP, 0x808BB7B0-0x808C83FF) are native: 354 functions in gm_obj_18.c, structured, their states named from the StateIDs; 99 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-12 - Claude: fix/stage6-regressions - Roy's castle kept shaking
+
+**Fix: Roy's castle kept shaking (stage-6 regression).** In 2-castle the rumble of the moving walls
+never stopped after Roy's stomp: OBJ_ROY's timer compares against a limit kept in its stack frame,
+and the native of fn_2_60090 (obj-02, the ratio helper it calls) wrote its float temporaries into
+that frame - its PowerPC body makes its frame after three instructions, gm_prologue.c has no size
+for such a frame, so `GM_FN` made none. Fixed with `GM_FRAME(32)`, and the same in the ten other
+natives of that shape (obj-01, obj-02, wm-actors-02 / 03 / 04, menu-file, menu-result, scenes-b);
+`tools/gm_check_frames.py` finds them. Recipe `r_castle_roy.txt` (README); verified: the recipe
+identical to the PowerPC run (18,696 fields), s_stock_quicksave / goal / d_no_input identical,
+register verify and self-tests 0 different. `RT_TEST_PEEK` logs memory words in a test run. The
+3-tower's rotating blocks (no collision) are reproduced (recipe in the README) but not caused by a
+native - still open.
+
+---
+
+## 2026-12-12 - Claude: fix/idle-crash - the 3-22 idle crash was the machine's; the crash report checks the code
+
+**The crash after ~108 minutes idle (0.1.101, image+0x33744CE reading 0x185009BA8) has no
+software cause.** The faulting instruction is the rip-relative load of `.refptr.gm_psq_last_`
+in sStateMethod_c::executeStateMethod's GM_FN prologue (dSys_c::execute -> dRemoconMng_c::execute
+-> the remote's state machine, every frame); its address is fixed by the code (0x145009BA8),
+and the CPU read 0x40000000 past it (bit 30) - a hardware error (the user's CPU is an
+i5-13600K, Raptor Lake). The idle and the remote's periodic disconnect / reconnect were
+coincidence. The Windows crash report now prints the registers and the code bytes at the
+crash compared with the exe file, so such a report is settled from the log.
+**Verified**: rt_plat_win.c's Windows compile clean; the Linux A/B binary is unchanged (the
+file isn't in it). HANDOFF_fix-idle-crash.md has the symbolized stack and the evidence.
+
+---
+
 ## 2026-12-11 - Claude: stage 6 - en-10, en-11, wm-actors-03 and wm-actors-04 merged (the world map's actors done)
 
 Four more rows, each from 8608447, merged one after another: 1,444 more functions, 9,704 stage-6

@@ -7320,7 +7320,7 @@ static void jca_59d0(GM_CTX) {
 
 /* 0x80805BE0: not read further (by use): no calls */
 static void jca_5be0(GM_CTX) {
-    GM_FN(0x80805BE0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(3) = D_802F0808;
     LFS(0, R(3) + 52);

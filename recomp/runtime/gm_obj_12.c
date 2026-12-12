@@ -2012,7 +2012,7 @@ static void man_executeState_Fly_Wait(GM_CTX) {
 
 /* 0x8085EB80: daManta_c::initializeState_Fly_Fall (its StateID's, sinit) */
 static void man_initializeState_Fly_Fall(GM_CTX) {
-    GM_FN(0x8085EB80u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80940000u;
     R(4) = 0x80940000u;

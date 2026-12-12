@@ -2355,7 +2355,7 @@ static void ti_ae5b0(GM_CTX) {
 
 /* 0x808AE6A0: not read further (by use): no calls; fields + 916, + 920, + 921, + 924, + 928, + 932, + 940, + 948 */
 static void ti_ae6a0(GM_CTX) {
-    GM_FN(0x808AE6A0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(7) = TI_RO_B680;
     R(5) = R(3) + 1252;
@@ -7678,7 +7678,7 @@ static void wa_executeState_Ready(GM_CTX) {
 
 /* 0x808B48A0: daWakiAnkoh_c::initializeState_Waki (its StateID's, sinit) */
 static void wa_initializeState_Waki(GM_CTX) {
-    GM_FN(0x808B48A0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80940000u;
     R(4) = R(5) - 17856;

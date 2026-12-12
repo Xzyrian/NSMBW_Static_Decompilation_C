@@ -759,7 +759,7 @@ static void nfkjb_6cfa0(GM_CTX) {
 
 /* 0x8086D1B0: not read further (by use): no calls */
 static void nfkjb_6d1b0(GM_CTX) {
-    GM_FN(0x8086D1B0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(3) = NFKJB_RO_9B30;
     LFS(0, R(3) + 4);

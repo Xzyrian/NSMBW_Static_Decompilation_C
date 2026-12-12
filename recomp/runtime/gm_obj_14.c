@@ -717,7 +717,7 @@ static void ok_preExecute(GM_CTX) {
 
 /* 0x8087D050: not read further (by use): no calls; fields + 0 */
 static void ok_7d050(GM_CTX) {
-    GM_FN(0x8087D050u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80940000u;
     LFS(3, R(4) + 0);
@@ -4324,7 +4324,7 @@ static void ol_80b40(GM_CTX) {
 
 /* 0x80880D20: not read further (by use): no calls */
 static void ol_80d20(GM_CTX) {
-    GM_FN(0x80880D20u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = ld16(base, (R(5) + 0));
     R(0) = 0x43300000u;
@@ -4396,7 +4396,7 @@ static void ol_80d20(GM_CTX) {
 
 /* 0x80880E30: not read further (by use): no calls */
 static void ol_80e30(GM_CTX) {
-    GM_FN(0x80880E30u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = (int16_t)ld16(base, (R(5) + 0));
     R(0) = 0x43300000u;
@@ -6721,7 +6721,7 @@ static void om_noop_83aec(GM_CTX) {
 
 /* 0x80883AF0: daObjMorton_c::initializeState_AttackSide (its StateID's, sinit) */
 static void om_initializeState_AttackSide(GM_CTX) {
-    GM_FN(0x80883AF0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(6) = 0x80940000u;
     R(5) = 0x80940000u;
@@ -13029,7 +13029,7 @@ static void ow_execute(GM_CTX) {
 
 /* 0x8088A7B0: not read further (by use): no calls; fields + 0 */
 static void ow_8a7b0(GM_CTX) {
-    GM_FN(0x8088A7B0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - fix/stage6-regressions, tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80940000u;
     LFS(0, F_0_A6A4);
