@@ -17278,7 +17278,7 @@ static void lbn_initializeState_Fire(GM_CTX) {
 
 /* 0x80A59C60: finalizeState_Fire (daEnLargeBarnar_c::StateID_Fire: a virtual state, its PTMF the vtable slot + 0x294) */
 static void lbn_finalizeState_Fire(GM_CTX) {
-    fn_3_7C50_809AAA20(ctx, base); return;
+    hle_fn_3_7C50(ctx, base); return;
 }
 
 /* 0x80A59C70: executeState_Fire (daEnLargeBarnar_c::StateID_Fire: a virtual state, its PTMF the vtable slot + 0x290) */

@@ -2938,7 +2938,7 @@ static void syb_vf28C(GM_CTX) {
 
 /* 0x80AADA00: vf294 (vtable + 0x294) (past dEn_c's slots: the class's own) */
 static void syb_vf294(GM_CTX) {
-    fn_3_7C50_809AAA20(ctx, base); return;
+    hle_fn_3_7C50(ctx, base); return;
 }
 
 /* 0x80AADA10: vf290 (vtable + 0x290) (past dEn_c's slots: the class's own) */
