@@ -12034,7 +12034,7 @@ static void cs_executeState_KeyWait(GM_CTX) {
                 gm_set_u32(R(31) + R(0), R(4));
                 R(3) = R(30) + R(0);
                 R(3) = gm_u32(R(3) + 1304);
-                BL(0x8092FB64u, fn_2_159650_808C6E00);
+                BL(0x8092FB64u, hle_fn_2_159650);
             }
         }
         NV_R(26, R(26) + 1);

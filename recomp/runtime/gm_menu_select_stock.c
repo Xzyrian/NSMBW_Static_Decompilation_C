@@ -4204,7 +4204,7 @@ static void si_useItem(GM_CTX) {
                     R(3) = gm_u32(R(21) + 740);
                     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
                     R(4) = gm_u32(R(22) + R(0));
-                    BL(0x807B0260u, fn_2_159650_808C6E00);
+                    BL(0x807B0260u, hle_fn_2_159650);
                     R(4) = gm_u32(R(21) + 740);
                     R(3) = R(23);
                     R(6) = R(24);
