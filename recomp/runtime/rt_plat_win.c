@@ -284,6 +284,34 @@ static void prof_start(void) {
 }
 
 extern void rt_dump_threads(void);
+/* The crash report's code check: the bytes at the faulting instruction in memory, and whether
+   they are the exe file's own. A crash whose address the instruction can't produce (2026-12-11,
+   HANDOFF_fix-idle-crash.md: a rip-relative load that read 0x40000000 past its target) is the
+   machine's, not the game's: with the bytes the same as the file's, the CPU computed it wrongly;
+   with them different, the code's memory changed under it. (Only reads; no allocation.) */
+#define CRASH_CODE_BYTES 16
+static void crash_code_check(uintptr_t rip, uintptr_t base) {
+    const uint8_t *mem = (const uint8_t *)rip;
+    fprintf(stderr, "\ncode at the crash:");
+    for (int i = 0; i < CRASH_CODE_BYTES; i++) fprintf(stderr, " %02X", mem[i]);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
+    uintptr_t rva = rip - base;
+    if (rip < base || rva + CRASH_CODE_BYTES > nt->OptionalHeader.SizeOfImage) { fprintf(stderr, " (outside the exe)"); return; }
+    IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
+    for (int s = 0; s < nt->FileHeader.NumberOfSections; s++, sh++) {
+        if (rva < sh->VirtualAddress || rva + CRASH_CODE_BYTES > sh->VirtualAddress + sh->SizeOfRawData) continue;
+        char path[MAX_PATH]; uint8_t disk[CRASH_CODE_BYTES]; FILE *f;
+        if (!GetModuleFileNameA(NULL, path, sizeof path) || !(f = fopen(path, "rb"))) { fprintf(stderr, " (the exe file can't be read)"); return; }
+        int ok = fseek(f, (long)(sh->PointerToRawData + (rva - sh->VirtualAddress)), SEEK_SET) == 0 && fread(disk, 1, sizeof disk, f) == sizeof disk;
+        fclose(f);
+        if (!ok) { fprintf(stderr, " (the exe file can't be read)"); return; }
+        if (!memcmp(disk, mem, sizeof disk)) { fprintf(stderr, " (the same as the exe file)"); return; }
+        fprintf(stderr, " - DIFFERENT from the exe file:");
+        for (int i = 0; i < CRASH_CODE_BYTES; i++) fprintf(stderr, " %02X", disk[i]);
+        return;
+    }
+    fprintf(stderr, " (not in a section of the file)");
+}
 static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
     static int in_crash; if (in_crash++) return EXCEPTION_EXECUTE_HANDLER;
     EXCEPTION_RECORD *er = ep->ExceptionRecord; CONTEXT c = *ep->ContextRecord;
@@ -292,6 +320,10 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
             (unsigned long long)((uintptr_t)er->ExceptionAddress - base));
     if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2)
         fprintf(stderr, " %s address %p", er->ExceptionInformation[0] ? "writing" : "reading", (void *)er->ExceptionInformation[1]);
+    fprintf(stderr, "\nregisters: rax %llX rbx %llX rcx %llX rdx %llX rsi %llX rdi %llX rbp %llX rsp %llX"
+                    "\n           r8 %llX r9 %llX r10 %llX r11 %llX r12 %llX r13 %llX r14 %llX r15 %llX",
+            c.Rax, c.Rbx, c.Rcx, c.Rdx, c.Rsi, c.Rdi, c.Rbp, c.Rsp, c.R8, c.R9, c.R10, c.R11, c.R12, c.R13, c.R14, c.R15);
+    crash_code_check((uintptr_t)er->ExceptionAddress, base);
     fprintf(stderr, "\nnative stack (image offsets):");
     for (int i = 0; i < 48 && c.Rip; i++) {
         fprintf(stderr, " %llX", (unsigned long long)(c.Rip - base));
