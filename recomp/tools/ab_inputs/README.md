@@ -90,6 +90,20 @@ exits are played from the start. "powerup" edits the copied `nsmbw-save.json` be
 | s1 - 7-2 | `x_mixed.txt` | `RT_WARP=6,1,0,0` |
 | s2 - 3-3 | `x_mixed.txt` | `RT_WARP=2,2,0,0` |
 
+## Regression recipes (fix/stage6-regressions, 2026-12-12)
+
+`s_stock_to_course.txt` is `s_stock_1-1.txt` cut before 87 s: title, file select, character
+select, the world map and 1-1 started (frame ~5,220) - with `RT_WARP` that start is the warped
+course, and then no input. `RT_TEST_PEEK="<frames>;<spec>[,<spec>...]"` (rt_det.c, inert without
+it) logs words every <frames> game frames ("peek" log): a spec is a hex address, `*<pointer
+address>+<hex offset>` (a word of the object the pointer points at) or `#<vtable>@<hex offset of
+the vtable pointer>+<hex offset>` (the first object in MEM1 with that vtable); `:f` prints a float.
+
+| recipe | input | extra | what to look at |
+|---|---|---|---|
+| Roy's castle (2-castle, the boss room; the wall's rumble must stop) | `r_castle_roy.txt` (s_stock_to_course, right 9 s from 89 s, a jump every 1.3 s from 100 s) | `RT_WARP=1,23,1,1 RT_TEST_POS=5400,2200,-1590 RT_TEST_PEEK="20;*8042A008+14:f,*8042A008+38"` | dQuake_c's second channel's target (`+0x14`) is 2 from frame ~6,420 (the walls move) and must drop to 0 at frame 6,573 (OBJ_ROY's timer, fn_2_60090): `frame 6620: ...=0`. Before the fix it stayed 2 (the shake never ended). Strict A/B: native vs `RT_GM_VERIFY=orig:@<the stage-6 list>` |
+| 3-tower, the first rotating block (open, see HANDOFF_fix-stage6-regressions.md) | `s_stock_to_course.txt` | `RT_WARP=2,21,0,0 RT_TEST_POS=5620,700,-4850 RT_TEST_PEEK="10;8154B804+AC:f,8154B804+B0:f,#80955DF0@60+104"` | player 1's y (`8154B804+B0`) should stop on the block's lower-right quarter (~ -4984); it falls through to the floor (-5184). The same with every native switched to PowerPC |
+
 ## Recorded play (instance 2, 2026-11-19)
 
 Inputs a person plays, for what the scripted ones can't do (Yoshi, water, vines, bosses ...):

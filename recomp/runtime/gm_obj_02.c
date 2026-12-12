@@ -9900,7 +9900,9 @@ static void bkp_cbad0(GM_CTX) {
 
 /* 0x807CBAF0: not read further (by use): no calls; fields + 0 */
 static void bkp_cbaf0(GM_CTX) {
-    GM_FN(0x807CBAF0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x807CBAF0) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80930000u;
     LFS(0, F_0_6178);
@@ -11858,9 +11860,12 @@ static void bkp_ccfa0(GM_CTX) {
     R(11) = sp + 144;
 }
 
-/* 0x807CD840: not read further (by use): no calls */
+/* 0x807CD840: (value*, lo*, hi*): where *value lies between *lo and *hi, as a float clamped to
+   0 .. 1 (by use; also called by OBJ_ROY, OBJ_WENDY, OBJ_KAMECK - their timers) */
 static void bkp_cd840(GM_CTX) {
-    GM_FN(0x807CD840u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x807CD840) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(5) = gm_u32(R(5) + 0);
     R(0) = 0x43300000u;

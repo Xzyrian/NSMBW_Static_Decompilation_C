@@ -1407,7 +1407,9 @@ static void te_1837c0(GM_CTX) {
 
 /* 0x808F0FC0: (by use) */
 static void te_183810(GM_CTX) {
-    GM_FN(0x808F0FC0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x808F0FC0) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(6) = 0x80980000u;
     R(5) = 0x80940000u;
@@ -7123,7 +7125,9 @@ static void bo_189960(GM_CTX) {
 
 /* 0x808F71A0: (by use) */
 static void bo_1899f0(GM_CTX) {
-    GM_FN(0x808F71A0u); GM_NV_KEEP;
+    GM_FRAME(48); GM_NV_KEEP;   /* (the PowerPC code makes its 48-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x808F71A0) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(4) = 0x80940000u;
     { uint32_t ea_ = R(4) + -12024; R(12) = gm_u32(ea_); R(4) = ea_; }

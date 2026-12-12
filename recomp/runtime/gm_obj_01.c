@@ -7103,7 +7103,9 @@ static void bn_checkUnit(GM_CTX) {
 
 /* 0x807BB4F0: not read further (by use): no calls */
 static void bn_bb4f0(GM_CTX) {
-    GM_FN(0x807BB4F0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x807BB4F0) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     LFS(3, R(4) + 16);
     LFS(2, R(4) + 8);
@@ -7223,7 +7225,9 @@ static void bn_allocArray(GM_CTX) {
 
 /* 0x807BB6F0: not read further (by use): no calls; fields + 172, + 176, + 1028, + 1032 */
 static void bn_bb6f0(GM_CTX) {
-    GM_FN(0x807BB6F0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x807BB6F0) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(0) = gm_u32(R(4) + 4);
     cr_cmp_s(ctx, 0, (int32_t)R(5), 0);
