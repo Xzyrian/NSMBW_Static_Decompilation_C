@@ -47,7 +47,7 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     world map menu / time up and file select / title / pairing / game over; the other menus
     and the scenes - every menu and scene row (the user's local coordination notes); the stage objects, enemies and
     bosses are rows in progress (profile, every stage-object row obj-01 .. obj-18, en-10 .. en-19 merged; the 3-tower's
-    rotating blocks have no collision - open, not a native: HANDOFF_fix-stage6-regressions.md); the rest open in the
+    rotating blocks fixed: the modules' .bss link, HANDOFF_fix-3-tower.md); the rest open in the
     local coordination notes
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
   later: `docs/ONLINE.md` "Direction: many players online, 4 local". The 8-player module is

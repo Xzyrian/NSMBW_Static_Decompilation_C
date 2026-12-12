@@ -6,6 +6,33 @@ without re-deriving it.
 
 ---
 
+## 2026-12-12 - Claude: fix/3-tower merged - the REL modules' .bss is linked where the code expects it
+
+**Fix: the 3-tower's rotating blocks had no collision (since the first version).** The REL
+modules' `.bss` was not where the recompiled code expects it: the game's own loader
+(DynamicModuleControl::do_link) puts it at the buffer + fixSize rounded up to 32, link_rels.py (and
+so the recompiled code and every native) at fixSize rounded up to 8 - 0x18 bytes apart in d_basesNP
+and d_profileNP, 0x10 in d_en_bossNP. Code never noticed, but OSLink relocated the data words that
+point into the `.bss` to the game's address, so they pointed past their objects: CAGE_BLOCK's
+table of collision-shape lists, so the 3-tower's five cage blocks got nonsense boxes and the player
+fell through. The runtime now links each module's `.bss` at the address the code was recompiled for
+and checks it (rt_core.c, like the `.text`). Also fixes five death-info-like records (daFooBall_c
+and four others in d_basesNP / d_en_bossNP) whose StateID pointers were off the same way. Recipes:
+the drop and the climb in tools/ab_inputs/README.md; verified: the player lands on block 1 and
+climbs past it into the next chamber; s_stock_quicksave / goal / r_castle_roy / d_no_input native
+vs PowerPC identical.
+
+**Merged** as a fast-forward onto a5de874. Verified on the merged build, native vs `RT_GM_VERIFY=orig:@<list>` (15,522 natives): the 3-tower climb 8,982 fields (the player lands on block 1 at y -4865 and climbs into the next chamber), r_castle_roy 8,722, s_stock_quicksave 32,824, the goal recipe 12,682, d_no_input 12,191 - 0 differences; tools/gm_check_frames.py clean; rt_core.c compiles for Windows.
+
+**New baselines:** the fix changes guest memory at the modules' link (boot, field 5) - the words
+relocated into a `.bss` and the bytes OSLink zeroes at its ends - so every memory hash differs from
+the old baselines (runs/qs_base, abb_s1, abb_d) from field 5 on, while the game plays the same
+(the worker compared the old and fixed builds by memory dumps). New baselines from the merged
+build's native runs replace them: runs/qs_base2 (s_stock_quicksave, 59,617 lines), abb_d2 (d_no_input, 27,830), abb_s1_2 (s_stock_1-1, 34,421). Anyone comparing against a baseline
+recorded before 54cd9d9 must record it again.
+
+---
+
 ## 2026-12-12 - Claude: stage 6 - obj-03 .. obj-18 and two fix branches merged
 
 The stage-object rows obj-03 .. obj-18, stacked by one worker on a510baf (a fast-forward), then
