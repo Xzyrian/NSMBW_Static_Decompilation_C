@@ -1035,20 +1035,41 @@ static void guest_printf(ppc_context *ctx, uint8_t *base, int first, char *out, 
     out[o] = 0;
 }
 
-/* REL modules were recompiled for fixed addresses; make sure the game put them there */
-static const struct { const char *name; uint32_t text; } expected_modules[] = {
-    {"d_profileNP", 0x807685E0}, {"d_basesNP", 0x8076D7B0}, {"d_enemiesNP", 0x809A2DD0}, {"d_en_bossNP", 0x80B1CA50},
+/* REL modules were recompiled for fixed addresses (tools/link_rels.py, linked/manifest.json);
+   make sure the game put them there - the text and the .bss.
+   The .bss: link_rels.py puts it at buffer + fixSize rounded up to the module's bssAlign (8);
+   the game's DynamicModuleControl::do_link (0x801605B0) passes OSLinkFixed buffer + fixSize
+   rounded up to 32 - 0x18 higher for d_profileNP and d_basesNP, 0x10 for d_en_bossNP (equal for
+   d_enemiesNP). The recompiled code and the natives address the .bss at link_rels.py's address
+   (their lis / addi pairs were linked there), but OSLink relocates the modules' data words that
+   point into the .bss (R_PPC_ADDR32 in .rodata: CAGE_BLOCK's table of shape lists, and the
+   StateID pointers in five records like dEn_c's death infos - daFooBall_c's and four more in
+   d_basesNP / d_en_bossNP; HANDOFF_fix-3-tower.md) to the address it is given - so those words pointed 0x18 / 0x10 bytes past the objects the code
+   built. So the .bss is linked where the code expects it: r4 (OSLink / OSLinkFixed's bss)
+   becomes link_rels.py's address. It still lies in the module's block (at or after buffer +
+   fixSize, before do_link's end of the block: buffer + round32(fixSize) + bssSize), on the
+   module's bssAlign, and OSLink zeroes it after relocating, as before. */
+static const struct { const char *name; uint32_t text, bss; } expected_modules[] = {
+    {"d_profileNP", 0x807685E0, 0x8076D488}, {"d_basesNP", 0x8076D7B0, 0x80990828},
+    {"d_enemiesNP", 0x809A2DD0, 0x80B11460}, {"d_en_bossNP", 0x80B1CA50, 0x80B89AD0},
 };
 static void check_module(ppc_context *ctx, uint8_t *base, void (*orig)(ppc_context *, uint8_t *)) {
     uint32_t module = ctx->r[3];
-    uint32_t id = ld32(base, module);
+    uint32_t id = ld32(base, module), bss_given = ctx->r[4];
+    int known = id >= 1 && id <= 4;
+    if (known && ld32(base, module + 0x20) != 0)           /* (bssSize) */
+        ctx->r[4] = expected_modules[id - 1].bss;
     orig(ctx, base);
     uint32_t sect = ld32(base, module + 0x10);              /* absolute after linking */
     uint32_t text = ld32(base, sect + 8) & ~1u;
-    if (id >= 1 && id <= 4) {
+    if (known) {
         if (text != expected_modules[id - 1].text)
             rt_fatal("module %s linked at %08X but was recompiled for %08X", expected_modules[id - 1].name, text, expected_modules[id - 1].text);
-        rt_log("os", "module %s linked at %08X (matches recompiled code)", expected_modules[id - 1].name, text);
+        uint32_t bss_sec = ld8(base, module + 0x33), bss = bss_sec ? ld32(base, sect + 8 * bss_sec) : 0;
+        if (ctx->r[3] && bss_sec && bss != expected_modules[id - 1].bss)
+            rt_fatal("module %s's .bss linked at %08X but was recompiled for %08X", expected_modules[id - 1].name, bss, expected_modules[id - 1].bss);
+        rt_log("os", "module %s linked at %08X, .bss at %08X (the game's choice %08X) - matches recompiled code",
+               expected_modules[id - 1].name, text, bss, bss_given);
     } else rt_log("os", "OSLink: unknown module id %u at %08X", id, text);
 }
 void hle_OSLinkFixed(ppc_context *ctx, uint8_t *base) { check_module(ctx, base, orig_OSLinkFixed); }

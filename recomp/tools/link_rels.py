@@ -4,8 +4,11 @@
 Load addresses: each module's text address is the PAL v1 address from NSMBW-Decomp
 ported through Newer's versions-nsmbw.txt map. Every other section sits at
 buffer + file offset (the game loads the REL file as one blob), and .bss sits at
-buffer + fixSize (OSLinkFixed reuses the relocation area), which reproduces the
-exact back-to-back heap layout the real game ends up with.
+buffer + fixSize rounded up to bssAlign (OSLinkFixed reuses the relocation area).
+The game's own DynamicModuleControl::do_link rounds fixSize up to 32 instead (0x18
+bytes higher for d_profileNP / d_basesNP, 0x10 for d_en_bossNP); the runtime
+(rt_core.c, check_module) has OSLink use this file's .bss address, the one the
+recompiled code and the natives were linked for (HANDOFF_fix-3-tower.md).
 
 Outputs linked/<module>.bin (the patched file image starting at its buffer address)
 and linked/manifest.json describing every section.
