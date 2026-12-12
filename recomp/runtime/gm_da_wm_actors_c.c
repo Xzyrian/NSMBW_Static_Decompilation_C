@@ -10953,7 +10953,9 @@ static void em_1a58e0(GM_CTX) {
 
 /* 0x80913170: (by use) */
 static void em_1a59c0(GM_CTX) {
-    GM_FN(0x80913170u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x80913170) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(4) = 0x80940000u;
     LFS(0, R(4) - 9288);

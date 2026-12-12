@@ -197,6 +197,40 @@ void det_field(void) {
 #endif
     {   static int jit = -1; if (jit < 0) jit = getenv("RT_DET_JITTER") != NULL;   /* testing: the PC's timing must not matter */
         if (jit) { static uint32_t r = 12345; r = r * 1103515245u + 12345u; plat_idle_wait((uint64_t)((r >> 16) % 12) * 1000000ull); } }
+    {   /* testing: RT_TEST_PEEK="<frames>;<spec>[,<spec>...]" logs words every <frames> game frames
+           ("peek" log). A spec is a hex address, or *<pointer address>+<hex offset> (a word of the
+           object the pointer points at; 0 while it is null), or #<vtable>@<hex offset of the vtable
+           pointer>+<hex offset> (a word of the first object in MEM1 with that vtable); a trailing :f
+           prints it as a float.
+           E.g. the quake's state: "60;*8042A008+38,*8042A008+28:f,*8042A008+2C:f". Inert without it. */
+        static const char *tp; static int tp_init; static uint64_t tp_last = ~0ull; static long tp_every;
+        if (!tp_init) { tp_init = 1; tp = getenv("RT_TEST_PEEK"); if (tp) { tp_every = atol(tp); tp = strchr(tp, ';'); if (tp) tp++; if (tp_every < 1) tp_every = 1; } }
+        if (tp && g_frames_presented != tp_last && g_frames_presented % (uint64_t)tp_every == 0) {
+            char line[1024]; int n = 0; const char *s = tp;
+            tp_last = g_frames_presented;
+            while (*s && n < (int)sizeof line - 64) {
+                int deref = *s == '*', byvt = *s == '#'; if (deref || byvt) s++;
+                uint32_t a = (uint32_t)strtoul(s, (char **)&s, 16), off = 0, v = 0, ok = 1, vo = 0;
+                if (byvt && *s == '@') vo = (uint32_t)strtoul(s + 1, (char **)&s, 16);
+                if (*s == '+') off = (uint32_t)strtoul(s + 1, (char **)&s, 16);
+                int fl = s[0] == ':' && s[1] == 'f'; if (fl) s += 2;
+                if (byvt) {                      /* #<vtable>@<its offset>: the first object in MEM1 with that vtable */
+                    static uint32_t vt_key[8], vt_obj[8]; int k = 0;
+                    while (k < 7 && vt_key[k] && vt_key[k] != a) k++;
+                    vt_key[k] = a;
+                    if (!vt_obj[k] || R32(vt_obj[k] + vo) != a) {
+                        vt_obj[k] = 0;
+                        for (uint32_t q = 0x80004000u; q < 0x81800000u; q += 4) if (R32(q) == a && q >= 0x80004000u + vo) { vt_obj[k] = q - vo; break; }
+                    }
+                    ok = vt_obj[k] != 0; a = vt_obj[k] + off;
+                } else if (deref) { uint32_t p = R32(a); ok = p >= 0x80000000u && p < 0x81800000u; a = p + off; } else a += off;
+                if (ok) v = R32(a);
+                if (fl) { float f; memcpy(&f, &v, 4); n += snprintf(line + n, sizeof line - n, " %08X=%g", a, (double)f); }
+                else n += snprintf(line + n, sizeof line - n, " %08X=%08X", a, v);
+                if (*s == ',') s++; else break;
+            }
+            rt_log("peek", "frame %llu:%s", (unsigned long long)g_frames_presented, line);
+        } }
     if (!hash_init) { hash_init = 1; const char *p = getenv("RT_DET_HASH"); if (p) hash_out = fopen(p, "w"); }
     {   static long at = -2; if (at == -2) { const char *e = getenv("RT_DET_DUMP_AT"); at = e ? atol(e) : -1; }   /* testing: per-page hashes */
         if (at >= 0 && (long)g_vi_fields == at && getenv("RT_DET_HASH")) {

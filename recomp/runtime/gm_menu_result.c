@@ -3970,7 +3970,9 @@ static void rf_dispScore(GM_CTX) {
 
 /* 0x807A7E00: probably (this, i): player i's rank (+ 741 .. 28 bytes a player) moved up past those it now beats (by use) */
 static void rf_rankOf(GM_CTX) {
-    GM_FN(0x807A7E00u); GM_NV_KEEP;
+    GM_FRAME(48); GM_NV_KEEP;   /* (the PowerPC code makes its 48-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x807A7E00) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(6) = ((int32_t)R(4) * 28);
     { uint32_t a_ = R(4); R(0) = 0x3u - a_; ctx->xer_ca = 0x3u >= a_; }

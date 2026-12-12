@@ -6182,7 +6182,9 @@ static void fs_copyButtonAnm2(GM_CTX) {
 
 /* 0x807833E0: probably the copy's source and target (+ 692 / + 696) taken out of the three, the button left (by use) */
 static void fs_copyNoSelect(GM_CTX) {
-    GM_FN(0x807833E0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions, which
+                                    leave r1 alone: gm_prologue.c has no entry size for it, so GM_FN(0x807833E0) made
+                                    none and the locals at sp + 8 .. landed in the caller's frame) */
     gptr sp = gm_frame_sp;
     R(6) = 0x80930000u;
     { uint32_t ea_ = R(6) + 17076; R(0) = ld16(base, ea_); R(6) = ea_; }
