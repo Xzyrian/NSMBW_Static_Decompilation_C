@@ -5025,7 +5025,7 @@ static void lbk_execute(GM_CTX) {
             }
         }
         R(3) = R(30);
-        BL(0x80A5F53Cu, fn_3_19D00_809BCAD0);
+        BL(0x80A5F53Cu, hle_fn_3_19D00);
         R(0) = gm_u8(R(30) + 912);
         cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
         if (CR_BIT(ctx, 2)) {
@@ -5229,7 +5229,7 @@ static void lbk_executeState_Appear(GM_CTX) {
     STFS(R(30) + AC_SCALE_X, 0);
     STFS(R(30) + AC_SCALE_Y, 0);
     STFS(R(30) + AC_SCALE_Z, 0);
-    BL(0x80A5F8C0u, fn_3_19DF0_809BCBC0);
+    BL(0x80A5F8C0u, hle_fn_3_19DF0);
 }
 
 /* 0x80A5F8E0: dtor (vtable + 0x48) */
