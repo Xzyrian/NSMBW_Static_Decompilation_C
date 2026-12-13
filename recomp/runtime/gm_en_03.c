@@ -1080,7 +1080,7 @@ static void eb_bf9c0(GM_CTX) {
         BL(0x809BFA18u, hle_create__13dStageActor_cF6ActorsUiP7Point3dP6S16VecUc);
         if (CMPS(R(3), 0) != 0) {
             R(4) = gm_u32(R(31) + 0);
-            BL(0x809BFA28u, fn_3_40E40_809E3C10);
+            BL(0x809BFA28u, hle_fn_3_40E40);
         }
         R(3) = ld16(base, (R(31) + 2060));
         R(0) = R(3) - 1;
