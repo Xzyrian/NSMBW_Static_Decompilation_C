@@ -4849,11 +4849,12 @@ static void ebcl_21a30(GM_CTX) {
     LFS(29, R(3) + AC_SPEED_Y);
     for (;;) {
         cr_fcmp(ctx, 0, F(29), F(31));
-        if ((CR_BIT(ctx, 1))) { GM_LOOP(); continue; }
-        R(3) = gm_u32(R(31) + 3736);
-        R(4) = R(30);
-        BL(0x80B21AC0u, hle_fn_2_1130A0);
-        if (!wm_fge(GM_PASS, 30, 1)) break;
+        if (!CR_BIT(ctx, 1)) {
+            R(3) = gm_u32(R(31) + 3736);
+            R(4) = R(30);
+            BL(0x80B21AC0u, hle_fn_2_1130A0);
+            if (!wm_fge(GM_PASS, 30, 1)) break;
+        }
         GM_LOOP();
         LFS(0, R(29) + AC_ACCEL_Y);
         LFS(1, R(29) + AC_SPEED_MAX_Y);
