@@ -207,6 +207,16 @@ void sfx_play(const char *dir, const char *name);         /* rt_sfx.c: ui/retro/
 void sfx_stop_all(void);
 void sfx_mix(int16_t *pcm, int frames);                   /* (into a 32 kHz stereo block) */
 void plat_audio_push(const int16_t *lr, int frames);     /* 32 kHz stereo, interleaved L,R */
+/* volume (rt_audio.c; settings volume_master / volume_music / volume_sfx, 0-100): applied only to
+   what the PC plays - never to guest memory, so the game computes the same at any volume */
+enum { VOL_MASTER, VOL_MUSIC, VOL_SFX, VOL_COUNT };
+#define VOL_MAX 100
+#define VOL_UNITY_Q15 32768                                   /* a gain of 1.0 in Q15 */
+int  audio_volume(int which);                             /* 0-100 */
+void audio_volume_set(int which, int percent);            /* live (settings.ini: the caller, rt_setting_set) */
+int32_t audio_gain_q15(int which);                        /* the volume as a Q15 gain */
+int  audio_volume_split(void);                            /* music or sound effects below 100: rt_ax.c keeps the music apart */
+const char *audio_volume_key(int which);                  /* its settings.ini key */
 void plat_parallel_for(int n, void (*fn)(int i, void *arg), void *arg);   /* rt_threads.c */
 int plat_parallel_threads(void);                                              /* (workers + the caller) */
 void plat_idle_wake(void);                     /* ends a plat_idle_wait early (any thread) */

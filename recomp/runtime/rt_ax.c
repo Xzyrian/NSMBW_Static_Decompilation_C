@@ -8,7 +8,18 @@
  *   MIX_AUXx    hand an AUX mix to the CPU (effects such as reverb run there) and mix back what
  *               the CPU produced
  *   OUTPUT      write the final stereo frame to main memory, where the audio DMA plays it from
- * Not emulated: remote-speaker mixes, low-pass/biquad filters, initial time delay, DPL2. */
+ * Not emulated: remote-speaker mixes, low-pass/biquad filters, initial time delay, DPL2.
+ *
+ * The PC's own mix (the volume sliders, rt_audio.c): music and sound effects can be told apart
+ * here. The game's music is all streamed - nw4r's stream player, the BRSTM files in
+ * Sound/stream (the courses, the world maps, the title, the fanfares) - and a streamed voice is
+ * marked in its PB (is_stream, AXSetVoiceType); everything else is a sound effect (the sound
+ * archive's wave sounds and sequences; its only BGM sequences, SEQ_BGM_*_V, play the silent bank
+ * BANK_BGM_NULL - the enemies' dance timing). Guest memory is never changed for it: while music or
+ * sound effects are below 100, mix_music keeps the streamed voices' part of every buffer, and
+ * output() keeps the PC's version of each frame it writes (the volumes applied) beside the game's
+ * own, by its address, for the audio DMA (rt_audio.c audio_tick). An AUX effect's return (reverb,
+ * worked out by the game) is split in the proportion music had in that AUX send. */
 #include "rt.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
@@ -25,10 +36,18 @@ enum {
 #define N 96                       /* samples per AX frame */
 enum { MAIN_L, MAIN_R, MAIN_S, AXA_L, AXA_R, AXA_S, AXB_L, AXB_R, AXB_S, AXC_L, AXC_R, AXC_S, NBUF };
 static int32_t mix[NBUF][N];
+#define HOST_FRAMES 8                           /* the PC's versions kept (the audio DMA plays from 2 buffers) */
+#define PHYS_MASK 0x03FFFFFFu                   /* (an output address as the audio DMA has it) */
+#define SHARE_ONE 65536                         /* music's share of an AUX send: 16.16 */
+static int32_t mix_music[NBUF][N] RT_LOCAL;     /* the streamed voices' part of mix (only while split_on) */
+static int split_on RT_LOCAL;                   /* this command list keeps mix_music (audio_volume_split) */
+typedef struct { uint32_t phys; int used; int16_t game[2 * N], pc[2 * N]; } host_frame;   /* L, R interleaved */
+static host_frame host_out[HOST_FRAMES] RT_LOCAL; static int host_next RT_LOCAL;
 
 static inline uint32_t r32(uint32_t a) { return ((uint32_t)R16(a) << 16) | R16(a + 2); }
 static inline void w32(uint32_t a, uint32_t v) { W16(a, (uint16_t)(v >> 16)); W16(a + 2, (uint16_t)v); }
 static inline int16_t clamp16(int32_t v) { return v < -32768 ? -32768 : v > 32767 ? 32767 : (int16_t)v; }
+static inline int16_t clamp16_64(int64_t v) { return v < -32768 ? -32768 : v > 32767 ? 32767 : (int16_t)v; }
 
 /* ---- accelerator: sample fetch with ADPCM decode and loop/end handling ---- */
 typedef struct {
@@ -96,12 +115,17 @@ static void process_voice(uint32_t pb) {
 
     /* mix: PB mixer order L R aAL aAR aBL aBR aCL aCR S aAS aBS aCS */
     static const int dst[12] = {MAIN_L, MAIN_R, AXA_L, AXA_R, AXB_L, AXB_R, AXC_L, AXC_R, MAIN_S, AXA_S, AXB_S, AXC_S};
+    int music = split_on && a.stream;                  /* (the PC's mix: a streamed voice is music) */
     for (int m = 0; m < 12; m++) {
         uint32_t va = pb + PB_MIXER + 4 * m;
         int32_t vol = R16(va), d = (int16_t)R16(va + 2);
         if (!vol && !d) continue;
-        int32_t *o = mix[dst[m]];
-        for (int i = 0; i < N; i++) { o[i] += (out[i] * vol) >> 15; vol += d; if (vol < 0) vol = 0; if (vol > 0xFFFF) vol = 0xFFFF; }
+        int32_t *o = mix[dst[m]], *om = music ? mix_music[dst[m]] : NULL;
+        for (int i = 0; i < N; i++) {
+            int32_t v = (out[i] * vol) >> 15;
+            o[i] += v; if (om) om[i] += v;
+            vol += d; if (vol < 0) vol = 0; if (vol > 0xFFFF) vol = 0xFFFF;
+        }
         W16(va, (uint16_t)vol);
     }
 
@@ -119,6 +143,12 @@ static void process_pbs(uint32_t pb) {
     }
 }
 
+/* music's share of one AUX send this frame (16.16: SHARE_ONE = all of it) */
+static int32_t music_share(int buf) {
+    int64_t all = 0, mus = 0;
+    for (int i = 0; i < N; i++) { all += mix[buf][i] < 0 ? -(int64_t)mix[buf][i] : mix[buf][i]; mus += mix_music[buf][i] < 0 ? -(int64_t)mix_music[buf][i] : mix_music[buf][i]; }
+    return all ? (int32_t)(mus * SHARE_ONE / all) : 0;
+}
 static void mix_aux(int aux, uint16_t volume, uint32_t up, uint32_t down) {
     int base = AXA_L + aux * 3;
     if (up) {                                          /* upload L, R, S as big-endian s32 */
@@ -127,10 +157,49 @@ static void mix_aux(int aux, uint16_t volume, uint32_t up, uint32_t down) {
     }
     if (down) {                                        /* the CPU's processed mix (effects output) */
         uint32_t p = down | 0x80000000u;
-        for (int b = 0; b < 3; b++) for (int i = 0; i < N; i++, p += 4) mix[MAIN_L + b][i] += (int32_t)(((int64_t)(int32_t)R32(p) * volume) >> 15);
+        for (int b = 0; b < 3; b++) {
+            int32_t share = split_on ? music_share(base + b) : 0;
+            for (int i = 0; i < N; i++, p += 4) {
+                int32_t v = (int32_t)(((int64_t)(int32_t)R32(p) * volume) >> 15);
+                mix[MAIN_L + b][i] += v;
+                if (split_on) mix_music[MAIN_L + b][i] += (int32_t)(((int64_t)v * share) >> 16);
+            }
+        }
     }
 }
 
+/* the PC's version of the frame output() just wrote at lr: music and sound effects at their own
+   volumes, then the master volume, then the game's own output volume and clamp - as output() */
+static int16_t pc_sample(int ch, int i, uint16_t volume, int32_t g_music, int32_t g_sfx, int32_t g_master) {
+    int32_t all = mix[ch][i], mus = mix_music[ch][i];
+    int64_t v = ((int64_t)mus * g_music + (int64_t)(all - mus) * g_sfx) >> 15;
+    v = (v * g_master) >> 15;
+    return clamp16_64((v * volume) >> 15);
+}
+static void host_keep(uint32_t lr, uint16_t volume) {
+    host_frame *h = &host_out[host_next]; host_next = (host_next + 1) % HOST_FRAMES;
+    int32_t gm = audio_gain_q15(VOL_MUSIC), gs = audio_gain_q15(VOL_SFX), gv = audio_gain_q15(VOL_MASTER);
+    uint32_t p = lr | 0x80000000u;
+    h->phys = lr & PHYS_MASK; h->used = 1;
+    for (int i = 0; i < N; i++, p += 4) {
+        h->game[2 * i] = (int16_t)R16(p + 2); h->game[2 * i + 1] = (int16_t)R16(p);   /* (as the audio DMA reads it: L, R) */
+        h->pc[2 * i] = pc_sample(MAIN_L, i, volume, gm, gs, gv);
+        h->pc[2 * i + 1] = pc_sample(MAIN_R, i, volume, gm, gs, gv);
+    }
+}
+/* rt_audio.c: the PC's version of the frame the audio DMA plays from phys, if the game's buffer
+   there still holds what output() wrote (pcm: that buffer, L R; replaced). 1 = done */
+int ax_host_frame(uint32_t phys, int16_t *pcm, int frames) {
+    if (frames != N) return 0;
+    phys &= PHYS_MASK;
+    for (int k = 0; k < HOST_FRAMES; k++) {
+        host_frame *h = &host_out[k];
+        if (!h->used || h->phys != phys || memcmp(h->game, pcm, sizeof h->game)) continue;
+        memcpy(pcm, h->pc, sizeof h->pc);
+        return 1;
+    }
+    return 0;
+}
 static void output(uint16_t volume, uint32_t surround, uint32_t lr) {
     if (surround) { uint32_t p = surround | 0x80000000u; for (int i = 0; i < N; i++, p += 4) W32(p, (uint32_t)((mix[MAIN_S][i] * volume) >> 15)); }
     if (lr) {
@@ -139,6 +208,7 @@ static void output(uint16_t volume, uint32_t surround, uint32_t lr) {
             W16(p, (uint16_t)clamp16((mix[MAIN_R][i] * volume) >> 15));
             W16(p + 2, (uint16_t)clamp16((mix[MAIN_L][i] * volume) >> 15));
         }
+        if (split_on) host_keep(lr, volume);
     }
 }
 
@@ -146,6 +216,8 @@ static void output(uint16_t volume, uint32_t surround, uint32_t lr) {
 void ax_run_list(uint32_t list) {
     static const int8_t nargs[16] = {2, 2, 2, 4, 2, 5, 5, 5, -1, -1, 4, 5, -1, 8, 0, -1};
     memset(mix, 0, sizeof mix);
+    split_on = audio_volume_split();                   /* (the PC's mix: rt_audio.c) */
+    if (split_on) memset(mix_music, 0, sizeof mix_music);
     uint32_t p = list | 0x80000000u;
     for (int guard = 0; guard < 64; guard++) {
         uint16_t c = R16(p); p += 2;

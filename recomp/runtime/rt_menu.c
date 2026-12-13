@@ -578,7 +578,17 @@ void hle_fn_2_14800(ppc_context *ctx, uint8_t *base) {
 static const int win_sizes43[][2] = {{0, 0}, {640, 480}, {960, 720}, {1280, 960}, {1600, 1200}, {1920, 1440}};
 static const int win_sizes169[][2] = {{0, 0}, {854, 480}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}};
 #define NWIN (int)(sizeof win_sizes43 / sizeof *win_sizes43)
-typedef struct { int fullscreen, win, lock, scale, aspect, filter; } optset;
+typedef struct { int fullscreen, win, lock, scale, aspect, filter, vol[VOL_COUNT]; } optset;
+#define VOL_STEP 10                                           /* a volume slider's step (percent) */
+/* the Options panel (menu_draw), in the overlay's 640 x 480 */
+#define OPT_PANEL_Y   176.0f                                  /* its top (the title logo above) */
+#define OPT_PAD_TOP   10.0f                                   /* above the first row */
+#define OPT_ROW_H     22.0f
+#define OPT_TEXT      19.0f
+#define OPT_BUTTONS_H 52.0f                                   /* the Cancel | Save row, with the gap above it */
+#define VOL_BAR_W     110.0f                                  /* a volume row's slider */
+#define VOL_BAR_H     8.0f
+#define VOL_BAR_GAP   10.0f
 static optset snap, cur;
 #define win_sizes (cur.aspect ? win_sizes43 : win_sizes169)     /* sizes for the chosen aspect */
 static int win_index_of(int w, int h) { for (int i = 0; i < NWIN; i++) if ((win_sizes43[i][0] == w && win_sizes43[i][1] == h) || (win_sizes169[i][0] == w && win_sizes169[i][1] == h)) return i; return 0; }
@@ -590,6 +600,7 @@ static optset read_settings(void) {
     o.scale = rt_setting("render_scale", 2);
     o.aspect = rt_setting("aspect_4_3", 1);
     o.filter = rt_setting("texture_filter", 1);
+    for (int i = 0; i < VOL_COUNT; i++) o.vol[i] = audio_volume(i);   /* (rt_audio.c: settings.ini's, or what is playing) */
     return o;
 }
 static void apply_live(const optset *o) {             /* what can change without a restart */
@@ -599,9 +610,12 @@ static void apply_live(const optset *o) {             /* what can change without
     plat_set_window(w, h, o->lock);
     gx_set_render_scale(o->scale);
     gx_set_filter(o->filter);
+    for (int i = 0; i < VOL_COUNT; i++) audio_volume_set(i, o->vol[i]);
 }
 static int needs_restart(void) { return cur.aspect != snap.aspect; }
-enum { O_DISPLAY, O_WINDOW, O_LOCK, O_RES, O_FILTER, O_ASPECT, O_CONTROLS, O_ITEMS, O_CANCEL = O_ITEMS, O_SAVE };   /* last row: Cancel | Save */
+enum { O_DISPLAY, O_WINDOW, O_LOCK, O_RES, O_FILTER, O_ASPECT, O_VOL_MASTER, O_VOL_MUSIC, O_VOL_SFX, O_CONTROLS, O_ITEMS,
+       O_CANCEL = O_ITEMS, O_SAVE };   /* last row: Cancel | Save */
+static int option_volume(int i) { return i >= O_VOL_MASTER && i <= O_VOL_SFX ? VOL_MASTER + (i - O_VOL_MASTER) : -1; }   /* (its VOL_*, or -1) */
 static const char *filter_names[6] = {"Nearest", "Bilinear", "Anisotropic 2x", "Anisotropic 4x", "Anisotropic 8x", "Anisotropic 16x"};
 static void option_text(int i, char *label, char *value) {
     value[0] = 0;
@@ -613,10 +627,16 @@ static void option_text(int i, char *label, char *value) {
     case O_RES: strcpy(label, "Resolution"); sprintf(value, "%dx  %dx%d", cur.scale, 640 * cur.scale, 528 * cur.scale); break;
     case O_ASPECT: strcpy(label, "Aspect Ratio"); strcpy(value, cur.aspect ? "4:3" : "16:9"); break;
     case O_FILTER: strcpy(label, "Texture Filtering"); strcpy(value, filter_names[cur.filter < 0 || cur.filter > 5 ? 1 : cur.filter]); break;
+    case O_VOL_MASTER: strcpy(label, "Master Volume"); sprintf(value, "%d%%", cur.vol[VOL_MASTER]); break;
+    case O_VOL_MUSIC: strcpy(label, "Music Volume"); sprintf(value, "%d%%", cur.vol[VOL_MUSIC]); break;
+    case O_VOL_SFX: strcpy(label, "Sound Effects Volume"); sprintf(value, "%d%%", cur.vol[VOL_SFX]); break;
     case O_CONTROLS: strcpy(label, "Controls"); break;
     }
 }
+#define OPT_CYCLE 2                                           /* option_change's dir for 2 / A: the next value, round */
 static void option_change(int i, int dir) {
+    int cycle = dir == OPT_CYCLE;
+    if (cycle) dir = 1;                                       /* (the other rows: 2 is the next value, as Right) */
     switch (i) {
     case O_DISPLAY: cur.fullscreen = !cur.fullscreen; break;
     case O_WINDOW: cur.win = (cur.win + dir + NWIN) % NWIN; break;
@@ -624,6 +644,14 @@ static void option_change(int i, int dir) {
     case O_RES: cur.scale += dir; if (cur.scale < 1) cur.scale = 4; if (cur.scale > 4) cur.scale = 1; break;
     case O_ASPECT: cur.aspect = !cur.aspect; break;
     case O_FILTER: cur.filter = (cur.filter + dir + 6) % 6; break;
+    case O_VOL_MASTER: case O_VOL_MUSIC: case O_VOL_SFX: {   /* Left / Right: a step, stopping at 0 and 100; 2 steps up, round to 0 */
+        int *v = &cur.vol[option_volume(i)];
+        if (cycle) *v = *v >= VOL_MAX ? 0 : *v + VOL_STEP;
+        else *v += dir * VOL_STEP;
+        if (*v < 0) *v = 0;
+        if (*v > VOL_MAX) *v = VOL_MAX;
+        audio_volume_set(option_volume(i), *v);               /* (only the sound: heard at once, the title's music) */
+        return; }
     default: return;
     }
     apply_live(&cur);
@@ -637,6 +665,7 @@ static void options_save(void) {
     rt_setting_set("render_scale", cur.scale);
     rt_setting_set("aspect_4_3", cur.aspect);
     rt_setting_set("texture_filter", cur.filter);
+    for (int i = 0; i < VOL_COUNT; i++) rt_setting_set(audio_volume_key(i), cur.vol[i]);
     rt_log("menu", "options: saved%s", needs_restart() ? ", restarting" : "");
     if (needs_restart()) plat_restart();
 }
@@ -773,7 +802,7 @@ static uint32_t filter_buttons(uint32_t b) {
             if (pressed & NAV_DOWN) opt_sel = opt_sel == O_ITEMS - 1 ? O_SAVE : opt_sel + 1;
             if (opt_sel == O_CONTROLS) { if (pressed & (B_2 | B_A | NAV_RIGHT)) { set_state(T_CONTROLS); return 0; } }
             else if (pressed & (NAV_LEFT | NAV_RIGHT)) option_change(opt_sel, (pressed & NAV_LEFT) ? -1 : 1);
-            else if (pressed & (B_2 | B_A)) option_change(opt_sel, 1);
+            else if (pressed & (B_2 | B_A)) option_change(opt_sel, OPT_CYCLE);
         } else {                                            /* Cancel | Save row */
             if (pressed & NAV_UP) opt_sel = O_ITEMS - 1;
             if (pressed & NAV_DOWN) opt_sel = 0;
@@ -1556,29 +1585,38 @@ void menu_draw(void) {
             gtext_centered(press_x, y0 + i * gap + (size - s) / 2, s, list_item(i), with_alpha(c, a));
         }
     } else if (tstate == T_OPTIONS) {
-        /* below the title logo */
+        /* below the title logo (taller since the volume rows: it starts a little higher) */
         float a = t;
-        float x = 70, y = 200, w = 500, h = 262;
+        float x = 70, y = OPT_PANEL_Y, w = 500, row = OPT_ROW_H, size = OPT_TEXT;
+        float h = OPT_PAD_TOP + row * O_ITEMS + OPT_BUTTONS_H;
         ui_rect(x - 3, y - 3, w + 6, h + 6, with_alpha(0xF0C03000u, a));
         ui_rect(x, y, w, h, with_alpha(0x101828D8u, a * 0.85f));
-        float row = 27, ty = y + 12, size = 21;
+        float ty = y + OPT_PAD_TOP;
         for (int i = 0; i < O_ITEMS; i++) {
             char label[64], value[64]; option_text(i, label, value);
             int on = i == opt_sel;
-            if (on) ui_rect(x + 10, ty - 4, w - 20, row - 2, with_alpha(0xE0402000u, a * 0.9f));
+            if (on) ui_rect(x + 10, ty - 3, w - 20, row - 2, with_alpha(0xE0402000u, a * 0.9f));
             uint32_t c = with_alpha(0xFFFFFFFFu, a);
             gtext(x + 24, ty, size, label, c);
             char v[80]; snprintf(v, sizeof v, on && i != O_CONTROLS ? "<  %s  >" : "%s", i == O_CONTROLS ? ">" : value);
-            gtext(x + w - 24 - gtext_width(v, size), ty, size, v, c);
+            float vw = gtext_width(v, size), vx = x + w - 24 - vw;
+            int vol = option_volume(i);
+            if (vol >= 0) {                                   /* a slider: the bar left of the value */
+                float bx = x + w - 24 - gtext_width("<  100%  >", size) - VOL_BAR_GAP - VOL_BAR_W, byy = ty + (size - VOL_BAR_H) / 2;
+                ui_rect(bx - 1, byy - 1, VOL_BAR_W + 2, VOL_BAR_H + 2, with_alpha(0x7E8CB000u, a));
+                ui_rect(bx, byy, VOL_BAR_W, VOL_BAR_H, with_alpha(0x202838FFu, a));
+                ui_rect(bx, byy, VOL_BAR_W * cur.vol[vol] / VOL_MAX, VOL_BAR_H, with_alpha(0xF0B42800u, a));
+            }
+            gtext(vx, ty, size, v, c);
             ty += row;
         }
         /* bottom row: Cancel (left), Save / Save & Restart (right) */
-        float by = y + h - 46, bw = 200, bh = 34;
+        float by = y + h - 44, bw = 200, bh = 34;
         const char *save = needs_restart() ? "Save & Restart" : "Save";
         uint32_t gold = 0xFFC830FFu;
         if (opt_sel == O_CANCEL) ui_rect(x + 14, by - 4, bw, bh, with_alpha(0xE0402000u, a * 0.9f));
         if (opt_sel == O_SAVE) ui_rect(x + w - 14 - bw, by - 4, bw, bh, with_alpha(needs_restart() ? 0xA07010FFu : 0xE04020FFu, a * 0.9f));
-        { char vs[40]; snprintf(vs, sizeof vs, "Version %s", rt_version()); gtext(x + w - gtext_width(vs, 14), y + h + 7, 14, vs, with_alpha(0xC8D0E0FFu, a)); }
+        { char vs[40]; snprintf(vs, sizeof vs, "Version %s", rt_version()); gtext(x + w - gtext_width(vs, 14), y + h + 5, 14, vs, with_alpha(0xC8D0E0FFu, a)); }
         gtext_centered(x + 14 + bw / 2, by, 26, "Cancel", with_alpha(0xFFFFFFFFu, a));
         gtext_centered(x + w - 14 - bw / 2, by, needs_restart() ? 23 : 26, save, with_alpha(needs_restart() ? gold : 0xFFFFFFFFu, a));
     }

@@ -216,6 +216,42 @@ void hle_fn_8019F1B0(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = 
 void hle_fn_8019F1D0(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = ai_len; }         /* AIGetDMALength */
 void hle_AIGetStreamPlayState(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = 0; }     /* (GameCube disc streaming) */
 
+/* ------------------------------------------------------------------ volume (host side only)
+ * settings.ini volume_master / volume_music / volume_sfx (0-100, the Options menu: rt_menu.c).
+ * Applied to what the PC plays (below, and rt_ax.c's own mix for music / sound effects), never to
+ * guest memory: the game computes the same at any volume, so online games stay in step and a
+ * deterministic run hashes the same. The sliders are perceptual: the gain is (percent / 100)^2,
+ * so each step of the slider sounds about as big. At 100 everything is the game's own output. */
+static const char *const vol_keys[VOL_COUNT] = {"volume_master", "volume_music", "volume_sfx"};
+static int vol_pct[VOL_COUNT] RT_LOCAL, vol_loaded RT_LOCAL;   /* (the PC's own: not part of a save state) */
+static int vol_clamp(int p) { return p < 0 ? 0 : p > VOL_MAX ? VOL_MAX : p; }
+static void vol_load(void) {
+    if (vol_loaded) return;
+    vol_loaded = 1;
+    for (int i = 0; i < VOL_COUNT; i++) vol_pct[i] = vol_clamp(rt_setting(vol_keys[i], VOL_MAX));
+    if (vol_pct[VOL_MASTER] < VOL_MAX || vol_pct[VOL_MUSIC] < VOL_MAX || vol_pct[VOL_SFX] < VOL_MAX)
+        rt_log("audio", "volume: master %d, music %d, sound effects %d", vol_pct[VOL_MASTER], vol_pct[VOL_MUSIC], vol_pct[VOL_SFX]);
+}
+int audio_volume(int which) { vol_load(); return which >= 0 && which < VOL_COUNT ? vol_pct[which] : VOL_MAX; }
+void audio_volume_set(int which, int percent) { vol_load(); if (which >= 0 && which < VOL_COUNT) vol_pct[which] = vol_clamp(percent); }
+int32_t audio_gain_q15(int which) { int p = audio_volume(which); return (int32_t)((int64_t)p * p * VOL_UNITY_Q15 / (VOL_MAX * VOL_MAX)); }
+const char *audio_volume_key(int which) { return which >= 0 && which < VOL_COUNT ? vol_keys[which] : ""; }
+int audio_volume_split(void) { return audio_volume(VOL_MUSIC) < VOL_MAX || audio_volume(VOL_SFX) < VOL_MAX; }
+int ax_host_frame(uint32_t phys, int16_t *pcm, int frames);  /* rt_ax.c */
+#define AX_FRAME_SAMPLES 96                                   /* (one AX frame: 3 ms at 32 kHz) */
+/* a block as the PC plays it: the PC's mix of each AX frame (rt_ax.c) when music and sound
+   effects differ, else the game's samples at the master volume */
+static void host_volume(int16_t *pcm, uint32_t frames) {
+    int split = audio_volume_split();
+    int32_t gv = audio_gain_q15(VOL_MASTER);
+    for (uint32_t f0 = 0; f0 < frames; f0 += AX_FRAME_SAMPLES) {
+        uint32_t n = frames - f0 < AX_FRAME_SAMPLES ? frames - f0 : AX_FRAME_SAMPLES;
+        int16_t *p = pcm + 2 * f0;
+        if (split && ax_host_frame(ai_addr + 4 * f0, p, (int)n)) continue;
+        for (uint32_t k = 0; k < 2 * n; k++) p[k] = (int16_t)(((int32_t)p[k] * gv) >> 15);
+    }
+}
+
 /* __AIDHandler: a block has been played - the game's DMA callback queues the next */
 static void ai_dma_done(ppc_context *ctx, uint8_t *base) {
     (void)base;
@@ -248,6 +284,7 @@ void audio_tick(void) {
         pcm[2 * i] = (int16_t)R16(0x80000000u | (ai_addr + 4 * i + 2));
     }
     if (!g_resim) {                                          /* (fields run again after a rollback: not heard twice) */
+        if (audio_volume(VOL_MASTER) < VOL_MAX || audio_volume_split()) host_volume(pcm, frames);   /* (the PC's volume: above) */
         sfx_mix(pcm, (int)frames);                           /* (our own sounds: rt_sfx.c) */
         plat_audio_push(pcm, (int)frames);
     }
