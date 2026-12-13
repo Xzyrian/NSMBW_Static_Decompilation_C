@@ -132,6 +132,32 @@ static prof_ent prof[PROF_N], prof_slow[PROF_N]; static volatile LONG prof_lock;
 static uint64_t prof_samples, prof_lost, prof_slow_samples, prof_slow_frames, prof_frames;
 static HANDLE prof_target; static uintptr_t img_base, img_end;
 static int in_image(DWORD64 a) { return a >= img_base && a < img_end; }
+/* clang (-march=x86_64_v3) ends its frame-pointer functions with "pop rbp; vzeroupper; ret" (or
+   jmp, a tail call): 12,257 of them in 0.1.102. Windows' unwinder knows an epilogue only as pops
+   followed by ret / jmp, so at that vzeroupper it takes the function as still in its body and
+   rebuilds the frame from rbp - which pop rbp has already made the caller's. Its reads then go to
+   the caller's rbp + this function's save offsets: past the top of a fiber's stack (the arena
+   above it is reserved, not committed) they crashed the sampler, and so the game (2026-12-12,
+   HANDOFF_fix-profiler-crash.md); elsewhere they gave a wrong caller. At that instruction the
+   frame is gone and the return address is at rsp. */
+#define X86_VZEROUPPER_0 0xC5
+#define X86_VZEROUPPER_1 0xF8
+#define X86_VZEROUPPER_2 0x77
+#define X86_VZEROUPPER_LEN 3
+#define X86_RET          0xC3
+#define X86_JMP_REL32    0xE9
+#define X86_JMP_REL8     0xEB
+static int prof_at_return(DWORD64 rip, DWORD64 ib, const RUNTIME_FUNCTION *rf) {
+    const uint8_t *p = (const uint8_t *)rip;
+    if (p[0] != X86_VZEROUPPER_0 || p[1] != X86_VZEROUPPER_1 || p[2] != X86_VZEROUPPER_2) return 0;
+    const uint8_t *j = p + X86_VZEROUPPER_LEN;
+    DWORD64 target;
+    if (j[0] == X86_RET) return 1;
+    if (j[0] == X86_JMP_REL32) { int32_t d; memcpy(&d, j + 1, sizeof d); target = (DWORD64)(j + 5) + (DWORD64)(int64_t)d; }
+    else if (j[0] == X86_JMP_REL8) target = (DWORD64)(j + 2) + (DWORD64)(int64_t)(int8_t)j[1];
+    else return 0;
+    return target < ib + rf->BeginAddress || target >= ib + rf->EndAddress;   /* a jump out: a tail call */
+}
 static void prof_add(prof_ent *t, uint32_t leaf, uint32_t caller, uint32_t ext) {
     uint32_t h = (leaf * 2654435761u) ^ (caller * 40503u) ^ ext;
     for (int k = 0; k < 64; k++) {
@@ -257,7 +283,7 @@ static DWORD WINAPI prof_main(LPVOID arg) {
             uint32_t leaf = in_image(c.Rip) ? (uint32_t)(c.Rip - img_base) : 0, caller = 0;
             if (leaf) {
                 DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
-                if (rf) { void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL); }
+                if (rf && !prof_at_return(c.Rip, ib, rf)) { void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL); }
                 else { c.Rip = *(DWORD64 *)c.Rsp; }
                 if (in_image(c.Rip)) caller = (uint32_t)(c.Rip - img_base);
             }
