@@ -218,7 +218,7 @@ def main():
     ap.add_argument('--clean', action='store_true', help='recompile everything')
     ap.add_argument('--no-deploy', action='store_true', help='only build (exe left in out/nsmbw.exe)')
     ap.add_argument('--publish', action='store_true', help='then publish it as an update (tools/publish_update.py; raise VERSION first)')
-    ap.add_argument('--notes', default='', help='with --publish: what changed (one line)')
+    ap.add_argument('--notes', default='', help='with --publish: what changed (\\n breaks a line; shown when the game asks to update)')
     ap.add_argument('--ask-publish', action='store_true', help='after building, offer to publish when VERSION is higher than the server\'s (build_windows.bat)')
     ap.add_argument('--ask-version', action='store_true', help='before building, ask for the version number (build_windows.bat)')
     ap.add_argument('--version', default='', help='set the version number (written to VERSION) before building')

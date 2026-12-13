@@ -271,9 +271,14 @@ int  rt_version_cmp(const char *a, const char *b);   /* <0, 0, >0 (dotted number
 void update_install_pending(void);         /* at start: put the files the last run downloaded in place */
 void update_begin(void);                   /* at start: look for an update in the background */
 int  update_boot_hold(void);               /* the boot waits on the update screen (title not started yet) */
-enum { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_NO_SERVER, UPD_DOWNLOADING, UPD_INSTALLING, UPD_RESTART, UPD_FAILED, UPD_SKIPPED, UPD_OFF };
+enum { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_NO_SERVER, UPD_DOWNLOADING, UPD_INSTALLING, UPD_RESTART, UPD_FAILED, UPD_SKIPPED, UPD_OFF,
+       UPD_ASK,          /* a newer version: the player chooses Yes (download, restart) or No (play this one) */
+       UPD_DECLINED,     /* the player said No to this version before: shown a moment (2 updates after all) */
+       UPD_REFUSED };    /* No, just now: on to the title */
 int  update_status(char *msg, int cap, int64_t *got, int64_t *total, double *bytes_per_s, char *new_version, int vcap);
 void update_skip(void);                    /* the player skips the download */
+void update_answer(int yes);               /* UPD_ASK: Yes / No; UPD_DECLINED: yes = update after all */
+const char *update_notes(void);            /* the update list's "notes" lines, '\n' between them (what changed; "" if none) */
 int  update_screen_active(void);           /* the boot is waiting on the update screen */
 void update_screen_times(double *t0, double *t_end);   /* (wall-clock seconds: shown, finished) */
 

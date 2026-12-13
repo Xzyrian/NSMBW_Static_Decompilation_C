@@ -32,7 +32,7 @@ uint32_t gs_ui_mem_borrow(uint32_t bytes);      /* rt_gamesetup.c */
 #define PANE_MAT    0x28
 #define MAT_TEXMAP  0x40                        /* the first TexMap: image, palette, u16 w, h, ..., u32 bits (format: top 4) */
 #define TB_TEXT     0xD8                        /* nw4r::lyt::TextBox: text buffer, ..., u16 capacity (bytes) at +0xFC, length at +0xFE */
-#define UPD_TEXT_Y  (-40.0f)                    /* the update screen's text, in layout units (the layout's own: -87) */
+#define UPD_TEXT_Y  118.0f                      /* the update screen's headline, in layout units (the layout's own: -87): its top third, the details under it (rt_menu.c) */
 #define BOX_INSIDE  292.0f                      /* W_yokomochi_00's inside: 300 - 2 x 4 */
 
 static const char TEXT[] = "Do not hold your\nkeyboard sideways.";
