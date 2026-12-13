@@ -12,7 +12,12 @@ a reboot), and the game picks it up. No Windows Bluetooth settings needed. A rem
 free player slot when it connects.
 
 **Closing the game** switches the remotes off (their Bluetooth link is dropped; they stay
-paired). Also after a crash.
+paired), however it is closed: the window's X, Alt+F4, the HOME Menu's **Wii Menu** (the game's
+own way to quit), closing the console window or Ctrl+C there, Windows logging off or shutting down,
+a fatal error, and after a crash. Not on a restart (Options' Save & Restart, an update): the new
+copy keeps them. `nsmbw_log.txt` says what happened: `[wm] closing: 2 Wii Remotes on this radio
+(2 open in the game)`, then `closing: Wii Remote ... off -> ok` (or `failed` with the error), or
+`closing: no Wii Remote connected`.
 
 - Use the **SYNC** button. A remote that can't be paired (or one in 1+2 mode) is still connected
   for the session - the dialog says so.
@@ -53,7 +58,7 @@ removed - docs/STOCK.md.)
 | SYSCONF BT.DINF holds the 4 emulated remotes (registered + active, so remote i = channel i); patched at boot | `runtime/rt_ios.c`, `tools/make_nand.py` |
 | GameCube controller ports (serial interface): always empty | `runtime/rt_si.c` |
 | The dialog | `runtime/rt_menu.c` (`controls_draw` / `controls_input`) |
-| Remotes off when the game closes: `IOCTL_BTH_DISCONNECT_DEVICE` (0x41000C) on the radio with each remote's address - the remote powers off when its link goes | `runtime/rt_plat_win.c` (`wm_shutdown`) |
+| Remotes off when the game closes: `IOCTL_BTH_DISCONNECT_DEVICE` (0x41000C) on the radio with each remote's address - the remote powers off when its link goes. On its own thread, at most 3 s (a Bluetooth call that hangs doesn't keep the game open), once whichever way the game closes: `plat_quit` (WM_CLOSE via `plat_pump`, `hle_OSReturnToMenu` in rt_os.c), `console_ctrl` (SetConsoleCtrlHandler), WM_ENDSESSION, `atexit` (exit(): rt_fatal), `crash_filter` | `runtime/rt_plat_win.c` (`wm_shutdown`, `plat_quit`) |
 
 **Player numbers:** the game's player p is Wii Remote channel p (its `dRemoconMng_c` keeps a
 connection per player; the connection's +4 is its channel), so slot n = player n. The remotes

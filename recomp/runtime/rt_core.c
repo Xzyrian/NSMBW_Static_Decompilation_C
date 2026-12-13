@@ -194,6 +194,10 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"net_rollback", 1, "online (host): 1 = rollback (your own buttons act at once, the others' are guessed and corrected), 0 = lockstep"},
     {"net_input_delay", 0, "online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8, -1 = automatic from the pings (0-3: fewer fields run again); lockstep: 0 = automatic from the pings, 1-15"},
     {"net_perf_log", 0, "online: 1 = write where each frame's time goes to online/<game>/net_perf_*.csv (tools/net_perf.py summarizes it)"},
+    /* volume (rt_audio.c; Options on the title screen): only what the PC plays, never the game's own state */
+    {"volume_master", 100, "master volume, 0-100"},
+    {"volume_music", 100, "music volume, 0-100"},
+    {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices, and the retro characters' sounds)"},
     /* updates (rt_update.c) */
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
@@ -235,7 +239,7 @@ static char setting_keys[64][64] RT_LOCAL; static int setting_vals[64] RT_LOCAL,
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", NULL};
+                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", NULL};
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
 }

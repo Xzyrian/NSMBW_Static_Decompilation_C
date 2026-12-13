@@ -123,6 +123,7 @@ uint32_t *gx_decode_rgba(uint32_t addr, int w, int h, int fmt); /* GX texture ->
 uint32_t lyt_find_pane(uint32_t pane, const char *name);
 void lyt_set_alpha(uint32_t pane, uint8_t a); uint8_t lyt_get_alpha(uint32_t pane); void lyt_set_visible(uint32_t pane, int v);
 void plat_restart(void);                                /* start a new copy of the game and exit */
+void plat_quit(const char *why);                        /* close the game: the Wii Remotes off first (no return) */
 void plat_present(const uint32_t *rgba, int w, int h);   /* show a frame */
 int  plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch);   /* GL window present: picture rect + client size */
 void plat_gl_present_end(void);                          /* swap buffers, FPS counter, events */
@@ -207,6 +208,16 @@ void sfx_play(const char *dir, const char *name);         /* rt_sfx.c: ui/retro/
 void sfx_stop_all(void);
 void sfx_mix(int16_t *pcm, int frames);                   /* (into a 32 kHz stereo block) */
 void plat_audio_push(const int16_t *lr, int frames);     /* 32 kHz stereo, interleaved L,R */
+/* volume (rt_audio.c; settings volume_master / volume_music / volume_sfx, 0-100): applied only to
+   what the PC plays - never to guest memory, so the game computes the same at any volume */
+enum { VOL_MASTER, VOL_MUSIC, VOL_SFX, VOL_COUNT };
+#define VOL_MAX 100
+#define VOL_UNITY_Q15 32768                                   /* a gain of 1.0 in Q15 */
+int  audio_volume(int which);                             /* 0-100 */
+void audio_volume_set(int which, int percent);            /* live (settings.ini: the caller, rt_setting_set) */
+int32_t audio_gain_q15(int which);                        /* the volume as a Q15 gain */
+int  audio_volume_split(void);                            /* music or sound effects below 100: rt_ax.c keeps the music apart */
+const char *audio_volume_key(int which);                  /* its settings.ini key */
 void plat_parallel_for(int n, void (*fn)(int i, void *arg), void *arg);   /* rt_threads.c */
 int plat_parallel_threads(void);                                              /* (workers + the caller) */
 void plat_idle_wake(void);                     /* ends a plat_idle_wait early (any thread) */
@@ -271,9 +282,14 @@ int  rt_version_cmp(const char *a, const char *b);   /* <0, 0, >0 (dotted number
 void update_install_pending(void);         /* at start: put the files the last run downloaded in place */
 void update_begin(void);                   /* at start: look for an update in the background */
 int  update_boot_hold(void);               /* the boot waits on the update screen (title not started yet) */
-enum { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_NO_SERVER, UPD_DOWNLOADING, UPD_INSTALLING, UPD_RESTART, UPD_FAILED, UPD_SKIPPED, UPD_OFF };
+enum { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_NO_SERVER, UPD_DOWNLOADING, UPD_INSTALLING, UPD_RESTART, UPD_FAILED, UPD_SKIPPED, UPD_OFF,
+       UPD_ASK,          /* a newer version: the player chooses Yes (download, restart) or No (play this one) */
+       UPD_DECLINED,     /* the player said No to this version before: shown a moment (2 updates after all) */
+       UPD_REFUSED };    /* No, just now: on to the title */
 int  update_status(char *msg, int cap, int64_t *got, int64_t *total, double *bytes_per_s, char *new_version, int vcap);
 void update_skip(void);                    /* the player skips the download */
+void update_answer(int yes);               /* UPD_ASK: Yes / No; UPD_DECLINED: yes = update after all */
+const char *update_notes(void);            /* the update list's "notes" lines, '\n' between them (what changed; "" if none) */
 int  update_screen_active(void);           /* the boot is waiting on the update screen */
 void update_screen_times(double *t0, double *t_end);   /* (wall-clock seconds: shown, finished) */
 

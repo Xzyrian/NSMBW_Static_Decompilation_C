@@ -91,8 +91,9 @@ void sfx_mix(int16_t *pcm, int frames) {
         clip_t *c = &clips[V[i].clip - 1];
         int n = c->frames - V[i].pos; if (n > frames) n = frames;
         const int16_t *s = c->pcm + 2 * V[i].pos;
+        int32_t gain = (int32_t)(((int64_t)audio_gain_q15(VOL_SFX) * audio_gain_q15(VOL_MASTER)) >> 15);   /* (the volume sliders: rt_audio.c) */
         for (int k = 0; k < 2 * n; k++) {
-            int v = pcm[k] + s[k] * vol / 100;
+            int v = pcm[k] + (int)(((int64_t)(s[k] * vol / 100) * gain) >> 15);
             pcm[k] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
         }
         V[i].pos += n;
