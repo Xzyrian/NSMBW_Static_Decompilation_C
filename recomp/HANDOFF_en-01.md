@@ -9,14 +9,14 @@ d_enemiesNP, linked **0x809A2F60-0x809B1EFF** (from EN_AKOYA's build to EN_BIG_H
 
 | unit (linked) | profiles (id) | class (vtable) | size | states | functions |
 |---|---|---|---|---|---|
-| 0x809A2F60-0x809A5FAF | EN_AKOYA (289) | daEnAkoya_c (0x00000000) | 2,368 | 10 | 77 |
-| 0x809A5FB0-0x809A621F | EN_AUTOSCR (124) | daEnAutoscr_c (0x00000000) | 1,320 | - | 5 |
-| 0x809A6220-0x809A899F | EN_BAKUBAKU (227) | daEnBuku_c (0x00000000) | 1,768 | 5 | 50 |
-| 0x809A89A0-0x809A9F5F | EN_BARAMAKI_GESSO (150) | daEnBaramakiGesso_c (0x00000000) | 4,456 | 1 | 37 |
-| 0x809A9F60-0x809AB13F | EN_BARNAR (155) | daEnBarnar_c (0x00000000) | 2,456 | 2 | 31 |
-| 0x809AB140-0x809AD09F | EN_BARREL (496) | daEnBarrel_c (0x00000000) | 1,496 | 10 | 46 |
-| 0x809AD0A0-0x809B002F | EN_BASABASA (131) | daEnBasa_c (0x00000000) | 2,216 | 7 | 52 |
-| 0x809B0030-0x809B1EFF | EN_BEANS_KURIBO (292) | daEnBeansKuribo_c (0x00000000) | 1,560 | 4 | 40 |
+| 0x809A2F60-0x809A5FAF | EN_AKOYA (289) | daEnAkoya_c (0x80AD5B40) | 2,368 | 10 | 77 |
+| 0x809A5FB0-0x809A621F | EN_AUTOSCR (124) | daEnAutoscr_c (0x80AD60C8) | 1,320 | - | 5 |
+| 0x809A6220-0x809A899F | EN_BAKUBAKU (227) | daEnBuku_c (0x80AD63A0) | 1,768 | 5 | 50 |
+| 0x809A89A0-0x809A9F5F | EN_BARAMAKI_GESSO (150) | daEnBaramakiGesso_c (0x80AD67F8) | 4,456 | 1 | 37 |
+| 0x809A9F60-0x809AB13F | EN_BARNAR (155) | daEnBarnar_c (0x80AD6C3C) | 2,456 | 2 | 31 |
+| 0x809AB140-0x809AD09F | EN_BARREL (496) | daEnBarrel_c (0x80AD7000) | 1,496 | 10 | 46 |
+| 0x809AD0A0-0x809B002F | EN_BASABASA (131) | daEnBasa_c (0x80AD75C8) | 2,216 | 7 | 52 |
+| 0x809B0030-0x809B1EFF | EN_BEANS_KURIBO (292) | daEnBeansKuribo_c (0x80AD7AE8) | 1,560 | 4 | 40 |
 
 Names: the classes' from the StateID names their static inits register, or made from their profiles where the unit registers none (daEnAutoscr_c); the virtuals by their vtable slots (fBase_c .. dActor_c, NSMBW-Decomp's headers; dEn_c's by NSMBW-Decomp's d_enemy.hpp). No upstream source for these classes. The functions left "(by use)" carry a comment of their calls and fields ("not read further"); helpers whose calls say what they are are named so ("probably" in the comment). **Left where they are:** the StateID template copies (gm_state_ids.c's generated entries).
 
@@ -49,16 +49,16 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, the comm
 
 | input | fields compared | different |
 |---|---|---|
-| s_stock_quicksave (480 s) | 15,456 | 0 |
-| s_stock_1-1 (300 s) | 12,920 | 0 |
-| d_no_input (300 s) | 26,705 | 0 |
-| the goal recipe (420 s) | 30,260 | 0 |
-| course 04-04, area 2, entrance 8 (`RT_TEST_POS=4800,1184,-720`) (200 s) | 15,498 | 0 |
-| course 05-02, area 2, entrance 3 (200 s) | 14,937 | 0 |
-| course 01-04, area 2, entrance 7 (`RT_TEST_POS=4800,3136,-304`) (200 s) | 13,869 | 0 |
-| 1-1, `RT_TEST_SPAWN` (`4800:155:0:64:32:fire_cannon`) (200 s) | 15,883 | 0 |
-| course 04-02, entrance 1 (`RT_TEST_POS=4800,3072,-528`) (200 s) | 14,373 | 0 |
-| course 05-04, entrance 2 (`RT_TEST_POS=4800,3312,-240`) (200 s) | 14,417 | 0 |
+| s_stock_quicksave (480 s) | 31,662 | 0 |
+| s_stock_1-1 (300 s) | 18,979 | 0 |
+| d_no_input (300 s) | 22,995 | 0 |
+| the goal recipe (420 s) | 25,652 | 0 |
+| course 04-04, area 2, entrance 8 (`RT_TEST_POS=4800,1184,-720`) (200 s) | 13,922 | 0 |
+| course 05-02, area 2, entrance 3 (200 s) | 12,594 | 0 |
+| course 01-04, area 2, entrance 7 (`RT_TEST_POS=4800,3136,-304`) (200 s) | 13,064 | 0 |
+| 1-1, `RT_TEST_SPAWN` (`4800:155:0:64:32:fire_cannon`) (200 s) | 13,086 | 0 |
+| course 04-02, entrance 1 (`RT_TEST_POS=4800,3072,-528`) (200 s) | 12,635 | 0 |
+| course 05-04, entrance 2 (`RT_TEST_POS=4800,3312,-240`) (200 s) | 11,596 | 0 |
 
 All course runs: x_mixed.txt, 200 s.
 
@@ -76,12 +76,12 @@ the draws> RT_GM_VERIFY_REGS=1`):
 | RT_WARP=0 3 1 7 RT_TEST_POS=4800 3136 -304 | 19 | 1,957 | 2 |
 
 Every difference is the second run's (the PowerPC version runs first, then the native, on the same state: loops over the actor lists and timers the first run already stepped, the registers its callees leave, the objects' counters, animation frames and collider links it already moved):
-- ea_a30a0: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
 - ea_a3e00: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to (createChild)
-- eb3_ad210: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
-- eb_a62b0: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
-- eb_a64b0: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
+- ea_create: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
+- eb3_create: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
 - eb_a6910: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
+- eb_create: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
+- eb_execute: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
 - eb_executeState_Swim: poll counts only, the native (second) run a few loop iterations more: it walks the actor and collider lists the first run already added to
 The strict A/B of the same runs is identical.
 
