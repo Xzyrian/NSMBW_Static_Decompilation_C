@@ -5868,7 +5868,7 @@ static void ebg_a9240(GM_CTX) {
                         STFS(sp + 32, 2);
                         STFS(sp + 36, 1);
                         STFS(sp + 40, 0);
-                        BL(0x809A9300u, fn_3_65BF0_80A089C0);
+                        BL(0x809A9300u, hle_fn_3_65BF0);
                         R(0) = (int16_t)ld16(base, sp + 56);
                         st16(base, (R(27) + 256), R(0));
                         R(0) = (int16_t)ld16(base, sp + 58);
@@ -5923,7 +5923,7 @@ static void ebg_a9240(GM_CTX) {
                         STFS(sp + 20, 0);
                         STFS(sp + 24, 1);
                         STFS(sp + 28, 2);
-                        BL(0x809A93DCu, fn_3_65BF0_80A089C0);
+                        BL(0x809A93DCu, hle_fn_3_65BF0);
                         R(0) = (int16_t)ld16(base, (R(26) + AC_ANGLE_X));
                         st16(base, (R(27) + 256), R(0));
                         R(0) = (int16_t)ld16(base, (R(26) + AC_ANGLE_Y));
@@ -6045,7 +6045,7 @@ static void ebg_a9610(GM_CTX) {
             if (CMPS(R(3), 0) != 0) {
                 R(0) = gm_u8(R(3) + 1468);
                 if (CMPS(R(0), 0) != 0) {
-                    BL(0x809A9660u, fn_3_65C50_80A08A20);
+                    BL(0x809A9660u, hle_fn_3_65C50);
                 }
             }
         }
@@ -6139,7 +6139,7 @@ static void ebg_a97e0(GM_CTX) {
     NV_R(31, R(3));
     LFS(2, F_1_60);
     R(4) = 3;
-    BL(0x809A9810u, fn_3_61990_80A04760);
+    BL(0x809A9810u, hle_fn_3_61990);
     LFS(1, R(31) + 1452);
     R(3) = 0x80AD0000u;
     LFS(0, F_1_D788);
@@ -6165,7 +6165,7 @@ static void ebg_noop_a9860(GM_CTX) {
 static void ebg_a9870(GM_CTX) {
     I2_FN(0x809A9870u);
     NV_R(31, R(3));
-    BL(0x809A9888u, fn_3_61A30_80A04800);
+    BL(0x809A9888u, hle_fn_3_61A30);
     R(12) = gm_u32(R(31) + 1348);
     R(3) = R(31) + 1348;
     R(12) = gm_u32(R(12) + 28);
