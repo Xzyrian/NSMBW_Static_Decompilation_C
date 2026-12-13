@@ -4,7 +4,9 @@ rem Double-click this file, or run it from a command prompt (extra options go to
 rem --clean, --jobs N; see build.py).
 rem  1. Updates the code from GitHub (git pull, fast-forward only: local changes are never
 rem     overwritten - if it can't update, it says so and builds what is here).
-rem  2. Asks for the version number (Enter keeps it, + the next one).
+rem  2. Picks the version number by itself: the next patch number after VERSION when the code
+rem     changed since the last build, the same number for a rebuild of the same code. By hand:
+rem     build_windows.bat --version 0.2.0, or --ask-version to be asked (Enter keeps it, + the next one).
 rem  3. Builds.
 rem  4. Offers to start the game (starts it by itself after 10 seconds).
 
@@ -47,7 +49,7 @@ if errorlevel 1 (
 %PY% -c "import PIL" >nul 2>nul || %PY% -m pip install --user pillow
 
 echo == building ==
-%PY% build.py --ask-version %*
+%PY% build.py --auto-version %*
 if errorlevel 1 goto fail
 
 echo.

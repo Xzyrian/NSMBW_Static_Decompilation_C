@@ -181,26 +181,114 @@ def set_version(v):
     say('version set to %s' % v)
 
 
-def ask_version():
-    """build_windows.bat: the version number for this build (Enter keeps it, + the next one)"""
-    if not sys.stdin.isatty(): return
+def version_tuple(v):
+    nums = [int(x) for x in v.split('.')] if version_ok(v) else [0]
+    while len(nums) < 3: nums.append(0)
+    return tuple(nums)
+
+
+def next_patch(v):
+    """0.1.102 -> 0.1.103 (a shorter number gets its patch part: 0.2 -> 0.2.1)"""
+    nums = list(version_tuple(v))
+    return '.'.join(map(str, nums[:-1] + [nums[-1] + 1]))
+
+
+def current_version():
     p = os.path.join(ROOT, 'VERSION')
-    cur = open(p).read().strip() if os.path.exists(p) else '0.0.0'
-    server = ''
-    try:                                                    # (what players have now, if updates are set up)
+    v = open(p).read().strip() if os.path.exists(p) else ''
+    return v if version_ok(v) else '0.0.0'
+
+
+def players_version():
+    """the version in the update server's latest.txt - what players have now ('' = not set up,
+    not reachable, or nothing published yet)"""
+    try:
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         import publish_update, urllib.request
         base = publish_update.server_folder()
-        if base:
-            req = urllib.request.Request(base + 'latest.txt', headers={'User-Agent': 'nsmbw-build/1'})
-            with urllib.request.urlopen(req, timeout=4) as r:
-                for line in r.read().decode('utf-8', 'replace').splitlines():
-                    if line.startswith('version '): server = line[8:].strip()
+        if not base: return ''
+        req = urllib.request.Request(base + 'latest.txt', headers={'User-Agent': 'nsmbw-build/1'})
+        with urllib.request.urlopen(req, timeout=SERVER_TIMEOUT_S) as r:
+            for line in r.read().decode('utf-8', 'replace').splitlines():
+                if line.startswith('version '):
+                    v = line[8:].strip()
+                    return v if version_ok(v) else ''
     except Exception:
         pass
-    nums = [int(x) for x in cur.split('.')] if version_ok(cur) else [0, 0, 0]
-    while len(nums) < 3: nums.append(0)
-    nxt = '.'.join(map(str, nums[:-1] + [nums[-1] + 1]))
+    return ''
+
+
+# ------------------------------------------------------------------ the automatic version number
+# build_windows.bat (--auto-version): a build of code that changed since the last build gets the
+# next patch number after the higher of VERSION and the players' version; a rebuild of the same
+# code keeps its number. "The code" is everything that goes into what players download: the
+# fingerprint below. out/version_stamp.txt remembers "<version> <fingerprint>" of the last choice
+# (out/ is never committed). By hand: --version X (or edit VERSION), or --ask-version to be asked.
+SERVER_TIMEOUT_S = 4
+VERSION_STAMP = os.path.join(ROOT, 'out', 'version_stamp.txt')
+FINGERPRINT_DIRS = ['runtime', 'ui', 'config']             # (recursively)
+FINGERPRINT_FILES = ['tools/recomp.py', 'orig/main.dol', 'linked/manifest.json', 'shaderkeys_base.bin',
+                     'update_url.txt', 'update_key.pub', 'discord_app_id.txt', 'build.py']
+
+
+def source_fingerprint():
+    """SHA-256 of the files the build is made from (line ends ignored: a checkout with CRLF and
+    one with LF are the same code)"""
+    files = set(FINGERPRINT_FILES)
+    if os.path.isdir(os.path.join(ROOT, 'linked')):
+        files.update('linked/' + f for f in os.listdir(os.path.join(ROOT, 'linked')) if f.endswith('NP.bin'))
+    for d in FINGERPRINT_DIRS:
+        for top, dirs, names in os.walk(os.path.join(ROOT, d)):
+            dirs[:] = [x for x in dirs if x != '__pycache__']
+            files.update(os.path.relpath(os.path.join(top, n), ROOT).replace(os.sep, '/') for n in names if not n.endswith('.pyc'))
+    h = hashlib.sha256()
+    for rel in sorted(files):
+        p = os.path.join(ROOT, rel)
+        if not os.path.isfile(p): continue
+        with open(p, 'rb') as fh: data = fh.read()
+        h.update(rel.encode('utf-8') + b'\0' + data.replace(b'\r\n', b'\n') + b'\0')
+    return h.hexdigest()
+
+
+def read_stamp():
+    try:
+        v, fp = open(VERSION_STAMP).read().split()[:2]
+        return v, fp
+    except (OSError, ValueError):
+        return '', ''
+
+
+def write_stamp(v, fp):
+    os.makedirs(os.path.dirname(VERSION_STAMP), exist_ok=True)
+    with open(VERSION_STAMP, 'w') as f: f.write('%s %s\n' % (v, fp))
+
+
+def auto_version():
+    """build_windows.bat: pick the version number of this build by itself (rules above)"""
+    cur, players = current_version(), players_version()
+    fp = source_fingerprint()
+    st_ver, st_fp = read_stamp()
+    have = ('   (players have %s)' % players) if players else ''
+    if st_fp == fp and st_ver == cur:
+        say('\nVersion of this build: %s - the same code as the last build%s' % (cur, have))
+        return
+    hand_set = st_ver != cur                                  # (VERSION changed since the last automatic choice)
+    if hand_set and (not players or version_tuple(cur) > version_tuple(players)):
+        v, why = cur, 'VERSION was set by hand - kept'
+    else:
+        base = cur if not players or version_tuple(cur) >= version_tuple(players) else players
+        v, why = next_patch(base), 'the code changed since %s' % base
+    if v != cur: set_version(v)
+    write_stamp(v, fp)
+    say('\nVersion of this build: %s (automatic: %s)%s' % (v, why, have))
+    say('  To choose it yourself: build_windows.bat --version 0.2.0  (or --ask-version)')
+
+
+def ask_version():
+    """--ask-version: the version number for this build (Enter keeps it, + the next one)"""
+    if not sys.stdin.isatty(): return
+    cur, server = current_version(), players_version()
+    nxt = next_patch(cur)
     say('\nVersion of this build: %s%s' % (cur, ('   (players have %s)' % server) if server else ''))
     while True:
         v = input('  Enter = keep %s,  + = %s,  or type a version: ' % (cur, nxt)).strip()
@@ -209,6 +297,7 @@ def ask_version():
         if version_ok(v): break
         say('  "%s" is not a version number (like 0.2.0)' % v)
     if v != cur: set_version(v)
+    write_stamp(v, source_fingerprint())
 
 
 def main():
@@ -220,12 +309,15 @@ def main():
     ap.add_argument('--publish', action='store_true', help='then publish it as an update (tools/publish_update.py; raise VERSION first)')
     ap.add_argument('--notes', default='', help='with --publish: what changed (\\n breaks a line; shown when the game asks to update)')
     ap.add_argument('--ask-publish', action='store_true', help='after building, offer to publish when VERSION is higher than the server\'s (build_windows.bat)')
-    ap.add_argument('--ask-version', action='store_true', help='before building, ask for the version number (build_windows.bat)')
+    ap.add_argument('--ask-version', action='store_true', help='before building, ask for the version number (Enter keeps it, + the next one)')
+    ap.add_argument('--auto-version', action='store_true', help='before building, pick the version number by itself: the next patch number when the code changed (build_windows.bat)')
     ap.add_argument('--version', default='', help='set the version number (written to VERSION) before building')
     a = ap.parse_args()
     os.chdir(ROOT)
-    if a.version: set_version(a.version)
+    if a.version:                                           # (by hand wins over --ask-version / --auto-version)
+        set_version(a.version); write_stamp(a.version, source_fingerprint())   # (an automatic build of this code keeps it)
     elif a.ask_version: ask_version()
+    elif a.auto_version: auto_version()
     if a.jobs <= 0: a.jobs = default_jobs()
     t0 = time.time()
     check_zig()
