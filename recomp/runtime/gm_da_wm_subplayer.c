@@ -1873,6 +1873,7 @@ static void sp_cutMove(GM_CTX) {
                 R(0) = 1;
                 gm_set_u8(R(31) + DA_CUT_END, (uint8_t)R(0));
             }
+            break;                                  /* (the original runs on into the code after the table) */
         }
         default: ppc_call_indirect(ctx, base, ctx->ctr); return;
         }

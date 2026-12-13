@@ -11496,6 +11496,7 @@ static void mgwm_69350(GM_CTX) {
         }
         case 0x808693D0u: {
             NV_R(31, 9);
+            break;                                  /* (the original runs on into the code after the table) */
         }
         default: ppc_call_indirect(ctx, base, ctx->ctr); return;
         }
@@ -11574,6 +11575,7 @@ static void mgwm_69450(GM_CTX) {
         }
         case 0x808694D0u: {
             NV_R(31, 18);
+            break;                                  /* (the original runs on into the code after the table) */
         }
         default: ppc_call_indirect(ctx, base, ctx->ctr); return;
         }
@@ -11652,6 +11654,7 @@ static void mgwm_effect_9540(GM_CTX) {
         }
         case 0x808695E0u: {
             NV_R(30, R(31) + 304);
+            break;                                  /* (the original runs on into the code after the table) */
         }
         default: ppc_call_indirect(ctx, base, ctx->ctr); return;
         }

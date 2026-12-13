@@ -9864,6 +9864,7 @@ static void wkf_b7060(GM_CTX) {
             STFS(R(31) + FB_PARAM, 0);
             LFS(0, sp + 16);
             STFS(R(31) + FB_PROF_NAME, 0);
+            break;                                  /* (the original runs on into the code after the table) */
         }
         default: ppc_call_indirect(ctx, base, ctx->ctr); return;
         }
