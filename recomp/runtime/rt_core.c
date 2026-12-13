@@ -192,7 +192,8 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     /* online play (rt_net.c) */
     {"net_port", 41790, "online: the UDP port you host on (forward it on your router)"},
     {"net_rollback", 1, "online (host): 1 = rollback (your own buttons act at once, the others' are guessed and corrected), 0 = lockstep"},
-    {"net_input_delay", 0, "online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8; lockstep: 0 = automatic from the pings, 1-15"},
+    {"net_input_delay", 0, "online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8, -1 = automatic from the pings (0-3: fewer fields run again); lockstep: 0 = automatic from the pings, 1-15"},
+    {"net_perf_log", 0, "online: 1 = write where each frame's time goes to online/<game>/net_perf_*.csv (tools/net_perf.py summarizes it)"},
     /* updates (rt_update.c) */
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
@@ -234,7 +235,7 @@ static char setting_keys[64][64] RT_LOCAL; static int setting_vals[64] RT_LOCAL,
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "net_port", "net_input_delay", "update_check", "discord_presence", "profile", NULL};
+                                  "texture_filter", "retro_sfx_volume", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", NULL};
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
 }
@@ -533,6 +534,9 @@ static int nbinds;
 static guest_thread main_thread, *cur;
 #define MAX_THREADS 46
 static guest_thread thread_pool[MAX_THREADS]; static int nthreads;
+/* (rt_state.c, rollback states: the records of the pool no thread has yet - nothing writes them
+   before a thread is made there, so they needn't be compared every field) */
+void rt_thread_pool_unused(const uint8_t **lo, uint64_t *n) { *lo = (const uint8_t *)&thread_pool[nthreads]; *n = (uint64_t)(MAX_THREADS - nthreads) * sizeof(guest_thread); }
 
 static void ctx_bind(uint32_t gctx, uint32_t srr0, guest_thread *t) {
     for (int i = 0; i < nbinds; i++)
@@ -752,17 +756,27 @@ uint64_t hw_next_event_ns(void), hw_next_vi_ns(void);
 void plat_idle_wait(uint64_t ns);
 uint64_t g_idle_sleep_ns RT_LOCAL;
 /* deterministic mode: keep the virtual clock near the PC's (sleep while it is ahead) */
+uint64_t g_pace_sleep_total_ns RT_LOCAL;            /* (deterministic pacing: time slept, never reset - rt_net.c's performance log) */
 static uint64_t pace_wall0 RT_LOCAL, pace_vt0 RT_LOCAL;   /* (the PC's clock: after a load, pacing starts anew) */
 void det_pace_reset(void) { pace_wall0 = 0; }
 void det_pace_slow(uint64_t ns) { if (pace_wall0) pace_wall0 += ns; }   /* (online time sync: this PC runs ns later from now on) */
 extern int g_det_fast;                              /* rt_net.c: catching up with the online game */
+/* Fields run again after a rollback (g_resim) take real time but are in the past of the virtual
+   clock. The pacing keeps its clock through them, so afterwards it runs the next fields without
+   sleeping until it is back on time (at most PACE_CATCH_UP_NS behind) - the game stays at 60
+   fields a second. RT_NET_PACE_RESET=1: pacing starts anew after them, as before (the time they
+   took is lost: the game falls behind real time with every rollback, and the time sync slows the
+   other PCs down to match). */
+#define PACE_CATCH_UP_NS 100000000ull               /* (further behind: don't race to catch up) */
 static void det_pace(void) {
     uint64_t wall = rt_now_ns();
+    static int reset_after_resim = -1; if (reset_after_resim < 0) reset_after_resim = getenv("RT_NET_PACE_RESET") != NULL;
+    if (g_resim && !g_det_fast && !reset_after_resim) return;   /* (unpaced; the pacing's clock goes on) */
     if (g_det_fast || g_resim) { pace_wall0 = 0; return; }   /* (unpaced; pacing starts anew afterwards) */
     if (!pace_wall0 || g_vt_ns < pace_vt0) { pace_wall0 = wall; pace_vt0 = g_vt_ns; }
     uint64_t target = pace_wall0 + (g_vt_ns - pace_vt0);
-    if (wall > target + 100000000ull) { pace_wall0 += wall - target; return; }   /* (far behind: don't race to catch up) */
-    if (target > wall + 300000ull) { uint64_t ns = target - wall; if (ns > 4000000ull) ns = 4000000ull; plat_idle_wait(ns); g_idle_sleep_ns += ns; }
+    if (wall > target + PACE_CATCH_UP_NS) { pace_wall0 += wall - target; return; }   /* (far behind: don't race to catch up) */
+    if (target > wall + 300000ull) { uint64_t ns = target - wall; if (ns > 4000000ull) ns = 4000000ull; plat_idle_wait(ns); g_idle_sleep_ns += ns; g_pace_sleep_total_ns += rt_now_ns() - wall; }
 }
 static void idle_wait(ppc_context *ctx) {
     static int on = -1;

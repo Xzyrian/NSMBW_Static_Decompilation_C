@@ -732,6 +732,7 @@ static uint64_t rframes;
 static double g_perf_drawcount;
 extern uint64_t g_perf_sync_ns;
 uint64_t g_perf_draw_ns, g_perf_copy_ns, g_perf_present_ns, g_perf_ax_ns, g_perf_xform_ns, g_perf_key_ns;
+uint64_t g_render_total_ns;                                  /* (draws + EFB copies + presenting, on the game thread, never reset: rt_net.c's performance log) */
 static void perf_report(void) {
     static uint64_t t0, f0, sync0;
     uint64_t now = rt_now_ns();
@@ -1159,6 +1160,7 @@ void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     g_perf_drawcount++;
     gx_render_draw_impl(prim, vat, count, data);
     g_perf_draw_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
+    g_render_total_ns += rt_now_ns() - t;
 }
 int g_null_render;                                           /* NSMBW_RENDERER=null: draw nothing (logic/timing tests; also labels the Windows title) */
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data) {
@@ -1273,6 +1275,7 @@ void gx_render_efb_copy(uint32_t val) {
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
     g_perf_copy_ns += (rt_now_ns() - t) - (g_perf_present_ns - p0) - (g_perf_sync_ns - s0);
+    g_render_total_ns += rt_now_ns() - t;
 }
 static void gx_render_efb_copy_impl(uint32_t val) {
     gx_render_flush();

@@ -55,6 +55,7 @@ extern uint64_t g_vi_fields;
 #define PG_MEM1 (32u << 8)                 /* (MEM1 24 MB + our own memory above it, 0x81800000-) */
 #define PG_ALL  (PG_MEM1 + (64u << 8))
 static uint8_t skip_pg[PG_ALL] RT_STATE;          /* (where the game has EFB copies go: same everywhere, part of a state) */
+const uint8_t *det_hash_skip(void) { return skip_pg; }   /* (rt_state.c rb_mem_hash: the same pages left out) */
 void det_renderer_writes(uint32_t phys, uint32_t bytes) {
     phys &= 0x1FFFFFFF;
     for (uint32_t a = phys & ~0xFFFu; a < phys + bytes; a += 0x1000) {
