@@ -5230,7 +5230,7 @@ static void pbh_vf298(GM_CTX) {
 static void pbh_draw(GM_CTX) {
     I2_FN(0x80A7F0D0u);
     NV_R(31, R(3));
-    BL(0x80A7F0E8u, fn_3_26650_809C9420);
+    BL(0x80A7F0E8u, hle_fn_3_26650);
     R(0) = gm_u32(R(31) + 2012);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -5248,7 +5248,7 @@ static void pbh_vf290(GM_CTX) {
     I2_FN(0x80A7F120u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80A7F138u, fn_3_26680_809C9450);
+    BL(0x80A7F138u, hle_fn_3_26680);
     R(0) = gm_u32(R(31) + 2012);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -5331,13 +5331,13 @@ static void pbh_hitCallback_Ice(GM_CTX) {
     I2_FN(0x80A7F290u);
     R(0) = 0;
     gm_set_u32(R(3) + 2012, R(0));
-    BL(0x80A7F2A8u, fn_3_279F0_809CA7C0);
+    BL(0x80A7F2A8u, hle_fn_3_279F0);
     R(3) = 1;
 }
 
 /* 0x80A7F2C0: vf238 (vtable + 0x238) (dEn_c's slot: _vf238) */
 static void pbh_vf238(GM_CTX) {
-    fn_3_27B20_809CA8F0(ctx, base); return;
+    hle_fn_3_27B20(ctx, base); return;
 }
 
 /* 0x80A7F2D0: (by use) calls abs */
@@ -5542,7 +5542,7 @@ static void pbh_vf28C(GM_CTX) {
 
 /* 0x80A7F5F0: CreateIceActors (vtable + 0x22C) (dEn_c's slot: CreateIceActors) */
 static void pbh_CreateIceActors(GM_CTX) {
-    fn_3_27D60_809CAB30(ctx, base); return;
+    hle_fn_3_27D60(ctx, base); return;
 }
 
 /* 0x80A7F600: initializeState_Fall (daEnParaBomhei_c::StateID_Fall) */
@@ -5777,7 +5777,7 @@ static void pbh_finalizeState_LandOn(GM_CTX) {
 
 /* 0x80A7FA20: executeState_LandOn (daEnParaBomhei_c::StateID_LandOn) */
 static void pbh_executeState_LandOn(GM_CTX) {
-    fn_3_28770_809CB540(ctx, base); return;
+    hle_fn_3_28770(ctx, base); return;
 }
 
 /* 0x80A7FA30: vf29C (vtable + 0x29C) (past dEn_c's slots: the class's own) */
