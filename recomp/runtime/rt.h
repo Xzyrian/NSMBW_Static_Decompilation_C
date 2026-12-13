@@ -123,6 +123,7 @@ uint32_t *gx_decode_rgba(uint32_t addr, int w, int h, int fmt); /* GX texture ->
 uint32_t lyt_find_pane(uint32_t pane, const char *name);
 void lyt_set_alpha(uint32_t pane, uint8_t a); uint8_t lyt_get_alpha(uint32_t pane); void lyt_set_visible(uint32_t pane, int v);
 void plat_restart(void);                                /* start a new copy of the game and exit */
+void plat_quit(const char *why);                        /* close the game: the Wii Remotes off first (no return) */
 void plat_present(const uint32_t *rgba, int w, int h);   /* show a frame */
 int  plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch);   /* GL window present: picture rect + client size */
 void plat_gl_present_end(void);                          /* swap buffers, FPS counter, events */

@@ -316,6 +316,7 @@ int plat_get_fullscreen(void) { return 0; }
 void plat_set_window(int w, int h, int fixed) { (void)w; (void)h; (void)fixed; }
 void plat_title_note(const char *note) { static char last[120]; if (note && strcmp(last, note)) { snprintf(last, sizeof last, "%s", note); rt_log("title", "%s", note); } else if (!note) last[0] = 0; }
 void plat_restart(void) { rt_log("linux", "restart requested"); exit(0); }
+void plat_quit(const char *why) { rt_log("linux", "%s", why); net_shutdown(); exit(0); }   /* (no real remotes here) */
 
 /* typed characters (the Online screen's address): none here; tests use RT_NET_JOIN */
 /* RT_TYPE="sec:text" (testing): typed on the keyboard from that many seconds of game frames on; '|' = Enter */

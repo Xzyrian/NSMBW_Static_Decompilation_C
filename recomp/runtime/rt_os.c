@@ -55,6 +55,13 @@ void hle_OSGetResetCode(ppc_context *ctx, uint8_t *base) {
     ctx->r[3] = R32(blk) ? (R32(blk + 4) | 0x80000000u) : 0;             /* (else: the PI reset register - a cold boot) */
 }
 
+/* OSReturnToMenu / OSReturnToDataManager (fn_801B3B40, __OSReturnToMenu(1)) - the HOME Menu's
+   "Wii Menu" (the game's HOME Menu result, fn_80108420: 2 and 3). On a Wii the game ends there;
+   on the PC the game closes, as its window's X does: the Wii Remotes off first (plat_quit). The
+   SDK's own __OSReturnToMenu would ask IOS (ES) to launch the system menu, which isn't here. */
+void hle_OSReturnToMenu(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; plat_quit("closing: the HOME Menu's Wii Menu"); }
+void hle_fn_801B3B40(ppc_context *ctx, uint8_t *base)    { (void)ctx; (void)base; plat_quit("closing: the HOME Menu's Wii Menu (data management)"); }
+
 void hle_IPCReadReg(ppc_context *ctx, uint8_t *base)  { (void)base; ctx->r[3] = 0; }
 void hle_IPCWriteReg(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; }
 

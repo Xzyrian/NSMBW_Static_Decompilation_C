@@ -77,10 +77,15 @@ static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
     *x = (cw - pw) / 2; *y = (ch - ph) / 2; *w = pw; *h = ph;
 }
 
+static void wm_shutdown(void);                          /* (below: the Wii Remotes off) */
+static BOOL WINAPI console_ctrl(DWORD ev);
+static void wm_shutdown_at_exit(void);
 static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
-    case WM_CLOSE: quit_requested = 1; DestroyWindow(h); return 0;
+    case WM_CLOSE: quit_requested = 1; DestroyWindow(h); return 0;       /* (the X, Alt+F4: plat_pump closes the game) */
     case WM_DESTROY: PostQuitMessage(0); return 0;
+    case WM_QUERYENDSESSION: return TRUE;
+    case WM_ENDSESSION: if (wp) { rt_log("win", "closing: Windows is logging off / shutting down"); wm_shutdown(); } return 0;   /* (the process ends after this) */
     case WM_SYSKEYDOWN: if (wp == VK_RETURN) { set_fullscreen(!fullscreen); return 0; } break;   /* Alt+Enter */
     case WM_SYSCHAR: if (wp == '\r') return 0; break;                                            /* (no beep) */
     case WM_CHAR: text_push((int)wp); return 0;                                                   /* (typed text: plat_text_char) */
@@ -374,6 +379,8 @@ void plat_init(void) {
     if (freopen(lp, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
     SetUnhandledExceptionFilter(crash_filter);
     AddVectoredExceptionHandler(1, vectored);
+    SetConsoleCtrlHandler(console_ctrl, TRUE);           /* (closing the console window: the remotes off too) */
+    atexit(wm_shutdown_at_exit);                         /* (exit(): rt_fatal) */
     g_verbose = getenv("NSMBW_VERBOSE") != NULL;
     
     WNDCLASSA wc = {0};
@@ -405,7 +412,24 @@ void plat_init(void) {
     { const char *e = getenv("NSMBW_HANGWATCH"); if (!(e && *e == '0')) CreateThread(NULL, 0, hang_watch, NULL, 0, NULL); }
 }
 
-static void wm_shutdown(void);
+/* closing the game, whichever way: the window's X or Alt+F4 (WM_CLOSE, then plat_pump), the HOME
+   Menu's "Wii Menu" (rt_os.c), the console window or Ctrl+C (console_ctrl), Windows logging off
+   (WM_ENDSESSION), an exit() (rt_fatal: atexit), a crash (crash_filter). The remotes go off first. */
+void plat_quit(const char *why) {
+    rt_log("win", "%s", why);
+    net_shutdown(); wm_shutdown();
+    if (prof_target) prof_write();
+    ExitProcess(0);
+}
+static BOOL WINAPI console_ctrl(DWORD ev) {               /* (its own thread; the process ends when it returns) */
+    if (ev != CTRL_C_EVENT && ev != CTRL_BREAK_EVENT && ev != CTRL_CLOSE_EVENT && ev != CTRL_LOGOFF_EVENT && ev != CTRL_SHUTDOWN_EVENT) return FALSE;
+    rt_log("win", "closing: the console window (event %lu)", (unsigned long)ev);
+    wm_shutdown();
+    if (prof_target) prof_write();
+    ExitProcess(0);
+    return TRUE;
+}
+static void wm_shutdown_at_exit(void) { wm_shutdown(); }
 /* (the window belongs to the game thread: with the render thread (rt_gxthread.c) presenting,
    nothing that sends the window a message and waits for the answer - SetWindowText,
    UpdateWindow - may run there, or it waits for a game thread that may wait for it. The
@@ -416,7 +440,7 @@ int plat_pump(void) {
     MSG m;
     while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageA(&m); }
     if (title_pending) { title_pending = 0; set_title(last_fps); }
-    if (quit_requested) { rt_log("win", "window closed"); net_shutdown(); wm_shutdown(); if (prof_target) prof_write(); ExitProcess(0); }
+    if (quit_requested) plat_quit("window closed");
     return 1;
 }
 
@@ -1198,23 +1222,24 @@ int plat_wm_forget(uint64_t addr) {
    controllers) takes the remote's address. The remotes: the ones we have open, plus any other
    connected "Nintendo RVL-CNT-01" Windows knows of. */
 #define IOCTL_BTH_DISCONNECT_DEVICE_ 0x41000C   /* CTL_CODE(FILE_DEVICE_BLUETOOTH, 3, METHOD_BUFFERED, FILE_ANY_ACCESS) */
-static void wm_shutdown(void) {
-    static int done;
-    if (done || !hid_load()) return;
-    done = 1;
-    uint64_t addrs[32]; int n = 0;
+#define WM_MAX_ADDRS 32
+#define WM_OFF_TIMEOUT_MS 3000                  /* a Bluetooth call that doesn't come back doesn't hold the closing */
+#define WM_OFF_SETTLE_MS 100                    /* (let the disconnects go out) */
+static DWORD WINAPI wm_off_thread(LPVOID unused) {
+    (void)unused;
+    uint64_t addrs[WM_MAX_ADDRS]; int n = 0;
     if (TryEnterCriticalSection(&wm_lock)) {                /* (after a crash it may be held: Windows' list below still has them) */
-        for (int i = 0; i < WMDEV; i++) if (WD[i].alive && WD[i].addr && n < 32) addrs[n++] = WD[i].addr;
+        for (int i = 0; i < WMDEV; i++) if (WD[i].alive && WD[i].addr && n < WM_MAX_ADDRS) addrs[n++] = WD[i].addr;
         LeaveCriticalSection(&wm_lock);
     }
-    if (!bt_load()) { if (n) rt_log("wm", "closing: no Bluetooth API - remotes left on"); return; }
+    if (!bt_load()) { rt_log("wm", "closing: no Bluetooth API - %d Wii Remote%s left on", n, n == 1 ? "" : "s"); return 0; }
     BLUETOOTH_FIND_RADIO_PARAMS rp = {sizeof rp};
     HANDLE radio = NULL;
     HBLUETOOTH_RADIO_FIND rf = pBluetoothFindFirstRadio(&rp, &radio);
-    if (!rf) { if (n) rt_log("wm", "closing: no Bluetooth radio - remotes left on"); return; }
-    int off = 0;
+    if (!rf) { rt_log("wm", "closing: no Bluetooth radio - %d Wii Remote%s left on", n, n == 1 ? "" : "s"); return 0; }
+    int off = 0, tried = 0;
     do {
-        uint64_t mine[32]; int m = n; memcpy(mine, addrs, sizeof(uint64_t) * n);
+        uint64_t mine[WM_MAX_ADDRS]; int m = n; memcpy(mine, addrs, sizeof(uint64_t) * n);
         BLUETOOTH_DEVICE_SEARCH_PARAMS sp; memset(&sp, 0, sizeof sp);   /* (no inquiry: what Windows knows now) */
         sp.dwSize = sizeof sp; sp.fReturnConnected = TRUE; sp.fReturnAuthenticated = TRUE; sp.fReturnRemembered = TRUE; sp.hRadio = radio;
         BLUETOOTH_DEVICE_INFO info; memset(&info, 0, sizeof info); info.dwSize = sizeof info;
@@ -1223,20 +1248,34 @@ static void wm_shutdown(void) {
             do {
                 if (!info.fConnected || !is_wiimote_name(info.szName)) continue;
                 int dup = 0; for (int k = 0; k < m; k++) if (mine[k] == info.Address.ullLong) dup = 1;
-                if (!dup && m < 32) mine[m++] = info.Address.ullLong;
+                if (!dup && m < WM_MAX_ADDRS) mine[m++] = info.Address.ullLong;
             } while (pBluetoothFindNextDevice(df, &info));
             pBluetoothFindDeviceClose(df);
         }
+        rt_log("wm", "closing: %d Wii Remote%s on this radio (%d open in the game)", m, m == 1 ? "" : "s", n);
         for (int k = 0; k < m; k++) {
             ULONGLONG a = mine[k]; DWORD got = 0;
             BOOL ok = DeviceIoControl(radio, IOCTL_BTH_DISCONNECT_DEVICE_, &a, sizeof a, NULL, 0, &got, NULL);
             rt_log("wm", "closing: Wii Remote %012llX off -> %s", (unsigned long long)a, ok ? "ok" : "failed");
+            if (!ok) rt_log("wm", "closing: (error %lu)", GetLastError());
             if (ok) off++;
+            tried++;
         }
         CloseHandle(radio); radio = NULL;
     } while (pBluetoothFindNextRadio && pBluetoothFindNextRadio(rf, &radio));
     pBluetoothFindRadioClose(rf);
-    if (off) Sleep(100);                                    /* (let the disconnects go out) */
+    if (!tried) rt_log("wm", "closing: no Wii Remote connected");
+    if (off) Sleep(WM_OFF_SETTLE_MS);
+    return 0;
+}
+/* the remotes off (once, from whichever way the game closes; any thread) */
+static void wm_shutdown(void) {
+    static volatile LONG done;
+    if (!hid_load() || InterlockedExchange(&done, 1)) return;
+    HANDLE t = CreateThread(NULL, 0, wm_off_thread, NULL, 0, NULL);
+    if (!t) { wm_off_thread(NULL); return; }
+    if (WaitForSingleObject(t, WM_OFF_TIMEOUT_MS) != WAIT_OBJECT_0) rt_log("wm", "closing: Bluetooth didn't answer in %d ms - closing anyway", WM_OFF_TIMEOUT_MS);
+    CloseHandle(t);
 }
 
 void wm_shutdown_crash(void) { wm_shutdown(); }

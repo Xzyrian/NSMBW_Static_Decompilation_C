@@ -8173,6 +8173,9 @@ fn_801AB640
 PPCMtdec
 # track A: the fatal-error screen as the runtime's fatal error (rt_os.c)
 OSFatal
+# the HOME Menu's "Wii Menu" closes the PC port, the Wii Remotes off first (rt_os.c)
+OSReturnToMenu
+fn_801B3B40
 
 # track A: the OS functions that stay, decompiled register-exact (gm_os.c)
 OSGetMEM1ArenaHi
