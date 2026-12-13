@@ -433,7 +433,7 @@ static void ebci_1d010(GM_CTX) {
     STFS(R(3) + 3732, 2);
     STFS(R(3) + 3736, 1);
     STFS(R(3) + 3740, 0);
-    BL(0x80B1D074u, fn_4_18550_80B34FA0);
+    BL(0x80B1D074u, hle_fn_4_18550);
     R(4) = R(30);
     R(3) = R(30) + 492;
     R(5) = R(31) + 12;
@@ -1142,7 +1142,7 @@ static void ebci_doDelete(GM_CTX) {
     R(3) = gm_u32(R(3) + 3956);
     BL(0x80B1DC1Cu, __dl__FPv_802B9280);
     R(3) = R(31);
-    BL(0x80B1DC24u, fn_4_188E0_80B35330);
+    BL(0x80B1DC24u, hle_fn_4_188E0);
 }
 
 /* 0x80B1DC40: not read further (by use): calls fn_2_10C200; fields + 3716, + 3960 */
@@ -1655,7 +1655,7 @@ static void ebci_1e440(GM_CTX) {
 
 /* 0x80B1E510: a tail call to fn_4_196C0 (no StateID or vtable here refers to it) (by use) */
 static void ebci_thunk_1e510(GM_CTX) {
-    fn_4_196C0_80B36110(ctx, base); return;
+    hle_fn_4_196C0(ctx, base); return;
 }
 
 /* 0x80B1E520: (empty; no StateID or vtable here refers to it) (by use) */
@@ -2287,7 +2287,7 @@ static void ebci_1ee60(GM_CTX) {
 static void ebci_1ef10(GM_CTX) {
     I2_FN(0x80B1EF10u);
     NV_R(31, R(3));
-    BL(0x80B1EF28u, fn_4_19E60_80B368B0);
+    BL(0x80B1EF28u, hle_fn_4_19E60);
     R(4) = 0x80B70000u;
     R(3) = 0x80B70000u;
     LFS(0, F_M0_1875);
@@ -2302,7 +2302,7 @@ static void ebci_1ef10(GM_CTX) {
 
 /* 0x80B1EF70: a tail call to fn_4_19F50 (no StateID or vtable here refers to it) (by use) */
 static void ebci_thunk_1ef70(GM_CTX) {
-    fn_4_19F50_80B369A0(ctx, base); return;
+    hle_fn_4_19F50(ctx, base); return;
 }
 
 /* 0x80B1EF80: not read further (by use): calls HandleYSpeed, doSpriteMovement, checkFootEnm__5dBc_cFv, checkZoneBoundaries__13dStageActor_cFUi; fields + 96, + 236, + 864, + 1348, + 1540 */
