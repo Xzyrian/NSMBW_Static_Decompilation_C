@@ -16108,7 +16108,7 @@ static void ejb_37b90(GM_CTX) {
 
 /* 0x80A37DA0: not read further (by use): no calls; fields + 220, + 224 */
 static void ejb_37da0(GM_CTX) {
-    GM_FN(0x80A37DA0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80AD0000u;
     R(4) = R(5) + 6224;

@@ -5109,7 +5109,7 @@ static void ef2_fb040(GM_CTX) {
 
 /* 0x809FB0F0: not read further (by use): no calls; fields + 912 */
 static void ef2_fb0f0(GM_CTX) {
-    GM_FN(0x809FB0F0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(0) = 2;
     R(5) = R(3) + 1976;

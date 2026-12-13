@@ -5458,7 +5458,7 @@ static void ebg_a8c20(GM_CTX) {
 
 /* 0x809A8C60: not read further (by use): no calls; fields + 12, + 14, + 16 */
 static void ebg_a8c60(GM_CTX) {
-    GM_FN(0x809A8C60u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     LFS(5, R(4) + 8);
     R(9) = R(3);

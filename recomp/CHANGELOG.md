@@ -6,6 +6,138 @@ without re-deriving it.
 
 ---
 
+## 2026-12-13 - Claude: stage 6 - en-01 .. en-09, feature/net-perf, feature/pc-features and fix/profiler-crash merged
+
+The enemy rows en-01 .. en-09, stacked by one worker on 82017b4 (a fast-forward), then three
+branches from 82017b4: `feature/net-perf`, `fix/profiler-crash` and `feature/pc-features` (one
+conflict, rt_core.c's settings table: both sides kept). 3,309 more functions, 18,831 stage-6
+functions in all - every enemy row of d_enemiesNP is done (en-01 .. en-19).
+
+- **The late-frame mistake again:** `tools/gm_check_frames.py` on the merged tree found nine
+  natives whose PowerPC body makes its stack frame after a few instructions (en-01, en-02 x4,
+  en-04, en-06, en-08, en-09 - the bug behind Roy's endless shake); each is now `GM_FRAME(n)` and
+  the checker passes. The workers hadn't run it: ASSIGNMENTS.md now says it in bold.
+- **Enemies:** about a third of the new functions (1,135) are reached by no input yet - mostly the
+  enemies' later states that need a player's action or a fight won, and deleting destructors -
+  so the strict A/B doesn't cover them; the workers' self-tests cover the pure ones. Fields beyond
+  dBaseActor_c's stay numeric.
+- **feature/net-perf** (the user's list, 2026-12-12): online games at full speed - details in its
+  entry below and HANDOFF_net-perf.md. Online builds of this version refuse builds without it
+  (the state check's number changed: HELLO's online revision).
+- **fix/profiler-crash:** the Windows profiler (settings.ini `profile = 1`) crashed the game: its
+  unwinder misread clang's "pop rbp; vzeroupper; ret" epilogues and read past a fiber's stack.
+- `runtime/gm_prologue.c` is committed as tools/gm_prologues.py writes it (GM_FRAME natives make
+  their own frame, so the script leaves them out; the pc-features worker saw the committed file
+  differ from the script's on 82017b4).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:@<all 18,831>`, 0
+differences): s_stock_quicksave 26,380 fields, the goal recipe 9,787, d_no_input 10,886, Roy's
+castle 8,511, the 3-tower climb 7,828 (the player lands on block 1 at y -4865 and climbs). With
+default settings the merged build is **identical to the 82017b4 baselines**: s_stock_quicksave
+44,822 fields (qs_base2), d_no_input 22,885 (abb_d2), s_stock_1-1 28,509 (abb_s1_2) - so the
+features and net-perf change nothing the game computes, and the baselines stay valid.
+`tools/gm_check_frames.py` clean (after the nine fixes); the Windows compile of every changed
+file clean. The course runs, spawn tests, register verifies and self-tests are the enemy
+workers'; the online measurements are net-perf's (HANDOFF_net-perf.md).
+
+---
+
+## 2026-12-12 - Claude: feature/net-perf - online games at full speed
+
+**An online game ran at 43-56 fields a second instead of 60**, and a client's frames were late
+40-65% of the time (measured: 2-4 copies on an i5-13600K, 55-135 ms round trips, a busy
+player). The main cause was the pacing, not the network. The fields run again after a
+rollback take real time, and the pacing started again afterwards, so every rollback left
+that PC behind real time for good. The others slowed down to match, and a client that fell
+8 fields behind ran fields unseen to catch up. Now the pacing keeps its clock through the
+re-runs and catches up after them (rt_core.c det_pace): 60 fields a second in every setup.
+Rollback states cost 1.3 -> 0.5 ms a field: undo lists only for pages that really changed
+(~110 of ~400 written), the unused thread pool not compared, Linux re-protecting in runs.
+The 120-field state check hashes only the pages that changed since the last one: 5 -> 0.3 ms
+(a new number, so HELLO carries an online revision and different builds refuse each other).
+Also fixed: getting the host's game again after an OUT OF SYNC ended the client's game at
+once (a stale 30 s timer); the state sent for it (or for joining again) could be one the
+host's next rollback changed, so the client went out of sync again after every reload - now
+the host takes it once every button before it is in; a client's state check waits for the
+host's published fields (a network drop on a check's field gave an OUT OF SYNC for nothing). New: settings.ini `net_perf_log = 1` (a CSV of where each frame's time went;
+tools/net_perf.py sums it up), `net_input_delay = -1` (an automatic rollback delay, 0-3;
+the default stays 0). Numbers and how they were measured: docs/ONLINE.md "Performance",
+HANDOFF_net-perf.md. All state checks identical (including RT_NET_HASH_VERIFY: no stale
+page hash); single-player run.hash identical to main_working.
+
+---
+
+## 2026-12-13 - Claude: automatic version, volume, boot click, remotes off
+
+User's list (users ultimate list of ultimate changes.txt), the PC-side items:
+- build_windows.bat picks the version by itself: the next patch number when the code changed
+  (a fingerprint of what players download), the same for a rebuild; --version X / --ask-version
+  by hand. (build.py)
+- Volume: master / music / sound effects in settings.ini and Options. Host side only - guest
+  memory untouched, run.hash identical. Music = streamed voices (all of NSMBW's BGM is BRSTM).
+  (rt_audio.c, rt_ax.c)
+- Boot: the keyboard screen's 2 plays SE_SYS_BUTTON_SKIP like the console screen's.
+- Wii Remotes off whichever way the game closes: X / Alt+F4, HOME > Wii Menu (OSReturnToMenu now
+  closes the PC port), the console window, Windows logging off, exit(); 3 s limit; logged.
+- 4:3 mode: proposal only (HANDOFF_pc-features.md) - the user decides.
+Hash checks: s_stock_quicksave and d_no_input identical to main_working 82017b4.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_AKOYA .. EN_BEANS_KURIBO (en-01)
+
+daEnAkoya_c, daEnAutoscr_c, daEnBuku_c, daEnBaramakiGesso_c, daEnBarnar_c, daEnBarrel_c, daEnBasa_c and daEnBeansKuribo_c (d_enemiesNP, 0x809A2F60-0x809B1EFF) are native: 338 functions in gm_en_01.c, structured, their states named from the StateIDs; 18 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 6 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_BIG_HANACHAN .. EN_BLACK_PAKKUN (en-02)
+
+daEnBigHanachan_c, daEnBigIcicle_c, daEnBigMet_c, daEnBigTogetekkyu_c, daEnBigBlock_c, daEnBigpileLeft_c, daEnBigpileRight_c, daEnBigpileUnder_c, daEnBigpileUpper_c, daEnMortonBigPile_c, daEnBirikyu_c, daEnBirikyuMaker_c and daEnBlackPakkun_c (d_enemiesNP, 0x809B1F00-0x809BEDBF) are native: 353 functions in gm_en_02.c, structured, their states named from the StateIDs; 21 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_BLOCK .. EN_BOUNCE_BALL (en-03)
+
+daEnBlock_c, daEnBlockAngle_c, daEnBlockCloud_c, daEnBlockHatenaPlayer_c, daEnBlockSoroban_c, daEnBlockStaffRoll_c, daEnBlockSwich_c, daEnBlockWater_c, daEnBlueCoin_c, daEnBlur_c, daEnBomhei_c, daEnBoomerangbros_c and daEnBounceBall_c (d_enemiesNP, 0x809BEDC0-0x809CFFAF) are native: 382 functions in gm_en_03.c, structured, their states named from the StateIDs; 50 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 6 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_BOYON .. EN_COIN (en-04)
+
+daEnBoyon_c, daEnBkblock_c, daEnBubble_c, daEnBubbleControl_c, daEnCannonBullet_c, daEnCastledoor_c, daEnChikuwa_c, daEnChochinAnkoh_c, daEnChorobon_c, daEnChoropu_c, daEnCliffChikuwa_c, daEnCloud_c, daEnCloudlt_c and daEnCoin_c (d_enemiesNP, 0x809CFFB0-0x809E4E5F) are native: 392 functions in gm_en_04.c, structured, their states named from the StateIDs; 62 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_COIN_ANGLE .. EN_UP_DOKAN_PAKKUN (en-05)
+
+daEnCoinAngle_c, daEnCoinFloor_c, daEnCoinJugem_c, daEnCoinJump_c, daEnCoinVolt_c, daEnCoinWater_c, daEnCoinWind_c, daEnCrasher_c, daEnCrow_c, daEnDokanFPakkunDown_c, daEnDokanFPakkunLeft_c, daEnDokanFPakkunRight_c, daEnDokanFPakkunUp_c, daEnDokanPakkunDown_c, daEnDokanPakkunLeft_c, daEnDokanPakkunRight_c and daEnDokanPakkunUp_c (d_enemiesNP, 0x809E4E60-0x809F565F) are native: 350 functions in gm_en_05.c, structured, their states named from the StateIDs; 93 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_DOOR .. EN_GAKE_NOKO (en-06)
+
+daEnDoor_c, daEnDosun_c, daEnEatJugem_c, daEnEnv_c, daEnFirebros_c, daEnFireBar_c, daEnFireSnake_c, daEnFixationIcicle_c, daEnFruit_c, daEnGabon_c and daEnGakeNoko_c (d_enemiesNP, 0x809F5660-0x80A0414F) are native: 351 functions in gm_en_06.c, structured, their states named from the StateIDs; 41 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 7 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_GESSO .. EN_HANACHAN (en-07)
+
+daEnGesso_c, daEnGessoChild_c, daEnGhostJugem_c, daEnGlpole_c, daEnGokubutoBigPileUnder_c, daEnGokubutoBigPileUpper_c, daEnGreenCoin_c, daEnGuraRock_c, daEnGuraYuka_c, daEnGuru_c, daEnHammerBros_c and daEnHanachan_c (d_enemiesNP, 0x80A04150-0x80A15F3F) are native: 400 functions in gm_en_07.c, structured, their states named from the StateIDs; 44 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 6 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_HELPOS .. EN_IGAPUKU (en-08)
+
+daEnHelpos_c, daEnHimanBros_c, daEnHnswich_c, daEnIbaramushi_c, daEnIceBros_c, daEnIcicle_c, daEnIgaKuribo_c and daEnIgaPuku_c (d_enemiesNP, 0x80A15F40-0x80A26ABF) are native: 382 functions in gm_en_08.c, structured, their states named from the StateIDs; 13 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 6 course runs.
+
+---
+
+## 2026-12-13 - Claude: stage 6 - the enemies EN_ITEM .. EN_JUGEM_BODY (en-09)
+
+daEnItem_c, daEnItemIvy_c, daEnIwao_c, daEnJellyFish_c, daEnJimenBigFpakkun_c, daEnJimenBigPakkun_c, daEnJimenFPakkun_c, daEnJimenPakkun_c, daEnJugem_c and daEnJugemBody_c (d_enemiesNP, 0x80A26AC0-0x80A38A3F) are native: 361 functions in gm_en_09.c, structured, their states named from the StateIDs; 117 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 3 course runs.
+
+---
+
 ## 2026-12-12 - Claude: fix/3-tower merged - the REL modules' .bss is linked where the code expects it
 
 **Fix: the 3-tower's rotating blocks had no collision (since the first version).** The REL

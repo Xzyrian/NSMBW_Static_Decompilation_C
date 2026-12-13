@@ -12213,7 +12213,7 @@ static void eik_executeState_Kyoro(GM_CTX) {
 
 /* 0x80A238D0: daEnIgaKuribo_c::initializeState_IgaWalk (its StateID's, sinit) */
 static void eik_initializeState_IgaWalk(GM_CTX) {
-    GM_FN(0x80A238D0u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(6) = EIK_RO_0F78;
     R(5) = 0;

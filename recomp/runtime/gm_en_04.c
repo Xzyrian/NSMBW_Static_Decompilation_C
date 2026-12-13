@@ -4380,7 +4380,7 @@ static void ec_d4840(GM_CTX) {
 
 /* 0x809D4890: not read further (by use): no calls */
 static void ec_d4890(GM_CTX) {
-    GM_FN(0x809D4890u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80AD0000u;
     R(4) = 0x80430000u;
