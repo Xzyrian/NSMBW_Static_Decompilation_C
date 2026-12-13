@@ -16185,6 +16185,7 @@ static void ec5_create(GM_CTX) {
         R(12) = gm_u32(R(12) + 212);
         ctx->ctr = R(12);
         { ctx->lr = 0x809E1698u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        break;                                  /* (the original runs on into the code after the table) */
     }
     default: ppc_call_indirect(ctx, base, ctx->ctr); return;
     }
