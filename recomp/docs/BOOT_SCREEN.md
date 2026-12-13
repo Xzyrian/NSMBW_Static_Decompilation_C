@@ -4,9 +4,14 @@ After the safety screen, the boot shows **"Hold the Wii Remote sideways."** with
 hands holding the remote. When player 1 plays on the keyboard (`remotes_slot_keyboard(0)`), that
 screen comes first as it is. Pressing 2 doesn't go on to the title yet; the same screen changes over
 0.3 s to two hands holding a keyboard sideways under a red "no" sign, with **"Do not hold your
-keyboard sideways."** in the game's own font. With a Wii Remote as player 1, the boot is unchanged.
-Code: `runtime/rt_bootscreen.c` (hooked from `rt_menu.c`'s layout hooks and input filter, and
-`rt_lyt.c`'s `hle_DoSceneChange`).
+keyboard sideways."** in the game's own font. **Both presses click:** the console's screen plays
+`SE_SYS_BUTTON_SKIP` (133) for its 2 (the boot's own code, fn_1_380 - `RT_SELOG=1` logs it), and the
+keyboard screen's 2 plays the same sound (`boot_kb_hold`, from the boot's title request, which has a
+guest context; then 0.25 s so it is heard before the boot fades out). Two presses stay: the keyboard
+screen is its own screen after the console's, and the console's 2 is the game's own. Deterministic
+test runs skip the keyboard screen (unless `RT_BOOT_KEYBOARD=1`), so the recipes' presses don't
+change. With a Wii Remote as player 1, the boot is unchanged. Code: `runtime/rt_bootscreen.c`
+(hooked from `rt_menu.c`'s layout hooks and input filter, and `rt_lyt.c`'s `hle_DoSceneChange`).
 
 **How the second screen gets its turn.** When the console's screen is done, the boot asks for the
 title (`DoSceneChange`, scene 6, every frame until it goes through). The boot's fade to black comes

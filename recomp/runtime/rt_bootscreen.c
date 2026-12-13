@@ -4,7 +4,8 @@
  * two hands holding the Wii Remote sideways, with "Hold the Wii Remote sideways." under it. When
  * player 1 plays on the keyboard, 2 on it doesn't go on to the title yet: the same screen then
  * shows two hands holding a keyboard sideways with a red "no" sign over it, and "Do not hold your
- * keyboard sideways." in the game's own font; 2 again goes on.
+ * keyboard sideways." in the game's own font; 2 again goes on - with the same click the console's
+ * screen makes for its 2 (SE_SYS_BUTTON_SKIP: the boot's own sound, fn_1_380).
  *
  * The layout (dump: RT_LYTDUMP=1):
  *   N_contInfo_00
@@ -89,8 +90,16 @@ static int load_picture(void) {
 /* ---- the order: the console's "Hold the Wii Remote sideways." first, as it is. When it is done
  * (2 pressed: the boot asks for the title), the boot waits here: the picture and text change over
  * 0.3 s to the keyboard's, and 2 (or A) goes on - to the update screen or the title. Only for a
- * keyboard player 1, and not in deterministic test runs (RT_BOOT_KEYBOARD=1 forces it). */
-static double kb_t0, kb_t1; static int kb_done;
+ * keyboard player 1, and not in deterministic test runs (RT_BOOT_KEYBOARD=1 forces it).
+ * Both presses of 2 click: the console's screen plays SE_SYS_BUTTON_SKIP for its 2, and this one
+ * plays it too (from the boot's title request, which has a guest context), then waits a moment
+ * so the click is heard before the boot fades out. (Two presses stay: the joke needs its own
+ * screen, and the console's 2 is the game's own.) */
+#define G_SND_AUDIO_MGR      0x8042A488u        /* SndAudioMgr::sInstance */
+#define A_START_SYSTEM_SE    0x80195380u        /* SndAudioMgr::startSystemSe(id, count) */
+#define SE_SYS_BUTTON_SKIP   133                /* (the console's screen's 2: RT_SELOG=1 shows it) */
+#define KB_PRESS_HOLD_S      0.25               /* after the second 2: the click, then on */
+static double kb_t0, kb_t1; static int kb_done, kb_clicked;
 static float kb_k(void) {
     static double dur = -1; if (dur < 0) { const char *e = getenv("RT_UPDATE_FADE"); dur = e ? atof(e) : 0.3; if (dur <= 0) dur = 0.3; }
     double k = kb_t0 ? (rt_now_ns() / 1e9 - kb_t0) / dur : 0;
@@ -100,12 +109,19 @@ int boot_kb_active(void) { return kb_t0 && !kb_done; }
 void boot_kb_press(void) {                                  /* (rt_menu.c: 2 or A while it waits) */
     if (boot_kb_active() && !kb_t1 && kb_k() >= 1 && rt_now_ns() / 1e9 - kb_t0 > 0.8) { kb_t1 = rt_now_ns() / 1e9; rt_log("boot", "keyboard screen: 2 - on"); }
 }
-int boot_kb_hold(void) {                                    /* (rt_lyt.c: the boot asks for the title) */
+int boot_kb_hold(ppc_context *ctx, uint8_t *base) {         /* (rt_lyt.c: the boot asks for the title) */
     if (kb_done) return 0;
     static int force = -2; if (force == -2) { const char *e = getenv("RT_BOOT_KEYBOARD"); force = e ? atoi(e) : -1; }
     if (force == 0 || (force < 0 && getenv("RT_DETERMINISTIC")) || !keyboard_player() || !load_picture()) { kb_done = 1; return 0; }
     if (!kb_t0) { kb_t0 = rt_now_ns() / 1e9; rt_log("boot", "keyboard screen: after the console's - waits for 2"); }
-    if (kb_t1) { kb_done = 1; return 0; }
+    if (kb_t1) {
+        if (!kb_clicked) {                                   /* the second 2's click, as the first's */
+            kb_clicked = 1;
+            uint32_t mgr = R32(G_SND_AUDIO_MGR);
+            if (mgr) rt_gcall(ctx, base, A_START_SYSTEM_SE, 3, mgr, SE_SYS_BUTTON_SKIP, 1);
+        }
+        if (rt_now_ns() / 1e9 - kb_t1 >= KB_PRESS_HOLD_S) { kb_done = 1; return 0; }
+    }
     return 1;
 }
 
