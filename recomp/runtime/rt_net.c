@@ -217,17 +217,27 @@ static void drop_client(client_t *c, const char *why) {
     set_status("%s left (%s)", c->name, why);
     c->active = 0;
 }
-/* HELLO's build field: the game version (both sides must run the same one; old builds sent 1) */
+/* HELLO's build field: the game version (both sides must run the same one; old builds sent 1),
+   and in bits 23-30 the revision of the online game's rules: what goes over the network and how
+   the state check is computed (builds before revisions: 0). Two builds of one version whose
+   online games would differ refuse each other instead of going out of sync.
+   1: the state check from the pages that changed (rt_state.c rb_mem_hash) */
+#define NET_REV       1u
+#define NET_REV_SHIFT 23
+#define NET_REV_MASK  0xFFu
 static uint32_t version_code(const char *v) {
     unsigned a = 0, b = 0, c = 0; sscanf(v, "%u.%u.%u", &a, &b, &c);
-    return 0x80000000u | (a & 0x7F) << 16 | (b & 0xFF) << 8 | (c & 0xFF);
+    return 0x80000000u | (NET_REV & NET_REV_MASK) << NET_REV_SHIFT | (a & 0x7F) << 16 | (b & 0xFF) << 8 | (c & 0xFF);
 }
 static int version_refused(const struct sockaddr_in *from, uint32_t build) {
-    if (build == version_code(rt_version())) return 0;
-    char v[24], t[100];
+    uint32_t mine = version_code(rt_version());
+    if (build == mine) return 0;
+    char v[24], t[120];
     if (build & 0x80000000u) snprintf(v, sizeof v, "%u.%u.%u", (build >> 16) & 0x7F, (build >> 8) & 0xFF, build & 0xFF);
     else snprintf(v, sizeof v, "older");
-    snprintf(t, sizeof t, "Different game versions (host %s, you %s) - restart both games to update", rt_version(), v);
+    if ((build & 0x80000000u) && ((build ^ mine) & ~(NET_REV_MASK << NET_REV_SHIFT)) == 0)   /* (same version, other online rules) */
+        snprintf(t, sizeof t, "Different builds of version %s (online revision host %u, you %u) - both need the same build", v, NET_REV, (build >> NET_REV_SHIFT) & NET_REV_MASK);
+    else snprintf(t, sizeof t, "Different game versions (host %s, you %s) - restart both games to update", rt_version(), v);
     send_to(from, NM_REJECT, (const uint8_t *)t, (int)strlen(t));
     rt_log("net", "refused a player with version %s", v);
     return 1;
@@ -616,6 +626,7 @@ static struct {
     uint64_t stall_t0;
     uint64_t rh[64]; uint32_t rh_fr[64]; uint8_t rh_done[64];   /* state checks: computed, sent once final */
     uint64_t st_rollbacks, st_rb_fields, st_rb_ns, st_stall_ms, st_sync_ms;   /* (statistics) */
+    uint64_t rb_t0;                           /* (when the running-again began: statistics) */
     /* the direct path (a client): fields put together from everyone's buttons as they come in */
     uint32_t back_from[MAXPEER];              /* host: the first field it uses each PC's own buttons for */
     uint32_t my_from; int my_from_known;      /* client: ... ours, as the host last said (until then: its fields only) */
@@ -792,6 +803,25 @@ static void fetch_step(fetch_t *f) {                  /* keep WIN requests in fl
 
 /* ---- the lobby: offer, files, ready ---- */
 static int auto_delay(void);
+/* Rollback: settings.ini net_input_delay = -1 picks the delay from the pings when the game starts.
+   A rollback goes back about as many fields as the buttons take to arrive (one way, worst pair of
+   PCs; between two clients through the host), and each field run again costs nearly a whole
+   field's game code: measured (docs/ONLINE.md "Performance"), a delay of 2 at a 128 ms round trip
+   halved the fields run again and the late frames. So: the fields the buttons take, less one,
+   at most RB_AUTO_MAXDELAY (50 ms) - a little latency for fewer re-runs. 0 (the default) = none. */
+#define RB_MAXDELAY      8
+#define RB_AUTO_MAXDELAY 3
+#define FIELD_MS_X10     167                          /* (a video field, in tenths of a ms) */
+static int rb_auto_delay(void) {
+    int r1 = 0, r2 = 0;                               /* the two worst round trips */
+    for (int i = 0; i < MAXCL; i++) if (C[i].active) { int p = ping_high(&C[i]); if (p > r1) { r2 = r1; r1 = p; } else if (p > r2) r2 = p; }
+    int path = (r1 + r2) / 2 > r1 / 2 ? (r1 + r2) / 2 : r1 / 2;    /* ms, one way, worst pair */
+    int d = path * 10 / FIELD_MS_X10 - 1;
+    if (d < 0) d = 0;
+    if (d > RB_AUTO_MAXDELAY) d = RB_AUTO_MAXDELAY;
+    rt_log("net", "rollback: input delay %d fields (%d ms) from the worst round trips %d / %d ms", d, d * 1000 / 60, r1, r2);
+    return d;
+}
 int net_start_session(void) {
     if (role != NET_HOST || SS.on) return 0;
     if (!rt_state_ok()) { set_status("Online games need save states, which aren't available on this PC (see the log)"); return 0; }
@@ -801,7 +831,7 @@ int net_start_session(void) {
     memset(&SS, 0, sizeof SS);
     SS.id = (uint32_t)(rt_now_ns() ^ (rt_now_ns() >> 29)) | 1;
     SS.rb_session = SS.rb = rb_supported() && rt_setting("net_rollback", 1);
-    if (SS.rb) { int d = rt_setting("net_input_delay", 0); SS.delay = d < 0 ? 0 : d > 8 ? 8 : d; rt_log("net", "rollback, input delay %d", SS.delay); }
+    if (SS.rb) { int d = rt_setting("net_input_delay", 0); SS.delay = d < 0 ? rb_auto_delay() : d > RB_MAXDELAY ? RB_MAXDELAY : d; rt_log("net", "rollback, input delay %d", SS.delay); }
     else SS.delay = auto_delay();
     SS.rtc = (uint32_t)(time(NULL) - 946684800);       /* (the Wii counts from 2000) */
     /* the player map: the slots everyone already has in the host's game (its own players', and
@@ -960,8 +990,10 @@ static void game_begin(void) {                        /* host and client: the ga
     plat_title_note(SS.host ? "Online (host)" : "Online");
 }
 /* back to our own game (a save state from before), the online game is over */
+static void perf_close(void);
 static void game_end(const char *why) {
     rt_log("net", "online game over: %s", why);
+    perf_close();
     if (sk != BAD_SOCK) for (int k = 0; k < 3; k++) {
         if (SS.host) { for (int i = 0; i < MAXCL; i++) if (C[i].active) send_to(&C[i].addr, NM_BYE, NULL, 0); }
         else send_to(&host_addr, NM_BYE, NULL, 0);
@@ -995,6 +1027,33 @@ void net_shutdown(void) {
 void net_leave_session(void) { if (SS.on) game_end("you left the online game"); }
 
 /* rt_det.c, every video field before session_field: the host's start (S0), and where loads resume */
+/* Rollback game, host: the state sent to a client that joins again or gets the game again must be
+   the game's for good - with every button before field F final. A field run with a guess and then
+   corrected (a rollback after the state was taken) would give the client a game that's already
+   wrong: it went OUT OF SYNC at the next check, got the game again, and again (2026-12-12, at
+   128 ms with a busy player every time). So: the absent PCs decided first, then a short wait for
+   the others' buttons up to F - 1 (about a one-way trip). A guess found wrong meanwhile: not this
+   field (the rollback comes first; a field after it, or the same one run again, takes the state). */
+#define SNAP_FINAL_WAIT_MS    250                    /* (waiting at one field) */
+#define SNAP_FINAL_GIVE_UP_MS 2000                   /* (after this, the state is taken anyway, as before) */
+static void rb_host_duties(uint32_t F);
+static int rb_min_conf(uint32_t *minc, int *who);
+static void timed_poll(void);
+static int rb_snap_final(uint32_t F) {
+    static uint64_t first;
+    uint64_t t0 = ms();
+    if (!first) first = t0;
+    for (;;) {
+        rb_host_duties(F);
+        uint32_t mc; int who; rb_min_conf(&mc, &who);
+        if (SS.mis != NOMIS && (int32_t)(SS.mis - F) < 0) return 0;
+        if (who < 0 || (int32_t)(mc - (F - 1)) >= 0) { first = 0; return 1; }
+        if (ms() - first > SNAP_FINAL_GIVE_UP_MS) { rt_log("net", "rejoin: the buttons before field %u didn't all come - the state is taken anyway", F); first = 0; return 1; }
+        if (ms() - t0 > SNAP_FINAL_WAIT_MS) return 0;
+        plat_pump(); plat_idle_wait(1000000);
+        timed_poll(); if (!SS.on) return 0;
+    }
+}
 int net_snap_pending(void) { return SS.phase == P_SNAP_PENDING || (SS.on && SS.host && SS.rejoin_pending); }
 static void host_hash_pages(void) {
     size_t n; const uint8_t *s = rt_snap_data(SS.offer, &n);
@@ -1020,6 +1079,7 @@ void net_snap_point(void) {
     extern uint64_t g_vi_fields;
     uint64_t t = rt_now_ns();
     if (SS.on && SS.host) {                           /* a player rejoins: a state of the game now */
+        if (SS.rb && rb_active() && !rb_snap_final((uint32_t)g_vi_fields)) return;   /* (not yet: a later field) */
         SS.rejoin_pending = 0;
         if (!SS.sre) SS.sre = rt_snap_new();
         int r = rt_snap_take(SS.sre);
@@ -1121,6 +1181,8 @@ static void client_load(rbuf *r, int resync) {
     if (h.nreg > 54 || hsize != np * 8 || h.total > (1ull << 31)) { set_status("The host's game doesn't fit (a different version?)"); return; }
     SS.phase = P_LOADING;
     rt_log("net", "loading the host's game (field %u, %u pages)", base, np);
+    host_heard = ms();                                /* (client_pump's 30 s: from now - in a game it was last set in the lobby,
+                                                         so getting the game again gave up at once when the first pump found no packet) */
     /* our own game, to come back to (getting the game again: we already have it) */
     rt_det_enable();
     if (!resync) {
@@ -1497,6 +1559,8 @@ static void session_poll(void) {
  * game again (RESYNC). Nobody runs more than RB_WINDOW fields ahead of a PC's last known
  * buttons; a PC that is ahead of the others slows down a little (time sync). */
 #define RB_WINDOW 20                                  /* (fields: ~330 ms of not knowing) */
+#define PUB_GAP_FIELDS 40                             /* (a client: the host's published fields this far behind - ask for them) */
+#define PUB_GAP_REQ_MS 150
 void det_pace_reset(void);
 void det_pace_slow(uint64_t ns);
 static uint32_t cur_field(void) { extern uint64_t g_vi_fields; return (uint32_t)g_vi_fields; }
@@ -1658,6 +1722,82 @@ static void rb_send_mine(uint32_t T) {               /* our buttons up to field 
     }
     SS.last_input_sent = ms();
 }
+/* ---- the performance log (settings.ini net_perf_log = 1, or RT_NET_PERF=<file>): a line per
+   field shown, with where the time since the last one went. tools/net_perf.py summarizes it.
+   Columns: field, t_ms (since the game started), frame_ms (wall time since the last field shown),
+   rerun (fields run again in it), rerun_ms (their wall time, going back included), rollbacks,
+   save_ms (keeping the fields' rollback states), apply_ms (going back), hash_ms (the
+   120-field state check), wait_ms (waiting for buttons), slow_ms (time sync), sleep_ms (pacing),
+   render_ms (draws + EFB copies + present), poll_ms (packets), pages (undo-list pages), ping_ms,
+   delay, behind (fields since the oldest PC's last known buttons), catchup (1: running unpaced
+   to catch up). The game's own code is what's left: frame - rerun - save - hash - wait - sleep
+   - render - poll (save_ms: the fields shown only; re-run fields' states are inside rerun_ms, and
+   apply_ms is a part of rerun_ms). */
+#define PERF_FLUSH_EVERY 60                           /* (fields: the file is flushed once a second) */
+void rb_perf(uint64_t *save_ns, uint64_t *apply_ns, uint64_t *saves, uint64_t *pages);
+extern uint64_t g_pace_sleep_total_ns, g_render_total_ns;
+static struct {
+    int init; FILE *f;
+    uint64_t t0, mark, last_shown;                    /* (wall ns: the start, the last field mark, the last field shown) */
+    int prev_resim;                                   /* (the field before this mark was run again) */
+    uint64_t rerun_ns, save_ns, hash_ns, wait_ns, slow_ns, poll_ns; uint32_t rerun, rollbacks;
+    uint64_t save_at, apply0, pages0, sleep0, render0;   /* (the totals at the last mark / field shown) */
+    uint32_t lines, last_field;
+} PF;
+static void perf_open(void) {
+    PF.init = 1;
+    const char *e = getenv("RT_NET_PERF"); char p[1300];
+    if (e && *e) snprintf(p, sizeof p, "%s", e);
+    else if (rt_setting("net_perf_log", 0)) {
+        char d[1200]; time_t now = time(NULL); struct tm *tm = localtime(&now);
+        snprintf(p, sizeof p, "%s/net_perf_%s_%04d%02d%02d_%02d%02d%02d.csv", session_dir(d, sizeof d), sess_name,
+                 tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday, tm->tm_hour, tm->tm_min, tm->tm_sec);
+    } else return;
+    PF.f = fopen(p, "w");
+    if (!PF.f) { rt_log("net", "performance log: can't write %s", p); return; }
+    rt_log("net", "performance log: %s", p);
+    fprintf(PF.f, "# %s, %s, %d PCs, rollback %d, input delay %d, version %s\n", SS.host ? "host" : "client", sess_name, SS.npeers, SS.rb, SS.delay, rt_version());
+    fprintf(PF.f, "field,t_ms,frame_ms,rerun,rerun_ms,rollbacks,save_ms,apply_ms,hash_ms,wait_ms,slow_ms,sleep_ms,render_ms,poll_ms,pages,ping_ms,delay,behind,catchup\n");
+}
+/* every field, once the field is known to be a re-run or not (after rb_save) */
+static void perf_field(uint32_t F, int resumed) {
+    if (!PF.init) perf_open();
+    if (!PF.f) return;
+    uint64_t now = rt_now_ns(), save, apply, saves, pages; rb_perf(&save, &apply, &saves, &pages);
+    if (!PF.t0) { PF.t0 = PF.mark = PF.last_shown = now; PF.save_at = save; PF.apply0 = apply; PF.pages0 = pages; PF.sleep0 = g_pace_sleep_total_ns; PF.render0 = g_render_total_ns; }
+    if (resumed || PF.prev_resim) PF.rerun_ns += now - PF.mark;          /* (a rollback lands here: going back counts as running again) */
+    else PF.save_ns += save - PF.save_at;                                 /* (states kept while running fields again: in rerun_ns) */
+    if (resumed) PF.rollbacks++;
+    if (g_resim) PF.rerun++;
+    PF.mark = now; PF.prev_resim = g_resim; PF.save_at = save;
+    /* (a rollback found at the start of field F went back and ran the fields up to F again: the
+       picture after F-1's comes when F is done, so that time goes into F's line) */
+    if (g_resim || (PF.lines && F == PF.last_field)) return;
+    PF.last_field = F;
+    int ping = 0;
+    if (SS.host) { for (int i = 0; i < MAXCL; i++) if (C[i].active && C[i].ping > ping) ping = C[i].ping; } else ping = my_ping;
+    uint32_t mc; int who; rb_min_conf(&mc, &who);
+    fprintf(PF.f, "%u,%.1f,%.2f,%u,%.2f,%u,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%llu,%d,%d,%d,%d\n",
+            F, (now - PF.t0) / 1e6, (now - PF.last_shown) / 1e6, PF.rerun, PF.rerun_ns / 1e6, PF.rollbacks,
+            PF.save_ns / 1e6, (apply - PF.apply0) / 1e6, PF.hash_ns / 1e6, PF.wait_ns / 1e6, PF.slow_ns / 1e6,
+            (g_pace_sleep_total_ns - PF.sleep0) / 1e6, (g_render_total_ns - PF.render0) / 1e6, PF.poll_ns / 1e6,
+            (unsigned long long)(pages - PF.pages0), ping, SS.delay, who >= 0 ? (int)(F - mc) : 0, g_det_fast);
+    if (++PF.lines % PERF_FLUSH_EVERY == 0) fflush(PF.f);
+    PF.last_shown = now; PF.rerun = PF.rollbacks = 0; PF.rerun_ns = PF.save_ns = PF.hash_ns = PF.wait_ns = PF.slow_ns = PF.poll_ns = 0;
+    PF.apply0 = apply; PF.pages0 = pages; PF.sleep0 = g_pace_sleep_total_ns; PF.render0 = g_render_total_ns;
+}
+static void perf_close(void) { if (PF.f) fclose(PF.f); memset(&PF, 0, sizeof PF); }
+static void timed_poll(void) { uint64_t t = rt_now_ns(); session_poll(); if (!g_resim) PF.poll_ns += rt_now_ns() - t; }   /* (re-run fields: in rerun_ms) */
+/* the state check (every 120 fields, lockstep and rollback games): a hash of the hashes of the
+   4 KB pages, from the pages that changed since the last one where rollback states are kept
+   (rt_state.c rb_mem_hash), else of all pages - the same number either way. RT_NET_FULL_HASH=1 on
+   every PC: det_state_hash, as before (testing) */
+uint64_t rb_mem_hash(const uint8_t *skip);
+const uint8_t *det_hash_skip(void);
+static uint64_t session_hash(void) {
+    static int full = -1; if (full < 0) full = getenv("RT_NET_FULL_HASH") != NULL;
+    return full ? det_state_hash() : rb_mem_hash(det_hash_skip());   /* (without rollback states: all pages now, the same number) */
+}
 /* every video field (rt_det.c), in a rollback game */
 static void rb_field(void) {
     uint32_t F = cur_field();
@@ -1668,9 +1808,11 @@ static void rb_field(void) {
     if (resumed) SS.in_resim = 1;
     g_resim = (int32_t)(SS.resim_to - F) > 0;
     if (!g_resim && SS.in_resim) {                   /* (caught up again: from now on in time) */
-        SS.in_resim = 0; det_pace_reset();
-        SS.st_rb_ns += rt_now_ns() - SS.stall_t0 * 0;
+        static int pace_reset = -1; if (pace_reset < 0) pace_reset = getenv("RT_NET_PACE_RESET") != NULL;   /* (rt_core.c det_pace) */
+        SS.in_resim = 0; if (pace_reset) det_pace_reset();
+        SS.st_rb_ns += rt_now_ns() - SS.rb_t0;
     }
+    perf_field(F, resumed);
     /* our buttons for F + delay (once - not again while running fields again) */
     uint32_t T = F + (uint32_t)SS.delay;
     if (!g_resim) {
@@ -1688,9 +1830,13 @@ static void rb_field(void) {
             uint32_t mc; rb_min_conf(&mc, NULL);
             if (g_det_fast && (int32_t)(mc - (F + 30)) < 0 && ms() - SS.last_req > 60) {
                 SS.last_req = ms(); uint8_t b[4]; wbuf w = {b, 0, 4}; w32(&w, mc + 1); send_to(&host_addr, NM_SFREQ, b, w.n); }
+            /* a gap in the published fields (more lost than SFRAME repeats): from there again - the
+               state checks wait for them */
+            else if ((int32_t)(F - SS.final_to) > PUB_GAP_FIELDS && ms() - SS.last_req > PUB_GAP_REQ_MS) {
+                SS.last_req = ms(); uint8_t b[4]; wbuf w = {b, 0, 4}; w32(&w, SS.final_to + 1); send_to(&host_addr, NM_SFREQ, b, w.n); }
         }
     }
-    session_poll();
+    timed_poll();
     if (!SS.on) return;
     if (SS.host && !g_resim) rb_host_duties(F);
     /* a wrong guess: back to that field */
@@ -1699,6 +1845,7 @@ static void rb_field(void) {
         if (rb_can_go_back(R)) {
             if ((int32_t)(F - SS.resim_to) > 0 || !g_resim) SS.resim_to = F;
             SS.st_rollbacks++; SS.st_rb_fields += F - R;
+            if (!SS.in_resim) SS.rb_t0 = rt_now_ns();
             rb_rollback(R);                           /* (doesn't return: rb_save of field R returns 1) */
         }
         if (!SS.host) request_resync("fell too far out of step");
@@ -1706,7 +1853,7 @@ static void rb_field(void) {
     }
     if (!g_resim) {
         /* not too far ahead of anyone's known buttons; the host also waits for everyone to start */
-        uint64_t t0 = ms(); int shown = 0;
+        uint64_t t0 = ms(), wait_t0 = rt_now_ns(); int shown = 0;
         for (;;) {
             uint32_t mc; int who; rb_min_conf(&mc, &who);
             int start_wait = 0;
@@ -1732,14 +1879,14 @@ static void rb_field(void) {
             if (!SS.host && now - t0 > 100 && now - SS.last_req > 150) {
                 SS.last_req = now; uint8_t b[4]; wbuf w = {b, 0, 4}; w32(&w, mc + 1); send_to(&host_addr, NM_SFREQ, b, w.n); }
             plat_pump(); plat_idle_wait(1000000);
-            session_poll(); if (!SS.on) return;
+            timed_poll(); if (!SS.on) return;
             if (SS.host) rb_host_duties(F);
             if (SS.mis != NOMIS && (int32_t)(SS.mis - F) < 0) break;           /* (go back first) */
         }
-        SS.st_stall_ms += ms() - t0;
+        SS.st_stall_ms += ms() - t0; PF.wait_ns += rt_now_ns() - wait_t0;
         if (SS.mis != NOMIS && (int32_t)(SS.mis - F) < 0) {
             uint32_t R = SS.mis; SS.mis = NOMIS;
-            if (rb_can_go_back(R)) { SS.resim_to = F; SS.st_rollbacks++; SS.st_rb_fields += F - R; rb_rollback(R); }
+            if (rb_can_go_back(R)) { SS.resim_to = F; SS.st_rollbacks++; SS.st_rb_fields += F - R; SS.rb_t0 = rt_now_ns(); rb_rollback(R); }
             if (!SS.host) request_resync("fell too far out of step");
         }
         (void)shown;
@@ -1751,7 +1898,7 @@ static void rb_field(void) {
                 int a = (int)((int64_t)F - est); if (a > ahead) ahead = a;
             }
             /* (the pacing's own clock moves, so it doesn't make up for it by sleeping less later) */
-            if (ahead >= 2) { uint64_t ns = ahead >= 4 ? 4000000ull : 2000000ull; det_pace_slow(ns); SS.st_sync_ms += ns / 1000000; }
+            if (ahead >= 2) { uint64_t ns = ahead >= 4 ? 4000000ull : 2000000ull; det_pace_slow(ns); SS.st_sync_ms += ns / 1000000; PF.slow_ns += ns; }
         }
         /* far behind (just joined again, or back after a drop): run silently and fast until close */
         int was_fast = g_det_fast;
@@ -1771,9 +1918,16 @@ static void rb_field(void) {
     {   static FILE *ul; static int ui = -1; if (ui < 0) { const char *e = getenv("RT_NET_LOG_USED"); ui = e != NULL; if (e) ul = fopen(e, "w"); }   /* (testing: the buttons each field ran with) */
         if (ul) { fprintf(ul, "%u", F); for (int s = 0; s < 8; s++) fprintf(ul, " %x", SS.cur_btn[s]); fprintf(ul, "%s\n", g_resim ? " r" : ""); } }
     /* state checks: computed at every 120th field, sent once every field before it is final */
-    if (F % 120 == 0 && F) { int i = F / 120 % 64; SS.rh[i] = det_state_hash(); SS.rh_fr[i] = F; SS.rh_done[i] = 0; }
+    if (F % 120 == 0 && F) { int i = F / 120 % 64; uint64_t th = rt_now_ns(); SS.rh[i] = session_hash(); SS.rh_fr[i] = F; SS.rh_done[i] = 0; if (!g_resim) PF.hash_ns += rt_now_ns() - th; }
+    /* (a client: only once the host has published every field before it - its own buttons too are
+       final only then: the host may have decided "none" for them while it was away, and those
+       SPEERs can be lost with the rest; the published fields bring the host's word, the client
+       goes back or gets the game again, and the check is computed again. A check sent before was
+       an OUT OF SYNC for nothing - found with RT_NET_BLIP_AT on a check's field. And none while it
+       waits for the host's game: it knows it's out of step already) */
     {   uint32_t mc; rb_min_conf(&mc, NULL);
-        for (int i = 0; i < 64; i++) if (SS.rh_fr[i] && !SS.rh_done[i] && (int32_t)(mc - (SS.rh_fr[i] - 1)) >= 0 && (int32_t)(F - SS.rh_fr[i]) >= 0 && SS.mis == NOMIS) {
+        for (int i = 0; i < 64; i++) if (SS.rh_fr[i] && !SS.rh_done[i] && (int32_t)(mc - (SS.rh_fr[i] - 1)) >= 0 && (int32_t)(F - SS.rh_fr[i]) >= 0 && SS.mis == NOMIS
+                                         && (SS.host || ((int32_t)(SS.final_to - (SS.rh_fr[i] - 1)) >= 0 && !SS.resync))) {
             uint32_t hf = SS.rh_fr[i]; SS.rh_done[i] = 1;
             {   static int lg = -1; if (lg < 0) lg = getenv("RT_NET_LOG_HASH") != NULL; if (lg) rt_log("net", "session: field %u hash %016llX", hf, (unsigned long long)SS.rh[i]); }
             if (SS.host) { SS.hashes[hf / 120 % 64] = SS.rh[i]; SS.hash_fr[hf / 120 % 64] = hf; for (int pr = 1; pr < SS.npeers; pr++) session_check(pr, hf); }
@@ -1790,10 +1944,10 @@ static void rb_field(void) {
             plat_title_note(n); }
         if (F - since >= 600) {
             double save_ms; uint64_t saves, skips; rb_stats(&save_ms, &saves, &skips);
-            rt_log("net", "session: field %u: %llu rollbacks (%.1f fields back on average), waited %llu ms, slowed %llu ms, state %.2f ms/field (%llu kept, %llu final)",
-                   F, (unsigned long long)SS.st_rollbacks, SS.st_rollbacks ? (double)SS.st_rb_fields / SS.st_rollbacks : 0.0,
+            rt_log("net", "session: field %u: %llu rollbacks (%.1f fields back on average, %llu ms running them again), waited %llu ms, slowed %llu ms, state %.2f ms/field (%llu kept, %llu final)",
+                   F, (unsigned long long)SS.st_rollbacks, SS.st_rollbacks ? (double)SS.st_rb_fields / SS.st_rollbacks : 0.0, (unsigned long long)(SS.st_rb_ns / 1000000),
                    (unsigned long long)SS.st_stall_ms, (unsigned long long)SS.st_sync_ms, save_ms, (unsigned long long)saves, (unsigned long long)skips);
-            SS.st_rollbacks = SS.st_rb_fields = SS.st_stall_ms = SS.st_sync_ms = 0; since = F;
+            SS.st_rollbacks = SS.st_rb_fields = SS.st_stall_ms = SS.st_sync_ms = SS.st_rb_ns = 0; since = F;
         }
     }
 }
@@ -1848,7 +2002,7 @@ void session_field(void) {
     {   static long bad = -2; if (bad == -2) { const char *e = getenv("RT_NET_TEST_DESYNC"); bad = e ? atol(e) : -1; }   /* testing: make this PC differ */
         if (bad >= 0 && F == (uint32_t)bad) W8(0x80001F00, R8(0x80001F00) ^ 0x5A); }
     if (F % 120 == 0 && F) {                          /* the state check */
-        uint64_t h = det_state_hash();
+        uint64_t h = session_hash();
         SS.hashes[F / 120 % 64] = h; SS.hash_fr[F / 120 % 64] = F;
         if (SS.host) for (int pr = 1; pr < SS.npeers; pr++) session_check(pr, F);
         {   static int lg = -1; if (lg < 0) lg = getenv("RT_NET_LOG_HASH") != NULL; if (lg) rt_log("net", "session: field %u hash %016llX", F, (unsigned long long)h); }

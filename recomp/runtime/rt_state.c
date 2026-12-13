@@ -429,6 +429,7 @@ typedef struct {
 static rbrec_t rbr[RB_N] RT_LOCAL;
 static int rb_on RT_LOCAL, rb_have RT_LOCAL; static uint32_t rb_last RT_LOCAL;
 static uint64_t rb_stat_skips RT_LOCAL, rb_stat_pages RT_LOCAL, rb_stat_saves RT_LOCAL, rb_stat_ns RT_LOCAL;
+static uint64_t rb_tot_save_ns RT_LOCAL, rb_tot_apply_ns RT_LOCAL, rb_tot_saves RT_LOCAL, rb_tot_pages RT_LOCAL;   /* (never reset: rt_net.c's performance log) */
 
 /* ---- which pages were written (dirty tracking) ---- */
 #ifdef _WIN32
@@ -488,9 +489,18 @@ static void dt_stop(void) {
     dt_armed = 0;
     for (int r = 0; r < nrb; r++) if (RB[r].watched) mprotect(RB[r].base, RB[r].size, PROT_READ | PROT_WRITE);
 }
+static int dt_cmp(const void *a, const void *b) { uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
+/* read-only again: the written pages in order, each run of neighbours in one call (a few hundred
+   pages a field, mostly in runs: far fewer system calls than one per page) */
 static void dt_reprotect(void) {
-    for (uint32_t i = 0; i < dt_n; i++) { int r = (int)(dt_list[i] >> 24); uint32_t pg = dt_list[i] & 0xFFFFFF;
-        RB[r].mark[pg] = 0; mprotect(RB[r].base + ((uint64_t)pg << 12), 4096, PROT_READ); }
+    qsort(dt_list, dt_n, sizeof *dt_list, dt_cmp);
+    for (uint32_t i = 0; i < dt_n; ) {
+        int r = (int)(dt_list[i] >> 24); uint32_t pg = dt_list[i] & 0xFFFFFF, j = i + 1;
+        while (j < dt_n && dt_list[j] == dt_list[j - 1] + 1) j++;          /* (same region: the region is in the top bits) */
+        for (uint32_t k = i; k < j; k++) RB[r].mark[pg + (k - i)] = 0;
+        mprotect(RB[r].base + ((uint64_t)pg << 12), (uint64_t)(j - i) << 12, PROT_READ);
+        i = j;
+    }
     dt_n = 0;
 }
 static void dt_reset(void) { dt_reprotect(); }
@@ -512,15 +522,68 @@ size_t rt_fread_guest(void *dst, size_t n, FILE *f) {
     return done;
 }
 
+/* ---- the online state check, from the pages that changed (rt_net.c). Guest memory as
+   det_state_hash sees it (MEM1 with our own memory above it, 0x80000000-0x82000000, and MEM2) has
+   a hash per 4 KB page, kept from one check to the next: a page is hashed again only when it
+   changed since (rb_note, or a rollback put it back). The check is the hash of those page hashes,
+   the renderer's pages left out as in det_state_hash. A different number from det_state_hash, but
+   the same on every PC: ~1 ms instead of hashing 96 MB (~10-15 ms) every 120 fields. */
+#define RG_MEM1 0                                    /* (rb_start's regions, in that order) */
+#define RG_MEM2 1
+#define HP_MEM1 (32u << 8)                           /* (pages: as rt_det.c PG_MEM1 / PG_ALL) */
+#define HP_ALL  (HP_MEM1 + (64u << 8))
+static uint64_t hp_hash[HP_ALL] RT_LOCAL; static uint8_t hp_dirty[HP_ALL] RT_LOCAL;
+static void rb_hash_dirty(int r, uint32_t page) {
+    if (r == RG_MEM1 && page < HP_MEM1) hp_dirty[page] = 1;
+    else if (r == RG_MEM2 && page < HP_ALL - HP_MEM1) hp_dirty[HP_MEM1 + page] = 1;
+}
+static void rb_collect(void);
+void rt_thread_pool_unused(const uint8_t **lo, uint64_t *n);   /* rt_core.c */
+/* the state check (rollback states off: every page hashed, rb_mem_hash_full). skip: the pages to leave out
+   (rt_det.c det_hash_skip). RT_NET_HASH_VERIFY=1 hashes every page as well and logs any page whose
+   kept hash was out of date (a write the dirty tracking missed) */
+#define HP_MEM2_OFF 0x10000000u                     /* (MEM2 in guest memory, as rb_start's region) */
+static const uint8_t *hp_page(uint32_t pg) { return pg < HP_MEM1 ? g_base + ((uint64_t)pg << 12) : g_base + HP_MEM2_OFF + ((uint64_t)(pg - HP_MEM1) << 12); }
+/* the same check, every page hashed now (a PC without rollback states: the same number as rb_mem_hash) */
+uint64_t rb_mem_hash_full(const uint8_t *skip) {
+    XXH3_state_t st; XXH3_64bits_reset(&st);
+    for (uint32_t pg = 0; pg < HP_ALL; pg++) if (!skip[pg]) { uint64_t h = XXH3_64bits(hp_page(pg), 4096); XXH3_64bits_update(&st, &h, sizeof h); }
+    return XXH3_64bits_digest(&st);
+}
+uint64_t rb_mem_hash(const uint8_t *skip) {
+    if (!rb_on) return rb_mem_hash_full(skip);
+    rb_collect();                                    /* (written since the last state: noted now - into the newest state's undo list, which stays exact) */
+    static int verify = -1; if (verify < 0) verify = getenv("RT_NET_HASH_VERIFY") != NULL;
+    XXH3_state_t st; XXH3_64bits_reset(&st);
+    uint32_t stale = 0;
+    for (uint32_t pg = 0; pg < HP_ALL; pg++) {
+        const uint8_t *p = hp_page(pg);
+        if (hp_dirty[pg]) { hp_hash[pg] = XXH3_64bits(p, 4096); hp_dirty[pg] = 0; }
+        else if (verify && hp_hash[pg] != XXH3_64bits(p, 4096)) { if (stale++ < 8) rt_log("state", "state check: page %u's kept hash was out of date", pg); hp_hash[pg] = XXH3_64bits(p, 4096); }
+        if (!skip[pg]) XXH3_64bits_update(&st, &hp_hash[pg], sizeof hp_hash[pg]);
+    }
+    if (verify) rt_log("state", "state check verified: %u pages out of date", stale);
+    return XXH3_64bits_digest(&st);
+}
+
 /* ---- undo lists ---- */
 static rbrec_t *rb_rec(uint32_t field) { rbrec_t *r = &rbr[field % RB_N]; return r->used && r->field == field ? r : NULL; }
+static int rb_note_all RT_LOCAL = -1;               /* (RT_RB_NOTE_ALL=1: every written page into the undo list, as before) */
 static void rb_note(int r, uint32_t page) {          /* page `page` of region r changed since the last state */
     uint8_t *cur = RB[r].base + ((uint64_t)page << 12), *sh = RB[r].shadow + ((uint64_t)page << 12);
     uint64_t len = RB[r].size - ((uint64_t)page << 12); if (len > 4096) len = 4096;
+    /* written but the same as before (most written pages: the game rewrites the same values):
+       nothing to undo, and the shadow is right already */
+    if (RB[r].watched) {
+        if (rb_note_all < 0) rb_note_all = getenv("RT_RB_NOTE_ALL") != NULL;
+        if (!rb_note_all && !memcmp(cur, sh, len)) return;
+    }
+    rb_hash_dirty(r, page);
     if (rb_have) {
         rbrec_t *rec = &rbr[rb_last % RB_N];
         if (rec->n == rec->cap) { rec->cap = rec->cap ? rec->cap * 2 : 512; rec->pg = realloc(rec->pg, rec->cap * 4); rec->old = realloc(rec->old, (size_t)rec->cap * 4096); }
         rec->pg[rec->n] = (uint32_t)r << 24 | page; memcpy(rec->old + (size_t)rec->n * 4096, sh, len); rec->n++;
+        rb_tot_pages++;
     }
     memcpy(sh, cur, len);
 }
@@ -529,9 +592,15 @@ static void rb_collect(void) {
     uint64_t t0 = rt_now_ns();
     dt_collect(rb_note);
     uint64_t t1 = rt_now_ns();
-    for (int r = 0; r < nrb; r++) if (!RB[r].watched)              /* (compared) */
+    /* (compared; the thread pool's records no thread has yet are left out: nothing writes them until
+       a thread is made there, and then the pool's used part covers them - RT_RB_COMPARE_ALL=1: all) */
+    static int cmp_all = -1; if (cmp_all < 0) cmp_all = getenv("RT_RB_COMPARE_ALL") != NULL;
+    const uint8_t *unused = NULL; uint64_t nunused = 0;
+    if (!cmp_all) rt_thread_pool_unused(&unused, &nunused);
+    for (int r = 0; r < nrb; r++) if (!RB[r].watched)
         for (uint32_t p = 0; p < RB[r].npages; p++) {
             uint64_t o = (uint64_t)p << 12, len = RB[r].size - o < 4096 ? RB[r].size - o : 4096;
+            if (RB[r].base + o >= unused && RB[r].base + o + len <= unused + nunused) continue;
             if (memcmp(RB[r].base + o, RB[r].shadow + o, len)) rb_note(r, p);
         }
     if (dbg) { static uint64_t n, a, b; n++; a += t1 - t0; b += rt_now_ns() - t1;
@@ -562,6 +631,7 @@ int rb_start(void) {
     } else for (int r = 0; r < nrb; r++) memcpy(RB[r].shadow, RB[r].base, RB[r].size);
     for (int i = 0; i < RB_N; i++) { rbr[i].used = 0; rbr[i].n = 0; }
     rb_have = 0;
+    memset(hp_dirty, 1, sizeof hp_dirty);            /* (the state check's page hashes: all again) */
     if (!dt_start()) { dt_stop(); rt_log("state", "rollback: no way to see written pages here - off"); return 0; }
     rb_on = 1;
     rt_log("state", "rollback states on");
@@ -606,6 +676,7 @@ __attribute__((noinline)) int rb_save(uint32_t field, int keep) {
     }
     rb_last = field; rb_have = 1;
     rb_stat_ns += rt_now_ns() - t; rb_stat_saves++;
+    rb_tot_save_ns += rt_now_ns() - t; rb_tot_saves++;
     {   static int dbg = -1; if (dbg < 0) dbg = getenv("RT_RB_DEBUG") != NULL;
         if (dbg && rb_stat_saves % 60 == 1) { uint32_t nd = 0; (void)nd;
             rt_log("state", "rb_save %u: %d stacks, %.1f KB of stack, %.2f ms", field, rec->nst, rec->stk_len / 1024.0, (rt_now_ns() - t) / 1e6); } }
@@ -634,6 +705,7 @@ static void rb_apply(uint32_t field) {
             uint64_t o = (uint64_t)pg << 12, len = RB[r].size - o < 4096 ? RB[r].size - o : 4096;
             memcpy(RB[r].base + o, rec->old + (size_t)i * 4096, len);
             memcpy(RB[r].shadow + o, rec->old + (size_t)i * 4096, len);
+            rb_hash_dirty(r, pg);
         }
         pages += rec->n;
         if (f != field) rec->used = 0;
@@ -645,7 +717,13 @@ static void rb_apply(uint32_t field) {
     rb_last = field;
     dt_reset();                                      /* (what we just wrote isn't a change) */
     rb_stat_pages += pages;
+    rb_tot_apply_ns += rt_now_ns() - t;
     static uint64_t nlog; if (nlog++ < 20 || nlog % 100 == 0) rt_log("state", "rollback to field %u: %llu pages (%.2f ms)", field, (unsigned long long)pages, (rt_now_ns() - t) / 1e6);
+}
+/* (totals since the start, for the performance log: time keeping states / going back, states kept,
+   pages in their undo lists) */
+void rb_perf(uint64_t *save_ns, uint64_t *apply_ns, uint64_t *saves, uint64_t *pages) {
+    *save_ns = rb_tot_save_ns; *apply_ns = rb_tot_apply_ns; *saves = rb_tot_saves; *pages = rb_tot_pages;
 }
 /* (statistics for the session log) */
 void rb_stats(double *save_ms, uint64_t *saves, uint64_t *skips) { *save_ms = rb_stat_saves ? rb_stat_ns / 1e6 / rb_stat_saves : 0; *saves = rb_stat_saves; if (skips) *skips = rb_stat_skips; rb_stat_ns = 0; rb_stat_saves = rb_stat_skips = 0; }

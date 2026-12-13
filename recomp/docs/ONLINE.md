@@ -158,11 +158,15 @@ fields (0.8 s). A whole save state is 117 MB, so a field's state is only what ch
 - MEM1, MEM2 and ARAM are *watched*: the PC tells us which 4 KB pages were written since the
   last field. Windows: `GetWriteWatch` on memory made with `MEM_WRITE_WATCH`. Linux (tests):
   the pages are made read-only and the first write to each one is caught (SIGSEGV + mprotect).
-- The locked cache and the runtime's own state sections (5.3 MB) are compared with a copy.
+- The locked cache and the runtime's own state sections (5.3 MB) are compared with a copy -
+  except the thread pool's records no guest thread has yet (3.8 MB of it): nothing writes them
+  before a thread is made there (2026-12-12; `RT_RB_COMPARE_ALL=1` compares everything).
 - The guest stacks (fibers) are copied, from each one's stack pointer up (~11 KB).
 - Each written page's old contents go into that field's *undo list*, and a copy is kept up to
-  date. 130-180 pages (~0.6 MB) per field; ~2 ms per field on the test VM (Linux; Windows has
-  no faults to catch).
+  date - only if the page really changed: most written pages (~400 a field) are written with
+  what they held, ~110 a field change (2026-12-12; `RT_RB_NOTE_ALL=1`: every written page, as
+  before). 0.5 ms per field on an i5-13600K (Linux; was 1.3 ms); on Linux the written pages are
+  made read-only again in runs of neighbours (one system call per run).
 - Going back to field R: from the newest state back to R, every undo list is applied, newest
   first. Then the stacks are put back, and the host fiber jumps into `rb_save` of field R,
   which returns 1. The game is then exactly where it was at the start of R.
@@ -208,10 +212,18 @@ frame), no sound is mixed or played, and the pacing is off. Only the game runs.
 - **Starting**: the host waits for everyone to load the game (up to 60 s, "Online: waiting
   for everyone to load the game"), so nobody starts behind.
 - The state check (every 120 fields) is computed when that field runs, and sent only when every
-  button before it is final and no rollback is due. It is recomputed when that field runs again.
+  button before it is final and no rollback is due - on a client: once the host has published
+  every field before it, its own buttons included (2026-12-12: before, a client cut off at a check
+  sent one the host then made wrong by deciding "none" for it - an OUT OF SYNC for nothing; a gap
+  of more than 40 published fields is asked for again). It is recomputed when that
+  field runs again. Since 2026-12-12 it is a hash of each 4 KB page's hash, and a page is hashed
+  again only when it changed since the last check (rt_state.c `rb_mem_hash`): ~0.3 ms instead of
+  ~5 ms (i5-13600K; 10-15 ms on the 2.1 GHz VM) for hashing 96 MB every 2 s. A PC without
+  rollback states hashes every page the same way (the same number).
 
 settings.ini: `net_rollback = 1` (0: lockstep), `net_input_delay = 0` (with rollback: 0-8 extra
-fields of delay, fewer rollbacks; 0 = none).
+fields of delay, fewer rollbacks; 0 = none; -1 = from the pings at the start: the fields the
+buttons take to arrive less one, at most 3 - see "Performance").
 
 Measured (Linux, 2.1 GHz VM, two or three copies on 2 cores, null renderer, RT_AUTOPRESS on
 both):
@@ -264,6 +276,71 @@ Limits: a client can't open our menus in the game (only player 1 drives them) - 
 closing the game; the game version must match (a state of another build is refused: "a
 different version of the game") but the `mod/` folders aren't compared.
 
+## Performance (2026-12-12, feature/net-perf)
+
+User: an online game ran noticeably worse than a local one. Measured with a performance log
+(below) on an i5-13600K (a Linux VM with 4 cores on it), every copy on that one PC, null renderer,
+the host playing `s_stock_1-1` (title, menus, 1-1) and each client pressing a busy pattern
+(`busy.txt`: right / left / run / jumps, ~3 presses a second), `RT_NET_LAG` both ways.
+
+**What it was.** Each rollback runs fields again (~6 ms each there: the game's code plus keeping
+their states) in the same frame. The pacing then started again from that moment (`det_pace`
+reset after the re-runs), so the time they took was never made up: every rollback put that PC
+behind real time for good. The others saw it behind and slowed down (time sync) - and with a
+client behind by more than 8 fields, it ran the missed fields unseen ("catching up"): the whole
+game ran at 43-56 fields a second instead of 60, and a client's frames were late 40-65% of the
+time. On top: keeping the states cost 1.3 ms per field (most of it pages written with what
+they already held), and the 120-field state check hashed 96 MB (5 ms every 2 s).
+
+**What changed.**
+- Pacing (`rt_core.c det_pace`): its clock goes on through fields run again; afterwards the
+  next fields run without sleeping until the game is back on time (at most 100 ms behind -
+  further, it starts anew as before). The game stays at 60 fields a second.
+  `RT_NET_PACE_RESET=1`: as before.
+- States: only pages that really changed go into the undo lists (~110 instead of ~400 a
+  field, also 3.5x less memory: four copies on one 4 GB PC ran - before, one stopped), the unused thread pool isn't
+  compared, Linux re-protects in runs - 1.3 -> 0.5 ms per field; a field run again 6 -> 4.3 ms.
+- The state check from the pages that changed (above): 5 -> 0.3 ms every 120 fields.
+- `net_input_delay = -1`: an automatic delay for rollback (fewer fields run again for a little
+  latency). The default stays 0 (no delay, user 2026-10-16).
+- Getting the game again (RESYNC) gave up at once ("Lost the host while loading its game":
+  `client_pump` measured its 30 s from the lobby's last packet) - a forced desync, or a client
+  that fell out of step, ended its online game. Now it loads and goes on. And the state the host
+  sends for it (or for joining again) is one whose buttons are all final (`rb_snap_final`: the
+  absent PCs decided, then up to 250 ms for the others' buttons): taken at a field that had run
+  with guesses, a rollback afterwards made it wrong, and the client went out of sync again after
+  every reload. A client's state check waits for the host's published fields (its own buttons
+  are final only then), and none is sent while it waits for the host's game.
+- The online rules changed (the state check): HELLO carries an online revision (bits 23-30 of its
+  build word, `NET_REV`); builds of one version with different revisions refuse each other
+  ("Different builds of version ...").
+
+Measured (each 150 s, the last 125 s counted; fields/s: real fields per second, 60 = full
+speed; "late": frames that took longer than a field, in brackets longer than two):
+
+| players, round trip | before: host | before: clients | after: host | after: clients |
+|---|---|---|---|---|
+| 2, ~2 ms | 59.1, late 2.4% | 59.1, 2.5% | 60, 0.1% | 60, 0.2% |
+| 2, ~55 ms (`20:10`) | 55.7, 9.4% | 55.8, 42.1% | 60, 1.1% | 60, 0.4% |
+| 2, ~128 ms (`50:20`) | 53.5, 11.3% (5.7% over two fields) | 53.5, 64.5%; behind 5.8 fields, catching up | 60, 11.8% (0.2%) | 60, 2.9% |
+| 2, ~128 ms, input delay 2 | | | 60, 4.9% | 60, 1.2% |
+| 4, ~58 ms (`20:10`) | 49.1, 38.4% (9.2%) | 49.1-50.6, ~14% (10%); one copy stopped after 68 s, most likely out of memory | 59.7, 5.2% (0%) | 59.7, 13-14% (0.3%) |
+| 4, ~135 ms (`50:20`) | 42.7, 57.7% (10.7%), 6 s stalls | 42.7-46.1, ~12.5% (11%); one copy stopped after 77 s, the same | 59.0, 23.2% (1.4%) | 59.0, 22% (9.4%) |
+| 4, ~135 ms, `net_input_delay = -1` (picked 3) | | | 59.5, 6.3% (0%) | 59.5, 16.6% (3.1%) |
+
+What's left is the rollbacks themselves: a client goes back as far as the buttons take to get to
+it - between two clients through the host, two trips (4 players at ~135 ms: 6 fields, 4 with a
+delay of 3) - and each field run again costs ~4 ms there. The input delay trades that for
+latency; a direct client-to-client path (TODO) would halve it for 3-4 players. All state checks
+were identical in every run (70-75 per run).
+
+**The performance log**: settings.ini `net_perf_log = 1` (each PC's own; or `RT_NET_PERF=<file>`)
+writes `online/<game>/net_perf_<host|p1..>_<date>.csv`, a line per field shown: frame time,
+fields run again and their time, rollbacks, keeping states, going back, the state check,
+waiting for buttons, time sync, pacing sleep, drawing, packets, undo-list pages, ping, input
+delay, how far behind the others' buttons. `python tools/net_perf.py <files>` sums it up
+(speed, late frames, where the time per field went, the worst frames).
+
 ## Testing (two instances, Linux, headless)
 
 Both copies can use the same game folder. Host: `RT_NET_HOST=41800 RT_NET_START=400` (starts
@@ -280,7 +357,11 @@ compare two PCs' files to find the first field that differs), `RT_RB_TEST=start:
 (no online game) goes back `depth` fields every `every` fields from `start` - with
 `RT_DET_HASH` the hashes must not change, `RT_RB_DEBUG=1` logs the state times,
 `RT_NET_ONLINE_SETUP=1` (host) opens the Online screen at the title once someone joined (with
-RT_AUTOPRESS pressing 2 it goes through game / file select to the character select and starts).
+RT_AUTOPRESS pressing 2 it goes through game / file select to the character select and starts),
+`RT_NET_PERF=file` the performance log, `RT_NET_HASH_VERIFY=1` hashes every page at each state
+check as well and logs pages whose kept hash was out of date (must be 0), `RT_NET_FULL_HASH=1`
+(every PC) the old state check (`det_state_hash`), `RT_NET_PACE_RESET=1` the old pacing after
+re-runs, `RT_RB_NOTE_ALL=1` / `RT_RB_COMPARE_ALL=1` the old undo lists / comparing.
 Verified (2026-10-15):
 - the menu flow: Online screen -> Game Select (multiplayer) -> File Select -> character select
   -> 2 on the panel -> the client loaded into the character select (3.3 MB) and picked Luigi
