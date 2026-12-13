@@ -618,7 +618,7 @@ static void ea_a3610(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809A3620: probably the model's matrix (setDrawMatrix / calcWorld); calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 1124, + 1128 (by use) */
+/* 0x809A3620: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 1124, + 1128 (by use) */
 static void ea_calcModel_3620(GM_CTX) {
     I2_FN(0x809A3620u);
     gptr sp = gm_frame_sp;
@@ -723,7 +723,7 @@ static void ea_a37b0(GM_CTX) {
     gm_set_u8(R(3) + 2353, (uint8_t)R(0));
 }
 
-/* 0x809A37D0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A37D0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E630, fn_8013E7C0 */
 static void ea_a37d0(GM_CTX) {
     I2_FN(0x809A37D0u);
     NV_R(31, 2);
@@ -750,7 +750,7 @@ static void ea_a37d0(GM_CTX) {
     }
 }
 
-/* 0x809A3860: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A3860: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E6C0 */
 static void ea_a3860(GM_CTX) {
     I2_FN(0x809A3860u);
     gptr sp = gm_frame_sp;
@@ -784,7 +784,7 @@ static void ea_a3860(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x809A38F0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A38F0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E750 */
 static void ea_a38f0(GM_CTX) {
     I2_FN(0x809A38F0u);
     NV_R(31, 0);
@@ -807,7 +807,7 @@ static void ea_a38f0(GM_CTX) {
     }
 }
 
-/* 0x809A3970: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A3970: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E750 */
 static void ea_a3970(GM_CTX) {
     I2_FN(0x809A3970u);
     NV_R(31, 0);
@@ -828,7 +828,7 @@ static void ea_a3970(GM_CTX) {
     }
 }
 
-/* 0x809A39E0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn; fields + 172, + 176, + 180 */
+/* 0x809A39E0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_80170A00; fields + 172, + 176, + 180 */
 static void ea_a39e0(GM_CTX) {
     I2_FN(0x809A39E0u);
     gptr sp = gm_frame_sp;
@@ -1376,7 +1376,7 @@ static void ea_a4130(GM_CTX) {
     }
 }
 
-/* 0x809A4290: not read further (by use): calls fn, Delete__7fBase_cFv */
+/* 0x809A4290: not read further (by use): calls fn_801625B0, Delete__7fBase_cFv, fn_801625D0 */
 static void ea_a4290(GM_CTX) {
     I2_FN(0x809A4290u);
     BL(0x809A42A4u, hle_fn_801625B0);
@@ -1419,7 +1419,7 @@ static void ea_setAnim_42e0(GM_CTX) {
     BL(0x809A4350u, hle_setUpdateRate__Q23m3d6banm_cFf);
 }
 
-/* 0x809A4370: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A4370: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_800563C0 */
 static void ea_a4370(GM_CTX) {
     I2_FN(0x809A4370u);
     NV_R(31, 0);
@@ -1442,7 +1442,7 @@ static void ea_a4370(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809A43E0: not read further (by use): calls fn; fields + 2284, + 2288, + 2328 */
+/* 0x809A43E0: not read further (by use): calls fn_80078470; fields + 2284, + 2288, + 2328 */
 static void ea_a43e0(GM_CTX) {
     R(4) = gm_u32(R(3) + 2328);
     if (CMPS(R(4), 0) != 0) {
@@ -3124,7 +3124,7 @@ static void en_a6000(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809A6090: not read further (by use): calls fn, __shl2i, set__10dFlagMgr_cFUcibbbUi; fields + 853, + 1316 */
+/* 0x809A6090: not read further (by use): calls fn_8007A6A0, __shl2i, set__10dFlagMgr_cFUcibbbUi; fields + 853, + 1316 */
 static void en_a6090(GM_CTX) {
     I2_FN(0x809A6090u);
     gptr sp = gm_frame_sp;
@@ -3248,7 +3248,7 @@ static void eb_build(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x809A62B0: not read further (by use): calls fn, eb_a67f0, ActivePhysics_InitWithStruct, ActivePhysics_AddToList, eb_a6b50, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3; fields + 96, + 172, + 258, + 1280, + 1632, + 1636, + 1640, + 1644 */
+/* 0x809A62B0: not read further (by use): calls fn_8006CF10, eb_a67f0, ActivePhysics_InitWithStruct, ActivePhysics_AddToList, eb_a6b50, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3; fields + 96, + 172, + 258, + 1280, + 1632, + 1636, + 1640, + 1644 */
 static void eb_a62b0(GM_CTX) {
     I2_FN(0x809A62B0u);
     R(4) = 227;
@@ -3413,7 +3413,7 @@ static void eb_a6560(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809A6590: probably the model's matrix (setDrawMatrix / calcWorld); calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 1704 (by use) */
+/* 0x809A6590: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 1704 (by use) */
 static void eb_calcModel_6590(GM_CTX) {
     I2_FN(0x809A6590u);
     gptr sp = gm_frame_sp;
@@ -3611,7 +3611,7 @@ static void eb_createModel_67f0(GM_CTX) {
     BL(0x809A68E8u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
 }
 
-/* 0x809A6910: not read further (by use): calls fn; fields + 840, + 1672, + 1676, + 1692 */
+/* 0x809A6910: not read further (by use): calls fn_80078470; fields + 840, + 1672, + 1676, + 1692 */
 static void eb_a6910(GM_CTX) {
     R(4) = gm_u32(R(3) + 1692);
     if (CMPS(R(4), 0) != 0) {
@@ -3721,7 +3721,7 @@ static void eb_a6a50(GM_CTX) {
     }
 }
 
-/* 0x809A6B20: not read further (by use): calls fn */
+/* 0x809A6B20: not read further (by use): calls fn_80097EA0 */
 static void eb_a6b20(GM_CTX) {
     I2_FN(0x809A6B20u);
     BL(0x809A6B30u, hle_fn_80097EA0);
@@ -3742,7 +3742,7 @@ static void eb_a6b50(GM_CTX) {
     gm_set_u8(R(3) + 1747, (uint8_t)R(0));
 }
 
-/* 0x809A6B80: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A6B80: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E6C0 */
 static void eb_a6b80(GM_CTX) {
     I2_FN(0x809A6B80u);
     R(3) = (int8_t)R(4);
@@ -3752,7 +3752,7 @@ static void eb_a6b80(GM_CTX) {
     }
 }
 
-/* 0x809A6BB0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A6BB0: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E7C0 */
 static void eb_a6bb0(GM_CTX) {
     I2_FN(0x809A6BB0u);
     NV_R(31, 0);
@@ -3773,7 +3773,7 @@ static void eb_a6bb0(GM_CTX) {
     }
 }
 
-/* 0x809A6C20: not read further (by use): calls getPlayer__9daPyMng_cFi, fn */
+/* 0x809A6C20: not read further (by use): calls getPlayer__9daPyMng_cFi, fn_8013E630 */
 static void eb_a6c20(GM_CTX) {
     I2_FN(0x809A6C20u);
     gptr sp = gm_frame_sp;
@@ -3814,7 +3814,7 @@ static void eb_a6c20(GM_CTX) {
     R(3) = R(26);
 }
 
-/* 0x809A6CD0: not read further (by use): calls getPlayer__9daPyMng_cFi, eb_a6c20, fn; fields + 96, + 840, + 1660, + 1664, + 1758 */
+/* 0x809A6CD0: not read further (by use): calls getPlayer__9daPyMng_cFi, eb_a6c20, fn_8013E630, fn_80170A00; fields + 96, + 840, + 1660, + 1664, + 1758 */
 static void eb_a6cd0(GM_CTX) {
     I2_FN(0x809A6CD0u);
     gptr sp = gm_frame_sp;
@@ -4018,7 +4018,7 @@ static void eb_a6fa0(GM_CTX) {
     R(11) = sp + 32;
 }
 
-/* 0x809A7040: not read further (by use): calls eb_a6b80, getPlayer__9daPyMng_cFi, fn, removeFromList__13ActivePhysicsFv, eb_a7320, getDamageScore__10dEnCombo_cCFv; fields + 96 */
+/* 0x809A7040: not read further (by use): calls eb_a6b80, getPlayer__9daPyMng_cFi, fn_8013E5C0, removeFromList__13ActivePhysicsFv, eb_a7320, getDamageScore__10dEnCombo_cCFv; fields + 96 */
 static void eb_a7040(GM_CTX) {
     I2_FN(0x809A7040u);
     gptr sp = gm_frame_sp;
@@ -4181,7 +4181,7 @@ static void eb_setAnim_7280(GM_CTX) {
     gm_set_u32(R(29) + 1688, R(30));
 }
 
-/* 0x809A7320: not read further (by use): calls fn; fields + 911 */
+/* 0x809A7320: not read further (by use): calls fn_800A77A0; fields + 911 */
 static void eb_a7320(GM_CTX) {
     I2_FN(0x809A7320u);
     gptr sp = gm_frame_sp;
@@ -4346,7 +4346,7 @@ static void eb_a7470(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809A75B0: not read further (by use): calls fn; fields + 1760 */
+/* 0x809A75B0: not read further (by use): calls fn_80097B30; fields + 1760 */
 static void eb_a75b0(GM_CTX) {
     I2_FN(0x809A75B0u);
     NV_R(31, R(3));
@@ -4368,7 +4368,7 @@ static void eb_a75b0(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809A7620: not read further (by use): calls fn, SmoothRotation__FPsss; fields + 256, + 840 */
+/* 0x809A7620: not read further (by use): calls fn_801611C0, SmoothRotation__FPsss; fields + 256, + 840 */
 static void eb_a7620(GM_CTX) {
     I2_FN(0x809A7620u);
     gptr sp = gm_frame_sp;
@@ -4398,7 +4398,7 @@ static void eb_a7620(GM_CTX) {
     st16(base, (R(30) + AC_ANGLE_X), R(0));
 }
 
-/* 0x809A76B0: not read further (by use): calls fn, eb_a7620, eb_a7470, HandleXSpeed, UpdateObjectPosBasedOnSpeedValues_real; fields + 232, + 236, + 1762 */
+/* 0x809A76B0: not read further (by use): calls fn_80170A00, eb_a7620, eb_a7470, HandleXSpeed, UpdateObjectPosBasedOnSpeedValues_real; fields + 232, + 236, + 1762 */
 static void eb_a76b0(GM_CTX) {
     I2_FN(0x809A76B0u);
     gptr sp = gm_frame_sp;
@@ -4444,7 +4444,7 @@ static void eb_a76b0(GM_CTX) {
     BL(0x809A7758u, hle_UpdateObjectPosBasedOnSpeedValues_real);
 }
 
-/* 0x809A7770: not read further (by use): calls CalculateDistanceFromActorsNextPosToFurthestPlayer, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3, eb_a7620, fn, UpdateObjectPosBasedOnSpeedValues_real; fields + 172, + 176, + 180, + 208, + 212, + 216, + 840 */
+/* 0x809A7770: not read further (by use): calls CalculateDistanceFromActorsNextPosToFurthestPlayer, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3, eb_a7620, fn_80170A00, UpdateObjectPosBasedOnSpeedValues_real; fields + 172, + 176, + 180, + 208, + 212, + 216, + 840 */
 static void eb_a7770(GM_CTX) {
     I2_FN(0x809A7770u);
     gptr sp = gm_frame_sp;
@@ -4524,7 +4524,7 @@ static void eb_a7770(GM_CTX) {
     }
 }
 
-/* 0x809A78D0: not read further (by use): calls eb_a7620, fn, UpdateObjectPosBasedOnSpeedValues_real; fields + 1648, + 1652 */
+/* 0x809A78D0: not read further (by use): calls eb_a7620, fn_80170A00, UpdateObjectPosBasedOnSpeedValues_real; fields + 1648, + 1652 */
 static void eb_a78d0(GM_CTX) {
     I2_FN(0x809A78D0u);
     gptr sp = gm_frame_sp;
@@ -5834,7 +5834,7 @@ static void ebg_a9190(GM_CTX) {
     }
 }
 
-/* 0x809A9240: not read further (by use): calls search__7fBase_cFUi, ebg_a8e10, fn_3_65BF0, CosFIdx__Q24nw4r4mathFf, SinFIdx__Q24nw4r4mathFf, fn; fields + 172, + 176, + 180, + 256, + 258, + 260, + 4436, + 4440 */
+/* 0x809A9240: not read further (by use): calls search__7fBase_cFUi, ebg_a8e10, fn_3_65BF0, CosFIdx__Q24nw4r4mathFf, SinFIdx__Q24nw4r4mathFf, fn_8015F140; fields + 172, + 176, + 180, + 256, + 258, + 260, + 4436, + 4440 */
 static void ebg_a9240(GM_CTX) {
     I2_FN(0x809A9240u);
     gptr sp = gm_frame_sp;
@@ -6702,7 +6702,7 @@ static void enb_aa520(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809AA530: not read further (by use): calls calc__9dBg_ctr_cFv, cvtSndObjctPos__6dAudioFRC7mVec3_c, fn, checkZoneBoundaries__13dStageActor_cFUi; fields + 0, + 96, + 916 */
+/* 0x809AA530: not read further (by use): calls calc__9dBg_ctr_cFv, cvtSndObjctPos__6dAudioFRC7mVec3_c, fn_80199390, checkZoneBoundaries__13dStageActor_cFUi; fields + 0, + 96, + 916 */
 static void enb_aa530(GM_CTX) {
     I2_FN(0x809AA530u);
     gptr sp = gm_frame_sp;
@@ -6770,7 +6770,7 @@ static void enb_aa610(GM_CTX) {
     }
 }
 
-/* 0x809AA680: not read further (by use): calls fn; fields + 260, + 1856, + 1860 */
+/* 0x809AA680: not read further (by use): calls fn_8016F130; fields + 260, + 1856, + 1860 */
 static void enb_aa680(GM_CTX) {
     I2_FN(0x809AA680u);
     gptr sp = gm_frame_sp;
@@ -6799,7 +6799,7 @@ static void enb_aa680(GM_CTX) {
     { ctx->lr = 0x809AA6F0u; ppc_call_indirect(ctx, base, ctx->ctr); }
 }
 
-/* 0x809AA710: not read further (by use): calls fn; fields + 260, + 2156 */
+/* 0x809AA710: not read further (by use): calls fn_8016F130; fields + 260, + 2156 */
 static void enb_aa710(GM_CTX) {
     I2_FN(0x809AA710u);
     gptr sp = gm_frame_sp;
@@ -6825,7 +6825,7 @@ static void enb_aa710(GM_CTX) {
     { ctx->lr = 0x809AA774u; ppc_call_indirect(ctx, base, ctx->ctr); }
 }
 
-/* 0x809AA790: probably the model's matrix (setDrawMatrix / calcWorld); calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 1572, + 1574, + 1576 (by use) */
+/* 0x809AA790: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 1572, + 1574, + 1576 (by use) */
 static void enb_calcModel_a790(GM_CTX) {
     I2_FN(0x809AA790u);
     gptr sp = gm_frame_sp;
@@ -6882,7 +6882,7 @@ static void enb_calcModel_a790(GM_CTX) {
     BL(0x809AA86Cu, hle_calcWorld__Q23m3d5mdl_cFb);
 }
 
-/* 0x809AA880: probably the model's matrix (setDrawMatrix / calcWorld); calls fn, PSMTXTrans, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d, calcWorld__Q23m3d5mdl_cFb; fields + 172, + 176, + 256, + 258, + 260, + 840 (by use) */
+/* 0x809AA880: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d, calcWorld__Q23m3d5mdl_cFb; fields + 172, + 176, + 256, + 258, + 260, + 840 (by use) */
 static void enb_calcModel_a880(GM_CTX) {
     I2_FN(0x809AA880u);
     gptr sp = gm_frame_sp;
@@ -7347,7 +7347,7 @@ static void eb2_ab210(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809AB3B0: probably the model set up (the frame heap, RetrieveFileFromArc, GetResMdl ..); calls createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl, _Z19RetrieveFileFromArcPvPcS0_, GetResMdl__Q34nw4r3g3d7ResFileCFPCc, fn, sub_80064BF0__Q23m3d5mdl_cFv, adjustFrmHeap__16dHeapAllocator_cFv (by use) */
+/* 0x809AB3B0: probably the model set up (the frame heap, RetrieveFileFromArc, GetResMdl ..); calls createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl, _Z19RetrieveFileFromArcPvPcS0_, GetResMdl__Q34nw4r3g3d7ResFileCFPCc, fn_8016A3A0, sub_80064BF0__Q23m3d5mdl_cFv, adjustFrmHeap__16dHeapAllocator_cFv (by use) */
 static void eb2_createModel_b3b0(GM_CTX) {
     I2_FN(0x809AB3B0u);
     gptr sp = gm_frame_sp;
@@ -7384,7 +7384,7 @@ static void eb2_createModel_b3b0(GM_CTX) {
     BL(0x809AB444u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
 }
 
-/* 0x809AB460: not read further (by use): calls checkWater__5dBc_cFffUcPf, Delete__7fBase_cFv, abs, cvtSndObjctPos__6dAudioFRC7mVec3_c, fn, setWaterInWave__5dBg_cFffUc ..; fields + 0, + 96, + 172, + 176, + 236, + 256, + 911, + 916 */
+/* 0x809AB460: not read further (by use): calls checkWater__5dBc_cFffUcPf, Delete__7fBase_cFv, abs, cvtSndObjctPos__6dAudioFRC7mVec3_c, fn_801995A0, setWaterInWave__5dBg_cFffUc ..; fields + 0, + 96, + 172, + 176, + 236, + 256, + 911, + 916 */
 static void eb2_ab460(GM_CTX) {
     I2_FN(0x809AB460u);
     gptr sp = gm_frame_sp;
@@ -7752,7 +7752,7 @@ static void eb2_ab960(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809AB990: not read further (by use): calls fn */
+/* 0x809AB990: not read further (by use): calls fn_800DAED0 */
 static void eb2_ab990(GM_CTX) {
     I2_FN(0x809AB990u);
     R(3) = R(3) + 1400;
@@ -7760,7 +7760,7 @@ static void eb2_ab990(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809AB9C0: probably the model's matrix (setDrawMatrix / calcWorld); calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
+/* 0x809AB9C0: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
 static void eb2_calcModel_b9c0(GM_CTX) {
     I2_FN(0x809AB9C0u);
     gptr sp = gm_frame_sp;
@@ -8587,7 +8587,7 @@ static void eb2_thunk_ac6e0(GM_CTX) {
     hle_fn_3_8BF0(ctx, base); return;
 }
 
-/* 0x809AC6F0: not read further (by use): calls __dt__13BasicColliderFv, fn, __dt__16dHeapAllocator_cFv, __dt__5dEn_cFv, _Z17FreeFromGameHeap1Pv */
+/* 0x809AC6F0: not read further (by use): calls __dt__13BasicColliderFv, fn_8016A340, __dt__16dHeapAllocator_cFv, __dt__5dEn_cFv, _Z17FreeFromGameHeap1Pv */
 static void eb2_ac6f0(GM_CTX) {
     I2_FN(0x809AC6F0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9182,7 +9182,7 @@ static void eb3_build(GM_CTX) {
     R(3) = R(27);
 }
 
-/* 0x809AD210: not read further (by use): calls checkBg__5dBc_cFffUcUcUl, Delete__7fBase_cFv, fn, eb3_ad3a0, ActivePhysics_InitWithStruct, ActivePhysics_AddToList ..; fields + 4, + 96, + 172, + 176, + 256, + 258, + 260, + 911 */
+/* 0x809AD210: not read further (by use): calls checkBg__5dBc_cFffUcUcUl, Delete__7fBase_cFv, fn_800CD250, eb3_ad3a0, ActivePhysics_InitWithStruct, ActivePhysics_AddToList ..; fields + 4, + 96, + 172, + 176, + 256, + 258, + 260, + 911 */
 static void eb3_ad210(GM_CTX) {
     I2_FN(0x809AD210u);
     R(5) = 2137;
@@ -9685,7 +9685,7 @@ static void eb3_ad9a0(GM_CTX) {
     BL(0x809ADA70u, hle_fn_3_ACD0);
 }
 
-/* 0x809ADAA0: not read further (by use): calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 912, + 916 */
+/* 0x809ADAA0: not read further (by use): calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 912, + 916 */
 static void eb3_adaa0(GM_CTX) {
     I2_FN(0x809ADAA0u);
     gptr sp = gm_frame_sp;
@@ -9846,7 +9846,7 @@ static void eb3_adcd0(GM_CTX) {
     }
 }
 
-/* 0x809ADD60: not read further (by use): calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 912, + 1872 */
+/* 0x809ADD60: not read further (by use): calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 912, + 1872 */
 static void eb3_add60(GM_CTX) {
     I2_FN(0x809ADD60u);
     gptr sp = gm_frame_sp;
@@ -9940,7 +9940,7 @@ static void eb3_add60(GM_CTX) {
     }
 }
 
-/* 0x809ADEF0: not read further (by use): calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn */
+/* 0x809ADEF0: not read further (by use): calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn_8016F130 */
 static void eb3_adef0(GM_CTX) {
     I2_FN(0x809ADEF0u);
     gptr sp = gm_frame_sp;
@@ -9954,7 +9954,7 @@ static void eb3_adef0(GM_CTX) {
     BL(0x809ADF20u, hle_fn_8016F130);
 }
 
-/* 0x809ADF40: not read further (by use): calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn */
+/* 0x809ADF40: not read further (by use): calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn_8016F130 */
 static void eb3_adf40(GM_CTX) {
     I2_FN(0x809ADF40u);
     gptr sp = gm_frame_sp;
@@ -9968,7 +9968,7 @@ static void eb3_adf40(GM_CTX) {
     BL(0x809ADF70u, hle_fn_8016F130);
 }
 
-/* 0x809ADF90: not read further (by use): calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn */
+/* 0x809ADF90: not read further (by use): calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn_8016F130 */
 static void eb3_adf90(GM_CTX) {
     I2_FN(0x809ADF90u);
     gptr sp = gm_frame_sp;
@@ -10024,7 +10024,7 @@ static void eb3_adfe0(GM_CTX) {
     BL(0x809AE08Cu, hle_playerCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
 }
 
-/* 0x809AE0B0: not read further (by use): calls usedForDeterminingStatePress_or_playerCollision, fn, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics */
+/* 0x809AE0B0: not read further (by use): calls usedForDeterminingStatePress_or_playerCollision, fn_800A0FB0, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics */
 static void eb3_ae0b0(GM_CTX) {
     I2_FN(0x809AE0B0u);
     R(6) = 0;
@@ -11777,7 +11777,7 @@ static void ebk_b0230(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809B0290: probably the model's matrix (setDrawMatrix / calcWorld); calls fn, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 1124, + 1128 (by use) */
+/* 0x809B0290: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 1124, + 1128 (by use) */
 static void ebk_calcModel_290(GM_CTX) {
     I2_FN(0x809B0290u);
     gptr sp = gm_frame_sp;
@@ -11842,7 +11842,7 @@ static void ebk_calcModel_290(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809B03A0: not read further (by use): calls fn; fields + 1552 */
+/* 0x809B03A0: not read further (by use): calls fn_80076FB0; fields + 1552 */
 static void ebk_b03a0(GM_CTX) {
     I2_FN(0x809B03A0u);
     R(4) = ld16(base, (R(3) + 1552));
@@ -11891,7 +11891,7 @@ static void ebk_b03e0(GM_CTX) {
     }
 }
 
-/* 0x809B04A0: not read further (by use): calls usedForDeterminingStatePress_or_playerCollision, fn; fields + 96 */
+/* 0x809B04A0: not read further (by use): calls usedForDeterminingStatePress_or_playerCollision, fn_800A0FB0; fields + 96 */
 static void ebk_b04a0(GM_CTX) {
     I2_FN(0x809B04A0u);
     R(6) = 0;
@@ -12297,7 +12297,7 @@ static void ebk_b0bd0(GM_CTX) {
     { ppc_call_indirect(ctx, base, ctx->ctr); return; }
 }
 
-/* 0x809B0BE0: not read further (by use): calls fn; fields + 1532, + 1536, + 1540, + 1544 */
+/* 0x809B0BE0: not read further (by use): calls fn_8005E530, fn_8005E540, fn_8005E550, fn_8005E560, fn_8005E590, fn_8005E570; fields + 1532, + 1536, + 1540, + 1544 */
 static void ebk_b0be0(GM_CTX) {
     I2_FN(0x809B0BE0u);
     gptr sp = gm_frame_sp;
@@ -12431,7 +12431,7 @@ static void ebk_b0dd0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x809B0E40: not read further (by use): calls fn; fields + 1556 */
+/* 0x809B0E40: not read further (by use): calls fn_800D8B00; fields + 1556 */
 static void ebk_b0e40(GM_CTX) {
     R(4) = 0x80430000u;
     R(0) = gm_u8(R(3) + 1556);
