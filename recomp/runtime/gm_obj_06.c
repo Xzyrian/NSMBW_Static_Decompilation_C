@@ -4342,7 +4342,7 @@ static void in_effect_25c0(GM_CTX) {
             return;
         }
         R(3) = R(30);
-        BL(0x80802660u, fn_8004A210);
+        BL(0x80802660u, hle_fn_8004A210);
         R(3) = R(31);
         R(4) = R(30);
         BL(0x8080266Cu, hle_fn_2_95140);
@@ -4691,7 +4691,7 @@ static void in_2c10(GM_CTX) {
     R(5) = 0x80930000u;
     R(3) = R(4);
     LFS(1, F_0_7520);
-    fn_8004A350(ctx, base); return;
+    hle_fn_8004A350(ctx, base); return;
     R(12) = gm_u32(R(4) + 96);
     R(3) = R(4);
     R(12) = gm_u32(R(12) + 576);
@@ -4744,7 +4744,7 @@ static void in_effect_2c60(GM_CTX) {
     }
     FU(1) = FU(31);
     R(3) = R(30);
-    BL(0x80802CC8u, fn_8004A350);
+    BL(0x80802CC8u, hle_fn_8004A350);
 }
 
 /* 0x80802D40: not read further (by use): calls fn_8004A350 */
@@ -4765,7 +4765,7 @@ static void in_2d40(GM_CTX) {
     R(5) = 0x80930000u;
     R(3) = R(4);
     LFS(1, F_0_7520);
-    fn_8004A350(ctx, base); return;
+    hle_fn_8004A350(ctx, base); return;
     R(12) = gm_u32(R(4) + 96);
     R(3) = R(4);
     R(12) = gm_u32(R(12) + 576);
