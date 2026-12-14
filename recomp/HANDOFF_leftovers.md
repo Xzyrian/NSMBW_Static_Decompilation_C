@@ -89,23 +89,22 @@ WM_TEST's doDelete - 300 rounds each over a scratch object.
 ## Verification
 
 The user's orig/ + disc, the common environment, a fresh nand/ per run, the committed build
-(Windows, zig cc), four runs at once. On this machine, under load, single isolated fields (the
-field before and after identical, field and frame numbers the same) differ between runs - also
-between two runs of the same binary (the control rows below). Every difference in the table is of
-that kind; no run diverged, and every run's last 200 fields are identical.
+(Windows, zig cc), two runs at once. (With four to fourteen at once on this busy machine,
+single isolated fields differed between runs - also between two runs of the same binary; with two
+at once those are gone.)
 
 **Strict A/B** - native vs `RT_GM_VERIFY=orig:<all 28>`:
 
-| input | fields compared | different (all isolated) |
+| input | fields compared | different |
 |---|---|---|
-| s_stock_quicksave | 39,768 | 6 |
-| s_stock_1-1 | 30,004 | 1 |
-| d_no_input (MD_CAMERA) | 20,211 | 3 |
-| the goal recipe | 17,253 | 0 |
-| 1-1, `RT_TEST_SPAWN` DTEST (x_mixed.txt) | 12,089 | 4 (an earlier run: 8,846, 0) |
-| s_stock_1-1, `RT_TEST_WMACTOR` WM_TEST / WM_TEST2 | 20,695 | 7 |
-| control: native vs native, d_no_input | 8,059 | 7 |
-| control: orig vs orig, d_no_input | 8,051 | 5 |
+| s_stock_quicksave | 90,305 | 0 |
+| s_stock_1-1 | 59,717 | 0 |
+| d_no_input (MD_CAMERA) | 44,490 | 0 |
+| the goal recipe (to 1-2) | 48,777 | 0 |
+| 1-1, `RT_TEST_SPAWN` DTEST (x_mixed.txt) | 24,562 | 0 |
+| s_stock_1-1, `RT_TEST_WMACTOR` WM_TEST / WM_TEST2 | 40,409 | 0 |
+| control: native vs native, d_no_input | 53,268 | 0 |
+| control: orig vs orig, d_no_input | 53,969 | 0 |
 
 **Reach** (`RT_GM_VERIFY=count:<all 28>`): **27 of the 28** - the stock inputs reach the two static inits; d_no_input all 11 of
 MD_CAMERA (execute 10,191 calls); the DTEST spawn run all 9; the WM_TEST run 7 of 8. Unreached:
@@ -150,6 +149,5 @@ Strict A/B identical on quicksave / 1-1 / no input / goal and the DTEST and WM_T
    the process with ExitProcess (rt_plat_win.c plat_quit), so a Windows run prints no report. The
    reach, register-verify and self-test numbers above come from a local build whose plat_quit
    called exit(0) instead (not committed; the game code is the same).
-4. The last noise-control and spawn reruns were stopped: the parallel runs overloaded the user's
-   PC. Rerun on a quieter machine (Linux) if exact zeros are wanted.
-3. Class fields beyond the named ones stay numeric.
+4. Run the A/B at most two at a time on a shared machine: with more, load noise shows up as
+   isolated single-field differences (see Verification).
