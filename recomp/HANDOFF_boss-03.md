@@ -1,6 +1,6 @@
 # HANDOFF: stage 6, boss-03 (the bosses EN_BOSS_IGGY .. EN_BOSS_KOOPA)
 
-Branch `stage6/boss-03`, from `stage6/boss-02` with main_working ec055b2 merged in: merge the earlier boss rows first, or this one brings them.
+Branch `stage6/boss-03`, from `stage6/boss-02` with main_working 8b86829 merged in: merge the earlier boss rows first, or this one brings them.
 
 ## Extents
 
