@@ -6430,7 +6430,7 @@ static void lb_mvtB27C_dtor(GM_CTX) {
     R(3) = R(4);
     R(4) = R(31);
     R(5) = 30;
-    BL(0x8085593Cu, fn_800542C0);
+    BL(0x8085593Cu, hle_fn_800542C0);
 }
 
 /* 0x808559D0: a member's virtual (its vtable 0x8096B27C + 0xC) (by use) */

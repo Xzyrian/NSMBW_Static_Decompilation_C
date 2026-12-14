@@ -2755,7 +2755,7 @@ static void sc_initializeState_No1PlayerKiMe(GM_CTX) {
                 BL(0x807AE950u, hle_getPlayer__9daPyMng_cFi);
                 if (CMPS(R(3), 0) != 0) {
                     R(4) = 2;
-                    BL(0x807AE960u, setAnimePlayStandardType__10daPlBase_cFi_80052290);
+                    BL(0x807AE960u, hle_setAnimePlayStandardType__10daPlBase_cFi);
                 }
             }
             NV_R(31, R(31) + 1);

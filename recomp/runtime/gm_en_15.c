@@ -7127,7 +7127,7 @@ static void rc_f3EE0(GM_CTX) {
                 R(3) = (uint32_t)(int8_t)R(3);
                 BL(0x80A940F4u, hle_getYoshi__9daPyMng_cFi);
             }
-            BL(0x80A940F8u, fn_80058170);
+            BL(0x80A940F8u, hle_fn_80058170);
             R(3) = R(29);
             BL(0x80A94100u, hle_fn_3_F14C0);
         } else {

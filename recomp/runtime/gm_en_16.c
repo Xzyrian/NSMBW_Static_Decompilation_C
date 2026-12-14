@@ -14841,7 +14841,7 @@ static void sc_fA330(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(29);
-            BL(0x80AAA414u, fn_80058170);
+            BL(0x80AAA414u, hle_fn_80058170);
             R(3) = gm_u8(R(31) + 1730);
             R(3) = (uint32_t)(int8_t)R(3);
             BL(0x80AAA420u, getRemotePlayer__6dAudioFi_80069530);
