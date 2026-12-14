@@ -486,6 +486,8 @@ uint64_t g_perf_flush_ns; uint32_t g_perf_batches;
 static void gl_flush(void);
 static int gl_pending(void);
 static GLuint gc_lookup(int map, uint32_t *w, uint32_t *h);
+static int gl_tile_hd;
+static GLuint tile_hires(int i);
 
 /* ------------------------------------------------------------------ textures */
 /* texture filtering (options menu): 0 nearest, 1 bilinear (as the game asks), 2..5 anisotropic
@@ -668,6 +670,7 @@ static int gl_init(void) {
     gl_filter = rt_setting("texture_filter", 1); if (gl_filter < 0 || gl_filter > 5) gl_filter = 1;
     gl_apply_filter();
     gl_lt_hd = rt_setting("light_texture_hd", 1) != 0;
+    gl_tile_hd = rt_setting("animated_tiles_hd", 1) != 0;
     shader_precompile_start();
     return 1;
 }
@@ -830,7 +833,8 @@ static int gl_build_state(glstate *st) {
         if (ws > 2) ws = 0; if (wt > 2) wt = 0;
         uint32_t tw, th; GLuint gt = gc_lookup(map, &tw, &th);
         int hd = 0;
-        if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h; }
+        if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h;
+                   if (!hd) { GLuint hr = tile_hires((int)(t - texcache)); if (hr) gt = hr; } }   /* (with its EFB copies at the internal resolution) */
         st->tex[s] = gt; st->smp[s] = hd ? gl_samplers_hd[ws][wt] : gl_samplers[ws][wt][lin];
         u->mapdim[s * 2] = (GLint)tw; u->mapdim[s * 2 + 1] = (GLint)th;
     }
@@ -1248,9 +1252,65 @@ static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int 
     m[0] = 'G'; m[1] = 'L'; m[2] = 'C'; m[3] = 'P'; m[4] = e->tag >> 24; m[5] = e->tag >> 16; m[6] = e->tag >> 8; m[7] = e->tag;
 }
 
+/* ------------------------------------------------------------------ textures with EFB copies at the internal resolution
+ * Some EFB copies go into part of a bigger texture (animated tiles: NSMBW draws each frame of the
+ * coin, ... into the EFB and copies it into its place in the tileset, with the tileset's row
+ * stride). gl_copy_into_texture blits those into the tileset's GL texture. That texture has the
+ * game's size, so at render_scale N the copy (N times the size in the EFB) was shrunk to 1x and
+ * the tile then magnified N times on screen: blurry coins. With settings.ini animated_tiles_hd = 1
+ * (the default) a texture that receives such a copy gets a second GL texture at N times its size
+ * (at most TILE_HD_MAX_SIZE a side): first the 1x texture enlarged with the filter it is drawn
+ * with - bilinear (nearest with texture_filter 0), so its other tiles look as before - then every
+ * copy blitted into it 1:1; draws of that texture use it. GPU only: RAM keeps the tileset's own
+ * bytes, as before. Re-decoding the texture (new bytes in RAM) or another render_scale or
+ * texture_filter drops it until the next copy. 0 = copies at the game's size (the old picture). */
+#define TILE_HD_MAX_SIZE 4096         /* largest side of a texture at the internal resolution (64 MB in RGBA8) */
+static int gl_tile_hd = 1;            /* settings.ini animated_tiles_hd */
+typedef struct { GLuint tex; uint64_t ver; int for_scale, scale, nearest, mips, mipdirty; } gltexhi;
+static gltexhi gltexhis[TEXCACHE];    /* (per texcache slot; ver = the texture version it was made from, 0 = none) */
+/* the internal-resolution texture of texcache slot i, if there is a current one (and its mipmaps
+   brought up to date), else 0 */
+static GLuint tile_hires(int i) {
+    gltexhi *h = &gltexhis[i]; texent *t = &texcache[i];
+    if (!gl_tile_hd || !h->ver || h->ver != t->ver || h->for_scale != gl_scale || h->nearest != (gl_filter == 0)) return 0;
+    int want = gl_filter >= 2;
+    if (want != h->mips || (want && h->mipdirty)) {
+        gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
+        if (want != h->mips) { glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, want ? 1000 : 0); h->mips = want; }
+        if (want) glGenerateMipmap(GL_TEXTURE_2D);
+        h->mipdirty = 0;
+    }
+    return h->tex;
+}
+/* make (or remake) slot i's internal-resolution texture from its 1x GL texture g; 0 = can't */
+static int tile_hires_make(int i, GLuint g) {
+    gltexhi *h = &gltexhis[i]; texent *t = &texcache[i];
+    int H = gl_scale; while (H > 1 && (t->w * H > TILE_HD_MAX_SIZE || t->h * H > TILE_HD_MAX_SIZE)) H--;
+    if (H <= 1) return 0;
+    gl_flush();
+    while (glGetError()) {}
+    if (!h->tex) glGenTextures(1, &h->tex);
+    gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)(t->w * H), (GLsizei)(t->h * H), 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    if (glGetError()) { h->ver = 0; static int logged; if (logged++ < 4) rt_log("gl", "no room for %08X at %dx: its EFB copies stay at 1x", t->addr, H); return 0; }
+    static GLuint rfbo, dfbo; if (!rfbo) { glGenFramebuffers(1, &rfbo); glGenFramebuffers(1, &dfbo); }
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, rfbo); glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g, 0);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dfbo); glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, h->tex, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glBlitFramebuffer(0, 0, (GLint)t->w, (GLint)t->h, 0, 0, (GLint)(t->w * H), (GLint)(t->h * H), GL_COLOR_BUFFER_BIT, gl_filter == 0 ? GL_NEAREST : GL_LINEAR);
+    glEnable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+    gls.valid = 0;
+    h->ver = t->ver; h->for_scale = gl_scale; h->scale = H; h->nearest = gl_filter == 0; h->mips = 0; h->mipdirty = 1;
+    { static int logged; if (logged++ < 8) rt_log("gl", "texture %08X %ux%u receives EFB copies: kept at %dx (%ux%u)", t->addr, t->w, t->h, H, t->w * H, t->h * H); }
+    return 1;
+}
+
 /* An EFB copy into part of a texture we already have on the GPU (animated tiles: each frame of
    an animation is drawn into the EFB and copied into its place in the tileset, with the
-   tileset's row stride): blit it straight into that GL texture. No read-back, so no stall.
+   tileset's row stride): blit it straight into that GL texture (or its internal-resolution one,
+   above). No read-back, so no stall.
    RAM keeps the tileset's original bytes, which the band check then sees as unchanged.
    Returns 0 when there is no such texture (the caller copies through RAM). */
 static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int stride_bytes) {
@@ -1270,16 +1330,18 @@ static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int
         uint32_t blk = (d - a) / bpb; int x = (int)(blk % bpr) * tw, y = (int)(blk / bpr) * th;
         if (x + w > (int)t->w || y + h > (int)t->h) return 0;
         gl_flush();
+        GLuint dtex = g->tex; int H = 1;
+        if (gl_tile_hd && gl_scale > 1 && (tile_hires(i) || tile_hires_make(i, g->tex))) { dtex = gltexhis[i].tex; H = gltexhis[i].scale; gltexhis[i].mipdirty = 1; }
         static GLuint fbo; if (!fbo) glGenFramebuffers(1, &fbo);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g->tex, 0);
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dtex, 0);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, gl_fbo);
         glDisable(GL_SCISSOR_TEST);
         glBlitFramebuffer(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, (sx + w) * gl_scale, (EFB_H - sy) * gl_scale,
-                          x, y + h, x + w, y, GL_COLOR_BUFFER_BIT, GL_LINEAR);   /* (rows flipped: texture row 0 = top) */
+                          x * H, (y + h) * H, (x + w) * H, y * H, GL_COLOR_BUFFER_BIT, H == gl_scale ? GL_NEAREST : GL_LINEAR);   /* (rows flipped: texture row 0 = top) */
         glEnable(GL_SCISSOR_TEST);
         glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
-        if (gl_filter >= 2) { gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex; glGenerateMipmap(GL_TEXTURE_2D); }
+        if (H == 1 && gl_filter >= 2) { gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex; glGenerateMipmap(GL_TEXTURE_2D); }
         gls.valid = 0;
         return 1;
     }

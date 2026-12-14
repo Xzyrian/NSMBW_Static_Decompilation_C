@@ -1,4 +1,9 @@
-# HANDOFF fix/light-textures - blocky shading on 3D models at render_scale > 1
+# HANDOFF fix/light-textures - blocky shading on 3D models, blurry coins at render_scale > 1
+
+Two renderer bugs of the same family: an EFB copy the GL renderer held at the Wii's size while
+the picture is rendered N times larger. Part 1 (below): the blocky lighting. **Part 2 (the
+user's second report, "coins look very low resolution / blurry"): the animated tiles** - coins,
+blue coins, ? blocks, brick blocks - section "Part 2" further down.
 
 **Result: found and fixed, in the OpenGL renderer only.** The blocks are EGG's light textures:
 each one is drawn from a 32 x 32 sphere normal map that the game samples with GX_NEAR, so at
@@ -8,6 +13,56 @@ from the same normal map computed at 32 N x 32 N - every pixel gets its own norm
 did on a Wii - on the GPU only. New setting `light_texture_hd` (settings.ini, default 1; 0 = the
 old picture). Nothing the game computes or reads back changes (checked: run.hash identical, and
 every EFB copy read back at 1x byte-identical with the setting on and off).
+
+# Part 2 - blurry coins (and ? blocks, brick blocks: every animated tile)
+
+**Result: found and fixed, GL renderer only.** Coins in a course are not drawn as models: the
+game (its tile animation manager) draws the spinning coin, the ? block, the brick block, the blue
+coin and the dashed outline into a 32 x 32 corner of the EFB each frame and copies each into its
+slot of the course's 1024 x 1024 RGB5A3 tileset - a copy into part of a bigger texture (row stride
+= the tileset's). The tiles are then drawn from the tileset. The port's GPU path for such copies
+(`gl_copy_into_texture`, rt_gxgl.inc) blitted the copy into the tileset's GL texture, which has
+the tileset's 1x size: at render_scale 4 the 128 x 128 picture was shrunk to 32 x 32 and the tile
+magnified 4x on screen - a 1x coin, smoothed. On a Wii (1x) the tile was 1:1, so sharp.
+
+Evidence (s_stock_1-1, 1-1, render_scale 1; title, render_scale 4):
+- RT_PIXTRACE on a coin pixel (frame 6,600, 157,262): the coin is a quad (prim 00) textured from
+  `map 0: 10332960 1024x1024 fmt 5` at u 0.94-0.96 - the tileset, not a model.
+- RT_COPYSTATS: `32x32 at 0,456 fmt 5 -> 10334860` (inside 10332960: block 248 of row 0 = x 992),
+  and its siblings at 10334760 (960,0), 10344760 (960,32), 10343860 / 960 / A60 (480 / 512 / 544, 32).
+- Dumping the copied regions as stored (frame 1,800 of the title, 4x;
+  `tile_regions_old_top_new_bottom.png` in `_stage6_coordination/light_textures/`): coin, coin,
+  blue coin, brick block, ? block, dashed outline - old 32 x 32, new 128 x 128.
+- In the course (s_stock_1-1 at render_scale 2 - llvmpipe draws the world map at 1 fps at 4x -
+  frame 6,400, the first coins / ? block / bricks of 1-1): `coins_1-1_render_scale2_old_top_new_bottom.png`,
+  `coins_zoom_render_scale2_...png` - the old coins are visibly soft, the new ones sharp; at 4x the
+  old ones are twice as soft again.
+- No other copy is held at 1x in the scenes checked (title, world map, 1-1's start): no
+  "read back to RAM" line at 4x; the world map's 640 x 456 copy and 1-1's 640 x 456 copy stay GPU
+  copies at the internal resolution (gl_copy_to_texture). The world map's item menu background is
+  a "half" copy, blurred by design.
+
+## The fix
+
+A texture that receives such a copy (at render_scale N > 1, `animated_tiles_hd = 1`, the default)
+gets a second GL texture N times its size (at most 4096 a side: `TILE_HD_MAX_SIZE`; 1024 x 1024 at
+4x = 4096 x 4096, 64 MB): first the 1x texture enlarged with the filter it is drawn with
+(bilinear; nearest with texture_filter 0), then every copy blitted into it 1:1 (GL_NEAREST at the
+full scale). Draws of that texture (gl_build_state's stage textures) bind it instead. Dropped and
+rebuilt at the next copy when the texture is re-decoded, render_scale or texture_filter changes;
+its mipmaps (texture_filter 2-5) are regenerated once when it is next drawn, not per copy. RAM is
+untouched (as before: the tileset's RAM keeps its own bytes). `animated_tiles_hd = 0` = the old
+path. Log: `[gl] texture 10332960 1024x1024 receives EFB copies: kept at 4x (4096x4096)`.
+
+The rest of the tileset (ground, grass: drawn from the same texture) is drawn from the enlarged
+copy: title frame 1,800 at 4x, old vs new: 9.6% of pixels differ, by 1-2 levels except 35 pixels
+(at most 13) - bilinear applied twice at the 1x texel centres; side by side it is the same picture.
+
+Verification: run.hash identical to main_working 1d2da74 again with both parts (the table in
+Part 1, second line of each input); Windows compile clean; animated_tiles_hd 0 / 1 differ only
+in the picture.
+
+# Part 1 - the light textures
 
 ## The cause, with the evidence
 
@@ -90,6 +145,8 @@ shaderkeys.bin like any other.
   |---|---|---|---|---|
   | d_no_input (400 s) | 24,452 fields | 23,471 | 23,471 | **0** |
   | s_stock_quicksave (~750 s; the save is near field 28,800) | 39,506 fields | 39,609 | 39,506 | **0** |
+  | d_no_input, both parts (Part 2's commit) | 28,504 | 28,288 | 28,288 | **0** |
+  | s_stock_quicksave, both parts | 41,544 | 41,222 | 41,222 | **0** |
 
   Old baselines in runs/ were not used.
 - Windows: `python3 -m ziglang cc -target x86_64-windows-gnu -O2 -w -Iruntime -Iout -c` of
@@ -109,12 +166,20 @@ shaderkeys.bin like any other.
 Also worth a look (not checked here): other lit models - the players, a world map, a player's
 bubble.
 
+Part 2 (coins): start a course (1-1: the coins and the ? block at the start) at render_scale 4 -
+coins, ? blocks and brick blocks are as sharp as the rest of the picture; `nsmbw_log.txt` has
+`[gl] texture ... receives EFB copies: kept at 4x (4096x4096)`. To compare: `animated_tiles_hd = 0`
+in settings.ini, restart - the soft coins are back.
+
 ## Files changed
 
 - `runtime/rt_gxgl.inc`: the light-texture section (lt_recognise, lt_hires, lt_key, the
   constants), the indirect maps bound before the program is chosen (gl_build_state), the shader
   generator's lookup for lt programs, `uLtS` (gluni.lts / glprog.u_lts).
-- `runtime/rt_core.c`: the `light_texture_hd` setting.
+- `runtime/rt_core.c`: the `light_texture_hd` and `animated_tiles_hd` settings.
+- `runtime/rt_gxgl.inc` (Part 2): the "textures with EFB copies at the internal resolution"
+  section (tile_hires, tile_hires_make, gltexhis), gl_copy_into_texture blits into it, the stage
+  textures bind it.
 - `HANDOFF_fix-light-textures.md` (this file).
 
 ## CHANGELOG entry (draft)
@@ -132,6 +197,14 @@ bubble.
     d_no_input and s_stock_quicksave. settings.ini `light_texture_hd` (default 1; 0 = as before).
     rt_gxgl.inc, rt_core.c. Details: HANDOFF_fix-light-textures.md.
 
+    Blurry coins (and ? blocks, brick blocks, blue coins - every animated tile): the game draws
+    each tile animation's frame into the EFB and copies it into the course's 1024 x 1024 tileset;
+    the GL renderer blitted that copy into the tileset's 1x GL texture, so at render_scale N the
+    tile was a 1x picture magnified N times. A texture that receives such copies now has a GL copy
+    at N times its size (at most 4096 a side): the 1x texture enlarged with its filter, the EFB
+    copies blitted into it 1:1, drawn instead of the 1x one. GPU only (RAM untouched as before);
+    run.hash identical. settings.ini `animated_tiles_hd` (default 1; 0 = as before).
+
 ## Open items
 
 - Verified on llvmpipe only: the user should look at it on Windows (steps above). The light
@@ -141,3 +214,14 @@ bubble.
 - Not in the Options menu (settings.ini only, read at start); the coordinator can add a row.
 - The models' own sampling of the light texture is the game's bilinear; nothing else in the
   lighting changed (per-vertex lighting, fog, the gradients).
+- Part 2: the enlarged tileset costs GPU memory - 64 MB for a 1024 x 1024 tileset at 4x (85 MB
+  with texture_filter 2-5's mipmaps, regenerated once a frame when a copy changed it). Above 4x
+  the tileset stays at 4096 (copies scaled down to it). Neither setting is in the Options menu.
+- Part 2: the tileset's other tiles are the 1x texture enlarged bilinearly and then sampled
+  bilinearly - the same picture to the eye (max 13 levels at 35 pixels of a title frame), not
+  bit-identical on screen. A tileset the game samples with GX_NEAR while texture_filter is 1-5
+  would be enlarged bilinearly (NSMBW's are bilinear).
+- Scenes checked for other 1x copies: the title, its opening, the world map, 1-1's start. Not
+  checked: castles / towers / airships / water levels, bosses, the ending - RT_COPYSTATS at
+  render_scale 4 lists each copy kind once; a "read back to RAM" line or a copy into a
+  texture would be the next suspect.
