@@ -2404,7 +2404,7 @@ static void rdc_9ee10(GM_CTX) {
             R(0) = ((int32_t)R(0) * 228);
             R(4) = R(31) + R(0);
             R(4) = R(4) + 1240;
-            BL(0x8089EF64u, fn_80050D40);
+            BL(0x8089EF64u, hle_fn_80050D40);
         }
     }
 }

@@ -8161,7 +8161,7 @@ static void ci_soundReady(GM_CTX) {
 static void ci_childReady(GM_CTX) {
     I2_FN(0x8091ED40u);
     R(3) = R(3) + CI_LAYOUT;
-    BL(0x8091ED54u, fn_4_4F630_80B6C080);
+    BL(0x8091ED54u, hle_fn_4_4F630);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;

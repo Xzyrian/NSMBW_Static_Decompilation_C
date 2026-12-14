@@ -1581,7 +1581,7 @@ static void jd_f91E0(GM_CTX) {
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 0)) {
             R(3) = R(30);
-            BL(0x80A39260u, fn_80049A40);
+            BL(0x80A39260u, hle_fn_80049A40);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 LFS(0, R(29) + 1444);

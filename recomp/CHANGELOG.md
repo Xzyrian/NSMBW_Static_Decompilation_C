@@ -6,6 +6,128 @@ without re-deriving it.
 
 ---
 
+## 2026-12-14 - Claude: the scheduled merge - boss-01 .. boss-05, dol-player-base, fix/light-textures, fix/profiler-stack-bounds and dol-scope merged
+
+Merged by the coordinator 12 hours after the user asked (a scheduled merge). The five boss rows
+(stacked, one worker), daPlBase_c (the first main-program row), the two renderer fixes, the
+profiler fix and the main program's survey. 2545 more functions native (boss 2200, the player's base class 345).
+
+- **Every REL module is now native but leftovers:** d_en_bossNP's five rows (2,200 functions)
+  finish the bosses; with them d_basesNP, d_enemiesNP, d_profileNP and d_en_bossNP are done but
+  for the `leftovers` row.
+- **The late-frame mistake again (nine, all boss rows):** they branched before the frame check was
+  required; each is now `GM_FRAME(n)`, and tools/gm_check_frames.py passes.
+- **Calls across rows:** boss-04's Koopa Jr. demos called three daPlBase_c methods by their
+  recompiled symbols (justFaceSpecificDirection, setAnimePlayWithAnimID, fn_80052220); with
+  dol-player-base they are listed, so the calls now use their `hle_` entries (11 calls).
+- **The player:** daPlBase_c (dol-player-base) is the first main-program row - verified on twelve
+  inputs (stock, the goal, pipes, a tower, a castle, a boss room, Yoshi, deaths).
+- **fix/light-textures** (the user's blocky shading on round models, and the blurry coins / ?
+  blocks they reported after): two GL-only fixes - the light textures drawn from a normal map at
+  the internal resolution, and animated tiles kept at the internal resolution; new settings
+  `light_texture_hd` and `animated_tiles_hd` (default 1). The game's memory is unaffected (every
+  copy read back is byte-identical); the worker checked it on Mesa's software OpenGL only - the
+  user's GPU check is open.
+- **fix/profiler-stack-bounds:** the profiler (`profile = 1`) crashed at start-up under Wine on an
+  Android device; the sampler now checks each unwind step against the thread's stack.
+- **dol-scope:** the main program's remaining game code surveyed - 7,278 functions to do in scope
+  (the game, EAD's libraries, the game's sound layer; the HOME Button Menu, the start-up code and
+  the SDK out of scope) - and 19 rows proposed (HANDOFF_dol-scope.md, tools/dol_scope.py,
+  tools/coverage/), added to ASSIGNMENTS.md.
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:@<all 21,376>`, 0
+differences): s_stock_quicksave 32,364 fields, the goal recipe 11,826, d_no_input 10,839, Roy's
+castle 8,682, the 3-tower climb 8,593 (the player lands on block 1 at y -4870 and climbs). The
+native runs are **identical to the 82017b4 baselines over their whole length**: s_stock_quicksave
+59,617 fields (qs_base2), d_no_input 27,830 (abb_d2), s_stock_1-1 34,421 (abb_s1_2) - so the
+baselines stay valid, and the renderer fixes change nothing the game computes (the headless runs
+use the software path: it still runs). `tools/gm_check_frames.py` (after the nine fixes) and
+`tools/check_jumptables.py` clean; the Windows compile of every changed file clean (rt_core,
+rt_plat_win, rt_gxrender with rt_gxgl.inc, gm_pl_base, gm_boss_01 .. 05). The boss and player
+workers' course runs, hooks, register verifies and self-tests are in their handoffs.
+
+---
+
+## 2026-12-14 - Claude: stage 6 - dol-player-base: daPlBase_c, the player's base class (345 functions)
+
+`runtime/gm_pl_base.c`: the rest of the unit d_a_player_base.cpp (0x800460D0-0x8005B39F) - the
+states None .. DemoControl and their actions (walk, jump, slip, hip attack, jump pads, fountains,
+clouds, the pipe / door / rail / goal / control demos), power and speed, background checks,
+collision, side limits, pressing, sounds and voices, the z position, the base versions of the
+232 virtuals it declares, the templates the unit emits (NMSndObject<N>'s sounds, the state managers'
+destructors) and the static initialiser. 134 moved out of the transliteration
+gm_d_player_conv.c, 211 were recompiled only. Register-exact, structured (no gotos); method names
+from the vtable and NSMBW-Decomp's source, fields from its class layout, the status IDs, the
+StateIDs from the static init. Directed test `RT_TEST_PLBASE` (the base class's queries on the
+live player). Verified: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input, the goal and eight course runs (pipes, a tower, a castle, a boss room, Yoshi, deaths) with RT_TEST_PLBASE; register verify 316 functions, only second-run artifacts (polls, the head angles and sound handles outside the object, the demo manager's player bits); self-test plbase 91 x 300, 0 different. HANDOFF_dol-player-base.md.
+
+---
+
+## 2026-12-13 - Claude: fix/light-textures - smooth lighting on 3D models at render_scale > 1
+
+The blocky shading on round models (the title screen's hills): EGG's light
+textures (EGG::LightTextureManager::drawAndCaptureTexture) are drawn from a 32 x 32 sphere normal
+map the game samples with GX_NEAR, so at render_scale N each normal filled an N x N block of the
+light texture (kept at the internal resolution) and the models magnified the blocks. The GL
+renderer now recognises that map by its content and draws the light textures from the same map
+computed at 32 N (each pixel its own normal, as on a Wii) - GPU only. The pixels the 1x
+read-backs take still fetch the game's own texels, so every EFB copy read back is
+byte-identical (all 28 copies of a title frame with RT_GLCPUCOPY); run.hash identical on
+d_no_input and s_stock_quicksave. settings.ini `light_texture_hd` (default 1; 0 = as before).
+rt_gxgl.inc, rt_core.c. Details: HANDOFF_fix-light-textures.md.
+
+Blurry coins (and ? blocks, brick blocks, blue coins - every animated tile): the game draws
+each tile animation's frame into the EFB and copies it into the course's 1024 x 1024 tileset;
+the GL renderer blitted that copy into the tileset's 1x GL texture, so at render_scale N the
+tile was a 1x picture magnified N times. A texture that receives such copies now has a GL copy
+at N times its size (at most 4096 a side): the 1x texture enlarged with its filter, the EFB
+copies blitted into it 1:1, drawn instead of the 1x one. GPU only (RAM untouched as before);
+run.hash identical. settings.ini `animated_tiles_hd` (default 1; 0 = as before).
+
+---
+
+## 2026-12-14 - Claude: fix/profiler-stack-bounds - the sampler checks it unwinds on the stack
+
+**With profile = 1, the build crashed at start-up under Wine with an x86 emulator** (an Android
+device: zink / Turnip): the sampler unwound the game thread from registers that weren't on its
+stack (a frame near address 0). Each unwind step now first checks the stack pointer - and the
+frame register in a function body that uses one - against the thread's stack (its TEB's
+StackLimit .. StackBase, kept on the running fiber); outside it the sample stops there and is
+counted ("callers not followed" in nsmbw_profile.txt). **Verified**: the Windows compile clean;
+the Linux A/B binary unchanged. HANDOFF_fix-profiler-stack-bounds.md.
+
+---
+
+## 2026-12-14 - Claude: stage 6 - the bosses EN_BOSS_CASTLE_IGGY .. EN_BOSS_CASTLE_LEMMY (boss-01)
+
+daEnBossCastleIggy_c, daEnBossCastleLarry_c and daEnBossCastleLemmy_c (d_en_bossNP, 0x80B1CBA0-0x80B26A2F) are native: 346 functions in gm_boss_01.c, structured, their states named from the StateIDs; 51 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 3 course runs.
+
+---
+
+## 2026-12-14 - Claude: stage 6 - the bosses EN_BOSS_CASTLE_LUDWIG .. EN_BOSS_CASTLE_WENDY (boss-02)
+
+daEnBossCastleLudwig_c, daEnBossCastleMorton_c, daEnBossCastleRoy_c and daEnBossCastleWendy_c (d_en_bossNP, 0x80B26A30-0x80B34EEF) are native: 376 functions in gm_boss_02.c, structured, their states named from the StateIDs; 51 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 3 course runs.
+
+---
+
+## 2026-12-14 - Claude: stage 6 - the bosses EN_BOSS_IGGY .. EN_BOSS_KOOPA (boss-03)
+
+daEnBossIggy_c, daEnBossKameck_c and daEnBossKoopa_c (d_en_bossNP, 0x80B34EF0-0x80B45F1F) are native: 403 functions in gm_boss_03.c, structured, their states named from the StateIDs; 62 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 2 course runs.
+
+---
+
+## 2026-12-14 - Claude: stage 6 - the bosses EN_BOSS_KOOPA_DEMO_CAGE .. EN_BOSS_LEMMY (boss-04)
+
+daEnBossKoopaDemoCage_c, daEnBossKoopaDemoKameck_c, daEnBossKoopaDemoPeach_c, daEnBossKoopaJrA_c, daEnBossKoopaJrB_c, daEnBossKoopaJrC_c, daEnBossLarry_c and daEnBossLemmy_c (d_en_bossNP, 0x80B45F20-0x80B59EFF) are native: 443 functions in gm_boss_04.c, structured, their states named from the StateIDs; 84 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 6 course runs.
+
+---
+
+## 2026-12-14 - Claude: stage 6 - the bosses EN_BOSS_LUDWIG .. EN_BOSS_WENDY (boss-05)
+
+daEnBossLudwig_c, daEnBossMorton_c, daEnBossRoy_c and daEnBossWendy_c (d_en_bossNP, 0x80B59F00-0x80B73A7B) are native: 632 functions in gm_boss_05.c, structured, their states named from the StateIDs; 131 moved out of the transliteration. Strict A/B identical on quicksave / 1-1 / no input / goal and 4 course runs.
+
+---
+
 ## 2026-12-13 - Claude: fix/jumptable-fallthrough - the panel game's Bowser Jr. tile crash; seven jump tables
 
 **Revealing a Bowser Jr. tile in a Toad house's power-up panel game crashed the game** ("call to

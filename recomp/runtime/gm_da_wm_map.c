@@ -2315,7 +2315,7 @@ static void mp_openDemoStep(GM_CTX) {
         R(3) = R(31);
         R(4) = sp + 128;
         R(5) = sp + 116;
-        BL(0x808E0974u, fn_4_569E0_80B73430);
+        BL(0x808E0974u, hle_fn_4_569E0);
         R(5) = R(30) + 0x70000u;
         R(0) = 0;
         R(4) = gm_u32(R(5) - 15292);

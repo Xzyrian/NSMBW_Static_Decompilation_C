@@ -10094,7 +10094,7 @@ static void fde_ee510(GM_CTX) {
             R(0) = ((int32_t)R(0) * 228);
             R(4) = R(31) + R(0);
             R(4) = R(4) + 8596;
-            BL(0x807EE61Cu, fn_80050D40);
+            BL(0x807EE61Cu, hle_fn_80050D40);
         }
     }
 }
@@ -11992,7 +11992,7 @@ static void fhd_f0760(GM_CTX) {
             R(6) = gm_u8(R(30) + 2772);
             R(4) = R(30) + 1664;
             R(5) = sp + 24;
-            BL(0x807F0850u, fn_80050D40);
+            BL(0x807F0850u, hle_fn_80050D40);
         }
     }
 }

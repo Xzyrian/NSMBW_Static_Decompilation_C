@@ -11987,7 +11987,7 @@ static void wb_f8700(GM_CTX) {
             gm_set_u8(R(30) + 1846, R(0));
         }
         R(3) = R(29);
-        BL(0x80AC8964u, fn_800568F0);
+        BL(0x80AC8964u, hle_fn_800568F0);
     }
 }
 

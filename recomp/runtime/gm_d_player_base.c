@@ -1004,7 +1004,7 @@ PB_VOID(fn_80048170, PB_MEM)                    { pb_finalizeState_Slip(GM_PASS,
 PB_VOID(fn_80049F50, PB_MEM)                    { pb_finalizeState_PlayerJumpDai(GM_PASS, SELF); }
 PB_VOID(fn_8004B090, PB_MEM)                    { pb_finalizeState_WaitJump(GM_PASS, SELF); }
 PB_VOID(fn_8004EA20, PB_MEM)                    { pb_endDemoInDokan(GM_PASS, SELF); }
-PB_VOID(fn_8004F100, PB_MEM)                    { R(4) = 0; fn_8004EDE0(ctx, base); }    /* initializeState_DemoInDokanU: initDemoInDokanUD(DOKAN_U) */
+PB_VOID(fn_8004F100, PB_MEM)                    { R(4) = 0; hle_fn_8004EDE0(ctx, base); }    /* initializeState_DemoInDokanU: initDemoInDokanUD(DOKAN_U) */
 PB_VOID(fn_8004F110, PB_MEM)                    { hle_fn_8004EA20(ctx, base); }          /* finalizeState_DemoInDokanU: endDemoInDokan */
 PB_VOID(fn_8004F120, PB_MEM)                    { R(4) = 0; hle_fn_8004EA80(ctx, base); }    /* executeState_DemoInDokanU: executeDemoInDokan(DOKAN_U) */
 PB_VOID(fn_8004FF00, PB_MEM)                    { R(4) = 3; hle_fn_8004FA70(ctx, base); }    /* initializeState_DemoOutDokanR: initDemoOutDokanLR(DOKAN_R) */
@@ -1543,7 +1543,7 @@ static void pb_initializeState_HipAttack(GM_CTX, gptr self) {
     gm_set_u16(self + PL_ANGLE_Y, (uint16_t)R(3));
     STF(self + PL_SPEED_F, 0); STF(self + PL_MAX_SPEED_F, 0); STF(self + PL_ACCEL_Y, 0);
     if (c == 0) { R(3) = self; BL(0x8004983Cu, hle_fn_80048E40); }        /* (setHipAttack_Ready) */
-    else if (CMPS(R(0), 1) == 0) { R(3) = self; BL(0x80049848u, fn_80048EB0); }   /* (setHipAttack_KinopioStart) */
+    else if (CMPS(R(0), 1) == 0) { R(3) = self; BL(0x80049848u, hle_fn_80048EB0); }   /* (setHipAttack_KinopioStart) */
     R(3) = self; SETFLAG(0x80049854u, STATUS_A8);
     R(3) = self; SETFLAG(0x80049860u, STATUS_AA);
     R(3) = self; SETFLAG(0x8004986Cu, STATUS_HIP_ATTACK);
@@ -1666,7 +1666,7 @@ static void pb_setStartJumpEffect(GM_CTX, gptr self) {
     if (!R(0)) return;
     R(0) = R(5) & 0x18000000u; CR0(ctx, R(0));
     if (R(0)) {
-        BL(0x8004CDB4u, fn_8004D510);                                      /* (setSandJumpEffect) */
+        BL(0x8004CDB4u, hle_fn_8004D510);                                      /* (setSandJumpEffect) */
         R(3) = self; SETFLAG(0x8004CDC0u, STATUS_SINK_SAND_JUMP);
         return;
     }
@@ -1896,9 +1896,9 @@ static void pb_executeState_DemoGoal(GM_CTX, gptr self) {
     I2_FN(0x80051AB0u);
     NV_R(31, self);
     R(0) = gm_u32(self + PL_DEMO_SUBSTATE);
-    if (CMPS(R(0), 0) == 0) BL(0x80051AF0u, fn_80051590);                  /* (executeDemoGoal_Pole) */
+    if (CMPS(R(0), 0) == 0) BL(0x80051AF0u, hle_fn_80051590);                  /* (executeDemoGoal_Pole) */
     else if (CMPS(R(0), 1) == 0) BL(0x80051AF8u, hle_fn_800518A0);         /* (executeDemoGoal_Wait) */
-    else if (CMPS(R(0), 2) == 0) BL(0x80051B00u, fn_80051930);             /* (executeDemoGoal_KimePose) */
+    else if (CMPS(R(0), 2) == 0) BL(0x80051B00u, hle_fn_80051930);             /* (executeDemoGoal_KimePose) */
     else if (CMPS(R(0), 3) == 0) VCALL(0x80051B14u, self, VT_DEMO_GOAL_RUN);
     R(3) = self; R(4) = 0; BL(0x80051B20u, hle_fn_800543E0);
 }

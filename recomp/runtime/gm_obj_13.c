@@ -2026,7 +2026,7 @@ static void nb_executeState_Move(GM_CTX) {
                             R(5) = R(28) + 5524;
                             FS(0, F(0) - F(31));
                             STFS(sp + 8, 0);
-                            BL(0x8086EB54u, moveInDirection__10daPlBase_cFPfPf_80052080);
+                            BL(0x8086EB54u, hle_moveInDirection__10daPlBase_cFPfPf);
                             R(3) = gm_u32(R(27) - 25452);
                             gm_set_u32(R(3) + 92, R(29));
                             gm_set_u8(R(24) + 1038, (uint8_t)R(30));
@@ -6643,7 +6643,7 @@ static void nu_73ee0(GM_CTX) {
             LFS(0, R(29) + 176);
             R(3) = R(28);
             FS(1, F(0) + F(1));
-            BL(0x80873FF0u, fn_80057D30);
+            BL(0x80873FF0u, hle_fn_80057D30);
         }
     }
     R(11) = sp + 48;

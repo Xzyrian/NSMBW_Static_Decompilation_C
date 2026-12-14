@@ -1425,7 +1425,7 @@ static void ea_a4370(GM_CTX) {
         BL(0x809A4394u, hle_getPlayer__9daPyMng_cFi);
         if (CMPS(R(3), 0) != 0) {
             R(4) = R(30);
-            BL(0x809A43A4u, fn_800563C0);
+            BL(0x809A43A4u, hle_fn_800563C0);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = 1;
                 return;
@@ -12775,7 +12775,7 @@ static void ebk_executeState_Around(GM_CTX) {
         }
     }
     R(3) = R(31);
-    BL(0x809B1424u, fn_80057C40);
+    BL(0x809B1424u, hle_fn_80057C40);
     R(3) = 0x80430000u;
     NV_R(29, gm_u32(R(30) + 0));
     NV_R(28, gm_u32(DAUDIO_G_PSNDOBJEMY));
