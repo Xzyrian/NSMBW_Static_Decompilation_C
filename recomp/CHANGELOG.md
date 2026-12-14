@@ -6,6 +6,23 @@ without re-deriving it.
 
 ---
 
+## 2026-12-13 - Claude: fix/jumptable-fallthrough - the panel game's Bowser Jr. tile crash; seven jump tables
+
+**Revealing a Bowser Jr. tile in a Toad house's power-up panel game crashed the game** ("call to
+808693D0 which is not a known function start"). The stage-6 structuring left the last case of
+a jump table without a break, so it ran into `default:`, which calls the case's own address;
+in the original the last case runs on into the code after the table. Seven natives had it:
+daMiniGameWireMesh_c (3), daWakiKokoopaFire_c, dWorldCamera_c, daWmSubPlayer_c (all FATAL when
+taken) and daEnCoin_c::create (a doubled virtual call). Each gets its break;
+tools/check_jumptables.py finds the pattern (7 -> 0). **Verified**: each against its
+recompiled original; the Windows compile of the five files clean. HANDOFF_fix-jumptable-fallthrough.md.
+
+**Merged** as a fast-forward onto 1d2da74. Verified on the merged build: the native runs are identical to the 1d2da74 baselines - s_stock_quicksave 59,617 fields (qs_base2), d_no_input 27,830 (abb_d2), s_stock_1-1 34,421 (abb_s1_2), the goal recipe 17,465 - as expected, since only the paths that crashed change; gm_check_frames.py and check_jumptables.py clean (my own scan of all 54 `switch (ctx->ctr)` agrees). The panel game itself needs the user's check (a W1 Toad house, reveal a Bowser Jr. tile). Workers now run
+tools/check_jumptables.py before pushing (ASSIGNMENTS.md), beside tools/gm_check_frames.py; the 16
+goto-style jump tables (transliterations, nw4r g3d) can't fall through and aren't checked.
+
+---
+
 ## 2026-12-13 - Claude: stage 6 - en-01 .. en-09, feature/net-perf, feature/pc-features and fix/profiler-crash merged
 
 The enemy rows en-01 .. en-09, stacked by one worker on 82017b4 (a fast-forward), then three

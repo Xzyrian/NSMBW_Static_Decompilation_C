@@ -8500,6 +8500,7 @@ static void wc_2c180(GM_CTX) {
             R(3) = R(30);
             R(4) = R(31) + 912;
             BL(0x8092C21Cu, hle_fn_2_1BEAF0);
+            break;                                  /* (the original runs on into the code after the table) */
         }
         default: ppc_call_indirect(ctx, base, ctx->ctr); return;
         }
