@@ -890,8 +890,8 @@ static void wl_nextRoute(GM_CTX) {
                 R(3) = gm_u32(R(25) + 2004); R(4) = R(30); BL(0x800FB5E4u, hle_IsCourseUraClear__6dWmLibFii);
                 if (CMPS(R(3), 0) != 0) { R(0) = gm_u8(sp + 47); R(5) = R(29); R(3) = sp + 24; R(4) = EXTSB(R(0)); BL(0x800FB600u, hle_fn_800FB900); NV_R(28, R(3)); }
             }
-            if (CMPS(R(28), 0) != 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB61Cu, strncpy_802E19F8); }
-            else { R(3) = R(26); R(4) = R(29); R(5) = R(27); BL(0x800FB634u, hle_fn_800FB7F0); }
+            if (CMPS(R(28), 0) == 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB61Cu, strncpy_802E19F8); }   /* (this numbered route) */
+            else { R(3) = R(26); R(4) = R(29); R(5) = R(27); BL(0x800FB634u, hle_fn_800FB7F0); }                     /* (the route on from it) */
             R(3) = 1; R(11) = sp + 96; return;
         }
         NV_R(29, R(29) + 1); NV_R(30, R(30) + 2);
