@@ -1,6 +1,6 @@
 # HANDOFF: stage 6, boss-03 (the bosses EN_BOSS_IGGY .. EN_BOSS_KOOPA)
 
-Branch `stage6/boss-03`, from `stage6/boss-02` with main_working 1d2da74 merged in: merge the earlier boss rows first, or this one brings them.
+Branch `stage6/boss-03`, from `stage6/boss-02` with main_working ec055b2 merged in: merge the earlier boss rows first, or this one brings them.
 
 ## Extents
 
@@ -44,12 +44,12 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, the comm
 
 | input | fields compared | different |
 |---|---|---|
-| s_stock_quicksave (480 s) | 27,458 | 0 |
-| s_stock_1-1 (300 s) | 17,223 | 0 |
-| d_no_input (300 s) | 18,206 | 0 |
-| the goal recipe (420 s) | 22,327 | 0 |
-| course 05-22, area 2, entrance 1 (200 s) | 12,501 | 0 |
-| course 08-24, area 4, entrance 6 (`RT_TEST_POS=4800,3776,-704`) (200 s) | 12,346 | 0 |
+| s_stock_quicksave (480 s) | 27,854 | 0 |
+| s_stock_1-1 (300 s) | 17,471 | 0 |
+| d_no_input (300 s) | 19,939 | 0 |
+| the goal recipe (420 s) | 24,989 | 0 |
+| course 05-22, area 2, entrance 1 (200 s) | 12,999 | 0 |
+| course 08-24, area 4, entrance 6 (`RT_TEST_POS=4800,3776,-704`) (200 s) | 12,862 | 0 |
 
 All course runs: x_mixed.txt, 200 s.
 
