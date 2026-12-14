@@ -134,7 +134,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 #define PROF_TOP 60                                /* functions listed per table */
 typedef struct { uint32_t leaf, caller; uint32_t ext, count; } prof_ent;
 static prof_ent prof[PROF_N], prof_slow[PROF_N]; static volatile LONG prof_lock;
-static uint64_t prof_samples, prof_lost, prof_slow_samples, prof_slow_frames, prof_frames;
+static uint64_t prof_samples, prof_lost, prof_unwind_off, prof_slow_samples, prof_slow_frames, prof_frames;
 static HANDLE prof_target; static uintptr_t img_base, img_end;
 static int in_image(DWORD64 a) { return a >= img_base && a < img_end; }
 /* clang (-march=x86_64_v3) ends its frame-pointer functions with "pop rbp; vzeroupper; ret" (or
@@ -162,6 +162,34 @@ static int prof_at_return(DWORD64 rip, DWORD64 ib, const RUNTIME_FUNCTION *rf) {
     else if (j[0] == X86_JMP_REL8) target = (DWORD64)(j + 2) + (DWORD64)(int64_t)(int8_t)j[1];
     else return 0;
     return target < ib + rf->BeginAddress || target >= ib + rf->EndAddress;   /* a jump out: a tail call */
+}
+/* The sampler reads the suspended thread's stack (RtlVirtualUnwind, and *rsp for a function
+   with no unwind entry) from the registers GetThreadContext gave it. Under Wine with an x86
+   emulator (an Android phone, 2026-12-13, HANDOFF_fix-profiler-stack-bounds.md) those can be
+   nonsense - it unwound from a frame near address 0 and crashed. So every unwind step first
+   checks that the stack pointer, and the frame register when the function's body uses one,
+   are inside the thread's stack: StackLimit .. StackBase of its TEB, which rt_state.c's
+   tib_set keeps on the running fiber. Outside it, the sample keeps what it has so far. */
+#define UNWIND_INFO_PROLOG_SIZE 1                  /* UNWIND_INFO: byte 1 = SizeOfProlog */
+#define UNWIND_INFO_FRAME       3                  /* byte 3 = FrameRegister (low 4 bits) | FrameOffset */
+#define UNWIND_FRAME_REG_MASK   0x0F
+#define RUNTIME_FUNCTION_INDIRECT 1               /* UnwindData pointing to another entry, not to UNWIND_INFO */
+#define PROF_STACK_SLACK        8                  /* a read at rsp needs 8 bytes below the top */
+static NT_TIB *prof_tib;                           /* the game thread's TEB (set on that thread) */
+static int prof_on_stack(DWORD64 a) {
+    DWORD64 lo = (DWORD64)prof_tib->StackLimit, hi = (DWORD64)prof_tib->StackBase;
+    return a >= lo && a + PROF_STACK_SLACK <= hi;
+}
+static int prof_can_unwind(const CONTEXT *c, DWORD64 ib, const RUNTIME_FUNCTION *rf) {
+    if (!prof_on_stack(c->Rsp)) return 0;
+    if (!rf || (rf->UnwindData & RUNTIME_FUNCTION_INDIRECT)) return 1;
+    const uint8_t *ui = (const uint8_t *)(ib + rf->UnwindData);
+    unsigned reg = ui[UNWIND_INFO_FRAME] & UNWIND_FRAME_REG_MASK;
+    if (reg && c->Rip - (ib + rf->BeginAddress) >= ui[UNWIND_INFO_PROLOG_SIZE]) {
+        const DWORD64 *gpr = &c->Rax;              /* CONTEXT: Rax Rcx Rdx Rbx Rsp Rbp Rsi Rdi R8..R15, the x64 register numbers */
+        if (!prof_on_stack(gpr[reg])) return 0;
+    }
+    return 1;
 }
 static void prof_add(prof_ent *t, uint32_t leaf, uint32_t caller, uint32_t ext) {
     uint32_t h = (leaf * 2654435761u) ^ (caller * 40503u) ^ ext;
@@ -245,7 +273,7 @@ static void prof_write(void) {
     FILE *f = fopen(p, "w"); if (!f) return;
     while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
     fprintf(f, "# nsmbw %s profile of the game thread, ~1000 samples a second\n", rt_version());
-    fprintf(f, "# samples %llu lost %llu | frames %llu, slow (over %llu ms) %llu with %llu samples\n", (unsigned long long)prof_samples, (unsigned long long)prof_lost,
+    fprintf(f, "# samples %llu lost %llu (callers not followed: %llu, registers off the stack) | frames %llu, slow (over %llu ms) %llu with %llu samples\n", (unsigned long long)prof_samples, (unsigned long long)prof_lost, (unsigned long long)prof_unwind_off,
             (unsigned long long)prof_frames, (unsigned long long)(PROF_SLOW_NS / 1000000), (unsigned long long)prof_slow_frames, (unsigned long long)prof_slow_samples);
     prof_table(f, prof, prof_samples, "all frames, by function (time in a Windows or driver call counts at the function that made it)");
     prof_table(f, prof_slow, prof_slow_samples, "SLOW frames only, by function");
@@ -282,13 +310,15 @@ static DWORD WINAPI prof_main(LPVOID arg) {
             for (int i = 0; i < 32 && c.Rip && !in_image(c.Rip); i++) {     /* unwind out of system DLLs */
                 ext = 1;
                 DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
+                if (!prof_can_unwind(&c, ib, rf)) { c.Rip = 0; prof_unwind_off++; break; }
                 if (!rf) { c.Rip = *(DWORD64 *)c.Rsp; c.Rsp += 8; continue; }
                 void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL);
             }
             uint32_t leaf = in_image(c.Rip) ? (uint32_t)(c.Rip - img_base) : 0, caller = 0;
             if (leaf) {
                 DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
-                if (rf && !prof_at_return(c.Rip, ib, rf)) { void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL); }
+                if (!prof_can_unwind(&c, ib, rf)) { c.Rip = 0; prof_unwind_off++; }
+                else if (rf && !prof_at_return(c.Rip, ib, rf)) { void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL); }
                 else { c.Rip = *(DWORD64 *)c.Rsp; }
                 if (in_image(c.Rip)) caller = (uint32_t)(c.Rip - img_base);
             }
@@ -311,6 +341,7 @@ static void prof_start(void) {
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)img_base; IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(img_base + dos->e_lfanew);
     img_end = img_base + nt->OptionalHeader.SizeOfImage;
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &prof_target, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    prof_tib = (NT_TIB *)NtCurrentTeb();           /* this is the thread the sampler suspends */
     CreateThread(NULL, 0, prof_main, NULL, 0, NULL);
 }
 
