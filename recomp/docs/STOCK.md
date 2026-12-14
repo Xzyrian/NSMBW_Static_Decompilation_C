@@ -44,11 +44,11 @@ decompilation - local play goes back to the game's own 4 players. Decided with t
   the strip, "Settings +".
 - **Stage 4 (characters): started (0.1.85).** The 12-character roster on the game's select and
   the 4 player types; the character is the look (docs/CHARACTERS.md "On stock").
-- **Stage 6 (the game's own classes decompiled): started (2026-12-03).** daPyMng_c, the save
-  data (dMj2dGame_c / dMj2dHeader_c), dInfo_c, dSaveMng_c, dNandThread_c, daPyDemoMng_c,
-  dGameDisplay_c, the speech bubbles, the world map's sounds dWmSeManager_c and the world map's
-  DOL classes and its player, map and sub players (d_basesNP) done
-  (TODO.md, CHANGELOG).
+- **Stage 6 (the game's own classes decompiled): in progress (2026-12-03 -).** On 2026-12-13
+  (ec055b2) 69.8% of the game's own code by functions is register-exact native: d_basesNP 99.7%,
+  d_enemiesNP 99.8%, d_profileNP 94%, d_en_bossNP 7% (its rows are being worked on), the main
+  program's game code (0x80004000-0x801A0000) 25% (the player and dBg_c rows are being worked
+  on, the rest is being surveyed). The libraries come after or beside it (below).
 - **Stages 3, 5: not started.** Until stage 3 the game saves to `wiimj2d.sav` (the game's own
   file): progress in `nsmbw-save.json` (made by the module) is not read - it is left untouched
   on disk. Until stage 5 the mod's options in settings.ini do nothing (kept,
@@ -92,6 +92,34 @@ decompilation - local play goes back to the game's own 4 players. Decided with t
 6. **Decompilation on stock.** The class work done on the module's versions (parts 61-102,
    117) redone on the game's own classes - closer to NSMBW-Decomp, so easier. Track A (the
    platform) is untouched by all this.
+
+7. **The libraries.** The main program's 0x801A0000-0x80700000 is not the game's code but what
+   it is built on (5,918 functions, 36% native on 2026-12-13). The plan (agreed 2026-12-13):
+   - **Decompile, then keep and modernize like the game's code:** EGG (Nintendo's game
+     framework: heaps, scenes, archives, the light textures, effects plumbing) and nw4r math.
+     The math stays exactly the Wii's: game logic uses its results, and a PC math library
+     would change them (the A/B and online sync between PCs depend on it).
+   - **Decompile, then replace with PC code one piece at a time** (each replacement checked
+     against the decompiled original): nw4r g3d (models, animation) -> a PC renderer and model
+     loader (glTF later); nw4r snd (sound) -> a PC audio engine; nw4r lyt (menus, HUD) and
+     nw4r ef (particle effects) with them. This is where PC formats (PNG, OGG, glTF) come in.
+   - **Replace at the boundary, never decompile:** the Wii SDK (already: the renderer for GX,
+     rt_wiimote.c for WPAD, rt_audio.c / rt_ax.c for AX, files for NAND, the OS / DVD HLEs) -
+     its internals go as nothing calls them; MSL's harmless parts (memcpy, strings) swapped
+     for the PC's, its libm kept exact (the same reason as nw4r math).
+   - nw4r ut / db: ut as needed; db (debug) skipped.
+8. **Readable code.** Register-exact natives are a middle form: they keep the PowerPC's
+   registers and the Wii's memory layout so the A/B can prove them identical. The next form,
+   class by class, still checked by the same A/B:
+   - class layouts: a typed struct per class from how its fields are used (NSMBW-Decomp as a
+     reference for names only - it has no license, so nothing is copied);
+   - named fields instead of offsets (the compiled code must stay byte-identical: an easy check);
+   - real signatures: arguments and return values instead of registers, with generated
+     wrappers where readable code meets register-exact code;
+   - then idiomatic code. The planned features (the player's ropes, power-ups and characters,
+     the camera and online changes) are written on this form, not on the register-exact one.
+   Layouts and field names can start on the finished modules (d_basesNP, d_enemiesNP) while
+   stage 6 goes on in the main program.
 
 Lost on the way and noted for later: online above 4 (until the new online design), the
 module's own bug fixes (to check one by one in stage 1: the replaced d_enemies / d_player
