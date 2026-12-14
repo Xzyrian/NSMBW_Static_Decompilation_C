@@ -6518,7 +6518,7 @@ static void ksf_initializeState_Move(GM_CTX) {
     R(3) = R(30) + 328;
     BL(0x80826FE8u, hle_ActivePhysics_AddToList);
     R(3) = R(31);
-    BL(0x80826FF0u, fn_4_3DEB0_80B5A900);
+    BL(0x80826FF0u, hle_fn_4_3DEB0);
     R(0) = 16;
     STFS(R(30) + AC_SPEED_F, 1);
     R(3) = R(30);
@@ -6555,7 +6555,7 @@ static void ksf_initializeState_Move(GM_CTX) {
         }
     }
     R(3) = R(31);
-    BL(0x80827068u, fn_4_3DEE0_80B5A930);
+    BL(0x80827068u, hle_fn_4_3DEE0);
     gm_set_u32(R(30) + 1152, R(3));
     R(5) = 0x80430000u;
     R(3) = sp + 8;
@@ -6587,7 +6587,7 @@ static void ksf_executeState_Move(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x808270F8u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(29);
-    BL(0x80827100u, fn_4_3DED0_80B5A920);
+    BL(0x80827100u, hle_fn_4_3DED0);
     R(0) = R(3);
     R(4) = (int16_t)ld16(base, (R(31) + 1148));
     R(3) = R(31) + 1150;
@@ -6658,7 +6658,7 @@ static void ksf_executeState_Move(GM_CTX) {
         return;
     }
     R(3) = R(29);
-    BL(0x80827210u, fn_4_3DEC0_80B5A910);
+    BL(0x80827210u, hle_fn_4_3DEC0);
     R(4) = gm_u32(R(31) + 1152);
     R(0) = divw((int32_t)R(4), (int32_t)R(3));
     R(0) = ((int32_t)R(0) * (int32_t)R(3));
