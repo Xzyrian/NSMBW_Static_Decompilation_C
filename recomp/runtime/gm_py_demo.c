@@ -399,7 +399,7 @@ static void dm_goalStart(GM_CTX, gptr self) {
         gptr p = dm_player(GM_PASS, 0x8005BB9Cu, R(3));
         NV_R(23, p);
         if (p) {
-            BL(0x8005BBACu, fn_800510F0);
+            BL(0x8005BBACu, hle_fn_800510F0);
             R(5) = gm_u8(R(23) + PL_LINE); R(3) = R(23) + PL_POS; R(4) = ground; R(6) = 1; R(7) = (uint32_t)-1;
             BL(0x8005BBC4u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
             R(0) = gm_u8(R(23) + PL_LAYER);
@@ -999,7 +999,7 @@ static void dm_setAnimeAll(GM_CTX, uint32_t type) {
     for (;;) {
         if (dm_in_play(GM_PASS, R(30), R(31))) {
             gptr p = dm_player(GM_PASS, 0x8005CE90u, R(30));
-            if (p) { R(4) = R(29); BL(0x8005CEA0u, setAnimePlayStandardType__10daPlBase_cFi_80052290); }
+            if (p) { R(4) = R(29); BL(0x8005CEA0u, hle_setAnimePlayStandardType__10daPlBase_cFi); }
         }
         NV_R(30, R(30) + 1);
         if (CMPS(R(30), 4) >= 0) break;

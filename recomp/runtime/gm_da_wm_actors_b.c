@@ -8260,7 +8260,7 @@ static void km_vf78(GM_CTX) {
     BL(0x808F842Cu, __nw__FUl_802B9210);
     if (CMPS(R(3), 0) != 0) {
         R(4) = R(31);
-        BL(0x808F843Cu, fn_4_509B0_80B6D400);
+        BL(0x808F843Cu, hle_fn_4_509B0);
     }
     R(0) = gm_u32(R(31) + 4);
     R(4) = 0x80980000u;
@@ -8315,7 +8315,7 @@ static void km_vf78(GM_CTX) {
 /* 0x808F8510: daWmBossKameck_c::(by use) virtual (vtable 0x80986DE0 + 0x98) */
 static void km_vf98(GM_CTX) {
     R(3) = gm_u32(R(3) + 1092);
-    fn_4_50AF0_80B6D540(ctx, base);
+    hle_fn_4_50AF0(ctx, base);
 }
 
 /* 0x808F8520: daWmBossKameck_c::(by use) virtual (vtable 0x80986DE0 + 0x9C) */
@@ -8323,7 +8323,7 @@ static void km_vf9C(GM_CTX) {
     I2_FN(0x808F8520u);
     NV_R(31, R(3));
     R(3) = gm_u32(R(3) + 1092);
-    BL(0x808F853Cu, fn_4_50B40_80B6D590);
+    BL(0x808F853Cu, hle_fn_4_50B40);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80430000u;
         R(4) = gm_u32(R(31) + 1632);
@@ -8388,19 +8388,19 @@ static void km_processCutsceneCommand(GM_CTX) {
                         if (CMPS(R(30), 105) != 0) {
                             if (CMPS(R(30), 101) == 0) {
                                 R(3) = gm_u32(R(29) + 1092);
-                                BL(0x808F86CCu, fn_4_51700_80B6E150);
+                                BL(0x808F86CCu, hle_fn_4_51700);
                             }
                         } else {
                             R(3) = gm_u32(R(29) + 1092);
-                            BL(0x808F86C0u, fn_4_511A0_80B6DBF0);
+                            BL(0x808F86C0u, hle_fn_4_511A0);
                         }
                     } else {
                         R(3) = gm_u32(R(29) + 1092);
-                        BL(0x808F86B4u, fn_4_510E0_80B6DB30);
+                        BL(0x808F86B4u, hle_fn_4_510E0);
                     }
                 } else {
                     R(3) = gm_u32(R(29) + 1092);
-                    BL(0x808F86A8u, fn_4_51050_80B6DAA0);
+                    BL(0x808F86A8u, hle_fn_4_51050);
                 }
             } else {
                 R(12) = gm_u32(R(29) + 96);
@@ -8418,7 +8418,7 @@ static void km_processCutsceneCommand(GM_CTX) {
                         gm_set_u8(R(29) + 313, R(0));
                     } else {
                         R(3) = gm_u32(R(29) + 1092);
-                        BL(0x808F875Cu, fn_4_511B0_80B6DC00);
+                        BL(0x808F875Cu, hle_fn_4_511B0);
                         if (CMPS(R(3), 0) != 0) {
                             R(3) = 0x80430000u;
                             R(4) = gm_u32(R(29) + 1632);
@@ -8433,7 +8433,7 @@ static void km_processCutsceneCommand(GM_CTX) {
                     }
                 } else {
                     R(0) = gm_u8(R(29) + 1628);
-                    if (CMPS(R(0), 0) == 0 && (R(3) = gm_u32(R(29) + 1092), BL(0x808F872Cu, fn_4_510F0_80B6DB40), CMPS(R(3), 0) != 0)) {
+                    if (CMPS(R(0), 0) == 0 && (R(3) = gm_u32(R(29) + 1092), BL(0x808F872Cu, hle_fn_4_510F0), CMPS(R(3), 0) != 0)) {
                         R(12) = gm_u32(R(29) + 96);
                         R(3) = R(29);
                         R(12) = gm_u32(R(12) + 104);
@@ -8445,7 +8445,7 @@ static void km_processCutsceneCommand(GM_CTX) {
                 }
             } else {
                 R(3) = gm_u32(R(29) + 1092);
-                BL(0x808F86F8u, fn_4_510D0_80B6DB20);
+                BL(0x808F86F8u, hle_fn_4_510D0);
                 if (CMPS(R(3), 0) != 0) {
                     R(12) = gm_u32(R(29) + 96);
                     R(3) = R(29);

@@ -849,7 +849,7 @@ static void wp_createPath(GM_CTX) {
                         R(3) = 644;
                         BL(0x80903400u, __nw__FUl_802B9210);
                         if (CMPS(R(3), 0) != 0) {
-                            BL(0x8090340Cu, fn_4_51BF0_80B6E640);
+                            BL(0x8090340Cu, hle_fn_4_51BF0);
                         }
                         gm_set_u32(R(29) + 668, R(3));
                         skip_9 = 1;
@@ -858,7 +858,7 @@ static void wp_createPath(GM_CTX) {
                         R(3) = 648;
                         BL(0x8090341Cu, __nw__FUl_802B9210);
                         if (CMPS(R(3), 0) != 0) {
-                            BL(0x80903428u, fn_4_51D90_80B6E7E0);
+                            BL(0x80903428u, hle_fn_4_51D90);
                         }
                         R(0) = 2;
                         gm_set_u32(R(29) + 668, R(3));
@@ -882,7 +882,7 @@ static void wp_createPath(GM_CTX) {
                 R(3) = 644;
                 BL(0x80903464u, __nw__FUl_802B9210);
                 if (CMPS(R(3), 0) != 0) {
-                    BL(0x80903470u, fn_4_55200_80B71C50);
+                    BL(0x80903470u, hle_fn_4_55200);
                 }
                 R(0) = 2;
                 gm_set_u32(R(29) + 668, R(3));
@@ -906,7 +906,7 @@ static void wp_createPath(GM_CTX) {
         R(3) = 644;
         BL(0x809034ACu, __nw__FUl_802B9210);
         if (CMPS(R(3), 0) != 0) {
-            BL(0x809034B8u, fn_4_553A0_80B71DF0);
+            BL(0x809034B8u, hle_fn_4_553A0);
         }
         gm_set_u32(R(29) + 668, R(3));
     }
@@ -1128,7 +1128,7 @@ static void wp_buildRoute(GM_CTX) {
     R(3) = gm_u32(R(28) + 668);
     R(4) = R(29);
     R(5) = R(30);
-    BL(0x809037ECu, fn_4_569A0_80B733F0);
+    BL(0x809037ECu, hle_fn_4_569A0);
     R(3) = R(29);
     BL(0x809037F4u, hle_fn_800F5A80);
     R(3) = 1;

@@ -5671,7 +5671,7 @@ static void pr_mvt8594_dtor(GM_CTX) {
     R(3) = R(4);
     R(4) = R(31);
     R(5) = 30;
-    BL(0x8089428Cu, fn_800542C0);
+    BL(0x8089428Cu, hle_fn_800542C0);
 }
 
 /* 0x80894320: a member's virtual (its vtable 0x80978594 + 0xC) (by use) */

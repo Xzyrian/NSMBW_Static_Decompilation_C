@@ -13844,7 +13844,7 @@ static void mgwmmo_6b9a0(GM_CTX) {
                         R(0) = gm_u8(R(29) + 1697);
                         if (CMPS(R(0), 0) == 0) {
                             R(3) = R(31);
-                            BL(0x8086BA2Cu, fn_80054220);
+                            BL(0x8086BA2Cu, hle_fn_80054220);
                             R(12) = gm_u32(R(3) + 96);
                             R(12) = gm_u32(R(12) + 108);
                             ctx->ctr = R(12);
@@ -14223,7 +14223,7 @@ static void mgwmmo_executeState_ShowResult(GM_CTX) {
                 BL(0x8086BF5Cu, hle_setFlag__10daPlBase_cFi);
                 R(3) = R(29);
                 R(4) = 174;
-                BL(0x8086BF68u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                BL(0x8086BF68u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
             }
             NV_R(30, R(30) + 1);
             if (CMPS(R(30), 4) >= 0) break;
