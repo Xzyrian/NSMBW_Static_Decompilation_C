@@ -138,7 +138,7 @@ shaderkeys.bin like any other.
   some pixels - the quad's 0.99 scale moves which texel those pixels hit - hence the integer
   lookup.)
 - **Hash checks** (common environment, `NSMBW_RENDERER=null`, a fresh copy of the user's
-  `recomp/nand` and `recomp/settings.ini` per run, main_working 1d2da74 unchanged vs this branch,
+  `recomp/nand` and `recomp/settings.ini` per run, main_working unchanged (1d2da74, then ec055b2 after the merge) vs this branch,
   both `build_linux_clang.sh`'s compiler and flags):
 
   | input | main_working 1d2da74 | fix/light-textures | compared | differ |
@@ -147,6 +147,8 @@ shaderkeys.bin like any other.
   | s_stock_quicksave (~750 s; the save is near field 28,800) | 39,506 fields | 39,609 | 39,506 | **0** |
   | d_no_input, both parts (Part 2's commit) | 28,504 | 28,288 | 28,288 | **0** |
   | s_stock_quicksave, both parts | 41,544 | 41,222 | 41,222 | **0** |
+  | d_no_input, merged with main_working ec055b2 (vs ec055b2 unchanged) | 25,610 | 25,769 | 25,610 | **0** |
+  | s_stock_quicksave, merged with ec055b2 | 46,346 | 46,377 | 46,346 | **0** |
 
   Old baselines in runs/ were not used.
 - Windows: `python3 -m ziglang cc -target x86_64-windows-gnu -O2 -w -Iruntime -Iout -c` of
