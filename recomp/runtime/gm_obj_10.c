@@ -13246,7 +13246,7 @@ static void lis_4ceb0(GM_CTX) {
                             NV_R(25, rotl32(R(0), 2) & 0xFFFFFFFCu);
                             FS(1, F(1) + F(0));
                             gm_set_u32(R(27) + R(25), R(24));
-                            BL(0x8084CF84u, fn_80128E60);
+                            BL(0x8084CF84u, hle_fn_80128E60);
                             R(3) = R(23);
                             R(4) = 43;
                             BL(0x8084CF90u, hle_testFlag__10daPlBase_cFi);

@@ -1077,7 +1077,7 @@ static void en_16d80(GM_CTX) {
                 if (CMPU(R(3), R(0)) == 0) {
                     R(3) = R(27);
                     R(4) = 0;
-                    BL(0x80A16DF0u, stunPlayer_80137510);
+                    BL(0x80A16DF0u, hle_stunPlayer);
                     gm_set_u32(R(25) + 1680, R(30));
                     gm_set_u8(R(28) + 1684, (uint8_t)R(31));
                 }
@@ -1104,7 +1104,7 @@ static void en_16e20(GM_CTX) {
             R(0) = (int8_t)R(0);
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x80A16E60u, unstunPlayer_80137650);
+                BL(0x80A16E60u, hle_unstunPlayer);
             }
         }
         NV_R(31, R(31) + 1);

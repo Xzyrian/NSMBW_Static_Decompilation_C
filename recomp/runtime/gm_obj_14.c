@@ -12166,7 +12166,7 @@ static void osp_89810(GM_CTX) {
                         R(3) = R(27);
                         R(0) = R(0) | R(24);
                         gm_set_u32(R(30) + 0, R(0));
-                        BL(0x808898C0u, fn_80128E60);
+                        BL(0x808898C0u, hle_fn_80128E60);
                         R(3) = R(27);
                         R(4) = 43;
                         BL(0x808898CCu, hle_testFlag__10daPlBase_cFi);

@@ -1094,7 +1094,7 @@ static void wc_bc760(GM_CTX) {
                 STFS(sp + 12, 2);
                 STFS(sp + 8, 0);
                 STFS(sp + 16, 4);
-                BL(0x808BC7ECu, fn_8013F9E0);
+                BL(0x808BC7ECu, hle_fn_8013F9E0);
                 if (CMPS(R(3), 0) != 0) {
                     R(12) = gm_u32(R(31) + 96);
                     R(3) = R(31);
@@ -1336,7 +1336,7 @@ static void wc_bcc10(GM_CTX) {
             R(3) = R(29);
             BL(0x808BCC44u, hle_getPlayer__9daPyMng_cFi);
             if (CMPS(R(3), 0) != 0) {
-                BL(0x808BCC50u, fn_8013FAC0);
+                BL(0x808BCC50u, hle_fn_8013FAC0);
                 if (CMPS(R(3), 0) != 0) {
                     NV_R(31, R(31) + 1);
                 }
@@ -1433,7 +1433,7 @@ static void wc_effect_cc90(GM_CTX) {
             NV_R(27, R(3));
             if (!CR_BIT(ctx, 2)) {
                 R(4) = R(31) + 1668;
-                BL(0x808BCDD0u, fn_8013FAA0);
+                BL(0x808BCDD0u, hle_fn_8013FAA0);
                 R(12) = gm_u32(R(27) + 96);
                 R(3) = R(27);
                 R(4) = R(29);
