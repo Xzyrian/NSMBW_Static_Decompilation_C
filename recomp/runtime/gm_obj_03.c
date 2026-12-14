@@ -338,7 +338,7 @@ static void wb_execute(GM_CTX) {
         LFS(1, R(31) + AC_POS_X);
         LFS(2, R(31) + AC_POS_Y);
         R(4) = R(0) & 0xFFu;
-        BL(0x807D5BD0u, fn_80078470);
+        BL(0x807D5BD0u, hle_fn_80078470);
     }
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
@@ -9955,7 +9955,7 @@ static void ltb_e0b90(GM_CTX) {
     R(6) = FN_LTB_E0800;
     R(7) = FN_LTB_E08A0;
     R(8) = 1;
-    BL(0x807E0BF0u, fn_8007FB80);
+    BL(0x807E0BF0u, hle_fn_8007FB80);
     R(3) = R(31) + 1504;
     BL(0x807E0BF8u, hle_entry__9dBg_ctr_cFv);
 }

@@ -11304,7 +11304,7 @@ static void wst_f7DD0(GM_CTX) {
     LFS(1, R(6) + AC_POS_X);
     LFS(2, R(6) + AC_POS_Y);
     R(4) = R(0) & 0xFFu;
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x80AC7E08: (by use) no calls */

@@ -14140,7 +14140,7 @@ static void op_f8370(GM_CTX) {
     STFS(sp + 20, 0);
     STFS(sp + 8, 3);
     STFS(sp + 12, 2);
-    BL(0x80A78420u, fn_8007FCC0);
+    BL(0x80A78420u, hle_fn_8007FCC0);
     R(3) = R(31) + 1500;
     BL(0x80A78428u, hle_calc__9dBg_ctr_cFv);
 }

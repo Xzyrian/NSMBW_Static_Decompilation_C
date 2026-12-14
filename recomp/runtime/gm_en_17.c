@@ -13980,7 +13980,7 @@ static void uz_bubbles(GM_CTX) {
         R(3) = gm_u32(D_80429DD0);
         R(5) = 1;
         LFS(2, R(30) + 1532);
-        BL(0x80AB9F08u, fn_80078470);
+        BL(0x80AB9F08u, hle_fn_80078470);
     }
     R(0) = gm_u32(R(30) + 1612);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -14005,7 +14005,7 @@ static void uz_bubbles(GM_CTX) {
             R(3) = gm_u32(D_80429DD0);
             R(5) = 10;
             LFS(2, R(30) + 1532);
-            BL(0x80AB9F60u, fn_80078470);
+            BL(0x80AB9F60u, hle_fn_80078470);
             R(0) = gm_u32(R(30) + 1620);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
             if (CR_BIT(ctx, 2)) {

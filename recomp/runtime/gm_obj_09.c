@@ -2486,7 +2486,7 @@ static void lb_31590(GM_CTX) {
     R(6) = FN_LB_30DA0;
     R(7) = FN_LB_30E20;
     R(8) = 1;
-    BL(0x808315F0u, fn_8007FB80);
+    BL(0x808315F0u, hle_fn_8007FB80);
     R(3) = R(31) + 1504;
     BL(0x808315F8u, hle_entry__9dBg_ctr_cFv);
 }
@@ -10431,7 +10431,7 @@ static void loh_execute(GM_CTX) {
         STFS(sp + 20, 3);
         STFS(sp + 8, 0);
         STFS(sp + 12, 4);
-        BL(0x8083AD18u, fn_8007FCC0);
+        BL(0x8083AD18u, hle_fn_8007FCC0);
         R(3) = R(31) + 0x10000u;
         R(3) = R(3) - 26100;
         BL(0x8083AD24u, hle_calc__9dBg_ctr_cFv);

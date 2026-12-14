@@ -5177,7 +5177,7 @@ static void sg_create(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(8) = 1;
-    BL(0x808A2140u, fn_8007FB80);
+    BL(0x808A2140u, hle_fn_8007FB80);
     R(3) = R(30) + 1072;
     BL(0x808A2148u, hle_entry__9dBg_ctr_cFv);
     LFS(0, R(31) + 48);

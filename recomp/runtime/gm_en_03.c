@@ -8754,7 +8754,7 @@ static void enbc_executeState_Wait(GM_CTX) {
     I2_FN(0x809C8580u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x809C8598u, fn_80081BA0);
+    BL(0x809C8598u, hle_fn_80081BA0);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 47;
         st16(base, (R(31) + 1696), R(0));
@@ -11241,7 +11241,7 @@ static void eb3_cafa0(GM_CTX) {
     STFS(sp + 36, 2);
     STFS(sp + 24, 1);
     STFS(sp + 28, 0);
-    BL(0x809CB028u, fn_800768D0);
+    BL(0x809CB028u, hle_fn_800768D0);
     LFS(1, R(30) + AC_POS_X);
     R(3) = R(30) + 492;
     LFS(0, R(31) + 220);
@@ -11262,7 +11262,7 @@ static void eb3_cafa0(GM_CTX) {
     STFS(sp + 20, 2);
     STFS(sp + 8, 1);
     STFS(sp + 12, 0);
-    BL(0x809CB07Cu, fn_800768D0);
+    BL(0x809CB07Cu, hle_fn_800768D0);
 }
 
 /* 0x809CB0A0: not read further (by use): calls eb3_cb1b0, getUnitType__5dBc_cFffUc, placeTile__8BgGmBaseFUsUsii; fields + 840, + 911 */
@@ -14646,7 +14646,7 @@ static void ebb_ced50(GM_CTX) {
     R(6) = FN_EBB_CE8A0;
     R(7) = FN_EBB_CE930;
     R(8) = 1;
-    BL(0x809CEDB0u, fn_8007FB80);
+    BL(0x809CEDB0u, hle_fn_8007FB80);
     R(3) = R(31) + 1504;
     BL(0x809CEDB8u, hle_entry__9dBg_ctr_cFv);
 }

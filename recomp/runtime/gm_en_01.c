@@ -1458,7 +1458,7 @@ static void ea_a43e0(GM_CTX) {
     LFS(2, R(3) + 2288);
     FS(1, F(1) + F(0));
     R(3) = gm_u32(DBG_C_M_BG_P);
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x809A4430: (empty; no StateID or vtable here refers to it) (by use) */
@@ -3137,7 +3137,7 @@ static void en_execute(GM_CTX) {
             return;
         }
         R(3) = R(31);
-        BL(0x809A60D4u, fn_8007A6A0);
+        BL(0x809A60D4u, hle_fn_8007A6A0);
         R(0) = 1;
         gm_set_u8(R(30) + 1316, (uint8_t)R(0));
         NV_R(31, gm_u32(sp + 12));
@@ -3165,7 +3165,7 @@ static void en_execute(GM_CTX) {
             return;
         }
         R(3) = R(31);
-        BL(0x809A6128u, fn_8007A6A0);
+        BL(0x809A6128u, hle_fn_8007A6A0);
         R(0) = 1;
         gm_set_u8(R(30) + 1316, (uint8_t)R(0));
         NV_R(31, gm_u32(sp + 12));
@@ -3629,7 +3629,7 @@ static void eb_a6910(GM_CTX) {
     LFS(2, R(3) + 1676);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(5) = 1;
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x809A696C: (empty; no StateID or vtable here refers to it) (by use) */
@@ -11845,7 +11845,7 @@ static void ebk_doDelete(GM_CTX) {
     if (CMPU(R(4), 0xFFFFu) != 0) {
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 25152);
-        BL(0x809B03C4u, fn_80076FB0);
+        BL(0x809B03C4u, hle_fn_80076FB0);
     }
     R(3) = 1;
 }
@@ -12641,7 +12641,7 @@ static void ebk_initializeState_Around(GM_CTX) {
     R(3) = gm_u32(R(3) - 25152);
     R(4) = gm_u32(R(31) + 0);
     R(5) = (int8_t)R(0);
-    BL(0x809B11F4u, fn_80076D70);
+    BL(0x809B11F4u, hle_fn_80076D70);
     R(4) = 0x80AD0000u;
     R(0) = 0;
     LFS(0, F_0_15);
@@ -12830,7 +12830,7 @@ static void ebk_executeState_Around(GM_CTX) {
         R(4) = gm_u32(R(30) + 0);
         R(7) = (int8_t)R(0);
         R(6) = ld16(base, (R(30) + 1552));
-        BL(0x809B14F0u, fn_80076DC0);
+        BL(0x809B14F0u, hle_fn_80076DC0);
         if (CMPS(R(3), 0) != 0) {
             NV_R(28, 1);
             skip_29 = 1;
@@ -12897,7 +12897,7 @@ static void ebk_executeState_Around(GM_CTX) {
         if (CMPU(R(4), 0xFFFFu) != 0) {
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 25152);
-            BL(0x809B15FCu, fn_80076FB0);
+            BL(0x809B15FCu, hle_fn_80076FB0);
         }
         R(3) = 0x10000u;
         R(0) = R(3) - 1;

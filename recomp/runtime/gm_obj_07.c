@@ -1837,7 +1837,7 @@ static void jcfp_10790(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(8) = 1;
-    BL(0x80810890u, fn_8007FB80);
+    BL(0x80810890u, hle_fn_8007FB80);
     R(3) = R(28) + 3448;
     BL(0x80810898u, hle_entry__9dBg_ctr_cFv);
     NV_R(31, 0);

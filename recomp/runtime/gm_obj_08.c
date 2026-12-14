@@ -2794,7 +2794,7 @@ static void kb_22b60(GM_CTX) {
     R(6) = FN_KB_221B0;
     R(7) = FN_KB_22230;
     R(8) = 1;
-    BL(0x80822BC0u, fn_8007FB80);
+    BL(0x80822BC0u, hle_fn_8007FB80);
 }
 
 /* 0x80822BE0: probably the model set up (the frame heap, RetrieveFileFromArc, GetResMdl ..); calls createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl, _Z19RetrieveFileFromArcPvPcS0_, GetResMdl__Q34nw4r3g3d7ResFileCFPCc, setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi, fn_80064C00, adjustFrmHeap__16dHeapAllocator_cFv (by use) */

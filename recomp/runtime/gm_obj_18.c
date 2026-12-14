@@ -6019,7 +6019,7 @@ static void wi_create(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(8) = 1;
-    BL(0x808C259Cu, fn_8007FB80);
+    BL(0x808C259Cu, hle_fn_8007FB80);
     R(3) = 8;
     R(0) = 0xE0000000u;
     gm_set_u32(R(30) + 1276, R(3));
@@ -7750,7 +7750,7 @@ static void wir_c4660(GM_CTX) {
     for (;;) {
         R(3) = R(27) + 1316;
         R(4) = (int8_t)R(29);
-        BL(0x808C4698u, fn_80080490);
+        BL(0x808C4698u, hle_fn_80080490);
         if (CMPS(R(3), 0) != 0) {
             R(0) = gm_u8(R(31) + 0);
             R(0) = R(30) | R(0);

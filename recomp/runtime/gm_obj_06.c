@@ -6656,7 +6656,7 @@ static void jca_4f70(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(8) = 1;
-    BL(0x808050C4u, fn_8007FB80);
+    BL(0x808050C4u, hle_fn_8007FB80);
     R(3) = R(28) + 1620;
     BL(0x808050CCu, hle_entry__9dBg_ctr_cFv);
     NV_R(31, 0);
@@ -8076,7 +8076,7 @@ static void jcb_6a10(GM_CTX) {
     FU(2) = FU(1);
     R(7) = 0;
     R(8) = 1;
-    BL(0x80806BA0u, fn_8007FB80);
+    BL(0x80806BA0u, hle_fn_8007FB80);
     R(3) = R(27) + 1620;
     BL(0x80806BA8u, hle_entry__9dBg_ctr_cFv);
     NV_R(31, 0);
@@ -12423,7 +12423,7 @@ static void jcc_b5c0(GM_CTX) {
     FU(2) = FU(1);
     R(7) = 0;
     R(8) = 1;
-    BL(0x8080B670u, fn_8007FB80);
+    BL(0x8080B670u, hle_fn_8007FB80);
     R(3) = R(29) + 1620;
     BL(0x8080B678u, hle_entry__9dBg_ctr_cFv);
     NV_R(30, 0);
