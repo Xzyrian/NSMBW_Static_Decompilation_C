@@ -15909,8 +15909,11 @@ static void sb_selftest(GM_CTX) {
    it, the current save (dSaveMng_c::getSaveGame(-1), a dMj2dGame_c) gets worlds 1 .. n unlocked
    (WORLD_COMPLETION_e WORLD_UNLOCKED) and every course of worlds 1 .. n - 1 cleared by both exits
    (COURSE_COMPLETION_e GOAL_NORMAL | GOAL_SECRET), world n's left as it was. With RT_TEST_WORLD=n
-   the map of a world reached in play opens: its enemies, the manta, the stop marker and the
-   progress code (wm-coverage's open items) run. The save is the run's own nand copy. */
+   the map of a world reached in play opens. RT_TEST_PROGRESS=<n>:<point> (wm-progress-2) also
+   starts the map player at that map point (dInfo_c + 68), so a press of 2 enters its course: on
+   World 1, point 7 the tower and 8 the castle (dScCrsin_c's boss effects, 0x80101F00). With
+   n = the world + 1 (the world cleared) the random course (dWmLib 0x800FCCA0) runs on Worlds 1, 3
+   and 5. The save is the run's own nand copy. HANDOFF_wm-progress-2.md. */
 #define SAVE_MNG_P          0x8042A040u /* (dSaveMng_c's instance) */
 #define GET_SAVE_GAME       0x800E0380u /* dSaveMng_c::getSaveGame(slot): -1 the current */
 #define MJ_WORLD_COMPLETION 50          /* dMj2dGame_c: u8 [10] WORLD_COMPLETION_e (gm_mj2d.c) */
