@@ -17858,7 +17858,7 @@ static void ebw_6d1c0(GM_CTX) {
 
 /* 0x80B6D200: not read further (by use): no calls */
 static void ebw_6d200(GM_CTX) {
-    GM_FN(0x80B6D200u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(4) = 0x80B70000u;
     LFS(0, F_0_5BF8);
@@ -17911,7 +17911,7 @@ static void ebw_6d250(GM_CTX) {
 
 /* 0x80B6D2C0: not read further (by use): no calls */
 static void ebw_6d2c0(GM_CTX) {
-    GM_FN(0x80B6D2C0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(4) = 0x80B70000u;
     LFS(0, F_0_5BF8);

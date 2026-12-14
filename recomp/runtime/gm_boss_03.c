@@ -9391,7 +9391,7 @@ static void en_3ecc0(GM_CTX) {
 
 /* 0x80B3EEE0: not read further (by use): no calls */
 static void en_3eee0(GM_CTX) {
-    GM_FN(0x80B3EEE0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = (int16_t)ld16(base, (R(5) + 0));
     R(0) = 0x43300000u;
@@ -10615,7 +10615,7 @@ static void en_3ffe0(GM_CTX) {
 
 /* 0x80B402A0: not read further (by use): no calls; fields + 0 */
 static void en_402a0(GM_CTX) {
-    GM_FN(0x80B402A0u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = 0x80B70000u;
     LFS(0, F_0_4648);
@@ -12769,7 +12769,7 @@ static void en_effect_2000(GM_CTX) {
 
 /* 0x80B42610: not read further (by use): no calls */
 static void en_42610(GM_CTX) {
-    GM_FN(0x80B42610u); GM_NV_KEEP;
+    GM_FRAME(32); GM_NV_KEEP;   /* (the PowerPC code makes its 32-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(5) = gm_u32(R(5) + 0);
     R(0) = 0x43300000u;

@@ -873,7 +873,7 @@ static void ebci_1d720(GM_CTX) {
 
 /* 0x80B1D730: not read further (by use): no calls */
 static void ebci_1d730(GM_CTX) {
-    GM_FN(0x80B1D730u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(3) = EBCI_RO_3B1C;
     LFS(0, R(3) + 20);
@@ -884,7 +884,7 @@ static void ebci_1d730(GM_CTX) {
 
 /* 0x80B1D760: not read further (by use): no calls */
 static void ebci_1d760(GM_CTX) {
-    GM_FN(0x80B1D760u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(3) = EBCI_RO_3B1C;
     LFS(0, R(3) + 24);
@@ -6751,7 +6751,7 @@ static void en_23d80(GM_CTX) {
 
 /* 0x80B23D90: not read further (by use): no calls */
 static void en_23d90(GM_CTX) {
-    GM_FN(0x80B23D90u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(4) = EN_DATA_7650;
     R(0) = 0x43300000u;

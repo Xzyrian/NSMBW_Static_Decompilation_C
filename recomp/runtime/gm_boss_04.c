@@ -1451,15 +1451,15 @@ static void ebkdk_475c0(GM_CTX) {
                 if (CMPU(R(0), 0x1u) != 0) {
                     R(3) = R(27);
                     R(4) = 1;
-                    BL(0x80B47684u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                    BL(0x80B47684u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                 }
                 R(3) = R(27);
                 R(4) = 146;
-                BL(0x80B47690u, fn_80052220);
+                BL(0x80B47690u, hle_fn_80052220);
                 if (CMPS(R(3), 0) == 0) {
                     R(3) = R(27);
                     R(4) = 146;
-                    BL(0x80B476A4u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x80B476A4u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
             }
             NV_R(28, R(28) + 1);
@@ -1494,11 +1494,11 @@ static void ebkdk_475c0(GM_CTX) {
             cr_fcmp(ctx, 0, F(1), F(0));
             if (CR_BIT(ctx, 1)) {
                 R(4) = 1;
-                BL(0x80B47714u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                BL(0x80B47714u, hle_justFaceSpecificDirection__10daPlBase_cFi);
             } else {
                 if (CR_BIT(ctx, 0)) {
                     R(4) = 0;
-                    BL(0x80B47724u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                    BL(0x80B47724u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                 }
             }
         }
@@ -1700,10 +1700,10 @@ static void ebkdk_47770(GM_CTX) {
                 R(0) = gm_u8(R(3) + 840);
                 if (CMPS(R(0), 0) == 0) {
                     R(4) = 147;
-                    BL(0x80B479D4u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x80B479D4u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 } else {
                     R(4) = 146;
-                    BL(0x80B479E0u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x80B479E0u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
             }
             NV_R(26, R(26) + 1);
@@ -1944,10 +1944,10 @@ static void ebkdk_47770(GM_CTX) {
                 NV_R(27, R(3));
                 if (CMPU(R(0), 0x1u) != 0) {
                     R(4) = 1;
-                    BL(0x80B47D50u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                    BL(0x80B47D50u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                     R(3) = R(27);
                     R(4) = 146;
-                    BL(0x80B47D5Cu, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x80B47D5Cu, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
             }
             NV_R(26, R(26) + 1);
@@ -3728,7 +3728,7 @@ static void ebkdp_49db0(GM_CTX) {
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(27);
                     R(4) = 173;
-                    BL(0x80B49EC4u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x80B49EC4u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
             }
             NV_R(28, R(28) + 1);
@@ -3970,7 +3970,7 @@ static void ebkdp_49db0(GM_CTX) {
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(28);
                     R(4) = 173;
-                    BL(0x80B4A228u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x80B4A228u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
             }
             NV_R(27, R(27) + 1);
@@ -13615,7 +13615,7 @@ static void en_55450(GM_CTX) {
 
 /* 0x80B55460: not read further (by use): no calls */
 static void en_55460(GM_CTX) {
-    GM_FN(0x80B55460u); GM_NV_KEEP;
+    GM_FRAME(16); GM_NV_KEEP;   /* (the PowerPC code makes its 16-byte frame after its first instructions: GM_FN made none - tools/gm_check_frames.py) */
     gptr sp = gm_frame_sp;
     R(4) = EN_DATA_2C10;
     R(0) = 0x43300000u;

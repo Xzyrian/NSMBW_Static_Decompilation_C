@@ -39,7 +39,7 @@
 > `RT_TEST_PROGRESS=<1-9>` (worlds 1..n unlocked and 1..n-1 cleared in the save before the map
 > loads; with `RT_TEST_WORLD=n`) - usage in each row's HANDOFF_<row>.md. World-map actors: `RT_TEST_WMACTOR=<frame>:<profile>:<param
 > hex>[:dx:dz[:arc]][;...]` (created beside the first Toad house; leave fn_2_16B4B0 out of an
-> `orig:` list). Enemy spawns: `RT_TEST_EN10` .. `RT_TEST_EN19` (each row's HANDOFF). Long
+> `orig:` list). Enemy spawns: `RT_TEST_EN10` .. `RT_TEST_EN19` (each row's HANDOFF); the bosses: their rows' course runs and `RT_TEST_SPAWN` (HANDOFF_boss-0N.md). The player's base class: `RT_TEST_PLBASE=<period>` (its queries on the live player every period frames; with RT_WARP for courses - HANDOFF_dol-player-base.md; leave fn_80046BB0, the hook's entry, out of an `orig:` list). Long
 > verify lists: `RT_GM_VERIFY=orig:@<file>`. Baseline for these: the same binary with
 > `RT_GM_VERIFY=orig:<the functions>`.
 
