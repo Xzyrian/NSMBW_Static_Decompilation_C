@@ -15350,7 +15350,7 @@ static void bkj_d1030(GM_CTX) {
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = gm_u32(R(31) + 984);
                     BL(0x807D1314u, hle_search__7fBase_cFUi);
-                    BL(0x807D1318u, fn_4_326F0_80B4F140);
+                    BL(0x807D1318u, hle_fn_4_326F0);
                 }
                 R(3) = gm_u32(R(31) + 864);
                 R(0) = R(3) + 1;

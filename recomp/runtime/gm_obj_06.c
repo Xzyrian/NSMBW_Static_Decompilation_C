@@ -9250,7 +9250,7 @@ static void jcb_7fd0(GM_CTX) {
     R(12) = gm_u32(R(12) + 948);
     ctx->ctr = R(12);
     { ctx->lr = 0x80807FFCu; ppc_call_indirect(ctx, base, ctx->ctr); }
-    BL(0x80808000u, fn_4_30A20_80B4D470);
+    BL(0x80808000u, hle_fn_4_30A20);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(3) = R(30);
     R(12) = gm_u32(R(12) + 212);
@@ -13035,7 +13035,7 @@ static void jcc_c0c0(GM_CTX) {
         ctx->ctr = R(12);
         { ctx->lr = 0x8080C124u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(4) = R(31);
-        BL(0x8080C12Cu, fn_4_33B70_80B505C0);
+        BL(0x8080C12Cu, hle_fn_4_33B70);
         R(12) = gm_u32(R(30) + FB_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 212);
