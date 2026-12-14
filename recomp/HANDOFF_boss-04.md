@@ -37,6 +37,8 @@ Other runtime files: calls by plain symbol to functions this row lists now use t
 
 As the obj rows (the same scripts): converted, the frame locals kept (the dropped-access check), restructured (no gotos; loops the restructurer left entered at their test made structured by a script, and the rest by hand where noted), the vtables from the builds' inlined constructors, dBaseActor_c's fields named (AC_*), named. The scripts check that no #define is defined twice and that no macro is redefined.
 
+**Five loops are rewritten from the restructurer's output** (daEnBossKoopaJrA_c / JrB_c executeState_DemoSt, 0x80B4BA20 / 0x80B4D670, and three in JrC_c, 0x80B4F160 x2 / 0x80B4FB20). In each the original has two back edges into the loop's body, from a first test and from a second after it; the restructurer had made the first a `continue` to the loop's top, which skips the body (boss-01 found the same in 0x80B21A30). The first final run caught it (the airship rooms: three course runs with 5,000-7,500 fields different; a bisection found 0x80B4BA20). The loops are now `for (;;) { first test; if (!(C1)) { second test; if (C2) break; } GM_LOOP(); body }`, checked against the original (both branches to one label), and the A/B above is after the fix. The pipeline rejects that shape from here on (shape_check / fix_two_edges); no other row (all of obj, en, boss) and nothing else in main_working has it.
+
 ## Directed tests
 
 No new hook. The course runs (x_mixed.txt, 200 s) warp into the courses that place these profiles (`RT_WARP`, `RT_TEST_POS` where the object is far from the entrance; the courses come from an index of every course's sprites mapped through the sprite table); obj-01's `RT_TEST_SPAWN` creates in 1-1 the ones no course places (`4800:615:0:64:32`).
