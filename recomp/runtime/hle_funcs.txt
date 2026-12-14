@@ -6844,19 +6844,6 @@ fn_80080DC0
 fn_80080DE0
 fn_80080E00
 fn_800818E0
-# track B: the stage-objects module d_basesNP - the functions the A/B inputs reach, by tools/gm_conv.py (gm_bs_bases.c)
-fn_2_1A7FF0
-fn_2_1A8020
-fn_2_1A8120
-fn_2_1A8220
-fn_2_1A8250
-fn_2_1A82C0
-fn_2_1A8320
-fn_2_1A8390
-fn_2_1A8800
-fn_2_1A8890
-fn_2_1A88F0
-fn_2_1C5BA0
 # track B: the converted player / stage-object functions recorded play w8-7 reaches (gm_d_player_conv.c, gm_bs_bases.c)
 fn_8004AFE0
 fn_8004B0D0
@@ -27107,3 +27094,32 @@ fn_3_95450
 fn_3_95540
 fn_3_95970
 fn_3_95980
+# track B (stage 6): leftovers - MD_CAMERA, DTEST, WM_TEST, WM_TEST2 in d_basesNP, natives (gm_leftovers.c; HANDOFF_leftovers.md)
+fn_2_1A7FF0
+fn_2_1A8020
+fn_2_1A8120
+fn_2_1A8220
+fn_2_1A8250
+fn_2_1A82C0
+fn_2_1A8320
+fn_2_1A8390
+fn_2_1A8800
+fn_2_1A8890
+fn_2_1A88F0
+fn_2_1C57C0
+fn_2_1C58B0
+fn_2_1C5930
+fn_2_1C5980
+fn_2_1C5990
+fn_2_1C59E0
+fn_2_1C59F0
+fn_2_1C5AF0
+fn_2_1C5BA0
+fn_2_1C5C80
+fn_2_1C5CE0
+fn_2_1C5D40
+fn_2_1C5D80
+fn_2_1C5E10
+fn_2_1C5EC0
+fn_2_1C5F50
+fn_2_1C5F60

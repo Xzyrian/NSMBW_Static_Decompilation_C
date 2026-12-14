@@ -9706,6 +9706,19 @@ static const int16_t e_80930BD0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80930F30[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80931230[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_80931400[] = { 1316, 0x400, 1292, 0x11B, 1296, 0x11C, 1300, 0x11D, 1304, 0x11E, 1308, 0x11F };
+static const int16_t e_80932F70[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_80933060[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_809330E0[] = { 20, 0x400 };
+static const int16_t e_80933140[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_809331A0[] = { 84, 0x400, 76, 0x11F };
+static const int16_t e_809332A0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_80933430[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_80933490[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_809334F0[] = { 20, 0x400 };
+static const int16_t e_80933530[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_809335C0[] = { 20, 0x400 };
+static const int16_t e_80933670[] = { 52, 0x400, 44, 0x11F };
+static const int16_t e_80933710[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_809A2EE0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_809A2F20[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_809A2F60[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
@@ -23692,6 +23705,19 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80930F30u, 16, 2, e_80930F30 },   /* fn_2_1C3780 */
     { 0x80931230u, 16, 3, e_80931230 },   /* fn_2_1C3A80 */
     { 0x80931400u, 1312, 6, e_80931400 },   /* fn_2_1C3C50 */
+    { 0x80932F70u, 32, 5, e_80932F70 },   /* fn_2_1C57C0 */
+    { 0x80933060u, 16, 2, e_80933060 },   /* fn_2_1C58B0 */
+    { 0x809330E0u, 16, 1, e_809330E0 },   /* fn_2_1C5930 */
+    { 0x80933140u, 16, 2, e_80933140 },   /* fn_2_1C5990 */
+    { 0x809331A0u, 80, 2, e_809331A0 },   /* fn_2_1C59F0 */
+    { 0x809332A0u, 16, 3, e_809332A0 },   /* fn_2_1C5AF0 */
+    { 0x80933430u, 16, 2, e_80933430 },   /* fn_2_1C5C80 */
+    { 0x80933490u, 16, 2, e_80933490 },   /* fn_2_1C5CE0 */
+    { 0x809334F0u, 16, 1, e_809334F0 },   /* fn_2_1C5D40 */
+    { 0x80933530u, 16, 3, e_80933530 },   /* fn_2_1C5D80 */
+    { 0x809335C0u, 16, 1, e_809335C0 },   /* fn_2_1C5E10 */
+    { 0x80933670u, 48, 2, e_80933670 },   /* fn_2_1C5EC0 */
+    { 0x80933710u, 16, 3, e_80933710 },   /* fn_2_1C5F60 */
     { 0x809A2EE0u, 16, 2, e_809A2EE0 },   /* fn_3_110 */
     { 0x809A2F20u, 16, 2, e_809A2F20 },   /* fn_3_150 */
     { 0x809A2F60u, 32, 4, e_809A2F60 },   /* fn_3_190 */
@@ -27936,7 +27962,7 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80B73820u, 48, 8, e_80B73820 },   /* fn_4_56DD0 */
     { 0x80B73990u, 32, 3, e_80B73990 },   /* fn_4_56F40 */
 };
-const int gm_prologue_count = 14021;
+const int gm_prologue_count = 14034;
 
 uint32_t gm_psq_last_;
 static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */
