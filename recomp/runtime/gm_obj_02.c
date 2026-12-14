@@ -12188,7 +12188,7 @@ static void bkp_cd9e0(GM_CTX) {
         R(3) = 257;
         R(4) = 0;
         BL(0x807CDD6Cu, hle_search__7fBase_cF6ActorsP7fBase_c);
-        BL(0x807CDD70u, fn_4_23CB0_80B40700);
+        BL(0x807CDD70u, hle_fn_4_23CB0);
         R(4) = R(29) + 0x10000u;
         R(5) = 1;
         R(3) = -1;
@@ -12786,7 +12786,7 @@ static void bkp_ce540(GM_CTX) {
     R(4) = 0;
     BL(0x807CE680u, hle_search__7fBase_cF6ActorsP7fBase_c);
     NV_R(28, R(3));
-    BL(0x807CE688u, fn_4_23CC0_80B40710);
+    BL(0x807CE688u, hle_fn_4_23CC0);
     R(3) = 0x80430000u;
     NV_R(30, 1);
     R(5) = gm_u32(BALLOONRELATEDCLASS_INSTANCE);
@@ -15350,7 +15350,7 @@ static void bkj_d1030(GM_CTX) {
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = gm_u32(R(31) + 984);
                     BL(0x807D1314u, hle_search__7fBase_cFUi);
-                    BL(0x807D1318u, fn_4_326F0_80B4F140);
+                    BL(0x807D1318u, hle_fn_4_326F0);
                 }
                 R(3) = gm_u32(R(31) + 864);
                 R(0) = R(3) + 1;
