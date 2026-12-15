@@ -130,6 +130,7 @@ void plat_gl_present_end(void);                          /* swap buffers, FPS co
 void plat_idle_wait(uint64_t ns);                           /* sleep up to ns (woken early by events) */
 int  plat_pump(void);                                    /* process window events; 0 = quit */
 uint32_t plat_buttons(void);                             /* keyboard -> Wii Remote buttons */
+int plat_hidden(void);                    /* Windows: RT_HIDDEN=1, a test run (tools/ab_local); 0 elsewhere */
 /* real Wii Remotes on the PC (rt_plat_win.c: Bluetooth HID; Linux: RT_FAKE_WM for tests).
    Each connected remote has an id (good while it stays connected) and its Bluetooth address
    (0 = unknown). Reports: id byte first. */
