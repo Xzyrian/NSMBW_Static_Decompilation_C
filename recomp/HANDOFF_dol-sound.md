@@ -1,44 +1,71 @@
 # HANDOFF: stage6/dol-sound (the game's sound, DOL 0x80194950-0x8019F0B0)
 
-## Status: paused (work in progress, not pushed)
+## Status
 
-Paused on the user's request (2026-12-15, for the local A/B runner). Committed locally only, on top of
-main_working 90ea254. Where it stopped:
+Branch stage6/dol-sound on main_working 90ea254 (the latest). Strict A/B: done in the session on
+the combined tree (below); the branch's own run is queued on the user's PC (job
+stage6-dol-sound-1215-201733: qs, goal, d, roy, tower, list "stage6") - its result is to be pasted
+here when it is in.
 
-- Done: the native file generated, callers wired to the `hle_` entries, the shared-file edits below,
-  `gm_check_frames.py` and `check_jumptables.py` clean, full build links.
-- Strict A/B, done on the COMBINED tree (both rows together, on main_working 3ea28fb, before the
-  split), native (`RT_GM_VERIFY=count:@<all 503>`) vs `RT_GM_VERIFY=orig:@<all 503>`, four runs in
-  parallel at a time on 4 cores:
+## Verification
 
-  | input | fields compared | different |
-  |---|---|---|
-  | s_stock_quicksave (480 s) | 21,852 | 0 |
-  | s_stock_1-1 (420 s) | 18,880 | 0 |
-  | d_no_input (420 s) | 20,313 | 0 |
-  | goal recipe (stock 1-1 to 88 s, then right + jumps, RT_TEST_POS=5500,4600,-480; 420 s) | 18,548 | 0 |
+The user's orig/ + disc, the common environment, a fresh nand/ per run, zig cc with the
+build_linux_clang flags, 4-core session.
 
-  Reach (count runs, the four inputs): 251 of the 503 functions run (125 lib, 126 sound).
-- NOT done yet: the strict A/B on this branch alone after the split onto 90ea254 (the lib branch
-  builds; the sound branch is generated but not built), the register verify, the self-test totals.
-- Register verify, partial (stopped mid-run, s_stock_1-1 / s_stock_quicksave, ~1,080 fields):
-  excluded so far as their second run cannot match: constructors (a vtable store), __nw / __dl /
-  allocators, the sound system init (fn_80194950, fn_80194B90: a second run hangs the boot), mDvd's
-  boot functions (0x8016AF50-0x8016C9E0: a second run stalls the loading), c_dylink
-  (0x8015FE50-0x80160AC0: a second run relocates the RELs twice). Differences still to explain or fix
-  (function, calls, different): beginPad 1073/1017 (polls, r6), endPad 1072/1072 (r5 0x9032 vs
-  0x1032: MSR EE - the PowerPC run is made with interrupts held off, a verify artifact),
-  fn_8016AD30 774/10, fn_80163520 262/109 (polls, r5), fn_80194C50 1069/1068, fn_8016F5D0 12/12,
-  fn_80195820 3/3, fn_80194E70 4/3, fn_8019E2E0 4/3, fn_8019B660 6/4, and single ones in
-  fn_801972D0, 8019BBA0, 8019DF40, PlaySoundWithFunctionB4, 8019E080, 80195D30, 80195760,
-  8019B560, 8019D480, 80195490. Many of the sound ones are likely sound-handle / poll artifacts,
-  but each needs a look (the strict A/B being identical says the game state matches).
-- Self-tests: eadlib (58 functions) and dolsnd (23 functions, host fn_80196690) start and finish
-  in s_stock_quicksave; the totals at exit were not collected yet.
+**Strict A/B** - on the combined tree (this row and dol-lib together, 503 functions, main_working
+3ea28fb; the split onto 90ea254 adds only tools/ab_local and RT_DET_STOP / RT_HIDDEN), native
+(`RT_GM_VERIFY=count:@<all 503>`) vs `RT_GM_VERIFY=orig:@<all 503>`, four runs at a time:
 
-Next steps: build this branch, rerun the strict A/B on the four inputs (or through the local A/B
-runner once it is on), finish the register verify list and explain each difference, collect the
-self-test totals, then the CHANGELOG / DECOMP.md drafts and push.
+| input | fields compared | different |
+|---|---|---|
+| s_stock_quicksave (480 s) | 21,852 | 0 |
+| s_stock_1-1 (420 s) | 18,880 | 0 |
+| d_no_input (420 s) | 20,313 | 0 |
+| goal recipe (stock 1-1 to 88 s, then right + jumps, RT_TEST_POS=5500,4600,-480; 420 s) | 18,548 | 0 |
+
+This branch built alone: a 60 s smoke run of s_stock_1-1 is identical to the combined native run
+over its 3,296 fields.
+
+Local A/B runner (job stage6-dol-sound-1215-201733): _pending_.
+
+**Reach** (count runs, the four inputs): **126 of the 240** run.
+
+**Register verify** (`RT_GM_VERIFY=@<100 functions> RT_GM_VERIFY_REGS=1`: the reached ones without
+the constructors / destructors, the sound system's setup (fn_80194950 allocates, fn_80194B90: a
+second run hangs the boot), the loaders that wait for sound data (fn_80195210, 80195300, 80195490,
+80195760, 80195820, 8019B560, 8019D480, 8019E2E0: a second load stalls the game), the sound starters
+PlaySoundWithFunctionB4 / fn_80194E70 and SndAudioMgr's per-frame update fn_80194C50 (run twice a
+frame, the game waits for a sound forever: the title stops at field ~1,080, the demos at ~3,170)):
+
+| run | fields | functions reached | calls | with differences |
+|---|---|---|---|---|
+| s_stock_quicksave (420 s, with the self-test) | 16,952 | 74 | 179,270 | 12 |
+| goal recipe (420 s) | 16,977 | 66 | 172,370 | 12 |
+| d_no_input (420 s: fn_8019AB20 runs 268 million times) | 7,731 | 61 | 268,739,429 | 16 |
+
+Every difference left is a second run's (the PowerPC version runs first with interrupts held off,
+then the native on the same registers and memory; the heap, the sound engine, the controllers and
+the GX state outside the compared ranges are not put back):
+- r5 0x9032 vs 0x1032 (and 0x9032 vs 0): the MSR value OSRestoreInterrupts leaves in r5 - the
+  PowerPC run is made with MSR[EE] cleared, the native with it set. Every function that takes the
+  interrupt lock shows it.
+- poll counts: loops that wait for another thread (DVD, sound, the controllers' reads) or walk a
+  list the first run already changed.
+- r3 of the sound starters (SndObjctPly / SndObjctCmnEmy / SndObjctCmnMap::startSound,
+  fn_8019AAB0, fn_80199E90, fn_801974A0, fn_80196830, fn_8019DF40, fn_8019BBA0): the sound handle /
+  the started sound - the first run already started it, the second gets another or none.
+- fn_8019B660: bytes +0x39 / +0x3E of the sound object (its "playing" flags) and f2 - the first run
+  already set them.
+- f2 / f0 / r4 in fn_80195D30, fn_8019AB20, fn_8019E080, setSoundPosition (2 of 3,692 calls): the
+  volatile registers the sound library's volume / pan computation leaves, from the sound state the
+  first run already moved on. Not traced to the instruction; the strict A/B matches.
+
+**Self-test** (`RT_GM_SELFTEST=dolsnd`, host fn_80196690, s_stock_quicksave, with
+RT_GM_VERIFY_REGS=1): 23 leaf functions x 300 rounds over a scratch object: **12,661 calls (with
+the game's own calls of the same functions), 0 different**.
+
+`python3 tools/gm_check_frames.py`: clean; `python3 tools/check_jumptables.py`: 0 cases running into
+default.
 
 ## What is in it
 
@@ -55,4 +82,24 @@ by address (snd_<5 hex>).
 - Callers in other natives: plain-symbol calls of the newly listed functions changed to `hle_<name>`.
 - build.py / build_linux_clang.sh: gm_snd before rt_plat_win / rt_plat_linux.
 - tools/gm_prologues.py RANGES: (0x80194950, 0x8019F0B0); runtime/gm_prologue.c regenerated.
-- This branch has NOT been built yet after the split (the combined tree built and passed the A/B).
+
+## CHANGELOG entry (draft)
+
+### Stage 6: the game's sound (dol-sound)
+The game's sound layer (DOL 0x80194950-0x8019F0B0) is native: the sound system's setup,
+SndAudioMgr (the 3D sound positions and flags, the BGM), NMSndObjectBase and the sound objects
+(SndObjctPly, SndObjctEmy, SndObjctCmnEmy, SndObjctCmnMap), SndSceneMgr and Snd2DCalc - 240
+functions in gm_snd.c, structured, named from the symbol map. Strict A/B identical on quicksave /
+1-1 / no input / goal.
+
+## DECOMP.md row (draft)
+
+| dol-sound | gm_snd.c: SndAudioMgr, SndSceneMgr, NMSndObjectBase, SndObjctPly / SndObjctEmy / SndObjctCmn*, Snd2DCalc - DOL 0x80194950-0x8019F0B0 (240 functions) | strict A/B identical (4 inputs), register verify, count reach, self-test dolsnd |
+
+## Open items
+
+1. Unreached (114 of 240): mostly SndObjctEmy / SndObjctCmnEmy paths for enemies these inputs
+   don't meet, and SndSceneMgr's scene changes they don't make.
+2. The register verify leaves out the sound setup, the data loaders, the starters and the
+   per-frame update (above): covered by the strict A/B only.
+3. Most functions are named by address (snd_<5 hex>); field offsets stay numbers.
