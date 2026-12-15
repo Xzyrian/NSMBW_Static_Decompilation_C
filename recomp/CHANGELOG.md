@@ -6,6 +6,37 @@ without re-deriving it.
 
 ---
 
+## 2026-12-15 - Claude: tools/ab_local - the A/B tests on the user's PC
+
+The strict A/B takes an hour and more on the agents' 2-core sessions, most of it spent waiting
+(and every check while waiting costs the agent its whole context again). `tools/ab_local/
+ab_runner.py`, left running on the user's PC (`start_ab_runner.bat`), takes jobs from
+`_stage6_coordination/ab_queue/jobs/`: it builds the job's branch in a clone of its own
+(`..\nsmbw_ab_work`), runs the pairs side by side (half the PC's threads, at most 10), and writes
+`ab_queue/results/<id>.txt` / `.json` - per run the fields, the differences (isolated ones
+told apart from persistent ones), the first differing field, and the log's end for a run that
+ended early. Presets for the coordinator's usual inputs (qs, s1, d, goal, roy, tower) with the
+field each stops at; custom runs with hooks (`env`, `exclude`); baselines per PC (`record` /
+`compare`). Only main_working and the stage6/ fix/ feature/ branches are built; job switches are
+limited to RT_ / NSMBW_ ones that don't name a file. tools/ab_local/README.md has the job format.
+
+Two switches in the game for it:
+- `RT_DET_STOP=<n>` (rt_det.c): the run ends after field n is hashed - a test is the same length
+  however fast the PC is, so results and baselines line up.
+- `RT_HIDDEN=1` (Windows; rt_plat_win.c, rt_core.c, rt_discord.c, `plat_hidden()` in rt.h): no
+  window shown, no crash or fatal-error dialog, no sound device, no Wii Remote scanning, pairing
+  or switching off at exit, no keyboard, no Discord status - test runs side by side don't take
+  the user's screen, speakers or remotes.
+
+Checked on Linux: a job with the tower pair (9,000 fields, all 22,026 natives listed: identical,
+10.5 min on 2 cores) and a no-input run recorded as a baseline; the queue (`submit`, `serve`,
+`wait`, `status`) and a baseline comparison; refused jobs (a ref outside the allowed branches, a
+switch naming a folder); the clone, a commit pinned on a branch and one not on it (refused). The
+no-input run with the new switches is identical to abb_d2 (3,000 fields). The Windows compile of
+rt_plat_win.c, rt_core.c and rt_discord.c clean; the first run on Windows is the user's.
+
+---
+
 ## 2026-12-15 - Claude: fix - every course drew the overworld's tileset (animated_tiles_hd, fix/light-textures)
 
 The user found every non-overworld tileset missing or replaced by the overworld's (OpenGL,

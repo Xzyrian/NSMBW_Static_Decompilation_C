@@ -397,7 +397,7 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
     fprintf(stderr, "\n");
     rt_dump_trace();
     fflush(stderr);
-    MessageBoxA(NULL, "The game crashed. Details were written to recomp\\nsmbw_log.txt", "nsmbw", MB_OK | MB_ICONERROR);
+    if (!plat_hidden()) MessageBoxA(NULL, "The game crashed. Details were written to recomp\\nsmbw_log.txt", "nsmbw", MB_OK | MB_ICONERROR);
     { extern void wm_shutdown_crash(void); wm_shutdown_crash(); }   /* (the remotes off here too) */
     return EXCEPTION_EXECUTE_HANDLER;
 }
@@ -460,9 +460,9 @@ void plat_init(void) {
     }
     RECT r = {0, 0, ww, wh};
     AdjustWindowRect(&r, window_style(), FALSE);
-    hwnd = CreateWindowA("nsmbw_native", "New Super Mario Bros. Wii - native recompilation", window_style() | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
+    hwnd = CreateWindowA("nsmbw_native", "New Super Mario Bros. Wii - native recompilation", window_style() | (plat_hidden() ? 0 : WS_VISIBLE) | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
                          CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
-    if (rt_setting("fullscreen", 0)) set_fullscreen(1);
+    if (rt_setting("fullscreen", 0) && !plat_hidden()) set_fullscreen(1);
     bmi.bmiHeader.biSize = sizeof bmi.bmiHeader; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32; bmi.bmiHeader.biCompression = BI_RGB;
     timeBeginPeriod(1);
     prof_start();
@@ -551,6 +551,14 @@ static void fps_title(void) {
         t_last = now; nframes = 0;
     }
 }
+/* RT_HIDDEN=1: a test run on a desktop PC (tools/ab_local): no window shown, no crash dialog, no
+   sound device, no Wii Remote scanning, pairing or switching off, no keyboard - so test runs
+   started side by side don't take the user's screen, speakers or remotes. */
+int plat_hidden(void) {
+    static int h = -1;
+    if (h < 0) { const char *e = getenv("RT_HIDDEN"); h = e && *e && *e != '0'; }
+    return h;
+}
 uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testing) */
     static uint64_t t0; static const char *spec; static int init;
     if (!init) { init = 1; t0 = rt_now_ns(); spec = getenv("RT_AUTOPRESS"); }
@@ -566,7 +574,7 @@ uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testin
         if (t >= at && t < at + dur) b |= m;
         if (*p == ',') p++; else break;
     }
-    return b | buttons;
+    return plat_hidden() ? b : (b | buttons);
 }
 
 /* idle: sleep about ns nanoseconds (a high-resolution waitable timer where Windows has one,
@@ -798,6 +806,7 @@ static DWORD WINAPI audio_thread(LPVOID unused) {
     for (;;) { WaitForSingleObject(wo_event, AUDIO_WAIT_MS); audio_feed(); }
 }
 void plat_audio_push(const int16_t *lr, int frames) {   /* game thread */
+    if (!wo_failed && plat_hidden()) { wo_failed = 1; rt_log("audio", "RT_HIDDEN: no audio output"); }
     if (wo_failed) return;
     if (!wo_thread_on) {
         wo_thread_on = 1;
@@ -1022,6 +1031,7 @@ static DWORD WINAPI wm_scanner(LPVOID a) {
 
 int plat_wm_list(plat_wm_dev *out, int max) {
     static int started;
+    if (plat_hidden()) return 0;
     if (!started) { started = 1; if (hid_load()) CreateThread(NULL, 0, wm_scanner, NULL, 0, NULL); }
     if (!hid_load()) return 0;
     int n = 0;
@@ -1242,7 +1252,7 @@ static DWORD WINAPI pair_thread(LPVOID unused) {
 }
 int plat_wm_pair_supported(void) { hid_load(); return bt_load(); }
 void plat_wm_pair(int on) {
-    if (!plat_wm_pair_supported()) return;
+    if (plat_hidden() || !plat_wm_pair_supported()) return;
     InterlockedExchange(&pair_on, on ? 1 : 0);
     if (on) {
         pair_st = 0;
@@ -1328,7 +1338,7 @@ static DWORD WINAPI wm_off_thread(LPVOID unused) {
 /* the remotes off (once, from whichever way the game closes; any thread) */
 static void wm_shutdown(void) {
     static volatile LONG done;
-    if (!hid_load() || InterlockedExchange(&done, 1)) return;
+    if (plat_hidden() || !hid_load() || InterlockedExchange(&done, 1)) return;
     HANDLE t = CreateThread(NULL, 0, wm_off_thread, NULL, 0, NULL);
     if (!t) { wm_off_thread(NULL); return; }
     if (WaitForSingleObject(t, WM_OFF_TIMEOUT_MS) != WAIT_OBJECT_0) rt_log("wm", "closing: Bluetooth didn't answer in %d ms - closing anyway", WM_OFF_TIMEOUT_MS);
