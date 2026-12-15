@@ -15909,8 +15909,11 @@ static void sb_selftest(GM_CTX) {
    it, the current save (dSaveMng_c::getSaveGame(-1), a dMj2dGame_c) gets worlds 1 .. n unlocked
    (WORLD_COMPLETION_e WORLD_UNLOCKED) and every course of worlds 1 .. n - 1 cleared by both exits
    (COURSE_COMPLETION_e GOAL_NORMAL | GOAL_SECRET), world n's left as it was. With RT_TEST_WORLD=n
-   the map of a world reached in play opens: its enemies, the manta, the stop marker and the
-   progress code (wm-coverage's open items) run. The save is the run's own nand copy. */
+   the map of a world reached in play opens. RT_TEST_PROGRESS=<n>:<point> (wm-progress-2) also
+   starts the map player at that map point (dInfo_c + 68), so a press of 2 enters its course: on
+   World 1, point 7 the tower and 8 the castle (dScCrsin_c's boss effects, 0x80101F00). With
+   n = the world + 1 (the world cleared) the random course (dWmLib 0x800FCCA0) runs on Worlds 1, 3
+   and 5. The save is the run's own nand copy. HANDOFF_wm-progress-2.md. */
 #define SAVE_MNG_P          0x8042A040u /* (dSaveMng_c's instance) */
 #define GET_SAVE_GAME       0x800E0380u /* dSaveMng_c::getSaveGame(slot): -1 the current */
 #define MJ_WORLD_COMPLETION 50          /* dMj2dGame_c: u8 [10] WORLD_COMPLETION_e (gm_mj2d.c) */
@@ -15919,10 +15922,19 @@ static void sb_selftest(GM_CTX) {
 #define WORLD_UNLOCKED      0x01u
 #define GOAL_NORMAL         0x10u
 #define GOAL_SECRET         0x20u
+#define INFO_MAP_POINT      68          /* dInfo_c + 68: the map player's point (wm_load: the save's byte 5, by use) */
 static void sw_test_progress(GM_CTX) {
-    static int n = -1;
-    if (n < 0) { const char *e = getenv("RT_TEST_PROGRESS"); n = e && *e ? atoi(e) : 0; }
+    static int n = -1, point = -1;
+    if (n < 0) {
+        const char *e = getenv("RT_TEST_PROGRESS"); n = e && *e ? atoi(e) : 0;
+        const char *c = e ? strchr(e, ':') : NULL;
+        if (c) point = atoi(c + 1);
+    }
     if (n < 1 || n > 9) return;
+    if (point >= 0) {                           /* (":<point>": the map player starts at that point) */
+        gm_set_u32(gm_u32(INFO_P_TEST) + INFO_MAP_POINT, (uint32_t)point);
+        rt_log("test", "RT_TEST_PROGRESS: the map player starts at point %d", point);
+    }
     const uint32_t save = rt_gcall(ctx, base, GET_SAVE_GAME, 2, gm_u32(SAVE_MNG_P), 0xFFFFFFFFu);
     if (!save) return;
     for (int w = 0; w < n; w++) {
