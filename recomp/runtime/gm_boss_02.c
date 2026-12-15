@@ -11243,7 +11243,7 @@ static void ebcw_execute(GM_CTX) {
                     R(4) = 2;
                     LFS(2, sp + 40);
                     R(5) = 1;
-                    BL(0x80B32C18u, fn_80078470);
+                    BL(0x80B32C18u, hle_fn_80078470);
                     R(0) = -1;
                     gm_set_u32(R(29) + 4036, R(0));
                 }

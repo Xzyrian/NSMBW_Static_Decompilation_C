@@ -8819,7 +8819,7 @@ static void pb_initializeState_DemoOutDokanRoll(GM_CTX) {
     BL(0x8004FF70u, setRideOnObjBg__5dBc_cFP9dBg_ctr_cRC7mVec3_c_800731E0);
     R(3) = gm_u32(R(31) + PL_DOKAN_BG_CTR);
     R(4) = R(31) + PL_WARP_POS_X;
-    BL(0x8004FF7Cu, addDokanMoveDiff__9dBg_ctr_cFP7mVec3_c_80080290);
+    BL(0x8004FF7Cu, hle_addDokanMoveDiff__9dBg_ctr_cFP7mVec3_c);
 }
 
 /* 0x8004FF90: void daPlBase_c::finalizeState_DemoOutDokanRoll() (the vtable's slot 111) */
@@ -8837,7 +8837,7 @@ static void pb_executeState_DemoOutDokanRoll(GM_CTX) {
     BL(0x8004FFD0u, setRideOnObjBg__5dBc_cFP9dBg_ctr_cRC7mVec3_c_800731E0);
     R(3) = gm_u32(R(30) + PL_DOKAN_BG_CTR);
     R(4) = R(30) + PL_WARP_POS_X;
-    BL(0x8004FFDCu, addDokanMoveDiff__9dBg_ctr_cFP7mVec3_c_80080290);
+    BL(0x8004FFDCu, hle_addDokanMoveDiff__9dBg_ctr_cFP7mVec3_c);
     R(0) = gm_u32(R(30) + PL_DEMO_SUBSTATE);
     LFS(2, R(30) + AC_POS_Z);
     LFS(1, R(30) + PL_WARP_POS_Y);

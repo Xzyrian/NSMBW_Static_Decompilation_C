@@ -6,6 +6,83 @@ without re-deriving it.
 
 ---
 
+## 2026-12-15 - Claude: stage 6 - dol-player, dol-bg, wm-progress round 2 and a net-perf fix merged
+
+dAcPy_c (dol-player, 437) and dBg_c (dol-bg, 213) - with daPlBase_c before them, the player and
+the background manager are native; gm_bg_scroll.c is gone (dol-bg moved all 170 of its functions;
+the build lists drop it). wm-progress round 2 found and fixed a real bug, and the online profiler
+crash from the user's log is fixed. 650 more functions native.
+
+- **wm-progress-2:** dWmLib's route lookup (0x800FB4B0) had a branch inverted - Worlds 4 and 5,
+  once cleared, took the wrong numbered route; never seen before because no input reached a cleared
+  map. Also reached: the map's random course, dScCrsin_c's boss effects (a course entered from the
+  map), the manta. **WM_STOP is dead in the shipped game** (no code makes it; its model archive,
+  cobStop, is not on the disc).
+- **feature/net-perf (one commit):** the profiler's host-to-guest table was saved with the game, so
+  an online client that loaded the host's game got the host's pointer and the profiler thread
+  crashed (the user's log, 2026-12-13). It is now kept per PC.
+- **Calls across rows:** dol-bg branched before the bosses and daPlBase_c were merged, so boss-02
+  called dBg_c's fn_80078470 and daPlBase_c called dBg_ctr_c::addDokanMoveDiff (twice) by their
+  recompiled symbols; with dol-bg they are listed, so the calls go through their `hle_` entries.
+- **Hash noise under load:** the three workers saw isolated single-field hash differences (the next
+  field agrees again) when their machines were heavily loaded, between two native runs of the same
+  binary too; memory dumps at those points are identical. The coordinator's runs never showed it.
+  Something reads guest memory for the hash while a host thread writes it - an open item (it would
+  also make the online desync check report a false desync).
+
+**Verified on the merged build** (strict A/B against `RT_GM_VERIFY=orig:@<all 22,026>`, 0
+differences): the 3-tower climb 5,912 fields, Roy's castle 6,036, s_stock_quicksave 14,027 (cut
+short by a restart of the coordinator's machine), the goal recipe 7,665, d_no_input 7,384, and
+World 5 cleared (`RT_TEST_WORLD=5 RT_TEST_PROGRESS=6`, wm-progress-2's fixed route) 6,031 - with
+fn_2_1B9E20 left out of the list: the hook runs in it, and with it listed the PowerPC side skipped
+the hook and the runs parted at the map's creation (field 1,542; the README now says so). The
+native runs are identical to the 82017b4 baselines: s_stock_quicksave 29,158 fields (qs_base2),
+d_no_input 24,387 (abb_d2), s_stock_1-1 28,433 (abb_s1_2) - no single-field noise in any of these.
+`tools/gm_check_frames.py` and `tools/check_jumptables.py` clean; the Windows compile of every
+changed file clean (rt_core, gm_d_bg, gm_d_acpy, gm_pl_base, gm_boss_02, gm_wm_lib, gm_scenes_b).
+The workers' course runs, register verifies and self-tests are in their handoffs.
+
+---
+
+## 2026-12-15 - Claude: stage 6 - dol-player: dAcPy_c, the player (437 functions)
+
+`runtime/gm_d_acpy.c`: the functions of d_a_player.cpp (0x80126510-0x8014A6F0) not native
+elsewhere - the actions and their states (jumps, crouch, slides, swimming, vines / nets, ropes,
+poles, hanging, ledges, carrying and being carried, Yoshi, the power-ups' actions, the
+propeller, the damage states, the demos: doors, pipes, cannons, the goal, the deaths),
+the model and effect updates, the constructor / create / destructor and the static init.
+224 moved from the transliteration gm_d_player_conv.c (23,189 lines removed), 213 recompiled
+only; with gm_d_player.c's 152, the rt_retro.c hooks and the StateID templates the whole unit
+is native. Register-exact (I2_FN / GM_FN, NV_R, BL), structured (no gotos: loops with
+GM_LOOP, 82 skip flags, the jump tables as switches), fields / StateIDs / addresses named
+(NSMBW-Decomp's names where its order lines up, by use otherwise). **Verified**: strict A/B
+against `RT_GM_VERIFY=orig:<the 437>` - memory identical (s_stock_quicksave, s_stock_1-1,
+d_no_input, the goal recipe, 8 courses incl. Yoshi and 4 players; single-field hash noise
+that same-binary runs show too); self-test `RT_GM_SELFTEST=acpy` 11 x 300, 0 different;
+register verify 107 functions, 4.49 M calls, second-run artifacts only. 209 of the 437 are
+reached by the inputs (the vine / rope / pole / ledge / penguin / door states are not).
+59 call sites in other natives now call the new entries through `hle_`.
+
+---
+
+## 2026-12-15 - Claude: stage 6 - dBg_c, dBg_ctr_c and the tileset loaders (dol-bg)
+
+dBg_c (the background manager: scroll limits, loop / auto scroll, water and wave levels, the coin bitfield, the zoom), dBg_ctr_c (the background collision objects), dBgParameter_c::getLoopScrollDispPosX, the BG actor manager and the tileset / BG data loaders (DOL 0x800768D0-0x80084000) are native: 213 functions in gm_d_bg.c, structured, named from the symbol map and NSMBW-Decomp's headers; the 170 of gm_bg_scroll.c moved there (the file removed) and 43 more. Strict A/B identical on quicksave / 1-1 / no input / goal.
+
+---
+
+## 2026-12-15 - Claude: stage 6 - the world map's save progress reached (wm-progress-2)
+
+A world cleared with `RT_TEST_PROGRESS=n+1` (its tower too) turns on the map's random course
+(dWmLib 0x800FCCA0), `RT_TEST_PROGRESS=<n>:<point>` starts the map player on a point so the new
+`s_stock_map_enter` input enters World 1's tower or castle from the map (dScCrsin_c's boss effects,
+0x80101F00), and the manta runs through RT_TEST_WMACTOR: 211 -> 261 of the 408 open world-map
+natives reached. Fixed: dWmLib's route lookup (0x800FB4B0) took the wrong numbered route on a map
+whose courses are cleared (a branch inverted) - Worlds 4 and 5 cleared now play as the PowerPC code.
+WM_STOP is never made by the game and its model archive is not on the disc. Strict A/B identical.
+
+---
+
 ## 2026-12-14 - Claude: the scheduled merge - boss-01 .. boss-05, dol-player-base, fix/light-textures, fix/profiler-stack-bounds and dol-scope merged
 
 Merged by the coordinator 12 hours after the user asked (a scheduled merge). The five boss rows
