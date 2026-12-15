@@ -34,11 +34,6 @@ static inline int rec0(ppc_context *ctx, uint32_t v) { cr_cmp_s(ctx, 0, (int32_t
 #define SDA_NEXT   22208          /* dNext_c::m_instance */
 #define SDA_CD     22504          /* dCd_c::m_instance */
 #define SDA_STAGE  21688          /* dScStage_c::m_instance (+4620 world, +4622 file, +4623 area) */
-#define SDA_GAMEMODE 21628        /* dScStage_c::m_gameMode */
-#define SDA_EXITMODE 26228        /* dScStage_c::m_exitMode */
-#define SDA_EXECSTOP 22920        /* dActor_c::mExecStopReq */
-#define SDA_WMAP_SCENE 21554      /* dScWMap_c::m_SceneNo */
-#define SDA_SNDSCENE 20952        /* SndSceneMgr::sInstance */
 #define F_GOTO_BY_ID 0x8008E3D0u  /* dCdFile_c::getNextGotoP(id) */
 
 /* the course file (r3: dCd_c's file, null without areas) */

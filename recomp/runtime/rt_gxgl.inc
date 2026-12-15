@@ -1262,17 +1262,20 @@ static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int 
  * (at most TILE_HD_MAX_SIZE a side): first the 1x texture enlarged with the filter it is drawn
  * with - bilinear (nearest with texture_filter 0), so its other tiles look as before - then every
  * copy blitted into it 1:1; draws of that texture use it. GPU only: RAM keeps the tileset's own
- * bytes, as before. Re-decoding the texture (new bytes in RAM) or another render_scale or
+ * bytes, as before. New bytes in RAM - the texture decoded again, or rows of it changed in place
+ * (pver: a new course's tileset loaded where the last one was) - or another render_scale or
  * texture_filter drops it until the next copy. 0 = copies at the game's size (the old picture). */
 #define TILE_HD_MAX_SIZE 4096         /* largest side of a texture at the internal resolution (64 MB in RGBA8) */
 static int gl_tile_hd = 1;            /* settings.ini animated_tiles_hd */
-typedef struct { GLuint tex; uint64_t ver; int for_scale, scale, nearest, mips, mipdirty; } gltexhi;
-static gltexhi gltexhis[TEXCACHE];    /* (per texcache slot; ver = the texture version it was made from, 0 = none) */
+typedef struct { GLuint tex; uint64_t ver, pver; int for_scale, scale, nearest, mips, mipdirty; } gltexhi;
+static gltexhi gltexhis[TEXCACHE];    /* (per texcache slot; ver / pver = the texture version and band version it was made from, ver 0 = none) */
 /* the internal-resolution texture of texcache slot i, if there is a current one (and its mipmaps
    brought up to date), else 0 */
 static GLuint tile_hires(int i) {
     gltexhi *h = &gltexhis[i]; texent *t = &texcache[i];
-    if (!gl_tile_hd || !h->ver || h->ver != t->ver || h->for_scale != gl_scale || h->nearest != (gl_filter == 0)) return 0;
+    /* pver: rows the CPU changed in place since (band_hashes) - a new course's tileset loaded at the
+       same address changes only pver, and the old texture would go on being drawn (fix/tile-hd-stale) */
+    if (!gl_tile_hd || !h->ver || h->ver != t->ver || h->pver != t->pver || h->for_scale != gl_scale || h->nearest != (gl_filter == 0)) return 0;
     int want = gl_filter >= 2;
     if (want != h->mips || (want && h->mipdirty)) {
         gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
@@ -1302,7 +1305,7 @@ static int tile_hires_make(int i, GLuint g) {
     glEnable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
     gls.valid = 0;
-    h->ver = t->ver; h->for_scale = gl_scale; h->scale = H; h->nearest = gl_filter == 0; h->mips = 0; h->mipdirty = 1;
+    h->ver = t->ver; h->pver = t->pver; h->for_scale = gl_scale; h->scale = H; h->nearest = gl_filter == 0; h->mips = 0; h->mipdirty = 1;
     { static int logged; if (logged++ < 8) rt_log("gl", "texture %08X %ux%u receives EFB copies: kept at %dx (%ux%u)", t->addr, t->w, t->h, H, t->w * H, t->h * H); }
     return 1;
 }
@@ -1327,6 +1330,7 @@ static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int
         if (bpr * bpb != stride_bytes) continue;
         gltexslot *g = &gltex[i];
         if (!g->tex || g->ver != t->ver) return 0;            /* (not uploaded yet: through RAM) */
+        if (g->pver != t->pver) { int is_hd; gl_texture(t, &is_hd); }   /* rows changed in place: upload them first, so an internal-resolution texture is made from the current one */
         uint32_t blk = (d - a) / bpb; int x = (int)(blk % bpr) * tw, y = (int)(blk / bpr) * th;
         if (x + w > (int)t->w || y + h > (int)t->h) return 0;
         gl_flush();

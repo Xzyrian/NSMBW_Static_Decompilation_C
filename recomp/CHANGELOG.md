@@ -6,6 +6,32 @@ without re-deriving it.
 
 ---
 
+## 2026-12-15 - Claude: fix - every course drew the overworld's tileset (animated_tiles_hd, fix/light-textures)
+
+The user found every non-overworld tileset missing or replaced by the overworld's (OpenGL,
+render_scale > 1). fix/light-textures (5ca2e32, merged in 276ae1f) gives a tileset that receives
+animated-tile copies a second GL texture at the internal resolution, and draws use it while it is
+"current" - checked against the texture's version (`ver`). But a tileset is big enough to be
+hashed in bands (rt_gxrender.c band_hashes): when the next course loads its tileset `Pa0` where
+the last one was, only the changed rows are decoded again and re-uploaded, which bumps the band
+version (`pver`), not `ver`. So the internal-resolution copy made on the title screen (the
+overworld's `Pa0`) stayed "current" and was drawn in every later course.
+
+- `gltexhi` keeps the band version it was made from; `tile_hires` drops the copy when the
+  texture's `pver` moved on (the 1x texture is drawn until the next animated-tile copy remakes
+  it from the current one).
+- `gl_copy_into_texture` uploads rows still pending to the 1x texture before using it, so the
+  copy is never made from stale rows.
+- Not caught by the tests: the A/B runs use NSMBW_RENDERER=null (nothing drawn), and the
+  light-texture worker's GL checks never changed courses after the title screen.
+  Verified with OpenGL (Mesa llvmpipe, render_scale 2): the title screen, then the Roy recipe into
+  Roy's castle (`RT_WARP=1,23,1,1`), old and fixed builds side by side - the old build draws the
+  castle's floor with the overworld's grass and dirt, the fixed one with the castle's stone (frames
+  6,000 and 7,000). The Windows compile of rt_gxrender.c (with rt_gxgl.inc) clean; the A/B runs
+  draw nothing, so the game's memory is unaffected by construction.
+
+---
+
 ## 2026-12-15 - Claude: stage 6 - dol-player, dol-bg, wm-progress round 2 and a net-perf fix merged
 
 dAcPy_c (dol-player, 437) and dBg_c (dol-bg, 213) - with daPlBase_c before them, the player and
