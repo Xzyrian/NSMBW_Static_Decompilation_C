@@ -819,7 +819,7 @@ static void ok_execute(GM_CTX) {
             int skip_2 = 0;
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(3) + 492;
-                BL(0x8087D1C8u, isFoot__5dBc_cFv_80070CB0);
+                BL(0x8087D1C8u, hle_isFoot__5dBc_cFv);
                 if (CMPS(R(3), 0) == 0) {
                     R(0) = gm_u8(R(27) + 876);
                     if (CMPU(R(0), 0x1u) != 0) skip_2 = 1;

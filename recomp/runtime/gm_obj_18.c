@@ -3206,7 +3206,7 @@ static void wl_create(GM_CTX) {
     NV_R(29, R(3));
     R(3) = R(3) + AC_SCALE_X;
     R(4) = R(29) + AC_POS_Z;
-    BL(0x808BF020u, fn_800437D0);
+    BL(0x808BF020u, hle_fn_800437D0);
     LFS(0, R(30) + 24);
     R(0) = 0;
     LFS(1, R(30) + 20);
@@ -7314,7 +7314,7 @@ static void wir_create(GM_CTX) {
     NV_R(29, WIR_RO_C018);
     LFS(0, R(29) + 28);
     STFS(R(3) + AC_POS_Z, 0);
-    BL(0x808C3EF0u, fn_80043CA0);
+    BL(0x808C3EF0u, hle_fn_80043CA0);
     R(8) = gm_u32(R(31) + FB_PARAM);
     R(4) = R(29) + 16;
     R(6) = R(29) + 8;
@@ -7763,7 +7763,7 @@ static void wir_c4660(GM_CTX) {
     }
     R(3) = R(27);
     R(4) = R(30);
-    BL(0x808C46C8u, fn_800440C0);
+    BL(0x808C46C8u, hle_fn_800440C0);
     gm_set_u8(R(28) + 0, (uint8_t)R(3));
     R(11) = sp + 32;
     R(3) = R(30);
@@ -7780,7 +7780,7 @@ static void wir_c46f0(GM_CTX) {
         R(4) = (int8_t)R(4);
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 0)) {
-            BL(0x808C4728u, fn_80043A30);
+            BL(0x808C4728u, hle_fn_80043A30);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = 0;
                 st16(base, (R(29) + 1584), R(0));
@@ -8123,7 +8123,7 @@ static void wir_executeState_Move(GM_CTX) {
             if (CMPS(R(7), 0) != 0) {
                 R(3) = R(30);
                 R(4) = R(31) & 0xFFu;
-                BL(0x808C4BECu, fn_800439B0);
+                BL(0x808C4BECu, hle_fn_800439B0);
                 R(4) = 0x80430000u;
                 R(3) = sp + 24;
                 NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));

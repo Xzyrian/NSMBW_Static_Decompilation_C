@@ -1714,7 +1714,7 @@ static void ym_head(GM_CTX) {
             R(6) = 0;
             R(7) = 1;
             R(8) = 0;
-            BL(0x800FFCE0u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+            BL(0x800FFCE0u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
             if (CMPS(R(3), 0) != 0) {
                 LFS(0, sp + 8);
                 LFS(2, sp + 24);

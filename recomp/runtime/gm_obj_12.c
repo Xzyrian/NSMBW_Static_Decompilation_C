@@ -10656,7 +10656,7 @@ static void mgwm_685a0(GM_CTX) {
         R(0) = gm_u8(R(30) + 908);
         if (CMPU(R(0), 0x1u) == 0) {
             R(4) = R(30) + 328;
-            BL(0x80868780u, fn_8008C590);
+            BL(0x80868780u, hle_fn_8008C590);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(30);
                 R(4) = 73;
@@ -10670,7 +10670,7 @@ static void mgwm_685a0(GM_CTX) {
         return;
     }
     R(4) = R(30) + 328;
-    BL(0x808685ECu, fn_8008C590);
+    BL(0x808685ECu, hle_fn_8008C590);
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u8(R(30) + 908);
         if (CMPU(R(0), 0x3u) != 0) {
@@ -10678,7 +10678,7 @@ static void mgwm_685a0(GM_CTX) {
         }
         R(3) = R(28);
         R(4) = R(29);
-        BL(0x8086870Cu, fn_8008C590);
+        BL(0x8086870Cu, hle_fn_8008C590);
         if (CMPS(R(3), 0) == 0) {
             return;
         }

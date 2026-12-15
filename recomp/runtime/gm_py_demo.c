@@ -401,7 +401,7 @@ static void dm_goalStart(GM_CTX, gptr self) {
         if (p) {
             BL(0x8005BBACu, hle_fn_800510F0);
             R(5) = gm_u8(R(23) + PL_LINE); R(3) = R(23) + PL_POS; R(4) = ground; R(6) = 1; R(7) = (uint32_t)-1;
-            BL(0x8005BBC4u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+            BL(0x8005BBC4u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
             R(0) = gm_u8(R(23) + PL_LAYER);
             if (CMPU(R(0), 2) == 0) {
                 ctx->f[1].d = ctx->ps1[1] = ldfs(base, ground); ctx->f[0].d = ctx->ps1[0] = ldfs(base, F_GOAL_DROP_L);

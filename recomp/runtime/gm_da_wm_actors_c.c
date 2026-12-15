@@ -9147,7 +9147,7 @@ static void ye_create(GM_CTX) {
     R(5) = R(29) + 20;
     R(6) = R(29) + 32;
     R(7) = R(29) + 48;
-    BL(0x809110C4u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x809110C4u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     R(0) = gm_u32(R(30) + 1532);
     LFS(0, R(29) + 96);
     cr_cmp_u(ctx, 0, R(0), 0x1u);

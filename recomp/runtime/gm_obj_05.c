@@ -906,7 +906,7 @@ static void fjc_f1a40(GM_CTX) {
     FS(3, F(3) - F(4));
     FS(1, F(3) * F(1));
     FS(31, F(1) + F(0));
-    BL(0x807F1AD0u, fn_80072DB0);
+    BL(0x807F1AD0u, hle_fn_80072DB0);
     cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
     int skip_1 = 0;
     if (!CR_BIT(ctx, 2)) {
@@ -5330,7 +5330,7 @@ static void fob_executeState_Drop(GM_CTX) {
         LFS(1, R(30) + AC_POS_X);
         R(4) = 0;
         R(3) = gm_u8(R(30) + 911);
-        BL(0x807F675Cu, checkWater__5dBc_cFffUcPf_80075270);
+        BL(0x807F675Cu, hle_checkWater__5dBc_cFffUcPf);
         if (CMPS(R(3), 0) != 0) {
             LFS(1, R(30) + AC_SPEED_MAX_Y);
             R(0) = 1;
@@ -8289,7 +8289,7 @@ static void gr_f9ae0(GM_CTX) {
     FS(0, F(0) * F(1));
     STFS(R(3) + 244, 0);
     R(3) = R(3) + 492;
-    BL(0x807F9BBCu, getFootAttr__5dBc_cFv_80070720);
+    BL(0x807F9BBCu, hle_getFootAttr__5dBc_cFv);
     R(0) = R(3) & 0xFFFFu;
     if (CMPU(R(0), 0x3u) == 0) {
         R(3) = 5;
@@ -8443,7 +8443,7 @@ static void gr_effect_9db0(GM_CTX) {
     BL(0x807F9E30u, hle_getUnitKind__5dBc_cFffUc);
     NV_R(31, rotl32(R(3), 16) & 0xFFu);
     R(3) = R(29) + 492;
-    BL(0x807F9E3Cu, getFootAttr__5dBc_cFv_80070720);
+    BL(0x807F9E3Cu, hle_getFootAttr__5dBc_cFv);
     R(0) = R(3) & 0xFFFFu;
     cr_cmp_u(ctx, 0, R(0), 0xCu);
     int skip_12 = 0;
@@ -8621,7 +8621,7 @@ static void gr_initializeState_Fall(GM_CTX) {
     STFS(R(30) + AC_SPEED_Y, 0);
     STFS(R(30) + AC_SPEED_Z, 0);
     STFS(R(30) + AC_SPEED_MAX_X, 1);
-    BL(0x807FA170u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x807FA170u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     LFS(1, R(30) + 1192);
     R(3) = R(30);
     BL(0x807FA17Cu, hle_fn_2_8C480);
@@ -8705,7 +8705,7 @@ static void gr_executeState_Fall(GM_CTX) {
     LFS(1, R(29) + AC_POS_X);
     R(4) = 0;
     R(3) = gm_u8(R(29) + 911);
-    BL(0x807FA2DCu, checkWater__5dBc_cFffUcPf_80075270);
+    BL(0x807FA2DCu, hle_checkWater__5dBc_cFffUcPf);
     if (CMPS(R(3), 1) == 0) {
         R(12) = gm_u32(R(29) + 916);
         R(3) = R(29) + 916;
@@ -8919,7 +8919,7 @@ static void gr_initializeState_Roll(GM_CTX) {
     STFS(R(30) + AC_SCALE_Y, 6);
     STFS(R(30) + AC_SCALE_Z, 6);
     gm_set_u8(R(30) + 373, (uint8_t)R(0));
-    BL(0x807FA6C0u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x807FA6C0u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
 }
 
 /* 0x807FA6E0: daGabonRock_c::finalizeState_Roll (its StateID's, sinit) */
@@ -8982,10 +8982,10 @@ static void gr_executeState_Roll(GM_CTX) {
         st16(base, (R(30) + AC_ANGLE_X), R(0));
     }
     R(3) = R(30) + 492;
-    BL(0x807FA7CCu, isFoot__5dBc_cFv_80070CB0);
+    BL(0x807FA7CCu, hle_isFoot__5dBc_cFv);
     NV_R(29, R(3));
     R(3) = R(30) + 492;
-    BL(0x807FA7D8u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x807FA7D8u, hle_checkFootEnm__5dBc_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_13 = 0;
     if (CR_BIT(ctx, 2)) {
@@ -9040,7 +9040,7 @@ static void gr_executeState_Roll(GM_CTX) {
             BL(0x807FA894u, fn_801995A0);
         }
         R(3) = R(30) + 492;
-        BL(0x807FA89Cu, getSakaType__5dBc_cFv_80070760);
+        BL(0x807FA89Cu, hle_getSakaType__5dBc_cFv);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         gm_set_u32(R(30) + 1168, R(3));
         if (CR_BIT(ctx, 2)) {
@@ -9050,7 +9050,7 @@ static void gr_executeState_Roll(GM_CTX) {
             R(0) = gm_u32(R(30) + 1156);
             R(3) = R(30) + 492;
             R(4) = R(0) & 0xFFu;
-            BL(0x807FA8C4u, getSakaUpDown__5dBc_cFUc_80070820);
+            BL(0x807FA8C4u, hle_getSakaUpDown__5dBc_cFUc);
             gm_set_u32(R(30) + 1172, R(3));
         }
         R(3) = R(30);
@@ -9082,7 +9082,7 @@ static void gr_executeState_Roll(GM_CTX) {
     }
     R(3) = R(30) + 492;
     R(4) = 0;
-    BL(0x807FA91Cu, checkWall__5dBc_cFPf_8006FA40);
+    BL(0x807FA91Cu, hle_checkWall__5dBc_cFPf);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u32(R(30) + 1156);
         R(3) = R(30);
@@ -9141,7 +9141,7 @@ static void gr_executeState_Drop(GM_CTX) {
     R(4) = 0;
     LFS(2, R(31) + AC_POS_Y);
     R(3) = gm_u8(R(31) + 911);
-    BL(0x807FAA30u, checkWater__5dBc_cFffUcPf_80075270);
+    BL(0x807FAA30u, hle_checkWater__5dBc_cFffUcPf);
     if (CMPS(R(3), 1) == 0) {
         R(12) = gm_u32(R(31) + 916);
         R(3) = R(31) + 916;

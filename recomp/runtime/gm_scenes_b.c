@@ -1623,12 +1623,12 @@ static void st_24e70(GM_CTX) {
     }
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24976);
-    BL(0x80925180u, fn_8008DCF0);
+    BL(0x80925180u, hle_fn_8008DCF0);
     NV_R(31, 0x80430000u);
     R(3) = gm_u32(D_8042A1EC);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 1;
-        BL(0x80925198u, fn_8008DC90);
+        BL(0x80925198u, hle_fn_8008DC90);
         R(0) = 0;
         gm_set_u32(R(31) - 24084, R(0));
     }
@@ -2431,7 +2431,7 @@ static void st_initStage(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     R(0) = R(3);
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80925E34u, fn_8008DC80);
+        BL(0x80925E34u, hle_fn_8008DC80);
         R(0) = R(3);
     }
     R(4) = 0x80430000u;
@@ -2468,7 +2468,7 @@ static void st_createActors(GM_CTX) {
     R(3) = gm_u32(R(31) - 24056);
     BL(0x80925ED4u, fn_800D9B30);
     R(3) = gm_u32(R(31) - 24056);
-    BL(0x80925EDCu, fn_80072D00);
+    BL(0x80925EDCu, hle_fn_80072D00);
     BL(0x80925EE0u, hle_fn_8008C480);
     BL(0x80925EE4u, hle_fn_8007F880);
     R(3) = 0x80430000u;

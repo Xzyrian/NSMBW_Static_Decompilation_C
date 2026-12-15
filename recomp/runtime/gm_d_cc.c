@@ -4,8 +4,9 @@
  * hit checks and the collider's edges. Track B (gm.h, docs/DECOMP.md), instance 1.
  *
  * Decompiled against NSMBW-Decomp (source/dol/bases/d_cc.cpp) and checked against the recompiled
- * USA rev 2 code (0x8008C200-0x8008CF74). Not here (still recompiled): the trapezoid hit checks
- * (_hitCheckDaikeiUD / LR and their _R / line checks).
+ * USA rev 2 code (0x8008C200-0x8008CF74). The circle and the trapezoid
+ * hit checks (_hitCheckCircle / BoxCircle, _hitCheckDaikeiUD / LR and their _R / line checks),
+ * isHit, isHitAtDmg and isInside are in gm_d_bg_collision.c.
  * Every float step is rounded to single as the recompiled code rounds it; the non-volatile
  * registers are mirrored around nested calls (gm_nv.h) and calls carry the PowerPC return
  * address (GM_CALLR).
@@ -28,12 +29,7 @@
 #define HIT_CHECK   0x80310DB0u          /* dCc_c::_hitCheck[4][4] */
 #define HIT_CHECK_DEFAULT 0x802F00E8u    /* (reset's table: normal, loop, loop) */
 #define F_DELETE    0x802B9280u
-#define F_SQRT      0x802BE470u          /* EGG::Math<float>::sqrt */
-#define F_ATAN2S    0x801611C0u          /* cM::atan2s */
-#define F_COS_IDX   0x80237C40u
-#define F_SIN_IDX   0x80237BD0u
 #define F_LOOP_POS_X 0x80101AA0u         /* dScStage_c::getLoopPosX */
-#define F_NORMALISE 0x802BE640u          /* EGG::Vector2f::normalise */
 
 #define LF(a)    ldfs(base, (a))
 #define SF(a, d) stfs(base, (a), (d))
@@ -129,135 +125,6 @@ static uint32_t hit_loop(GM_CTX, gptr c1, gptr c2) {
     SF(f + 8, LF(f + 40)); SF(f + 12, LF(f + 44));
     return hit_square(GM_PASS, c1, c2, f + 16, f + 8);
 }
-/* _hitCheckCircle: the distance between the centres against the mean of the summed sizes; the
-   push-out goes along the angle (cM::atan2s, then nw4r's cos / sin of it) */
-static uint32_t hit_circle(GM_CTX, gptr c1, gptr c2) {
-    FN(0x8008CDA0); GM_NV_KEEP;
-    NV_R(30, c2); NV_R(29, c1);
-    double y1 = cy(GM_PASS, c1); ctx->f[31].d = y1;
-    double x1 = cx(GM_PASS, c1);
-    SF(f + 32, x1); SF(f + 36, y1);
-    double y2 = cy(GM_PASS, c2); ctx->f[31].d = y2;
-    double x2 = cx(GM_PASS, c2);
-    double dy = frsp(y2 - LF(f + 36)), dx = frsp(x2 - LF(f + 32));
-    double ssx = frsp(LF(c1 + 36) + LF(c2 + 36)), ssy = frsp(LF(c1 + 40) + LF(c2 + 40));
-    double half = R2F(28792);
-    SF(f + 24, x2);
-    double sum = frsp(ssx + ssy);
-    SF(f + 28, y2);
-    double len2 = frsp(frsp(dx * dx) + frsp(dy * dy));
-    double rad = frsp(sum * half);
-    fl(ctx, 31, rad);
-    SF(f + 16, dx); SF(f + 20, dy);
-    fl(ctx, 1, len2);
-    GM_CALLR(0x8008CE58u, F_SQRT, 0);
-    if (!(ctx->f[1].d < rad || ctx->f[1].d == rad)) return 0;
-    double ddx = LF(f + 16), ddy = LF(f + 20);
-    fl(ctx, 1, frsp(frsp(ddx * ddx) + frsp(ddy * ddy)));
-    GM_CALLR(0x8008CE7Cu, F_SQRT, 0);
-    double dist = fl(ctx, 31, frsp(rad - ctx->f[1].d));
-    fl(ctx, 1, LF(f + 20));
-    ctx->f[2].d = frsp(fabs(LF(f + 16)));
-    uint32_t ang = GM_CALLR(0x8008CE94u, F_ATAN2S, 0);
-    gm_set_u16(f + 10, (uint16_t)ang);
-    NV_R(31, ang);
-    psq_l(ctx, base, 1, f + 10, 1, 3);
-    double k = R2F(28796);
-    fl(ctx, 1, frsp(k * ctx->f[1].d));
-    GM_CALLR(0x8008CEB0u, F_COS_IDX, 0);
-    gm_set_u16(f + 8, (uint16_t)ang);
-    double ox = fl(ctx, 30, frsp(dist * ctx->f[1].d));
-    psq_l(ctx, base, 1, f + 8, 1, 3);
-    fl(ctx, 1, frsp(k * ctx->f[1].d));
-    GM_CALLR(0x8008CECCu, F_SIN_IDX, 0);
-    double oy = frsp(-dist * ctx->f[1].d);
-    SF(c1 + 80 + 4 * gm_u8(c2 + 44), ox);
-    SF(c1 + 112 + 4 * gm_u8(c2 + 44), oy);
-    SF(c1 + 144, LF(f + 32)); SF(c1 + 148, LF(f + 36));
-    SF(c2 + 80 + 4 * gm_u8(c1 + 44), -ox);
-    SF(c2 + 112 + 4 * gm_u8(c1 + 44), -oy);
-    SF(c2 + 144, LF(f + 24)); SF(c2 + 148, LF(f + 28));
-    return 1;
-}
-
-/* the int-to-float the compiler does: the int with its sign flipped, under 0x43300000, as a
-   double on the stack (at slot) minus the magic double at r2 - 28776 */
-static double i2f(GM_CTX, gptr slot, uint32_t v) {
-    gm_set_u32(slot + 4, v ^ 0x80000000u);
-    union { uint64_t u; double d; } a, m;
-    a.u = ld64(base, slot); m.u = ld64(base, ctx->r[2] - 28776);
-    return frsp(a.d - m.d);
-}
-/* _hitCheckBoxCircle: the circle's centre against the box's nearer edges (pushed apart along x
-   or y), else against the nearer corner (EGG::Vector2f::normalise) */
-static uint32_t hit_box_circle(GM_CTX, gptr c1, gptr c2) {
-    FN(0x8008CF80); GM_NV_KEEP;
-    gm_set_u32(f + 56, 0x43300000u); gm_set_u32(f + 64, 0x43300000u);
-    gptr box, cir;
-    if (gm_u8(c1 + 158) == 0) { box = c1; cir = c2; } else { box = c2; cir = c1; }
-    NV_R(31, box); NV_R(30, cir);
-    double v = cy(GM_PASS, cir); ctx->f[30].d = v;
-    SF(f + 48, cx(GM_PASS, cir)); SF(f + 52, v);
-    v = cy(GM_PASS, box); ctx->f[30].d = v;
-    SF(f + 40, cx(GM_PASS, box));
-    double rad = fl(ctx, 31, LF(cir + 36));
-    SF(f + 44, v);
-    v = cx(GM_PASS, cir); ctx->f[30].d = v;
-    uint32_t sx = cx(GM_PASS, box) < v ? 0 : 1;
-    NV_R(29, sx);
-    v = cy(GM_PASS, cir); ctx->f[30].d = v;
-    uint32_t sy = cy(GM_PASS, box) < v ? 0 : 1;
-    NV_R(28, sy);
-    SF(f + 32, frsp(LF(box + 36) + cx(GM_PASS, box)));
-    SF(f + 36, frsp(cx(GM_PASS, box) - LF(box + 36)));
-    SF(f + 24, frsp(LF(box + 40) + cy(GM_PASS, box)));
-    double bot = frsp(cy(GM_PASS, box) - LF(box + 40));
-    SF(f + 28, bot);
-    double two = R2F(28784), one = R2F(28788), half = R2F(28792), zero = R2F(28800);
-    uint32_t ck = gm_u8(cir + 44), bk = gm_u8(box + 44);
-    double py = LF(f + 52), px = LF(f + 48);
-    if (bot < py && py < LF(f + 24)) {                                    /* within the box's y range */
-        double sc = frsp(one - frsp(two * i2f(GM_PASS, f + 56, sx)));
-        double d = frsp(sc * frsp(px - LF(f + 32 + 4 * sx)));
-        if (d < rad) {
-            double sc2 = frsp(one - frsp(two * i2f(GM_PASS, f + 64, sx)));
-            double o = frsp(frsp(sc2 * frsp(rad - d)) * half);
-            SF(cir + 80 + 4 * ck, o); SF(cir + 112 + 4 * ck, zero);
-            SF(cir + 144, px); SF(cir + 148, py);
-            SF(box + 80 + 4 * ck, -LF(cir + 80 + 4 * ck)); SF(box + 112 + 4 * ck, zero);
-            SF(box + 144, LF(f + 40)); SF(box + 148, LF(f + 44));
-            return 1;
-        }
-    }
-    if (LF(f + 36) < px && px < LF(f + 32)) {                             /* within its x range */
-        double sc = frsp(one - frsp(two * i2f(GM_PASS, f + 56, sy)));
-        double d = frsp(sc * frsp(py - LF(f + 24 + 4 * sy)));
-        if (d < rad) {
-            double sc2 = frsp(one - frsp(two * i2f(GM_PASS, f + 64, sy)));
-            double o = frsp(frsp(sc2 * frsp(rad - d)) * half);
-            SF(cir + 80 + 4 * ck, zero); SF(cir + 112 + 4 * ck, o);
-            SF(cir + 144, px); SF(cir + 148, py);
-            SF(box + 80 + 4 * ck, zero); SF(box + 112 + 4 * ck, -LF(cir + 112 + 4 * ck));
-            SF(box + 144, LF(f + 40)); SF(box + 148, LF(f + 44));
-            return 1;
-        }
-    }
-    double ey = LF(f + 24 + 4 * sy), ex = LF(f + 32 + 4 * sx);             /* the nearer corner */
-    SF(f + 16, ex); SF(f + 20, ey);
-    SF(f + 8, frsp(px - ex)); SF(f + 12, frsp(py - ey));
-    GM_CALLR(0x8008D2E8u, F_NORMALISE, 1, f + 8);
-    double len = ctx->f[1].d;
-    if (!(len < rad)) return 0;
-    double o = frsp(frsp(rad - len) * half);
-    SF(cir + 80 + 4 * ck, frsp(LF(f + 8) * o));
-    SF(cir + 112 + 4 * ck, frsp(LF(f + 12) * o));
-    SF(cir + 144, LF(f + 48)); SF(cir + 148, LF(f + 52));
-    SF(box + 80 + 4 * bk, -LF(cir + 80 + 4 * ck));
-    SF(box + 112 + 4 * bk, -LF(cir + 112 + 4 * ck));
-    SF(box + 144, LF(f + 40)); SF(box + 148, LF(f + 44));
-    return 1;
-}
-
 /* ================================================================== checkCollision / execute */
 static uint32_t check_collision(GM_CTX, gptr c1, gptr c2, uint32_t active) {
     FN(0x8008C6E0); GM_NV_KEEP;
@@ -321,8 +188,8 @@ static void cc_execute(GM_CTX) {
 
 /* ================================================================== hle entry points
    On (19): reached by the test runs, run inside them (checkCollision from execute, _hitCheckSquare)
-   or the same code as a reached one but for an offset (getLeftPos / getRightPos). Written but off
-   (not reached): isHit, isHitAtDmg, isInside, _hitCheckCircle, _hitCheckBoxCircle. */
+   or the same code as a reached one but for an offset (getLeftPos / getRightPos). isHit, isHitAtDmg, isInside,
+   _hitCheckCircle, _hitCheckBoxCircle and the trapezoids' tests are in gm_d_bg_collision.c. */
 #define A(i) GM_ARG(i)
 #define E(name) GM_HLE(name)
 E(__ct__13ActivePhysicsFv) {                                                                   /* dCc_c::dCc_c */
@@ -369,41 +236,14 @@ E(fn_8008C480) {                                                                
     gm_set_u32(ENTRY_N, 0); gm_set_u32(ENTRY_B, 0);
     gm_set_u32(HIT_CHECK, gm_u32(HIT_CHECK_DEFAULT + (gm_u32(LOOP_TYPE) << 2)));
 }
-E(fn_8008C4B0) { GM_RET(gm_u16(A(0) + 152) & A(1)); }                                          /* ::isHit */
-E(fn_8008C4C0) { GM_RET(gm_u16(A(0) + 156) & A(1)); }                                          /* ::isHitAtDmg */
 E(fn_8008C4D0) { gptr c = A(0); fl(ctx, 1, frsp(LF(c + 40) + cy(GM_PASS, c))); }              /* ::getTopPos */
 E(bottom__13ActivePhysicsFv) { gptr c = A(0); fl(ctx, 1, frsp(cy(GM_PASS, c) - LF(c + 40))); } /* ::getUnderPos */
 E(fn_8008C510) { fl(ctx, 1, cy(GM_PASS, A(0))); }                                              /* ::getCenterPosY */
 E(fn_8008C530) { gptr c = A(0); fl(ctx, 1, frsp(LF(c + 36) + cx(GM_PASS, c))); }              /* ::getRightPos */
 E(fn_8008C550) { gptr c = A(0); fl(ctx, 1, frsp(cx(GM_PASS, c) - LF(c + 36))); }              /* ::getLeftPos */
 E(fn_8008C570) { fl(ctx, 1, cx(GM_PASS, A(0))); }                                              /* ::getCenterPosX */
-E(fn_8008C590) {                                                                               /* ::isInside(other) */
-    FN(0x8008C590); GM_NV_KEEP;
-    gptr c = A(0), o = A(1);
-    NV_R(31, o); NV_R(30, c);
-    if (gm_u8(c + 158) == 1) {                                             /* (a circle: always inside) */
-        double y1 = cy(GM_PASS, c); ctx->f[31].d = y1;
-        double x1 = cx(GM_PASS, c);
-        SF(f + 24, x1); SF(f + 28, y1);
-        double y2 = cy(GM_PASS, o); ctx->f[31].d = y2;
-        double x2 = cx(GM_PASS, o);
-        double dy = frsp(LF(f + 28) - y2), dx = frsp(LF(f + 24) - x2);
-        SF(f + 16, x2); SF(f + 20, y2); SF(f + 8, dx); SF(f + 12, dy);
-        fl(ctx, 1, frsp(frsp(dx * dx) + frsp(dy * dy)));
-        GM_CALLR(0x8008C624u, F_SQRT, 0);
-        GM_RET(1); return;
-    }
-    double x2 = cx(GM_PASS, o); ctx->f[31].d = x2;
-    double d = frsp(cx(GM_PASS, c) - x2), s = frsp(LF(c + 36) - LF(o + 36));
-    if (frsp(fabs(d)) > frsp(fabs(s))) { GM_RET(0); return; }
-    double y2 = cy(GM_PASS, o); ctx->f[31].d = y2;
-    d = frsp(cy(GM_PASS, c) - y2); s = frsp(LF(c + 40) - LF(o + 40));
-    GM_RET(!(frsp(fabs(d)) > frsp(fabs(s))));
-}
 E(fn_8008C6E0) { GM_LR_KEEP; GM_RET(check_collision(GM_PASS, A(0), A(1), A(2))); }             /* ::checkCollision */
 E(fn_8008C9E0) { GM_LR_KEEP; cc_execute(GM_PASS); }                                            /* ::execute */
 E(fn_8008CA50) { GM_RET(hit_square(GM_PASS, A(0), A(1), A(2), A(3))); }                        /* ::_hitCheckSquare */
 E(fn_8008CBA0) { GM_RET(hit_normal(GM_PASS, A(0), A(1))); }                                    /* ::_hitCheckNormal */
 E(fn_8008CC50) { GM_RET(hit_loop(GM_PASS, A(0), A(1))); }                                      /* ::_hitCheckLoop */
-E(fn_8008CDA0) { GM_RET(hit_circle(GM_PASS, A(0), A(1))); }                                    /* ::_hitCheckCircle */
-E(fn_8008CF80) { GM_RET(hit_box_circle(GM_PASS, A(0), A(1))); }                                /* ::_hitCheckBoxCircle */

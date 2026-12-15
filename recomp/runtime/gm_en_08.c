@@ -406,7 +406,7 @@ static void en_create(GM_CTX) {
     gm_set_u32(R(28) + 1484, R(30));
     gm_set_u32(R(28) + 1488, R(8));
     gm_set_u32(R(28) + 1492, R(8));
-    BL(0x80A161A4u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x80A161A4u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     R(4) = R(28);
     R(3) = R(28) + 328;
     R(5) = R(29) + 28;
@@ -1070,7 +1070,7 @@ static void en_16d80(GM_CTX) {
         NV_R(27, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(3) + 492;
-            BL(0x80A16DCCu, isFoot__5dBc_cFv_80070CB0);
+            BL(0x80A16DCCu, hle_isFoot__5dBc_cFv);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = gm_u8(R(27) + 841);
                 R(0) = gm_u8(R(25) + 841);
@@ -1270,10 +1270,10 @@ static void en_effect_70f0(GM_CTX) {
     STFS(sp + 8, 0);
     STFS(sp + 12, 0);
     STFS(sp + 16, 0);
-    BL(0x80A1713Cu, isFoot__5dBc_cFv_80070CB0);
+    BL(0x80A1713Cu, hle_isFoot__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31) + 492;
-        BL(0x80A1714Cu, getFootAttr__5dBc_cFv_80070720);
+        BL(0x80A1714Cu, hle_getFootAttr__5dBc_cFv);
         R(0) = R(3) & 0xFFFFu;
         if (CMPU(R(0), 0xCu) == 0) {
             R(5) = sp + 20;
@@ -1310,7 +1310,7 @@ static void en_effect_71b0(GM_CTX) {
     STFS(sp + 8, 0);
     STFS(sp + 12, 0);
     STFS(sp + 16, 0);
-    BL(0x80A171F4u, getFootAttr__5dBc_cFv_80070720);
+    BL(0x80A171F4u, hle_getFootAttr__5dBc_cFv);
     R(0) = R(3) & 0xFFFFu;
     if (CMPU(R(0), 0xCu) == 0) {
         R(5) = sp + 20;
@@ -1419,14 +1419,14 @@ static void en_executeState_Walk(GM_CTX) {
     R(3) = R(30);
     BL(0x80A17404u, hle_doSpriteMovement);
     R(3) = R(30) + 492;
-    BL(0x80A1740Cu, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x80A1740Cu, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(31) + 128);
         STFS(R(30) + AC_SPEED_Y, 0);
     }
     R(3) = R(30) + 492;
     R(4) = 0;
-    BL(0x80A17428u, checkWall__5dBc_cFPf_8006FA40);
+    BL(0x80A17428u, hle_checkWall__5dBc_cFPf);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_1 = 0;
     if (CR_BIT(ctx, 2)) {
@@ -1537,7 +1537,7 @@ static void en_executeState_Turn(GM_CTX) {
     R(3) = R(29);
     BL(0x80A175E8u, hle_doSpriteMovement);
     R(3) = R(29) + 492;
-    BL(0x80A175F0u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x80A175F0u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(31) + 128);
         STFS(R(29) + AC_SPEED_Y, 0);
@@ -1938,7 +1938,7 @@ static void en_executeState_JumpAttack(GM_CTX) {
     BL(0x80A17CECu, hle_doSpriteMovement);
     R(3) = R(31) + 492;
     NV_R(28, 0);
-    BL(0x80A17CF8u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x80A17CF8u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(29) + 128);
         NV_R(28, 1);
@@ -2152,7 +2152,7 @@ static void en_executeState_Quake(GM_CTX) {
     BL(0x80A1807Cu, hle_doSpriteMovement);
     R(3) = R(30) + 492;
     NV_R(31, 0);
-    BL(0x80A18088u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x80A18088u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80AD0000u;
         NV_R(31, 1);
@@ -4183,7 +4183,7 @@ static void enh_1a6c0(GM_CTX) {
             R(3) = R(31);
             BL(0x80A1A6F8u, hle_doSpriteMovement);
             R(3) = R(31) + 492;
-            BL(0x80A1A700u, checkFootEnm__5dBc_cFv_80072BC0);
+            BL(0x80A1A700u, hle_checkFootEnm__5dBc_cFv);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = 0x80AD0000u;
                 LFS(0, F_0_A50);
@@ -4480,7 +4480,7 @@ static void enh_initializeState_Wait(GM_CTX) {
         STFS(R(3) + 232, 0);
         STFS(R(3) + 236, 0);
         R(3) = R(3) + 492;
-        BL(0x80A1ABF4u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+        BL(0x80A1ABF4u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     }
     R(0) = gm_u32(R(31) + 2188);
     if (CMPU(R(0), 0x4u) != 0) {
@@ -4519,7 +4519,7 @@ static void enh_executeState_Wait(GM_CTX) {
         R(3) = R(31);
         BL(0x80A1AC90u, hle_doSpriteMovement);
         R(3) = R(31) + 492;
-        BL(0x80A1AC98u, checkFootEnm__5dBc_cFv_80072BC0);
+        BL(0x80A1AC98u, hle_checkFootEnm__5dBc_cFv);
         if (CMPS(R(3), 0) == 0) {
             return;
         }
@@ -5021,7 +5021,7 @@ static void enh_initializeState_PushWait(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(3) = R(3) + 492;
-    set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090(ctx, base); return;
+    hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c(ctx, base); return;
 }
 
 /* 0x80A1B498: (empty; no StateID or vtable here refers to it) (by use) */
@@ -9331,7 +9331,7 @@ static void eni_202f0(GM_CTX) {
         return;
     }
     R(3) = R(3) + 492;
-    BL(0x80A20340u, isFoot__5dBc_cFv_80070CB0);
+    BL(0x80A20340u, hle_isFoot__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + FB_VTABLE);
         R(3) = R(31);
@@ -9432,7 +9432,7 @@ static void eni_executeState_JumpAttack(GM_CTX) {
             R(3) = R(30);
             BL(0x80A2057Cu, hle_doSpriteMovement);
             R(3) = R(30) + 492;
-            BL(0x80A20584u, checkFootEnm__5dBc_cFv_80072BC0);
+            BL(0x80A20584u, hle_checkFootEnm__5dBc_cFv);
             if (CMPS(R(3), 0) != 0) {
                 LFS(0, R(31) + 24);
                 STFS(R(30) + AC_SPEED_Y, 0);
@@ -9740,7 +9740,7 @@ static void ei2_create(GM_CTX) {
         STFS(R(28) + 396, 2);
         STFS(R(28) + 400, 1);
         STFS(R(28) + 404, 0);
-        BL(0x80A20BE0u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+        BL(0x80A20BE0u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
         NV_R(31, gm_u32(sp + 28));
         R(3) = 1;
         return;
@@ -9764,7 +9764,7 @@ static void ei2_create(GM_CTX) {
     STFS(R(28) + 396, 2);
     STFS(R(28) + 400, 1);
     STFS(R(28) + 404, 0);
-    BL(0x80A20C34u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x80A20C34u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -10591,7 +10591,7 @@ static void ei2_executeState_DownMove(GM_CTX) {
     R(3) = R(31);
     BL(0x80A21B38u, hle_doSpriteMovement);
     R(3) = R(31) + 492;
-    BL(0x80A21B40u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x80A21B40u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x80A21B50u, hle_fn_3_7E690);
@@ -11129,7 +11129,7 @@ static void eik_create(GM_CTX) {
     R(5) = R(31) + 48;
     R(7) = R(31) + 64;
     R(6) = 0;
-    BL(0x80A225A8u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x80A225A8u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     LFS(1, R(31) + 96);
     R(0) = 0;
     LFS(0, R(31) + 100);
@@ -12609,7 +12609,7 @@ static void eik_executeState_Jump(GM_CTX) {
         BL(0x80A23F64u, hle_SmoothRotation__FPsss);
     }
     R(3) = R(30) + 492;
-    BL(0x80A23F6Cu, isFoot__5dBc_cFv_80070CB0);
+    BL(0x80A23F6Cu, hle_isFoot__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(31) + 96);
         R(3) = R(30) + 1412;
@@ -13861,7 +13861,7 @@ static void ei3_257e0(GM_CTX) {
         R(3) = gm_u8(R(30) + 911);
         FU(2) = FU(29);
         R(4) = sp + 8;
-        BL(0x80A25844u, checkWater__5dBc_cFffUcPf_80075270);
+        BL(0x80A25844u, hle_checkWater__5dBc_cFffUcPf);
         if (CMPS(R(3), 0) == 0) {
             NV_R(31, R(31) + 1);
             FS(29, F(29) - F(31));

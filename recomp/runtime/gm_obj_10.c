@@ -381,7 +381,7 @@ static void lrs_create(GM_CTX) {
     R(3) = R(29);
     BL(0x8083ED88u, hle_fn_2_D19F0);
     R(3) = R(29);
-    BL(0x8083ED90u, fn_80043CA0);
+    BL(0x8083ED90u, hle_fn_80043CA0);
     LFS(0, R(31) + 48);
     cr_cmp_s(ctx, 0, (int32_t)R(30), 1);
     R(3) = 0;
@@ -1059,7 +1059,7 @@ static void lrs_3f860(GM_CTX) {
         R(4) = (int8_t)R(4);
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 0)) {
-            BL(0x8083F898u, fn_80043A30);
+            BL(0x8083F898u, hle_fn_80043A30);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = 0;
                 st16(base, (R(29) + 1324), R(0));
@@ -1174,7 +1174,7 @@ static void lrs_executeState_Move(GM_CTX) {
     gptr sp = gm_frame_sp;
     R(4) = sp + 8;
     NV_R(30, R(3));
-    BL(0x8083FA48u, fn_800441E0);
+    BL(0x8083FA48u, hle_fn_800441E0);
     R(5) = R(3) & 0xFFu;
     CR0(ctx, R(5));
     NV_R(31, R(3));
@@ -1442,7 +1442,7 @@ static void lrx_create(GM_CTX) {
     NV_R(29, R(3));
     BL(0x80840084u, hle_fn_2_D3090);
     R(3) = R(29);
-    BL(0x8084008Cu, fn_80043CA0);
+    BL(0x8084008Cu, hle_fn_80043CA0);
     NV_R(30, gm_u32(R(29) + FB_PARAM));
     R(3) = 0x43300000u;
     LFS(0, R(31) + 96);
@@ -2250,7 +2250,7 @@ static void lrx_40d10(GM_CTX) {
                 if (CMPU(R(0), 0x3u) == 0) {
                     R(3) = R(29) + 492;
                     R(4) = 0;
-                    BL(0x80840DB0u, checkHead__5dBc_cFUl_8006EF40);
+                    BL(0x80840DB0u, hle_checkHead__5dBc_cFUl);
                     if (CMPS(R(3), 0) != 0) {
                         LFS(1, R(30) + 36);
                         R(0) = 0;
@@ -2377,7 +2377,7 @@ static void lrx_40f90(GM_CTX) {
         R(4) = (int8_t)R(4);
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 0)) {
-            BL(0x80840FC8u, fn_80043A30);
+            BL(0x80840FC8u, hle_fn_80043A30);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = 0;
                 st16(base, (R(29) + 1872), R(0));
@@ -2529,7 +2529,7 @@ static void lrx_executeState_Wait(GM_CTX) {
     gptr sp = gm_frame_sp;
     R(4) = sp + 8;
     NV_R(31, R(3));
-    BL(0x8084120Cu, fn_800441E0);
+    BL(0x8084120Cu, hle_fn_800441E0);
     R(3) = R(31);
     BL(0x80841214u, hle_fn_2_D3560);
     R(4) = gm_u8(sp + 8);
@@ -2582,7 +2582,7 @@ static void lrx_executeState_Move(GM_CTX) {
     NV_R(30, LRX_RO_8BF0);
     R(4) = sp + 8;
     gm_set_u32(sp + 24, R(0));
-    BL(0x808412FCu, fn_800441E0);
+    BL(0x808412FCu, hle_fn_800441E0);
     NV_R(31, R(3));
     R(3) = R(29);
     BL(0x80841308u, hle_fn_2_D3560);
@@ -2681,7 +2681,7 @@ static void lrx_executeState_Move(GM_CTX) {
             if (!skip_21) {
                 R(3) = R(29);
                 R(4) = R(31) & 0xFFu;
-                BL(0x80841414u, fn_800439B0);
+                BL(0x80841414u, hle_fn_800439B0);
                 R(3) = R(29);
                 BL(0x8084141Cu, hle_fn_2_D3940);
             }
@@ -3115,7 +3115,7 @@ static void lrh_create(GM_CTX) {
     R(3) = R(3) + AC_SCALE_X;
     gm_set_u32(sp + 24, R(0));
     gm_set_u32(sp + 32, R(0));
-    BL(0x80841C18u, fn_800437D0);
+    BL(0x80841C18u, hle_fn_800437D0);
     R(0) = gm_u32(R(30) + FB_PARAM);
     R(3) = R(0) & 0xFu;
     R(4) = R(3) + 1;
@@ -4234,7 +4234,7 @@ static void lro_43000(GM_CTX) {
         st16(base, (R(25) + 30), R(30));
         st16(base, (R(25) + 34), R(31));
         st16(base, (R(25) + 36), R(26));
-        BL(0x808430C0u, fn_80088DD0);
+        BL(0x808430C0u, hle_fn_80088DD0);
         NV_R(25, R(25) + 88);
         if (CMPU(R(25), R(24)) >= 0) break;
         GM_LOOP();
@@ -4277,7 +4277,7 @@ static void lro_43120(GM_CTX) {
         st16(base, (R(25) + 30), R(30));
         st16(base, (R(25) + 34), R(31));
         st16(base, (R(25) + 36), R(26));
-        BL(0x808431E0u, fn_80088E80);
+        BL(0x808431E0u, hle_fn_80088E80);
         NV_R(25, R(25) + 88);
         if (CMPU(R(25), R(24)) >= 0) break;
         GM_LOOP();
@@ -5750,7 +5750,7 @@ static void lrv_create(GM_CTX) {
     R(3) = R(3) + AC_SCALE_X;
     gm_set_u32(sp + 24, R(0));
     gm_set_u32(sp + 32, R(0));
-    BL(0x80844CE4u, fn_800437D0);
+    BL(0x80844CE4u, hle_fn_800437D0);
     R(3) = gm_u32(R(30) + FB_PARAM);
     R(0) = 0;
     st16(base, (R(30) + AC_ANGLE_X), R(0));
@@ -6443,7 +6443,7 @@ static void lr_create(GM_CTX) {
     STFS(R(3) + 1400, 1);
     STFS(R(3) + 1404, 0);
     R(3) = R(3) + AC_SCALE_X;
-    BL(0x80845A54u, fn_800437D0);
+    BL(0x80845A54u, hle_fn_800437D0);
     R(0) = rotl32(R(29), 28) & 0xFu;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {

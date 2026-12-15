@@ -488,7 +488,7 @@ static void pb_isSlipSaka(GM_CTX, gptr self) {
     NV_R(31, self);
     BL(0x8004B1D8u, hle_fn_8004B1A0);
     if (CMPS(R(3), 0) == 0) { R(3) = 0; return; }
-    R(3) = self + PL_BC; BL(0x8004B1E8u, getFootAttr__5dBc_cFv_80070720);
+    R(3) = self + PL_BC; BL(0x8004B1E8u, hle_getFootAttr__5dBc_cFv);
     R(0) = R(3) & 0xFFFFu;
     R(3) = CMPU(R(0), 10) != 0;
 }
@@ -512,7 +512,7 @@ static void pb_getSlipMaxSpeedF(GM_CTX, gptr self) {
     NV_R(31, self);
     BL(0x8004B478u, hle_fn_8004B1A0);
     if (CMPS(R(3), 0) == 0) { LDF(1, F_ZERO); return; }
-    R(3) = self + PL_BC; BL(0x8004B488u, getSakaDir__5dBc_cFv_800707E0);
+    R(3) = self + PL_BC; BL(0x8004B488u, hle_getSakaDir__5dBc_cFv);
     R(0) = X4(R(3)); R(3) = DIR_SPEED;
     LDF(1, R(3) + R(0)); LDF(0, F_FOUR);
     FS(1, F(0) * F(1));
@@ -521,9 +521,9 @@ static void pb_getSlipMaxSpeedF(GM_CTX, gptr self) {
 static void pb_getSakaTable(GM_CTX, gptr self, uint32_t fn, uint32_t ra1, uint32_t ra2, uint32_t table) {
     I2_FN(fn); /* FNADDR 0x8004B4C0 0x8004B520 0x8004B580 */
     NV_R(30, self);
-    R(3) = self + PL_BC; BL(ra1, getSakaUpDown__5dBc_cFUc_80070820);   /* (r4: the direction, passed on) */
+    R(3) = self + PL_BC; BL(ra1, hle_getSakaUpDown__5dBc_cFUc);   /* (r4: the direction, passed on) */
     NV_R(31, X4(R(3)));
-    R(3) = self + PL_BC; BL(ra2, getSakaType__5dBc_cFv_80070760);
+    R(3) = self + PL_BC; BL(ra2, hle_getSakaType__5dBc_cFv);
     R(0) = (uint32_t)((int32_t)R(3) * 12); R(3) = table;
     R(0) = R(31) + R(0);
     LDF(1, R(3) + R(0));

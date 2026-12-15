@@ -1432,7 +1432,7 @@ static void bt_c2030(GM_CTX) {
     STFS(sp + 12, 1);
     STFS(sp + 16, 3);
     R(6) = gm_u8(R(9) + 911);
-    BL(0x807C20C8u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+    BL(0x807C20C8u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
 }
 
 /* 0x807C20E0: not read further (by use): calls bt_c2030, fn_80075230; fields + 172, + 1460 */
@@ -1511,7 +1511,7 @@ static void bt_c20e0(GM_CTX) {
         }
         R(3) = R(28);
         R(4) = R(25) + 1440;
-        BL(0x807C21ECu, fn_80075230);
+        BL(0x807C21ECu, hle_fn_80075230);
         NV_R(28, R(3));
     }
     R(11) = sp + 48;
@@ -1534,7 +1534,7 @@ static void bt_c2220(GM_CTX) {
         LFS(1, R(3) + 172);
         FS(2, F(2) + F(0));
         R(3) = gm_u8(R(3) + 911);
-        BL(0x807C2274u, checkWater__5dBc_cFffUcPf_80075270);
+        BL(0x807C2274u, hle_checkWater__5dBc_cFffUcPf);
         R(0) = R(3) - 1;
         if (CMPU(R(0), 0x1u) <= 0) {
             LFS(1, R(31) + AC_POS_X);
@@ -1546,7 +1546,7 @@ static void bt_c2220(GM_CTX) {
             STFS(sp + 108, 0);
             R(3) = gm_u8(R(31) + 911);
             R(4) = gm_u8(R(31) + 721);
-            BL(0x807C22A8u, checkWaterDepth__5dBc_cFffUcUcPf_80076530);
+            BL(0x807C22A8u, hle_checkWaterDepth__5dBc_cFffUcUcPf);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 3);
             R(5) = 0;
             if (CR_BIT(ctx, 0)) {
@@ -1715,7 +1715,7 @@ static void bt_create(GM_CTX) {
     R(5) = R(31) + 56;
     R(6) = R(29) + 1668;
     R(7) = R(29) + 1680;
-    BL(0x807C2564u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x807C2564u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     LFS(3, R(30) + 8);
     R(3) = R(30) + 0;
     LFS(2, R(3) + 4);
@@ -1893,7 +1893,7 @@ static void bt_executeState_Wait(GM_CTX) {
     R(3) = R(31);
     BL(0x807C2880u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(3) = R(31) + 492;
-    BL(0x807C2888u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x807C2888u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80930000u;
         LFS(0, F_0);
@@ -1901,7 +1901,7 @@ static void bt_executeState_Wait(GM_CTX) {
     }
     R(3) = R(31) + 492;
     R(4) = 0;
-    BL(0x807C28A8u, checkWall__5dBc_cFPf_8006FA40);
+    BL(0x807C28A8u, hle_checkWall__5dBc_cFPf);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(31) + AC_LAST_POS_X);
         STFS(R(31) + AC_POS_X, 0);
@@ -2025,7 +2025,7 @@ static void bt_executeState_Carry(GM_CTX) {
     if (CR_BIT(ctx, 1)) {
         R(3) = R(30) + 492;
         R(4) = 0;
-        BL(0x807C2AE0u, checkHead__5dBc_cFUl_8006EF40);
+        BL(0x807C2AE0u, hle_checkHead__5dBc_cFUl);
         if (CMPS(R(3), 0) != 0) {
             R(12) = gm_u32(R(30) + 916);
             R(3) = R(30) + 916;
@@ -2046,7 +2046,7 @@ static void bt_executeState_Carry(GM_CTX) {
     R(4) = sp + 12;
     R(0) = cntlzw(R(0));
     NV_R(29, rotl32(R(0), 27) & 0x7FFFFFFu);
-    BL(0x807C2B34u, checkWall__5dBc_cFPf_8006FA40);
+    BL(0x807C2B34u, hle_checkWall__5dBc_cFPf);
     if (CMPS(R(3), 0) != 0) {
         R(5) = R(29) ^ 0x1u;
         LFS(2, R(31) + 200);
@@ -2185,15 +2185,15 @@ static void bt_executeState_Throw(GM_CTX) {
     BL(0x807C2D8Cu, hle_fn_2_54A70);
     R(3) = R(31) + 492;
     R(4) = 0;
-    BL(0x807C2D98u, checkHead__5dBc_cFUl_8006EF40);
+    BL(0x807C2D98u, hle_checkHead__5dBc_cFUl);
     R(3) = R(31) + 492;
     R(4) = 0;
-    BL(0x807C2DA4u, checkWall__5dBc_cFPf_8006FA40);
+    BL(0x807C2DA4u, hle_checkWall__5dBc_cFPf);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = R(31) + 492;
     NV_R(29, rotl32(R(0), 1) & 0x1u);
-    BL(0x807C2DB8u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x807C2DB8u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u8(R(31) + 1697);
         if (CMPS(R(0), 0) != 0) {
@@ -3882,7 +3882,7 @@ static void bjc_c4c50(GM_CTX) {
     R(7) = R(28) + 1496;
     R(0) = rotl32(R(0), 12) & 0xFFFFF000u;
     gm_set_u32(R(28) + 1500, R(0));
-    BL(0x807C4DA8u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x807C4DA8u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     R(4) = R(28);
     R(3) = R(28) + 328;
     R(5) = BJC_DATA_371C;
@@ -4424,7 +4424,7 @@ static void bjc_c56c0(GM_CTX) {
     R(3) = R(31);
     BL(0x807C56E0u, hle_doSpriteMovement);
     R(3) = R(31) + 492;
-    BL(0x807C56E8u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x807C56E8u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80930000u;
         LFS(0, F_0_6018);
@@ -4586,7 +4586,7 @@ static void bjc_executeState_Fall(GM_CTX) {
         { ctx->lr = 0x807C59C8u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(30) + 492;
-    BL(0x807C59D0u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x807C59D0u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u8(R(30) + 1529);
         R(3) = R(31) + 0;
@@ -4718,7 +4718,7 @@ static void bjc_executeState_RollOver(GM_CTX) {
     R(3) = R(28);
     BL(0x807C5C18u, hle_fn_2_57A10);
     R(3) = R(28) + 492;
-    BL(0x807C5C20u, checkFootEnm__5dBc_cFv_80072BC0);
+    BL(0x807C5C20u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
         LFS(1, R(28) + AC_SPEED_Y);
         { uint32_t ea_ = (R(31) + 160); FU(0) = ld64(base, ea_); }
@@ -4730,7 +4730,7 @@ static void bjc_executeState_RollOver(GM_CTX) {
     }
     R(3) = R(28) + 492;
     R(4) = 0;
-    BL(0x807C5C4Cu, checkHead__5dBc_cFUl_8006EF40);
+    BL(0x807C5C4Cu, hle_checkHead__5dBc_cFUl);
     R(3) = R(28);
     BL(0x807C5C54u, hle_fn_2_57D80);
     R(0) = ld16(base, (R(28) + 1280));
@@ -9726,7 +9726,7 @@ static void bkp_cb3e0(GM_CTX) {
                         skip_27 = 1;
                     }
                     if (!skip_27) {
-                        BL(0x807CB844u, isFoot__5dBc_cFv_80070CB0);
+                        BL(0x807CB844u, hle_isFoot__5dBc_cFv);
                         if (CMPS(R(3), 0) == 0) {
                             skip_27 = 1;
                         }
@@ -9745,7 +9745,7 @@ static void bkp_cb3e0(GM_CTX) {
                         { uint32_t a_ = R(20); R(3) = a_ + 0x1ECu; ctx->xer_ca = R(3) < a_; }
                         CR0(ctx, R(3));
                         if (!CR_BIT(ctx, 2)) {
-                            BL(0x807CB878u, isFoot__5dBc_cFv_80070CB0);
+                            BL(0x807CB878u, hle_isFoot__5dBc_cFv);
                             if (CMPS(R(3), 0) != 0) {
                                 R(3) = R(20);
                                 BL(0x807CB888u, fn_80123A00);
@@ -17448,7 +17448,7 @@ static void kru_d33c0(GM_CTX) {
     LFS(1, R(30) + AC_POS_X);
     LFS(2, R(30) + AC_POS_Y);
     R(3) = gm_u8(R(30) + 911);
-    BL(0x807D34C0u, checkWater__5dBc_cFffUcPf_80075270);
+    BL(0x807D34C0u, hle_checkWater__5dBc_cFffUcPf);
     if (CMPS(R(3), 3) == 0) {
         LFS(0, R(30) + AC_POS_X);
         R(3) = 0x80430000u;
@@ -18659,7 +18659,7 @@ static void bib_create(GM_CTX) {
     R(5) = R(31) + 0;
     R(6) = R(31) + 12;
     R(7) = R(31) + 24;
-    BL(0x807D508Cu, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x807D508Cu, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJEMY));
@@ -18846,7 +18846,7 @@ static void bib_d5390(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 492;
-    BL(0x807D53ACu, checkFoot__5dBc_cFv_8006DB30);
+    BL(0x807D53ACu, hle_checkFoot__5dBc_cFv);
     R(4) = R(3);
     R(3) = R(31) + 732;
     R(5) = 0;
@@ -18859,10 +18859,10 @@ static void bib_d5390(GM_CTX) {
     }
     R(3) = R(31) + 492;
     R(4) = 0;
-    BL(0x807D53E0u, checkWall__5dBc_cFPf_8006FA40);
+    BL(0x807D53E0u, hle_checkWall__5dBc_cFPf);
     R(3) = R(31) + 492;
     R(4) = 0;
-    BL(0x807D53ECu, checkHead__5dBc_cFUl_8006EF40);
+    BL(0x807D53ECu, hle_checkHead__5dBc_cFUl);
     R(3) = 0x3C200000u;
     R(4) = gm_u32(R(31) + 628);
     R(0) = R(3) - 8129;
@@ -18876,7 +18876,7 @@ static void bib_d5390(GM_CTX) {
     R(4) = sp + 8;
     LFS(2, R(31) + AC_POS_Y);
     R(3) = gm_u8(R(31) + 911);
-    BL(0x807D541Cu, checkWater__5dBc_cFffUcPf_80075270);
+    BL(0x807D541Cu, hle_checkWater__5dBc_cFffUcPf);
     R(0) = R(3) & 0xFFu;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {

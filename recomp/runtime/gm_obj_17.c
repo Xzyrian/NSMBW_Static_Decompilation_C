@@ -5723,7 +5723,7 @@ static void ur_create(GM_CTX) {
     if (!CR_BIT(ctx, 0)) {
         if (CMPS(R(0), 1) <= 0) {
             R(4) = 0;
-            BL(0x808B2758u, fn_80089DE0);
+            BL(0x808B2758u, hle_fn_80089DE0);
             R(12) = gm_u32(R(3) + 0);
             R(4) = gm_u32(R(3) + 228);
             R(12) = gm_u32(R(12) + 52);
@@ -5742,7 +5742,7 @@ static void ur_create(GM_CTX) {
         return;
     }
     R(4) = 1;
-    BL(0x808B2780u, fn_80089DE0);
+    BL(0x808B2780u, hle_fn_80089DE0);
     R(12) = gm_u32(R(3) + 0);
     R(4) = gm_u32(R(3) + 228);
     R(12) = gm_u32(R(12) + 52);
@@ -5801,7 +5801,7 @@ static void ur_deleteReady(GM_CTX) {
             }
             R(3) = R(4);
             R(4) = 0;
-            BL(0x808B2894u, fn_80089DE0);
+            BL(0x808B2894u, hle_fn_80089DE0);
             if (CMPS(R(3), 0) == 0) {
                 return;
             }
@@ -5820,7 +5820,7 @@ static void ur_deleteReady(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(4);
         R(4) = 1;
-        BL(0x808B28CCu, fn_80089DE0);
+        BL(0x808B28CCu, hle_fn_80089DE0);
         if (CMPS(R(3), 0) != 0) {
             R(12) = gm_u32(R(3) + 0);
             R(4) = gm_u32(R(31) + 328);
@@ -7638,7 +7638,7 @@ static void wa_b47b0(GM_CTX) {
     STFS(sp + 8, 0);
     R(4) = sp + 8;
     R(3) = gm_u8(R(31) + 911);
-    BL(0x808B4810u, checkWater__5dBc_cFffUcPf_80075270);
+    BL(0x808B4810u, hle_checkWater__5dBc_cFffUcPf);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80940000u;
         LFS(1, sp + 8);
