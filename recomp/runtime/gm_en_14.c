@@ -5811,7 +5811,7 @@ static void pbh_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A7FAA8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A7FAA8u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -8319,7 +8319,7 @@ static void pku_dtor(GM_CTX) {
                     R(3) = R(31);
                     R(4) = D_80329958;
                     gm_set_u32(R(31) + 0, R(4));
-                    BL(0x80A826BCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                    BL(0x80A826BCu, hle_cleanup__Q23mEf13levelEffect_cFv);
                     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);
@@ -8335,7 +8335,7 @@ static void pku_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A826ECu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A826ECu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -9807,7 +9807,7 @@ static void pm_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A83F54u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A83F54u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -11586,7 +11586,7 @@ static void pp_dtor(GM_CTX) {
                     R(3) = R(31);
                     R(4) = D_80329958;
                     gm_set_u32(R(31) + 0, R(4));
-                    BL(0x80A85CDCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                    BL(0x80A85CDCu, hle_cleanup__Q23mEf13levelEffect_cFv);
                     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);

@@ -1068,7 +1068,7 @@ static void en_setupBodyModel__11daEnDosun_cFv(GM_CTX) {
     R(5) = sp + 8;
     R(6) = R(29) + 1316;
     R(7) = 0;
-    BL(0x809F64CCu, setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi_80167C40);
+    BL(0x809F64CCu, hle_setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi);
     R(3) = R(29) + 1316;
     BL(0x809F64D4u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     gm_set_u32(sp + 20, R(31));
@@ -1076,7 +1076,7 @@ static void en_setupBodyModel__11daEnDosun_cFv(GM_CTX) {
     R(4) = R(29) + 1348;
     R(5) = sp + 20;
     R(6) = 1;
-    BL(0x809F64ECu, bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb_80167D60);
+    BL(0x809F64ECu, hle_bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb);
     NV_R(31, 0x80AD0000u);
     R(3) = R(29) + 1348;
     LFS(1, F_0_FA48);
@@ -2919,7 +2919,7 @@ static void ef_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x809F8B58u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x809F8B58u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -3933,7 +3933,7 @@ static void enf_dtor(GM_CTX) {
                 R(3) = R(30);
                 R(4) = LEVEL_EFFECT_VT;
                 gm_set_u32(R(30) + 0, R(4));
-                BL(0x809F9B64u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x809F9B64u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30);
                     R(4) = 0;
@@ -3948,7 +3948,7 @@ static void enf_dtor(GM_CTX) {
                 R(3) = R(30);
                 R(4) = LEVEL_EFFECT_VT;
                 gm_set_u32(R(30) + 0, R(4));
-                BL(0x809F9B98u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x809F9B98u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30);
                     R(4) = 0;
@@ -3961,7 +3961,7 @@ static void enf_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = LEVEL_EFFECT_VT;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x809F9BCCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x809F9BCCu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 if (CMPS(R(31), 0) != 0) {
                     R(3) = R(31);
                     R(4) = 0;
@@ -4218,7 +4218,7 @@ static void ef2_fa1a0(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809FA1F8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809FA1F8u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -6842,7 +6842,7 @@ static void ef2_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809FCF04u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809FCF04u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -6855,7 +6855,7 @@ static void ef2_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809FCF34u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809FCF34u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -6868,7 +6868,7 @@ static void ef2_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809FCF64u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809FCF64u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -12418,7 +12418,7 @@ static void egn_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80A036C4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x80A036C4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;

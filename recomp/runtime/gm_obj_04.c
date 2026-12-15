@@ -4197,7 +4197,7 @@ static void ff_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x807E8064u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807E8064u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -4799,7 +4799,7 @@ static void fbz_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x807E8BE4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807E8BE4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -5434,7 +5434,7 @@ static void bf_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807E97D8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807E97D8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -6050,7 +6050,7 @@ static void pf_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807EA598u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807EA598u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

@@ -18760,15 +18760,6 @@ static void pf_m_5ddd0(GM_CTX) {
     R(0) = lr;
 }
 
-/* fn_8015F3B0 (fn_8015F3B0, 4 bytes) */
-static void pf_m_5f3b0(GM_CTX) {
-    GM_TAIL(0x8015F3C0u, 0); return;
-}
-
-/* fn_8015F410 (fn_8015F410, 4 bytes) */
-static void pf_m_5f410(GM_CTX) {
-    GM_TAIL(0x8015F420u, 0); return;
-}
 
 /* ================================================================== entry points */
 #define A(i) GM_ARG(i)
@@ -19205,5 +19196,3 @@ E(fn_8015DCB0, 4) { pf_m_5dcb0(GM_PASS); }
 E(fn_8015DCD0, 4) { pf_m_5dcd0(GM_PASS); }
 E(fn_8015DCF0, 4) { pf_m_5dcf0(GM_PASS); }
 E(fn_8015DDD0, 4) { pf_m_5ddd0(GM_PASS); }
-E(fn_8015F3B0, 4) { pf_m_5f3b0(GM_PASS); }
-E(fn_8015F410, 4) { pf_m_5f410(GM_PASS); }

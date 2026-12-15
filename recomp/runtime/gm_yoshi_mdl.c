@@ -571,7 +571,7 @@ static void ym_calc2(GM_CTX) {
         LFS(1, F_0);
         R(3) = R(31) + YM_FUNBARI;
         LFS(2, F_0_1);
-        BL(0x800FE890u, fn_8015F470);
+        BL(0x800FE890u, hle_fn_8015F470);
     }
     R(0) = gm_u32(R(31) + YM_MODE);
     LFS(1, F_0);
@@ -590,7 +590,7 @@ static void ym_calc2(GM_CTX) {
     }
     LFS(2, F_0_2);
     R(3) = R(31) + YM_1016;
-    BL(0x800FE8D0u, fn_8015F470);
+    BL(0x800FE8D0u, hle_fn_8015F470);
 }
 
 /* 0x800FE8F0: play: the texture pattern animations */

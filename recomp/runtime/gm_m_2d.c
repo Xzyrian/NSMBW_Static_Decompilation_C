@@ -352,17 +352,7 @@ E(SetupLYTDrawing__Fv) { default_set(GM_PASS); }                                
 E(fn_80163280) { GM_LR_KEEP; m2d_draw(GM_PASS); }                                              /* ::draw */
 E(DrawAllLayoutsBeforeX__Fi) { draw_before(GM_PASS, A(0) & 0xFF); }                            /* ::drawBefore */
 E(DrawAllLayoutsAfterX__Fi) { draw_after(GM_PASS, A(0) & 0xFF); }                              /* ::drawAfter */
-E(DrawAllLayoutsAfterXandBeforeY__Fii) { draw_between(GM_PASS, A(0) & 0xFF, A(1) & 0xFF); }   /* ::drawBtween */
 E(fn_801634C0) { GM_RET(gm_u32(L_ALLOCATOR)); }                                                /* ::getAllocator */
-E(fn_801634D0) {                                                                               /* Layout_c::CreateAnimTransform */
-    FN(0x801634D0); GM_NV_KEEP;
-    gptr self = A(0);
-    NV_R(30, self);
-    gptr t = GM_CALLR(0x801634ECu, F_CREATE_ANIM, 3, self, A(1), A(2));
-    NV_R(31, t);
-    if (t) GM_CALLR(0x80163504u, F_LIST_ERASE, 2, self + 4, t + 4);
-    GM_RET(t);
-}
 E(attachArc__Q23m2d8ResAcc_cFPvPCc) {                                                          /* ResAccIf_c::attach */
     gptr s = A(0);
     if (gm_u32(s + 8)) { GM_RET(0); return; }
@@ -377,16 +367,6 @@ E(fn_801637D0) { SF(A(0) + 8, ctx->f[1].d); SF(A(0) + 12, ctx->f[1].d); }       
 E(setSpeed__Q23m2d11FrameCtrl_cFf) { SF(A(0) + 16, ctx->f[1].d); }                             /* ::setRate */
 E(fn_801637F0) { GM_RET(fc_is_stop(GM_PASS, A(0))); }                                          /* ::isStop */
 E(scheduleForDrawing__Q23m2d6Base_cFv) { base_entry(GM_PASS, A(0)); }                          /* Base_c::entry */
-E(fn_801639A0) { GM_LR_KEEP; simple_calc(GM_PASS, A(0)); }                                     /* Simple_c::calc */
-E(fn_80163A60) { simple_calc_before(GM_PASS, A(0)); }                                          /* ::calcBefore */
-E(fn_80163A90) { simple_calc_after(GM_PASS, A(0)); }                                           /* ::calcAfter */
-E(fn_80163C70) { GM_LR_KEEP; GM_RET(simple_build(GM_PASS, A(0), A(1), A(2))); }                /* ::build */
-E(fn_80163D40) { GM_LR_KEEP; GM_RET(patrol_local(GM_PASS, A(0), A(1), A(2), A(3), A(4))); }    /* ::patrolPane_local */
-E(fn_80163E10) {                                                                               /* ::patrolPane */
-    GM_LR_KEEP; FN(0x80163E10);
-    uint32_t r = NCALL(0x80163E38u, patrol_local(GM_PASS, A(0), gm_u32(A(0) + 32), A(1), A(2), A(3)));
-    GM_RET(r != 2);
-}
 E(_Z16NSMBWBrlan__FreePv) {                                                                    /* AnmResV2_c::remove */
     FN(0x80163FB0); GM_NV_KEEP;
     gptr s = A(0);

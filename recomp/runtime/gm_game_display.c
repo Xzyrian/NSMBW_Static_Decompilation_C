@@ -257,7 +257,7 @@ static void gd_dtor(GM_CTX, gptr self, int32_t del) {
         NV_R(31, gd_addic(GM_PASS, R(29), GD_EFFECT)); CR0(ctx, R(31));
         if (R(31) != 0) {
             R(4) = LEVEL_EFFECT_VT; R(3) = R(31); gm_set_u32(R(31), R(4));
-            BL(0x801579C8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801579C8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) { R(3) = R(31); R(4) = 0; BL(0x801579DCu, hle___dt__Q23EGG6EffectFv); }
         }
         R(3) = R(29) + GD_LAYOUT; R(4) = (uint32_t)-1; BL(0x801579E8u, hle___dt__Q23m2d13EmbedLayout_cFv);

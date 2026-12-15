@@ -8650,31 +8650,31 @@ static void yi_dtor(GM_CTX) {
     NV_R(29, R(3));
     if (!(CR_BIT(ctx, 2))) {
         { uint32_t a_ = R(3); R(31) = a_ + 0x964u; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x809106D4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x809106D4u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x809106E8u, hle___dt__Q23EGG6EffectFv);
         }
         { uint32_t a_ = R(29); R(31) = a_ + 0x83Cu; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910704u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910704u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x80910718u, hle___dt__Q23EGG6EffectFv);
         }
         { uint32_t a_ = R(29); R(31) = a_ + 0x714u; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910734u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910734u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x80910748u, hle___dt__Q23EGG6EffectFv);
         }
         { uint32_t a_ = R(29); R(31) = a_ + 0x5ECu; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910764u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910764u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x80910778u, hle___dt__Q23EGG6EffectFv);
         }
         { uint32_t a_ = R(29); R(31) = a_ + 0x4C4u; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910794u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80910794u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x809107A8u, hle___dt__Q23EGG6EffectFv);
@@ -10643,7 +10643,7 @@ static void yf_dtor(GM_CTX) {
     NV_R(29, R(3));
     if (!(CR_BIT(ctx, 2))) {
         { uint32_t a_ = R(3); R(31) = a_ + 0x3D4u; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80912C14u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x80912C14u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x80912C28u, hle___dt__Q23EGG6EffectFv);

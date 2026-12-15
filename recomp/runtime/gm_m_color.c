@@ -89,4 +89,3 @@ static void mColor_lerp(GM_CTX, gptr self, gptr c1, gptr c2) {
 }
 
 /* ================================================================== hle entry point - written but off: not reached by the test runs (its callers are in the RELs) */
-GM_HLE(fn_8016AA70) { mColor_lerp(GM_PASS, GM_ARG(0), GM_ARG(1), GM_ARG(2)); }   /* mColor::lerp */

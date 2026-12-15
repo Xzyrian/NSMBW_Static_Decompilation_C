@@ -11336,7 +11336,7 @@ static void go_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80788820u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x80788820u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;

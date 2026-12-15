@@ -366,7 +366,7 @@ static void sw_182590(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(28) + 488;
         R(4) = 0;
-        BL(0x808EFE40u, getEntryField28__Q23m3d11anmTexSrt_cFi_80167B80);
+        BL(0x808EFE40u, hle_getEntryField28__Q23m3d11anmTexSrt_cFi);
         R(3) = R(28) + 488;
         R(4) = 0;
         BL(0x808EFE4Cu, hle_setFrameForEntry__Q23m3d11anmTexSrt_cFfi);
@@ -1003,7 +1003,7 @@ static void te_182e40(GM_CTX) {
     BL(0x808F08CCu, hle_setUpdateRate__Q23m3d6banm_cFf);
     R(3) = R(30) + 1012;
     R(4) = 0;
-    BL(0x808F08D8u, getEntryField28__Q23m3d11anmTexPat_cFv_80166F60);
+    BL(0x808F08D8u, hle_getEntryField28__Q23m3d11anmTexPat_cFv);
     LFS(0, R(27) + 68);
     R(3) = R(30) + 1012;
     R(4) = 0;
@@ -4135,13 +4135,13 @@ static void yp_dtor(GM_CTX) {
             { ctx->lr = 0x808F3F00u; ppc_call_indirect(ctx, base, ctx->ctr); }
         }
         { uint32_t a_ = R(29); R(31) = a_ + 0x3E4u; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x808F3F1Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x808F3F1Cu, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x808F3F30u, hle___dt__Q23EGG6EffectFv);
         }
         { uint32_t a_ = R(29); R(31) = a_ + 0x2BCu; ctx->xer_ca = R(31) < a_; }
-        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x808F3F4Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0), CMPS(R(31), 0) != 0)) {
+        if (CMPS(R(31), 0) != 0 && (R(4) = 0x80330000u, R(3) = R(31), R(4) = R(4) - 26280, gm_set_u32(R(31) + 0, R(4)), BL(0x808F3F4Cu, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
             R(3) = R(31);
             R(4) = 0;
             BL(0x808F3F60u, hle___dt__Q23EGG6EffectFv);

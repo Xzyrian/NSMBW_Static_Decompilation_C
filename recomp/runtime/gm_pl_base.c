@@ -1074,7 +1074,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x800468C8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x800468C8u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -1088,7 +1088,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x800468F8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x800468F8u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -1102,7 +1102,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x80046928u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x80046928u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -1116,7 +1116,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x80046958u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x80046958u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -1130,7 +1130,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x80046988u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x80046988u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -1144,7 +1144,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x800469B8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x800469B8u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -1158,7 +1158,7 @@ static void pb_dtor(GM_CTX) {
              R(3) = R(29),
              R(4) = LEVEL_EFFECT_VT,
              gm_set_u32(R(29), R(4)),
-             BL(0x800469E8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0),
+             BL(0x800469E8u, hle_cleanup__Q23mEf13levelEffect_cFv),
              cr_cmp_s(ctx, 0, (int32_t)R(29), 0),
              CR_BIT(ctx, 2)))) {
         R(3) = R(29);
@@ -8475,7 +8475,7 @@ static void pb_executeDemoOutDokanUD(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_Y);
         R(3) = R(3) + AC_POS_Y;
         LFS(2, F_ONE);
-        BL(0x8004FA18u, fn_8015F470);
+        BL(0x8004FA18u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -8687,7 +8687,7 @@ static void pb_executeDemoOutDokanLR(GM_CTX) {
         LFS(1, R(31) + PL_WARP_POS_X);
         R(3) = R(31) + AC_POS_X;
         LFS(2, F_ONE);
-        BL(0x8004FD94u, fn_8015F470);
+        BL(0x8004FD94u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -8705,7 +8705,7 @@ static void pb_executeDemoOutDokanLR(GM_CTX) {
         LFS(1, R(31) + PL_WARP_POS_Y);
         R(3) = R(31) + AC_POS_Y;
         LFS(2, F_ONE);
-        BL(0x8004FDC8u, fn_8015F470);
+        BL(0x8004FDC8u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -8728,7 +8728,7 @@ static void pb_executeDemoOutDokanLR(GM_CTX) {
         LFS(1, R(31) + PL_WARP_POS_X);
         R(3) = R(31) + AC_POS_X;
         LFS(2, F_ONE);
-        BL(0x8004FE10u, fn_8015F470);
+        BL(0x8004FE10u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -8969,7 +8969,7 @@ static void pb_executeState_DemoOutDokanRoll(GM_CTX) {
         LFS(2, F_0_75);
         FS(31, F(1) + F(0));
         FU(1) = FU(31);
-        BL(0x800501D8u, fn_8015F470);
+        BL(0x800501D8u, hle_fn_8015F470);
         LFS(1, sp + 60);
         R(3) = sp + 120;
         LFS(2, sp + 64);
@@ -9201,7 +9201,7 @@ static void pb_executeState_DemoOutWaterTank(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_X);
         R(3) = R(3) + AC_POS_X;
         LFS(2, F_ONE);
-        BL(0x800505A0u, fn_8015F470);
+        BL(0x800505A0u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -9306,7 +9306,7 @@ static void pb_executeState_DemoOutWaterTank(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_X);
         R(3) = R(3) + AC_POS_X;
         LFS(2, F_ONE);
-        BL(0x80050710u, fn_8015F470);
+        BL(0x80050710u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -9326,7 +9326,7 @@ static void pb_executeState_DemoOutWaterTank(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_Y);
         R(3) = R(3) + AC_POS_Y;
         LFS(2, F_ONE);
-        BL(0x8005074Cu, fn_8015F470);
+        BL(0x8005074Cu, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -9349,7 +9349,7 @@ static void pb_executeState_DemoOutWaterTank(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_X);
         R(3) = R(3) + AC_POS_X;
         LFS(2, F_ONE);
-        BL(0x80050794u, fn_8015F470);
+        BL(0x80050794u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -9357,7 +9357,7 @@ static void pb_executeState_DemoOutWaterTank(GM_CTX) {
         LFS(1, R(31) + PL_WARP_POS_Y);
         R(3) = R(31) + AC_POS_Y;
         LFS(2, F_ONE);
-        BL(0x800507ACu, fn_8015F470);
+        BL(0x800507ACu, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -10530,7 +10530,7 @@ static void pb_calcGoalJump(GM_CTX) {
         FU(0) = ld64(base, sp + 8);
         FS(0, F(0) - F(2));
         FS(2, F(3) / F(0));
-        BL(0x80051C20u, fn_8015F470);
+        BL(0x80051C20u, hle_fn_8015F470);
         R(3) = gm_u32(R(31) + PL_GOAL_JUMP_FRAME_COUNT);
         R(0) = R(3) + -1;
         gm_set_u32(R(31) + PL_GOAL_JUMP_FRAME_COUNT, R(0));
@@ -11633,7 +11633,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
                 LFS(1, F_NEG_0_5625);
                 R(3) = R(31) + AC_SPEED_F;
                 LFS(2, F_0_1_2);
-                BL(0x80052DE8u, fn_8015F470);
+                BL(0x80052DE8u, hle_fn_8015F470);
                 return;
             }
             R(3) = R(31) + PL_KEY;
@@ -11642,7 +11642,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
             LFS(1, F_0_5625);
             R(3) = R(31) + AC_SPEED_F;
             LFS(2, F_0_1_2);
-            BL(0x80052DC8u, fn_8015F470);
+            BL(0x80052DC8u, hle_fn_8015F470);
             return;
         }
         R(0) = 0;
@@ -12635,7 +12635,7 @@ static void pb_calcReductionScale(GM_CTX) {
             R(4) = PB_RODATA_802EEB70;
             LFS(1, R(5) + R(0));
             LFS(2, R(4) + R(0));
-            BL(0x80054178u, fn_8015F470);
+            BL(0x80054178u, hle_fn_8015F470);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = gm_u32(R(31) + PL_SQUISH_KEYFRAME_IDX);

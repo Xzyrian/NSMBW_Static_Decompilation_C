@@ -2172,7 +2172,7 @@ static void ecj_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809E70F4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809E70F4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -8183,7 +8183,7 @@ static void enc_executeState_Loop(GM_CTX) {
     R(3) = R(30) + AC_SPEED_F;
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     LFS(1, R(4) + R(0));
-    BL(0x809EE158u, fn_8015F470);
+    BL(0x809EE158u, hle_fn_8015F470);
     R(4) = gm_u32(R(30) + 1468);
     R(3) = R(31) + 64;
     R(0) = gm_u8(R(30) + 840);
@@ -8921,7 +8921,7 @@ static void enc_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809EEDE4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809EEDE4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;

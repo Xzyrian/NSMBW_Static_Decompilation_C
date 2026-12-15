@@ -1761,7 +1761,7 @@ static void fjc_f27e0(GM_CTX) {
         LFS(2, R(3) + 1660);
         R(3) = R(3) + 1656;
         LFS(1, R(5) + 112);
-        fn_8015F470(ctx, base);
+        hle_fn_8015F470(ctx, base);
         return;
     }
     cr_fcmp(ctx, 0, F(0), F(5));
@@ -1772,7 +1772,7 @@ static void fjc_f27e0(GM_CTX) {
     LFS(2, R(3) + 1660);
     R(3) = R(3) + 1656;
     LFS(1, R(5) + 112);
-    fn_8015F470(ctx, base); return;
+    hle_fn_8015F470(ctx, base); return;
 }
 
 /* 0x807F28F0: not read further (by use): no calls; fields + 1644, + 1648, + 1668, + 1670, + 1671, + 1672, + 1673 */
@@ -5434,7 +5434,7 @@ static void fob_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x807F6944u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807F6944u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -5447,7 +5447,7 @@ static void fob_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x807F6974u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807F6974u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -6875,7 +6875,7 @@ static void f2_dtor(GM_CTX) {
                 R(3) = R(30);
                 R(4) = LEVEL_EFFECT_VT;
                 gm_set_u32(R(30) + 0, R(4));
-                BL(0x807F8414u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x807F8414u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30);
                     R(4) = 0;
@@ -7581,7 +7581,7 @@ static void gr_f9080(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(4));
     NV_R(30, R(3));
-    BL(0x807F90A0u, zero__4mMtxFv_8016F150);
+    BL(0x807F90A0u, hle_zero__4mMtxFv);
     R(3) = gm_u32(R(31) + 1128);
     BL(0x807F90A8u, hle_search__7fBase_cFUi);
     if (CMPS(R(3), 0) != 0) {
@@ -8519,7 +8519,7 @@ static void gr_finalizeState_Bind(GM_CTX) {
     STFS(R(31) + AC_POS_X, 2);
     STFS(R(31) + AC_POS_Y, 1);
     STFS(R(31) + AC_POS_Z, 0);
-    BL(0x807F9F84u, fn_8016F050);
+    BL(0x807F9F84u, hle_fn_8016F050);
     R(4) = R(31);
     R(3) = R(31) + 328;
     R(5) = GR_RO_7140;
@@ -8775,7 +8775,7 @@ static void gr_executeState_FallWater(GM_CTX) {
     R(3) = R(3) + AC_SPEED_Y;
     FU(0) = FU(0) & ~0x8000000000000000ull;
     F(2) = frsp(F(0));
-    BL(0x807FA438u, fn_8015F470);
+    BL(0x807FA438u, hle_fn_8015F470);
     R(3) = R(30);
     BL(0x807FA440u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     LFS(0, R(31) + 208);
@@ -8872,7 +8872,7 @@ static void gr_executeState_FallWater2(GM_CTX) {
     R(3) = R(3) + AC_SPEED_Y;
     FU(0) = FU(0) & ~0x8000000000000000ull;
     F(2) = frsp(F(0));
-    BL(0x807FA5ECu, fn_8015F470);
+    BL(0x807FA5ECu, hle_fn_8015F470);
     R(3) = R(31);
     BL(0x807FA5F4u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(4) = (int16_t)ld16(base, (R(31) + AC_ANGLE_X));
@@ -9264,7 +9264,7 @@ static void gr_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807FAC48u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807FAC48u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -9279,7 +9279,7 @@ static void gr_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807FAC7Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807FAC7Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

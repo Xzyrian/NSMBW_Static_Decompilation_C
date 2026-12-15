@@ -2759,7 +2759,7 @@ static void ti_aeba0(GM_CTX) {
                 LFS(2, R(31) + 160);
             }
             R(3) = R(28) + 980;
-            BL(0x808AEC1Cu, fn_8015F470);
+            BL(0x808AEC1Cu, hle_fn_8015F470);
             R(0) = 512;
             st16(base, (R(29) + 4), R(0));
             LFS(0, R(28) + 980);
@@ -4774,7 +4774,7 @@ static void to_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x808B12C4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x808B12C4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;

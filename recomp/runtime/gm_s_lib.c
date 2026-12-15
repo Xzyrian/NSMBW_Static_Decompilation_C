@@ -283,7 +283,6 @@ GM_HLE_INT(fn_8015F3C0, A(0), 4) { GM_RET(s_chase_s32(GM_PASS, A(0), S(1), S(2))
 GM_HLE_INT(fn_8015F420, A(0), 4) { GM_RET(s_chase_s32(GM_PASS, A(0), S(1), S(2))); }                              /* ::chase(long) */
 GM_HLE_INT(fn_8015F480, A(0), 4) { GM_RET(s_chase_f(GM_PASS, A(0), FA(0), FA(1))); }                              /* ::chase(float) */
 GM_HLE_INT(SmoothRotation__FPsss, A(0), 2) { GM_RET(s_chaseAngle(GM_PASS, A(0), S(1), S(2))); }                   /* ::chaseAngle */
-GM_HLE(fn_8015F560) { GM_RET(s_chaseAngleByRotDir(GM_PASS, A(0), S(1), S(2))); }                     /* ::chaseAngleByRotDir */
 GM_HLE_VOID(setup__13FunctionChainFPPFPv_bUs, A(0), 8) { sPhase_setup(GM_PASS, A(0), A(1), A(2)); }               /* sPhase_c::sPhase_c */
 GM_HLE(fn_8015F620) { GM_RET(sPhase_callMethod(GM_PASS, A(0), A(1))); }                                           /* ::callMethod */
 GM_HLE_VOID(fn_8015FE40, ctx->r[13] - CNT_GAME_FRAME, 8) { cCounter_clear(GM_PASS); }                             /* cCounter_c::clear */

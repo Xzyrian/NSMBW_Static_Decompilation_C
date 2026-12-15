@@ -2750,7 +2750,7 @@ static void lrx_executeState_Move(GM_CTX) {
             R(3) = R(29) + AC_SPEED_X;
             FU(1) = FU(31);
             F(2) = frsp(F(0));
-            BL(0x808414E8u, fn_8015F470);
+            BL(0x808414E8u, hle_fn_8015F470);
             if (CMPS(R(3), 0) == 0) {
                 LFS(0, R(30) + 104);
                 cr_fcmp(ctx, 0, F(30), F(0));
@@ -2758,7 +2758,7 @@ static void lrx_executeState_Move(GM_CTX) {
                     FU(1) = FU(31);
                     R(3) = R(29) + AC_SPEED_X;
                     FU(2) = FU(29);
-                    BL(0x8084150Cu, fn_8015F470);
+                    BL(0x8084150Cu, hle_fn_8015F470);
                 }
             }
             R(3) = R(30) + 56;
@@ -2881,7 +2881,7 @@ static void lrx_dtor(GM_CTX) {
         R(3) = R(30);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(30) + 0, R(4));
-        BL(0x8084169Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x8084169Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
@@ -4664,7 +4664,7 @@ static void lro_43950(GM_CTX) {
     R(3) = sp + 8;
     R(4) = 0;
     R(5) = 8;
-    BL(0x808439A8u, fn_80160AD0);
+    BL(0x808439A8u, hle_fn_80160AD0);
     R(3) = 0x80940000u;
     NV_R(31, R(27) + 2996);
     LFS(31, F_48);

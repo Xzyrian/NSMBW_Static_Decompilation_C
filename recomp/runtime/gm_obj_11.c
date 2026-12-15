@@ -3582,11 +3582,11 @@ static void lzk_525c0(GM_CTX) {
     NV_R(31, R(3));
     NV_R(30, gm_u8(R(3) + 1416));
     R(3) = R(3) + 1020;
-    BL(0x80852608u, fn_80166380);
+    BL(0x80852608u, hle_fn_80166380);
     FU(31) = FU(1);
     R(3) = R(31) + 1020;
     R(4) = 0;
-    BL(0x80852618u, getEntryField28__Q23m3d8anmClrFv_80166360);
+    BL(0x80852618u, hle_getEntryField28__Q23m3d8anmClrFv);
     cr_cmp_u(ctx, 0, R(30), 0x1u);
     FS(29, F(1) - F(31));
     FU(30) = FU(1);
@@ -12575,7 +12575,7 @@ static void clbm_5c760(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8085C7A8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8085C7A8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -12588,7 +12588,7 @@ static void clbm_5c760(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8085C7D8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8085C7D8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

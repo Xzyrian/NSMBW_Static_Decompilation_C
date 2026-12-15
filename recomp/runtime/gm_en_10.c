@@ -11032,7 +11032,7 @@ static void kr_executeState_Damage(GM_CTX) {
         LFS(1, KR_RO_1FD4);
         R(3) = R(30) + 232;
         LFS(2, KR_RO_2058);
-        BL(0x80A436A0u, fn_8015F470);
+        BL(0x80A436A0u, hle_fn_8015F470);
         LFS(1, R(30) + AC_SPEED_X);
         LFS(0, KR_RO_2048);
         FU(1) = FU(1) & ~0x8000000000000000ull;
@@ -11113,7 +11113,7 @@ static void kr_executeState_Wait(GM_CTX) {
         LFS(1, KR_RO_1FD4);
         R(3) = R(30) + 232;
         LFS(2, KR_RO_2058);
-        BL(0x80A437F0u, fn_8015F470);
+        BL(0x80A437F0u, hle_fn_8015F470);
         LFS(1, R(30) + AC_SPEED_X);
         LFS(0, KR_RO_2048);
         FU(1) = FU(1) & ~0x8000000000000000ull;
@@ -15356,7 +15356,7 @@ static void krp_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A483B4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A483B4u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);

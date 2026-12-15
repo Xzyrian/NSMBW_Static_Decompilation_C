@@ -1532,7 +1532,7 @@ static void bd_execute(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(30) + 440;
         R(4) = 0;
-        BL(0x808C9C28u, getEntryField28__Q23m3d11anmTexSrt_cFi_80167B80);
+        BL(0x808C9C28u, hle_getEntryField28__Q23m3d11anmTexSrt_cFi);
         R(3) = gm_u32(R(30) + 492);
         BL(0x808C9C30u, hle_getAnmRate__12dWmBgmSync_cFf);
         R(3) = R(30) + 440;

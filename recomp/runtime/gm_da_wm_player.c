@@ -202,7 +202,7 @@ static void wp_create(GM_CTX) {
     NV_R(31, R(3));
     st16(base, (R(3) + AC_ANG_Y), R(0));
     R(3) = 0;
-    BL(0x80902994u, fn_8016F430);
+    BL(0x80902994u, hle_fn_8016F430);
     R(3) = R(31);
     BL(0x8090299Cu, hle_fn_2_196190);
     R(3) = R(31);

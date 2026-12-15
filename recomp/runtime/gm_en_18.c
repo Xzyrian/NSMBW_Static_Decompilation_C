@@ -9913,7 +9913,7 @@ static void wtp_f6330(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80AC63DCu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31) + 1536;
-    BL(0x80AC63E4u, copyExEffectParam__Q23mEf8effect_cFv_8016CFD0);
+    BL(0x80AC63E4u, hle_copyExEffectParam__Q23mEf8effect_cFv);
 }
 
 /* 0x80AC6400: (by use) calls search; 8 virtual / pointer calls */
@@ -10595,7 +10595,7 @@ static void wtp_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80AC6F08u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80AC6F08u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -10612,7 +10612,7 @@ static void wtp_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80AC6F3Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80AC6F3Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -11565,7 +11565,7 @@ static void wst_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80AC8254u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80AC8254u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);

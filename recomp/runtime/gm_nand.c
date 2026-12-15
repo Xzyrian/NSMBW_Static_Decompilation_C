@@ -404,15 +404,15 @@ static uint32_t nd_load(GM_CTX, gptr self) {
 static uint32_t nd_checkCRC(GM_CTX) {
     I2_FN(0x800CF820u);
     R(4) = MH_SIZE - 8; NV_R(30, NAND_BUF);
-    R(3) = R(30) + 4; BL(0x800CF850u, fn_8015F130);   /* (sCrc: the CRC-32) */
+    R(3) = R(30) + 4; BL(0x800CF850u, hle_fn_8015F130);   /* (sCrc: the CRC-32) */
     R(0) = gm_u32(R(30) + MH_CRC);
     if (CMPU(R(0), R(3)) != 0) { R(3) = 0; return R(3); }
     NV_R(31, R(30) + MH_SIZE); NV_R(29, R(30) + FILE_TEMP);
     for (NV_R(28, 0);;) {
-        R(3) = R(31); R(4) = MJ_CRC; BL(0x800CF87Cu, fn_8015F130);
+        R(3) = R(31); R(4) = MJ_CRC; BL(0x800CF87Cu, hle_fn_8015F130);
         R(0) = gm_u32(R(30) + MH_SIZE + MJ_CRC);
         if (CMPU(R(3), R(0)) != 0) { R(3) = 0; return R(3); }
-        R(3) = R(29); R(4) = MJ_CRC; BL(0x800CF89Cu, fn_8015F130);
+        R(3) = R(29); R(4) = MJ_CRC; BL(0x800CF89Cu, hle_fn_8015F130);
         R(0) = gm_u32(R(30) + FILE_TEMP + MJ_CRC);
         if (CMPU(R(3), R(0)) != 0) { R(3) = 0; return R(3); }
         NV_R(28, R(28) + 1); NV_R(30, R(30) + MJ_SIZE);

@@ -320,14 +320,13 @@ static uint32_t proc_create(GM_CTX, gptr self, gptr alloc, gptr psize) {
 
 /* ================================================================== hle entry points
    On: 26 are reached by the test runs from recompiled code, create and removeFogMgr run inside
-   them. Written but off (not reached): createFogMgr (fn_80164990). */
+   them. Written but off (not reached): createFogMgr (hle_fn_80164990). */
 #define A(i) GM_ARG(i)
 #define E(name) GM_HLE(name)
 E(fn_80164500) { GM_RET(m3d_create(GM_PASS, A(0), A(1), A(2), A(3), A(4))); }                 /* m3d::create */
 E(fn_801645F0) { GM_LR_KEEP; GM_RET(m3d_create_all(GM_PASS, A(0), A(1), A(2), A(3), A(4), A(5), A(6), A(7), gm_u32(ctx->r[1] + 8))); }   /* m3d::create (all) */
 E(fn_80164770) { GM_LR_KEEP; GM_RET(m3d_create_light(GM_PASS, A(0), A(1), A(2), A(3), A(4), (int32_t)A(5))); }   /* ::createLightMgr */
 E(_Z9FreeScenei) { GM_LR_KEEP; m3d_remove_light(GM_PASS, (int32_t)A(0)); }                     /* ::removeLightMgr */
-E(fn_80164990) { GM_RET(m3d_create_fog(GM_PASS, A(0), A(1), (int32_t)A(2))); }                 /* ::createFogMgr */
 E(fn_80164A40) { m3d_remove_fog(GM_PASS, (int32_t)A(0)); }                                     /* ::removeFogMgr */
 E(fn_80164B10) { GM_RET(ROOT); }                                                               /* ::getScnRoot */
 E(GetCameraByID__Fi) { TAIL(F_GET_CAMERA, 2, ROOT, A(0)); }                                    /* ::getCamera */

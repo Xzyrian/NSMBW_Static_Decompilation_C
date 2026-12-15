@@ -5382,7 +5382,7 @@ static void cc_levelEffect_dtor(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(3) + 0, R(4));
-        BL(0x807797E4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807797E4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
@@ -5498,7 +5498,7 @@ static void cc_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x807799E0u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807799E0u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -7605,7 +7605,7 @@ static void tu_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x8077BE10u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x8077BE10u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
