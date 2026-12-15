@@ -1,8 +1,8 @@
 # HANDOFF: stage 6, dol-actor-core (the actor core)
 
-Branch `stage6/dol-actor-core`, from main_working 3ea28fb (no newer commits on main_working when last fetched, 2026-12-15).
+Branch `stage6/dol-actor-core`, from main_working 3ea28fb, with main_working 90ea254 (tools/ab_local) merged in.
 
-**STATUS: paused at the user's request (2026-12-15, a local A/B setup is coming).** Committed locally, not pushed. Where it stopped is under "Open items".
+**STATUS:** done but for the strict A/B on the user's PC: job `dol-actor-core-1` (qs, s1, goal, d, roy, tower, and three dark courses) is queued on the A/B runner; its result goes into the verification section.
 
 ## Extents
 
@@ -46,36 +46,36 @@ Names: the symbol map's; NSMBW-Decomp's (reference only) for 43 functions, where
 
 The user's orig/ + disc, the common environment, a fresh nand/ per run, build_linux_clang (zig cc).
 
-**Strict A/B** (native vs `RT_GM_VERIFY=orig:<all 311>`), final binary (with the improved verify ranges):
+**Strict A/B in my session** (native vs `RT_GM_VERIFY=orig:<all 311>`), the build before the merge of 90ea254 (the same gm_actor_core.c); the runner job on the user's PC (dol-actor-core-1) is the final one:
 
 | input | fields compared | different |
 |---|---|---|
 | s_stock_quicksave (420 s) | 29,644 | 0 |
 | s_stock_1-1 (420 s) | 28,102 | 0 |
-| d_no_input (stopped early by the pause) | 13,754 | 0 |
-| goal recipe (s_stock_1-1 + jumps, RT_TEST_POS=5500,4600,-480; stopped early) | 13,595 | 0 |
+| d_no_input (cut short by the pause) | 13,754 | 0 |
+| goal recipe (s_stock_1-1 + jumps, RT_TEST_POS=5500,4600,-480; cut short by the pause) | 13,595 | 0 |
 
 The previous binary (same native code, smaller verify ranges) was identical on all four full runs: quicksave 30,362, 1-1 29,344, no input 22,746, goal 27,307 fields, 0 different; and the first binary: quicksave 26,091, 1-1 26,808, 0 different.
 
-**Reach** (`RT_GM_VERIFY=count:<all 311>`, the four inputs): **130 of 311**, 0 different.
+**Reach** (`RT_GM_VERIFY=count:<all 311>`): the four inputs **130 of 311**; with four RT_WARP probes (08-04 dark, RT_WARP=7,3,0,0; 03-20 dark, 2,19,0,0; 05-21 ghost house, 4,20,0,0; the World 3 tower, t_tower_climb with 2,21,0,0) **158 of 311**, 0 different. Per unit: daLightBase_c 13/21 (03-20 and the tower), daRotObjsBase_c 17/28 (the tower), daSpinChildBase_c 1/33, dActor_c rest 5/28, dActorState_c 12/34, dAudio 44/74, dActorCreateMng_c 0/4, the rest mostly reached.
 
-**Register verify** (`RT_GM_VERIFY=<224: without constructors / destructors / static init / allocators and frees / create and Delete callers, dAudio::init (it waits for the sound thread with interrupts off: hangs), the d_dylink functions (a REL module linked twice is fatal)> RT_GM_VERIFY_REGS=1`), previous binary (verify ranges were only the stores through r3 itself):
+**Register verify** (final build; `RT_GM_VERIFY=@<221 functions: without constructors / destructors / static init / allocators and frees / create and Delete callers; without dAudio::init (it waits for the sound thread with interrupts off: hangs), the d_dylink functions (a REL module linked twice is fatal), dDvdLoader_c::unload / dDvd::loader_c::remove / fn_8008F380 (they free: with their fields put back the second run frees again and the game hangs at the first scene change)> RT_GM_VERIFY_REGS=1`, 360 s each):
 
-| run | functions reached | calls | with differences |
-|---|---|---|---|
-| s_stock_quicksave (31,185 fields, with the self-test) | 123 | 887,151 | 14 |
-| s_stock_1-1 (29,450) | 72 | 602,745 | 14 |
-| d_no_input (29,532) | 77 | 2,071,073 | 15 |
-| goal (29,449) | 72 | 886,477 | 15 |
+| run | fields | functions reached | calls | with differences |
+|---|---|---|---|---|
+| s_stock_quicksave (with the self-test) | 24,116 | 120 | 481,510 | 11 |
+| s_stock_1-1 | 23,254 | 69 | 449,133 | 11 |
+| d_no_input | 25,374 | 74 | 1,523,776 | 13 |
+| goal | 21,306 | 69 | 776,272 | 12 |
 
-Every difference read as the second run's (the PowerPC version runs first on the same state, interrupts off; memory outside the declared ranges is not put back):
-- poll counts only: fn_800651C0, fn_80066EC0, FUN_8006a6a0, fn_8006A730, isLoadedSceneSnd
+Every difference is the second run's (the PowerPC version runs first on the same state with interrupts off; memory outside the declared ranges is not put back):
+- poll counts only: fn_80066EC0, FUN_8006a6a0, fn_8006A730, isLoadedSceneSnd
 - the MSR the PowerPC run sees with EE cleared (1032 vs 9032): execute__6dAudioFv r5, fn_8006A6E0 r4 (left by its callee fn_8019B9C0)
-- state the first run changed outside the ranges: fn_80066890 (takes the next free slot: r3 one higher; its range is now the 32 slots, A(0)+0x248), fn_8006CC00 dBaseActor_c::calcSpeed f2 (speed fields; range now 248 bytes), fn_8008F380 (clears +16; range now 24), fn_8006A010 (clears a global table of 4 sound objects: r3 0), pauseMove / pauseOffMove r4 (pause flags), setNextScene r3 / cr, updateBgmInfo ctr (a virtual callee's path)
-- dActorState thunks fn_800675D0, 80067690, 800676B0, 800676D0: one-line tail dispatchers to the actor's state functions; f3 / f5 / r4 / cr come from the actor's state code running twice (the actor is not in their range)
-The rerun with the wider ranges (final binary) was not done yet: see open items.
+- state the first run changed: fn_8006A010 (clears a global table of 4 sound objects, so the second run finds none: r3 0), pauseMove / pauseOffMove r4 (the pause flags), setNextScene r3 / cr (the scene it already recorded), updateBgmInfo ctr (a virtual callee's path)
+- the dActorState_c thunks fn_800675D0, 80067690, 800676B0, 800676D0: one-line tail dispatchers to the actor's state functions; f3 / f5 / r4 / cr come from the actor's state code running twice (the actor is outside their range)
+The wider verify ranges of this build (the stores through every copy of r3) removed the earlier build's fn_80066890 (next free slot), dBaseActor_c::calcSpeed (speed fields) and fn_800651C0 entries.
 
-**Self-test** (`RT_GM_SELFTEST=actorcore`, hooked on dBaseActor_c::calcSpeed 0x8006CC00): 59 leaf functions x 300 rounds ran on s_stock_quicksave; the totals are in the report at exit (the run was a register-verify run; recheck the per-function totals in the next run's report).
+**Self-test** (`RT_GM_SELFTEST=actorcore`, hooked on dBaseActor_c::calcSpeed 0x8006CC00, with RT_GM_VERIFY_REGS=1): 59 leaf functions x 300 rounds over a scratch object (0x2000 bytes at 0x80380000, the low 128 KB compared and put back too): **17,700 calls, 0 different**.
 
 `python3 tools/gm_check_frames.py`: clean; `python3 tools/check_jumptables.py`: 0 cases running into default.
 
@@ -86,12 +86,10 @@ The actor core of the main program (DOL 0x800613B0-0x8006CF40, 0x8008DED0-0x8008
 
 ## DECOMP.md row (draft)
 
-| the actor core (STOCK.md stage 6: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, dActor_c / dStageActor_c rest, dActorGroupIdMng_c, dActorMng_c, dActorState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c rest, dCd_c rest, dCyuukan_c, dDvd, d_dylink) | `gm_actor_core.c` | **311 on** (0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920, recompiled-only ones) | 2026-12-15: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input, goal; reach 130/311; register verify: second-run artifacts only (polls, MSR EE, state outside ranges); self-test 59 x 300 |
+| the actor core (STOCK.md stage 6: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, dActor_c / dStageActor_c rest, dActorGroupIdMng_c, dActorMng_c, dActorState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c rest, dCd_c rest, dCyuukan_c, dDvd, d_dylink) | `gm_actor_core.c` | **311 on** (0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920, recompiled-only ones) | 2026-12-15: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input, goal; reach 158/311 (with RT_WARP 08-04, 03-20, 05-21, the W3 tower); register verify: second-run artifacts only (polls, MSR EE, state outside ranges); self-test 59 x 300 |
 
-## Open items (where it stopped)
+## Open items
 
-1. Register verify on the final binary (wider ranges) not rerun; expected to remove the fn_80066890 / calcSpeed / fn_8008F380 entries. Command: `RT_GM_VERIFY=@<the 224 list> RT_GM_VERIFY_REGS=1` on the four inputs (+ `RT_GM_SELFTEST=actorcore` on quicksave), and read the self-test totals.
-2. d_no_input and goal A/B on the final binary were cut short by the pause (13.7k / 13.6k fields, 0 different); rerun full length.
-3. Reach: daLightBase_c / daRotObjsBase_c / daSpinChildBase_c need RT_WARP. Dark zones (zone visibility byte 0x2x in the course data): 08-04 (all areas, RT_WARP=7,3,0,0), 03-20 (2,19,0,0), 05-21 (4,20,0,0), 02-05 area 2, 06-06 area 2. Rotating platforms: try the towers (xx-22: RT_WARP=w,21,0,0). Not run yet.
-4. Before pushing: merge the latest main_working, rebuild, rerun the strict A/B; expect conflicts in the wired caller files if other rows landed (redo the regex).
-5. Not pushed.
+1. The strict A/B on the user's PC (job dol-actor-core-1) - result pending; my own runs on the earlier builds (same native code) were identical on quicksave, 1-1, no input and goal at full length (see above).
+2. daSpinChildBase_c (1/33), the unit after it (0/2), dActorCreateMng_c's four (0/4) and about half of dActor_c's rest and dActorState_c's templates are not reached: a course with the spinning platforms' children (not found among 08-04, 03-20, 05-21, the W3 tower) is still to find.
+3. The wire step touches 78 files: if other rows land first, redo it with the same regex rather than hand-merging.
