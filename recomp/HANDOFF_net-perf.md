@@ -224,6 +224,40 @@ players: 71 checks on each of 3 clients).
   packets at least every ~4 ms of pacing sleep (`ios_update` every 0.5 ms of virtual time).
   That's ~2 ms on average per relay, small next to the network trip.
 
+## Real games (the user, 2026-12-13, Windows, two PCs over the internet)
+
+The branch's build, `net_perf_log = 1`, no input delay. Summaries from `tools/net_perf.py`.
+
+- **Game 1** (ping ~144 ms; client: p1's PC, 460 s): 59.1 fields/s. Per field: the game's code
+  7.1 ms, drawing 2.6, keeping states **1.5** (Windows; 0.5 on the Linux VM), ~4 ms idle. The
+  stutter you'd see is rollbacks: 2.5 a second re-running ~5 fields (7.7 ms each), so a ~50 ms
+  frame each time; once a second over 50 ms, worst 167 ms (21 fields, at ping spikes). Most
+  of the summary's "late" frames (17.5-20 ms) are Windows timer wobble. An input delay of 3
+  (`-1` picks it at this ping) would cut a rollback to ~2 fields.
+- **Game 2** (ping ~120 ms, 105 s): **the client's PC was too slow** for online: per field the
+  game's code 14.3 ms, keeping states 2.6, drawing 2.5 = ~22 ms over the 16.7 ms budget. The
+  whole game ran at 46 fields/s, and the host waited for the client (behind 12.8 fields,
+  11-field rollbacks, time sync 3.5 ms/field). The same PC alone runs 56-59 fps, because its
+  drawing is on the render thread (draws ~4 ms) and there are no rollback states.
+- **A crash on that client** (non-fatal: the profiler's thread, with `profile = 1`) at
+  image+0x32DAF46 reading 14B571720. `rt_guest_of_host`'s binary search over `host_inv`
+  (`mov r11,[rax+r10]` with r9 = the middle index): `host_inv` / `host_ninv` were statics of
+  rt_core.c, an RT_STATE_FILE, so they were part of the save state. The client loaded the
+  host's game and got **the host's heap pointer**. Fixed: both RT_LOCAL (commit after
+  9b22299). s_stock_quicksave run.hash still identical (31,905 fields).
+
+Open from these:
+- Drawing on a render thread in online games (deterministic mode turns it off: `rt_det_enable`
+  -> `gxt_stop`). That's ~2.5-4 ms a field back on slow PCs. It needs the PE interrupts and
+  frame counts raised at the FIFO-write points as now, and an answer to TODO's "null vs GL
+  drift" (something the renderer writes is read by the game).
+- Why the slow PC's game code was ~3 ms a field slower online than alone (14.3 vs ~11 ms).
+  A likely cause is Windows write-watch: the first write to each page after `ResetWriteWatch`
+  faults, ~450 pages a field. To check, compare `net_rollback = 0` (lockstep, no write watch)
+  with 1 on that PC, and `RT_RB_DEBUG=1` for the collect split.
+- Settings: a key listed twice in settings.ini takes the *first* value (the user appended
+  `net_perf_log = 1` below the game's `= 0` line and got no log). The last should probably win.
+
 ## The busy client script (tools: generate, then RT_AUTOPRESS on the clients)
 
     import random; random.seed(7); t = 8.0; out = []

@@ -427,8 +427,11 @@ void rt_register_native(uint32_t addr, ppc_func fn) {
     if (native_count < 32) { native_fns[native_count].addr = addr; native_fns[native_count].fn = fn; native_count++; }
 }
 /* (profiler, rt_plat_win.c) the guest function whose recompiled code starts at a host address:
-   the function table read backwards; 0 when the address is no recompiled function's start */
-static struct { uintptr_t fn; uint32_t addr; } *host_inv; static uint32_t host_ninv;
+   the function table read backwards; 0 when the address is no recompiled function's start.
+   RT_LOCAL: a pointer into this process's heap must not be part of the save state - an online
+   client that loaded the host's state got the host's pointer, and the profiler's next lookup
+   crashed (2026-12-13, image+0x32DAF46 reading 14B571720) */
+static struct { uintptr_t fn; uint32_t addr; } *host_inv RT_LOCAL; static uint32_t host_ninv RT_LOCAL;
 static int host_inv_cmp(const void *a, const void *b) { uintptr_t x = *(const uintptr_t *)a, y = *(const uintptr_t *)b; return x < y ? -1 : x > y; }
 uint32_t rt_guest_of_host(uintptr_t fn_start) {
     if (!host_inv) {
