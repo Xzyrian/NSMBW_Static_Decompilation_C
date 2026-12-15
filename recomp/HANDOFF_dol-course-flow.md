@@ -86,6 +86,11 @@ cores.
 The goal inputs: s_stock_1-1 to 88 s, then `90:004:200000` and a jump every 0.8 s from 92 s; the pause
 ones add Plus at 93.3 and 96.5 s. "course" is s_stock_to_course and x_mixed's play from 92 s.
 
+**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): job
+`dol-yoshi-stack-1`, dol-yoshi at 536bb22 (the three rows with 90ea254; only the handoffs came after):
+qs, goal, d, roy, tower, and seven runs of these rows' own. Its result is
+`_stage6_coordination/ab_queue/results/dol-yoshi-stack-1.txt`; it was still queued when this was written.
+
 **Reach** (`RT_GM_VERIFY=count:` on the goal, the pause, quicksave, no input, the chomp, 4 players, the
 time-up and dol-yoshi's runs): **185 of the 312** run, 193 with the self-test.
 
