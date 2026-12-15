@@ -434,7 +434,7 @@ static void en_doWalk(GM_CTX) {
             }
             R(3) = R(31); VCALL(0x800F7E60u, VT_WALK_ANM_RATE);
             R(3) = R(31); VCALL(0x800F7E74u, VT_SET_WALK_ANM);
-            R(3) = R(31); BL(0x800F7E7Cu, fn_8006CC00);
+            R(3) = R(31); BL(0x800F7E7Cu, hle_fn_8006CC00);
             R(3) = R(31); BL(0x800F7E84u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = R(31); R(4) = R(31) + EN_PREV_POINT; R(5) = R(31) + EN_NEXT_POINT; R(6) = 0xFFFFFFFFu;
             BL(0x800F7E98u, hle_fn_800F6CD0);

@@ -892,7 +892,7 @@ static void bg_77020(GM_CTX) {
 static void bg_77060(GM_CTX) {
     I2_FN(0x80077060u);
     NV_R(30, R(3));
-    BL(0x8007707Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x8007707Cu, hle___ct__7dBase_cFv);
     R(3) = R(30) + 0x90000u;
     R(6) = D_8030F490;
     gm_set_u32(R(30) + 96, R(6));
@@ -1124,7 +1124,7 @@ static void bg_773e0(GM_CTX) {
         BL(0x80077438u, __destroy_arr_802DCA98);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80077444u, __dt__7dBase_cFv_8006C490);
+        BL(0x80077444u, hle___dt__7dBase_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x80077454u, hle__Z17FreeFromGameHeap1Pv);
@@ -2053,7 +2053,7 @@ static void bg_78300(GM_CTX) {
                 { uint32_t ea_ = (uint32_t)(R(1) + 32); ctx->f[0].u = ld64(base, ea_); }
                 FS(0, F(0) - F(31));
                 STFS(R(1) + 20, 0);
-                BL(0x800783C4u, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+                BL(0x800783C4u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
                 R(3) = R(30);
                 R(5) = R(1) + 8;
                 R(4) = 569;
@@ -2334,7 +2334,7 @@ static void bg_78830(GM_CTX) {
     R(3) = R(5) + R(0);
     R(0) = gm_u32(R(3) + 44);
     if (CMPS(R(0), 0) == 0) R(3) = 0;
-    fn_8008EAF0(ctx, base);
+    hle_fn_8008EAF0(ctx, base);
 }
 
 /* 0x80078860: not read further: dBg_c (its fields past 0x90000, by use); uses a jump table; virtual
@@ -8175,7 +8175,7 @@ static void bg_7e180(GM_CTX) {
     NV_R(31, R(3));
     gm_set_u32(R(3) + 0, R(4));
     R(3) = R(3) + 4;
-    BL(0x8007E1A8u, __ct__16dHeapAllocator_cFv_80069020);
+    BL(0x8007E1A8u, hle___ct__16dHeapAllocator_cFv);
     R(0) = 0;
     gm_set_u32(R(31) + 56, R(0));
     R(3) = R(31);
@@ -8223,7 +8223,7 @@ static void bg_7e1d0(GM_CTX) {
         R(3) = R(28) + 4;
         R(4) = 0 - 1;
         gm_set_u32(BGACTORDEFS, R(0));
-        BL(0x8007E288u, __dt__16dHeapAllocator_cFv_80069060);
+        BL(0x8007E288u, hle___dt__16dHeapAllocator_cFv);
         if (CMPS(R(29), 0) > 0) {
             R(3) = R(28);
             BL(0x8007E298u, __dl__FPv_802B9280);

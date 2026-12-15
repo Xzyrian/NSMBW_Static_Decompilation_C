@@ -139,7 +139,7 @@ static void ci_build(GM_CTX) {
 static void ci_ctor(GM_CTX) {
     I2_FN(0x80768740u);
     NV_R(31, R(3));
-    BL(0x80768758u, __ct__7dBase_cFv_8006C420);
+    BL(0x80768758u, hle___ct__7dBase_cFv);
     R(4) = 0x80770000u;
     R(3) = R(31) + 112;
     R(4) = CI_VTABLE;
@@ -162,7 +162,7 @@ static void ci_dtor(GM_CTX) {
         BL(0x807687C0u, hle___dt__Q23m2d13EmbedLayout_cFv);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x807687CCu, __dt__7dBase_cFv_8006C490);
+        BL(0x807687CCu, hle___dt__7dBase_cFv);
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
@@ -355,7 +355,7 @@ static void yn_build(GM_CTX) {
 static void yn_ctor(GM_CTX) {
     I2_FN(0x80768AF0u);
     NV_R(30, R(3));
-    BL(0x80768B0Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x80768B0Cu, hle___ct__7dBase_cFv);
     R(4) = 0x80770000u;
     R(3) = R(30) + 112;
     R(4) = YN_VTABLE;
@@ -557,7 +557,7 @@ static void yn_dtor(GM_CTX) {
         BL(0x80768E7Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80768E88u, __dt__7dBase_cFv_8006C490);
+        BL(0x80768E88u, hle___dt__7dBase_cFv);
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
@@ -1267,7 +1267,7 @@ static void yn_executeState_SelectWait(GM_CTX) {
                 R(0) = gm_u32(R(3) + 644);
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (CR_BIT(ctx, 2)) {
-                    BL(0x807699A4u, pauseOffGameWithReset__6dAudioFv_8006A990);
+                    BL(0x807699A4u, hle_pauseOffGameWithReset__6dAudioFv);
                 }
             }
             R(12) = gm_u32(R(30) + 520);

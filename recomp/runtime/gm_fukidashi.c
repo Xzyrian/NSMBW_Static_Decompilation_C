@@ -535,7 +535,7 @@ static void fm_classInit(GM_CTX) {
 static void fm_ctor(GM_CTX, gptr self) {
     I2_FN(0x80156ED0u);
     NV_R(31, self);
-    BL(0x80156EE8u, __ct__7dBase_cFv_8006C420);
+    BL(0x80156EE8u, hle___ct__7dBase_cFv);
     R(4) = FM_VTABLE; R(3) = R(31) + FM_RES; gm_set_u32(R(31) + 96, R(4));
     BL(0x80156EFCu, fn_80006AA0);
     R(4) = 0x800B0000u; R(5) = 0x800B0000u; R(3) = R(31) + FM_INFO; R(6) = FI_SIZE; R(4) = 0x800B14E0u; R(5) = 0x800B16E0u; R(7) = 4;
@@ -550,7 +550,7 @@ static void fm_dtor(GM_CTX, gptr self, int32_t del) {
         R(0) = 0; R(4) = 0x800B0000u; gm_set_u32(FM_P, 0); R(4) = 0x800B16E0u; R(5) = FI_SIZE; R(6) = 4; R(3) = self + FM_INFO;
         BL(0x80156F84u, __destroy_arr_802DCA98);
         R(3) = R(30) + FM_RES; R(4) = (uint32_t)-1; BL(0x80156F90u, fn_80006AF0);
-        R(3) = R(30); R(4) = 0; BL(0x80156F9Cu, __dt__7dBase_cFv_8006C490);
+        R(3) = R(30); R(4) = 0; BL(0x80156F9Cu, hle___dt__7dBase_cFv);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x80156FACu, hle__Z17FreeFromGameHeap1Pv); }
     }
     R(3) = R(30);

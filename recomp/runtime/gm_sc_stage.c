@@ -312,7 +312,7 @@ static void sc_replay_unload(GM_CTX) {
     I2_FN(0x80102060u);
     NV_R(31, REPLAYS); NV_R(30, LSL2(R(3))); R(3) = gm_u32(R(31) + R(30));
     if (CMPS(R(3), 0) != 0) {
-        R(3) += REPLAY_LOADER; BL(0x80102094u, unload__12dDvdLoader_cFv_8008F310);
+        R(3) += REPLAY_LOADER; BL(0x80102094u, hle_unload__12dDvdLoader_cFv);
         R(0) = (uint32_t)-(int32_t)R(3); R(0) |= R(3); R(0) >>= 31; CR0(ctx, R(0));
         if (R(0) == 0) { R(3) = 0; return; }
         R(3) = gm_u32(R(31) + R(30));

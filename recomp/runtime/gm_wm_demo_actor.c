@@ -208,7 +208,7 @@ static void da_initJumpBase(GM_CTX) {
 /* 0x800F6390 procJumpBase(): a frame of the jump; at the target when passing its height going down */
 static void da_procJumpBase(GM_CTX) {
     I2_FN(0x800F6390u);
-    NV_R(31, R(3)); BL(0x800F63A8u, fn_8006CC00);
+    NV_R(31, R(3)); BL(0x800F63A8u, hle_fn_8006CC00);
     R(3) = R(31); BL(0x800F63B0u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     LFS(0, R(31) + AC_LAST_POS + V_Y); LFS(1, R(31) + DA_TARGET + V_Y);
     cr_fcmp(ctx, 0, F(0), F(1)); CR_SETBIT(ctx, 2, CR_BIT(ctx, 1) | CR_BIT(ctx, 2));

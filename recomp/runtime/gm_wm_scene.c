@@ -338,7 +338,7 @@ static void bs_execute(GM_CTX) {
     if (CMPS(R(0), 0) == 0) { R(3) = 0; return; }
     R(0) = gm_u8(R(3) + BS_OFF); R(4) = 0; gm_set_u8(R(3) + BS_TICK, 0);
     if (CMPS(R(0), 0) != 0) { R(3) = 1; return; }
-    BL(0x80102CE0u, fn_8006A1C0);
+    BL(0x80102CE0u, hle_fn_8006A1C0);
     R(0) = R(3) & 0xFFu; CR0(ctx, R(0));
     if (R(0) != 0) {
         R(3) = gm_u32(R(31) + BS_COUNT);
@@ -357,7 +357,7 @@ static void bs_execute(GM_CTX) {
         BL(0x80102D68u, hle_fn_80102E00);
         LF(0, R(31) + BS_FRAME); FS(0, F(1) - F(0)); STF(R(31) + BS_LEFT, 0);
     }
-    BL(0x80102D78u, fn_8006A1F0);
+    BL(0x80102D78u, hle_fn_8006A1F0);
     R(0) = R(3) & 0xFFu; CR0(ctx, R(0));
     R(0) = R(0) != 0; gm_set_u8(R(31) + BS_PLAYING, (uint8_t)R(0));
     R(3) = 1;
@@ -366,7 +366,7 @@ static void bs_execute(GM_CTX) {
 static void bs_getAnmRate(GM_CTX) {
     I2_FN(0x80102DB0u);
     ctx->f[31].u = ctx->f[1].u; NV_R(31, R(3));
-    BL(0x80102DD4u, __CARDGetFontEncode_8006A230);     /* (the symbol map's name; by use the music's tempo) */
+    BL(0x80102DD4u, hle___CARDGetFontEncode);     /* (the symbol map's name; by use the music's tempo) */
     R(3) = R(31); BL(0x80102DDCu, hle_fn_80102E00);
     FS(1, F(31) / F(1));
 }
@@ -374,7 +374,7 @@ static void bs_getAnmRate(GM_CTX) {
 static void bs_frames(GM_CTX) {
     I2_FN(0x80102E00u);
     gptr sp = gm_frame_sp;
-    NV_R(31, R(3)); BL(0x80102E18u, __CARDGetFontEncode_8006A230);
+    NV_R(31, R(3)); BL(0x80102E18u, hle___CARDGetFontEncode);
     R(4) = gm_u32(R(31) + BS_SONG); R(5) = 0x43300000u; R(3) &= 0xFFFFu; gm_set_u32(sp + 16, R(5));
     R(0) = (uint32_t)(int32_t)(int16_t)gm_u16(R(4)); ctx->f[1].u = ld64(base, D_S2F); R(0) ^= 0x80000000u;
     gm_set_u32(sp + 20, R(0)); ctx->f[0].u = ld64(base, sp + 16); gm_set_u32(sp + 12, R(3));

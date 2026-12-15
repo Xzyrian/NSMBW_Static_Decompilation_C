@@ -4810,7 +4810,7 @@ static void ebcl_draw(GM_CTX) {
 
 /* 0x80B219B0: daEnBossCastleLarry_c::postDraw (vtable 0x80B76BE0 + 0x34) */
 static void ebcl_postDraw(GM_CTX) {
-    afterDraw__13dStageActor_cFi_800645E0(ctx, base); return;
+    hle_afterDraw__13dStageActor_cFi(ctx, base); return;
 }
 
 /* 0x80B219C0: not read further (by use): calls ActivePhysics_AddToList; fields + 96 */

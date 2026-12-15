@@ -97,7 +97,7 @@ static void st_ctor(GM_CTX) {
     R(3) = R(31) + 312;
     R(4) = R(4) + 22504;
     gm_set_u32(R(31) + 96, R(4));
-    BL(0x808E87CCu, __ct__16dHeapAllocator_cFv_80069020);
+    BL(0x808E87CCu, hle___ct__16dHeapAllocator_cFv);
     R(3) = R(31) + 340;
     BL(0x808E87D4u, hle_fn_8016A2F0);
     R(3) = R(31);
@@ -115,7 +115,7 @@ static void st_dtor(GM_CTX) {
         BL(0x808E8820u, hle_fn_8016A340);
         R(3) = R(30) + 312;
         R(4) = -1;
-        BL(0x808E882Cu, __dt__16dHeapAllocator_cFv_80069060);
+        BL(0x808E882Cu, hle___dt__16dHeapAllocator_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
@@ -181,7 +181,7 @@ static void st_createModel(GM_CTX) {
     R(3) = R(3) + 312;
     R(5) = gm_u32(D_80377C48);
     R(4) = -1;
-    BL(0x808E8974u, createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl_800690C0);
+    BL(0x808E8974u, hle_createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl);
     R(3) = 0x80430000u;
     R(5) = 0x80980000u;
     R(3) = gm_u32(R(3) - 24520);
@@ -205,7 +205,7 @@ static void st_createModel(GM_CTX) {
     R(3) = R(30) + 340;
     BL(0x808E89CCu, hle_fn_800F2A20);
     R(3) = R(30) + 312;
-    BL(0x808E89D4u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
+    BL(0x808E89D4u, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
 
 /* 0x808E89F0: (this, model): the model's matrix from the position and angle, its scale, calcWorld (by use) */
@@ -1671,7 +1671,7 @@ static void sp_cutMove(GM_CTX) {
         }
         case 0x808E9D74u: {
             R(3) = R(31);
-            BL(0x808E9D7Cu, fn_8006CC00);
+            BL(0x808E9D7Cu, hle_fn_8006CC00);
             R(3) = R(31);
             BL(0x808E9D84u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = R(31);
@@ -1706,7 +1706,7 @@ static void sp_cutMove(GM_CTX) {
         }
         case 0x808E9DF4u: {
             R(3) = R(31);
-            BL(0x808E9DFCu, fn_8006CC00);
+            BL(0x808E9DFCu, hle_fn_8006CC00);
             R(3) = R(31);
             BL(0x808E9E04u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = R(31);
@@ -1734,7 +1734,7 @@ static void sp_cutMove(GM_CTX) {
         }
         case 0x808E9E58u: {
             R(3) = R(31);
-            BL(0x808E9E60u, fn_8006CC00);
+            BL(0x808E9E60u, hle_fn_8006CC00);
             R(3) = R(31);
             BL(0x808E9E68u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = R(31);
@@ -1762,7 +1762,7 @@ static void sp_cutMove(GM_CTX) {
         }
         case 0x808E9EBCu: {
             R(3) = R(31);
-            BL(0x808E9EC4u, fn_8006CC00);
+            BL(0x808E9EC4u, hle_fn_8006CC00);
             R(3) = R(31);
             BL(0x808E9ECCu, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = R(31);
@@ -1797,7 +1797,7 @@ static void sp_cutMove(GM_CTX) {
             break;
         }
         case 0x808E9F40u: {
-            BL(0x808E9F44u, fn_8006CC00);
+            BL(0x808E9F44u, hle_fn_8006CC00);
             R(3) = R(31);
             BL(0x808E9F4Cu, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = sp + 20;
@@ -1842,7 +1842,7 @@ static void sp_cutMove(GM_CTX) {
             break;
         }
         case 0x808E9FE4u: {
-            BL(0x808E9FE8u, fn_8006CC00);
+            BL(0x808E9FE8u, hle_fn_8006CC00);
             R(3) = R(31);
             BL(0x808E9FF0u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = sp + 8;
@@ -2339,7 +2339,7 @@ static void sp_cutWalkRoute(GM_CTX) {
         gm_set_u32(R(3) + 704, R(0));
         return;
     }
-    BL(0x808EA830u, fn_8006CC00);
+    BL(0x808EA830u, hle_fn_8006CC00);
     R(3) = R(31);
     BL(0x808EA838u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(4) = 0x80430000u;
@@ -3856,7 +3856,7 @@ static void pb_proc2(GM_CTX) {
     NV_R(31, gm_u32(WM_MAP_P));
     BL(0x808EC0F4u, hle_fn_2_180E80);
     R(3) = R(30);
-    BL(0x808EC0FCu, fn_8006CC00);
+    BL(0x808EC0FCu, hle_fn_8006CC00);
     R(3) = R(30);
     BL(0x808EC104u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(3) = R(30);
@@ -5073,7 +5073,7 @@ static void pb_proc6(GM_CTX) {
     STFS(sp + 160, 0);
     BL(0x808ED4B8u, hle_fn_2_180E80);
     R(3) = R(30);
-    BL(0x808ED4C0u, fn_8006CC00);
+    BL(0x808ED4C0u, hle_fn_8006CC00);
     R(3) = R(30);
     BL(0x808ED4C8u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(3) = R(30);

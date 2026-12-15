@@ -81,7 +81,7 @@ static void ma_ctor(GM_CTX) {
     R(3) = R(31) + 392;
     R(4) = R(4) + 17968;
     gm_set_u32(R(31) + AC_VTABLE, R(4));
-    BL(0x808DE68Cu, __ct__16dHeapAllocator_cFv_80069020);
+    BL(0x808DE68Cu, hle___ct__16dHeapAllocator_cFv);
     R(0) = 0;
     gm_set_u32(R(31) + 420, R(0));
     R(3) = R(31) + 424;
@@ -115,7 +115,7 @@ static void ma_dtor(GM_CTX) {
         BL(0x808DE728u, hle___dt__Q23m3d5mdl_cFv);
         R(3) = R(30) + 392;
         R(4) = -1;
-        BL(0x808DE734u, __dt__16dHeapAllocator_cFv_80069060);
+        BL(0x808DE734u, hle___dt__16dHeapAllocator_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 344;
             R(4) = -1;
@@ -215,7 +215,7 @@ static void ma_createModel(GM_CTX) {
     R(3) = R(3) + 392;
     R(5) = gm_u32(D_80377C48);
     R(4) = -1;
-    BL(0x808DE904u, createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl_800690C0);
+    BL(0x808DE904u, hle_createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl);
     R(3) = 0x80430000u;
     R(5) = 0x80980000u;
     R(3) = gm_u32(R(3) - 24520);
@@ -239,7 +239,7 @@ static void ma_createModel(GM_CTX) {
     R(3) = R(30) + 424;
     BL(0x808DE95Cu, hle_fn_800F2A20);
     R(3) = R(30) + 392;
-    BL(0x808DE964u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
+    BL(0x808DE964u, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
 
 /* 0x808DE980: (this, model): the model's matrix from the position and angle, its scale, calcWorld (by use) */
@@ -398,7 +398,7 @@ static void mp_ctor(GM_CTX) {
     R(3) = R(31) + 388;
     R(4) = R(4) + 18744;
     gm_set_u32(R(31) + AC_VTABLE, R(4));
-    BL(0x808DEBFCu, __ct__16dHeapAllocator_cFv_80069020);
+    BL(0x808DEBFCu, hle___ct__16dHeapAllocator_cFv);
     R(4) = 0x808E0000u;
     R(5) = 0x800F0000u;
     R(3) = R(31) + 416;
@@ -630,7 +630,7 @@ static void mp_dtor(GM_CTX) {
         BL(0x808DF030u, __destroy_arr_802DCA98);
         R(3) = R(30) + 388;
         R(4) = -1;
-        BL(0x808DF03Cu, __dt__16dHeapAllocator_cFv_80069060);
+        BL(0x808DF03Cu, hle___dt__16dHeapAllocator_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 344;
             R(4) = -1;
