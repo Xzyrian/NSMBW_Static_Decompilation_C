@@ -8495,7 +8495,7 @@ static void wbb_f47A0(GM_CTX) {
             FU(1) = FU(1) ^ 0x8000000000000000ull;
         }
         R(3) = R(30);
-        BL(0x80AC4820u, fn_8012F810);
+        BL(0x80AC4820u, hle_fn_8012F810);
     } else {
         LFS(0, R(29) + AC_SPEED_X);
         cr_fcmp(ctx, 0, F(0), F(1));
@@ -8508,7 +8508,7 @@ static void wbb_f47A0(GM_CTX) {
                 FU(1) = FU(1) ^ 0x8000000000000000ull;
             }
             R(3) = R(30);
-            BL(0x80AC4850u, fn_8012F8E0);
+            BL(0x80AC4850u, hle_fn_8012F8E0);
         }
     }
 }
@@ -11460,11 +11460,11 @@ static void wst_callback_7F60(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         FU(1) = FU(31) ^ 0x8000000000000000ull;
         R(3) = R(31);
-        BL(0x80AC8078u, fn_8012F8E0);
+        BL(0x80AC8078u, hle_fn_8012F8E0);
     } else {
         FU(1) = FU(31);
         R(3) = R(31);
-        BL(0x80AC8088u, fn_8012F8E0);
+        BL(0x80AC8088u, hle_fn_8012F8E0);
     }
     R(11) = sp + 64;
 }
@@ -11538,11 +11538,11 @@ static void wst_callback_80B0(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         FU(1) = FU(31) ^ 0x8000000000000000ull;
         R(3) = R(31);
-        BL(0x80AC81C8u, fn_8012F810);
+        BL(0x80AC81C8u, hle_fn_8012F810);
     } else {
         FU(1) = FU(31);
         R(3) = R(31);
-        BL(0x80AC81D8u, fn_8012F810);
+        BL(0x80AC81D8u, hle_fn_8012F810);
     }
     R(11) = sp + 64;
 }
@@ -12205,7 +12205,7 @@ static void wb_f8CC0(GM_CTX) {
     LFS(2, R(31) + 268);
     R(3) = R(31);
     R(4) = 1;
-    BL(0x80AC8CF0u, fn_80146D00);
+    BL(0x80AC8CF0u, hle_fn_80146D00);
 }
 
 /* 0x80AC8D10: (by use) calls cvtSndObjctPos, startSound; 1 virtual / pointer call */

@@ -485,7 +485,7 @@ static void wr_ccCallback(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(30);
-                BL(0x80ACA550u, fn_80133640);
+                BL(0x80ACA550u, hle_fn_80133640);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(0) = gm_u8(R(30) + 4149);
@@ -570,7 +570,7 @@ static void wr_catchPlayer(GM_CTX) {
     BL(0x80ACA688u, hle_getPlayer__9daPyMng_cFi);
     NV_R(31, R(3));
     R(4) = R(29) + 172;
-    BL(0x80ACA694u, fn_801336E0);
+    BL(0x80ACA694u, hle_fn_801336E0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         LFS(1, R(31) + AC_POS_X);
@@ -1089,7 +1089,7 @@ static void wr_movePlayers(GM_CTX) {
                 R(4) = (uint32_t)gm_s16(R(28) + 2228);
                 R(3) = R(29);
                 R(5) = sp + 8;
-                BL(0x80ACAF68u, fn_80133950);
+                BL(0x80ACAF68u, hle_fn_80133950);
             }
             NV_R(30, R(30) + 1);
             NV_R(31, R(31) + 4);
@@ -1114,7 +1114,7 @@ static void wr_movePlayers(GM_CTX) {
                 BL(0x80ACAFB0u, hle_fn_3_127CD0);
                 R(4) = (uint32_t)gm_s16(R(28) + 2228);
                 R(3) = R(29);
-                BL(0x80ACAFBCu, fn_80133860);
+                BL(0x80ACAFBCu, hle_fn_80133860);
             }
             NV_R(30, R(30) + 1);
             NV_R(31, R(31) + 4);
@@ -1138,7 +1138,7 @@ static void wr_setPlayersAngle(GM_CTX) {
             R(3) = R(31);
             BL(0x80ACB024u, hle_getPlayer__9daPyMng_cFi);
             R(4) = (uint32_t)gm_s16(R(30) + 2228);
-            BL(0x80ACB02Cu, fn_801339E0);
+            BL(0x80ACB02Cu, hle_fn_801339E0);
         }
         NV_R(31, R(31) + 1);
         cr_cmp_s(ctx, 0, (int32_t)R(31), 4);

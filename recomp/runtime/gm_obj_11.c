@@ -8781,7 +8781,7 @@ static void lsl_584e0(GM_CTX) {
                         R(0) = R(0) | R(24);
                         gm_set_u32(R(30) + 0, R(0));
                         LFS(1, R(28) + AC_POS_X);
-                        BL(0x80858590u, fn_80128E60);
+                        BL(0x80858590u, hle_fn_80128E60);
                         R(3) = R(27);
                         R(4) = 43;
                         BL(0x8085859Cu, hle_testFlag__10daPlBase_cFi);

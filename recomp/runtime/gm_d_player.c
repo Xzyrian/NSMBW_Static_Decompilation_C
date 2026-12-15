@@ -920,7 +920,7 @@ static void py_classInit(GM_CTX) {
     I2_FN(0x80144280u);
     R(3) = PY_SIZE;
     BL(0x80144294u, hle_AllocateMemoryBlock);
-    if (CMPS(R(3), 0) != 0) BL(0x801442A0u, fn_801442B0);
+    if (CMPS(R(3), 0) != 0) BL(0x801442A0u, hle_fn_801442B0);
 }
 /* preExecute: a rider takes its Yoshi's execution-stop mask for the base's preExecute */
 static void py_preExecute(GM_CTX, gptr self) {
@@ -2015,7 +2015,7 @@ static void py_doDelete(GM_CTX, gptr self) {
             BL(0x80144AECu, FUN_800b37b0__8dGameComFii_800B37B0);
         }
     }
-    R(3) = self; BL(0x80144AF4u, fn_80144B20);                          /* (setSceneChangeInfo) */
+    R(3) = self; BL(0x80144AF4u, hle_fn_80144B20);                          /* (setSceneChangeInfo) */
     R(3) = self; BL(0x80144AFCu, PL_doDelete);
     R(3) = 1;
 }
@@ -2075,7 +2075,7 @@ static void py_setSwimSpeed(GM_CTX, gptr self) {
     NV_R(31, self);
     R(0) = gm_u32(self + PL_NOW_BG_CROSS1) & 0x4000; CR0(ctx, R(0));
     if (!R(0)) { R(3) = 0; return; }
-    BL(0x80146EC4u, fn_8012F970);                                        /* (setUzuSwimAction) */
+    BL(0x80146EC4u, hle_fn_8012F970);                                        /* (setUzuSwimAction) */
     R(0) = 20;
     STF(self + AC_SPEED_Y, 30); R(3) = 1;
     STF(self + AC_SPEED_F, 31);

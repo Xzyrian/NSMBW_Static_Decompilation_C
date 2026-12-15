@@ -6927,7 +6927,7 @@ static void ebl_hitCallback_Rolling(GM_CTX) {
     NV_R(30, gm_u32(R(5) + 4));
     R(5) = 0;
     R(3) = R(30);
-    BL(0x809BA0D0u, fn_801472B0);
+    BL(0x809BA0D0u, hle_fn_801472B0);
     R(0) = gm_u32(R(28) + 1732);
     if (CMPU(R(29), R(0)) == 0) {
         LFS(2, R(30) + 176);
@@ -6937,14 +6937,14 @@ static void ebl_hitCallback_Rolling(GM_CTX) {
         if (CR_BIT(ctx, 1)) {
             LFS(2, R(31) + 128);
             R(3) = R(30);
-            BL(0x809BA0FCu, fn_80128EA0);
+            BL(0x809BA0FCu, hle_fn_80128EA0);
             NV_R(31, gm_u32(sp + 28));
             R(3) = 1;
             return;
         }
         LFS(2, R(31) + 132);
         R(3) = R(30);
-        BL(0x809BA10Cu, fn_80128EA0);
+        BL(0x809BA10Cu, hle_fn_80128EA0);
         NV_R(31, gm_u32(sp + 28));
         R(3) = 1;
         return;
@@ -6952,7 +6952,7 @@ static void ebl_hitCallback_Rolling(GM_CTX) {
     LFS(1, R(31) + 136);
     R(3) = R(30);
     LFS(2, R(31) + 140);
-    BL(0x809BA120u, fn_80128EA0);
+    BL(0x809BA120u, hle_fn_80128EA0);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -7195,7 +7195,7 @@ static void ebr_hitCallback_Rolling(GM_CTX) {
     NV_R(30, gm_u32(R(5) + 4));
     R(5) = 0;
     R(3) = R(30);
-    BL(0x809BA570u, fn_801472B0);
+    BL(0x809BA570u, hle_fn_801472B0);
     R(0) = gm_u32(R(28) + 1732);
     if (CMPU(R(29), R(0)) == 0) {
         LFS(2, R(30) + 176);
@@ -7205,14 +7205,14 @@ static void ebr_hitCallback_Rolling(GM_CTX) {
         if (CR_BIT(ctx, 1)) {
             LFS(2, R(31) + 128);
             R(3) = R(30);
-            BL(0x809BA59Cu, fn_80128EA0);
+            BL(0x809BA59Cu, hle_fn_80128EA0);
             NV_R(31, gm_u32(sp + 28));
             R(3) = 1;
             return;
         }
         LFS(2, R(31) + 132);
         R(3) = R(30);
-        BL(0x809BA5ACu, fn_80128EA0);
+        BL(0x809BA5ACu, hle_fn_80128EA0);
         NV_R(31, gm_u32(sp + 28));
         R(3) = 1;
         return;
@@ -7220,7 +7220,7 @@ static void ebr_hitCallback_Rolling(GM_CTX) {
     LFS(1, R(31) + 136);
     R(3) = R(30);
     LFS(2, R(31) + 140);
-    BL(0x809BA5C0u, fn_80128EA0);
+    BL(0x809BA5C0u, hle_fn_80128EA0);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }

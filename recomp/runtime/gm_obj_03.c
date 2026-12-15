@@ -1543,7 +1543,7 @@ static void cp_effect_6f90(GM_CTX) {
         BL(0x807D710Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(3) = R(31);
         R(4) = sp + 32;
-        BL(0x807D7118u, fn_8013FAA0);
+        BL(0x807D7118u, hle_fn_8013FAA0);
         R(4) = 0x80430000u;
         R(3) = sp + 16;
         NV_R(26, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -1558,7 +1558,7 @@ static void cp_effect_6f90(GM_CTX) {
         R(4) = gm_u8(R(30) + 6);
         FS(1, F(29) * F(31));
         R(3) = R(31);
-        BL(0x807D7154u, fn_80146E20);
+        BL(0x807D7154u, hle_fn_80146E20);
     }
     R(11) = sp + 80;
 }
@@ -1771,7 +1771,7 @@ static void cp_d7450(GM_CTX) {
                         }
                         R(3) = R(30);
                         R(4) = sp + 8;
-                        BL(0x807D7530u, fn_8013F9E0);
+                        BL(0x807D7530u, hle_fn_8013F9E0);
                         if (CMPS(R(3), 0) != 0) {
                             R(3) = R(29);
                             R(4) = R(31);
@@ -1846,7 +1846,7 @@ static void cp_executeState_PilderOn(GM_CTX) {
         { ctx->lr = 0x807D763Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
         return;
     }
-    BL(0x807D7644u, fn_8013FAC0);
+    BL(0x807D7644u, hle_fn_8013FAC0);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + 1108);
         R(3) = R(31) + 1108;
@@ -11570,7 +11570,7 @@ static void ck_e2cb0(GM_CTX) {
         R(4) = 1;
         BL(0x807E2CDCu, hle_dAcPy_c__ChangePowerupWithAnimation);
         R(3) = R(31);
-        BL(0x807E2CE4u, fn_801474D0);
+        BL(0x807E2CE4u, hle_fn_801474D0);
         R(12) = gm_u32(R(31) + 96);
         R(4) = 0x80430000u;
         R(3) = R(31);

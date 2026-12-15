@@ -8750,7 +8750,7 @@ static void rmc_f5CD0(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
         if (CR_BIT(ctx, 2)) break;
         BL(0x80A95CFCu, hle_getPlayer__9daPyMng_cFi);
-        BL(0x80A95D00u, fn_8013FAC0);
+        BL(0x80A95D00u, hle_fn_8013FAC0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = 0;
@@ -9038,7 +9038,7 @@ static void rmc_f60E0(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = R(29) + 1932;
-        BL(0x80A96150u, fn_8013FAA0);
+        BL(0x80A96150u, hle_fn_8013FAA0);
         R(4) = gm_u32(R(29) + 4);
         R(3) = sp + 16;
         R(0) = (uint32_t)gm_s16(R(29) + 1956);
@@ -9063,7 +9063,7 @@ static void rmc_f60E0(GM_CTX) {
         R(3) = R(30);
         FU(2) = FU(30);
         R(4) = 1000;
-        BL(0x80A961B4u, fn_80146E20);
+        BL(0x80A961B4u, hle_fn_80146E20);
         R(3) = R(30);
         R(4) = 142;
         BL(0x80A961C0u, hle_setFlag__10daPlBase_cFi);
@@ -9386,7 +9386,7 @@ static void rmc_f6630(GM_CTX) {
                         R(3) = R(31);
                         R(4) = sp + 8;
                         R(5) = 0;
-                        BL(0x80A966DCu, fn_8013F9E0);
+                        BL(0x80A966DCu, hle_fn_8013F9E0);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             R(12) = gm_u32(R(31) + FB_VTABLE);
@@ -9450,7 +9450,7 @@ static void rmc_executeState_Wait(GM_CTX) {
             return;
         }
         BL(0x80A967ACu, hle_getPlayer__9daPyMng_cFi);
-        BL(0x80A967B0u, fn_8013FAC0);
+        BL(0x80A967B0u, hle_fn_8013FAC0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
