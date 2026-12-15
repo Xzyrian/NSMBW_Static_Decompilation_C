@@ -16778,7 +16778,7 @@ static void ebw_initLayout(GM_CTX) {
     R(5) = EBW_RO_5A98;
     BL(0x80B6C114u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
     R(3) = R(28);
-    BL(0x80B6C11Cu, CBGetBytesAvailableForRead_80007220);
+    BL(0x80B6C11Cu, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(28) + 408, R(3));
     R(3) = R(28);
     R(4) = R(29) + 648;

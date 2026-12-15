@@ -2290,7 +2290,7 @@ static void ebkdk_effect_81f0(GM_CTX) {
         R(4) = 0;
     }
     R(5) = 0;
-    BL(0x80B48284u, fn_8000D660);
+    BL(0x80B48284u, hle_fn_8000D660);
     R(3) = 1;
     gm_set_u8(R(29) + 1717, (uint8_t)R(3));
     R(8) = EBKDK_DATA_F83C;
@@ -4592,7 +4592,7 @@ static void ebkja_4af20(GM_CTX) {
     R(3) = R(28) + 1540;
     R(4) = 3;
     R(5) = 0;
-    BL(0x80B4AFCCu, fn_8000D660);
+    BL(0x80B4AFCCu, hle_fn_8000D660);
     LFS(3, R(28) + 1916);
     R(3) = R(28);
     LFS(2, R(29) + 128);
@@ -6063,7 +6063,7 @@ static void ebkjb_4cba0(GM_CTX) {
     R(3) = R(29) + 1540;
     R(4) = 3;
     R(5) = 0;
-    BL(0x80B4CC1Cu, fn_8000D660);
+    BL(0x80B4CC1Cu, hle_fn_8000D660);
     LFS(2, R(29) + 1920);
     R(3) = R(29);
     LFS(0, R(30) + 140);
@@ -6900,11 +6900,11 @@ static void ebkjb_executeState_DemoSt(GM_CTX) {
             st16(base, (R(31) + AC_ANGLE_Y), R(0));
             R(4) = 5;
             R(5) = 0;
-            BL(0x80B4DB58u, fn_8000D660);
+            BL(0x80B4DB58u, hle_fn_8000D660);
             R(3) = R(31) + 1540;
             R(4) = 8;
             R(5) = 0;
-            BL(0x80B4DB68u, fn_8000D660);
+            BL(0x80B4DB68u, hle_fn_8000D660);
             R(3) = gm_u32(R(31) + 864);
             R(0) = R(3) + 1;
             gm_set_u32(R(31) + 864, R(0));
@@ -6917,11 +6917,11 @@ static void ebkjb_executeState_DemoSt(GM_CTX) {
                 R(3) = R(31) + 1540;
                 R(4) = 5;
                 R(5) = 1;
-                BL(0x80B4DB98u, fn_8000D660);
+                BL(0x80B4DB98u, hle_fn_8000D660);
                 R(3) = R(31) + 1540;
                 R(4) = 8;
                 R(5) = 1;
-                BL(0x80B4DBA8u, fn_8000D660);
+                BL(0x80B4DBA8u, hle_fn_8000D660);
                 R(5) = gm_u32(R(31) + 864);
                 R(3) = R(31);
                 R(0) = R(5) + 1;

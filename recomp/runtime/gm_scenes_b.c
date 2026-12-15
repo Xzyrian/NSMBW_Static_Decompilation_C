@@ -2718,7 +2718,7 @@ static void st_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x80926314u, MakeScene_80007610);
+    BL(0x80926314u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 0;
     BL(0x80926320u, hle_fn_2_1B8B90);
@@ -3057,7 +3057,7 @@ static void sw_WorldMapDrawFuncv(GM_CTX) {
         BL(0x80926874u, GXSetZMode_801C8E70);
         R(3) = 128;
         R(4) = 146;
-        BL(0x80926880u, fn_800067D0);
+        BL(0x80926880u, hle_fn_800067D0);
         R(3) = 1;
         BL(0x80926888u, hle_SetCurrentCameraID__Fi);
         BL(0x8092688Cu, hle_DoSpecialDrawing2__Fv);
@@ -3099,7 +3099,7 @@ static void sw_WorldMapDrawFuncv(GM_CTX) {
         BL(0x8092690Cu, hle_Reset3DState__Fv);
         R(3) = 146;
         R(4) = 255;
-        BL(0x80926918u, fn_800067D0);
+        BL(0x80926918u, hle_fn_800067D0);
         BL(0x8092691Cu, hle_ClearLayoutDrawList__Fv);
         R(3) = 0;
         BL(0x80926924u, hle_SetCurrentCameraID__Fi);
@@ -4342,7 +4342,7 @@ static void sw_makeScene(GM_CTX) {
     NV_R(31, 0x80430000u);
     NV_R(30, R(3));
     R(3) = gm_u32(D_8042AE10);
-    BL(0x80927C98u, MakeScene_80007610);
+    BL(0x80927C98u, hle_MakeScene);
     R(3) = R(30);
     R(4) = 0;
     BL(0x80927CA4u, hle_fn_2_1BA540);
@@ -4352,7 +4352,7 @@ static void sw_makeScene(GM_CTX) {
     R(6) = 2;
     R(7) = 1;
     R(8) = 1;
-    BL(0x80927CC0u, MakeScene_80007610);
+    BL(0x80927CC0u, hle_MakeScene);
     R(3) = R(30);
     R(4) = 1;
     BL(0x80927CCCu, hle_fn_2_1BA540);
@@ -5266,7 +5266,7 @@ static void ws_initLayout(GM_CTX) {
         R(5) = WS_RO_E080;
         BL(0x80928C24u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + WS_LAYOUT;
-        BL(0x80928C2Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80928C2Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 624, R(3));
         R(3) = R(30) + WS_LAYOUT;
         R(4) = R(31) + 228;
@@ -7794,7 +7794,7 @@ static void wg_initLayout(GM_CTX) {
         R(5) = WG_RO_E0D8;
         BL(0x8092B634u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + WG_LAYOUT;
-        BL(0x8092B63Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x8092B63Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 520, R(3));
         R(3) = R(30) + WG_LAYOUT;
         R(4) = R(31) + 136;
@@ -11420,7 +11420,7 @@ static void cs_ctor(GM_CTX) {
     R(3) = R(30) + 200;
     R(4) = CS_VTABLE2;
     gm_set_u32(R(30) + CS_STATE, R(4));
-    BL(0x8092F0F0u, fn_8000FC30);
+    BL(0x8092F0F0u, hle_fn_8000FC30);
     R(3) = 0x809A0000u;
     gm_set_u32(CS_BSS_2398, R(30));
     R(3) = R(30);
@@ -11518,7 +11518,7 @@ static void cs_dtor(GM_CTX) {
     gm_set_u32(CS_BSS_2398, R(0));
     R(4) = -1;
     R(3) = R(3) + 200;
-    BL(0x8092F2BCu, fn_80010140);
+    BL(0x8092F2BCu, hle_fn_80010140);
     { uint32_t a_ = R(30); R(0) = a_ + 0x70u; ctx->xer_ca = R(0) < a_; }
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -11551,7 +11551,7 @@ static void cs_create(GM_CTX) {
         return;
     }
     R(3) = R(3) + 200;
-    BL(0x8092F340u, fn_80010290);
+    BL(0x8092F340u, hle_fn_80010290);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -11654,9 +11654,9 @@ static void cs_execute(GM_CTX) {
         R(4) = R(3);
         R(5) = R(31);
         R(3) = R(29) + 200;
-        BL(0x8092F51Cu, fn_800125C0);
+        BL(0x8092F51Cu, hle_fn_800125C0);
         R(3) = R(29) + 200;
-        BL(0x8092F524u, fn_80010950);
+        BL(0x8092F524u, hle_fn_80010950);
         R(3) = 1;
     }
 }
@@ -11677,7 +11677,7 @@ static void cs_draw(GM_CTX) {
         R(3) = 1;
     } else {
         R(3) = R(3) + 200;
-        BL(0x8092F588u, fn_80010B10);
+        BL(0x8092F588u, hle_fn_80010B10);
         R(3) = 1;
     }
 }
@@ -11687,7 +11687,7 @@ static void cs_doDelete(GM_CTX) {
     I2_FN(0x8092F5A0u);
     NV_R(31, R(3));
     R(3) = R(3) + 200;
-    BL(0x8092F5BCu, fn_80010B40);
+    BL(0x8092F5BCu, hle_fn_80010B40);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
     } else {

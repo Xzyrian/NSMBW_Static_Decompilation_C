@@ -2691,7 +2691,7 @@ static void ni_calcModel_f7a0(GM_CTX) {
     R(4) = R(28) + 116;
     R(5) = 0;
     R(6) = 2;
-    BL(0x8086F918u, fn_8000D500);
+    BL(0x8086F918u, hle_fn_8000D500);
     R(0) = gm_u8(R(28) + AC_SCALE_Z);
     R(3) = R(28) + 116;
     gm_set_u8(sp + 19, (uint8_t)R(0));
@@ -8715,7 +8715,7 @@ static void og_create(GM_CTX) {
         R(8) = sp + 56;
         R(9) = -1;
         R(10) = 5;
-        BL(0x80876494u, fn_8000A0C0);
+        BL(0x80876494u, hle_fn_8000A0C0);
         R(3) = R(30) + 9268;
         R(4) = R(31) + 148;
         BL(0x808764A0u, hle_GetResTex__Q34nw4r3g3d7ResFileCFPCc);
@@ -8746,7 +8746,7 @@ static void og_create(GM_CTX) {
         R(8) = sp + 36;
         R(9) = -1;
         R(10) = 5;
-        BL(0x80876510u, fn_8000A0C0);
+        BL(0x80876510u, hle_fn_8000A0C0);
         R(3) = 2;
         R(0) = 1;
         gm_set_u8(R(30) + 492, (uint8_t)R(3));
@@ -8813,7 +8813,7 @@ static void og_create(GM_CTX) {
         R(8) = sp + 16;
         R(9) = -1;
         R(10) = 5;
-        BL(0x80876610u, fn_8000A0C0);
+        BL(0x80876610u, hle_fn_8000A0C0);
         NV_R(31, 0);
         gm_set_u8(R(30) + 492, (uint8_t)R(31));
         R(3) = R(30) + 296;
@@ -9718,12 +9718,12 @@ static void og_doDelete(GM_CTX) {
 
 /* 0x808773F0: daObjGrass_c::setCarryFall (vtable 0x80972770 + 0x7C) */
 static void og_setCarryFall(GM_CTX) {
-    fn_8000A3D0(ctx, base); return;
+    hle_fn_8000A3D0(ctx, base); return;
 }
 
 /* 0x80877400: daObjGrass_c::setSpinLiftUpActor (vtable 0x80972770 + 0x78) */
 static void og_setSpinLiftUpActor(GM_CTX) {
-    fn_8000A3D0(ctx, base); return;
+    hle_fn_8000A3D0(ctx, base); return;
 }
 
 /* 0x80877410: daObjGrass_c::dtor (vtable 0x80972770 + 0x48) */
@@ -11341,7 +11341,7 @@ static void oiw_draw(GM_CTX) {
         R(3) = sp + 20;
         R(4) = R(30) + 1348;
         R(6) = 3;
-        BL(0x808791B8u, fn_8000D5B0);
+        BL(0x808791B8u, hle_fn_8000D5B0);
         R(0) = gm_u8(R(30) + 1938);
         R(4) = R(31);
         gm_set_u8(sp + 20, (uint8_t)R(0));
@@ -11360,7 +11360,7 @@ static void oiw_draw(GM_CTX) {
     R(4) = R(30) + 1348;
     R(5) = 0;
     R(6) = 2;
-    BL(0x80879200u, fn_8000D5B0);
+    BL(0x80879200u, hle_fn_8000D5B0);
     R(0) = gm_u8(R(30) + 1564);
     R(3) = R(30) + 1348;
     gm_set_u8(sp + 19, (uint8_t)R(0));

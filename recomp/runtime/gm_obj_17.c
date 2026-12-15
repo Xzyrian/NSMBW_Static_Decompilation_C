@@ -6007,7 +6007,7 @@ static void ur_createModel_2be0(GM_CTX) {
     BL(0x808B2C5Cu, hle_fn_8016A3A0);
     R(3) = R(29) + 324;
     R(4) = 0;
-    BL(0x808B2C68u, fn_8000F030);
+    BL(0x808B2C68u, hle_fn_8000F030);
     R(3) = R(29);
     BL(0x808B2C70u, hle_fn_2_145260);
     R(3) = R(29);

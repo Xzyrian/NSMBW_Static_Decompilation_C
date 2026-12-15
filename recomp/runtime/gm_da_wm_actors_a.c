@@ -1731,7 +1731,7 @@ static void bd_15c5d0(GM_CTX) {
                     R(4) = 0;
                 }
                 R(5) = 1;
-                BL(0x808C9F64u, fn_8000D660);
+                BL(0x808C9F64u, hle_fn_8000D660);
             } else {
                 R(3) = R(28) + 428;
                 if (!(CR_BIT(ctx, 26))) {
@@ -1740,7 +1740,7 @@ static void bd_15c5d0(GM_CTX) {
                     R(4) = 0;
                 }
                 R(5) = 0;
-                BL(0x808C9F84u, fn_8000D660);
+                BL(0x808C9F84u, hle_fn_8000D660);
             }
         }
         NV_R(29, (R(29) + 1));

@@ -1742,7 +1742,7 @@ static void sb_initLayout(GM_CTX) {
         R(5) = SB_RO_5810;
         BL(0x807AD894u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + SB_LAYOUT;
-        BL(0x807AD89Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x807AD89Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 524, R(3));
         R(3) = R(30) + SB_LAYOUT;
         R(4) = R(31) + 676;
@@ -2137,7 +2137,7 @@ static void sc_initLayout(GM_CTX) {
         R(5) = SC_RO_58A8;
         BL(0x807ADFA4u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + SC_LAYOUT;
-        BL(0x807ADFACu, CBGetBytesAvailableForRead_80007220);
+        BL(0x807ADFACu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + SC_LAYOUT;
         R(4) = R(31) + 392;
@@ -3648,7 +3648,7 @@ static void si_initLayout(GM_CTX) {
         R(5) = SI_RO_5910;
         BL(0x807AF964u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + SI_LAYOUT;
-        BL(0x807AF96Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x807AF96Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 584, R(3));
         R(3) = R(30) + SI_LAYOUT;
         R(4) = R(31) + 768;
@@ -6115,7 +6115,7 @@ static void sh_initLayout(GM_CTX) {
         ctx->ctr = R(12);
         { ctx->lr = 0x807B221Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(30) + SH_LAYOUT;
-        BL(0x807B2224u, CBGetBytesAvailableForRead_80007220);
+        BL(0x807B2224u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 520, R(3));
         R(3) = R(30) + SH_LAYOUT;
         R(4) = R(31) + 232;
@@ -6515,7 +6515,7 @@ static void te_initLayout(GM_CTX) {
         R(5) = TE_RO_5AA8;
         BL(0x807B2914u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + TE_LAYOUT;
-        BL(0x807B291Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x807B291Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         BL(0x807B2924u, hle_getMesRes__10dMessage_cFv);
         R(3) = R(30) + TE_LAYOUT;
@@ -7252,7 +7252,7 @@ static void tu_initLayout(GM_CTX) {
         R(5) = TU_RO_5AB8;
         BL(0x807B36A4u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + TU_LAYOUT;
-        BL(0x807B36ACu, CBGetBytesAvailableForRead_80007220);
+        BL(0x807B36ACu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + TU_LAYOUT;
         R(4) = R(31) + 184;

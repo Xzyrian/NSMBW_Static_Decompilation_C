@@ -398,7 +398,7 @@ static void ms_initLayout(GM_CTX) {
         R(7) = 6;
         BL(0x807908D0u, hle_setLangStrings__Q23m2d13EmbedLayout_cFPPCcPCiii);
         R(3) = R(30) + MS_LAYOUT;
-        BL(0x807908D8u, CBGetBytesAvailableForRead_80007220);
+        BL(0x807908D8u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 584, R(3));
         R(3) = R(30) + MS_LAYOUT;
         R(4) = R(31) + 392;
@@ -1458,7 +1458,7 @@ static void pa_initLayout(GM_CTX) {
         R(5) = PA_RO_45C8;
         BL(0x80791B44u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + PA_LAYOUT;
-        BL(0x80791B4Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80791B4Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + PA_LAYOUT;
         R(4) = R(31) + 248;
@@ -2575,7 +2575,7 @@ static void pb_initLayout(GM_CTX) {
         R(5) = PB_RO_45F0;
         BL(0x80792F24u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + PB_LAYOUT;
-        BL(0x80792F2Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80792F2Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + PB_LAYOUT;
         R(4) = R(31) + 304;
@@ -3704,7 +3704,7 @@ static void pd_initLayout(GM_CTX) {
         R(5) = PD_RO_4620;
         BL(0x807942B8u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + PD_LAYOUT;
-        BL(0x807942C0u, CBGetBytesAvailableForRead_80007220);
+        BL(0x807942C0u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + PD_LAYOUT;
         R(4) = R(31) + 352;
@@ -4548,7 +4548,7 @@ static void pg_initLayout(GM_CTX) {
         { ctx->lr = 0x807951CCu; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(30) + PG_LAYOUT;
-    BL(0x807951D4u, CBGetBytesAvailableForRead_80007220);
+    BL(0x807951D4u, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(30) + 520, R(3));
     R(3) = 1;
 }
@@ -4633,7 +4633,7 @@ static void pm_ctor(GM_CTX) {
     R(3) = R(30) + 228;
     R(4) = PM_VTABLE2;
     gm_set_u32(R(30) + PM_STATE, R(4));
-    BL(0x80795390u, fn_80006AA0);
+    BL(0x80795390u, hle_fn_80006AA0);
     gm_set_u8(R(30) + 2684, (uint8_t)R(31));
     R(3) = R(30);
     gm_set_u8(R(30) + 2688, (uint8_t)R(31));
@@ -4736,7 +4736,7 @@ static void pm_dtor(GM_CTX) {
     }
     R(4) = -1;
     R(3) = R(3) + 228;
-    BL(0x80795570u, fn_80006AF0);
+    BL(0x80795570u, hle_fn_80006AF0);
     { uint32_t a_ = R(30); R(0) = a_ + 0x74u; ctx->xer_ca = R(0) < a_; }
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -4837,7 +4837,7 @@ static void pm_create(GM_CTX) {
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(3) + 228;
         R(4) = PM_DATA_8C10;
-        BL(0x8079571Cu, fn_80006BE0);
+        BL(0x8079571Cu, hle_fn_80006BE0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -5073,7 +5073,7 @@ static void pm_draw(GM_CTX) {
 static void pm_doDelete(GM_CTX) {
     I2_FN(0x80795AE0u);
     R(3) = R(3) + 228;
-    BL(0x80795AF4u, fn_80006BF0);
+    BL(0x80795AF4u, hle_fn_80006BF0);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;

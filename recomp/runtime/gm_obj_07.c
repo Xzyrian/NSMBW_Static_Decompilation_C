@@ -7792,7 +7792,7 @@ static void kfad_createModel_7120(GM_CTX) {
         R(4) = 0;
     }
     R(5) = 0;
-    BL(0x80817330u, fn_8000D660);
+    BL(0x80817330u, hle_fn_8000D660);
     R(3) = R(27) + 1592;
     BL(0x80817338u, fn_80064C00);
     R(3) = R(27) + 1588;

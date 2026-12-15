@@ -8113,7 +8113,7 @@ static void ejf_2eef0(GM_CTX) {
     NV_R(31, R(3));
     R(3) = sp + 12;
     R(4) = R(31) + 32;
-    BL(0x80A2EF18u, fn_8000D500);
+    BL(0x80A2EF18u, hle_fn_8000D500);
     R(3) = gm_u32(R(31) + 400);
     { uint32_t a_ = R(3); R(0) = a_ + 0xFFFFFFD8u; ctx->xer_ca = R(0) < a_; }
     CR0(ctx, R(0));
@@ -8144,7 +8144,7 @@ static void ejf_2ef70(GM_CTX) {
     NV_R(31, R(3));
     R(3) = sp + 12;
     R(4) = R(31) + 32;
-    BL(0x80A2EF98u, fn_8000D500);
+    BL(0x80A2EF98u, hle_fn_8000D500);
     R(3) = gm_u32(R(31) + 400);
     R(0) = R(3) - 20;
     gm_set_u32(R(31) + 400, R(0));

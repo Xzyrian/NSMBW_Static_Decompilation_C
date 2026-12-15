@@ -174,7 +174,7 @@ static uint32_t fi_create(GM_CTX, gptr self, gptr res) {
     R(3) = R(30) + FI_LAYOUT; R(4) = R(31) + 276; R(5) = 7; BL(0x800B17C4u, hle_loadAnimations__Q23m2d13EmbedLayout_cFPPCci);
     R(5) = 0x802F0000u; R(3) = R(30) + FI_LAYOUT; R(4) = R(31) + 336; R(6) = 7; R(5) = FI_GROUP_ANIMS;
     BL(0x800B17DCu, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
-    R(3) = R(30) + FI_LAYOUT; BL(0x800B17E4u, CBGetBytesAvailableForRead_80007220);   /* (the root pane) */
+    R(3) = R(30) + FI_LAYOUT; BL(0x800B17E4u, hle_CBGetBytesAvailableForRead);   /* (the root pane) */
     gm_set_u32(R(30) + FI_ROOT, R(3));
     R(3) = R(30) + FI_LAYOUT; R(4) = R(31) + 472; R(5) = R(30) + FI_PIC; R(6) = 6;
     BL(0x800B17FCu, hle_getPictures__Q23m2d13EmbedLayout_cCFPPCcPPQ34nw4r3lyt7Picturei);
@@ -537,7 +537,7 @@ static void fm_ctor(GM_CTX, gptr self) {
     NV_R(31, self);
     BL(0x80156EE8u, __ct__7dBase_cFv_8006C420);
     R(4) = FM_VTABLE; R(3) = R(31) + FM_RES; gm_set_u32(R(31) + 96, R(4));
-    BL(0x80156EFCu, fn_80006AA0);
+    BL(0x80156EFCu, hle_fn_80006AA0);
     R(4) = 0x800B0000u; R(5) = 0x800B0000u; R(3) = R(31) + FM_INFO; R(6) = FI_SIZE; R(4) = 0x800B14E0u; R(5) = 0x800B16E0u; R(7) = 4;
     BL(0x80156F1Cu, __construct_array_802DC9A0);
     gm_set_u32(FM_P, R(31)); R(3) = R(31);
@@ -549,7 +549,7 @@ static void fm_dtor(GM_CTX, gptr self, int32_t del) {
     if (!none) {
         R(0) = 0; R(4) = 0x800B0000u; gm_set_u32(FM_P, 0); R(4) = 0x800B16E0u; R(5) = FI_SIZE; R(6) = 4; R(3) = self + FM_INFO;
         BL(0x80156F84u, __destroy_arr_802DCA98);
-        R(3) = R(30) + FM_RES; R(4) = (uint32_t)-1; BL(0x80156F90u, fn_80006AF0);
+        R(3) = R(30) + FM_RES; R(4) = (uint32_t)-1; BL(0x80156F90u, hle_fn_80006AF0);
         R(3) = R(30); R(4) = 0; BL(0x80156F9Cu, __dt__7dBase_cFv_8006C490);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x80156FACu, hle__Z17FreeFromGameHeap1Pv); }
     }
@@ -558,7 +558,7 @@ static void fm_dtor(GM_CTX, gptr self, int32_t del) {
 static uint32_t fm_create(GM_CTX, gptr self) {
     I2_FN(0x80156FD0u);
     R(4) = FM_ARC; NV_R(29, self); R(3) = self + FM_RES;
-    BL(0x80156FFCu, fn_80006BE0);
+    BL(0x80156FFCu, hle_fn_80006BE0);
     if (CMPS(R(3), 0) == 0) { R(3) = 0; return R(3); }
     NV_R(31, R(29) + FM_INFO);
     for (NV_R(30, 0);;) {
@@ -598,7 +598,7 @@ static uint32_t fm_draw(GM_CTX, gptr self) {
 static uint32_t fm_doDelete(GM_CTX, gptr self) {
     I2_FN(0x80157120u);
     NV_R(30, self); R(3) = self + FM_RES;
-    BL(0x80157140u, fn_80006BF0);
+    BL(0x80157140u, hle_fn_80006BF0);
     if (CMPS(R(3), 0) == 0) { R(3) = 0; return R(3); }
     NV_R(31, R(30) + FM_INFO);
     for (NV_R(30, 0);;) {

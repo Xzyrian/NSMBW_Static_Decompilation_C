@@ -375,7 +375,7 @@ static void rd_initLayout(GM_CTX) {
     R(6) = 45;
     BL(0x807A4410u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
     R(3) = R(29) + RD_LAYOUT;
-    BL(0x807A4418u, CBGetBytesAvailableForRead_80007220);
+    BL(0x807A4418u, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(29) + 1764, R(3));
     R(3) = R(29) + RD_LAYOUT;
     R(4) = R(31) + 1064;
@@ -3829,7 +3829,7 @@ static void rf_initLayout(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x807A7BA0u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(30) + RF_LAYOUT;
-    BL(0x807A7BA8u, CBGetBytesAvailableForRead_80007220);
+    BL(0x807A7BA8u, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(30) + 580, R(3));
     R(3) = R(30) + RF_LAYOUT;
     R(4) = R(31) + 88;
@@ -4899,7 +4899,7 @@ static void rm_initLayout(GM_CTX) {
     R(5) = RM_RO_5680;
     BL(0x807A8DD8u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
     R(3) = R(30) + RM_LAYOUT;
-    BL(0x807A8DE0u, CBGetBytesAvailableForRead_80007220);
+    BL(0x807A8DE0u, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(30) + 588, R(3));
     R(3) = R(30) + RM_LAYOUT;
     R(4) = R(31) + 608;

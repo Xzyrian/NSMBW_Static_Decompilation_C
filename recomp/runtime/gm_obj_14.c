@@ -1077,7 +1077,7 @@ static void ok_calcModel_d4d0(GM_CTX) {
     R(3) = sp + 28;
     R(4) = R(31) + 1348;
     R(6) = 2;
-    BL(0x8087D5B4u, fn_8000D5B0);
+    BL(0x8087D5B4u, hle_fn_8000D5B0);
     NV_R(30, 0x43300000u);
     NV_R(28, OK_DATA_3530);
     NV_R(29, 0x80940000u);
@@ -1105,7 +1105,7 @@ static void ok_calcModel_d4d0(GM_CTX) {
     R(3) = sp + 28;
     R(4) = R(31) + 1348;
     R(6) = 3;
-    BL(0x8087D628u, fn_8000D5B0);
+    BL(0x8087D628u, hle_fn_8000D5B0);
     R(0) = gm_u8(R(28) + 1929);
     R(4) = 0x809A0000u;
     gm_set_u32(sp + 84, R(0));
@@ -4014,7 +4014,7 @@ static void ol_calcModel_680(GM_CTX) {
     R(3) = sp + 24;
     R(4) = R(31) + 1348;
     R(6) = 2;
-    BL(0x80880750u, fn_8000D5B0);
+    BL(0x80880750u, hle_fn_8000D5B0);
     R(4) = 128;
     R(0) = 0x43300000u;
     R(3) = 0x80940000u;
@@ -5358,7 +5358,7 @@ static void obl_draw(GM_CTX) {
         R(3) = sp + 12;
         R(4) = R(30) + 1348;
         R(6) = 2;
-        BL(0x80882280u, fn_8000D5B0);
+        BL(0x80882280u, hle_fn_8000D5B0);
         R(0) = gm_u8(R(30) + 1408);
         R(4) = R(31);
         gm_set_u8(sp + 15, (uint8_t)R(0));
@@ -6343,7 +6343,7 @@ static void om_draw(GM_CTX) {
     NV_R(31, R(3));
     R(3) = sp + 12;
     R(4) = R(31) + 1348;
-    BL(0x808834D8u, fn_8000D5B0);
+    BL(0x808834D8u, hle_fn_8000D5B0);
     R(0) = gm_u8(R(31) + 1636);
     R(3) = R(31) + 1348;
     gm_set_u8(sp + 15, (uint8_t)R(0));
@@ -9345,7 +9345,7 @@ static void or_calcModel_68e0(GM_CTX) {
     R(3) = sp + 24;
     R(4) = R(31) + 1348;
     R(6) = 2;
-    BL(0x808869BCu, fn_8000D5B0);
+    BL(0x808869BCu, hle_fn_8000D5B0);
     R(0) = 0x43300000u;
     R(3) = OR_DATA_5A64;
     R(4) = 0x80940000u;
@@ -10343,7 +10343,7 @@ static void obs_create(GM_CTX) {
         R(9) = R(30) + 1316;
         R(7) = -1;
         R(8) = 133;
-        BL(0x80887B48u, fn_80007BC0);
+        BL(0x80887B48u, hle_fn_80007BC0);
         R(0) = 1;
         gm_set_u8(R(30) + 6070, (uint8_t)R(0));
     } else {
@@ -10366,7 +10366,7 @@ static void obs_create(GM_CTX) {
         R(9) = R(30) + 1316;
         R(7) = -1;
         R(8) = 133;
-        BL(0x80887BA4u, fn_80007BC0);
+        BL(0x80887BA4u, hle_fn_80007BC0);
         R(0) = 0;
         gm_set_u8(R(30) + 6070, (uint8_t)R(0));
     }
@@ -10931,12 +10931,12 @@ static void obs_doDelete(GM_CTX) {
 
 /* 0x80888470: a tail call to fn_80007DE0 (no StateID or vtable here refers to it) (by use) */
 static void obs_thunk_88470(GM_CTX) {
-    fn_80007DE0(ctx, base); return;
+    hle_fn_80007DE0(ctx, base); return;
 }
 
 /* 0x80888480: a tail call to fn_80007DE0 (no StateID or vtable here refers to it) (by use) */
 static void obs_thunk_88480(GM_CTX) {
-    fn_80007DE0(ctx, base); return;
+    hle_fn_80007DE0(ctx, base); return;
 }
 
 /* 0x80888490: daObjSnow_c::dtor (vtable 0x80976268 + 0x48) */
@@ -11081,7 +11081,7 @@ static void objs_create(GM_CTX) {
     R(7) = R(29) + 1316;
     R(5) = -1;
     R(6) = 127;
-    BL(0x80888718u, fn_80008440);
+    BL(0x80888718u, hle_fn_80008440);
     R(3) = R(29) + 1316;
     BL(0x80888720u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     R(0) = gm_u32(R(29) + 4856);
@@ -11542,12 +11542,12 @@ static void objs_doDelete(GM_CTX) {
 
 /* 0x80888E10: a tail call to fn_800086C0 (no StateID or vtable here refers to it) (by use) */
 static void objs_thunk_88e10(GM_CTX) {
-    fn_800086C0(ctx, base); return;
+    hle_fn_800086C0(ctx, base); return;
 }
 
 /* 0x80888E20: a tail call to fn_800086C0 (no StateID or vtable here refers to it) (by use) */
 static void objs_thunk_88e20(GM_CTX) {
-    fn_800086C0(ctx, base); return;
+    hle_fn_800086C0(ctx, base); return;
 }
 
 /* 0x80888E30: daObjSparks_c::dtor (vtable 0x80976590 + 0x48) */
@@ -13143,7 +13143,7 @@ static void ow_calcModel_a830(GM_CTX) {
         R(5) = gm_u8(R(4) - 23143);
         R(6) = 1;
         R(4) = R(4) - 23296;
-        BL(0x8088A980u, fn_8000D500);
+        BL(0x8088A980u, hle_fn_8000D500);
         R(3) = R(31) + 0x20000u;
         R(4) = OW_DATA_6CB0;
         R(6) = sp + 8;

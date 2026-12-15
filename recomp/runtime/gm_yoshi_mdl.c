@@ -663,7 +663,7 @@ static void ym_draw(GM_CTX) {
     { ctx->lr = 0x800FEA20u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(5) = R(31);
     R(4) = 24;
-    BL(0x800FEA2Cu, fn_8000D660);
+    BL(0x800FEA2Cu, hle_fn_8000D660);
     R(12) = gm_u32(R(30) + 0);
     R(3) = R(30);
     R(12) = gm_u32(R(12) + 40);

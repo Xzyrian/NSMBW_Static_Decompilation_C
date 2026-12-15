@@ -5832,7 +5832,7 @@ static void bbfcl_62b00(GM_CTX) {
             R(4) = 0;
         }
         R(5) = gm_u8(R(29) + 1892);
-        BL(0x80862B80u, fn_8000D660);
+        BL(0x80862B80u, hle_fn_8000D660);
         NV_R(28, R(28) + 1);
         NV_R(30, R(30) + 4);
         if (CMPS(R(28), 2) >= 0) break;
@@ -5870,7 +5870,7 @@ static void bbfcl_62bb0(GM_CTX) {
             R(4) = 0;
         }
         R(5) = gm_u8(R(30) + 1892);
-        BL(0x80862C20u, fn_8000D660);
+        BL(0x80862C20u, hle_fn_8000D660);
         NV_R(29, R(29) + 1);
         NV_R(31, R(31) + 4);
         if (CMPS(R(29), 2) >= 0) break;
@@ -6055,7 +6055,7 @@ static void bbfcl_62e00(GM_CTX) {
             R(4) = 0;
         }
         R(5) = 0;
-        BL(0x80862F58u, fn_8000D660);
+        BL(0x80862F58u, hle_fn_8000D660);
         NV_R(29, R(29) + 1);
         NV_R(30, R(30) + 4);
         if (CMPS(R(29), 2) >= 0) break;

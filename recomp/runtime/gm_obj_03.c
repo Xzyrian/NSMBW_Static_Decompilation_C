@@ -2174,12 +2174,12 @@ static void cp_dtor(GM_CTX) {
 
 /* 0x807D7AE0: a tail call to fn_8000E060 (no StateID or vtable here refers to it) (by use) */
 static void cp_thunk_d7ae0(GM_CTX) {
-    fn_8000E060(ctx, base); return;
+    hle_fn_8000E060(ctx, base); return;
 }
 
 /* 0x807D7AF0: a tail call to fn_8000E060 (no StateID or vtable here refers to it) (by use) */
 static void cp_thunk_d7af0(GM_CTX) {
-    fn_8000E060(ctx, base); return;
+    hle_fn_8000E060(ctx, base); return;
 }
 
 /* 0x807D7B00: sFStateFct_c::build(id): the factory's state (+ 4) with the id set (+ 12), 0 for a null id (by use) */
@@ -7792,7 +7792,7 @@ static void lb_draw(GM_CTX) {
     NV_R(31, R(3));
     R(3) = sp + 12;
     R(4) = R(31) + 1348;
-    BL(0x807DE268u, fn_8000D5B0);
+    BL(0x807DE268u, hle_fn_8000D5B0);
     R(0) = gm_u8(R(31) + 2205);
     R(3) = R(31) + 1348;
     gm_set_u8(sp + 15, (uint8_t)R(0));
