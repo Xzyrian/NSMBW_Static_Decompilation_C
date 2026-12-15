@@ -1700,7 +1700,7 @@ static void wb_create(GM_CTX) {
     BL(0x80ACBA70u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
     LFS(1, R(30) + AC_POS_Y);
     R(3) = R(30);
-    BL(0x80ACBA7Cu, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x80ACBA7Cu, hle_blockInit__15daEnBlockMain_cFf);
     R(0) = gm_u32(R(30) + 1848);
     LFS(0, WB_RO_59C0);
     cr_cmp_u(ctx, 0, R(0), 0x1u);
@@ -1758,7 +1758,7 @@ static void wb_execute(GM_CTX) {
     R(3) = R(30);
     BL(0x80ACBB74u, hle_fn_3_128EA0);
     R(3) = R(30);
-    BL(0x80ACBB7Cu, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x80ACBB7Cu, hle_blockUpdate__15daEnBlockMain_cFv);
     R(0) = gm_u32(R(30) + 1844);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
@@ -1980,7 +1980,7 @@ static void wb_physAbove_a(GM_CTX) {
     BL(0x80ACBF30u, hle_fn_3_129010);
     R(3) = R(30);
     R(4) = R(31);
-    BL(0x80ACBF3Cu, OPhysicsCallback1__15daEnBlockMain_c_80020BF0);
+    BL(0x80ACBF3Cu, hle_OPhysicsCallback1__15daEnBlockMain_c);
 }
 
 /* 0x80ACBF60: (this, player): WB_PHYS_A's second callback: a player squashed (2) under a falling box (by use) */
@@ -2006,7 +2006,7 @@ static void wb_noop_cbf94(GM_CTX) {
 
 /* 0x80ACBFA0: WB_PHYS_A's third callback: daEnBlockMain_c's (a tail call) */
 static void wb_physSide_a(GM_CTX) {
-    fn_800210F0(ctx, base); return;
+    hle_fn_800210F0(ctx, base); return;
 }
 
 /* 0x80ACBFB0: the wooden box's model (box_wood / its size's model name, WB_WOOD_NAMES) (by use) */
@@ -2109,7 +2109,7 @@ static void wb_result(GM_CTX) {
             R(0) = -1;
             gm_set_u8(R(3) + 1684, R(0));
             NV_R(28, 0);
-            BL(0x80ACC188u, blockResult__15daEnBlockMain_cFv_800212C0);
+            BL(0x80ACC188u, hle_blockResult__15daEnBlockMain_cFv);
             R(0) = R(3) & 0xFFu;
             cr_cmp_u(ctx, 0, R(0), 0x2u);
             if (CR_BIT(ctx, 2)) {
@@ -2146,7 +2146,7 @@ static void wb_result(GM_CTX) {
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(29);
                     R(4) = 0;
-                    BL(0x80ACC204u, fn_800223C0);
+                    BL(0x80ACC204u, hle_fn_800223C0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         R(0) = 3;
@@ -2159,7 +2159,7 @@ static void wb_result(GM_CTX) {
                     if (CR_BIT(ctx, 2)) {
                         R(3) = R(29);
                         R(4) = 3;
-                        BL(0x80ACC234u, fn_80021910);
+                        BL(0x80ACC234u, hle_fn_80021910);
                         NV_R(28, 1);
                     } else {
                         cr_cmp_u(ctx, 0, R(0), 0xAu);
@@ -2215,7 +2215,7 @@ static void wb_result(GM_CTX) {
                             R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
                             R(8) = 0;
                             R(5) = gm_u32(R(28) + R(0));
-                            BL(0x80ACC304u, fn_80022490);
+                            BL(0x80ACC304u, hle_fn_80022490);
                         }
                     }
                 }

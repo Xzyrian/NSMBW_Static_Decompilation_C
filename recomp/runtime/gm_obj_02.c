@@ -6534,7 +6534,7 @@ static void bkd_postExecute(GM_CTX) {
 /* 0x807C7F90: daBossKameckDemo_c::draw (vtable 0x80954050 + 0x2C) */
 static void bkd_draw(GM_CTX) {
     I2_FN(0x807C7F90u);
-    BL(0x807C7FA0u, onDraw__12daBossDemo_cFv_8001CCF0);
+    BL(0x807C7FA0u, hle_onDraw__12daBossDemo_cFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -6543,7 +6543,7 @@ static void bkd_draw(GM_CTX) {
 /* 0x807C7FC0: daBossKameckDemo_c::doDelete (vtable 0x80954050 + 0x14) */
 static void bkd_doDelete(GM_CTX) {
     I2_FN(0x807C7FC0u);
-    BL(0x807C7FD0u, onDelete__12daBossDemo_cFv_8001CD10);
+    BL(0x807C7FD0u, hle_onDelete__12daBossDemo_cFv);
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 25452);
@@ -6782,7 +6782,7 @@ static void bkd_c8300(GM_CTX) {
     R(3) = gm_u32(DAPYDEMOMNG_C_MSPINSTANCE);
     BL(0x807C8340u, hle_demoControlAllPlayers__7WLClassFv);
     R(3) = R(30);
-    BL(0x807C8348u, fn_8001CD20);
+    BL(0x807C8348u, hle_fn_8001CD20);
     gm_set_u32(R(30) + 864, R(31));
 }
 
@@ -6854,7 +6854,7 @@ static void bkd_c8370(GM_CTX) {
         R(0) = 1;
         R(4) = gm_u32(R(4) - 23768);
         gm_set_u8(R(4) + 1100, (uint8_t)R(0));
-        BL(0x807C8454u, GameMgrBossEndFunc_8001CDB0);
+        BL(0x807C8454u, hle_GameMgrBossEndFunc);
         R(3) = gm_u32(R(31) + 864);
         R(0) = R(3) + 1;
         gm_set_u32(R(31) + 864, R(0));
@@ -6911,7 +6911,7 @@ static void bkd_c8370(GM_CTX) {
         R(0) = gm_u32(R(3) + 976);
         if (CMPS(R(0), 200) >= 0) {
             R(4) = 0;
-            BL(0x807C8514u, fn_8001CE60);
+            BL(0x807C8514u, hle_fn_8001CE60);
             if (CMPS(R(3), 0) == 0) {
                 R(3) = 3;
                 R(4) = 0;
@@ -8055,7 +8055,7 @@ static void bkp_execute(GM_CTX) {
 /* 0x807C9F70: daBossKoopaDemo_c::draw (vtable 0x80954AA0 + 0x2C) */
 static void bkp_draw(GM_CTX) {
     I2_FN(0x807C9F70u);
-    BL(0x807C9F80u, onDraw__12daBossDemo_cFv_8001CCF0);
+    BL(0x807C9F80u, hle_onDraw__12daBossDemo_cFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -8064,7 +8064,7 @@ static void bkp_draw(GM_CTX) {
 /* 0x807C9FA0: daBossKoopaDemo_c::doDelete (vtable 0x80954AA0 + 0x14) */
 static void bkp_doDelete(GM_CTX) {
     I2_FN(0x807C9FA0u);
-    BL(0x807C9FB0u, onDelete__12daBossDemo_cFv_8001CD10);
+    BL(0x807C9FB0u, hle_onDelete__12daBossDemo_cFv);
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 25452);
@@ -12804,7 +12804,7 @@ static void bkp_ce540(GM_CTX) {
     R(4) = gm_u32(STAGETIMER_P);
     R(3) = R(31);
     gm_set_u8(R(4) + 12, (uint8_t)R(30));
-    BL(0x807CE6D0u, fn_8001CD20);
+    BL(0x807CE6D0u, hle_fn_8001CD20);
     R(3) = -1;
     R(0) = 0;
     gm_set_u32(R(31) + 976, R(3));
@@ -13316,7 +13316,7 @@ static void bkp_ce700(GM_CTX) {
         gm_set_u8(R(5) + 3018, (uint8_t)R(0));
         R(4) = gm_u32(R(4) - 23768);
         gm_set_u8(R(4) + 1100, (uint8_t)R(0));
-        BL(0x807CEE5Cu, GameMgrBossEndFunc_8001CDB0);
+        BL(0x807CEE5Cu, hle_GameMgrBossEndFunc);
         R(3) = -1;
         R(0) = 3;
         gm_set_u32(R(24) + 976, R(3));
@@ -13351,7 +13351,7 @@ static void bkp_ce700(GM_CTX) {
             return;
         }
         R(4) = 1;
-        BL(0x807CEEC4u, fn_8001CE60);
+        BL(0x807CEEC4u, hle_fn_8001CE60);
         R(0) = (uint32_t)-(int32_t)R(3);
         R(4) = -1;
         R(3) = R(0) | R(3);
@@ -14852,14 +14852,14 @@ static void bkj_d09a0(GM_CTX) {
 /* 0x807D09C0: daBossKoopaJrDemo_c::execute (vtable 0x80955034 + 0x20) */
 static void bkj_execute(GM_CTX) {
     I2_FN(0x807D09C0u);
-    BL(0x807D09D0u, onExecute__12daBossDemo_cFv_8001CCB0);
+    BL(0x807D09D0u, hle_onExecute__12daBossDemo_cFv);
     R(3) = 1;
 }
 
 /* 0x807D09F0: daBossKoopaJrDemo_c::doDelete (vtable 0x80955034 + 0x14) */
 static void bkj_doDelete(GM_CTX) {
     I2_FN(0x807D09F0u);
-    BL(0x807D0A00u, onDelete__12daBossDemo_cFv_8001CD10);
+    BL(0x807D0A00u, hle_onDelete__12daBossDemo_cFv);
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 25452);
@@ -15650,7 +15650,7 @@ static void bkj_d1550(GM_CTX) {
         ctx->ctr = R(12);
         { ppc_call_indirect(ctx, base, ctx->ctr); return; }
     }
-    executeState_Ready__12daBossDemo_cFv_8001CF70(ctx, base); return;
+    hle_executeState_Ready__12daBossDemo_cFv(ctx, base); return;
 }
 
 /* 0x807D1580: not read further (by use): calls fn_800601E0, getPlayer__9daPyMng_cFi, bkj_d0920, fn_800E80C0, fn_800E7DE0, fn_800E7ED0; fields + 992, + 1144, + 1148, + 1152 */
@@ -15746,7 +15746,7 @@ static void bkj_noop_d16dc(GM_CTX) {
 /* 0x807D16E0: not read further (by use): calls beginState_BattleIn__12daBossDemo_cFv */
 static void bkj_d16e0(GM_CTX) {
     I2_FN(0x807D16E0u);
-    BL(0x807D16F0u, beginState_BattleIn__12daBossDemo_cFv_8001D090);
+    BL(0x807D16F0u, hle_beginState_BattleIn__12daBossDemo_cFv);
     R(3) = 0x80430000u;
     R(0) = 0;
     R(3) = gm_u32(R(3) - 24816);
@@ -15778,7 +15778,7 @@ static void bkj_noop_d1744(GM_CTX) {
 static void bkj_d1750(GM_CTX) {
     I2_FN(0x807D1750u);
     NV_R(29, R(3));
-    BL(0x807D1770u, fn_8001CD20);
+    BL(0x807D1770u, hle_fn_8001CD20);
     R(3) = 0x80430000u;
     NV_R(30, 1);
     R(4) = gm_u32(STAGETIMER_P);
@@ -15959,7 +15959,7 @@ static void bkj_d1830(GM_CTX) {
         gm_set_u8(R(5) + 3018, (uint8_t)R(0));
         R(4) = gm_u32(R(4) - 23768);
         gm_set_u8(R(4) + 1100, (uint8_t)R(0));
-        BL(0x807D19FCu, GameMgrBossEndFunc_8001CDB0);
+        BL(0x807D19FCu, hle_GameMgrBossEndFunc);
         R(3) = gm_u32(R(31) + 864);
         R(0) = 40;
         gm_set_u32(R(31) + 976, R(0));
@@ -15986,7 +15986,7 @@ static void bkj_d1830(GM_CTX) {
         R(0) = cntlzw(R(3));
         R(3) = R(31);
         R(4) = rotl32(R(0), 27) & 0x7FFFFFFu;
-        BL(0x807D1A4Cu, fn_8001CE60);
+        BL(0x807D1A4Cu, hle_fn_8001CE60);
         R(0) = (uint32_t)-(int32_t)R(3);
         R(4) = gm_u32(R(31) + 864);
         R(0) = R(0) | R(3);

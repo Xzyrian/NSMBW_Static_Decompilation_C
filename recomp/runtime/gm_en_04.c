@@ -393,9 +393,9 @@ static void en_block_hit_init(GM_CTX) {
 static void en_d0140(GM_CTX) {
     R(0) = gm_u8(R(3) + 1638);
     if (CMPU(R(0), 0x2u) == 0) {
-        fn_80021600(ctx, base); return;
+        hle_fn_80021600(ctx, base); return;
     }
-    fn_800214F0(ctx, base); return;
+    hle_fn_800214F0(ctx, base); return;
 }
 
 /* 0x809D0160: daEnBkblock_c::create (vtable 0x80ADECDC + 0x8) */
@@ -498,7 +498,7 @@ static void en_create(GM_CTX) {
     }
     LFS(1, R(28) + AC_POS_Y);
     R(3) = R(28);
-    BL(0x809D02F8u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x809D02F8u, hle_blockInit__15daEnBlockMain_cFf);
     R(0) = 4;
     R(5) = 1;
     st16(base, (R(28) + 1728), R(0));
@@ -537,7 +537,7 @@ static void en_execute(GM_CTX) {
         BL(0x809D039Cu, hle_calc__9dBg_ctr_cFv);
     }
     R(3) = R(31);
-    BL(0x809D03A4u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x809D03A4u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(0) = 0;
     gm_set_u8(R(31) + 870, (uint8_t)R(0));
     R(3) = 1;
@@ -15484,7 +15484,7 @@ static void ec5_create(GM_CTX) {
     FS(0, F(3) + F(2));
     STFS(R(28) + AC_POS_Y, 1);
     STFS(R(28) + AC_POS_X, 0);
-    BL(0x809E0CE0u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x809E0CE0u, hle_blockInit__15daEnBlockMain_cFf);
     R(0) = gm_u8(R(28) + 911);
     if (CMPS(R(0), 0) != 0) {
         LFS(0, R(31) + 92);
@@ -15572,12 +15572,12 @@ static void ec5_create(GM_CTX) {
             R(4) = 1;
         }
         R(3) = R(28);
-        BL(0x809E0E18u, fn_800277A0);
+        BL(0x809E0E18u, hle_fn_800277A0);
     }
     R(0) = rotl32(R(29), 24) & 0xFu;
     gm_set_u8(R(28) + 2709, (uint8_t)R(0));
     R(3) = R(28);
-    BL(0x809E0E28u, fn_800272F0);
+    BL(0x809E0E28u, hle_fn_800272F0);
     R(4) = gm_u32(R(28) + 2688);
     R(0) = 0;
     LFS(0, R(31) + 100);
@@ -15596,7 +15596,7 @@ static void ec5_create(GM_CTX) {
     }
     R(4) = gm_u32(R(28) + 1680);
     R(3) = R(28);
-    BL(0x809E0E74u, fn_80027310);
+    BL(0x809E0E74u, hle_fn_80027310);
     R(4) = gm_u32(R(28) + 2684);
     R(0) = 0;
     gm_set_u32(R(28) + 1744, R(0));
@@ -15687,7 +15687,7 @@ static void ec5_create(GM_CTX) {
             if (!skip_65) {
                 LFS(1, R(28) + AC_POS_Y);
                 R(3) = R(28);
-                BL(0x809E0FB4u, blockInit__15daEnBlockMain_cFf_80021690);
+                BL(0x809E0FB4u, hle_blockInit__15daEnBlockMain_cFf);
                 R(0) = gm_u32(R(28) + 2684);
                 if (CMPU(R(0), 0xDu) == 0) {
                     R(12) = gm_u32(R(28) + FB_VTABLE);
@@ -15717,7 +15717,7 @@ static void ec5_create(GM_CTX) {
                 R(3) = R(28);
                 LFS(1, R(28) + AC_POS_Y);
                 gm_set_u32(R(28) + 1820, R(0));
-                BL(0x809E1020u, blockInit__15daEnBlockMain_cFf_80021690);
+                BL(0x809E1020u, hle_blockInit__15daEnBlockMain_cFf);
                 R(12) = gm_u32(R(28) + FB_VTABLE);
                 R(3) = R(28);
                 R(12) = gm_u32(R(12) + 212);
@@ -16534,7 +16534,7 @@ static void ec5_execute(GM_CTX) {
         }
     }
     R(3) = R(30);
-    BL(0x809E1B50u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x809E1B50u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(12) = gm_u32(R(30) + 916);
     R(3) = R(30) + 916;
     R(12) = gm_u32(R(12) + 40);
@@ -16835,7 +16835,7 @@ static void ec5_draw(GM_CTX) {
                 }
                 R(4) = gm_u32(R(3) + 2704);
                 LFS(1, R(3) + 2676);
-                BL(0x809E1FB0u, fn_80027E00);
+                BL(0x809E1FB0u, hle_fn_80027E00);
                 R(3) = 1;
                 return;
             }
@@ -17047,7 +17047,7 @@ static void ec5_e2310(GM_CTX) {
     if (CMPS(R(0), 0) == 0) return;
     if (CMPU(R(0), 0xFu) == 0) return;
     if (CMPU(R(0), 0xDu) == 0) return;
-    fn_80027A60(ctx, base); return;
+    hle_fn_80027A60(ctx, base); return;
 }
 
 /* 0x809E2330: (empty; no StateID or vtable here refers to it) (by use) */
@@ -17083,7 +17083,7 @@ static void ec5_e2340(GM_CTX) {
 static void ec5_e23b0(GM_CTX) {
     R(0) = gm_u32(R(3) + 2704);
     if (CMPS(R(0), 0) == 0) return;
-    fn_800279F0(ctx, base); return;
+    hle_fn_800279F0(ctx, base); return;
 }
 
 /* 0x809E23C0: (empty; no StateID or vtable here refers to it) (by use) */
@@ -17416,7 +17416,7 @@ static void ec5_initializeState_WaitDown(GM_CTX) {
     STFS(R(30) + AC_SPEED_Y, 1);
     STFS(R(30) + AC_SPEED_Z, 2);
     STFS(R(30) + AC_ACCEL_Y, 0);
-    BL(0x809E296Cu, fn_80027470);
+    BL(0x809E296Cu, hle_fn_80027470);
     R(3) = 2;
     BL(0x809E2974u, rndInt__8dGameComFUl_800B2EE0);
     gm_set_u8(R(30) + 840, (uint8_t)R(3));
@@ -17444,7 +17444,7 @@ static void ec5_executeState_WaitDown(GM_CTX) {
     R(3) = R(30);
     R(4) = 0;
     R(5) = 1;
-    BL(0x809E29F0u, fn_80027B00);
+    BL(0x809E29F0u, hle_fn_80027B00);
     if (CMPS(R(3), 1) == 0) {
         R(0) = gm_u32(R(30) + 1856);
         if (CMPS(R(0), 1) == 0) {
@@ -17460,7 +17460,7 @@ static void ec5_executeState_WaitDown(GM_CTX) {
         }
     }
     R(3) = R(30);
-    BL(0x809E2A30u, fn_80027D70);
+    BL(0x809E2A30u, hle_fn_80027D70);
 }
 
 /* 0x809E2A50: daEnCoin_c::initializeState_Jump (its StateID's, sinit) */
@@ -17469,7 +17469,7 @@ static void ec5_initializeState_Jump(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, EC5_RO_F1C8);
     NV_R(30, R(3));
-    BL(0x809E2A74u, fn_80027DD0);
+    BL(0x809E2A74u, hle_fn_80027DD0);
     R(0) = gm_u32(R(30) + 2684);
     R(3) = gm_u32(R(30) + FB_PARAM);
     cr_cmp_u(ctx, 0, R(0), 0x5u);
@@ -17490,7 +17490,7 @@ static void ec5_initializeState_Jump(GM_CTX) {
         STFS(R(30) + AC_SPEED_Z, 0);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x809E2B78u, fn_80027470);
+        BL(0x809E2B78u, hle_fn_80027470);
         return;
     }
     R(3) = 0x10000u;
@@ -17528,7 +17528,7 @@ static void ec5_initializeState_Jump(GM_CTX) {
         STFS(R(30) + AC_SPEED_Z, 0);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x809E2B78u, fn_80027470);
+        BL(0x809E2B78u, hle_fn_80027470);
         return;
     }
     R(0) = rotl32(R(3), 30) & 0x1Cu;
@@ -17542,7 +17542,7 @@ static void ec5_initializeState_Jump(GM_CTX) {
     STFS(R(30) + AC_SPEED_Z, 0);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x809E2B78u, fn_80027470);
+    BL(0x809E2B78u, hle_fn_80027470);
 }
 
 /* 0x809E2B90: daEnCoin_c::finalizeState_Jump (its StateID's, sinit) */
@@ -17565,9 +17565,9 @@ static void ec5_executeState_Jump(GM_CTX) {
         LFS(1, F_0_F21C);
         R(4) = 0;
         R(5) = 0;
-        BL(0x809E2BE8u, fn_80027B00);
+        BL(0x809E2BE8u, hle_fn_80027B00);
         R(3) = R(31);
-        BL(0x809E2BF0u, fn_80027D70);
+        BL(0x809E2BF0u, hle_fn_80027D70);
     }
 }
 
@@ -17576,7 +17576,7 @@ static void ec5_initializeState_Down(GM_CTX) {
     I2_FN(0x809E2C10u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x809E2C28u, fn_80027DD0);
+    BL(0x809E2C28u, hle_fn_80027DD0);
     R(3) = 0x10000u;
     BL(0x809E2C30u, rndInt__8dGameComFUl_800B2EE0);
     R(6) = gm_u32(R(31) + 2680);
@@ -17609,7 +17609,7 @@ static void ec5_initializeState_Down(GM_CTX) {
     R(4) = 1;
     STFS(R(31) + AC_SPEED_Z, 0);
     STFS(R(31) + AC_ACCEL_F, 0);
-    BL(0x809E2CA8u, fn_80027470);
+    BL(0x809E2CA8u, hle_fn_80027470);
 }
 
 /* 0x809E2CC0: daEnCoin_c::finalizeState_Down (its StateID's, sinit) */
@@ -17740,17 +17740,17 @@ static void ec5_executeState_Down(GM_CTX) {
     R(4) = R(30) + AC_POS_X;
     BL(0x809E2E8Cu, hle_DoStuffAndMarkDead);
     R(3) = R(30);
-    BL(0x809E2E94u, fn_80027D70);
+    BL(0x809E2E94u, hle_fn_80027D70);
 }
 
 /* 0x809E2EB0: daEnCoin_c::initializeState_SwimDown (its StateID's, sinit) */
 static void ec5_initializeState_SwimDown(GM_CTX) {
     I2_FN(0x809E2EB0u);
     NV_R(31, R(3));
-    BL(0x809E2EC8u, fn_80027DD0);
+    BL(0x809E2EC8u, hle_fn_80027DD0);
     R(3) = R(31);
     R(4) = 1;
-    BL(0x809E2ED4u, fn_80027470);
+    BL(0x809E2ED4u, hle_fn_80027470);
 }
 
 /* 0x809E2EF0: daEnCoin_c::finalizeState_SwimDown (its StateID's, sinit) */
@@ -17773,9 +17773,9 @@ static void ec5_executeState_SwimDown(GM_CTX) {
         LFS(1, F_0_F21C);
         R(4) = 0;
         R(5) = 1;
-        BL(0x809E2F48u, fn_80027B00);
+        BL(0x809E2F48u, hle_fn_80027B00);
         R(3) = R(31);
-        BL(0x809E2F50u, fn_80027D70);
+        BL(0x809E2F50u, hle_fn_80027D70);
     }
 }
 
@@ -18058,7 +18058,7 @@ static void ec5_initializeState_EggBlock(GM_CTX) {
     I2_FN(0x809E3420u);
     NV_R(31, EC5_RO_F1C8);
     NV_R(30, R(3));
-    BL(0x809E3444u, fn_80027DD0);
+    BL(0x809E3444u, hle_fn_80027DD0);
     R(0) = gm_u8(R(30) + 840);
     R(4) = R(31) + 320;
     LFS(1, R(31) + 328);
@@ -18070,7 +18070,7 @@ static void ec5_initializeState_EggBlock(GM_CTX) {
     STFS(R(30) + AC_SPEED_X, 2);
     STFS(R(30) + AC_SPEED_Y, 1);
     STFS(R(30) + AC_SPEED_Z, 0);
-    BL(0x809E3474u, fn_80027470);
+    BL(0x809E3474u, hle_fn_80027470);
     R(3) = 0;
     R(0) = 6;
     st16(base, (R(30) + 2702), R(3));
@@ -18114,10 +18114,10 @@ static void ec5_executeState_EggBlock(GM_CTX) {
         LFS(1, F_0_F21C);
         R(4) = 0;
         R(5) = 0;
-        BL(0x809E3538u, fn_80027B00);
+        BL(0x809E3538u, hle_fn_80027B00);
     }
     R(3) = R(31);
-    BL(0x809E3540u, fn_80027D70);
+    BL(0x809E3540u, hle_fn_80027D70);
 }
 
 /* 0x809E3560: daEnCoin_c::initializeState_BlockJump (its StateID's, sinit) */
@@ -18160,12 +18160,12 @@ static void ec5_initializeState_BlockJump(GM_CTX) {
         STFS(R(29) + AC_SPEED_X, 0);
     }
     R(3) = R(29);
-    BL(0x809E3610u, fn_80027DD0);
+    BL(0x809E3610u, hle_fn_80027DD0);
     LFS(0, R(31) + 408);
     R(3) = R(29);
     STFS(R(29) + AC_ACCEL_Y, 0);
     R(4) = 2;
-    BL(0x809E3624u, fn_80027510);
+    BL(0x809E3624u, hle_fn_80027510);
     R(3) = R(29);
     R(4) = R(29) + AC_POS_X;
     BL(0x809E3630u, hle_fn_800976B0);
@@ -18210,23 +18210,23 @@ static void ec5_executeState_BlockJump(GM_CTX) {
     R(3) = R(31);
     BL(0x809E36E0u, hle_doSpriteMovement);
     R(3) = R(31);
-    BL(0x809E36E8u, fn_80027A70);
+    BL(0x809E36E8u, hle_fn_80027A70);
     if (CMPS(R(3), 0) == 0) {
         R(4) = 0x80AD0000u;
         R(3) = R(31);
         LFS(1, F_0_F21C);
         R(4) = 1;
         R(5) = 0;
-        BL(0x809E3708u, fn_80027B00);
+        BL(0x809E3708u, hle_fn_80027B00);
         R(3) = R(31);
         BL(0x809E3710u, hle_fn_80065110);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(31);
-            BL(0x809E3720u, fn_80027D00);
+            BL(0x809E3720u, hle_fn_80027D00);
         }
     }
     R(3) = R(31);
-    BL(0x809E3728u, fn_80027D70);
+    BL(0x809E3728u, hle_fn_80027D70);
 }
 
 /* 0x809E3740: daEnCoin_c::initializeState_BlockDownJump (its StateID's, sinit) */
@@ -18265,12 +18265,12 @@ static void ec5_initializeState_BlockDownJump(GM_CTX) {
         STFS(R(30) + AC_SPEED_X, 0);
     }
     R(3) = R(30);
-    BL(0x809E37DCu, fn_80027DD0);
+    BL(0x809E37DCu, hle_fn_80027DD0);
     LFS(0, R(31) + 408);
     R(3) = R(30);
     STFS(R(30) + AC_ACCEL_Y, 0);
     R(4) = 2;
-    BL(0x809E37F0u, fn_80027510);
+    BL(0x809E37F0u, hle_fn_80027510);
     R(3) = R(30);
     R(4) = R(30) + AC_POS_X;
     BL(0x809E37FCu, hle_fn_800976B0);
@@ -18296,7 +18296,7 @@ static void ec5_initializeState_BlockDownJump(GM_CTX) {
     R(3) = R(30);
     st16(base, (R(30) + 2696), R(4));
     gm_set_u8(R(30) + 1866, (uint8_t)R(0));
-    BL(0x809E3858u, fn_80027A70);
+    BL(0x809E3858u, hle_fn_80027A70);
 }
 
 /* 0x809E3870: daEnCoin_c::finalizeState_BlockDownJump (its StateID's, sinit) */

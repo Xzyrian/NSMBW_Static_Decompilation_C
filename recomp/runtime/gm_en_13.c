@@ -11947,7 +11947,7 @@ static void ob_create(GM_CTX) {
         }
     }
     R(3) = R(26);
-    BL(0x80A761A0u, fn_80021740);
+    BL(0x80A761A0u, hle_fn_80021740);
     R(0) = gm_u32(R(26) + 2124);
     LFS(6, R(26) + AC_SCALE_X);
     LFS(5, R(26) + AC_SCALE_Y);
@@ -12294,7 +12294,7 @@ static void ob_create(GM_CTX) {
     }
     LFS(1, R(26) + AC_POS_Y);
     R(3) = R(26);
-    BL(0x80A76640u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x80A76640u, hle_blockInit__15daEnBlockMain_cFf);
     R(0) = 1;
     gm_set_u8(R(26) + 1675, R(0));
     R(3) = 1;
@@ -12389,7 +12389,7 @@ static void ob_execute(GM_CTX) {
     R(3) = R(30) + 1332;
     BL(0x80A76794u, hle_calc__9dBg_ctr_cFv);
     R(3) = R(30);
-    BL(0x80A7679Cu, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x80A7679Cu, hle_blockUpdate__15daEnBlockMain_cFv);
     R(0) = gm_u32(R(30) + 2124);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 4);
     if (!CR_BIT(ctx, 2)) {
@@ -12558,7 +12558,7 @@ static void ob_hitResult(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x80A76A8Cu, blockResult__15daEnBlockMain_cFv_800212C0);
+        BL(0x80A76A8Cu, hle_blockResult__15daEnBlockMain_cFv);
         R(4) = R(3) & 0xFFu;
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
@@ -12719,7 +12719,7 @@ static void ob_hitResult(GM_CTX) {
             }
             R(3) = R(31);
             R(4) = sp + 24;
-            BL(0x80A76CC8u, fn_80022600);
+            BL(0x80A76CC8u, hle_fn_80022600);
         }
     }
 }
@@ -12851,7 +12851,7 @@ static void ob_hitFromSide(GM_CTX) {
                 }
                 R(3) = R(31);
                 R(4) = sp + 8;
-                BL(0x80A76EB8u, fn_80022600);
+                BL(0x80A76EB8u, hle_fn_80022600);
                 R(3) = 0x80430000u;
                 R(6) = 0x80430000u;
                 R(5) = gm_u32(D_8042A1C8);
@@ -12910,7 +12910,7 @@ static void ob_itemAdjust(GM_CTX) {
     R(0) = gm_u8(R(3) + 1684);
     R(4) = R(3) + 2132;
     R(5) = (uint32_t)(int8_t)R(0);
-    fn_80022100(ctx, base); return;
+    hle_fn_80022100(ctx, base); return;
 }
 
 /* 0x80A76FB4: (by use) no calls */
@@ -12926,12 +12926,12 @@ static void ob_spawnItem(GM_CTX) {
     int skip_80A770C4 = 0;
     NV_R(31, R(3));
     R(4) = gm_u32(R(3) + 2132);
-    BL(0x80A76FDCu, fn_80022770);
+    BL(0x80A76FDCu, hle_fn_80022770);
     R(0) = R(3) & 0xFFu;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x80A76FECu, fn_80022390);
+        BL(0x80A76FECu, hle_fn_80022390);
         R(0) = gm_u32(R(31) + 2136);
         R(5) = R(3);
         R(6) = 0;
@@ -13003,11 +13003,11 @@ static void ob_spawnItem(GM_CTX) {
             R(3) = R(31);
             R(4) = sp + 8;
             R(6) = 0;
-            BL(0x80A770DCu, fn_80022780);
+            BL(0x80A770DCu, hle_fn_80022780);
         } else {
             R(3) = R(31);
             R(4) = sp + 8;
-            BL(0x80A770ECu, fn_800226D0);
+            BL(0x80A770ECu, hle_fn_800226D0);
         }
     }
 }
@@ -13304,7 +13304,7 @@ static void ob_executeState_Wait(GM_CTX) {
         BL(0x80A775CCu, hle_fn_3_D3F10);
     }
     R(3) = R(31);
-    BL(0x80A775D4u, fn_80021780);
+    BL(0x80A775D4u, hle_fn_80021780);
 }
 
 /* 0x80A775F0: initializeState_HitWait (daEnObjBlock_c::StateID_HitWait) - (gm_en_enemies.c, objblock_state_hitwait_init_775f0: daEnObjBlock_c StateID_HitWait initialise: empty) */

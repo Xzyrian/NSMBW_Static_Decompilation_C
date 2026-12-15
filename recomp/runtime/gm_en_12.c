@@ -10621,12 +10621,12 @@ static void mck_hitCallback_Shell(GM_CTX) {
     NV_R(30, R(3) & 0xFFu);
     R(3) = R(28);
     R(4) = R(25);
-    BL(0x80A6577Cu, fn_80026C00);
+    BL(0x80A6577Cu, hle_fn_80026C00);
     NV_R(31, R(3));
     R(3) = R(28);
     R(4) = R(26);
     R(5) = R(25);
-    BL(0x80A65790u, fn_80026CA0);
+    BL(0x80A65790u, hle_fn_80026CA0);
     cr_cmp_u(ctx, 0, R(31), 0x4u);
     NV_R(29, -1);
     if (CR_BIT(ctx, 0)) {

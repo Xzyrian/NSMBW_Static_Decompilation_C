@@ -15379,7 +15379,7 @@ static void pcb_create(GM_CTX) {
     gm_set_u32(R(29) + 308, R(0));
     LFS(1, R(29) + AC_POS_Y);
     R(3) = R(29);
-    BL(0x8088D0F8u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x8088D0F8u, hle_blockInit__15daEnBlockMain_cFf);
     gm_set_u8(R(29) + 1674, (uint8_t)R(31));
     R(3) = R(29);
     BL(0x8088D104u, hle_fn_2_11F9F0);
@@ -15404,7 +15404,7 @@ static void pcb_execute(GM_CTX) {
     R(3) = R(31);
     BL(0x8088D168u, hle_fn_2_11FA50);
     R(3) = R(31);
-    BL(0x8088D170u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x8088D170u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(12) = gm_u32(R(31) + 1852);
     R(3) = R(31) + 1852;
     R(12) = gm_u32(R(12) + 20);
@@ -15576,7 +15576,7 @@ static void pcb_8d420(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x8088D478u, blockResult__15daEnBlockMain_cFv_800212C0);
+        BL(0x8088D478u, hle_blockResult__15daEnBlockMain_cFv);
         R(0) = R(3) & 0xFFu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {

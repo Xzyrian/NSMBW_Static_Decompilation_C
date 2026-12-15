@@ -3910,7 +3910,7 @@ static void as_create(GM_CTX) {
     LFS(1, R(30) + AC_POS_Y);
     STFS(R(30) + AC_SCALE_Y, 0);
     STFS(R(30) + AC_SCALE_Z, 0);
-    BL(0x807B798Cu, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x807B798Cu, hle_blockInit__15daEnBlockMain_cFf);
     LFS(2, R(31) + 24);
     LFS(1, R(31) + 28);
     LFS(0, R(31) + 32);
@@ -3972,7 +3972,7 @@ static void as_execute(GM_CTX) {
     R(3) = R(31);
     BL(0x807B7AA4u, hle_fn_2_4A4D0);
     R(3) = R(31);
-    BL(0x807B7AACu, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x807B7AACu, hle_blockUpdate__15daEnBlockMain_cFv);
     R(12) = gm_u32(R(31) + 916);
     R(3) = R(31) + 916;
     R(12) = gm_u32(R(12) + 40);
@@ -4267,7 +4267,7 @@ static void as_blockResult(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x807B7FC8u, blockResult__15daEnBlockMain_cFv_800212C0);
+        BL(0x807B7FC8u, hle_blockResult__15daEnBlockMain_cFv);
         R(0) = R(3) & 0xFFu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {

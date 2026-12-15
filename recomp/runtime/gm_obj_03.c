@@ -5176,7 +5176,7 @@ static void kd1_execute(GM_CTX) {
         BL(0x807DB264u, hle_fn_2_6DBD0);
     }
     R(3) = R(31);
-    BL(0x807DB26Cu, onExecute__12daBossDemo_cFv_8001CCB0);
+    BL(0x807DB26Cu, hle_onExecute__12daBossDemo_cFv);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -5184,7 +5184,7 @@ static void kd1_execute(GM_CTX) {
 /* 0x807DB290: daCastleKokoopaDemo1st_c::doDelete (vtable 0x80956FA0 + 0x14) */
 static void kd1_doDelete(GM_CTX) {
     I2_FN(0x807DB290u);
-    BL(0x807DB2A0u, onDelete__12daBossDemo_cFv_8001CD10);
+    BL(0x807DB2A0u, hle_onDelete__12daBossDemo_cFv);
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 25452);
@@ -5978,7 +5978,7 @@ static void kd1_dbb30(GM_CTX) {
 
 /* 0x807DBEC0: a tail call to beginState_BattleIn__12daBossDemo_cFv (no StateID or vtable here refers to it) (by use) */
 static void kd1_thunk_dbec0(GM_CTX) {
-    beginState_BattleIn__12daBossDemo_cFv_8001D090(ctx, base); return;
+    hle_beginState_BattleIn__12daBossDemo_cFv(ctx, base); return;
 }
 
 /* 0x807DBED0: (empty; no StateID or vtable here refers to it) (by use) */
@@ -6006,7 +6006,7 @@ static void kd1_noop_dbf04(GM_CTX) {
 static void kd1_dbf10(GM_CTX) {
     I2_FN(0x807DBF10u);
     NV_R(30, R(3));
-    BL(0x807DBF2Cu, fn_8001CD20);
+    BL(0x807DBF2Cu, hle_fn_8001CD20);
     R(3) = 0x80430000u;
     NV_R(31, 1);
     R(5) = gm_u32(STAGETIMER_P);
@@ -6263,7 +6263,7 @@ static void kd1_dbf80(GM_CTX) {
         gm_set_u8(R(5) + 3018, (uint8_t)R(0));
         R(4) = gm_u32(R(4) - 23768);
         gm_set_u8(R(4) + 1100, (uint8_t)R(0));
-        BL(0x807DC2C4u, GameMgrBossEndFunc_8001CDB0);
+        BL(0x807DC2C4u, hle_GameMgrBossEndFunc);
         R(3) = gm_u32(R(31) + 864);
         R(0) = R(3) + 1;
         gm_set_u32(R(31) + 864, R(0));
@@ -6296,7 +6296,7 @@ static void kd1_dbf80(GM_CTX) {
         R(0) = cntlzw(R(3));
         R(3) = R(31);
         R(4) = rotl32(R(0), 27) & 0x7FFFFFFu;
-        BL(0x807DC320u, fn_8001CE60);
+        BL(0x807DC320u, hle_fn_8001CE60);
         R(0) = (uint32_t)-(int32_t)R(3);
         R(0) = R(0) | R(3);
         R(3) = R(31);
@@ -6922,7 +6922,7 @@ static void kd2_dce90(GM_CTX) {
 /* 0x807DD060: daCastleKokoopaDemo2nd_c::doDelete (vtable 0x80957250 + 0x14) */
 static void kd2_doDelete(GM_CTX) {
     I2_FN(0x807DD060u);
-    BL(0x807DD070u, onDelete__12daBossDemo_cFv_8001CD10);
+    BL(0x807DD070u, hle_onDelete__12daBossDemo_cFv);
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 25452);

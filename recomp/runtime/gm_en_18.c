@@ -7648,7 +7648,7 @@ static void bh_create(GM_CTX) {
     LFS(1, R(30) + AC_POS_Y);
     STFS(R(30) + AC_SCALE_Y, 0);
     STFS(R(30) + AC_SCALE_Z, 0);
-    BL(0x80AC38C0u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x80AC38C0u, hle_blockInit__15daEnBlockMain_cFf);
     LFS(2, BH_RO_5464);
     R(11) = 0x80AC0000u;
     LFS(1, BH_RO_5468);
@@ -7718,7 +7718,7 @@ static void bh_execute(GM_CTX) {
     R(3) = R(29) + 1332;
     BL(0x80AC39F0u, hle_calc__9dBg_ctr_cFv);
     R(3) = R(29);
-    BL(0x80AC39F8u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x80AC39F8u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(12) = gm_u32(R(29) + 1784);
     R(3) = R(29) + 1784;
     R(12) = gm_u32(R(12) + 20);
@@ -7931,7 +7931,7 @@ static void bh_f3D90(GM_CTX) {
         R(3) = R(4);
         hle_KazanRock_Explode(ctx, base); return;
     }
-    OPhysicsCallback1__15daEnBlockMain_c_80020BF0(ctx, base); return;
+    hle_OPhysicsCallback1__15daEnBlockMain_c(ctx, base); return;
 }
 
 /* 0x80AC3DB0: (by use) calls blockResult, getCtrlPlayer, testFlag; 4 virtual / pointer calls */
@@ -7958,7 +7958,7 @@ static void bh_f3DB0(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(30);
-            BL(0x80AC3E18u, blockResult__15daEnBlockMain_cFv_800212C0);
+            BL(0x80AC3E18u, hle_blockResult__15daEnBlockMain_cFv);
             R(0) = R(3) & 0xFFu;
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
@@ -12011,7 +12011,7 @@ static void wb_f8980(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = R(31);
-    BL(0x80AC89CCu, fn_80020910);
+    BL(0x80AC89CCu, hle_fn_80020910);
 }
 
 /* 0x80AC89F0: (by use) 1 call to the row's own; 1 virtual / pointer call */

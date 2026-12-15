@@ -12961,7 +12961,7 @@ static void rb_create(GM_CTX) {
     gm_set_u32(R(30) + 308, R(0));
     LFS(1, R(30) + AC_POS_Y);
     R(3) = R(30);
-    BL(0x80A9A764u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x80A9A764u, hle_blockInit__15daEnBlockMain_cFf);
     R(0) = 0;
     gm_set_u8(R(30) + 1674, R(0));
     R(3) = R(30);
@@ -12986,7 +12986,7 @@ static void rb_execute(GM_CTX) {
     R(3) = R(31);
     BL(0x80A9A7D8u, hle_fn_3_F7AB0);
     R(3) = R(31);
-    BL(0x80A9A7E0u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x80A9A7E0u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(3) = 1;
 }
 
@@ -13211,7 +13211,7 @@ static void rb_fAB60(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x80A9ABB8u, blockResult__15daEnBlockMain_cFv_800212C0);
+        BL(0x80A9ABB8u, hle_blockResult__15daEnBlockMain_cFv);
         R(0) = R(3) & 0xFFu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
@@ -13277,7 +13277,7 @@ static void rb_fAB60(GM_CTX) {
             R(4) = sp + 24;
             gm_set_u8(sp + 45, R(0));
             gm_set_u8(sp + 46, R(0));
-            BL(0x80A9ACB4u, fn_80022600);
+            BL(0x80A9ACB4u, hle_fn_80022600);
             R(3) = 1;
             return;
         }
@@ -13309,12 +13309,12 @@ static void rb_fAD30(GM_CTX) {
     NV_R(31, R(3));
     R(3) = R(30);
     R(4) = R(31);
-    BL(0x80A9AD5Cu, fn_80022770);
+    BL(0x80A9AD5Cu, hle_fn_80022770);
     R(0) = R(3) & 0xFFu;
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(30);
-        BL(0x80A9AD6Cu, fn_80022390);
+        BL(0x80A9AD6Cu, hle_fn_80022390);
         R(0) = gm_u8(R(30) + 1677);
         R(5) = R(3);
         LFS(0, R(30) + AC_POS_Z);
@@ -13354,11 +13354,11 @@ static void rb_fAD30(GM_CTX) {
             R(3) = R(30);
             R(4) = sp + 24;
             R(6) = 0;
-            BL(0x80A9AE08u, fn_80022780);
+            BL(0x80A9AE08u, hle_fn_80022780);
         } else {
             R(3) = R(30);
             R(4) = sp + 24;
-            BL(0x80A9AE18u, fn_800226D0);
+            BL(0x80A9AE18u, hle_fn_800226D0);
         }
     }
 }
