@@ -74,6 +74,7 @@ cores.
 | course 1-tower | `RT_WARP=0,21,1,1` | 13,986 | 0 |
 | course 4-2 | `RT_WARP=3,1,0,0` | 14,001 | 0 |
 | course, 4 players | `RT_WARP=0,0,0,0 RT_TEST_PLAYERS=4` | 18,048 | 0 |
+| s_stock_1-1, this branch with 90ea254 merged | - | 12,000 | 0 |
 | s_stock_quicksave, all 952 of the three rows | - | 29,892 | 0 |
 | s_stock_1-1, all 952 | - | 20,784 | 0 |
 | d_no_input, all 952 | - | 21,360 | 0 |
@@ -82,6 +83,11 @@ cores.
 "All 952": the three rows' functions together, on the build with all three and 3ea28fb merged.
 "course" is s_stock_to_course and x_mixed's play from 92 s; the goal is s_stock_1-1 to 88 s, then
 `90:004:200000` and a jump every 0.8 s from 92 s.
+
+**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): job
+`dol-yoshi-stack-1`, dol-yoshi at 536bb22 (the three rows with 90ea254; only the handoffs came after):
+qs, goal, d, roy, tower, and seven runs of these rows' own. Its result is
+`_stage6_coordination/ab_queue/results/dol-yoshi-stack-1.txt`; it was still queued when this was written.
 
 **Reach** (`RT_GM_VERIFY=count:` on the goal, no input, five courses and dol-yoshi's runs): **199 of the 302** run, 216
 with the self-test.
@@ -130,12 +136,12 @@ with a StandOnTopCollider, BG_GM. 9 moved out of gm_pf_family.c; 11 natives writ
 never switched on (gm_d_cc.c, gm_d_rail.c) replaced. Tested offline against the PowerPC bodies on 1.7
 million calls over invented memory before any game run.
 
-**Verified** (strict A/B against `RT_GM_VERIFY=orig:<all 302>`; register-exact verify): the stock inputs, the goal and 6 directed runs
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<all 302>`; register-exact verify): the stock inputs, the goal and 7 directed runs
 identical; 199 of 302 reached; self-test `RT_GM_SELFTEST=bgcollision` 9,600 calls, 0 different.
 
 ## DECOMP.md row (draft)
 
-| dol-bg-collision: dBc_c, the tilemaps' drawing, m3d::capture_c and the background renderers, the stage camera, dCc_c / dRail_c (rest), BG_GM, the StandOnTopCollider objects (DOL 0x80043430-0x80156EA0, 6 extents; 9 from gm_pf_family.c) | gm_d_bg_collision.c | 302 | track B, register-exact, structured; offline differential test (1.7 M calls), strict A/B identical (10 inputs), register verify, count 199 / 302, self-test bgcollision | **on** | 2026-12-15 (dol-bg-collision) |
+| dol-bg-collision: dBc_c, the tilemaps' drawing, m3d::capture_c and the background renderers, the stage camera, dCc_c / dRail_c (rest), BG_GM, the StandOnTopCollider objects (DOL 0x80043430-0x80156EA0, 6 extents; 9 from gm_pf_family.c) | gm_d_bg_collision.c | 302 | track B, register-exact, structured; offline differential test (1.7 M calls), strict A/B identical (11 inputs), register verify, count 199 / 302, self-test bgcollision | **on** | 2026-12-15 (dol-bg-collision) |
 
 ## Open items
 
