@@ -11045,7 +11045,7 @@ static void ls_create(GM_CTX) {
         R(6) = 4;
         STFS(sp + 32, 1);
         R(5) = gm_u8(R(29) + 841);
-        BL(0x80A9834Cu, fn_8007D930);
+        BL(0x80A9834Cu, hle_fn_8007D930);
     }
     R(0) = gm_u16(R(29) + FB_PROF_NAME);
     cr_cmp_u(ctx, 0, R(0), 0x150u);
@@ -11062,7 +11062,7 @@ static void ls_create(GM_CTX) {
         FS(0, F(1) - F(0));
         STFS(sp + 36, 0);
         R(5) = gm_u8(R(29) + 841);
-        BL(0x80A9838Cu, fn_8007D930);
+        BL(0x80A9838Cu, hle_fn_8007D930);
     }
     R(3) = 0x80430000u;
     R(3) = gm_u32(D_80429D14);

@@ -876,7 +876,7 @@ static void eg_4af0(GM_CTX) {
     FS(1, F(1) + F(0));
     LFS(2, R(7) + 1812);
     R(5) = 1;
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x80A04B30: (empty; no StateID or vtable here refers to it) (by use) */

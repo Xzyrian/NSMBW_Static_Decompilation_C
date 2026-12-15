@@ -14759,7 +14759,7 @@ static void pk_bubbleTimer(GM_CTX) {
     LFS(2, R(5) + 1552);
     R(5) = 1;
     R(3) = gm_u32(D_80429DD0);
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x80A89298: (by use) no calls */

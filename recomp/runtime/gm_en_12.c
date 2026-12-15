@@ -9223,7 +9223,7 @@ static void mu_create(GM_CTX) {
         R(6) = 1;
         STFS(sp + 8, 1);
         R(5) = gm_u8(R(29) + 841);
-        BL(0x80A64038u, fn_8007D930);
+        BL(0x80A64038u, hle_fn_8007D930);
     }
     R(0) = gm_u16(R(29) + FB_PROF_NAME);
     cr_cmp_u(ctx, 0, R(0), 0xEDu);
@@ -9249,7 +9249,7 @@ static void mu_create(GM_CTX) {
         FS(0, F(1) + F(0));
         STFS(sp + 12, 0);
         R(5) = gm_u8(R(29) + 841);
-        BL(0x80A6408Cu, fn_8007D930);
+        BL(0x80A6408Cu, hle_fn_8007D930);
     }
     R(3) = 0x80430000u;
     R(3) = gm_u32(D_80429D14);

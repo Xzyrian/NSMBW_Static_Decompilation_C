@@ -10072,7 +10072,7 @@ static void gg_create(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(8) = 1;
-    BL(0x807FB954u, fn_8007FB80);
+    BL(0x807FB954u, hle_fn_8007FB80);
     R(0) = gm_u32(R(29) + 1184);
     R(3) = R(29) + 976;
     R(0) = R(0) | 0x800000u;

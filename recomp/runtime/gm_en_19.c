@@ -2898,7 +2898,7 @@ static void zm_create(GM_CTX) {
         R(5) = gm_u8(R(30) + 841);
         R(3) = gm_u32(BG_P);
         R(4) = sp + 20;
-        BL(0x80ACD024u, fn_8007E060);
+        BL(0x80ACD024u, hle_fn_8007E060);
     }
     skip_80ACD024 = 0;
     R(3) = 1;

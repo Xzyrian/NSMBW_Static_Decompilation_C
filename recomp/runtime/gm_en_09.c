@@ -8608,7 +8608,7 @@ static void ejf_execute(GM_CTX) {
             R(3) = gm_u32(R(3) - 25136);
             STFS(sp + 24, 1);
             STFS(sp + 28, 2);
-            BL(0x80A2F6A0u, fn_80078470);
+            BL(0x80A2F6A0u, hle_fn_80078470);
             R(3) = 200;
             BL(0x80A2F6A8u, fn_800B2ED0);
             gm_set_u32(R(29) + 2236, R(3));
@@ -12244,7 +12244,7 @@ static void ejp_33900(GM_CTX) {
         R(4) = 0;
         R(3) = gm_u32(R(3) - 25136);
         LFS(2, R(31) + 1880);
-        BL(0x80A33964u, fn_80078470);
+        BL(0x80A33964u, hle_fn_80078470);
     }
     R(0) = gm_u32(sp + 12);
     if (CMPS(R(0), 0) > 0) {
@@ -12254,7 +12254,7 @@ static void ejp_33900(GM_CTX) {
         R(5) = R(0) & 0xFFu;
         LFS(2, R(31) + 1880);
         R(4) = 1;
-        BL(0x80A3398Cu, fn_80078470);
+        BL(0x80A3398Cu, hle_fn_80078470);
     }
     R(0) = gm_u32(sp + 16);
     if (CMPS(R(0), 0) > 0) {
@@ -12264,7 +12264,7 @@ static void ejp_33900(GM_CTX) {
         R(5) = R(0) & 0xFFu;
         LFS(2, R(31) + 1880);
         R(4) = 2;
-        BL(0x80A339B4u, fn_80078470);
+        BL(0x80A339B4u, hle_fn_80078470);
     }
 }
 

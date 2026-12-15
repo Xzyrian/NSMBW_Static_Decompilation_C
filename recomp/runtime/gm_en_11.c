@@ -12161,7 +12161,7 @@ static void kpn_f4510(GM_CTX) {
     LFS(2, R(3) + 2184);
     R(3) = gm_u32(D_80429DD0);
     R(5) = 1;
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x80A5456C: (by use) no calls */

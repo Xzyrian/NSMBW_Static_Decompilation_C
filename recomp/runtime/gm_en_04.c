@@ -5933,7 +5933,7 @@ static void eca_d64a0(GM_CTX) {
     LFS(1, R(6) + 1740);
     R(5) = 4;
     LFS(2, R(6) + 1744);
-    fn_80078470(ctx, base); return;
+    hle_fn_80078470(ctx, base); return;
 }
 
 /* 0x809D64C0: not read further (by use): no calls; fields + 1660 */
