@@ -643,7 +643,7 @@ static void dm_shootFirework(GM_CTX, gptr self) {
         BL(0x8005C390u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
         return;
     }
-    R(3) = 6; BL(0x8005C39Cu, rndInt__8dGameComFUl_800B2EE0);
+    R(3) = 6; BL(0x8005C39Cu, hle_rndInt__8dGameComFUl);
     R(0) = gm_u8(R(30) + DM_FW_COLOR); R(8) = FW_COLORS; R(5) = sp + 24; R(4) = 0;
     R(3) = R(0) + R(3); R(6) = 0; R(3) += 1; R(7) = 0;
     R(0) = (R(3) << 2) & 0xC; R(3) &= 3; gm_set_u8(R(30) + DM_FW_COLOR, (uint8_t)R(3));
@@ -1129,7 +1129,7 @@ static void dm_setCourseInList(GM_CTX, gptr self) {
             }
         }
         if (take) {
-            NV_R(24, R(24) + 1); R(3) = R(24); BL(0x8005D398u, rndInt__8dGameComFUl_800B2EE0);   /* (0 .. how many so far - 1) */
+            NV_R(24, R(24) + 1); R(3) = R(24); BL(0x8005D398u, hle_rndInt__8dGameComFUl);   /* (0 .. how many so far - 1) */
             dm_insert_move(GM_PASS, "daPyDemoMng_c::setCourseInList", rest, 3, 4, 9, 5, 5, 6);
             R(0) = R(3) << 2; gm_set_u32(R(21) + R(0), R(23));
         }

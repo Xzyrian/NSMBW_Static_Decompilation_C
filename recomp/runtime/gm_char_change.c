@@ -3114,7 +3114,7 @@ static void cb_executeState_PlayerDisp(GM_CTX) {
         return;
     }
     R(3) = gm_u32(R(31) + 728);
-    BL(0x80771394u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x80771394u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80430000u;
         R(4) = 122;
@@ -4855,7 +4855,7 @@ static void cn_dispNumberA(GM_CTX) {
     R(4) = CN_NUM_DIGITS;
     R(5) = gm_u32(R(5) + 628);
     R(3) = R(3) + 680;
-    BL(0x8077311Cu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x8077311Cu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     R(0) = R(31) + 2;
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(30) + R(0);
@@ -4877,7 +4877,7 @@ static void cn_dispNumberB(GM_CTX) {
     R(4) = CN_NUM_DIGITS_B;
     R(5) = gm_u32(R(5) + 628);
     R(3) = R(3) + 688;
-    BL(0x8077319Cu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x8077319Cu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     R(0) = R(31) + 4;
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(30) + R(0);
@@ -4899,7 +4899,7 @@ static void cn_dispNumberC(GM_CTX) {
     R(4) = CN_NUM_DIGITS_C;
     R(5) = gm_u32(R(5) + 628);
     R(3) = R(3) + 684;
-    BL(0x8077321Cu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x8077321Cu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     R(0) = R(31) + 6;
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(30) + R(0);

@@ -2813,7 +2813,7 @@ static void ni_6fb00(GM_CTX) {
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(4);
         R(4) = 21;
-        BL(0x8086FB2Cu, showFukidashi__8dGameComFii_800B3600);
+        BL(0x8086FB2Cu, hle_showFukidashi__8dGameComFii);
         R(0) = 1;
         gm_set_u8(R(31) + 0, (uint8_t)R(0));
     }
@@ -2828,7 +2828,7 @@ static void ni_6fb50(GM_CTX) {
         R(3) = R(4);
         R(4) = 21;
         R(5) = 0;
-        BL(0x8086FB80u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+        BL(0x8086FB80u, hle_hideFukidashiTemporarily__8dGameComFiii);
         R(0) = 0;
         gm_set_u8(R(31) + 0, (uint8_t)R(0));
     }
@@ -2857,7 +2857,7 @@ static void ni_6fbb0(GM_CTX) {
                 R(3) = R(4);
                 R(4) = 21;
                 R(5) = 0;
-                BL(0x8086FC00u, hideFukidashiForLevel__8dGameComFiii_800B3720);
+                BL(0x8086FC00u, hle_hideFukidashiForLevel__8dGameComFiii);
                 R(0) = 0;
                 gm_set_u8(R(31) + 0, (uint8_t)R(0));
                 return;
@@ -4519,10 +4519,10 @@ static void ni_create(GM_CTX) {
     LFS(0, R(29) + AC_POS_Y);
     R(3) = 0x10000u;
     STFS(R(29) + 3580, 0);
-    BL(0x80871944u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80871944u, hle_rndInt__8dGameComFUl);
     st16(base, (R(29) + 3584), R(3));
     R(3) = 0x10000u;
-    BL(0x80871950u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80871950u, hle_rndInt__8dGameComFUl);
     st16(base, (R(29) + 3586), R(3));
     R(3) = R(29);
     BL(0x8087195Cu, hle_fn_2_102980);
@@ -8882,7 +8882,7 @@ static void og_execute(GM_CTX) {
         }
     }
     R(3) = -1;
-    BL(0x808767C4u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x808767C4u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 1;
         R(11) = sp + 352;
@@ -9040,13 +9040,13 @@ static void og_execute(GM_CTX) {
                 if (!skip_34) {
                     if (!skip_30) {
                         LFS(1, R(25) + 64);
-                        BL(0x80876A10u, fn_800B2F10);
+                        BL(0x80876A10u, hle_fn_800B2F10);
                         FS(14, F(25) + F(1));
                         LFS(1, R(25) + 32);
-                        BL(0x80876A1Cu, fn_800B2F10);
+                        BL(0x80876A1Cu, hle_fn_800B2F10);
                         FS(26, F(17) + F(1));
                         LFS(1, R(25) + 24);
-                        BL(0x80876A28u, fn_800B2F10);
+                        BL(0x80876A28u, hle_fn_800B2F10);
                         FS(27, F(20) + F(1));
                         FS(0, F(23) * F(26));
                         STFS(R(22) + 1696, 27);
@@ -9069,7 +9069,7 @@ static void og_execute(GM_CTX) {
                         R(4) = gm_u32(R(22) + 1296);
                         R(0) = R(4) + 1;
                         gm_set_u32(R(22) + 1296, R(0));
-                        BL(0x80876A84u, rndInt__8dGameComFUl_800B2EE0);
+                        BL(0x80876A84u, hle_rndInt__8dGameComFUl);
                         st16(base, (R(19) + 4496), R(3));
                         FS(1, F(15) * F(26));
                         { uint32_t ea_ = sp + 200; FU(0) = ld64(base, ea_); }
@@ -9440,7 +9440,7 @@ static void og_execute(GM_CTX) {
                     if (!skip_38) {
                         if (!skip_36) {
                             LFS(1, R(25) + 24);
-                            BL(0x80876F74u, fn_800B2F10);
+                            BL(0x80876F74u, hle_fn_800B2F10);
                             STFS(R(28) + 1696, 15);
                             FS(0, F(19) + F(1));
                             R(3) = 0x10000u;
@@ -9457,7 +9457,7 @@ static void og_execute(GM_CTX) {
                             R(4) = gm_u32(R(28) + 1296);
                             R(0) = R(4) + 1;
                             gm_set_u32(R(28) + 1296, R(0));
-                            BL(0x80876FB8u, rndInt__8dGameComFUl_800B2EE0);
+                            BL(0x80876FB8u, hle_rndInt__8dGameComFUl);
                             st16(base, (R(22) + 4496), R(3));
                             STFS(R(31) + 9312, 15);
                         }
@@ -9825,7 +9825,7 @@ static void ois_ctor(GM_CTX) {
     gm_set_u32(R(30) + 0, R(4));
     BL(0x808775B4u, hle___ct__9dBg_ctr_cFv);
     R(3) = R(29) + 1708;
-    BL(0x808775BCu, fn_800E3280);
+    BL(0x808775BCu, hle_fn_800E3280);
     NV_R(30, R(29) + 1804);
     R(3) = OIS_MEMBER_VT_2B20;
     gm_set_u32(R(29) + 1796, R(3));

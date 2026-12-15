@@ -1937,7 +1937,7 @@ static void jd_f96A0(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(4) = R(31);
-                    BL(0x80A3982Cu, showFukidashi__8dGameComFii_800B3600);
+                    BL(0x80A3982Cu, hle_showFukidashi__8dGameComFii);
                 }
                 R(4) = 0x80AD0000u;
                 R(3) = sp + 140;
@@ -1945,7 +1945,7 @@ static void jd_f96A0(GM_CTX) {
                 R(4) = sp + 128;
                 R(5) = sp + 84;
                 R(6) = sp + 72;
-                BL(0x80A39848u, checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf_800B3100);
+                BL(0x80A39848u, hle_checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -1965,7 +1965,7 @@ static void jd_f96A0(GM_CTX) {
                         R(3) = gm_u32(R(30) + 296);
                         R(4) = R(31);
                         R(5) = 0;
-                        BL(0x80A39874u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                        BL(0x80A39874u, hle_hideFukidashiTemporarily__8dGameComFiii);
                         R(0) = -1;
                         gm_set_u32(R(30) + 296, R(0));
                     }
@@ -2031,7 +2031,7 @@ static void jd_f96A0(GM_CTX) {
                         STFS(sp + 16, 0);
                         STFS(sp + 20, 3);
                         STFS(sp + 24, 31);
-                        BL(0x80A39988u, checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf_800B3100);
+                        BL(0x80A39988u, hle_checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf);
                         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                         if (!CR_BIT(ctx, 2)) {
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -2073,15 +2073,15 @@ static void jd_f99F0(GM_CTX) {
                 R(3) = R(31);
                 R(4) = R(29);
                 R(5) = 0;
-                BL(0x80A39A4Cu, hideFukidashiForLevel__8dGameComFiii_800B3720);
+                BL(0x80A39A4Cu, hle_hideFukidashiForLevel__8dGameComFiii);
                 R(3) = R(31);
                 R(4) = R(29);
-                BL(0x80A39A58u, hideFukidashiForSession__8dGameComFii_800B3780);
+                BL(0x80A39A58u, hle_hideFukidashiForSession__8dGameComFii);
             } else {
                 R(3) = R(31);
                 R(4) = R(29);
                 R(5) = 0;
-                BL(0x80A39A6Cu, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80A39A6Cu, hle_hideFukidashiTemporarily__8dGameComFiii);
             }
             NV_R(31, R(31) + 1);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 4);
@@ -3584,7 +3584,7 @@ static void jp_hitCallback_Fire(GM_CTX) {
     R(4) = R(29);
     R(6) = (uint32_t)(int8_t)R(0);
     R(5) = 1;
-    BL(0x80A3B5D4u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A3B5D4u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(D_80429D5C));
@@ -3641,7 +3641,7 @@ static void jp_hitCallback_HipAttk(GM_CTX) {
     R(3) = R(30);
     R(4) = R(27);
     R(6) = R(31);
-    BL(0x80A3B6D0u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A3B6D0u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(4) = 0x80AD0000u;
     LFS(1, R(28) + 148);
     LFS(2, R(28) + 144);
@@ -5365,7 +5365,7 @@ static void kth_create(GM_CTX) {
     gm_set_u8(R(3) + 3207, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = 2;
-        BL(0x80A3D634u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x80A3D634u, hle_rndInt__8dGameComFUl);
         R(4) = gm_u8(R(29) + 3201);
         R(5) = R(3) & 0xFFu;
         NV_R(28, 1);
@@ -5382,7 +5382,7 @@ static void kth_create(GM_CTX) {
             CR0(ctx, R(0));
             if (CR_BIT(ctx, 2)) {
                 R(3) = 2;
-                BL(0x80A3D668u, rndInt__8dGameComFUl_800B2EE0);
+                BL(0x80A3D668u, hle_rndInt__8dGameComFUl);
                 R(5) = R(3) & 0xFFu;
             }
             cr_cmp_s(ctx, 0, (int32_t)R(5), 0);
@@ -6069,7 +6069,7 @@ static void kth_callback_E0A0(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = 6;
-                BL(0x80A3E130u, rndInt__8dGameComFUl_800B2EE0);
+                BL(0x80A3E130u, hle_rndInt__8dGameComFUl);
                 R(4) = rotl32(R(3), 5) & 0xFFFFFFE0u;
                 R(0) = R(4) + 16;
                 gm_set_u8(R(31) + 3144, R(0));
@@ -9783,7 +9783,7 @@ static void kr_f2140(GM_CTX) {
     R(4) = R(27);
     R(3) = gm_u32(D_8042A050);
     R(6) = R(31);
-    BL(0x80A421F0u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A421F0u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(5) = 0x80AD0000u;
     R(3) = 0x80AF0000u;
     LFS(0, KR_RO_1FDC);
@@ -10346,7 +10346,7 @@ static void kr_f2B50(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 0);
     R(6) = gm_u8(R(30) + 841);
-    BL(0x80A42BB8u, screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0);
+    BL(0x80A42BB8u, hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(6) = gm_u8(R(30) + 841);
@@ -14733,7 +14733,7 @@ static void krp_initializeState_DieFall(GM_CTX) {
             R(3) = gm_u32(D_8042A050);
             R(4) = R(30);
             LFS(2, D_8042CC8C);
-            BL(0x80A47994u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x80A47994u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         } else {
             cr_cmp_s(ctx, 0, (int32_t)R(6), 50);
             if (CR_BIT(ctx, 2)) {
@@ -14741,7 +14741,7 @@ static void krp_initializeState_DieFall(GM_CTX) {
                 LFS(2, KRP_RO_2254);
                 R(3) = gm_u32(D_8042A050);
                 R(4) = R(30);
-                BL(0x80A479B4u, UnKnownScoreSet__11dScoreMng_cFP8dActor_cUlff_800E23C0);
+                BL(0x80A479B4u, hle_UnKnownScoreSet__11dScoreMng_cFP8dActor_cUlff);
             }
         }
     }

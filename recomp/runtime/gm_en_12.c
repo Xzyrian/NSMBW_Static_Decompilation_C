@@ -1502,7 +1502,7 @@ static void lhb_fB740(GM_CTX) {
         }
         if (!skip_80A5B7B8 && !skip_80A5B7DC && !skip_80A5B7E4) {
             R(3) = 2;
-            BL(0x80A5B7B8u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x80A5B7B8u, hle_rndInt__8dGameComFUl);
         }
         if (!skip_80A5B7DC && !skip_80A5B7E4) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -1606,7 +1606,7 @@ static void lhb_vf2F4(GM_CTX) {
     I2_FN(0x80A5B910u);
     NV_R(31, R(3));
     R(3) = 4;
-    BL(0x80A5B92Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A5B92Cu, hle_rndInt__8dGameComFUl);
     R(4) = 0x80AD0000u;
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = LHB_RO_2BC8;
@@ -10583,7 +10583,7 @@ static void mck_hitCallback_HipAttk(GM_CTX) {
                 LFS(2, D_8042CC8C);
                 R(4) = R(28);
                 R(6) = R(29);
-                BL(0x80A656E0u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+                BL(0x80A656E0u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
             }
             R(0) = 16;
             gm_set_u16(R(31) + 1284, R(0));

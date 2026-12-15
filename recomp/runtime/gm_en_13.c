@@ -3613,7 +3613,7 @@ static void mm_initializeState_Vanish(GM_CTX) {
             R(3) = gm_u32(D_8042A050);
             R(4) = R(29);
             LFS(2, D_8042CC8C);
-            BL(0x80A6CB4Cu, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x80A6CB4Cu, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         }
     }
     R(3) = 0x80AD0000u;
@@ -3776,7 +3776,7 @@ static void mm_initializeState_IceBreak(GM_CTX) {
             R(3) = gm_u32(D_8042A050);
             R(4) = R(31);
             LFS(2, D_8042CC8C);
-            BL(0x80A6CE10u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x80A6CE10u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         }
     }
     LFS(2, R(31) + 1544);
@@ -5114,7 +5114,7 @@ static void ms_create(GM_CTX) {
             cr_cmp_u(ctx, 0, R(0), 0x2u);
             if (CR_BIT(ctx, 2)) {
                 R(3) = 2;
-                BL(0x80A6E5E4u, rndInt__8dGameComFUl_800B2EE0);
+                BL(0x80A6E5E4u, hle_rndInt__8dGameComFUl);
                 gm_set_u8(R(30) + 840, R(3));
             } else {
                 R(3) = R(30);
@@ -5328,7 +5328,7 @@ static void ms_isOutOfView(GM_CTX) {
     R(4) = MS_RO_33E8;
     R(3) = R(3) + 172;
     R(5) = MS_BSS_9110;
-    screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0(ctx, base); return;
+    hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc(ctx, base); return;
 }
 
 /* 0x80A6E950: Normal_VsEnHitCheck (vtable + 0xF4) */
@@ -11874,7 +11874,7 @@ static void ob_create(GM_CTX) {
     R(5) = gm_u32(D_8042A1C8);
     R(3) = gm_u32(D_80429FC8);
     R(5) = gm_u8(R(5) + 4622);
-    BL(0x80A760A4u, fn_800D0520);
+    BL(0x80A760A4u, hle_fn_800D0520);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
     if (CR_BIT(ctx, 2)) {
         R(0) = 3;
@@ -12605,7 +12605,7 @@ static void ob_hitResult(GM_CTX) {
                         R(6) = 3;
                         R(5) = gm_u8(R(5) + 4622);
                         R(7) = gm_u32(R(31) + 2128);
-                        BL(0x80A76B38u, fn_800D0470);
+                        BL(0x80A76B38u, hle_fn_800D0470);
                         R(3) = R(31) + 1332;
                         BL(0x80A76B40u, hle_release__9dBg_ctr_cFv);
                         R(3) = R(31);
@@ -12677,7 +12677,7 @@ static void ob_hitResult(GM_CTX) {
                 R(6) = 0;
                 R(5) = gm_u8(R(5) + 4622);
                 R(7) = gm_u32(R(31) + 2128);
-                BL(0x80A76C38u, fn_800D0470);
+                BL(0x80A76C38u, hle_fn_800D0470);
             }
             R(3) = R(31);
             BL(0x80A76C40u, hle_fn_3_D41C0);
@@ -12860,7 +12860,7 @@ static void ob_hitFromSide(GM_CTX) {
                 R(6) = 0;
                 R(5) = gm_u8(R(5) + 4622);
                 R(7) = gm_u32(R(31) + 2128);
-                BL(0x80A76EDCu, fn_800D0470);
+                BL(0x80A76EDCu, hle_fn_800D0470);
             }
         }
     }
@@ -14433,7 +14433,7 @@ static void op_isOutOfView(GM_CTX) {
     R(3) = sp + 8;
     R(4) = R(7) + 1728;
     R(5) = OP_BSS_96C8;
-    BL(0x80A788C4u, screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0);
+    BL(0x80A788C4u, hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = 1;

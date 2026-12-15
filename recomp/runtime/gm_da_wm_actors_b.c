@@ -10207,7 +10207,7 @@ static void br_vfD8(GM_CTX) {
         { ctx->lr = 0x808FA544u; ppc_call_indirect(ctx, base, ctx->ctr); }
         NV_R(31, (uint32_t)(int16_t)R(3));
         R(3) = 100;
-        BL(0x808FA550u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x808FA550u, hle_rndInt__8dGameComFUl);
         R(0) = R(31) - R(3);
         R(3) = R(31) | ~R(3);
         R(0) = rotl32(R(0), 31) & 0x7FFFFFFFu;
@@ -11285,7 +11285,7 @@ static void di_processCutsceneCommand(GM_CTX) {
                 BL(0x808FB7ACu, hle_fn_2_18E7E0);
                 break;
             case 0x808FB7B0u:
-                BL(0x808FB7B4u, _Z32CheckIfContinueShouldBeActivatedv_800B52F0);
+                BL(0x808FB7B4u, hle__Z32CheckIfContinueShouldBeActivatedv);
                 if (CMPS(R(3), 0) == 0) {
                     R(3) = gm_u32(R(28) - 24148);
                     BL(0x808FB7C4u, hle_fn_80101630);
@@ -11343,7 +11343,7 @@ static void di_processCutsceneCommand(GM_CTX) {
             case 0x808FB874u:
                 R(0) = 0;
                 gm_set_u32(R(3) + 420, R(0));
-                BL(0x808FB880u, _Z32CheckIfContinueShouldBeActivatedv_800B52F0);
+                BL(0x808FB880u, hle__Z32CheckIfContinueShouldBeActivatedv);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(27);
                     BL(0x808FB890u, hle_fn_80101630);
@@ -11773,7 +11773,7 @@ static void di_18e5b0(GM_CTX) {
     } else {
         R(0) = gm_u8(R(3) + 432);
         if (CMPS(R(0), 0) == 0) {
-            BL(0x808FBDA0u, _Z32CheckIfContinueShouldBeActivatedv_800B52F0);
+            BL(0x808FBDA0u, hle__Z32CheckIfContinueShouldBeActivatedv);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = 0x80430000u;
                 R(4) = 5;

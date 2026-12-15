@@ -18069,7 +18069,7 @@ static void py_executeState_Balloon(GM_CTX) {
         } else {
             gm_set_u32(R(31) + PL_SUBSTATE, R(29));
             R(3) = 5;
-            BL(0x80138B78u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x80138B78u, hle_rndInt__8dGameComFUl);
             R(0) = (uint32_t)((int32_t)R(3) * 30);
             gm_set_u32(R(31) + PL_SUBSTATE_TIMER, R(0));
             return;
@@ -19662,7 +19662,7 @@ static void py_initializeState_CarryPlayer(GM_CTX) {
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(4) = 8;
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x8013A520u, hideFukidashiForSession__8dGameComFii_800B3780);
+            BL(0x8013A520u, hle_hideFukidashiForSession__8dGameComFii);
             return;
         }
     }
@@ -21398,7 +21398,7 @@ static void py_setPropelAction(GM_CTX) {
                         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                         R(4) = 1;
                         R(3) = (uint32_t)(int8_t)R(3);
-                        BL(0x8013C310u, hideFukidashiForSession__8dGameComFii_800B3780);
+                        BL(0x8013C310u, hle_hideFukidashiForSession__8dGameComFii);
                     }
                 }
                 R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -25044,7 +25044,7 @@ static void py_executeDemoGoal_Run(GM_CTX) {
             R(0) = gm_u32(R(3) + PL_GOAL_TOUCH_ORDER);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
             if (!CR_BIT(ctx, 0)) {
-                BL(0x8013FFD8u, rnd__8dGameComFv_800B2F00);
+                BL(0x8013FFD8u, hle_rnd__8dGameComFv);
                 LFS(0, F_0_5);
                 cr_fcmp(ctx, 0, F(1), F(0));
                 if (CR_BIT(ctx, 0)) {
@@ -31464,7 +31464,7 @@ static void py_setPowerup(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80146874u, FUN_800b37b0__8dGameComFii_800B37B0);
+                BL(0x80146874u, hle_FUN_800b37b0__8dGameComFii);
             }
             R(0) = 0;
             gm_set_u32(R(31) + 10840, R(0));
@@ -32274,7 +32274,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                     R(4) = 1;
                     R(5) = 0;
                     R(3) = (uint32_t)(int8_t)R(3);
-                    BL(0x80147A34u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                    BL(0x80147A34u, hle_hideFukidashiTemporarily__8dGameComFiii);
                     return;
                 }
             }
@@ -32283,14 +32283,14 @@ static void py_managePropelFukidashi(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147A68u, showFukidashi__8dGameComFii_800B3600);
+                BL(0x80147A68u, hle_showFukidashi__8dGameComFii);
                 return;
             } else {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(5) = 0;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147A54u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80147A54u, hle_hideFukidashiTemporarily__8dGameComFiii);
                 return;
             }
         } else {
@@ -32359,7 +32359,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                 R(4) = 8;
                 R(5) = 0;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147964u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80147964u, hle_hideFukidashiTemporarily__8dGameComFiii);
             }
             cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
             if (!CR_BIT(ctx, 2)) {
@@ -32371,7 +32371,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                 R(4) = 8;
                 R(3) = (uint32_t)(int8_t)R(3);
                 R(5) = 0;
-                BL(0x80147988u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80147988u, hle_hideFukidashiTemporarily__8dGameComFiii);
                 return;
             }
         } else {
@@ -32384,7 +32384,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                 gm_set_u32(R(31) + 10840, R(0));
                 R(4) = 8;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147938u, showFukidashi__8dGameComFii_800B3600);
+                BL(0x80147938u, hle_showFukidashi__8dGameComFii);
                 R(0) = 240;
                 gm_set_u32(R(31) + 10844, R(0));
                 return;

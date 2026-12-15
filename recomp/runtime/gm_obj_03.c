@@ -4274,7 +4274,7 @@ static void cbk_initializeState_DemoCatch(GM_CTX) {
     R(4) = R(30);
     R(6) = (int8_t)R(0);
     R(5) = 5;
-    BL(0x807DA28Cu, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x807DA28Cu, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(0) = 1;
     gm_set_u32(R(30) + 864, R(0));
     R(4) = R(30);
@@ -5248,7 +5248,7 @@ static void kd1_db380(GM_CTX) {
     gm_set_u32(sp + 24, R(5));
     gm_set_u32(sp + 28, R(4));
     gm_set_u32(sp + 32, R(0));
-    BL(0x807DB3D0u, fn_800B30C0);
+    BL(0x807DB3D0u, hle_fn_800B30C0);
     R(5) = gm_u32(R(31) + 1096);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 25244);
@@ -11220,7 +11220,7 @@ static void ck_e26d0(GM_CTX) {
     R(3) = gm_u32(R(3) - 24496);
     R(5) = 5;
     LFS(1, F_16_68F4);
-    ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0(ctx, base); return;
+    hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff(ctx, base); return;
 }
 
 /* 0x807E2714: (empty; no StateID or vtable here refers to it) (by use) */

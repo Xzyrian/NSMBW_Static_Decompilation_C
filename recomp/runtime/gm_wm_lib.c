@@ -1511,7 +1511,7 @@ static void wl_rndPick(GM_CTX) {
         BL(0x800FCCE0u, hle_fn_800FCE60);
         R(0) = R(28) & 0xFFu; NV_R(29, R(3)); NV_R(31, R(30) + R(0));
         for (;;) {
-            R(3) = R(29); BL(0x800FCCF4u, rndInt__8dGameComFUl_800B2EE0);
+            R(3) = R(29); BL(0x800FCCF4u, hle_rndInt__8dGameComFUl);
             R(4) = R(3); R(3) = R(28); BL(0x800FCD00u, hle_fn_800FCF30);
             R(0) = gm_u8(R(31) + INFO_RND_PREV);
             int again = CMPS(R(3), R(0)) == 0;

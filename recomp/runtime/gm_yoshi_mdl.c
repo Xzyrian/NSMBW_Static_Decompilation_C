@@ -494,7 +494,7 @@ static void ym_createMdl(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x800FE724u; ppc_call_indirect(ctx, base, ctx->ctr); }
     LFS(1, F_60);
-    BL(0x800FE72Cu, fn_800B2F10);
+    BL(0x800FE72Cu, hle_fn_800B2F10);
     LFS(0, F_3);
     FS(0, F(0) + F(1));
     FU(0) = fctiw_bits(F(0), 1);
@@ -627,7 +627,7 @@ static void ym_play(GM_CTX) {
         BL(0x800FE974u, hle_isEntryAnimationDone__Q23m3d11anmTexPat_cFv);
         if (CMPS(R(3), 0) != 0) {
             LFS(1, F_60);
-            BL(0x800FE984u, fn_800B2F10);
+            BL(0x800FE984u, hle_fn_800B2F10);
             LFS(0, F_3);
             R(3) = R(31) + YM_544;
             R(4) = 0;

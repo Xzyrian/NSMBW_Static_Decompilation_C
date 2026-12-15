@@ -12274,7 +12274,7 @@ static void str_create(GM_CTX) {
     }
     if (CMPS(R(4), 15) == 0) {
         R(3) = 7;
-        BL(0x808AA4B4u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x808AA4B4u, hle_rndInt__8dGameComFUl);
         gm_set_u32(R(30) + 2268, R(3));
     } else {
         R(0) = rotl32(R(4), 2) & 0xFFFFFFFCu;
@@ -12941,7 +12941,7 @@ static void str_aaf60(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
     R(3) = 101;
-    BL(0x808AAF80u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x808AAF80u, hle_rndInt__8dGameComFUl);
     R(0) = gm_u32(R(30) + 2280);
     NV_R(31, ld16(base, (R(30) + 2298)));
     if (CMPS(R(0), 4) == 0) {

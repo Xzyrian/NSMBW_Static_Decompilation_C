@@ -608,7 +608,7 @@ static void co_preExecute(GM_CTX) {
         R(3) = 0;
     } else {
         R(3) = -1;
-        BL(0x80774698u, isGameStop__8dGameComFUl_800B3B50);
+        BL(0x80774698u, hle_isGameStop__8dGameComFUl);
         R(0) = cntlzw(R(3));
         R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
     }
@@ -1069,7 +1069,7 @@ static void co_executeState_Initial(GM_CTX) {
         for (;;) {
             R(3) = R(24);
             R(4) = R(23);
-            BL(0x80774E54u, fn_800B4F40);
+            BL(0x80774E54u, hle_fn_800B4F40);
             gm_set_u32(R(26) + 1148, R(24));
             cr_cmp_s(ctx, 0, (int32_t)R(3), 42);
             NV_R(22, R(3));
@@ -1399,7 +1399,7 @@ static void co_executeState_KeyWait(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x8077536Cu, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x8077536Cu, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + CO_STATE);
         R(3) = R(31) + CO_STATE;
@@ -2307,7 +2307,7 @@ static void cs_preExecute(GM_CTX) {
         R(3) = 0;
     } else {
         R(3) = -1;
-        BL(0x807763B8u, isGameStop__8dGameComFUl_800B3B50);
+        BL(0x807763B8u, hle_isGameStop__8dGameComFUl);
         R(0) = cntlzw(R(3));
         R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
     }
@@ -2670,7 +2670,7 @@ static void cd_preExecute(GM_CTX) {
         R(3) = 0;
     } else {
         R(3) = -1;
-        BL(0x80776A18u, isGameStop__8dGameComFUl_800B3B50);
+        BL(0x80776A18u, hle_isGameStop__8dGameComFUl);
         R(0) = cntlzw(R(3));
         R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
     }
@@ -3699,7 +3699,7 @@ static void ct_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x80777B48u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x80777B48u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -3868,7 +3868,7 @@ static void ct_dispContinues(GM_CTX) {
             R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
             R(4) = R(28) + R(0);
             R(4) = gm_u32(R(4) + 644);
-            BL(0x80777E3Cu, InsertIntIntoTextBox1_800B3BE0);
+            BL(0x80777E3Cu, hle_InsertIntIntoTextBox1);
         }
         NV_R(29, R(29) + 1);
         NV_R(30, R(30) + 4);
@@ -3896,7 +3896,7 @@ static void ct_dispRests(GM_CTX) {
             R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
             R(4) = R(28) + R(0);
             R(4) = gm_u32(R(4) + 644);
-            BL(0x80777ECCu, InsertIntIntoTextBox1_800B3BE0);
+            BL(0x80777ECCu, hle_InsertIntIntoTextBox1);
         }
         NV_R(29, R(29) + 1);
         NV_R(30, R(30) + 4);
@@ -3930,7 +3930,7 @@ static void ct_readPlayers(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         R(0) = gm_u32(R(31) + R(0));
         gm_set_u32(R(27) + 696, R(0));
-        BL(0x80777F6Cu, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x80777F6Cu, hle_PlayerEnterCheck__8dGameComFi);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         int skip_9 = 0;
         if (!CR_BIT(ctx, 2)) {
@@ -4034,7 +4034,7 @@ static void ct_effects(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = sp + 8;
         R(4) = sp + 20;
-        BL(0x8077810Cu, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+        BL(0x8077810Cu, hle_CrapUpPositions__FP7Point3dPC7Point3d);
         LFS(2, sp + 8);
         LFS(1, sp + 12);
         R(4) = CT_DATA_076C;
@@ -4051,7 +4051,7 @@ static void ct_effects(GM_CTX) {
     } else {
         R(3) = sp + 20;
         R(4) = 0;
-        BL(0x80778154u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+        BL(0x80778154u, hle_GetPosForLayoutEffect__FP7Point3db);
         R(5) = sp + 20;
         R(3) = CT_DATA_076C;
         R(4) = 0;
@@ -5569,7 +5569,7 @@ static void cc_initLayout(GM_CTX) {
     R(4) = R(31) + 712;
     R(5) = 99;
     BL(0x80779B20u, strncat_802E1A68);
-    BL(0x80779B24u, fn_800B4600);
+    BL(0x80779B24u, hle_fn_800B4600);
     R(0) = R(3) & 0xFFu;
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
     int skip_14 = 0;
@@ -5642,7 +5642,7 @@ static void cc_initLayout(GM_CTX) {
     R(12) = gm_u32(R(12) + 20);
     ctx->ctr = R(12);
     { ctx->lr = 0x80779BD4u; ppc_call_indirect(ctx, base, ctx->ctr); }
-    BL(0x80779BD8u, fn_800B4600);
+    BL(0x80779BD8u, hle_fn_800B4600);
     R(0) = R(3) & 0xFFu;
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
     int skip_18 = 0;
@@ -5815,7 +5815,7 @@ static void cc_effectPos(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80779E38u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x80779E38u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(12) = gm_u32(R(29) + 520);
     R(3) = R(29) + 520;
     R(6) = sp + 8;
@@ -6620,7 +6620,7 @@ static void sm_preExecute(GM_CTX) {
         R(3) = 0;
     } else {
         R(3) = -1;
-        BL(0x8077ACC8u, isGameStop__8dGameComFUl_800B3B50);
+        BL(0x8077ACC8u, hle_isGameStop__8dGameComFUl);
         R(0) = cntlzw(R(3));
         R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
     }
@@ -6693,7 +6693,7 @@ static void sm_setCursor(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 584);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x8077ADF0: dCourseSelectMenu_c::initializeState_InitWait (its StateID's, sinit) */
@@ -6895,7 +6895,7 @@ static void sm_executeState_PauseDisp(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = 0;
-        BL(0x8077B138u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+        BL(0x8077B138u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0x80430000u;
             R(4) = 2304;
@@ -7704,7 +7704,7 @@ static void tu_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x8077BFE8u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x8077BFE8u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -7812,7 +7812,7 @@ static void tu_effectPos(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x8077C1B8u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x8077C1B8u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(12) = gm_u32(R(29) + 524);
     R(3) = R(29) + 524;
     R(6) = sp + 8;

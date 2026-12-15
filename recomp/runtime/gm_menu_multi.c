@@ -1062,7 +1062,7 @@ static void mcs_dispPlayers(GM_CTX) {
         NV_R(27, gm_u32(R(29) + 0));
         R(3) = R(27);
         BL(0x807997A8u, hle_getPlayerIndex__9daPyMng_cF13PLAYER_TYPE_e);
-        BL(0x807997ACu, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x807997ACu, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             R(0) = rotl32(R(27), 2) & 0xFFFFFFFCu;
             NV_R(30, R(30) + 1);
@@ -1132,7 +1132,7 @@ static void mcs_dispPlayers(GM_CTX) {
         NV_R(28, gm_u32(R(30) + 0));
         R(3) = R(28);
         BL(0x807998B0u, hle_getPlayerIndex__9daPyMng_cF13PLAYER_TYPE_e);
-        BL(0x807998B4u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x807998B4u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             R(0) = gm_u32(R(29) + 0);
             if (CMPS(R(0), 35) != 0) {
@@ -2166,7 +2166,7 @@ static void mcs_finalizeState_DispWait(GM_CTX) {
         gm_set_u32(sp + 8, R(4));
         R(4) = R(27) + R(0);
         R(4) = gm_u32(R(4) + 1036);
-        BL(0x8079A844u, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x8079A844u, hle_InsertIntIntoTextBox1);
         NV_R(28, R(28) + 1);
         NV_R(30, R(30) + 4);
         if (CMPS(R(28), 4) >= 0) break;
@@ -2741,7 +2741,7 @@ static void mcs_executeState_keyWait(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x8079B170u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x8079B170u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0x80430000u;
         R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
@@ -2784,7 +2784,7 @@ static void mcs_executeState_SuccessionKeyWait(GM_CTX) {
     NV_R(29, R(3));
     R(3) = 0;
     NV_R(30, gm_u32(GAMEKEY_P));
-    BL(0x8079B234u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x8079B234u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0x80430000u;
         R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
@@ -3011,7 +3011,7 @@ static void mcs_initializeState_WorldSelect(GM_CTX) {
     R(3) = gm_u32(R(3) + 1032);
     R(4) = 2;
     R(5) = 0;
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x8079B610: dMultiCourseSelect_c::executeState_WorldSelect (its StateID's, sinit) */
@@ -3026,7 +3026,7 @@ static void mcs_executeState_WorldSelect(GM_CTX) {
     R(0) = R(0) & 0xFu;
     gm_set_u32(R(3) + 1288, R(0));
     R(3) = 0;
-    BL(0x8079B654u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x8079B654u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0x80430000u;
         R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
@@ -3109,7 +3109,7 @@ static void mcs_initializeState_SuccessionWorldSelect(GM_CTX) {
     R(3) = gm_u32(R(3) + 1032);
     R(4) = 2;
     R(5) = 0;
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x8079B7A0: dMultiCourseSelect_c::executeState_SuccessionWorldSelect (its StateID's, sinit) */
@@ -3120,7 +3120,7 @@ static void mcs_executeState_SuccessionWorldSelect(GM_CTX) {
     R(3) = 0;
     NV_R(30, MCS_BSS_3E80);
     NV_R(29, gm_u32(GAMEKEY_P));
-    BL(0x8079B7D4u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x8079B7D4u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0x80430000u;
         R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
@@ -5634,7 +5634,7 @@ static void mcc_setup(GM_CTX) {
         BL(0x8079E160u, hle_fn_2_30470);
         R(3) = gm_u32(R(29) + 684);
         R(4) = gm_u32(R(29) + 688);
-        BL(0x8079E16Cu, fn_800B4F40);
+        BL(0x8079E16Cu, hle_fn_800B4F40);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 20);
         NV_R(30, R(3));
         if (CR_BIT(ctx, 0)) {
@@ -5860,7 +5860,7 @@ static void mcc_cursor(GM_CTX) {
             R(3) = gm_u32(R(3) + 644);
             R(4) = 1;
             R(5) = 0;
-            BL(0x8079E4E4u, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+            BL(0x8079E4E4u, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
         }
         R(0) = gm_u32(R(31) + 676);
         if (CMPS(R(0), 2) == 0) {
@@ -5912,7 +5912,7 @@ static void mcc_effect(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x8079E5C0u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x8079E5C0u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(5) = sp + 8;
     R(3) = MCC_DATA_ACC8;
     R(4) = 0;
@@ -6087,7 +6087,7 @@ static void mcc_finalizeState_OnAnimeEndWait(GM_CTX) {
     R(5) = 0;
     NV_R(31, R(3));
     R(3) = gm_u32(R(3) + 644);
-    BL(0x8079E874u, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+    BL(0x8079E874u, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
     R(3) = 1;
     R(0) = 0;
     gm_set_u8(R(31) + 658, (uint8_t)R(3));
@@ -6163,7 +6163,7 @@ static void mcc_finalizeState_PauseAnimeEndWait(GM_CTX) {
             R(3) = gm_u32(R(3) + 644);
             R(4) = 1;
             R(5) = 0;
-            BL(0x8079E9FCu, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+            BL(0x8079E9FCu, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
         }
     }
     R(0) = 0;
@@ -7376,7 +7376,7 @@ static void np_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x8079FEA8u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x8079FEA8u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -7607,7 +7607,7 @@ static void np_placePlayers(GM_CTX) {
                     STFS(sp + 84, 1);
                     STFS(sp + 88, 0);
                     STFS(sp + 92, 29);
-                    BL(0x807A0588u, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+                    BL(0x807A0588u, hle_CrapUpPositions__FP7Point3dPC7Point3d);
                     LFS(2, sp + 36);
                     R(0) = rotl32(R(28), 2) & 0xFFFFFFFCu;
                     LFS(1, sp + 40);
@@ -7684,7 +7684,7 @@ static void np_placePlayers(GM_CTX) {
     STFS(sp + 60, 2);
     STFS(sp + 64, 1);
     STFS(sp + 68, 0);
-    BL(0x807A06A4u, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+    BL(0x807A06A4u, hle_CrapUpPositions__FP7Point3dPC7Point3d);
     LFS(3, sp + 24);
     R(0) = 2;
     LFS(0, sp + 28);
@@ -7983,7 +7983,7 @@ static void np_placeSlots(GM_CTX) {
             gm_set_u32(sp + 76, R(0));
             STFS(sp + 20, 1);
             STFS(sp + 24, 0);
-            BL(0x807A0B64u, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+            BL(0x807A0B64u, hle_CrapUpPositions__FP7Point3dPC7Point3d);
             LFS(2, sp + 8);
             LFS(1, sp + 12);
             LFS(0, sp + 16);
@@ -8143,7 +8143,7 @@ static void np_cancelPressed(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x807A0DB0u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x807A0DB0u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 1;
         return;
@@ -8482,7 +8482,7 @@ static void np_executeState_InfoOnStageAnimeEndWait(GM_CTX) {
             { ctx->lr = 0x807A1430u; ppc_call_indirect(ctx, base, ctx->ctr); }
             if (CMPS(R(3), 0) == 0) {
                 R(3) = R(27);
-                BL(0x807A1440u, PlayerEnterCheck__8dGameComFi_800B4710);
+                BL(0x807A1440u, hle_PlayerEnterCheck__8dGameComFi);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = 0x80430000u;
                     R(4) = R(27);
@@ -8818,7 +8818,7 @@ static void np_initializeState_ButtonSelect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 1556);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x807A1D40: dNumberOfPeopleChange_c::finalizeState_ButtonSelect (its StateID's, sinit) */

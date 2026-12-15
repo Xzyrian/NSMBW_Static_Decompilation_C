@@ -795,7 +795,7 @@ static void py_incCoin(GM_CTX, uint32_t p) {
             if (life) { R(3) = R(27); R(5) = R(29); R(4) = 1; ctx->lr = 0x800603CCu; py_addRest(GM_PASS, R(3), R(4), R(5)); }
             else {                              /* (flag 4 clear: the 1-up as points) */
                 R(3) = gm_u32(SCORE_MNG_P); R(5) = R(27); R(6) = R(28); R(4) = 8;
-                BL(0x800603B8u, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+                BL(0x800603B8u, hle_fn_800e25a0__11dScoreMng_cFUlii);
             }
         }
         NV_R(27, R(27) + 1); NV_R(30, R(30) + 4);
@@ -1311,7 +1311,7 @@ static void py_createCourseInit(GM_CTX) {
         /* a random key per player (key[4] at sp + 24) ... */
         NV_FL(31, ldfs(base, F_KEY_BIAS)); NV_R(29, sp + 24);
         for (NV_R(28, 0);;) {
-            BL(0x8005F170u, rnd__8dGameComFv_800B2F00);                   /* (f1: 0..1) */
+            BL(0x8005F170u, hle_rnd__8dGameComFv);                   /* (f1: 0..1) */
             ctx->f[0].d = ctx->ps1[0] = frsp(ctx->f[31].d + ctx->f[1].d);
             NV_R(28, R(28) + 1);
             int more = CMPS(R(28), 4) < 0;

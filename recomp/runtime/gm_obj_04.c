@@ -6604,7 +6604,7 @@ static void fl_create(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EB228u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EB228u, hle_set__10dFlagMgr_cFUcibbbUi);
         }
         R(3) = 0x80430000u;
         R(4) = gm_u8(D_80429D18);
@@ -6618,7 +6618,7 @@ static void fl_create(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EB260u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EB260u, hle_set__10dFlagMgr_cFUcibbbUi);
         }
     }
     R(3) = R(30);
@@ -6807,7 +6807,7 @@ static void fl_executeState_Swich4andMove(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EB570u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EB570u, hle_set__10dFlagMgr_cFUcibbbUi);
         } else {
             R(4) = gm_u8(R(29) + 1004);
             R(3) = R(8);
@@ -6816,7 +6816,7 @@ static void fl_executeState_Swich4andMove(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EB594u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EB594u, hle_set__10dFlagMgr_cFUcibbbUi);
         }
         if (CMPS(R(28), 0) != 0) {
             return;
@@ -6843,7 +6843,7 @@ static void fl_executeState_Swich4andMove(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x807EB5F0u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x807EB5F0u, hle_set__10dFlagMgr_cFUcibbbUi);
             } else {
                 R(4) = gm_u8(R(29) + 1004);
                 R(3) = R(8);
@@ -6852,7 +6852,7 @@ static void fl_executeState_Swich4andMove(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x807EB614u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x807EB614u, hle_set__10dFlagMgr_cFUcibbbUi);
             }
         }
     }
@@ -6908,7 +6908,7 @@ static void fl_executeState_Swich4orMove(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EB6F8u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EB6F8u, hle_set__10dFlagMgr_cFUcibbbUi);
         } else {
             R(4) = gm_u8(R(30) + 1004);
             R(3) = R(8);
@@ -6917,7 +6917,7 @@ static void fl_executeState_Swich4orMove(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EB71Cu, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EB71Cu, hle_set__10dFlagMgr_cFUcibbbUi);
         }
         if (CMPS(R(29), 0) != 0) {
             return;
@@ -6944,7 +6944,7 @@ static void fl_executeState_Swich4orMove(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x807EB778u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x807EB778u, hle_set__10dFlagMgr_cFUcibbbUi);
             } else {
                 R(4) = gm_u8(R(30) + 1004);
                 R(3) = R(8);
@@ -6953,7 +6953,7 @@ static void fl_executeState_Swich4orMove(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x807EB79Cu, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x807EB79Cu, hle_set__10dFlagMgr_cFUcibbbUi);
             }
         }
     }
@@ -7014,7 +7014,7 @@ static void fl_executeState_RandSwichMove(GM_CTX) {
     gm_set_u32(R(31) + 988, R(26));
     R(3) = 4;
     gm_set_u32(R(31) + 984, R(27));
-    BL(0x807EB878u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x807EB878u, hle_rndInt__8dGameComFUl);
     R(8) = gm_u8(R(31) + 1005);
     R(4) = gm_u8(R(31) + 1006);
     cr_cmp_u(ctx, 0, R(8), 0xFFu);
@@ -7068,7 +7068,7 @@ static void fl_executeState_RandSwichMove(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x807EB930u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+        BL(0x807EB930u, hle_set__10dFlagMgr_cFUcibbbUi);
     } else {
         R(3) = 0x80430000u;
         R(4) = R(7) & 0xFFu;
@@ -7078,7 +7078,7 @@ static void fl_executeState_RandSwichMove(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x807EB958u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+        BL(0x807EB958u, hle_set__10dFlagMgr_cFUcibbbUi);
     }
     if (CMPS(R(30), 0) != 0) {
         R(11) = sp + 32;
@@ -7179,7 +7179,7 @@ static void fl_executeState_ChngeSwichMove(GM_CTX) {
             R(6) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EBAB8u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EBAB8u, hle_set__10dFlagMgr_cFUcibbbUi);
         } else {
             R(0) = ld16(base, (R(24) + 996));
             R(3) = R(28);
@@ -7189,7 +7189,7 @@ static void fl_executeState_ChngeSwichMove(GM_CTX) {
             R(6) = 1;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EBAE0u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EBAE0u, hle_set__10dFlagMgr_cFUcibbbUi);
         }
         if (CMPS(R(30), 0) != 0) {
             R(11) = sp + 48;
@@ -7219,7 +7219,7 @@ static void fl_executeState_ChngeSwichMove(GM_CTX) {
                 R(6) = 1;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x807EBB40u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x807EBB40u, hle_set__10dFlagMgr_cFUcibbbUi);
             } else {
                 R(0) = ld16(base, (R(24) + 996));
                 R(3) = R(28);
@@ -7229,7 +7229,7 @@ static void fl_executeState_ChngeSwichMove(GM_CTX) {
                 R(6) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x807EBB68u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x807EBB68u, hle_set__10dFlagMgr_cFUcibbbUi);
             }
         }
     }
@@ -7592,7 +7592,7 @@ static void fl_executeState_IfSwichMove(GM_CTX) {
                     R(7) = 0;
                     R(8) = 0;
                     R(9) = 0;
-                    BL(0x807EC118u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                    BL(0x807EC118u, hle_set__10dFlagMgr_cFUcibbbUi);
                 }
             } else {
                 R(0) = R(4) | R(5);
@@ -7604,7 +7604,7 @@ static void fl_executeState_IfSwichMove(GM_CTX) {
                     R(7) = 0;
                     R(8) = 0;
                     R(9) = 0;
-                    BL(0x807EC140u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                    BL(0x807EC140u, hle_set__10dFlagMgr_cFUcibbbUi);
                 }
             }
         }
@@ -7627,7 +7627,7 @@ static void fl_executeState_IfSwichMove(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EC098u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EC098u, hle_set__10dFlagMgr_cFUcibbbUi);
             R(8) = 1;
             skip_16 = 1;
         }
@@ -7642,7 +7642,7 @@ static void fl_executeState_IfSwichMove(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x807EC0C4u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x807EC0C4u, hle_set__10dFlagMgr_cFUcibbbUi);
             R(8) = 1;
         }
     }
@@ -7720,7 +7720,7 @@ static void fl_executeState_RenzokuOnMove(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x807EC244u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+        BL(0x807EC244u, hle_set__10dFlagMgr_cFUcibbbUi);
         R(3) = gm_u8(R(31) + 1003);
         R(0) = gm_u8(R(31) + 1004);
         R(3) = R(3) + 1;
@@ -7776,7 +7776,7 @@ static void fl_executeState_RenzokuOnMove(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x807EC314u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+        BL(0x807EC314u, hle_set__10dFlagMgr_cFUcibbbUi);
         R(3) = gm_u8(R(31) + 1003);
         R(0) = gm_u8(R(31) + 1004);
         R(3) = R(3) + 1;

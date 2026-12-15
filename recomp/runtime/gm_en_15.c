@@ -6191,7 +6191,7 @@ static void rr_f3050(GM_CTX) {
     R(8) = 1;
     R(4) = R(0) & 0xFFu;
     R(9) = 0;
-    set__10dFlagMgr_cFUcibbbUi_800E41C0(ctx, base); return;
+    hle_set__10dFlagMgr_cFUcibbbUi(ctx, base); return;
 }
 
 /* 0x80A93080: initializeState_Wait (daEnRedRing_c::StateID_Wait) */
@@ -7055,7 +7055,7 @@ static void rc_f3EE0(GM_CTX) {
             R(4) = gm_u8(R(29) + 1656);
             R(3) = sp + 24;
             R(4) = (uint32_t)(int8_t)R(4);
-            BL(0x80A93FECu, fn_800B3510);
+            BL(0x80A93FECu, hle_fn_800B3510);
         } else {
             R(0) = R(3) - 1;
             R(5) = gm_u8(R(29) + 1656);
@@ -7065,7 +7065,7 @@ static void rc_f3EE0(GM_CTX) {
             R(3) = sp + 24;
             R(5) = (uint32_t)(int8_t)R(5);
             R(6) = 0;
-            BL(0x80A94014u, CreateSmallScore__8dGameComFRC7mVec3_ciib_800B3540);
+            BL(0x80A94014u, hle_CreateSmallScore__8dGameComFRC7mVec3_ciib);
         }
         R(4) = gm_u8(R(29) + 1656);
         R(3) = 100;
@@ -7529,7 +7529,7 @@ static void rc_executeState_GetDemo(GM_CTX) {
                     CR0(ctx, R(0));
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(7);
-                        BL(0x80A94754u, findLowestFlagInSet__10dFlagMgr_cFUiUl_800E4470);
+                        BL(0x80A94754u, hle_findLowestFlagInSet__10dFlagMgr_cFUiUl);
                         R(5) = R(3) & 0xFFu;
                         NV_R(30, R(3));
                         cr_cmp_u(ctx, 0, R(5), 0xFFu);
@@ -8524,7 +8524,7 @@ static void rmc_f58D0(GM_CTX) {
         R(3) = R(30);
         R(4) = 15;
         gm_set_u32(R(28) + 2900, R(30));
-        BL(0x80A959B0u, showFukidashi__8dGameComFii_800B3600);
+        BL(0x80A959B0u, hle_showFukidashi__8dGameComFii);
     }
 }
 
@@ -9316,7 +9316,7 @@ static void rmc_f6590(GM_CTX) {
         R(4) = RMC_RO_4058;
         LFS(1, RMC_RO_4064);
         LFS(2, RMC_RO_4068);
-        BL(0x80A965C4u, fn_800B3980);
+        BL(0x80A965C4u, hle_fn_800B3980);
         R(3) = (uint32_t)(int16_t)R(3);
         R(0) = 0x43300000u;
         R(3) = R(3) ^ 0x80000000u;
@@ -9706,7 +9706,7 @@ static void rmc_executeState_Control(GM_CTX) {
         R(3) = gm_u32(R(30) + 2900);
         R(4) = 15;
         R(5) = 60;
-        BL(0x80A96BB0u, hideFukidashiForLevel__8dGameComFiii_800B3720);
+        BL(0x80A96BB0u, hle_hideFukidashiForLevel__8dGameComFiii);
         R(0) = -1;
         gm_set_u32(R(30) + 2904, R(0));
     }
@@ -9729,7 +9729,7 @@ static void rmc_executeState_Control(GM_CTX) {
             R(3) = gm_u32(R(30) + 2900);
             R(4) = 15;
             R(5) = 0;
-            BL(0x80A96C08u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+            BL(0x80A96C08u, hle_hideFukidashiTemporarily__8dGameComFiii);
         }
         R(0) = -1;
         gm_set_u32(R(30) + 2900, R(0));
@@ -12125,7 +12125,7 @@ static void rg_hitCallback_Star(GM_CTX) {
     LFS(2, D_8042CC8C);
     R(4) = R(29);
     R(6) = R(31);
-    BL(0x80A997DCu, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A997DCu, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(D_80429D5C));

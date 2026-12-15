@@ -803,7 +803,7 @@ static void lrs_3f500(GM_CTX) {
     R(3) = gm_u8(R(3) + 1072);
     LFS(2, R(4) + 8);
     R(3) = (int8_t)R(3);
-    BL(0x8083F528u, fn_800B3980);
+    BL(0x8083F528u, hle_fn_800B3980);
     R(0) = (int16_t)R(3);
     if (CMPS(R(0), 6700) >= 0) {
         R(3) = 6700;
@@ -821,7 +821,7 @@ static void lrs_3f560(GM_CTX) {
     LFS(1, R(4) + 4);
     R(3) = (int8_t)R(3);
     LFS(2, R(4) + 8);
-    fn_800B3980(ctx, base); return;
+    hle_fn_800B3980(ctx, base); return;
 }
 
 /* 0x8083F580: not read further (by use): calls lrs_3f560, lrs_3f500, hideFukidashiForLevel__8dGameComFiii, SmoothRotation__FPsss, cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul ..; fields + 260, + 1072, + 1328, + 1332, + 1354, + 1356, + 1358, + 1360 */
@@ -960,7 +960,7 @@ static void lrs_3f580(GM_CTX) {
                     R(4) = 0;
                     R(3) = (int8_t)R(3);
                     R(5) = 0;
-                    BL(0x8083F728u, hideFukidashiForLevel__8dGameComFiii_800B3720);
+                    BL(0x8083F728u, hle_hideFukidashiForLevel__8dGameComFiii);
                     R(0) = 0;
                     gm_set_u32(R(28) + 1340, R(0));
                     skip_4 = 1;
@@ -1074,7 +1074,7 @@ static void lrs_3f860(GM_CTX) {
             gm_set_u32(R(29) + 1332, R(31));
             R(4) = 0;
             R(5) = 20;
-            BL(0x8083F8D4u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+            BL(0x8083F8D4u, hle_hideFukidashiTemporarily__8dGameComFiii);
             gm_set_u32(R(29) + 1340, R(31));
             R(3) = (int8_t)R(30);
             BL(0x8083F8E0u, getRemotePlayer__6dAudioFi_80069530);
@@ -1142,7 +1142,7 @@ static void lrs_3f940(GM_CTX) {
     R(3) = gm_u8(R(3) + 1072);
     R(4) = 0;
     R(3) = (int8_t)R(3);
-    showFukidashi__8dGameComFii_800B3600(ctx, base); return;
+    hle_showFukidashi__8dGameComFii(ctx, base); return;
 }
 
 /* 0x8083F9B8: (empty; no StateID or vtable here refers to it) (by use) */
@@ -2306,7 +2306,7 @@ static void lrx_40e60(GM_CTX) {
     LFS(1, F_15);
     R(3) = (int8_t)R(5);
     LFS(2, F_0_666667);
-    BL(0x80840E94u, fn_800B3980);
+    BL(0x80840E94u, hle_fn_800B3980);
     R(0) = (int16_t)R(3);
     if (CMPS(R(0), -3000) < 0) {
         R(3) = -3000;
@@ -2392,7 +2392,7 @@ static void lrx_40f90(GM_CTX) {
             gm_set_u32(R(29) + 1880, R(31));
             R(4) = 13;
             R(5) = 20;
-            BL(0x80841004u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+            BL(0x80841004u, hle_hideFukidashiTemporarily__8dGameComFiii);
             gm_set_u32(R(29) + 1884, R(31));
             R(3) = (int8_t)R(30);
             BL(0x80841010u, getRemotePlayer__6dAudioFi_80069530);
@@ -2451,7 +2451,7 @@ static void lrx_410f0(GM_CTX) {
         R(4) = 13;
         R(5) = 0;
         R(3) = (int8_t)R(3);
-        BL(0x8084112Cu, hideFukidashiForLevel__8dGameComFiii_800B3720);
+        BL(0x8084112Cu, hle_hideFukidashiForLevel__8dGameComFiii);
         R(3) = 0;
         R(0) = 2;
         gm_set_u32(R(31) + 1884, R(3));
@@ -2505,7 +2505,7 @@ static void lrx_41150(GM_CTX) {
     R(3) = gm_u8(R(3) + 1072);
     R(4) = 13;
     R(3) = (int8_t)R(3);
-    showFukidashi__8dGameComFii_800B3600(ctx, base); return;
+    hle_showFukidashi__8dGameComFii(ctx, base); return;
 }
 
 /* 0x808411C8: (empty; no StateID or vtable here refers to it) (by use) */
@@ -3399,7 +3399,7 @@ static void lrh_ActorDrawCullCheck(GM_CTX) {
     R(4) = R(3);
     R(3) = R(3) + AC_POS_X;
     R(4) = R(4) + 1384;
-    BL(0x8084208Cu, someCheck__8dGameComFP7mVec3_cP11sRangeDataF_800B55F0);
+    BL(0x8084208Cu, hle_someCheck__8dGameComFP7mVec3_cP11sRangeDataF);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -5290,10 +5290,10 @@ static void lro_create(GM_CTX) {
     LFS(0, R(29) + AC_POS_Y);
     R(3) = 0x10000u;
     STFS(R(29) + 3832, 0);
-    BL(0x80844330u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80844330u, hle_rndInt__8dGameComFUl);
     st16(base, (R(29) + 3840), R(3));
     R(3) = 0x10000u;
-    BL(0x8084433Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x8084433Cu, hle_rndInt__8dGameComFUl);
     st16(base, (R(29) + 3842), R(3));
     R(3) = R(29);
     BL(0x80844348u, hle_fn_2_D5850);
@@ -8638,7 +8638,7 @@ static void ls_finalizeState_Still(GM_CTX) {
     R(3) = gm_u32(R(3) - 24496);
     R(5) = 4;
     LFS(2, R(4) + 1332);
-    ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0(ctx, base); return;
+    hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff(ctx, base); return;
 }
 
 /* 0x80847F18: (empty; no StateID or vtable here refers to it) (by use) */
@@ -13186,7 +13186,7 @@ static void lis_4ce00(GM_CTX) {
         if (CMPS(R(4), 0) != 0) {
             R(3) = R(28);
             R(4) = 9;
-            BL(0x8084CE7Cu, showFukidashi__8dGameComFii_800B3600);
+            BL(0x8084CE7Cu, hle_showFukidashi__8dGameComFii);
         }
         NV_R(28, R(28) + 1);
         NV_R(29, R(29) + 572);
@@ -13293,7 +13293,7 @@ static void lis_4ceb0(GM_CTX) {
                     R(4) = 9;
                     R(5) = 0;
                     gm_set_u32(R(31) + 1688, R(24));
-                    BL(0x8084D038u, hideFukidashiForLevel__8dGameComFiii_800B3720);
+                    BL(0x8084D038u, hle_hideFukidashiForLevel__8dGameComFiii);
                 }
             }
         }
@@ -13315,7 +13315,7 @@ static void lis_4ceb0(GM_CTX) {
                 R(4) = 9;
                 R(5) = 60;
                 gm_set_u32(R(31) + 1688, R(24));
-                BL(0x8084D08Cu, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x8084D08Cu, hle_hideFukidashiTemporarily__8dGameComFiii);
             }
         }
         R(0) = gm_u32(R(30) + 0);

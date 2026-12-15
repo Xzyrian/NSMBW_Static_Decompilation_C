@@ -1664,7 +1664,7 @@ static void mp_createEnemies(GM_CTX) {
                     int skip_13 = 0;
                     if (CR_BIT(ctx, 0)) {
                         R(3) = R(22);
-                        BL(0x808DFF98u, rndInt__8dGameComFUl_800B2EE0);
+                        BL(0x808DFF98u, hle_rndInt__8dGameComFUl);
                         cr_cmp_u(ctx, 0, R(31), 0x292u);
                         NV_R(21, R(3));
                         if (CR_BIT(ctx, 2)) {
@@ -1698,7 +1698,7 @@ static void mp_createEnemies(GM_CTX) {
                         }
                         if (!skip_13) {
                             R(3) = R(22);
-                            BL(0x808E0010u, rndInt__8dGameComFUl_800B2EE0);
+                            BL(0x808E0010u, hle_rndInt__8dGameComFUl);
                             cr_cmp_u(ctx, 0, R(31), 0x292u);
                             NV_R(21, R(3));
                             if (CR_BIT(ctx, 2)) {
@@ -1839,7 +1839,7 @@ static void mp_enemyStartNode(GM_CTX) {
         R(0) = rotl32(R(31), 1) & 0x1u;
         R(0) = R(0) + R(31);
         { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x1u) != 0; R(3) = (v_ >> 1); }
-        BL(0x808E0228u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x808E0228u, hle_rndInt__8dGameComFUl);
         R(0) = gm_u32(sp + 12);
         R(3) = R(0) + R(3);
         R(0) = divwu(R(3), R(31));
@@ -1865,7 +1865,7 @@ static void mp_randomPoint(GM_CTX) {
         R(0) = ((int32_t)R(0) * (int32_t)R(28));
         R(3) = R(29) + R(0);
         R(3) = gm_u32(R(3) + 13216);
-        BL(0x808E02A4u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x808E02A4u, hle_rndInt__8dGameComFUl);
         R(0) = gm_u32(R(29) + MP_CUR_IDX);
         NV_R(26, R(3));
         R(4) = R(26);

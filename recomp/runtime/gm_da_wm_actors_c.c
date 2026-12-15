@@ -5544,7 +5544,7 @@ static void pl_19f8f0(GM_CTX) {
         NV_R(31, (sp + 8));
         for (;;) {
             R(3) = 3;
-            BL(0x8090D0FCu, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x8090D0FCu, hle_rndInt__8dGameComFUl);
             R(4) = gm_u32(R(30) - 24708);
             R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
             NV_R(28, gm_u32(R(31) + R(0)));
@@ -6829,14 +6829,14 @@ static void pu_vfDC(GM_CTX) {
     I2_FN(0x8090E6A0u);
     NV_R(29, R(3));
     R(3) = 100;
-    BL(0x8090E6C4u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x8090E6C4u, hle_rndInt__8dGameComFUl);
     NV_R(31, R(3));
     NV_R(30, 0);
     for (;;) {
         if (CMPS(R(31), 0) >= 0) {
             GM_LOOP();
             R(3) = 100;
-            BL(0x8090E6D8u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x8090E6D8u, hle_rndInt__8dGameComFUl);
             NV_R(30, R(3));
             NV_R(31, (R(31) - 1));
             continue;
@@ -9744,7 +9744,7 @@ static void ye_1a4330(GM_CTX) {
     R(0) = gm_u32(R(3) + 1524);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(31) + 220);
-        BL(0x80911B1Cu, fn_800B2F10);
+        BL(0x80911B1Cu, hle_fn_800B2F10);
         LFS(0, R(31) + 216);
         R(0) = gm_u8(R(30) + 840);
         ctx->f[31].d = ctx->ps1[31] = frsp(ctx->f[0].d + ctx->f[1].d);
@@ -9752,7 +9752,7 @@ static void ye_1a4330(GM_CTX) {
             ctx->f[31].u = ctx->f[31].u ^ 0x8000000000000000ull;
         }
         LFS(1, R(31) + 228);
-        BL(0x80911B3Cu, fn_800B2F10);
+        BL(0x80911B3Cu, hle_fn_800B2F10);
         LFS(2, R(31) + 224);
         LFS(0, R(31) + 88);
         ctx->f[1].d = ctx->ps1[1] = frsp(ctx->f[2].d + ctx->f[1].d);
@@ -9797,7 +9797,7 @@ static void ye_1a4430(GM_CTX) {
     R(0) = gm_u32(R(3) + 1524);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(31) + 220);
-        BL(0x80911C14u, fn_800B2F10);
+        BL(0x80911C14u, hle_fn_800B2F10);
         LFS(0, R(31) + 216);
         R(0) = gm_u8(R(30) + 840);
         ctx->f[2].d = ctx->ps1[2] = frsp(ctx->f[0].d + ctx->f[1].d);
@@ -10685,7 +10685,7 @@ static void em_create(GM_CTX) {
     I2_FN(0x80912CD0u);
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
-    BL(0x80912CECu, fn_800B45F0);
+    BL(0x80912CECu, hle_fn_800B45F0);
     R(0) = R(3);
     R(4) = 0x80990000u;
     R(6) = 0x80430000u;
@@ -10909,7 +10909,7 @@ static void em_1a58e0(GM_CTX) {
                         BL(0x80913144u, fn_8006A220);
                         R(0) = R(3) & 0x10u;
                         if (CMPS(R(0), 0) != 0) {
-                            BL(0x80913150u, fn_800B5250);
+                            BL(0x80913150u, hle_fn_800B5250);
                             R(0) = 5;
                             gm_set_u32(R(31) + 1040, R(0));
                         }
@@ -10918,7 +10918,7 @@ static void em_1a58e0(GM_CTX) {
                     BL(0x80913128u, fn_8006A220);
                     R(0) = R(3) & 0x8u;
                     if (CMPS(R(0), 0) != 0) {
-                        BL(0x80913134u, fn_800B5220);
+                        BL(0x80913134u, hle_fn_800B5220);
                         R(0) = 4;
                         gm_set_u32(R(31) + 1040, R(0));
                     }
@@ -10927,7 +10927,7 @@ static void em_1a58e0(GM_CTX) {
                 BL(0x8091310Cu, fn_8006A220);
                 R(0) = R(3) & 0x4u;
                 if (CMPS(R(0), 0) != 0) {
-                    BL(0x80913118u, fn_800B51F0);
+                    BL(0x80913118u, hle_fn_800B51F0);
                     R(0) = 3;
                     gm_set_u32(R(31) + 1040, R(0));
                 }
@@ -10936,7 +10936,7 @@ static void em_1a58e0(GM_CTX) {
             BL(0x809130F0u, fn_8006A220);
             R(0) = R(3) & 0x2u;
             if (CMPS(R(0), 0) != 0) {
-                BL(0x809130FCu, fn_800B51C0);
+                BL(0x809130FCu, hle_fn_800B51C0);
                 R(0) = 2;
                 gm_set_u32(R(31) + 1040, R(0));
             }
@@ -10980,7 +10980,7 @@ static void em_1a5a00(GM_CTX) {
     }
     R(0) = gm_u32(R(3) + 1020);
     if (CMPS(R(0), 8) == 0) {
-        BL(0x809131E8u, fn_800B5150);
+        BL(0x809131E8u, hle_fn_800B5150);
     }
     R(0) = gm_u32(R(31) + 1020);
     if (CMPS(R(0), 0) == 0) {

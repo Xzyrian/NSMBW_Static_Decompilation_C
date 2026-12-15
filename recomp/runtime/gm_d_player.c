@@ -2012,7 +2012,7 @@ static void py_doDelete(GM_CTX, gptr self) {
         VCALL(0x80144AD4u, self, VT_IS_ITEM_KINOPIO);
         if (CMPS(R(3), 0) == 0) {
             R(3) = (uint32_t)(int8_t)gm_u8(self + AC_PLAYER_NO); R(4) = 1;
-            BL(0x80144AECu, FUN_800b37b0__8dGameComFii_800B37B0);
+            BL(0x80144AECu, hle_FUN_800b37b0__8dGameComFii);
         }
     }
     R(3) = self; BL(0x80144AF4u, hle_fn_80144B20);                          /* (setSceneChangeInfo) */

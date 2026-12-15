@@ -353,7 +353,7 @@ static void kf_1ff20(GM_CTX) {
     STFS(sp + 20, 0);
     R(6) = gm_u8(R(3) + 841);
     R(3) = R(3) + AC_POS_X;
-    BL(0x8081FF6Cu, screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0);
+    BL(0x8081FF6Cu, hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc);
     if (CMPS(R(3), 0) == 0) {
         R(6) = gm_u8(R(30) + 841);
         R(3) = R(30);
@@ -6440,7 +6440,7 @@ static void ksf_26dd0(GM_CTX) {
         GM_LOOP();
     }
     R(3) = R(28);
-    BL(0x80826E60u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80826E60u, hle_rndInt__8dGameComFUl);
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(3) = sp + 8;
     R(11) = sp + 48;

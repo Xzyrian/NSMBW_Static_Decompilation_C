@@ -1908,7 +1908,7 @@ static void ei_28330(GM_CTX) {
         R(4) = 8;
         R(5) = (int8_t)R(5);
         R(6) = 1;
-        BL(0x80A283F4u, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+        BL(0x80A283F4u, hle_fn_800e25a0__11dScoreMng_cFUlii);
         R(3) = R(31);
         BL(0x80A283FCu, hle_fn_3_854B0);
         R(3) = R(31);
@@ -1950,7 +1950,7 @@ static void ei_28330(GM_CTX) {
         R(4) = 4;
         R(5) = (int8_t)R(5);
         R(6) = 1;
-        BL(0x80A2849Cu, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+        BL(0x80A2849Cu, hle_fn_800e25a0__11dScoreMng_cFUlii);
         R(4) = gm_u8(R(31) + 3583);
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24816);
@@ -2132,7 +2132,7 @@ static void ei_28330(GM_CTX) {
         R(4) = 4;
         R(5) = (int8_t)R(5);
         R(6) = 1;
-        BL(0x80A286C4u, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+        BL(0x80A286C4u, hle_fn_800e25a0__11dScoreMng_cFUlii);
         R(3) = R(31);
         BL(0x80A286CCu, hle_fn_3_854B0);
         R(3) = R(31);
@@ -4401,7 +4401,7 @@ static void ei_executeState_CoinJump(GM_CTX) {
         R(0) = gm_u8(DSCSTAGE_C_M_ISSTAFFCREDIT);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(R(31) + 3472);
-            BL(0x80A2ACACu, StaffCreditsAddCoin_800B5180);
+            BL(0x80A2ACACu, hle_StaffCreditsAddCoin);
         } else {
             R(0) = gm_u32(R(31) + 3472);
             R(3) = (int8_t)R(0);
@@ -4415,7 +4415,7 @@ static void ei_executeState_CoinJump(GM_CTX) {
         R(5) = 0;
         FU(2) = FU(1);
         R(6) = gm_u32(R(31) + 3472);
-        BL(0x80A2ACE0u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+        BL(0x80A2ACE0u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         R(3) = R(31);
         BL(0x80A2ACE8u, hle_Delete__7fBase_cFv);
     }
@@ -4686,7 +4686,7 @@ static void ei_initializeState_BlockAppearMultiJumpUp(GM_CTX) {
         STFS(R(30) + AC_POS_Z, 1);
         if (CMPS(R(0), 0) == 0) {
             LFS(1, R(31) + 380);
-            BL(0x80A2B1B0u, fn_800B2F10);
+            BL(0x80A2B1B0u, hle_fn_800B2F10);
             LFS(0, R(31) + 380);
             R(0) = gm_u8(R(30) + 840);
             FS(31, F(0) + F(1));
@@ -4694,7 +4694,7 @@ static void ei_initializeState_BlockAppearMultiJumpUp(GM_CTX) {
                 FU(31) = FU(31) ^ 0x8000000000000000ull;
             }
             LFS(1, R(31) + 688);
-            BL(0x80A2B1D0u, fn_800B2F10);
+            BL(0x80A2B1D0u, hle_fn_800B2F10);
             LFS(2, R(31) + 420);
             R(3) = R(30);
             LFS(0, R(31) + 148);
@@ -4725,7 +4725,7 @@ static void ei_initializeState_BlockAppearMultiJumpUp(GM_CTX) {
     R(0) = gm_u32(R(3) + 3496);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(31) + 600);
-        BL(0x80A2B240u, fn_800B2F10);
+        BL(0x80A2B240u, hle_fn_800B2F10);
         LFS(0, R(31) + 692);
         R(0) = gm_u8(R(30) + 840);
         FS(31, F(0) + F(1));
@@ -4733,7 +4733,7 @@ static void ei_initializeState_BlockAppearMultiJumpUp(GM_CTX) {
             FU(31) = FU(31) ^ 0x8000000000000000ull;
         }
         LFS(1, R(31) + 696);
-        BL(0x80A2B260u, fn_800B2F10);
+        BL(0x80A2B260u, hle_fn_800B2F10);
         LFS(2, R(31) + 452);
         LFS(0, R(31) + 148);
         FS(1, F(2) + F(1));
@@ -4801,7 +4801,7 @@ static void ei_initializeState_BlockAppearMultiJumpDown(GM_CTX) {
         gm_set_u32(R(30) + 3444, R(0));
         if (CR_BIT(ctx, 2)) {
             LFS(1, R(31) + 380);
-            BL(0x80A2B38Cu, fn_800B2F10);
+            BL(0x80A2B38Cu, hle_fn_800B2F10);
             LFS(0, R(31) + 608);
             R(0) = gm_u8(R(30) + 840);
             FS(2, F(0) + F(1));
@@ -4838,7 +4838,7 @@ static void ei_initializeState_BlockAppearMultiJumpDown(GM_CTX) {
     R(0) = gm_u32(R(3) + 3496);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(31) + 600);
-        BL(0x80A2B41Cu, fn_800B2F10);
+        BL(0x80A2B41Cu, hle_fn_800B2F10);
         LFS(0, R(31) + 692);
         R(0) = gm_u8(R(30) + 840);
         FS(2, F(0) + F(1));
@@ -8323,7 +8323,7 @@ static void ejf_create(GM_CTX) {
     FS(0, F(1) * F(2));
     gm_set_u32(R(30) + 2208, R(0));
     STFS(R(30) + 2176, 0);
-    BL(0x80A2F1E4u, fn_800B2ED0);
+    BL(0x80A2F1E4u, hle_fn_800B2ED0);
     LFS(0, R(31) + 112);
     R(0) = 1;
     gm_set_u32(R(30) + 2236, R(3));
@@ -8610,7 +8610,7 @@ static void ejf_execute(GM_CTX) {
             STFS(sp + 28, 2);
             BL(0x80A2F6A0u, hle_fn_80078470);
             R(3) = 200;
-            BL(0x80A2F6A8u, fn_800B2ED0);
+            BL(0x80A2F6A8u, hle_fn_800B2ED0);
             gm_set_u32(R(29) + 2236, R(3));
         }
     }
@@ -9206,7 +9206,7 @@ static void ejf_initializeState_Wait(GM_CTX) {
     R(4) = R(31) + 1412;
     BL(0x80A300A0u, hle_bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf);
     R(3) = 200;
-    BL(0x80A300A8u, fn_800B2ED0);
+    BL(0x80A300A8u, hle_fn_800B2ED0);
     R(4) = 0x80AD0000u;
     R(0) = 0;
     LFS(3, R(31) + AC_POS_X);
@@ -10014,7 +10014,7 @@ static void ejf_30e70(GM_CTX) {
             BL(0x80A30EF0u, hle_queryEntrySomething__Q23m3d11anmTexPat_cFv);
             if (CMPS(R(3), 0) != 0) {
                 LFS(1, R(31) + 296);
-                BL(0x80A30F00u, fn_800B2F10);
+                BL(0x80A30F00u, hle_fn_800B2F10);
                 STFS(R(30) + 1560, 1);
             }
         }
@@ -10765,7 +10765,7 @@ static void ejbf_hitCallback_Fire(GM_CTX) {
         R(3) = R(27);
         R(4) = R(29);
         R(6) = R(28);
-        BL(0x80A31EFCu, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+        BL(0x80A31EFCu, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     }
     R(0) = 1;
     gm_set_u32(R(29) + 1888, R(0));
@@ -11269,7 +11269,7 @@ static void ejbp_hitCallback_Fire(GM_CTX) {
         R(3) = R(27);
         R(4) = R(29);
         R(6) = R(28);
-        BL(0x80A3277Cu, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+        BL(0x80A3277Cu, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     }
     R(0) = 1;
     gm_set_u32(R(29) + 1888, R(0));
@@ -12278,11 +12278,11 @@ static void ejp_339d0(GM_CTX) {
     LFS(1, R(31) + 120);
     BL(0x80A33A04u, fn_80030140);
     R(3) = 10;
-    BL(0x80A33A0Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A33A0Cu, hle_rndInt__8dGameComFUl);
     R(0) = R(3) + 10;
     gm_set_u32(R(30) + 1904, R(0));
     R(3) = 100;
-    BL(0x80A33A1Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A33A1Cu, hle_rndInt__8dGameComFUl);
     R(0) = gm_u32(R(30) + FB_PARAM);
     R(3) = R(3) & 0x7u;
     gm_set_u32(R(30) + 1908, R(3));
@@ -12364,7 +12364,7 @@ static void ejp_33a70(GM_CTX) {
                 R(0) = R(4) + 1;
                 R(0) = R(0) & 0x7u;
                 gm_set_u32(R(30) + 1908, R(0));
-                BL(0x80A33B6Cu, rndInt__8dGameComFUl_800B2EE0);
+                BL(0x80A33B6Cu, hle_rndInt__8dGameComFUl);
                 R(0) = R(3) + 30;
                 gm_set_u32(R(30) + 1904, R(0));
             }
@@ -13302,7 +13302,7 @@ static void ej_34ed0(GM_CTX) {
     R(3) = (int8_t)R(4);
     BL(0x80A34EF0u, hle_getPlayer__9daPyMng_cFi);
     NV_R(31, R(3));
-    BL(0x80A34EF8u, fn_800B30C0);
+    BL(0x80A34EF8u, hle_fn_800B30C0);
     R(3) = 0x80AD0000u;
     LFS(3, R(31) + 172);
     LFS(0, F_24);
@@ -15104,7 +15104,7 @@ static void ejb_36c90(GM_CTX) {
         R(4) = R(31);
         R(3) = gm_u32(R(3) - 24496);
         R(5) = 4;
-        BL(0x80A36CD8u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+        BL(0x80A36CD8u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         R(4) = gm_u8(R(31) + 909);
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24656);
@@ -15286,7 +15286,7 @@ static void ejb_hitCallback_Fire(GM_CTX) {
     R(3) = gm_u32(R(3) - 24496);
     R(6) = (int8_t)R(30);
     R(5) = 4;
-    BL(0x80A37014u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A37014u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(4) = R(29);
     R(3) = sp + 8;
     BL(0x80A37020u, hle_Actor_GetVec3WithValuesAdded);
@@ -15399,7 +15399,7 @@ static void ejb_hitCallback_Star(GM_CTX) {
     R(3) = R(25);
     R(4) = R(29);
     R(6) = R(31);
-    BL(0x80A371F0u, fn_800E22F0);
+    BL(0x80A371F0u, hle_fn_800E22F0);
     R(9) = 0x80AD0000u;
     { uint32_t ea_ = R(9) + 6368; R(25) = ld32(base, ea_); R(9) = ea_; }
     R(6) = 0x80430000u;

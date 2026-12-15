@@ -3535,7 +3535,7 @@ static void pb_setAnm(GM_CTX) {
         R(3) = gm_u32(R(4) + 4);
         LFS(1, R(3) + 80);
         FS(1, F(1) - F(0));
-        BL(0x808EBB70u, fn_800B2F10);
+        BL(0x808EBB70u, hle_fn_800B2F10);
         FU(29) = FU(1);
     }
     gm_set_u32(R(28) + 496, R(30));
@@ -3574,7 +3574,7 @@ static void pb_setWaitAnm(GM_CTX) {
     R(3) = gm_u32(R(4) + 4);
     LFS(1, R(3) + 80);
     FS(1, F(1) - F(0));
-    BL(0x808EBC44u, fn_800B2F10);
+    BL(0x808EBC44u, hle_fn_800B2F10);
     R(3) = gm_u32(R(31) + SP_MDL_MNG);
     R(3) = gm_u32(R(3) + 4);
     R(12) = gm_u32(R(3) + 0);
@@ -3608,7 +3608,7 @@ static void pb_setAnmRate(GM_CTX) {
     R(3) = gm_u32(R(4) + 4);
     LFS(1, R(3) + 80);
     FS(1, F(1) - F(0));
-    BL(0x808EBCDCu, fn_800B2F10);
+    BL(0x808EBCDCu, hle_fn_800B2F10);
     R(3) = gm_u32(R(31) + SP_MDL_MNG);
     R(3) = gm_u32(R(3) + 4);
     R(12) = gm_u32(R(3) + 0);

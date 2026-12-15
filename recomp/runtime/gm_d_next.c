@@ -66,12 +66,6 @@ static void nx_create(GM_CTX) {                              /* createInstance(h
     GM_CALLV(0x800CFC44u, 0x8016E4F0u, 0);
     R(0) = lr;
 }
-static void nx_delete(GM_CTX) {
-    R(3) = gm_u32(SDA(SDA_NEXT));
-    if (cmps(ctx, (int32_t)R(3), 0) == 0) return;
-    R(0) = 0; gm_set_u32(SDA(SDA_NEXT), 0);
-    GM_TAIL(0x802B9280u, 0);                                 /* operator delete */
-}
 static void nx_init(GM_CTX) {
     R(4) = 0; R(0) = 180;
     gm_set_u8(R(3) + 24, 0); gm_set_u8(R(3) + 25, 0); gm_set_u8(R(3) + 26, 0);
@@ -234,58 +228,6 @@ static void nx_simple(GM_CTX) {                              /* simpleChangeScen
     }
     R(0) = lr;
 }
-static void nx_change(GM_CTX) {                              /* changeScene() */
-    GM_FN(0x800D0100); GM_NV_KEEP; GM_LR_KEEP;
-    uint32_t lr = ctx->lr;
-    R(31) = R(3);
-    R(4) = gm_u8(SDA(SDA_EXECSTOP)); R(0) = gm_u32(SDA(SDA_GAMEMODE));
-    R(4) |= 0xFu; gm_set_u8(SDA(SDA_EXECSTOP), (uint8_t)R(4));
-    R(28) = gm_u32(SDA(SDA_STAGE));
-    int c = cmps(ctx, (int32_t)R(0), 4);
-    R(30) = gm_u8(R(28) + 4620);                             /* the world */
-    if (c == 0) { R(3) = 1; GM_CALLV(0x800D0148u, 0x800B0DB0u, 0); }   /* (the hint movie: FADER_CIRCLE_MIDDLE) */
-    else { R(3) = gm_u32(R(3) + 32); GM_CALLV(0x800D0154u, 0x800B0DB0u, 0); }   /* dFader_c::setFader */
-    R(0) = gm_u8(R(31) + 18);
-    if (cmps(ctx, (int32_t)R(0), 0) != 0) {                  /* a level exit: the world map */
-        R(0) = 0; gm_set_u32(SDA(SDA_EXITMODE), 0);
-        R(4) = gm_u8(SDA(SDA_WMAP_SCENE)); R(3) = R(30); R(5) = 0;
-        GM_CALLV(0x800D0178u, 0x80102690u, 0);               /* dScWMap_c::setNextWorldScene */
-        goto out;
-    }
-    R(0) = gm_u8(R(31) + 9); R(3) = gm_u32(SDA(SDA_CD));
-    R(0) = (uint32_t)((int32_t)R(0) * 944); R(29) = R(3) + R(0);
-    R(0) = gm_u32(R(29) + 44);
-    if (cmps(ctx, (int32_t)R(0), 0) == 0) R(29) = 0;
-    R(4) = gm_u8(R(31) + 10); R(3) = R(29);
-    GM_CALLV(0x800D01ACu, F_GOTO_BY_ID, 0);
-    R(4) = gm_u8(R(28) + 4622); R(30) = R(3); R(0) = gm_u8(R(31) + 9);
-    if (cmpu(ctx, R(4), R(0)) != 0) { R(0) = 0; gm_set_u32(R(31) + 20, 0); }
-    else {
-        R(3) = gm_u8(R(3) + 13); R(0) = gm_u8(R(28) + 4623);
-        if (cmpu(ctx, R(3), R(0)) != 0) { R(0) = 1; gm_set_u32(R(31) + 20, 1); }
-        else { R(0) = 2; gm_set_u32(R(31) + 20, 2); }
-    }
-    R(4) = gm_u8(R(30) + 13); R(3) = R(29);
-    GM_CALLV(0x800D01FCu, 0x8008E5C0u, 0);                   /* getAreaBgm */
-    R(3) &= 0xFFu;
-    GM_CALLV(0x800D0204u, 0x8006A240u, 0);                   /* dAudio::setMainBgmNo */
-    R(4) = gm_u8(R(30) + 13); R(3) = R(29);
-    GM_CALLV(0x800D0210u, 0x8008E5F0u, 0);                   /* getAreaBgmMode */
-    R(28) = R(3) & 0xFFu; R(3) &= 0xFu;
-    GM_CALLV(0x800D021Cu, 0x8006A260u, 0);                   /* dAudio::setBgmMode */
-    R(3) = gm_u32(SDA(SDA_SNDSCENE)); R(4) = (R(28) >> 4) & 0xFu;
-    GM_CALLV(0x800D0228u, 0x8019D470u, 0);
-    R(5) = gm_u8(R(31) + 9); R(0) = 1; R(4) = gm_u8(R(31) + 10); R(3) = 5;
-    gm_set_u8(R(31) + 26, 1);
-    R(0) = 3;
-    R(4) = ((R(5) << 8) & 0xF00u) | (R(4) & ~0xF00u);      /* the STAGE parameter: file << 8 | goto */
-    R(5) = 0;
-    gm_set_u32(SDA(SDA_EXITMODE), 3);
-    GM_CALLV(0x800D0250u, 0x800E1E60u, 0);                   /* dScene_c::setNextScene(STAGE, param, false) */
-out:
-    R(0) = lr;
-}
-
 #define A(i) GM_ARG(i)
 #define E(name) GM_HLE(name)
 #define NX_MEM A(0), 36
@@ -306,8 +248,6 @@ GM_HLE_VOID(fn_800D0010, NX_MEM) {                                              
 GM_HLE_VOID(fn_800D0030, NX_MEM) { nx_simple(GM_PASS); }                                   /* ::simpleChangeScene(file, goto, fader) */
 E(fn_800CFBF0) { nx_ctor(GM_PASS); }                         /* dNext_c::dNext_c */
 E(fn_800CFC10) { nx_create(GM_PASS); }                       /* ::createInstance */
-E(fn_800CFC60) { nx_delete(GM_PASS); }                       /* ::deleteInstance (off: not reached) */
-E(fn_800D0100) { nx_change(GM_PASS); }                       /* ::changeScene (off: not reached) */
 
 static gptr nx_t_self; static uint32_t nx_t_file;
 static gptr nx_t_cfile(uint32_t i) { gptr c = gm_u32(0x8042F680u - SDA_CD) + i * 944; return gm_u32(c + 44) ? c : 0; }

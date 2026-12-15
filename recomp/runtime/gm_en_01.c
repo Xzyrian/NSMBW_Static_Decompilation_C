@@ -3186,7 +3186,7 @@ static void en_execute(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x809A617Cu, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+                BL(0x809A617Cu, hle_set__10dFlagMgr_cFUcibbbUi);
             }
         }
     }
@@ -4228,7 +4228,7 @@ static void eb_ActorDrawCullCheck(GM_CTX) {
     STFS(sp + 20, 0);
     R(6) = gm_u8(R(3) + 841);
     R(3) = R(3) + AC_POS_X;
-    BL(0x809A73FCu, screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0);
+    BL(0x809A73FCu, hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 1;
         gm_set_u32(R(31) + 1684, R(0));
@@ -5798,7 +5798,7 @@ static void ebg_a9190(GM_CTX) {
         return;
     }
     R(3) = 60;
-    BL(0x809A91BCu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x809A91BCu, hle_rndInt__8dGameComFUl);
     R(0) = gm_u8(R(30) + 4448);
     R(3) = R(3) + 240;
     st16(base, (R(30) + 4444), R(3));
@@ -10904,7 +10904,7 @@ static void eb3_executeState_Fly(GM_CTX) {
         return;
     }
     R(3) = 2;
-    BL(0x809AF070u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x809AF070u, hle_rndInt__8dGameComFUl);
     R(0) = gm_u8(R(29) + 1868);
     NV_R(30, R(3) & 0xFFu);
     if (CMPU(R(0), 0x3u) <= 0) {
@@ -12881,7 +12881,7 @@ static void ebk_executeState_Around(GM_CTX) {
             R(4) = R(30);
             LFS(2, DSCOREMNG_C_SMC_SCORE_Y);
             R(6) = (int8_t)R(6);
-            BL(0x809B15BCu, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x809B15BCu, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         }
         R(4) = 0x80430000u;
         R(3) = sp + 16;

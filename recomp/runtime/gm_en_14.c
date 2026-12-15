@@ -1606,7 +1606,7 @@ static void rtb_execute(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x80A7B104u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+        BL(0x80A7B104u, hle_set__10dFlagMgr_cFUcibbbUi);
     }
     R(3) = R(31) + 1332;
     BL(0x80A7B10Cu, hle_calc__9dBg_ctr_cFv);
@@ -1725,7 +1725,7 @@ static void rtb_fB200(GM_CTX) {
             R(7) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x80A7B2F0u, set__10dFlagMgr_cFUcibbbUi_800E41C0);
+            BL(0x80A7B2F0u, hle_set__10dFlagMgr_cFUcibbbUi);
         }
     }
 }
@@ -3891,7 +3891,7 @@ static void poc_isOutOfView(GM_CTX) {
     R(4) = R(3) + 1580;
     R(3) = R(3) + 172;
     R(5) = POC_BSS_9A68;
-    screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0(ctx, base); return;
+    hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc(ctx, base); return;
 }
 
 /* 0x80A7D85C: (by use) no calls */
@@ -8051,7 +8051,7 @@ static void pku_initializeState_Pata_Walk(GM_CTX) {
     R(5) = 0;
     BL(0x80A8225Cu, hle_setEntryByte34__Q23m3d11anmTexPat_cFUci);
     R(3) = 180;
-    BL(0x80A82264u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A82264u, hle_rndInt__8dGameComFUl);
     gm_set_u32(sp + 20, R(3));
     R(0) = 0x43300000u;
     { uint32_t ea_ = PKU_RO_38A8; FU(1) = ld64(base, ea_); }
@@ -9016,7 +9016,7 @@ static void pm_modelSetup(GM_CTX) {
     FU(0) = fctiw_bits(F(0), 1);
     { uint32_t ea_ = sp + 24; st64(base, ea_, FU(0)); }
     R(3) = gm_u32(sp + 28);
-    BL(0x80A83360u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A83360u, hle_rndInt__8dGameComFUl);
     R(0) = 0x43300000u;
     R(3) = R(3) ^ 0x80000000u;
     gm_set_u32(sp + 36, R(3));
@@ -15285,7 +15285,7 @@ static void pk_hitCallback_Fire(GM_CTX) {
     R(4) = R(31);
     R(6) = (uint32_t)(int8_t)R(0);
     R(5) = 1;
-    BL(0x80A89B04u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A89B04u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(30, gm_u32(D_80429D5C));

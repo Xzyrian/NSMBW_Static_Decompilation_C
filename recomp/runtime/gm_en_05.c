@@ -938,7 +938,7 @@ static void eca_initializeState_WaitDown(GM_CTX) {
     STFS(R(30) + AC_ACCEL_Y, 0);
     BL(0x809E5964u, fn_80027470);
     R(3) = 2;
-    BL(0x809E596Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x809E596Cu, hle_rndInt__8dGameComFUl);
     R(0) = 0;
     gm_set_u8(R(30) + 840, (uint8_t)R(3));
     gm_set_u32(R(30) + 2776, R(0));
@@ -972,7 +972,7 @@ static void eca_executeState_WaitDown(GM_CTX) {
         R(0) = gm_u32(R(30) + 1856);
         if (CMPS(R(0), 1) == 0) {
             LFS(1, R(31) + 44);
-            BL(0x809E5A0Cu, fn_800B2F10);
+            BL(0x809E5A0Cu, hle_fn_800B2F10);
             LFS(0, R(31) + 40);
             R(0) = gm_u8(R(30) + 840);
             FS(0, F(0) + F(1));
@@ -4298,7 +4298,7 @@ static void encw_initializeState_PowDown(GM_CTX) {
     R(3) = 2;
     STFS(R(29) + 568, 0);
     gm_set_u32(R(29) + 2780, R(31));
-    BL(0x809E9AA0u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x809E9AA0u, hle_rndInt__8dGameComFUl);
     gm_set_u8(R(29) + 840, (uint8_t)R(3));
 }
 
@@ -4388,7 +4388,7 @@ static void encw_executeState_PowDown(GM_CTX) {
             R(0) = gm_u32(R(30) + 1856);
             if (CMPS(R(0), 1) == 0) {
                 LFS(1, R(31) + 76);
-                BL(0x809E9BECu, fn_800B2F10);
+                BL(0x809E9BECu, hle_fn_800B2F10);
                 LFS(0, R(31) + 72);
                 R(0) = gm_u8(R(30) + 840);
                 FS(0, F(0) + F(1));
@@ -5818,7 +5818,7 @@ static void ec_eb590(GM_CTX) {
     STFS(sp + 20, 0);
     R(6) = gm_u8(R(3) + 841);
     R(3) = R(3) + AC_POS_X;
-    BL(0x809EB5F8u, screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc_800B56E0);
+    BL(0x809EB5F8u, hle_screenCullCheck__8dActor_cFRC7mVec3_cRC11sRangeDataF11sRangeDataFUc);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -5958,7 +5958,7 @@ static void ec_initializeState_Walk(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     LFS(0, R(4) + R(0));
     STFS(R(31) + AC_SPEED_X, 0);
-    BL(0x809EB848u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x809EB848u, hle_rndInt__8dGameComFUl);
     R(3) = R(3) & 0x3Fu;
     R(0) = 0;
     R(3) = R(3) + 96;
@@ -6094,7 +6094,7 @@ static void ec_executeState_Walk(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = 64;
-            BL(0x809EBA80u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x809EBA80u, hle_rndInt__8dGameComFUl);
             R(4) = R(3) & 0x3Fu;
             R(3) = R(30);
             R(0) = R(4) + 32;
@@ -8100,7 +8100,7 @@ static void enc_executeState_Appear(GM_CTX) {
     FS(1, F(2) - F(1));
     FS(0, F(0) + F(1));
     STFS(R(31) + AC_POS_X, 0);
-    BL(0x809EDFF0u, fn_800B30C0);
+    BL(0x809EDFF0u, hle_fn_800B30C0);
     R(0) = gm_u8(R(31) + 840);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     int skip_15 = 0;

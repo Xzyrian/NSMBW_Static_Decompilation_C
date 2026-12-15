@@ -997,7 +997,7 @@ static void wig_create(GM_CTX) {
     R(4) = gm_u32(R(3) + 4);
     gm_set_u8(R(3) + 1322, R(4));
     gm_set_u16(R(3) + 1320, R(0));
-    BL(0x80ABBDD8u, fn_800B30C0);
+    BL(0x80ABBDD8u, hle_fn_800B30C0);
     STFS(R(31) + 1340, 1);
     R(3) = R(31);
     BL(0x80ABBDE4u, hle_fn_3_1190C0);
@@ -1030,7 +1030,7 @@ static void wig_execute(GM_CTX) {
         R(4) = 0;
         BL(0x80ABBE64u, hle_Delete__13dStageActor_cFUc);
     } else {
-        BL(0x80ABBE6Cu, fn_800B30C0);
+        BL(0x80ABBE6Cu, hle_fn_800B30C0);
         STFS(R(31) + 1340, 1);
     }
     R(3) = 1;
@@ -1131,7 +1131,7 @@ static void wig_fBFD0(GM_CTX) {
 static void wig_fC030(GM_CTX) {
     I2_FN(0x80ABC030u);
     NV_R(31, R(3));
-    BL(0x80ABC048u, fn_800B30C0);
+    BL(0x80ABC048u, hle_fn_800B30C0);
     LFS(0, R(31) + 1340);
     FS(1, F(1) - F(0));
 }
@@ -1155,7 +1155,7 @@ static void wig_fC080(GM_CTX) {
     R(0) = rotl32(R(0), 3) & 0x1u;
     R(0) = cntlzw(R(0));
     NV_R(30, rotl32(R(0), 27) & 0xFFu);
-    BL(0x80ABC0C8u, fn_800B30C0);
+    BL(0x80ABC0C8u, hle_fn_800B30C0);
     R(3) = 0x80430000u;
     R(4) = 0x80430000u;
     R(3) = D_8042C1A0;
@@ -2759,7 +2759,7 @@ static void wpk_initializeState_Walk(GM_CTX) {
         R(3) = R(30) + 1412;
         BL(0x80ABDE88u, hle_setUpdateRate__Q23m3d6banm_cFf);
         R(3) = 2;
-        BL(0x80ABDE90u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x80ABDE90u, hle_rndInt__8dGameComFUl);
         R(3) = rotl32(R(3), 7) & 0xFFFFFF80u;
         R(0) = R(3) + 120;
         gm_set_u32(R(30) + 1500, R(0));
@@ -3359,7 +3359,7 @@ static void wpk_initializeState_DieFall(GM_CTX) {
             R(3) = gm_u32(D_8042A050);
             R(4) = R(31);
             LFS(2, D_8042CC8C);
-            BL(0x80ABE880u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x80ABE880u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         } else {
             cr_cmp_s(ctx, 0, (int32_t)R(6), 50);
             if (CR_BIT(ctx, 2)) {
@@ -3368,7 +3368,7 @@ static void wpk_initializeState_DieFall(GM_CTX) {
                 R(3) = gm_u32(D_8042A050);
                 R(4) = R(31);
                 LFS(2, WPK_RO_5198);
-                BL(0x80ABE8A4u, UnKnownScoreSet__11dScoreMng_cFP8dActor_cUlff_800E23C0);
+                BL(0x80ABE8A4u, hle_UnKnownScoreSet__11dScoreMng_cFP8dActor_cUlff);
             }
         }
     }
@@ -4097,11 +4097,11 @@ static void ww_create(GM_CTX) {
     R(0) = 1;
     gm_set_u32(R(30) + 1516, R(0));
     R(3) = 2;
-    BL(0x80ABF86Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80ABF86Cu, hle_rndInt__8dGameComFUl);
     R(0) = R(3) + 2;
     gm_set_u32(R(30) + 1540, R(0));
     R(3) = 4095;
-    BL(0x80ABF87Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80ABF87Cu, hle_rndInt__8dGameComFUl);
     LFS(2, R(30) + AC_POS_X);
     R(0) = R(3) & 0x7u;
     LFS(1, R(30) + AC_POS_Y);
@@ -5206,7 +5206,7 @@ static void ww_initializeState_Walk(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = 60;
-        BL(0x80AC0C2Cu, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x80AC0C2Cu, hle_rndInt__8dGameComFUl);
         R(0) = R(3) + 120;
         gm_set_u32(R(29) + 1548, R(0));
     } else {
@@ -5396,7 +5396,7 @@ static void ww_initializeState_AttackReady(GM_CTX) {
         gm_set_u32(R(31) + 1624, R(3));
     } else {
         R(3) = 16;
-        BL(0x80AC0F58u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x80AC0F58u, hle_rndInt__8dGameComFUl);
         R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
         R(3) = WW_RO_5298;
         R(0) = gm_u32(R(3) + R(0));
@@ -10441,7 +10441,7 @@ static void wtp_initializeState_DieFall(GM_CTX) {
             R(3) = gm_u32(D_8042A050);
             R(4) = R(30);
             LFS(2, D_8042CC8C);
-            BL(0x80AC6CB4u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x80AC6CB4u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         }
     }
     R(0) = 1;

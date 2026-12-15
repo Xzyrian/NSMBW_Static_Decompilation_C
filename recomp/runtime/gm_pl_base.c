@@ -9900,7 +9900,7 @@ static void pb_setDemoGoal(GM_CTX) {
             gm_set_u8(R(3) + 66, R(0));
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x8005102Cu, hideFukidashiForSession__8dGameComFii_800B3780);
+            BL(0x8005102Cu, hle_hideFukidashiForSession__8dGameComFii);
         } else {
             R(0) = gm_u32(R(31) + PL_GOAL_DEMO_INDEX);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -10479,14 +10479,14 @@ static void pb_executeDemoGoal_KimePose(GM_CTX) {
                     R(3) = gm_u32(SCOREMNG_P);
                     R(6) = 1;
                     R(5) = (uint32_t)(int8_t)R(5);
-                    BL(0x800519F0u, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+                    BL(0x800519F0u, hle_fn_800e25a0__11dScoreMng_cFUlii);
                 } else {
                     R(5) = gm_u8(R(30) + AC_PLAYER_NO);
                     R(4) = 8;
                     R(3) = gm_u32(SCOREMNG_P);
                     R(6) = 1;
                     R(5) = (uint32_t)(int8_t)R(5);
-                    BL(0x800519D4u, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+                    BL(0x800519D4u, hle_fn_800e25a0__11dScoreMng_cFUlii);
                 }
             }
         }

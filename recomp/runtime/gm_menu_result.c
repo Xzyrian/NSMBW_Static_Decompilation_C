@@ -421,7 +421,7 @@ static void rd_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x807A44E8u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x807A44E8u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -489,7 +489,7 @@ static void rd_layoutLanguage(GM_CTX) {
     I2_FN(0x807A45F0u);
     gptr sp = gm_frame_sp;
     NV_R(29, R(3));
-    BL(0x807A4618u, GetLanguageHBM__8dGameComFv_800B4610);
+    BL(0x807A4618u, hle_GetLanguageHBM__8dGameComFv);
     R(0) = R(3) + 253;
     R(0) = R(0) & 0xFFu;
     if (CMPU(R(0), 0x2u) <= 0) {
@@ -576,19 +576,19 @@ static void rd_dispScore(GM_CTX) {
         NV_R(28, R(26) + R(0));
         R(5) = 1;
         R(4) = gm_u32(R(28) + 1804);
-        BL(0x807A4780u, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A4780u, hle_InsertIntIntoTextBox1);
         R(4) = gm_u32(R(28) + 1820);
         R(3) = sp + 12;
         R(5) = 1;
-        BL(0x807A4790u, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A4790u, hle_InsertIntIntoTextBox1);
         R(4) = gm_u32(R(28) + 1836);
         R(3) = sp + 8;
         R(5) = 0;
-        BL(0x807A47A0u, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A47A0u, hle_InsertIntIntoTextBox1);
         R(4) = gm_u32(R(28) + 1852);
         R(3) = R(29);
         R(5) = 1;
-        BL(0x807A47B0u, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A47B0u, hle_InsertIntIntoTextBox1);
         NV_R(27, R(27) + 1);
         NV_R(29, R(29) + 60);
         cr_cmp_s(ctx, 0, (int32_t)R(27), 4);
@@ -1099,7 +1099,7 @@ static void rd_effectPos(GM_CTX) {
                 STFS(sp + 8, 1);
                 STFS(sp + 12, 0);
                 STFS(sp + 16, 31);
-                BL(0x807A4F74u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+                BL(0x807A4F74u, hle_GetPosForLayoutEffect__FP7Point3db);
                 R(12) = gm_u32(R(30) + 0);
                 R(3) = R(30);
                 R(4) = R(27) - 13604;
@@ -1189,7 +1189,7 @@ static void rd_effect(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x807A50C8u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x807A50C8u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(5) = sp + 8;
     R(3) = RD_DATA_CAF0;
     R(4) = 0;
@@ -1416,7 +1416,7 @@ static void rd_executeState_Initial(GM_CTX) {
         R(3) = R(23);
         gm_set_u32(R(27) + 2012, R(23));
         gm_set_u32(R(27) + 2016, R(24));
-        BL(0x807A5440u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x807A5440u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             gm_set_u8(R(27) + 2021, (uint8_t)R(29));
             R(3) = R(25) + R(24);
@@ -3864,7 +3864,7 @@ static void rf_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x807A7C48u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x807A7C48u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -3942,19 +3942,19 @@ static void rf_dispScore(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         NV_R(26, R(24) + R(0));
         R(4) = gm_u32(R(26) + 604);
-        BL(0x807A7D8Cu, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A7D8Cu, hle_InsertIntIntoTextBox1);
         R(4) = gm_u32(R(26) + 620);
         R(3) = R(29);
         R(5) = 0;
-        BL(0x807A7D9Cu, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A7D9Cu, hle_InsertIntIntoTextBox1);
         R(4) = gm_u32(R(26) + 636);
         R(3) = R(28);
         R(5) = 0;
-        BL(0x807A7DACu, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A7DACu, hle_InsertIntIntoTextBox1);
         R(4) = gm_u32(R(26) + 652);
         R(3) = R(27);
         R(5) = 1;
-        BL(0x807A7DBCu, InsertIntIntoTextBox1_800B3BE0);
+        BL(0x807A7DBCu, hle_InsertIntIntoTextBox1);
         NV_R(25, R(25) + 1);
         NV_R(30, R(30) + 28);
         cr_cmp_s(ctx, 0, (int32_t)R(25), 4);
@@ -4128,7 +4128,7 @@ static void rf_executeState_Initial(GM_CTX) {
         R(0) = ((int32_t)R(24) * 28);
         NV_R(25, R(31) + R(0));
         gm_set_u32(R(25) + 736, R(24));
-        BL(0x807A8070u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x807A8070u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             gm_set_u8(R(25) + 741, (uint8_t)R(29));
             R(3) = R(26) + R(24);
@@ -4934,7 +4934,7 @@ static void rm_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x807A8E88u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x807A8E88u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -6169,7 +6169,7 @@ static void rm_initializeState_SubTitleOnStageAnimeEndCheck(GM_CTX) {
             for (;;) {
                 NV_R(27, gm_u32(R(30) + 0));
                 R(3) = R(29);
-                BL(0x807AA1B0u, PlayerEnterCheck__8dGameComFi_800B4710);
+                BL(0x807AA1B0u, hle_PlayerEnterCheck__8dGameComFi);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 int skip_22 = 0;
                 if (!CR_BIT(ctx, 2)) {
@@ -6361,7 +6361,7 @@ static void rm_initializeState_RankingWindowOnStageEndWait(GM_CTX) {
         NV_R(26, rotl32(R(0), 2) & 0xFFFFFFFCu);
         NV_R(29, R(27) + R(26));
         gm_set_u32(R(29) + 2348, R(31));
-        BL(0x807AA470u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x807AA470u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             R(0) = gm_u32(R(27) + 580);
             R(3) = R(0) + R(26);

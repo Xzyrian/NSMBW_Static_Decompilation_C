@@ -743,7 +743,7 @@ static void sp_initializeState_StartMemberSelect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 580);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x807AC7B0: dSelectPlayer_c::executeState_StartMemberSelect (its StateID's, sinit) */
@@ -859,7 +859,7 @@ static void sp_executeState_StartMemberSelect(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x807AC908u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x807AC908u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(0) = -1;
         gm_set_u32(R(30) + 624, R(0));
@@ -894,7 +894,7 @@ static void sp_initializeState_MultiStartMemberSelect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 580);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x807AC990: dSelectPlayer_c::executeState_MultiStartMemberSelect (its StateID's, sinit) */
@@ -960,7 +960,7 @@ static void sp_executeState_MultiStartMemberSelect(GM_CTX) {
         { ctx->lr = 0x807ACA6Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = 0;
-    BL(0x807ACA74u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x807ACA74u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(0) = -1;
         gm_set_u32(R(30) + 624, R(0));
@@ -2046,7 +2046,7 @@ static void sc_create(GM_CTX) {
     R(5) = gm_u32(R(29) + 600);
     R(4) = SC_DATA_F0F0;
     R(6) = 1;
-    BL(0x807ADE1Cu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x807ADE1Cu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     BL(0x807ADE20u, hle_GetAspectRatio__8dGameComFv);
     R(0) = R(3) & 0xFFu;
     if (CMPU(R(0), 0x1u) == 0) {
@@ -2286,7 +2286,7 @@ static void sc_dispCount(GM_CTX) {
     R(3) = R(6) + 648;
     R(4) = SC_DATA_F32C;
     R(6) = 1;
-    LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60(ctx, base); return;
+    hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb(ctx, base); return;
 }
 
 /* 0x807AE1D0: each player's shown count (+ 664 ..) brought to its count (+ 648 ..) and redrawn (sc_dispCount) when they differ (by use) */
@@ -2655,7 +2655,7 @@ static void sc_initializeState_HighScoreAnimeEndWait(GM_CTX) {
             R(4) = SC_DATA_F330;
             R(6) = 1;
             R(3) = R(3) + 684;
-            BL(0x807AE7A4u, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+            BL(0x807AE7A4u, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
             R(3) = R(31) + SC_LAYOUT;
             R(4) = 13;
             R(5) = 0;
@@ -3678,7 +3678,7 @@ static void si_preExecute(GM_CTX) {
         R(3) = 0;
     } else {
         R(3) = -1;
-        BL(0x807AF9F8u, isGameStop__8dGameComFUl_800B3B50);
+        BL(0x807AF9F8u, hle_isGameStop__8dGameComFUl);
         R(0) = cntlzw(R(3));
         R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
     }
@@ -3869,7 +3869,7 @@ static void si_placeItems(GM_CTX) {
                 STFS(sp + 132, 1);
                 STFS(sp + 136, 0);
                 STFS(sp + 140, 31);
-                BL(0x807AFD18u, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+                BL(0x807AFD18u, hle_CrapUpPositions__FP7Point3dPC7Point3d);
                 LFS(3, sp + 84);
                 R(0) = rotl32(R(23), 2) & 0xFFFFFFFCu;
                 LFS(1, sp + 88);
@@ -3950,7 +3950,7 @@ static void si_placeItems(GM_CTX) {
         STFS(sp + 72, 1);
         STFS(sp + 76, 0);
         STFS(sp + 80, 31);
-        BL(0x807AFE4Cu, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+        BL(0x807AFE4Cu, hle_CrapUpPositions__FP7Point3dPC7Point3d);
         LFS(4, sp + 64);
         NV_R(21, R(21) + 1);
         LFS(3, sp + 68);
@@ -4380,7 +4380,7 @@ static void si_itemEffect(GM_CTX) {
     STFS(sp + 20, 2);
     STFS(sp + 24, 1);
     STFS(sp + 28, 0);
-    BL(0x807B0548u, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+    BL(0x807B0548u, hle_CrapUpPositions__FP7Point3dPC7Point3d);
     LFS(2, sp + 8);
     LFS(1, sp + 12);
     R(4) = R(30) + 1916;
@@ -4444,7 +4444,7 @@ static void si_panePos(GM_CTX) {
         STFS(sp + 20, 2);
         STFS(sp + 24, 1);
         STFS(sp + 28, 0);
-        BL(0x807B067Cu, CrapUpPositions__FP7Point3dPC7Point3d_800B32E0);
+        BL(0x807B067Cu, hle_CrapUpPositions__FP7Point3dPC7Point3d);
         LFS(2, sp + 8);
         R(3) = R(31) + 1916;
         LFS(1, sp + 12);
@@ -4704,7 +4704,7 @@ static void si_executeState_WindowOpenInit(GM_CTX) {
     gm_set_u32(R(31) + 2224, R(30));
     for (;;) {
         R(3) = R(27);
-        BL(0x807B0A28u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x807B0A28u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(31) + R(27);
             gm_set_u8(R(3) + 2264, (uint8_t)R(29));
@@ -5000,7 +5000,7 @@ static void si_finalizeState_ButtonChangeAnimeEndWait(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 644);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x807B0F00: dStockItem_c::initializeState_ItemSelectWait (its StateID's, sinit) */
@@ -5021,7 +5021,7 @@ static void si_executeState_ItemSelectWait(GM_CTX) {
     R(3) = 0;
     gm_set_u32(sp + 8, R(0));
     NV_R(29, gm_u32(GAMEKEY_P));
-    BL(0x807B0F4Cu, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x807B0F4Cu, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0x80430000u;
         R(4) = 0;
@@ -6145,7 +6145,7 @@ static void sh_preExecute(GM_CTX) {
         R(3) = 0;
     } else {
         R(3) = -1;
-        BL(0x807B22B8u, isGameStop__8dGameComFUl_800B3B50);
+        BL(0x807B22B8u, hle_isGameStop__8dGameComFUl);
         R(0) = cntlzw(R(3));
         R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
     }
@@ -6298,7 +6298,7 @@ static void sh_dispCounts(GM_CTX) {
             R(3) = R(24);
             R(4) = R(30) + 996;
             R(6) = 1;
-            BL(0x807B2520u, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+            BL(0x807B2520u, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
             NV_R(31, R(31) + 1);
             NV_R(24, R(24) + 4);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 7);

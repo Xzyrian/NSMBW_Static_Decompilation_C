@@ -7763,7 +7763,7 @@ static void gr_effect_92d0(GM_CTX) {
             R(4) = R(29);
             R(3) = gm_u32(R(3) - 24496);
             R(6) = R(31);
-            BL(0x807F93C8u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+            BL(0x807F93C8u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
         }
     }
     R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -8293,7 +8293,7 @@ static void gr_f9ae0(GM_CTX) {
     R(0) = R(3) & 0xFFFFu;
     if (CMPU(R(0), 0x3u) == 0) {
         R(3) = 5;
-        BL(0x807F9BD0u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x807F9BD0u, hle_rndInt__8dGameComFUl);
         gm_set_u32(sp + 12, R(3));
         LFS(0, R(30) + 0);
         gm_set_u32(sp + 8, R(31));

@@ -738,7 +738,7 @@ static void bg_76dc0(GM_CTX) {
         R(0) = gm_u8(R(31) + 500);
         if (CMPS(R(0), 0) == 0) {
             R(3) = R(5);
-            BL(0x80076E14u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x80076E14u, hle_rndInt__8dGameComFUl);
             R(4) = (uint32_t)(int8_t)R(28);
             R(0) = 1;
             R(4) = rotl32(R(4), 1) & 0xFFFFFFFEu;
@@ -8505,7 +8505,7 @@ static void bg_7e520(GM_CTX) {
                     R(4) = R(1) + 64;
                     R(5) = R(1) + 100;
                     R(6) = R(1) + 88;
-                    BL(0x8007E78Cu, checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf_800B3100);
+                    BL(0x8007E78Cu, hle_checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf);
                     if (CMPS(R(3), 0) != 0) {
                         R(0) = gm_u32(R(26) + 56);
                         R(5) = R(1) + 112;
@@ -8519,7 +8519,7 @@ static void bg_7e520(GM_CTX) {
                     R(4) = R(1) + 64;
                     R(5) = R(1) + 100;
                     R(6) = R(1) + 88;
-                    BL(0x8007E75Cu, checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf_800B3100);
+                    BL(0x8007E75Cu, hle_checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf);
                     if (CMPS(R(3), 0) == 0) {
                         R(0) = gm_u32(R(26) + 56);
                         R(3) = R(0) + R(30);
@@ -13893,7 +13893,7 @@ static void bg_83870(GM_CTX) {
             R(4) = R(1) + 32;
             R(5) = R(1) + 20;
             R(6) = R(1) + 8;
-            BL(0x80083A3Cu, checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf_800B3100);
+            BL(0x80083A3Cu, hle_checkRectangleOverlap__8dGameComFP7mVec3_cP7mVec3_cP7mVec3_cP7mVec3_cf);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(27);
                 R(4) = R(30);

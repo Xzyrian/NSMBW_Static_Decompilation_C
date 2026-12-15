@@ -2277,7 +2277,7 @@ static void kl_addScoreWhenHit(GM_CTX) {
         R(4) = R(30);
         R(6) = (uint32_t)(int8_t)R(0);
         R(5) = 1;
-        BL(0x80A4A2B8u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+        BL(0x80A4A2B8u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     } else {
         BL(0x80A4A2C0u, hle_addScoreWhenHit__5dEn_cFPv);
     }
@@ -8585,7 +8585,7 @@ static void kh_initializeState_Fall(GM_CTX) {
             if (!CR_BIT(ctx, 0)) break;
             GM_LOOP();
             R(3) = 4;
-            BL(0x80A5072Cu, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x80A5072Cu, hle_rndInt__8dGameComFUl);
             R(4) = R(29) & 0xFFu;
             R(0) = rotl32(R(3), 1) & 0xFEu;
             R(4) = (uint32_t)((int32_t)R(4) * 12);
@@ -8600,7 +8600,7 @@ static void kh_initializeState_Fall(GM_CTX) {
             R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
             LFS(0, R(25) + R(0));
             STFS(R(24) + 3216, 0);
-            BL(0x80A50768u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x80A50768u, hle_rndInt__8dGameComFUl);
             LFS(0, sp + 12);
             R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
             LFS(1, R(26) + R(0));
@@ -8662,7 +8662,7 @@ static void kh_initializeState_Fall(GM_CTX) {
     LFS(0, sp + 12);
     R(3) = 4;
     STFS(R(28) + 2980, 0);
-    BL(0x80A50868u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A50868u, hle_rndInt__8dGameComFUl);
     R(4) = gm_u8(R(28) + 3646);
     R(0) = rotl32(R(3), 1) & 0xFEu;
     NV_R(29, KH_RO_25E8);
@@ -8671,7 +8671,7 @@ static void kh_initializeState_Fall(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     LFS(0, R(29) + R(0));
     STFS(R(28) + 3192, 0);
-    BL(0x80A5088Cu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A5088Cu, hle_rndInt__8dGameComFUl);
     R(4) = gm_u8(R(28) + 3646);
     R(0) = rotl32(R(3), 1) & 0xFEu;
     R(3) = 4;
@@ -8679,13 +8679,13 @@ static void kh_initializeState_Fall(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     LFS(0, R(29) + R(0));
     STFS(R(28) + 3204, 0);
-    BL(0x80A508ACu, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A508ACu, hle_rndInt__8dGameComFUl);
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     NV_R(29, KH_RO_2608);
     LFS(0, R(29) + R(0));
     R(3) = 4;
     STFS(R(28) + 3196, 0);
-    BL(0x80A508C4u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x80A508C4u, hle_rndInt__8dGameComFUl);
     R(0) = gm_u8(R(28) + 3646);
     R(3) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     LFS(1, R(29) + R(3));
@@ -11328,7 +11328,7 @@ static void kpn_hitCallback_Shell(GM_CTX) {
     LFS(2, D_8042CC8C);
     R(4) = R(28);
     R(6) = R(31);
-    BL(0x80A537B0u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A537B0u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     cr_cmp_s(ctx, 0, (int32_t)R(31), -1);
     if (!CR_BIT(ctx, 2)) {
         R(3) = 0x80430000u;
@@ -11375,7 +11375,7 @@ static void kpn_hitCallback_Star(GM_CTX) {
     LFS(2, D_8042CC8C);
     R(4) = R(28);
     R(6) = R(31);
-    BL(0x80A53894u, ScoreSet__11dScoreMng_cFP8dActor_cUliff_800E20A0);
+    BL(0x80A53894u, hle_ScoreSet__11dScoreMng_cFP8dActor_cUliff);
     cr_cmp_s(ctx, 0, (int32_t)R(31), -1);
     if (!CR_BIT(ctx, 2)) {
         R(3) = 0x80430000u;
