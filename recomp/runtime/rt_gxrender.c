@@ -1318,6 +1318,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
         }
         rframes++;
         if (g_gxt_on) gxt_frame_done(); else g_frames_presented++;
+        input_trace_shown(RFRAMES);
         {   /* slow frames: where did the time go? (frames over 18 ms are logged, at most 400) */
             extern uint64_t g_disc_ns;
             static uint64_t last, d0, c0, k0, dc0, cp0; static int logged;

@@ -94,6 +94,7 @@ void plat_init(void) {
     }
     signal(SIGSEGV, on_segv); signal(SIGBUS, on_segv); signal(SIGFPE, on_segv);
     prof_start();
+    input_trace_on(); input_sim_start();
 }
 static int frame_no;
 void plat_present(const uint32_t *rgba, int w, int h) {
@@ -109,7 +110,15 @@ void plat_present(const uint32_t *rgba, int w, int h) {
     for (int i = 0; i < w * h; i++) { uint32_t c = rgba[i]; fputc((c >> 16) & 0xFF, f); fputc((c >> 8) & 0xFF, f); fputc(c & 0xFF, f); }
     fclose(f);
 }
-int plat_pump(void) { return 1; }
+/* the simulated keyboard (rt_input.c RT_KEY_SIM): its key messages handled as Windows' are */
+static volatile uint32_t sim_buttons;
+int plat_pump(void) {
+    uint32_t m; int down; uint64_t t;
+    input_test_stall(1);
+    while (input_sim_next(&m, &down, &t)) { if (down) { input_trace_down(m, t); sim_buttons |= m; } else sim_buttons &= ~m; }
+    return 1;
+}
+void plat_thread_sleep_us(unsigned us) { usleep(us); }
 int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) { (void)x; (void)y; (void)w; (void)h; (void)cw; (void)ch; return 0; }
 void plat_gl_present_end(void) {}
 /* (woken early by another thread: the render thread's PE interrupts, rt_gxthread.c) */
@@ -149,12 +158,13 @@ uint32_t plat_buttons(void) {
             if (!pass) { n = k; pr = calloc((size_t)(n ? n : 1), sizeof *pr); }
         }
     }
-    if (!pr) return g_retro_test_buttons;
+    input_trace_handed(sim_buttons);
+    if (!pr) return g_retro_test_buttons | sim_buttons;
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
     uint32_t b = 0;
     for (int i = 0; i < n; i++) if (t >= pr[i].at && t < pr[i].until) b |= pr[i].mask;
-    return b | g_retro_test_buttons;
+    return b | g_retro_test_buttons | sim_buttons;
 }
 
 /* ------------------------------------------------------------------ OpenGL context (EGL, headless)

@@ -449,6 +449,7 @@ static int run_key;
 void hle_read__10dGameKey_cFv(ppc_context *ctx, uint8_t *base) {
     uint32_t self = ctx->r[3];
     orig_read__10dGameKey_cFv(ctx, base);
+    input_trace_read();
     if (run_key && cam_held()) for (int i = 0; i < RT_PLAYERS; i++) { uint32_t c = R32(self + 4 + 4 * i); if (c && !(cam_mode == CAM_RUNIN && runin_done[i])) W32(c + 8, R32(c + 8) | 0x200); }
 }
 static void cam_freeze(void) {                             /* the list opens */

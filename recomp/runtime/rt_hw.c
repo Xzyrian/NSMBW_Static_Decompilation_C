@@ -40,6 +40,7 @@ void hw_update(void) {                          /* every poll point */
     uint64_t f = (now - vi_t0) / VI_FIELD_NS;
     if (f != vi_field) {
         vi_field = f; g_vi_fields++;
+        input_test_stall(0); input_trace_field();   /* (testing: rt_input.c) */
         if (g_det) det_field();                 /* (inputs for this field; checks) */
         plat_pump(); { extern void rt_funcstat_tick(void); rt_funcstat_tick(); }
         vi_field_start();                       /* the retrace (rt_vi.c) */

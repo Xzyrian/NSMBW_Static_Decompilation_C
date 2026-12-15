@@ -80,6 +80,7 @@ static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
 static void wm_shutdown(void);                          /* (below: the Wii Remotes off) */
 static BOOL WINAPI console_ctrl(DWORD ev);
 static void wm_shutdown_at_exit(void);
+#define KEY_WAS_DOWN (1l << 30)                         /* WM_KEYDOWN lParam: an auto-repeat */
 static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_CLOSE: quit_requested = 1; DestroyWindow(h); return 0;       /* (the X, Alt+F4: plat_pump closes the game) */
@@ -92,6 +93,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_KEYDOWN:
         if (wp == VK_F11) { set_fullscreen(!fullscreen); return 0; }
         if (wp == VK_ESCAPE) { if (fullscreen) set_fullscreen(0); return 0; }   /* (Esc no longer quits) */
+        if (!(lp & KEY_WAS_DOWN) && input_trace_on()) input_trace_down(key_to_button(wp), rt_now_ns() - (uint64_t)(GetTickCount() - (DWORD)GetMessageTime()) * 1000000ull);
         buttons |= key_to_button(wp); return 0;
     case WM_KEYUP: buttons &= ~key_to_button(wp); return 0;
     case WM_ERASEBKGND: if (gl_window) return 1; break;
@@ -466,6 +468,7 @@ void plat_init(void) {
     bmi.bmiHeader.biSize = sizeof bmi.bmiHeader; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32; bmi.bmiHeader.biCompression = BI_RGB;
     timeBeginPeriod(1);
     prof_start();
+    input_trace_on(); input_sim_start();
     { const char *e = getenv("NSMBW_HANGWATCH"); if (!(e && *e == '0')) CreateThread(NULL, 0, hang_watch, NULL, 0, NULL); }
 }
 
@@ -493,8 +496,15 @@ static void wm_shutdown_at_exit(void) { wm_shutdown(); }
    renderer only posts a repaint and leaves the title to the next pump here.) */
 static volatile int title_pending;
 static void set_title(double fps); static double last_fps;
+/* the simulated keyboard (rt_input.c RT_KEY_SIM): real key messages, posted from its thread's queue */
+static void sim_messages(void) {
+    uint32_t m; int down; uint64_t t;
+    while (input_sim_next(&m, &down, &t)) { if (down) { input_trace_down(m, t); buttons |= m; } else buttons &= ~m; }
+}
+void plat_thread_sleep_us(unsigned us) { Sleep(us >= 1000 ? us / 1000 : 1); }
 int plat_pump(void) {
     MSG m;
+    input_test_stall(1); sim_messages();
     while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageA(&m); }
     if (title_pending) { title_pending = 0; set_title(last_fps); }
     if (quit_requested) plat_quit("window closed");
@@ -554,6 +564,7 @@ static void fps_title(void) {
 uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testing) */
     static uint64_t t0; static const char *spec; static int init;
     if (!init) { init = 1; t0 = rt_now_ns(); spec = getenv("RT_AUTOPRESS"); }
+    input_trace_handed(buttons);
     if (!spec) return buttons;
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; static int fr = -1; if (fr < 0) fr = getenv("RT_AUTOPRESS_FRAMES") != NULL;

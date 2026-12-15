@@ -130,6 +130,19 @@ void plat_gl_present_end(void);                          /* swap buffers, FPS co
 void plat_idle_wait(uint64_t ns);                           /* sleep up to ns (woken early by events) */
 int  plat_pump(void);                                    /* process window events; 0 = quit */
 uint32_t plat_buttons(void);                             /* keyboard -> Wii Remote buttons */
+void plat_thread_start(void (*fn)(void *), void *arg);   /* a background thread */
+void plat_thread_sleep_us(unsigned us);                  /* (that thread's own sleep; plat_idle_wait is the game thread's) */
+/* rt_input.c: the trace (RT_INPUT_TRACE: every press from the key to the screen) and its simulated keyboard */
+int  input_trace_on(void);
+void input_trace_down(uint32_t mask, uint64_t t);        /* buttons that went down at time t (rt_now_ns), any thread */
+void input_trace_handed(uint32_t buttons);               /* what the game is given from now on */
+void input_trace_read(void);                             /* the game has read its pads */
+void input_trace_field(void);
+void input_trace_copy(void);
+void input_trace_shown(uint64_t frame);
+void input_sim_start(void);
+int  input_sim_next(uint32_t *mask, int *down, uint64_t *t);
+void input_test_stall(int where);
 /* real Wii Remotes on the PC (rt_plat_win.c: Bluetooth HID; Linux: RT_FAKE_WM for tests).
    Each connected remote has an id (good while it stays connected) and its Bluetooth address
    (0 = unknown). Reports: id byte first. */
