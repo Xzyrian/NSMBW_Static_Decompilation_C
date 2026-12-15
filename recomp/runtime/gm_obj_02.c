@@ -6646,7 +6646,7 @@ static void bkd_c8050(GM_CTX) {
                     R(3) = R(27);
                     BL(0x807C8184u, hle_getPlayer__9daPyMng_cFi);
                     R(4) = 147;
-                    BL(0x807C818Cu, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x807C818Cu, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
                 NV_R(27, R(27) + 1);
                 if (CMPS(R(27), 4) >= 0) break;
@@ -9859,7 +9859,7 @@ static void bkp_cb3e0(GM_CTX) {
                     R(3) = R(22);
                     R(4) = sp + 28;
                     R(5) = sp + 20;
-                    BL(0x807CBA28u, moveInDirection__10daPlBase_cFPfPf_80052080);
+                    BL(0x807CBA28u, hle_moveInDirection__10daPlBase_cFPfPf);
                     NV_R(20, 0);
                 }
             }
@@ -10010,9 +10010,9 @@ static void bkp_cbc40(GM_CTX) {
             BL(0x807CBC80u, hle_getPlayer__9daPyMng_cFi);
             NV_R(28, R(3));
             R(4) = 0;
-            BL(0x807CBC8Cu, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+            BL(0x807CBC8Cu, hle_justFaceSpecificDirection__10daPlBase_cFi);
             R(3) = R(28);
-            BL(0x807CBC94u, fn_80051FD0);
+            BL(0x807CBC94u, hle_fn_80051FD0);
         }
         NV_R(29, R(29) + 1);
         if (CMPS(R(29), 4) >= 0) break;
@@ -10131,7 +10131,7 @@ static void bkp_cbd00(GM_CTX) {
                 R(3) = R(27);
                 BL(0x807CBE64u, hle_getPlayer__9daPyMng_cFi);
                 R(4) = 147;
-                BL(0x807CBE6Cu, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                BL(0x807CBE6Cu, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
             }
             NV_R(27, R(27) + 1);
             if (CMPS(R(27), 4) >= 0) break;
@@ -10757,15 +10757,15 @@ static void bkp_cc720(GM_CTX) {
                             if (CMPU(R(0), 0x1u) != 0) {
                                 R(3) = R(28);
                                 R(4) = 1;
-                                BL(0x807CC7F0u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                                BL(0x807CC7F0u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                             }
                             R(3) = R(28);
                             R(4) = 146;
-                            BL(0x807CC7FCu, fn_80052220);
+                            BL(0x807CC7FCu, hle_fn_80052220);
                             if (CMPS(R(3), 0) == 0) {
                                 R(3) = R(28);
                                 R(4) = 146;
-                                BL(0x807CC810u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                                BL(0x807CC810u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                             }
                         }
                     }
@@ -11271,7 +11271,7 @@ static void bkp_cce20(GM_CTX) {
                     BL(0x807CCF44u, hle_getPlayer__9daPyMng_cFi);
                     NV_R(27, R(3));
                     R(4) = 0;
-                    BL(0x807CCF50u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x807CCF50u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                     R(3) = R(27);
                     R(4) = 36;
                     BL(0x807CCF5Cu, hle_setFlag__10daPlBase_cFi);
@@ -11463,12 +11463,12 @@ static void bkp_ccfa0(GM_CTX) {
                         LFS(0, R(31) + 172);
                         FS(0, F(2) + F(0));
                         STFS(sp + 12, 0);
-                        BL(0x807CD228u, moveInDirection__10daPlBase_cFPfPf_80052080);
+                        BL(0x807CD228u, hle_moveInDirection__10daPlBase_cFPfPf);
                         NV_R(25, 0);
                     } else {
                         R(0) = gm_u8(R(3) + 840);
                         if (CMPU(R(4), R(0)) != 0) {
-                            BL(0x807CD240u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                            BL(0x807CD240u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                         }
                     }
                     NV_R(29, R(29) + 4);
@@ -12188,7 +12188,7 @@ static void bkp_cd9e0(GM_CTX) {
         R(3) = 257;
         R(4) = 0;
         BL(0x807CDD6Cu, hle_search__7fBase_cF6ActorsP7fBase_c);
-        BL(0x807CDD70u, fn_4_23CB0_80B40700);
+        BL(0x807CDD70u, hle_fn_4_23CB0);
         R(4) = R(29) + 0x10000u;
         R(5) = 1;
         R(3) = -1;
@@ -12786,7 +12786,7 @@ static void bkp_ce540(GM_CTX) {
     R(4) = 0;
     BL(0x807CE680u, hle_search__7fBase_cF6ActorsP7fBase_c);
     NV_R(28, R(3));
-    BL(0x807CE688u, fn_4_23CC0_80B40710);
+    BL(0x807CE688u, hle_fn_4_23CC0);
     R(3) = 0x80430000u;
     NV_R(30, 1);
     R(5) = gm_u32(BALLOONRELATEDCLASS_INSTANCE);
@@ -12891,15 +12891,15 @@ static void bkp_ce700(GM_CTX) {
                                 if (CMPU(R(0), 0x1u) != 0) {
                                     R(3) = R(26);
                                     R(4) = 1;
-                                    BL(0x807CE854u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                                    BL(0x807CE854u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                                 }
                                 R(3) = R(26);
                                 R(4) = 146;
-                                BL(0x807CE860u, fn_80052220);
+                                BL(0x807CE860u, hle_fn_80052220);
                                 if (CMPS(R(3), 0) == 0) {
                                     R(3) = R(26);
                                     R(4) = 146;
-                                    BL(0x807CE874u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                                    BL(0x807CE874u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                                 }
                             }
                         }
@@ -13215,7 +13215,7 @@ static void bkp_ce700(GM_CTX) {
                         LFS(0, R(29) + 172);
                         FS(0, F(2) + F(0));
                         STFS(sp + 16, 0);
-                        BL(0x807CECE0u, moveInDirection__10daPlBase_cFPfPf_80052080);
+                        BL(0x807CECE0u, hle_moveInDirection__10daPlBase_cFPfPf);
                         NV_R(27, 0);
                     } else {
                         R(3) = R(21);
@@ -13224,7 +13224,7 @@ static void bkp_ce700(GM_CTX) {
                         if (CMPS(R(3), 0) == 0) {
                             R(3) = R(21);
                             R(4) = 0;
-                            BL(0x807CED08u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                            BL(0x807CED08u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                             R(3) = R(21);
                             R(4) = 36;
                             BL(0x807CED14u, hle_setFlag__10daPlBase_cFi);
@@ -13429,7 +13429,7 @@ static void bkp_ce700(GM_CTX) {
                     LFS(0, R(22) + 172);
                     FS(0, F(29) + F(0));
                     STFS(sp + 8, 0);
-                    BL(0x807CEFDCu, moveInDirection__10daPlBase_cFPfPf_80052080);
+                    BL(0x807CEFDCu, hle_moveInDirection__10daPlBase_cFPfPf);
                     NV_R(21, 0);
                 } else {
                     R(4) = 36;
@@ -13439,7 +13439,7 @@ static void bkp_ce700(GM_CTX) {
                         R(4) = 36;
                         BL(0x807CF000u, hle_clearFlag__10daPlBase_cFi);
                         R(3) = R(29);
-                        BL(0x807CF008u, fn_80051FD0);
+                        BL(0x807CF008u, hle_fn_80051FD0);
                     }
                     cr_fcmp(ctx, 0, F(29), F(31));
                     if (CR_BIT(ctx, 0)) {
@@ -13450,7 +13450,7 @@ static void bkp_ce700(GM_CTX) {
                     R(0) = gm_u8(R(29) + 840);
                     if (CMPU(R(4), R(0)) != 0) {
                         R(3) = R(29);
-                        BL(0x807CF030u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                        BL(0x807CF030u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                     }
                 }
                 NV_R(23, R(23) + 4);
@@ -13726,7 +13726,7 @@ static void bkp_ce700(GM_CTX) {
                 NV_R(22, R(3));
                 if (CMPS(R(0), 0) != 0) {
                     R(4) = 174;
-                    BL(0x807CF3D4u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x807CF3D4u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 } else {
                     BL(0x807CF3DCu, fn_800B2EF0);
                     cr_fcmp(ctx, 0, F(1), F(29));
@@ -14595,7 +14595,7 @@ static void bkj_d04a0(GM_CTX) {
             FS(0, F(0) - F(1));
             STFS(R(28) + 1004, 0);
             R(3) = gm_u32(R(3) + 1032);
-            BL(0x807D056Cu, moveInDirection__10daPlBase_cFPfPf_80052080);
+            BL(0x807D056Cu, hle_moveInDirection__10daPlBase_cFPfPf);
         } else {
             LFS(0, R(31) + 996);
             STFS(R(28) + 1004, 0);
@@ -14649,7 +14649,7 @@ static void bkj_d05d0(GM_CTX) {
             R(5) = R(31) + 88;
             R(3) = gm_u32(R(3) + 1032);
             STFS(sp + 8, 0);
-            BL(0x807D0658u, moveInDirection__10daPlBase_cFPfPf_80052080);
+            BL(0x807D0658u, hle_moveInDirection__10daPlBase_cFPfPf);
         }
         NV_R(28, R(28) + 1);
         NV_R(30, R(30) + 4);
@@ -14719,7 +14719,7 @@ static void bkj_d06e0(GM_CTX) {
             STFS(sp + 8, 0);
             R(4) = R(30);
             R(5) = sp + 8;
-            BL(0x807D07A8u, moveInDirection__10daPlBase_cFPfPf_80052080);
+            BL(0x807D07A8u, hle_moveInDirection__10daPlBase_cFPfPf);
             LFS(0, sp + 8);
             cr_fcmp(ctx, 0, F(0), F(28));
             if (!CR_BIT(ctx, 2)) {
@@ -14893,12 +14893,12 @@ static void bkj_d0a40(GM_CTX) {
                 BL(0x807D0B68u, hle_fn_2_63060);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(27);
-                    BL(0x807D0B78u, fn_80052120);
+                    BL(0x807D0B78u, hle_fn_80052120);
                     if (CMPS(R(3), 0) != 0) {
                         NV_R(25, 0);
                     }
                     R(3) = R(27);
-                    BL(0x807D0B8Cu, isReadyForDemoControlAction__10daPlBase_cFv_80052030);
+                    BL(0x807D0B8Cu, hle_isReadyForDemoControlAction__10daPlBase_cFv);
                     if (CMPS(R(3), 0) != 0) {
                         R(0) = gm_u32(R(27) + 4308);
                         R(0) = R(0) & 0x1u;
@@ -14906,10 +14906,10 @@ static void bkj_d0a40(GM_CTX) {
                         if (!CR_BIT(ctx, 2)) {
                             R(3) = R(27);
                             R(4) = 0;
-                            BL(0x807D0BACu, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                            BL(0x807D0BACu, hle_justFaceSpecificDirection__10daPlBase_cFi);
                             R(3) = R(27);
                             R(4) = 147;
-                            BL(0x807D0BB8u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                            BL(0x807D0BB8u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                         }
                     }
                 }
@@ -15037,7 +15037,7 @@ static void bkj_d0a40(GM_CTX) {
                 R(3) = R(25);
                 R(4) = R(28);
                 R(5) = R(29) + 8;
-                BL(0x807D0AF4u, moveInDirection__10daPlBase_cFPfPf_80052080);
+                BL(0x807D0AF4u, hle_moveInDirection__10daPlBase_cFPfPf);
             } else {
                 NV_R(27, 0);
             }
@@ -15096,12 +15096,12 @@ static void bkj_d0d20(GM_CTX) {
                 BL(0x807D0E84u, hle_fn_2_63060);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(27);
-                    BL(0x807D0E94u, fn_80052120);
+                    BL(0x807D0E94u, hle_fn_80052120);
                     if (CMPS(R(3), 0) != 0) {
                         NV_R(25, 0);
                     }
                     R(3) = R(27);
-                    BL(0x807D0EA8u, isReadyForDemoControlAction__10daPlBase_cFv_80052030);
+                    BL(0x807D0EA8u, hle_isReadyForDemoControlAction__10daPlBase_cFv);
                     if (CMPS(R(3), 0) != 0) {
                         R(0) = gm_u32(R(27) + 4308);
                         R(0) = R(0) & 0x1u;
@@ -15109,10 +15109,10 @@ static void bkj_d0d20(GM_CTX) {
                         if (!CR_BIT(ctx, 2)) {
                             R(3) = R(27);
                             R(4) = 0;
-                            BL(0x807D0EC8u, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                            BL(0x807D0EC8u, hle_justFaceSpecificDirection__10daPlBase_cFi);
                             R(3) = R(27);
                             R(4) = 147;
-                            BL(0x807D0ED4u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                            BL(0x807D0ED4u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                         }
                     }
                 }
@@ -15237,7 +15237,7 @@ static void bkj_d0d20(GM_CTX) {
                 R(3) = R(25);
                 R(4) = R(28);
                 R(5) = R(29) + 8;
-                BL(0x807D0DD4u, moveInDirection__10daPlBase_cFPfPf_80052080);
+                BL(0x807D0DD4u, hle_moveInDirection__10daPlBase_cFPfPf);
             } else {
                 NV_R(27, 0);
             }
@@ -15314,12 +15314,12 @@ static void bkj_d1030(GM_CTX) {
                     BL(0x807D1288u, hle_fn_2_63060);
                     if (CMPS(R(3), 0) != 0) {
                         R(3) = R(27);
-                        BL(0x807D1298u, fn_80052120);
+                        BL(0x807D1298u, hle_fn_80052120);
                         if (CMPS(R(3), 0) != 0) {
                             NV_R(25, 0);
                         }
                         R(3) = R(27);
-                        BL(0x807D12ACu, isReadyForDemoControlAction__10daPlBase_cFv_80052030);
+                        BL(0x807D12ACu, hle_isReadyForDemoControlAction__10daPlBase_cFv);
                         if (CMPS(R(3), 0) != 0) {
                             R(0) = gm_u32(R(27) + 4308);
                             R(0) = R(0) & 0x1u;
@@ -15327,10 +15327,10 @@ static void bkj_d1030(GM_CTX) {
                             if (!CR_BIT(ctx, 2)) {
                                 R(3) = R(27);
                                 R(4) = 0;
-                                BL(0x807D12CCu, justFaceSpecificDirection__10daPlBase_cFi_80051F30);
+                                BL(0x807D12CCu, hle_justFaceSpecificDirection__10daPlBase_cFi);
                                 R(3) = R(27);
                                 R(4) = 147;
-                                BL(0x807D12D8u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                                BL(0x807D12D8u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                             }
                         }
                     }
@@ -15350,7 +15350,7 @@ static void bkj_d1030(GM_CTX) {
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = gm_u32(R(31) + 984);
                     BL(0x807D1314u, hle_search__7fBase_cFUi);
-                    BL(0x807D1318u, fn_4_326F0_80B4F140);
+                    BL(0x807D1318u, hle_fn_4_326F0);
                 }
                 R(3) = gm_u32(R(31) + 864);
                 R(0) = R(3) + 1;
@@ -15500,7 +15500,7 @@ static void bkj_d1030(GM_CTX) {
                     R(3) = R(25);
                     R(4) = R(28);
                     R(5) = R(29) + 8;
-                    BL(0x807D113Cu, moveInDirection__10daPlBase_cFPfPf_80052080);
+                    BL(0x807D113Cu, hle_moveInDirection__10daPlBase_cFPfPf);
                     skip_36 = 1;
                 }
             }
@@ -15900,7 +15900,7 @@ static void bkj_d1830(GM_CTX) {
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(30);
                 R(4) = 2;
-                BL(0x807D1944u, setAnimePlayStandardType__10daPlBase_cFi_80052290);
+                BL(0x807D1944u, hle_setAnimePlayStandardType__10daPlBase_cFi);
                 LFS(0, R(30) + 176);
                 STFS(R(29) + 1064, 0);
             }
@@ -16274,7 +16274,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
             BL(0x807D1E4Cu, hle_fn_2_63060);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(28);
-                BL(0x807D1E5Cu, isReadyForDemoControlAction__10daPlBase_cFv_80052030);
+                BL(0x807D1E5Cu, hle_isReadyForDemoControlAction__10daPlBase_cFv);
                 if (CMPS(R(3), 0) == 0) {
                     NV_R(30, 0);
                 }
@@ -16327,7 +16327,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(29);
                 R(4) = 165;
-                BL(0x807D1F10u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                BL(0x807D1F10u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 R(0) = gm_u32(R(31) + 1136);
                 if (CMPU(R(29), R(0)) == 0) {
                     R(12) = gm_u32(R(29) + 96);
@@ -16370,11 +16370,11 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
             BL(0x807D1F9Cu, hle_fn_2_63060);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(29);
-                BL(0x807D1FACu, isReadyForDemoControlAction__10daPlBase_cFv_80052030);
+                BL(0x807D1FACu, hle_isReadyForDemoControlAction__10daPlBase_cFv);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(29);
                     R(4) = 166;
-                    BL(0x807D1FC0u, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                    BL(0x807D1FC0u, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
                 }
             }
             NV_R(28, R(28) + 1);
@@ -16428,7 +16428,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
     }
     case 0x807D206Cu: {
         R(3) = gm_u32(R(31) + 1136);
-        BL(0x807D2074u, isReadyForDemoControlAction__10daPlBase_cFv_80052030);
+        BL(0x807D2074u, hle_isReadyForDemoControlAction__10daPlBase_cFv);
         if (CMPS(R(3), 0) == 0) {
             return;
         }
@@ -16443,7 +16443,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(29);
                 R(4) = 167;
-                BL(0x807D20ACu, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                BL(0x807D20ACu, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
             }
             NV_R(28, R(28) + 1);
             if (CMPS(R(28), 4) >= 0) break;
@@ -16483,7 +16483,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(29);
                 R(4) = 168;
-                BL(0x807D213Cu, setAnimePlayWithAnimID__10daPlBase_cFi_80052170);
+                BL(0x807D213Cu, hle_setAnimePlayWithAnimID__10daPlBase_cFi);
             }
             NV_R(28, R(28) + 1);
             if (CMPS(R(28), 4) >= 0) break;

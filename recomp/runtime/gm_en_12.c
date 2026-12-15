@@ -8607,7 +8607,7 @@ static void mrt_f3520(GM_CTX) {
                 }
                 if (!skip_80A6365C) {
                     R(3) = R(27);
-                    BL(0x80A63658u, fn_80057D30);
+                    BL(0x80A63658u, hle_fn_80057D30);
                     skip_80A63660 = 1;
                 }
                 if (!skip_80A63660) {

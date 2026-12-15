@@ -8520,13 +8520,13 @@ static void kfad_setAnim_7f30(GM_CTX) {
                 R(3) = 305;
                 R(4) = 0;
                 BL(0x80818190u, hle_search__7fBase_cF6ActorsP7fBase_c);
-                BL(0x80818194u, fn_4_2EAF0_80B4B540);
+                BL(0x80818194u, hle_fn_4_2EAF0);
             } else {
                 if (CMPS(R(0), 1) == 0) {
                     R(3) = 306;
                     R(4) = 0;
                     BL(0x808181ACu, hle_search__7fBase_cF6ActorsP7fBase_c);
-                    BL(0x808181B0u, fn_4_30850_80B4D2A0);
+                    BL(0x808181B0u, hle_fn_4_30850);
                 }
             }
             R(4) = 0x80430000u;

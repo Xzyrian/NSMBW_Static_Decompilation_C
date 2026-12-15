@@ -28,20 +28,25 @@ static int gl_load(void) {
 }
 
 /* ------------------------------------------------------------------ shader generation */
+#define LT_COUNT_MASK 7               /* tevkey.nind: the indirect stage count ... */
+#define LT_KEY_SHIFT 8                /* ... and per indirect map a 4-bit lt_key (0: not EGG's normal map at the internal resolution) */
+#define LT_KEY_BITS 4
+#define LT_KEY_MASK 15
+#define LT_WRAP_MODES 3               /* GX wrap: clamp, repeat, mirror */
 typedef struct {
     uint32_t nst;                 /* stage count | ntex << 8 */
     uint32_t c[16], a[16];        /* TEV color/alpha combiner registers */
     uint8_t texen[16], coord[16], chan[16];
     uint32_t ksel[8];             /* konst selects + swap tables */
     uint32_t acmp;                /* alpha compare functions/op (refs are uniforms) */
-    uint32_t nind, iref, ss0, ss1; /* indirect stages: count, map/coord refs, coordinate scales */
+    uint32_t nind, iref, ss0, ss1; /* indirect stages: count (bits 0-2; per indirect map i, bits 8 + 4i: lt_key), map/coord refs, coordinate scales */
     uint32_t ind[16];             /* per TEV stage indirect command (BP 0x10+n) */
 } tevkey;
 
 /* uniform values of one draw (compared bytewise, so always memset before filling) */
-typedef struct { GLint regs[16], kon[16], aref[2], cs[16], im[24], inddim[8], mapdim[32]; } gluni;
+typedef struct { GLint regs[16], kon[16], aref[2], cs[16], im[24], inddim[8], mapdim[32], lts[1]; } gluni;
 
-typedef struct { tevkey key; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim; int used; } glprog;
+typedef struct { tevkey key; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts; int used; } glprog;
 #define NPROG 4096
 static glprog progs[NPROG];
 static GLuint gl_bound_prog;           /* program currently bound with glUseProgram */
@@ -180,8 +185,9 @@ static char *tev_fs_source(const tevkey *k) {
     sb(&b, "#version 330 core\nin vec4 vC0; in vec4 vC1; in vec3 vT[8];\nout vec4 oColor;\n"
            "uniform ivec4 uReg[4]; uniform ivec4 uKonst[4]; uniform ivec2 uAref;\n");
     for (int s = 0; s < nst; s++) if (k->texen[s]) sb(&b, "uniform sampler2D uT%d;\n", s);
-    int nind = k->nind, ntexk = (k->nst >> 8) & 15;
+    int nind = k->nind & LT_COUNT_MASK, ntexk = (k->nst >> 8) & 15;
     for (int i = 0; i < nind; i++) sb(&b, "uniform sampler2D uI%d;\n", i);
+    if (k->nind >> LT_KEY_SHIFT) sb(&b, "uniform int uLtS;\n");
     sb(&b, "uniform ivec4 uIndMtx[6]; uniform ivec2 uCScale[8]; uniform ivec2 uMapDim[16]; uniform ivec2 uIndDim[4];\n");
     sb(&b, "int tclamp(int v, bool c) { return c ? clamp(v, 0, 255) : clamp(v, -1024, 1023); }\n"
            "ivec3 tclamp3(ivec3 v, bool c) { return c ? clamp(v, ivec3(0), ivec3(255)) : clamp(v, ivec3(-1024), ivec3(1023)); }\n"
@@ -196,6 +202,20 @@ static char *tev_fs_source(const tevkey *k) {
         int coord = (k->iref >> (6 * i + 3)) & 7; if (coord >= ntexk) coord = 0;
         uint32_t ss = i < 2 ? k->ss0 >> (8 * i) : k->ss1 >> (8 * (i - 2));
         if (ntexk == 0) { sb(&b, "  ivec3 iind%d = ivec3(0);\n", i); continue; }
+        int lt = (int)(k->nind >> (LT_KEY_SHIFT + LT_KEY_BITS * i)) & LT_KEY_MASK;
+        if (lt) {   /* EGG's normal map at the internal resolution (lt_hires): the pixels the 1x read-back takes fetch the game's texel, as without it */
+            static const char *wrapx[LT_WRAP_MODES] = {"clamp(k.x, 0, n.x - 1)", "k.x & (n.x - 1)", "((k.x & (2 * n.x - 1)) < n.x ? (k.x & (2 * n.x - 1)) : 2 * n.x - 1 - (k.x & (2 * n.x - 1)))"};
+            static const char *wrapy[LT_WRAP_MODES] = {"clamp(k.y, 0, n.y - 1)", "k.y & (n.y - 1)", "((k.y & (2 * n.y - 1)) < n.y ? (k.y & (2 * n.y - 1)) : 2 * n.y - 1 - (k.y & (2 * n.y - 1)))"};
+            int wsx = (lt - 1) % LT_WRAP_MODES, wty = (lt - 1) / LT_WRAP_MODES;
+            sb(&b, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n", i, coord, ss & 15, coord, (ss >> 4) & 15);
+            sb(&b, "    ivec4 ti; ivec2 P = ivec2(gl_FragCoord.xy); P.y = uLtS * %d - 1 - P.y;   // (EFB rows from the top)\n"
+                   "    if (P.x %% uLtS == uLtS / 2 && P.y %% uLtS == uLtS / 2) { ivec2 n = uIndDim[%d], k = tc >> 7; k = ivec2(%s, %s);\n"
+                   "      ti = ivec4(texelFetch(uI%d, k * uLtS + uLtS / 2, 0) * 255.0 + 0.5); }\n"
+                   "    else ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5);\n"
+                   "    iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
+               EFB_H, i, wrapx[wsx], wrapy[wty], i, i, i, i);
+            continue;
+        }
         sb(&b, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n"
                "    ivec4 ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5); iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
            i, coord, ss & 15, coord, (ss >> 4) & 15, i, i, i);
@@ -403,7 +423,7 @@ static glprog *gl_program(const tevkey *k) {
         if (!g->used) {
             if (nprogs >= NPROG - 1) return NULL;
             shaderkey_record(k);
-            int nst = k->nst & 255, nind = k->nind;
+            int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
             char *src = tev_fs_source(k);
 
             extern uint64_t g_compile_ns; uint64_t tc0 = rt_now_ns();
@@ -428,7 +448,7 @@ static glprog *gl_program(const tevkey *k) {
             glUseProgram(pr); gl_bound_prog = pr;
             g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
             g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
-            g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim");
+            g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
             for (int i = 0; i < nind; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
             for (int s = 0; s < nst; s++) if (k->texen[s]) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
             if (nprogs % 50 == 0) LOG("gl", "%d TEV programs", nprogs);
@@ -466,6 +486,8 @@ uint64_t g_perf_flush_ns; uint32_t g_perf_batches;
 static void gl_flush(void);
 static int gl_pending(void);
 static GLuint gc_lookup(int map, uint32_t *w, uint32_t *h);
+static int gl_tile_hd;
+static GLuint tile_hires(int i);
 
 /* ------------------------------------------------------------------ textures */
 /* texture filtering (options menu): 0 nearest, 1 bilinear (as the game asks), 2..5 anisotropic
@@ -527,6 +549,84 @@ static GLuint gl_texture(texent *t, int *is_hd) {
     return g->tex;
 }
 
+/* ------------------------------------------------------------------ light textures at the internal resolution
+ * Models are shaded with EGG's light textures: each frame EGG::LightTextureManager::
+ * drawAndCaptureTexture draws every light texture (size x size, 32 x 32 in NSMBW) into the EFB -
+ * per light a quad that reads the sphere normal map EGG::LightTexture::initialize built on the
+ * CPU (size x size RGBA8, GX_NEAR, repeat: texel (x, y) holds the unit normal of a sphere of
+ * radius size/2 at (x - size/2, size/2 - y), each component as 127 + 128 n in A (and R), B and G)
+ * as an indirect texture and looks the result up in gradients - and copies it out; the models
+ * then sample the copies with coordinates from their normals. At render_scale N the quad covers
+ * size * N pixels and the copy is kept at that size (gl_copy_to_texture), but the normal map
+ * still has size texels sampled nearest, so every normal fills an N x N block: the light texture
+ * is made of N x N blocks and the models magnify them into the blocky shading. On a Wii (N = 1)
+ * each pixel of the light texture had its own normal.
+ * With settings.ini light_texture_hd = 1 (the default) a texture recognised as that normal map
+ * by its content is replaced, on the GPU only, by the same map computed at size * N (each texel
+ * the normal at its centre), so every pixel of the light texture gets its own normal again.
+ * Nothing read back changes: the 1x read-backs (gl_read_efb, gc_materialize) take pixel (N/2, N/2)
+ * of each N x N block, and those pixels (the program's lt_key part) fetch the game's own texel
+ * the 1x lookup would - the map keeps it at texel (N/2, N/2) of each block - so every byte that
+ * reaches RAM is what it was without this. 0 = the game's map. */
+#define LT_NRM_BIAS 127.0f            /* the encoding of EGG's normal map (0x802C7D30): byte = 127 + 128 n, clamped */
+#define LT_NRM_SCALE 128.0f
+#define LT_NRM_TOLERANCE 2            /* recognising the map: largest difference per component (the game normalises with frsqrte) */
+#define LT_MIN_SIZE 4                 /* the sizes LightTexture::initialize accepts: 4 .. 256 */
+#define LT_MAX_SIZE 256
+#define LT_NCACHE 4                   /* high-resolution maps kept (one per size in use) */
+static int gl_lt_hd = 1;              /* settings.ini light_texture_hd */
+typedef struct { uint32_t size; int scale; GLuint tex; } ltmap;
+static ltmap lt_maps[LT_NCACHE]; static int lt_nmaps;
+static uint64_t lt_checked[TEXCACHE];  /* texture version + 1 that lt_is_map describes */
+static uint8_t lt_is_map[TEXCACHE];
+/* the program key of an indirect map read through lt_hires's map: its wrap modes (1 .. 9; 0 = none) */
+static int lt_key(int ws, int wt) { return 1 + ws + LT_WRAP_MODES * wt; }
+static uint8_t lt_encode(float n) { float v = LT_NRM_BIAS + LT_NRM_SCALE * n; return v < 0 ? 0 : v > 255 ? 255 : (uint8_t)v; }
+/* the normal map's value at (u, v) in texels of a size x size map, as 0xAARRGGBB (A = R = x, B = y, G = z) */
+static uint32_t lt_normal_texel(uint32_t size, float u, float v) {
+    float r = (float)(size / 2), dx = u - r, dy = r - v, d2 = dx * dx + dy * dy;
+    float dz = d2 < r * r ? sqrtf(r * r - d2) : 0.0f, len = sqrtf(d2 + dz * dz);
+    if (len > 0) { dx /= len; dy /= len; dz /= len; }
+    uint8_t x = lt_encode(dx), y = lt_encode(dy), z = lt_encode(dz);
+    return (uint32_t)x << 24 | (uint32_t)x << 16 | (uint32_t)z << 8 | y;
+}
+static int lt_recognise(texent *t) {
+    int i = (int)(t - texcache);
+    if (lt_checked[i] == t->ver + 1) return lt_is_map[i];
+    int ok = t->fmt == 6 && t->w == t->h && t->w >= LT_MIN_SIZE && t->w <= LT_MAX_SIZE && !(t->w & (t->w - 1)) && t->px;
+    for (uint32_t y = 0; ok && y < t->h; y++) for (uint32_t x = 0; ok && x < t->w; x++) {
+        uint32_t a = t->px[y * t->w + x], b = lt_normal_texel(t->w, (float)x, (float)y);
+        for (int sh = 0; sh < 32 && ok; sh += 8) ok = abs((int)(a >> sh & 255) - (int)(b >> sh & 255)) <= LT_NRM_TOLERANCE;
+    }
+    lt_checked[i] = t->ver + 1; lt_is_map[i] = (uint8_t)ok;
+    if (ok) { static int logged; if (logged++ < 4) rt_log("gl", "light texture normal map %ux%u at %08X: drawn at %dx", t->w, t->h, t->addr, gl_scale); }
+    return ok;
+}
+/* the GL texture to bind for indirect map t sampled with the game's filter (lin): its
+   high-resolution normal map when it is EGG's, else gt */
+static GLuint lt_hires(texent *t, int lin, GLuint gt) {
+    if (!gl_lt_hd || gl_scale <= 1 || lin || gl_cmp || t->fmt != 6 || !lt_recognise(t)) return gt;
+    uint32_t n = t->w; int S = gl_scale;
+    for (int k = 0; k < lt_nmaps; k++) if (lt_maps[k].size == n && lt_maps[k].scale == S) return lt_maps[k].tex;
+    ltmap *m = NULL;
+    for (int k = 0; k < lt_nmaps && !m; k++) if (lt_maps[k].size == n) m = &lt_maps[k];   /* (that size at another scale: redone) */
+    if (!m) { if (lt_nmaps == LT_NCACHE) return gt; m = &lt_maps[lt_nmaps++]; m->tex = 0; }
+    size_t N = (size_t)n * S;
+    uint32_t *px = malloc(N * N * 4); if (!px) return gt;
+    for (size_t Y = 0; Y < N; Y++) for (size_t X = 0; X < N; X++)   /* (texel x of the game's map is the normal at x: texel X here, at (X + 0.5) / S - 0.5) */
+        px[Y * N + X] = (X % S == (size_t)S / 2 && Y % S == (size_t)S / 2) ? t->px[(Y / S) * n + X / S]     /* (what the read-back's pixels fetch) */
+                      : lt_normal_texel(n, ((float)X + 0.5f) / S - 0.5f, ((float)Y + 0.5f) / S - 0.5f);
+    if (gl_pending()) gl_flush();
+    if (!m->tex) glGenTextures(1, &m->tex);
+    gl_unit(15); glBindTexture(GL_TEXTURE_2D, m->tex); bound_tex[15] = m->tex;
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)N, (GLsizei)N, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);             /* (no mipmaps: complete under any filter) */
+    free(px);
+    m->size = n; m->scale = S;
+    return m->tex;
+}
+
 /* ------------------------------------------------------------------ init */
 static int gl_init(void) {
     if (!plat_gl_create() || !gl_load()) return 0;
@@ -569,6 +669,8 @@ static int gl_init(void) {
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     gl_filter = rt_setting("texture_filter", 1); if (gl_filter < 0 || gl_filter > 5) gl_filter = 1;
     gl_apply_filter();
+    gl_lt_hd = rt_setting("light_texture_hd", 1) != 0;
+    gl_tile_hd = rt_setting("animated_tiles_hd", 1) != 0;
     shader_precompile_start();
     return 1;
 }
@@ -674,9 +776,22 @@ static int gl_build_state(glstate *st) {
     for (int i = 0; i < 8; i++) k.ksel[i] = bp(0xF6 + i) & 0xFFFFFF;
     k.acmp = bp(0xF3) & 0xFF0000;
     k.nst |= (uint32_t)ntex << 8;
-    k.nind = (gen >> 16) & 7; if (k.nind > 4) k.nind = 4;
-    if (k.nind) { k.iref = bp(0x27) & 0xFFFFFF; k.ss0 = bp(0x25) & 0xFFFF; k.ss1 = bp(0x26) & 0xFFFF; }
+    int nind = (gen >> 16) & 7; if (nind > 4) nind = 4;
+    k.nind = (uint32_t)nind;
+    if (nind) { k.iref = bp(0x27) & 0xFFFFFF; k.ss0 = bp(0x25) & 0xFFFF; k.ss1 = bp(0x26) & 0xFFFF; }
     for (int s = 0; s < nst; s++) k.ind[s] = bp(0x10 + s) & 0x1FFFFF;
+    /* indirect maps (on units 8..): first, as EGG's normal map changes the program (lt_hires) */
+    GLuint itex[4], ismp[4]; uint32_t idim[4][2];
+    for (int i = 0; i < nind; i++) {
+        int map = (k.iref >> (6 * i)) & 7;
+        int g = map >> 2, j = map & 3; uint32_t mode0 = bp((g ? 0xA0 : 0x80) + j);
+        int ws = mode0 & 3, wt = (mode0 >> 2) & 3, lin = (mode0 >> 4) & 1; if (ws > 2) ws = 0; if (wt > 2) wt = 0;
+        uint32_t tw, th; GLuint gt = gc_lookup(map, &tw, &th);
+        int hd = 0, lt = 0;
+        if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h; if (!hd) { GLuint h = lt_hires(t, lin, gt); if (h != gt) { gt = h; lt = lt_key(ws, wt); } } }
+        itex[i] = gt; ismp[i] = hd ? gl_samplers_hd[ws][wt] : gl_samplers[ws][wt][lin]; idim[i][0] = tw; idim[i][1] = th;
+        k.nind |= (uint32_t)lt << (LT_KEY_SHIFT + LT_KEY_BITS * i);
+    }
     extern uint64_t g_perf_key_ns; uint64_t tk1 = rt_now_ns();
     glprog *pg = gl_program(&k);
     g_perf_key_ns += rt_now_ns() - tk1;
@@ -704,16 +819,11 @@ static int gl_build_state(glstate *st) {
         }
     for (int i = 0; i < 8; i++) u->inddim[i] = 1;
     for (int i = 0; i < 32; i++) u->mapdim[i] = 1;
+    u->lts[0] = gl_scale;
     /* indirect maps on units 8.., stage textures on unit s */
-    for (int i = 0; i < (int)k.nind; i++) {
-        int map = (k.iref >> (6 * i)) & 7;
-        int g = map >> 2, j = map & 3; uint32_t mode0 = bp((g ? 0xA0 : 0x80) + j);
-        int ws = mode0 & 3, wt = (mode0 >> 2) & 3, lin = (mode0 >> 4) & 1; if (ws > 2) ws = 0; if (wt > 2) wt = 0;
-        uint32_t tw, th; GLuint gt = gc_lookup(map, &tw, &th);
-        int hd = 0;
-        if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h; }
-        st->tex[8 + i] = gt; st->smp[8 + i] = hd ? gl_samplers_hd[ws][wt] : gl_samplers[ws][wt][lin];
-        u->inddim[i * 2] = (GLint)tw; u->inddim[i * 2 + 1] = (GLint)th;
+    for (int i = 0; i < nind; i++) {
+        st->tex[8 + i] = itex[i]; st->smp[8 + i] = ismp[i];
+        u->inddim[i * 2] = (GLint)idim[i][0]; u->inddim[i * 2 + 1] = (GLint)idim[i][1];
     }
     for (int s = 0; s < nst; s++) if (k.texen[s]) {
         uint32_t tref = bp(0x28 + s / 2) >> ((s & 1) * 12);
@@ -723,7 +833,8 @@ static int gl_build_state(glstate *st) {
         if (ws > 2) ws = 0; if (wt > 2) wt = 0;
         uint32_t tw, th; GLuint gt = gc_lookup(map, &tw, &th);
         int hd = 0;
-        if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h; }
+        if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h;
+                   if (!hd) { GLuint hr = tile_hires((int)(t - texcache)); if (hr) gt = hr; } }   /* (with its EFB copies at the internal resolution) */
         st->tex[s] = gt; st->smp[s] = hd ? gl_samplers_hd[ws][wt] : gl_samplers[ws][wt][lin];
         u->mapdim[s * 2] = (GLint)tw; u->mapdim[s * 2 + 1] = (GLint)th;
     }
@@ -825,6 +936,7 @@ static void run_pdraws(void) {
     }
     npd = 0; pd_verts = 0;
 }
+static void gl_uniform1iv(GLint loc, GLsizei n, const GLint *v) { (void)n; glUniform1i(loc, v[0]); }   /* (one int: lts) */
 static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
     const glstate *st = &q->st;
     glprog *pg = st->pg;
@@ -839,6 +951,7 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
     UPD(im, pg->u_indmtx, glUniform4iv, 6);
     UPD(inddim, pg->u_inddim, glUniform2iv, 4);
     UPD(mapdim, pg->u_mapdim, glUniform2iv, 16);
+    UPD(lts, pg->u_lts, gl_uniform1iv, 1);
 #undef UPD
     pg->ucache = *u; pg->ucache_ok = 1;
     for (int unit = 0; unit < 12; unit++) {
@@ -1139,9 +1252,65 @@ static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int 
     m[0] = 'G'; m[1] = 'L'; m[2] = 'C'; m[3] = 'P'; m[4] = e->tag >> 24; m[5] = e->tag >> 16; m[6] = e->tag >> 8; m[7] = e->tag;
 }
 
+/* ------------------------------------------------------------------ textures with EFB copies at the internal resolution
+ * Some EFB copies go into part of a bigger texture (animated tiles: NSMBW draws each frame of the
+ * coin, ... into the EFB and copies it into its place in the tileset, with the tileset's row
+ * stride). gl_copy_into_texture blits those into the tileset's GL texture. That texture has the
+ * game's size, so at render_scale N the copy (N times the size in the EFB) was shrunk to 1x and
+ * the tile then magnified N times on screen: blurry coins. With settings.ini animated_tiles_hd = 1
+ * (the default) a texture that receives such a copy gets a second GL texture at N times its size
+ * (at most TILE_HD_MAX_SIZE a side): first the 1x texture enlarged with the filter it is drawn
+ * with - bilinear (nearest with texture_filter 0), so its other tiles look as before - then every
+ * copy blitted into it 1:1; draws of that texture use it. GPU only: RAM keeps the tileset's own
+ * bytes, as before. Re-decoding the texture (new bytes in RAM) or another render_scale or
+ * texture_filter drops it until the next copy. 0 = copies at the game's size (the old picture). */
+#define TILE_HD_MAX_SIZE 4096         /* largest side of a texture at the internal resolution (64 MB in RGBA8) */
+static int gl_tile_hd = 1;            /* settings.ini animated_tiles_hd */
+typedef struct { GLuint tex; uint64_t ver; int for_scale, scale, nearest, mips, mipdirty; } gltexhi;
+static gltexhi gltexhis[TEXCACHE];    /* (per texcache slot; ver = the texture version it was made from, 0 = none) */
+/* the internal-resolution texture of texcache slot i, if there is a current one (and its mipmaps
+   brought up to date), else 0 */
+static GLuint tile_hires(int i) {
+    gltexhi *h = &gltexhis[i]; texent *t = &texcache[i];
+    if (!gl_tile_hd || !h->ver || h->ver != t->ver || h->for_scale != gl_scale || h->nearest != (gl_filter == 0)) return 0;
+    int want = gl_filter >= 2;
+    if (want != h->mips || (want && h->mipdirty)) {
+        gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
+        if (want != h->mips) { glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, want ? 1000 : 0); h->mips = want; }
+        if (want) glGenerateMipmap(GL_TEXTURE_2D);
+        h->mipdirty = 0;
+    }
+    return h->tex;
+}
+/* make (or remake) slot i's internal-resolution texture from its 1x GL texture g; 0 = can't */
+static int tile_hires_make(int i, GLuint g) {
+    gltexhi *h = &gltexhis[i]; texent *t = &texcache[i];
+    int H = gl_scale; while (H > 1 && (t->w * H > TILE_HD_MAX_SIZE || t->h * H > TILE_HD_MAX_SIZE)) H--;
+    if (H <= 1) return 0;
+    gl_flush();
+    while (glGetError()) {}
+    if (!h->tex) glGenTextures(1, &h->tex);
+    gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)(t->w * H), (GLsizei)(t->h * H), 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    if (glGetError()) { h->ver = 0; static int logged; if (logged++ < 4) rt_log("gl", "no room for %08X at %dx: its EFB copies stay at 1x", t->addr, H); return 0; }
+    static GLuint rfbo, dfbo; if (!rfbo) { glGenFramebuffers(1, &rfbo); glGenFramebuffers(1, &dfbo); }
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, rfbo); glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g, 0);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dfbo); glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, h->tex, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glBlitFramebuffer(0, 0, (GLint)t->w, (GLint)t->h, 0, 0, (GLint)(t->w * H), (GLint)(t->h * H), GL_COLOR_BUFFER_BIT, gl_filter == 0 ? GL_NEAREST : GL_LINEAR);
+    glEnable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+    gls.valid = 0;
+    h->ver = t->ver; h->for_scale = gl_scale; h->scale = H; h->nearest = gl_filter == 0; h->mips = 0; h->mipdirty = 1;
+    { static int logged; if (logged++ < 8) rt_log("gl", "texture %08X %ux%u receives EFB copies: kept at %dx (%ux%u)", t->addr, t->w, t->h, H, t->w * H, t->h * H); }
+    return 1;
+}
+
 /* An EFB copy into part of a texture we already have on the GPU (animated tiles: each frame of
    an animation is drawn into the EFB and copied into its place in the tileset, with the
-   tileset's row stride): blit it straight into that GL texture. No read-back, so no stall.
+   tileset's row stride): blit it straight into that GL texture (or its internal-resolution one,
+   above). No read-back, so no stall.
    RAM keeps the tileset's original bytes, which the band check then sees as unchanged.
    Returns 0 when there is no such texture (the caller copies through RAM). */
 static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int stride_bytes) {
@@ -1161,16 +1330,18 @@ static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int
         uint32_t blk = (d - a) / bpb; int x = (int)(blk % bpr) * tw, y = (int)(blk / bpr) * th;
         if (x + w > (int)t->w || y + h > (int)t->h) return 0;
         gl_flush();
+        GLuint dtex = g->tex; int H = 1;
+        if (gl_tile_hd && gl_scale > 1 && (tile_hires(i) || tile_hires_make(i, g->tex))) { dtex = gltexhis[i].tex; H = gltexhis[i].scale; gltexhis[i].mipdirty = 1; }
         static GLuint fbo; if (!fbo) glGenFramebuffers(1, &fbo);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g->tex, 0);
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dtex, 0);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, gl_fbo);
         glDisable(GL_SCISSOR_TEST);
         glBlitFramebuffer(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, (sx + w) * gl_scale, (EFB_H - sy) * gl_scale,
-                          x, y + h, x + w, y, GL_COLOR_BUFFER_BIT, GL_LINEAR);   /* (rows flipped: texture row 0 = top) */
+                          x * H, (y + h) * H, (x + w) * H, y * H, GL_COLOR_BUFFER_BIT, H == gl_scale ? GL_NEAREST : GL_LINEAR);   /* (rows flipped: texture row 0 = top) */
         glEnable(GL_SCISSOR_TEST);
         glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
-        if (gl_filter >= 2) { gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex; glGenerateMipmap(GL_TEXTURE_2D); }
+        if (H == 1 && gl_filter >= 2) { gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex; glGenerateMipmap(GL_TEXTURE_2D); }
         gls.valid = 0;
         return 1;
     }

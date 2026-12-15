@@ -46,7 +46,9 @@ Legend: `[ ]` open, `[~]` in progress (who), `[x]` done.
     whole world map (its map actors since wm-actors-01 .. 04); the menus' character select, Star Coin screen / continue / course clear /
     world map menu / time up and file select / title / pairing / game over; the other menus
     and the scenes - every menu and scene row (the user's local coordination notes); the stage objects, enemies and
-    bosses are rows in progress (profile, every stage-object row obj-01 .. obj-18, every enemy row en-01 .. en-19 merged; the 3-tower's
+    bosses are done (profile, every stage-object row obj-01 .. obj-18, every enemy row en-01 .. en-19, every boss row
+    boss-01 .. boss-05 merged - the REL modules are native but the leftovers row); the main program has begun
+    (dol-player-base: daPlBase_c; the rest surveyed by dol-scope: 19 more rows); the 3-tower's
     rotating blocks fixed: the modules' .bss link, HANDOFF_fix-3-tower.md); the rest open in the
     local coordination notes
 - [ ] **Online beyond 8 players; local stays at 4** (user, 2026-12-01) - notes only, to go into
