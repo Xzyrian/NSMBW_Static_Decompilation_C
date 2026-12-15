@@ -254,6 +254,10 @@ void det_field(void) {
                     (unsigned long long)det_state_hash());
             fflush(hash_out);
         }
+        /* RT_DET_STOP=<n>: end the run after field n is hashed - a test is then the same length on
+           any machine, however fast (tools/ab_local) */
+        static long stop = -2; if (stop == -2) { const char *e = getenv("RT_DET_STOP"); stop = e ? atol(e) : -1; }
+        if (stop > 0 && (long)g_vi_fields >= stop) { fclose(hash_out); hash_out = NULL; plat_quit("RT_DET_STOP: the last field is hashed"); }
     }
 }
 uint32_t det_keyboard(void) { return kb_latched; }
