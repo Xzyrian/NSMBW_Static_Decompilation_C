@@ -112,14 +112,32 @@ void plat_present(const uint32_t *rgba, int w, int h) {
 }
 /* the simulated keyboard (rt_input.c RT_KEY_SIM): its key messages handled as Windows' are */
 static void fwm_sim(uint32_t mask, int down, uint64_t t);
+static void test_keys(void);
 int plat_pump(void) {
     static int wm = -1; if (wm < 0) wm = getenv("RT_KEY_SIM_WM") != NULL;   /* (pressed on pretend Wii Remote 0 instead: RT_FAKE_WM) */
     uint32_t m; int down; uint64_t t;
-    input_test_stall(1);
+    input_test_stall(1); test_keys();
     while (input_sim_next(&m, &down, &t)) { if (wm) fwm_sim(m, down, t); else input_source_change(INPUT_KEYBOARD, m, down, t); }
     return 1;
 }
 void plat_thread_sleep_us(unsigned us) { usleep(us); }
+void plat_thread_urgent(void) {}
+/* RT_UNFOCUS="frame:frames" (testing): the window loses the focus then */
+int plat_window_focused(void) {
+    static long at = -2, len; if (at == -2) { const char *e = getenv("RT_UNFOCUS"); long a = -1; if (e) sscanf(e, "%ld:%ld", &a, &len); at = a; }
+    return at < 0 || (long)g_frames_presented < at || (long)g_frames_presented >= at + len;
+}
+/* RT_KEYS="frame:key hex:frames,..." (testing): keys (Windows virtual key codes) held then, through rt_bind.c */
+static void test_keys(void) {
+    static const char *spec; static int init; static uint8_t held[256];
+    if (!init) { init = 1; spec = getenv("RT_KEYS"); }
+    if (!spec) return;
+    uint8_t now[256] = {0}; long at, n; unsigned vk;
+    for (const char *p = spec; p && sscanf(p, "%ld:%x:%ld", &at, &vk, &n) == 3; p = strchr(p, ',') ? strchr(p, ',') + 1 : "")
+        if (vk < 256 && (long)g_frames_presented >= at && (long)g_frames_presented < at + n) now[vk] = 1;
+    static int was = 1; int f = plat_window_focused(); if (was && !f) bind_keys_release(); was = f;
+    for (int k = 1; k < 256; k++) if (now[k] != held[k]) { held[k] = now[k]; if (f || !now[k]) bind_key_event(k, now[k], rt_now_ns()); }
+}
 int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) { (void)x; (void)y; (void)w; (void)h; (void)cw; (void)ch; return 0; }
 void plat_gl_present_end(void) {}
 /* (woken early by another thread: the render thread's PE interrupts, rt_gxthread.c) */

@@ -66,18 +66,29 @@ static void send_status(wm_t *w) {
    for at least 16 reports (~160 ms) so short presses register. Returns 1 while shaking (and
    sets the accelerometer bytes). Called once per report sent. */
 static int kb_shake_accel(wm_t *w, uint32_t btn, uint8_t *ax, uint8_t *ay, uint8_t *az) {
-    if (btn & 0x10000) { if (!w->shake_phase) { w->shake_phase = 1; w->shake_n = 0; } w->shake_left = 16; }
+    if (btn & INPUT_SHAKE) { if (!w->shake_phase) { w->shake_phase = 1; w->shake_n = 0; } w->shake_left = 16; }
     else if (w->shake_phase && --w->shake_left <= 0) w->shake_phase = 0;
     if (!w->shake_phase) return 0;
     int ph = (w->shake_n++ >> 1) & 1;
     *ax = ph ? 0x10 : 0xF0; *ay = ph ? 0xF0 : 0x10; *az = ph ? 0x30 : 0xE0;
     return 1;
 }
+/* tilt (a controller's right stick, or Q / W): the remote, held sideways, turned like a steering
+   wheel - gravity (26 units of the accelerometer are 1 g) goes from its buttons' side (Z) to its
+   length (Y). The game's dGameKeyCore_c::getAccVerticalAngleX is that angle. 31 = 90 degrees. */
+#define ACC_ZERO 0x80
+static const int8_t TILT_SIN[INPUT_TILT_MAX + 1] = {0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21, 22, 23, 23, 24, 24, 25, 25, 25, 26, 26, 26, 26};
+static const int8_t TILT_COS[INPUT_TILT_MAX + 1] = {26, 26, 26, 26, 25, 25, 25, 24, 24, 23, 23, 22, 21, 21, 20, 19, 18, 17, 16, 15, 14, 13, 11, 10, 9, 8, 7, 5, 4, 3, 1, 0};
+static void tilt_accel(uint32_t btn, uint8_t *ay, uint8_t *az) {
+    int t = input_tilt(btn), n = t < 0 ? -t : t; if (n > INPUT_TILT_MAX) n = INPUT_TILT_MAX;
+    *ay = (uint8_t)(ACC_ZERO + (t < 0 ? -TILT_SIN[n] : TILT_SIN[n])); *az = (uint8_t)(ACC_ZERO + TILT_COS[n]);
+}
 static void send_data_report(wm_t *w) {
     uint32_t btn = w->game_btn;
     uint8_t r[22]; memset(r, 0, sizeof r);
     r[0] = w->report_mode; put_buttons(r + 1, btn);
-    uint8_t ax = 0x80, ay = 0x80, az = 0x9A;
+    uint8_t ax = ACC_ZERO, ay, az;
+    tilt_accel(btn, &ay, &az);
     kb_shake_accel(w, btn, &ax, &ay, &az);
     int n;
     switch (w->report_mode) {
@@ -177,6 +188,7 @@ static void hid_output(wm_t *w, const uint8_t *d, int len) {     /* d[0] = repor
     }
     if (w->dev >= 0) { remotes_write(w->dev, d, len); return; }
     LOG("wm", "remote %d: HID out %02X %02X len %d", w->idx, id, d[1], len);
+    remotes_rumble(w->idx, d[1] & 1);                       /* (bit 0 of every output report: the motor) */
     switch (id) {
     case 0x10: break;                                       /* rumble */
     case 0x11: if (ack) send_ack(w, id, 0); break;

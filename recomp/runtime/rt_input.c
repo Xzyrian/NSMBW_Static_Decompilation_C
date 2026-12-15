@@ -23,12 +23,13 @@ static volatile int src_lock;
 static void lock_take(volatile int *l) { while (__atomic_exchange_n(l, 1, __ATOMIC_ACQUIRE)) plat_yield(); }
 static void lock_drop(volatile int *l) { __atomic_store_n(l, 0, __ATOMIC_RELEASE); }
 
-#define INPUT_BITS          17               /* the core buttons, and the shake (0x10000) */
+#define INPUT_BITS          19               /* the core buttons, the shake, the keys that tilt */
 #define INPUT_PEND_MAX      4                /* changes of one button kept for later fields: two presses */
 #define INPUT_UNREAD_FIELDS 6                /* a change waits at most this long for the game to sample its pads (loading) */
 typedef struct {
     uint32_t down;                           /* as the device has it now */
-    uint32_t shown;                          /* this field's value */
+    uint32_t shown;                          /* this field's buttons */
+    uint32_t value;                          /* ... and tilt: the word everything uses */
     uint8_t  pend[INPUT_BITS];               /* changes since, not shown yet */
     uint32_t samples[INPUT_BITS];            /* pad_samples() when the last change was shown ... */
     uint8_t  fields[INPUT_BITS];             /* ... and fields since */
@@ -81,7 +82,8 @@ void input_source_reset(int s) {
     if (s < 0 || s >= INPUT_SOURCES) return;
     lock_take(&src_lock); memset(&src[s], 0, sizeof src[s]); lock_drop(&src_lock);
 }
-static uint32_t source_take(source_t *s, uint32_t samples) {
+#define TILT_KEY (INPUT_TILT_MAX / 2 + 1)    /* a key tilts half way (45 degrees) */
+static void source_take(source_t *s, uint32_t samples) {
     for (int b = 0; b < INPUT_BITS; b++) {
         if (s->fields[b] < INPUT_UNREAD_FIELDS) s->fields[b]++;
         if (!s->pend[b]) continue;
@@ -89,7 +91,8 @@ static uint32_t source_take(source_t *s, uint32_t samples) {
         s->shown ^= 1u << b; s->pend[b]--;
         s->samples[b] = samples; s->fields[b] = 0;
     }
-    return s->shown;
+    int tilt = pads_tilt((int)(s - src)) + (s->shown & INPUT_TILT_RIGHT ? TILT_KEY : 0) - (s->shown & INPUT_TILT_LEFT ? TILT_KEY : 0);
+    s->value = input_with_tilt(s->shown, tilt);
 }
 /* a new video field (rt_hw.c), the window's messages handled: every source's buttons for it. Not
    for a field that runs again after a rollback (rt_net.c): its buttons were decided the first time. */
@@ -109,7 +112,7 @@ void input_field(void) {
    RT_DETERMINISTIC=1 runs without an online game: recordings and the A/B inputs play with the
    timing they were made with, a field later. */
 int input_early(void) { return !g_det || session_on(); }
-uint32_t input_buttons(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].shown : 0; }   /* source s's buttons for this field */
+uint32_t input_buttons(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].value : 0; }   /* source s's buttons for this field */
 /* ================================================================== measuring
  * How long a press takes to reach the game, and whether it gets there at all
  * (docs/CONTROLLERS.md "Measuring").
@@ -131,10 +134,9 @@ uint32_t input_buttons(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].show
  * (default) on the game thread (a slow frame), 1 inside plat_pump (Windows' message handling). */
 
 /* ------------------------------------------------------------------ the trace */
-#define TRACE_BITS            INPUT_BITS
+#define TRACE_BITS            16              /* the core buttons (the game never sees one for the shake or the tilt) */
 #define TRACE_GIVE_UP_FIELDS  30              /* half a second: the game isn't going to see it */
 #define TRACE_SUMMARY_PRESSES 100
-#define TRACE_SHAKE_BIT       0x10000u        /* (the game never sees a button for it: not followed) */
 #define GAME_KEY_P            0x80429F50u     /* dGameKey_c::m_instance: +4 a dGameKeyCore_c per player */
 #define CORE_HOLD             12              /* dGameKeyCore_c: the buttons held */
 
@@ -181,7 +183,7 @@ static void missed(int b) {
 void input_trace_down(uint32_t mask, uint64_t t) {
     if (input_trace_on() <= 0 || menu_owns_input()) return;
     lock();
-    for (int b = 0; b < TRACE_BITS; b++) if (mask & (1u << b) & ~TRACE_SHAKE_BIT) {
+    for (int b = 0; b < TRACE_BITS; b++) if (mask & (1u << b)) {
         if (tr_p[b].on) missed(b);
         memset(&tr_p[b], 0, sizeof tr_p[b]); tr_p[b].on = 1; tr_p[b].t_ev = t; tr_p[b].f_ev = g_vi_fields;
         tr_presses++;
