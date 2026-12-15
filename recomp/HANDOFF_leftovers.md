@@ -1,6 +1,6 @@
 # HANDOFF: stage 6, leftovers (MD_CAMERA, DTEST, WM_TEST, WM_TEST2)
 
-Branch `stage6/leftovers`, from main_working ec055b2, with main_working 8b86829 merged in (docs only).
+Branch `stage6/leftovers`, from main_working ec055b2, with main_working 276ae1f merged in (the scheduled merge: bosses, daPlBase_c, the DOL survey); the numbers below are from the merged build.
 
 ## What was left
 
@@ -97,14 +97,14 @@ at once those are gone.)
 
 | input | fields compared | different |
 |---|---|---|
-| s_stock_quicksave | 90,305 | 0 |
-| s_stock_1-1 | 59,717 | 0 |
-| d_no_input (MD_CAMERA) | 44,490 | 0 |
-| the goal recipe (to 1-2) | 48,777 | 0 |
-| 1-1, `RT_TEST_SPAWN` DTEST (x_mixed.txt) | 24,562 | 0 |
-| s_stock_1-1, `RT_TEST_WMACTOR` WM_TEST / WM_TEST2 | 40,409 | 0 |
-| control: native vs native, d_no_input | 53,268 | 0 |
-| control: orig vs orig, d_no_input | 53,969 | 0 |
+| s_stock_quicksave | 92,774 | 0 |
+| s_stock_1-1 | 73,099 | 0 |
+| d_no_input (MD_CAMERA) | 55,950 | 0 |
+| the goal recipe (to 1-2) | 60,921 | 0 |
+| 1-1, `RT_TEST_SPAWN` DTEST (x_mixed.txt) | 31,727 | 0 |
+| s_stock_1-1, `RT_TEST_WMACTOR` WM_TEST / WM_TEST2 | 47,069 | 0 |
+| control (before the merge): native vs native, d_no_input | 53,268 | 0 |
+| control (before the merge): orig vs orig, d_no_input | 53,969 | 0 |
 
 **Reach** (`RT_GM_VERIFY=count:<all 28>`): **27 of the 28** - the stock inputs reach the two static inits; d_no_input all 11 of
 MD_CAMERA (execute 10,191 calls); the DTEST spawn run all 9; the WM_TEST run 7 of 8. Unreached:
@@ -151,3 +151,6 @@ Strict A/B identical on quicksave / 1-1 / no input / goal and the DTEST and WM_T
    called exit(0) instead (not committed; the game code is the same).
 4. Run the A/B at most two at a time on a shared machine: with more, load noise shows up as
    isolated single-field differences (see Verification).
+5. ASSIGNMENTS.md now adds three to this row (from dol-scope): dScStage_c::setNextScene (under
+   rt_lyt.c's / rt_gamesetup.c's hook) and dWmLib's stubs fn_800FA61C / fn_800FA620. Not in this
+   branch: they were added after the work above; a follow-up.
