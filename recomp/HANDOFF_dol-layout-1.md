@@ -1,6 +1,6 @@
 # HANDOFF: stage 6, dol-layout-1 (the DOL's 2D: d2d's rest, m3d::proc_c, dCourseSelectGuide_c, TileRenderer, dSmallScore_c's rest)
 
-Branch `stage6/dol-layout-1`, from main_working c52123d (main_working had not moved when this was finished, so the merge brought nothing in).
+Branch `stage6/dol-layout-1`, from main_working c52123d, with main_working 3ea28fb merged in (the render_scale tileset fix in rt_gxgl.inc and its CHANGELOG entry; nothing of this row's files).
 
 ## Extents
 
@@ -49,7 +49,7 @@ Converted from the recompiled bodies by a script (the prologue and epilogue fold
 
 The user's orig/ + disc, the common environment, a fresh nand/ per run, the build of build_linux_clang.sh's flags (zig cc); at most four runs in parallel.
 
-**Strict A/B** - native vs `RT_GM_VERIFY=orig:<all 300>`, the final binary, 600 s each:
+**Strict A/B** - native vs `RT_GM_VERIFY=orig:<all 300>`, the final code before the merge, 600 s each:
 
 | input | fields compared | different |
 |---|---|---|
@@ -58,7 +58,7 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, the buil
 | d_no_input | 27,618 | 0 |
 | the goal recipe (s_stock_1-1's start, then `RT_TEST_POS=5500,4600,-480` and walking right: setDemoGoal at frame 6,919, the course clear and its small scores) | 27,030 | 0 |
 
-An earlier round on the same code (before the comments / self-test hook were added) gave the same: 25,803 / 25,879 / 25,821 / 23,701 fields, 0 different. No "no prologue" in any log.
+After merging main_working 3ea28fb and rebuilding, the same four (420 s each): **21,927 / 20,308 / 25,798 / 22,143 fields, 0 different** (the goal recipe reached setDemoGoal in both runs). An earlier round on the same code (before the comments / self-test hook were added) gave the same: 25,803 / 25,879 / 25,821 / 23,701 fields, 0 different. No "no prologue" in any log.
 
 **Reach** (`RT_GM_VERIFY=count:<all 300>` on the four inputs, 600 s): **149 of the 300** run, 0 different; with the self-test's 86 leaf functions, **192**.
 
