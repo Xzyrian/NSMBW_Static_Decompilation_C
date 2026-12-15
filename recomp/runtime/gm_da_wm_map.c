@@ -792,7 +792,7 @@ static void mp_create(GM_CTX) {
     gm_set_u32(sp + 8, R(0));
     R(4) = sp + 8;
     R(5) = 0;
-    BL(0x808DF2C4u, fn_800F2390);
+    BL(0x808DF2C4u, hle_fn_800F2390);
     R(4) = R(29) + 0x70000u;
     gm_set_u32(R(4) - 15296, R(3));
     R(3) = R(29) + 388;
@@ -883,7 +883,7 @@ static void mp_draw(GM_CTX) {
     R(4) = R(3) + 0x70000u;
     NV_R(31, R(3));
     R(3) = gm_u32(R(4) - 15296);
-    BL(0x808DF450u, fn_800F2470);
+    BL(0x808DF450u, hle_fn_800F2470);
     R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);

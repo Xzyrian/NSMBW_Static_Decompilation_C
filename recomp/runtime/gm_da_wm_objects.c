@@ -3688,7 +3688,7 @@ static void sc_179b80(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x808E749Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(27) + 428;
-    BL(0x808E74A4u, fn_800F2A10);
+    BL(0x808E74A4u, hle_fn_800F2A10);
     R(3) = R(27) + 396;
     BL(0x808E74ACu, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     R(11) = sp + 64;

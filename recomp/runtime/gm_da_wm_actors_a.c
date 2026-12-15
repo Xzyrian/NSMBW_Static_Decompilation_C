@@ -5032,7 +5032,7 @@ static void cl_15ff50(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x808CD7FCu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(27) + 428;
-    BL(0x808CD804u, fn_800F2A10);
+    BL(0x808CD804u, hle_fn_800F2A10);
     R(3) = R(27) + 396;
     BL(0x808CD80Cu, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     R(11) = sp + 48;
@@ -7352,7 +7352,7 @@ static void dr_162850(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x808D017Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(25) + 428;
-    BL(0x808D0184u, fn_800F2A10);
+    BL(0x808D0184u, hle_fn_800F2A10);
     R(3) = R(25) + 396;
     BL(0x808D018Cu, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     R(11) = sp + 64;

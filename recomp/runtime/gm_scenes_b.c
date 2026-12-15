@@ -12424,13 +12424,13 @@ static void cs_executeState_SaveButtonSelect(GM_CTX) {
                     R(0) = gm_u32(R(3) + 644);
                     if (CMPS(R(0), 1) != 0) {
                         gm_set_u8(R(3) + 666, (uint8_t)R(30));
-                        BL(0x80930164u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+                        BL(0x80930164u, hle_GetInstance__Q24dHbm8Manage_cFv);
                         R(0) = gm_u32(R(3) + 472);
                         R(0) = R(0) | 0x20u;
                         gm_set_u32(R(3) + 472, R(0));
-                        BL(0x80930174u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+                        BL(0x80930174u, hle_GetInstance__Q26dReset8Manage_cFv);
                         R(4) = 1;
-                        BL(0x8093017Cu, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+                        BL(0x8093017Cu, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
                     }
                 } else {
                     R(3) = 0;
@@ -12548,13 +12548,13 @@ static void cs_executeState_SaveEndWindowOnStage(GM_CTX) {
     R(4) = gm_u32(R(3) + 1328);
     R(0) = gm_u8(R(4) + 663);
     if (CMPS(R(0), 0) == 0) {
-        BL(0x80930378u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+        BL(0x80930378u, hle_GetInstance__Q24dHbm8Manage_cFv);
         R(0) = gm_u32(R(3) + 472);
         R(0) = R(0) & 0xFFFFFFDFu;
         gm_set_u32(R(3) + 472, R(0));
-        BL(0x80930388u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+        BL(0x80930388u, hle_GetInstance__Q26dReset8Manage_cFv);
         R(4) = 0;
-        BL(0x80930390u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+        BL(0x80930390u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
         R(3) = 0x80430000u;
         R(4) = 2304;
         R(3) = gm_u32(R(3) - 23448);
@@ -12692,13 +12692,13 @@ static void cs_executeState_InterruptSaveButtonSelect(GM_CTX) {
                     R(0) = gm_u32(R(3) + 644);
                     if (CMPS(R(0), 1) != 0) {
                         gm_set_u8(R(3) + 666, (uint8_t)R(30));
-                        BL(0x809305B4u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+                        BL(0x809305B4u, hle_GetInstance__Q24dHbm8Manage_cFv);
                         R(0) = gm_u32(R(3) + 472);
                         R(0) = R(0) | 0x20u;
                         gm_set_u32(R(3) + 472, R(0));
-                        BL(0x809305C4u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+                        BL(0x809305C4u, hle_GetInstance__Q26dReset8Manage_cFv);
                         R(4) = 1;
-                        BL(0x809305CCu, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+                        BL(0x809305CCu, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
                     }
                 } else {
                     R(3) = 0;
@@ -12815,13 +12815,13 @@ static void cs_executeState_InterruptSaveEndWindowOnStage(GM_CTX) {
     R(4) = gm_u32(R(3) + 1328);
     R(0) = gm_u8(R(4) + 663);
     if (CMPS(R(0), 0) == 0) {
-        BL(0x80930798u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+        BL(0x80930798u, hle_GetInstance__Q24dHbm8Manage_cFv);
         R(0) = gm_u32(R(3) + 472);
         R(0) = R(0) & 0xFFFFFFDFu;
         gm_set_u32(R(3) + 472, R(0));
-        BL(0x809307A8u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+        BL(0x809307A8u, hle_GetInstance__Q26dReset8Manage_cFv);
         R(4) = 0;
-        BL(0x809307B0u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+        BL(0x809307B0u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
         R(3) = 0x80430000u;
         R(4) = 2304;
         R(3) = gm_u32(R(3) - 23448);

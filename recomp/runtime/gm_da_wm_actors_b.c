@@ -10649,7 +10649,7 @@ static void pa_18d440(GM_CTX) {
     R(8) = 0;
     BL(0x808FAD04u, hle_fn_8016A3A0);
     R(3) = R(29) + 428;
-    BL(0x808FAD0Cu, fn_800F2A10);
+    BL(0x808FAD0Cu, hle_fn_800F2A10);
     R(3) = sp + 20;
     R(4) = sp + 24;
     BL(0x808FAD18u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);

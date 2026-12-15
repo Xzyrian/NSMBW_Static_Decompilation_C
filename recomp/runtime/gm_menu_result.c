@@ -6655,9 +6655,9 @@ static void rm_executeState_GoalDeMoEndWait(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x807AA8B0u; ppc_call_indirect(ctx, base, ctx->ctr); }
         } else {
-            BL(0x807AA8B8u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+            BL(0x807AA8B8u, hle_GetInstance__Q26dReset8Manage_cFv);
             R(4) = 1;
-            BL(0x807AA8C0u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+            BL(0x807AA8C0u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
             R(12) = gm_u32(R(31) + RM_STATE);
             R(3) = R(31) + RM_STATE;
             R(12) = gm_u32(R(12) + 24);
@@ -6793,9 +6793,9 @@ static void rm_executeState_PlayCountSave(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x807AAAD8u; ppc_call_indirect(ctx, base, ctx->ctr); }
         } else {
-            BL(0x807AAAE0u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+            BL(0x807AAAE0u, hle_GetInstance__Q26dReset8Manage_cFv);
             R(4) = 0;
-            BL(0x807AAAE8u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+            BL(0x807AAAE8u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
             R(3) = 11;
             R(4) = 0;
             R(5) = 0;
@@ -6846,9 +6846,9 @@ static void rm_executeState_SaveError(GM_CTX) {
     if (CMPS(R(4), 0) == 0) {
         R(0) = gm_u32(R(5) + 2816);
         if (CMPS(R(0), 1) < 0) {
-            BL(0x807AABCCu, GetInstance__Q26dReset8Manage_cFv_80107F10);
+            BL(0x807AABCCu, hle_GetInstance__Q26dReset8Manage_cFv);
             R(4) = 0;
-            BL(0x807AABD4u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+            BL(0x807AABD4u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
             R(3) = 11;
             R(4) = 0;
             R(5) = 0;
