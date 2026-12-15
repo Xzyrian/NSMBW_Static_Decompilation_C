@@ -205,7 +205,7 @@ static void se_not_playing(GM_CTX) {
     R(4) = R(3);
     if (none) { R(3) = 0; return; }
     R(3) = gm_u32(SND_AUDIO_MGR_P);
-    BL(0x80105F04u, CheckIfPlayingSound_80196600);
+    BL(0x80105F04u, hle_CheckIfPlayingSound);
     R(0) = cntlzw(R(3)); R(3) = R(0) >> 5;
 }
 
@@ -261,7 +261,7 @@ static void se_obj_dtor(GM_CTX) {
     if (!none) {
         R(4) = SND_HANDLE_DT; R(5) = 8; R(6) = 6; R(3) += SO_HANDLE;
         BL(0x80104098u, __destroy_arr_802DCA98);
-        R(3) = R(30); R(4) = 0; BL(0x801040A4u, __dt__15NMSndObjectBaseFv_80197380);
+        R(3) = R(30); R(4) = 0; BL(0x801040A4u, hle___dt__15NMSndObjectBaseFv);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x801040B4u, __dl__FPv_802B9280); }
     }
     R(3) = R(30);
@@ -281,7 +281,7 @@ static void se_dtor(GM_CTX) {
 /* a sound object's base: NMSndObjectBase(type, the sound archive player) */
 static void se_obj_base(GM_CTX, uint32_t ra, uint32_t type) {
     R(5) = gm_u32(SND_AUDIO_MGR_P); R(4) = type; R(5) = gm_u32(R(5) + SND_PLAYER);
-    BL(ra, __ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer_80197300);
+    BL(ra, hle___ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer);
 }
 /* a 2D object's construction (380 bytes; ras: new, the base, the array, the count) */
 static void se_new_2d(GM_CTX, const uint32_t *ra, uint32_t vt) {
@@ -401,7 +401,7 @@ static void se_snd_calc(GM_CTX, gptr sp, int o, int c, int fl, uint32_t info, ui
         return;
     }
     R(3) = gm_u32(obj + SO_CALC); R(4) = obj + SO_VOLUME; R(5) = obj + SO_POS2D; R(6) = 0;
-    BL(ra + 0x1C, fn_8019ee20__9Snd2DCalcFRfRQ34nw4r4math4VEC2Ul_8019ECE0);
+    BL(ra + 0x1C, hle_fn_8019ee20__9Snd2DCalcFRfRQ34nw4r4math4VEC2Ul);
     NV_R(27, obj); NV_R(c, 0);
     for (;;) {
         R(0) = gm_u32(obj + SO_COUNT);
@@ -410,7 +410,7 @@ static void se_snd_calc(GM_CTX, gptr sp, int o, int c, int fl, uint32_t info, ui
         R(4) = gm_u32(R(27) + SO_HANDLE);
         if (CMPS(R(4), 0) != 0) {
             R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = gm_u32(R(4) + SND_ID);
-            BL(ra + 0x4C, get3DCtrlFlag__11SndAudioMgrFUl_80196660);
+            BL(ra + 0x4C, hle_get3DCtrlFlag__11SndAudioMgrFUl);
             NV_R(fl, ~R(3));
             R(0) = R(fl) & 1; CR0(ctx, R(0));
             int vol = R(0) != 0, ra_vol = 0x70;
@@ -586,7 +586,7 @@ static void se_entry(GM_CTX, gptr self, uint32_t i) {
         se_vcall(GM_PASS, 0x80104F7Cu, VT_HOLD_POS);
         break;
     case 4:                                     /* the audio manager */
-        R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = R(29); R(5) = 1; BL(0x80104F90u, fn_80195390);
+        R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = R(29); R(5) = 1; BL(0x80104F90u, hle_fn_80195390);
         break;
     }
 }
@@ -603,7 +603,7 @@ static void se_hold(GM_CTX) {
     R(3) = R(28); R(4) = R(30); BL(0x80105014u, hle_fn_80105B90);
     R(0) = LSL2(R(29)); R(4) = R(31); R(7) = R(28) + R(0); R(5) = 0; R(6) = gm_u32(R(7) + SE_PLY);
     gm_set_u32(R(6) + SO_176, R(3)); R(3) = gm_u32(R(7) + SE_PLY);
-    BL(0x80105034u, fn_8019AAB0__11SndObjctPlyFUli_8019A970);
+    BL(0x80105034u, hle_fn_8019AAB0__11SndObjctPlyFUli);
 }
 /* 0x80105060 (by use): a player's footstep (f1 the argument) */
 static void se_foot(GM_CTX) {
@@ -635,10 +635,10 @@ static void se_foot(GM_CTX) {
             if (CMPS(R(29), 5) == 0) {
                 R(3) = R(27); R(4) = 24; BL(0x80105168u, hle_fn_801056C0);
                 ctx->f[1].u = ctx->f[31].u; R(4) = R(3); R(3) = gm_u32(R(31) + SE_PLY); R(5) = 0;
-                BL(0x8010517Cu, startFootSound__11SndObjctPlyFUlfUl_8019A6D0);
+                BL(0x8010517Cu, hle_startFootSound__11SndObjctPlyFUlfUl);
             } else {
                 ctx->f[1].u = ctx->f[31].u; R(3) = gm_u32(R(31) + SE_PLY); R(4) = R(30); R(5) = 0;
-                BL(0x80105194u, startFootSound__11SndObjctPlyFUlfUl_8019A6D0);
+                BL(0x80105194u, hle_startFootSound__11SndObjctPlyFUlfUl);
             }
         }
     }
@@ -680,10 +680,10 @@ static void se_playSound(GM_CTX) {
             se_vcall(GM_PASS, 0x80105328u, VT_START_2D);
             break;
         case 3:
-            R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = R(31); R(5) = R(30); BL(0x8010533Cu, fn_80195370);
+            R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = R(31); R(5) = R(30); BL(0x8010533Cu, hle_fn_80195370);
             break;
         case 4:
-            R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = R(31); BL(0x8010534Cu, StopSoundBasic_801954A0);
+            R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = R(31); BL(0x8010534Cu, hle_StopSoundBasic);
             break;
         }
     }
@@ -700,9 +700,9 @@ static void se_stop(GM_CTX) {
     R(3) = R(29); R(4) = R(30); BL(0x801053ACu, hle_fn_80105A20);
     static const int kinds[] = { 2, 3, 4 };
     switch (se_chain(GM_PASS, R(3), kinds, 3)) {
-    case 0: R(3) = gm_u32(R(29) + SE_OBJ_2D_B); R(4) = R(31); BL(0x801053D4u, fn_80199810); break;
-    case 1: R(3) = gm_u32(R(29) + SE_MAP_OBJ); R(4) = R(31); BL(0x801053E4u, fn_80197E30); break;
-    case 2: R(3) = gm_u32(R(29) + SE_OBJ_2D_A); R(4) = R(31); BL(0x801053F4u, fn_80198AE0); break;
+    case 0: R(3) = gm_u32(R(29) + SE_OBJ_2D_B); R(4) = R(31); BL(0x801053D4u, hle_fn_80199810); break;
+    case 1: R(3) = gm_u32(R(29) + SE_MAP_OBJ); R(4) = R(31); BL(0x801053E4u, hle_fn_80197E30); break;
+    case 2: R(3) = gm_u32(R(29) + SE_OBJ_2D_A); R(4) = R(31); BL(0x801053F4u, hle_fn_80198AE0); break;
     }
 }
 /* 0x80105410 (by use): an entry held from fn_800FC4F0's position (r5 the argument, r6 / r7
@@ -835,11 +835,11 @@ GM_HLE(fn_801045A0) {                           /* (GM_HLE_VOID's, with the test
 }
 static void fn_801045A0_native(ppc_context *ctx, uint8_t *base) { se_update(GM_PASS, A(0)); }
 GM_HLE_VOID(fn_80104CC0, 0, 0)          { se_entry(GM_PASS, A(0), A(1)); }
-GM_HLE_VOID(fn_80104FB0, 0, 0)          { R(5) = (uint32_t)(int32_t)(int16_t)R(5); holdSound__11SndObjctPlyFUlsUl_8019A310(ctx, base); }
-GM_HLE_VOID(fn_80104FC0, 0, 0)          { holdSound__11SndObjctPlyFUlUl_8019A0A0(ctx, base); }
+GM_HLE_VOID(fn_80104FB0, 0, 0)          { R(5) = (uint32_t)(int32_t)(int16_t)R(5); hle_holdSound__11SndObjctPlyFUlsUl(ctx, base); }
+GM_HLE_VOID(fn_80104FC0, 0, 0)          { hle_holdSound__11SndObjctPlyFUlUl(ctx, base); }
 GM_HLE_VOID(fn_80104FD0, 0, 0)          { se_hold(GM_PASS); }
 GM_HLE_VOID(fn_80105060, 0, 0)          { se_foot(GM_PASS); }
-GM_HLE_VOID(fn_801051B0, 0, 0)          { startSound__11SndObjctPlyFUlUl_80199FB0(ctx, base); }
+GM_HLE_VOID(fn_801051B0, 0, 0)          { hle_startSound__11SndObjctPlyFUlUl(ctx, base); }
 GM_HLE_INT (fn_801051C0, 0, 0)          { hle_fn_80105530(ctx, base); }
 GM_HLE_VOID(fn_801051D0, 0, 0)          { se_play_at(GM_PASS); }
 GM_HLE_VOID(playSound__14dWmSeManager_cFiRC7mVec3_ci, 0, 0)   { se_playSound(GM_PASS); }
@@ -857,7 +857,7 @@ GM_HLE_INT (fn_80105B40, 0, 0)          { se_ply_kind(GM_PASS); }
 GM_HLE_INT (fn_80105B90, 0, 0)          { se_kind_b(GM_PASS); }
 GM_HLE_INT (fn_80105C10, 0, 0)          { se_id_world(GM_PASS); }
 GM_HLE_INT (fn_80105EE0, 0, 0)          { se_not_playing(GM_PASS); }
-GM_HLE_VOID(fn_80105F30, 0, 0)          { R(5) = (uint32_t)(int32_t)(int16_t)R(5); startSound__11SndObjctPlyFUlsUl_8019A1F0(ctx, base); }
+GM_HLE_VOID(fn_80105F30, 0, 0)          { R(5) = (uint32_t)(int32_t)(int16_t)R(5); hle_startSound__11SndObjctPlyFUlsUl(ctx, base); }
 GM_HLE_VOID(fn_80105F40, 0, 0)          { se_sinit(GM_PASS); }
 GM_HLE_VOID(fn_80105FB0, 0, 0)          {
     R(3) = 0x80320000u; R(4) = 0x80010000u; R(3) = SE_STATIC; R(5) = 36; R(4) = SE_STATIC_DT; R(6) = 1;

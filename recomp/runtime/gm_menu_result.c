@@ -1711,7 +1711,7 @@ static void rd_executeState_CoinAdd(GM_CTX) {
             R(4) = 150;
             R(3) = gm_u32(R(3) - 23416);
             R(5) = 1;
-            BL(0x807A58B8u, fn_801953A0);
+            BL(0x807A58B8u, hle_fn_801953A0);
         }
         R(12) = gm_u32(R(31) + RD_STATE);
         R(3) = R(31) + RD_STATE;
@@ -1818,7 +1818,7 @@ static void rd_executeState_CoinAdd(GM_CTX) {
     R(4) = 150;
     R(3) = gm_u32(R(3) - 23416);
     R(5) = 1;
-    BL(0x807A5A50u, fn_801953A0);
+    BL(0x807A5A50u, hle_fn_801953A0);
     R(11) = sp + 32;
 }
 
@@ -2172,7 +2172,7 @@ static void rd_executeState_RankChange(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(SND_AUDIO_MGR_P);
     R(4) = 154;
-    BL(0x807A6048u, fn_801953A0);
+    BL(0x807A6048u, hle_fn_801953A0);
     R(3) = 0x80930000u;
     R(0) = 4;
     R(6) = R(31);

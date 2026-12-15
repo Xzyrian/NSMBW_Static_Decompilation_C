@@ -11778,7 +11778,7 @@ static void di_18e5b0(GM_CTX) {
                 R(3) = 0x80430000u;
                 R(4) = 5;
                 R(3) = gm_u32(R(3) - 23384);
-                BL(0x808FBDB8u, fn_8019CA00);
+                BL(0x808FBDB8u, hle_fn_8019CA00);
                 R(3) = 0x809A0000u;
                 NV_R(31, 1);
                 R(4) = gm_u32(R(3) + 9112);
@@ -11884,7 +11884,7 @@ static void di_18e7b0(GM_CTX) {
 static void di_18e7e0(GM_CTX) {
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019BC30(ctx, base);
+    hle_fn_8019BC30(ctx, base);
 }
 
 /* 0x808FBFA0: (by use) */
@@ -11892,7 +11892,7 @@ static void di_18e7f0(GM_CTX) {
     I2_FN(0x808FBFA0u);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x808FBFB8u, fn_8019BC20);
+    BL(0x808FBFB8u, hle_fn_8019BC20);
     BL(0x808FBFBCu, hle_isPlayerStarMode__12daWmPlayer_cFv);
     if (CMPS(R(3), 0) != 0) {
         BL(0x808FBFC8u, hle_fn_80101110);

@@ -18034,7 +18034,7 @@ static void py_executeState_Balloon(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
-            BL(0x80138AE8u, moveMissFin__11SndSceneMgrFv_8019C370);
+            BL(0x80138AE8u, hle_moveMissFin__11SndSceneMgrFv);
         }
     }
     R(3) = R(31) + 10128;
@@ -22564,7 +22564,7 @@ static void py_initPlayerDownCommon(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
             R(4) = 1;
-            BL(0x8013D8D4u, fn_8019be60__11SndSceneMgrFi_8019BD20);
+            BL(0x8013D8D4u, hle_fn_8019be60__11SndSceneMgrFi);
         }
     }
     R(0) = 30;
@@ -23433,7 +23433,7 @@ static void py_releaseEatDie(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
             R(4) = 1;
-            BL(0x8013E604u, fn_8019bd90__11SndSceneMgrFi_8019BC50);
+            BL(0x8013E604u, hle_fn_8019bd90__11SndSceneMgrFi);
         }
     }
     R(3) = R(31);
@@ -25737,7 +25737,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
                     R(5) = sp + 16;
                     R(4) = 673;
                     R(6) = 0;
-                    BL(0x801409CCu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                    BL(0x801409CCu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
                     return;
                 }
             } else {

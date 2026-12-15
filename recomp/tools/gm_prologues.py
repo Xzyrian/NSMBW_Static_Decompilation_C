@@ -34,7 +34,9 @@ RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.
           # (stage 6: dNandThread_c, the save file's thread - gm_nand.c; its constructor's aligned frame is built by hand)
           (0x800CEC10, 0x800CFBF0), (0x8005B3A0, 0x8005D7E0), (0x800B14E0, 0x800B2C30),
           # (stage 6: dWmConnect_c's construction - gm_wm_connect.c)
-          (0x800F2A60, 0x800F32F0)]
+          (0x800F2A60, 0x800F32F0),
+          # (stage 6: dol-sound, the game's sound - gm_snd.c)
+          (0x80194950, 0x8019F0B0)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

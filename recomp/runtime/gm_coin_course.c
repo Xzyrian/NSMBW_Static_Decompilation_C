@@ -4556,19 +4556,19 @@ static void ct_executeState_EndWait(GM_CTX) {
     NV_R(31, 0x80430000u);
     R(4) = 817;
     R(3) = gm_u32(SND_AUDIO_MGR_P);
-    BL(0x8077893Cu, CheckIfPlayingSound_80196600);
+    BL(0x8077893Cu, hle_CheckIfPlayingSound);
     if (CMPS(R(3), 0) == 0) {
         R(3) = gm_u32(R(31) - 23416);
         R(4) = 888;
-        BL(0x80778950u, CheckIfPlayingSound_80196600);
+        BL(0x80778950u, hle_CheckIfPlayingSound);
         if (CMPS(R(3), 0) == 0) {
             R(3) = gm_u32(R(31) - 23416);
             R(4) = 1029;
-            BL(0x80778964u, CheckIfPlayingSound_80196600);
+            BL(0x80778964u, hle_CheckIfPlayingSound);
             if (CMPS(R(3), 0) == 0) {
                 R(3) = gm_u32(R(31) - 23416);
                 R(4) = 959;
-                BL(0x80778978u, CheckIfPlayingSound_80196600);
+                BL(0x80778978u, hle_CheckIfPlayingSound);
                 if (CMPS(R(3), 0) == 0) {
                     R(0) = gm_u8(R(30) + 736);
                     if (CMPS(R(0), 0) != 0) {

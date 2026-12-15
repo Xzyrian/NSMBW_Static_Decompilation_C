@@ -3168,7 +3168,7 @@ static void fjcm_executeState_Idle(GM_CTX) {
                     R(6) = (int16_t)R(19);
                     R(4) = 1442;
                     R(7) = 0;
-                    BL(0x807F40B4u, YetAnotherSoundPlayer_80198FC0);
+                    BL(0x807F40B4u, hle_YetAnotherSoundPlayer);
                 }
             }
             NV_R(24, R(24) + 1);
@@ -5954,7 +5954,7 @@ static void fre_f72a0(GM_CTX) {
     R(7) = (int16_t)R(31);
     R(4) = 752;
     R(8) = 0;
-    BL(0x807F7348u, fn_801995A0);
+    BL(0x807F7348u, hle_fn_801995A0);
 }
 
 /* 0x807F7370: not read further (by use): calls search__7fBase_cFUi, fre_f72a0; fields + 1020 */
@@ -6724,7 +6724,7 @@ static void f2_initializeState_Melt(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 624;
     R(6) = 0;
-    BL(0x807F8230u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x807F8230u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(6) = 60;
     R(0) = 0x43300000u;
     R(3) = R(6) ^ 0x80000000u;
@@ -7924,7 +7924,7 @@ static void gr_f9400(GM_CTX) {
                 R(5) = sp + 16;
                 R(4) = 614;
                 R(6) = 0;
-                BL(0x807F9640u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                BL(0x807F9640u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
                 R(0) = gm_u8(R(28) + 161);
                 R(0) = R(0) | 0x2u;
                 gm_set_u8(R(28) + 161, (uint8_t)R(0));
@@ -7939,7 +7939,7 @@ static void gr_f9400(GM_CTX) {
                     R(5) = sp + 8;
                     R(4) = 617;
                     R(6) = 0;
-                    BL(0x807F9680u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                    BL(0x807F9680u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
                     R(4) = 0x80930000u;
                     LFS(2, R(29) + 176);
                     LFS(1, R(29) + 172);
@@ -8042,7 +8042,7 @@ static void gr_f9710(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x807F97D0: not read further (by use): calls gr_f9a90, cvtSndObjctPos__6dAudioFRC7mVec3_c, YetAnotherSoundPlayer_80198FC0; fields + 916 */
+/* 0x807F97D0: not read further (by use): calls gr_f9a90, cvtSndObjctPos__6dAudioFRC7mVec3_c, hle_YetAnotherSoundPlayer; fields + 916 */
 static void gr_f97d0(GM_CTX) {
     I2_FN(0x807F97D0u);
     gptr sp = gm_frame_sp;
@@ -8076,7 +8076,7 @@ static void gr_f97d0(GM_CTX) {
         R(6) = (int16_t)R(31);
         R(4) = 728;
         R(7) = 0;
-        BL(0x807F9868u, YetAnotherSoundPlayer_80198FC0);
+        BL(0x807F9868u, hle_YetAnotherSoundPlayer);
         R(0) = 2;
         gm_set_u32(R(28) + 1156, R(29));
         gm_set_u32(R(28) + 1164, R(0));
@@ -8122,7 +8122,7 @@ static void gr_playSound_98a0(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 712;
     R(6) = 0;
-    BL(0x807F9938u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x807F9938u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(12) = gm_u32(R(29) + 916);
     R(3) = R(29) + 916;
     R(12) = gm_u32(R(12) + 40);
@@ -8688,7 +8688,7 @@ static void gr_executeState_Fall(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 712;
         R(6) = 0;
-        BL(0x807FA29Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x807FA29Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         LFS(2, R(31) + 208);
         R(3) = R(29);
         LFS(1, R(29) + 1192);
@@ -8749,7 +8749,7 @@ static void gr_initializeState_FallWater(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 642;
     R(6) = 0;
-    BL(0x807FA3B4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x807FA3B4u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(3) = R(31) + 120;
     LFS(0, R(31) + 120);
     LFS(1, R(3) + 4);
@@ -8811,7 +8811,7 @@ static void gr_executeState_FallWater(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 712;
         R(6) = 0;
-        BL(0x807FA4C8u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x807FA4C8u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
 }
 
@@ -8848,7 +8848,7 @@ static void gr_initializeState_FallWater2(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 642;
     R(6) = 0;
-    BL(0x807FA574u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x807FA574u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(3) = R(31) + 120;
     LFS(0, R(31) + 120);
     LFS(1, R(3) + 4);
@@ -9009,7 +9009,7 @@ static void gr_executeState_Roll(GM_CTX) {
             R(6) = (int16_t)R(29);
             R(4) = 728;
             R(7) = 0;
-            BL(0x807FA828u, YetAnotherSoundPlayer_80198FC0);
+            BL(0x807FA828u, hle_YetAnotherSoundPlayer);
         }
         LFS(2, R(31) + 316);
         LFS(1, R(30) + AC_SPEED_Y);
@@ -9037,7 +9037,7 @@ static void gr_executeState_Roll(GM_CTX) {
             R(7) = (int16_t)R(29);
             R(4) = 727;
             R(8) = 0;
-            BL(0x807FA894u, fn_801995A0);
+            BL(0x807FA894u, hle_fn_801995A0);
         }
         R(3) = R(30) + 492;
         BL(0x807FA89Cu, getSakaType__5dBc_cFv_80070760);
@@ -11513,7 +11513,7 @@ static void ha_executeState_Move(GM_CTX) {
     R(6) = sp + 8;
     R(4) = 489;
     R(7) = 0;
-    BL(0x807FD340u, fn_80198660);
+    BL(0x807FD340u, hle_fn_80198660);
 }
 
 /* 0x807FD360: not read further (by use): calls cvtSndObjctPos__6dAudioFRC7mVec3_c, fn_80198660; fields + 0 */
@@ -11532,7 +11532,7 @@ static void ha_fd360(GM_CTX) {
     R(6) = sp + 8;
     R(4) = 489;
     R(7) = 0;
-    BL(0x807FD3A8u, fn_80198660);
+    BL(0x807FD3A8u, hle_fn_80198660);
 }
 
 /* 0x807FD3C0: not read further (by use): no calls; fields + 256, + 1064 */
@@ -11559,7 +11559,7 @@ static void ha_playSound_d3e0(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 648;
     R(6) = 0;
-    BL(0x807FD41Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x807FD41Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x807FD430: not read further (by use): calls ha_fcff0, Delete__7fBase_cFv */

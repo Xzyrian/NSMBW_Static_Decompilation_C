@@ -5082,7 +5082,7 @@ static void ec_EtcDamageCheck(GM_CTX) {
                 R(5) = sp + 8;
                 R(4) = 721;
                 R(6) = 0;
-                BL(0x809EA92Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                BL(0x809EA92Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
             }
             R(3) = 0x80AD0000u;
             R(4) = 4;
@@ -5700,7 +5700,7 @@ static void ec_playSound_b300(GM_CTX) {
     R(4) = gm_u32(R(4) + R(0));
     R(5) = sp + 8;
     R(6) = 0;
-    BL(0x809EB3E8u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+    BL(0x809EB3E8u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x809EB410: probably a sound at a position (startSound / holdSound); calls getCurrentFrame__Q23m3d6banm_cFv, cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul; fields + 1648 (by use) */
@@ -5734,7 +5734,7 @@ static void ec_playSound_b410(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 536;
         R(6) = 0;
-        BL(0x809EB494u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+        BL(0x809EB494u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
         R(0) = 8;
         gm_set_u32(R(30) + 1648, R(0));
     }
@@ -8342,7 +8342,7 @@ static void enc_initializeState_Swoop(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 495;
     R(6) = 0;
-    BL(0x809EE3E0u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+    BL(0x809EE3E0u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
     R(3) = 0;
     R(0) = 56;
     gm_set_u32(R(30) + 1472, R(3));

@@ -1051,7 +1051,7 @@ static void ebh_hitCallback_HipAttk(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 351;
     R(6) = 0;
-    BL(0x809B2D74u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x809B2D74u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(12) = gm_u32(R(30) + 96);
     R(4) = 0x80AD0000u;
     LFS(1, F_4_5);
@@ -1082,7 +1082,7 @@ static void ebh_hitCallback_Spin(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 351;
     R(6) = 0;
-    BL(0x809B2E04u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x809B2E04u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(12) = gm_u32(R(30) + 96);
     R(4) = 0x80AD0000u;
     LFS(1, F_4_5);
@@ -1627,7 +1627,7 @@ static void ebh_executeState_Dush(GM_CTX) {
             R(5) = sp + 16;
             R(4) = 643;
             R(6) = 0;
-            BL(0x809B3770u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+            BL(0x809B3770u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
             R(3) = 0x80430000u;
             LFS(1, R(28) + AC_POS_X);
             R(3) = gm_u32(R(3) - 25136);
@@ -3140,7 +3140,7 @@ static void ebi_executeState_Vibration(GM_CTX) {
     R(6) = sp + 8;
     R(4) = 731;
     R(7) = 0;
-    BL(0x809B54DCu, fn_80199390);
+    BL(0x809B54DCu, hle_fn_80199390);
     R(3) = R(29);
     BL(0x809B54E4u, hle_fn_3_12020);
 }
@@ -3219,7 +3219,7 @@ static void ebi_executeState_DownMove(GM_CTX) {
             R(5) = sp + 8;
             R(4) = 732;
             R(6) = 0;
-            BL(0x809B5660u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+            BL(0x809B5660u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
             LFS(1, R(31) + AC_POS_Y);
             R(3) = R(29) + 112;
             LFS(0, R(30) + 108);
@@ -4997,7 +4997,7 @@ static void ebt_hitCallback_Shell(GM_CTX) {
                 R(6) = (int16_t)R(31);
                 R(4) = 726;
                 R(7) = 0;
-                BL(0x809B78E4u, YetAnotherSoundPlayer_80198FC0);
+                BL(0x809B78E4u, hle_YetAnotherSoundPlayer);
                 R(0) = 1;
                 gm_set_u32(R(28) + 1384, R(0));
                 gm_set_u32(R(29) + 1384, R(0));
@@ -5210,7 +5210,7 @@ static void ebt_executeState_Move(GM_CTX) {
             R(6) = (int16_t)R(30);
             R(4) = 726;
             R(7) = 0;
-            BL(0x809B7C6Cu, YetAnotherSoundPlayer_80198FC0);
+            BL(0x809B7C6Cu, hle_YetAnotherSoundPlayer);
             R(3) = R(31);
             BL(0x809B7C74u, hle_fn_3_15170);
             R(0) = 1;
@@ -5283,7 +5283,7 @@ static void ebt_executeState_Move(GM_CTX) {
         R(7) = (int16_t)R(30);
         R(4) = 725;
         R(8) = 0;
-        BL(0x809B7D7Cu, fn_801995A0);
+        BL(0x809B7D7Cu, hle_fn_801995A0);
     }
 }
 
@@ -5464,7 +5464,7 @@ static void ebt_b7ff0(GM_CTX) {
     R(6) = (int16_t)R(31);
     R(4) = 726;
     R(7) = 0;
-    BL(0x809B80A4u, YetAnotherSoundPlayer_80198FC0);
+    BL(0x809B80A4u, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x809B80C0: not read further (by use): calls fn_801C1650, sqrt__Q23EGG7Math_f_Ff; fields + 172, + 184, + 260 */
@@ -8112,7 +8112,7 @@ static void emb_playSound_b470(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 734;
     R(6) = 0;
-    BL(0x809BB4C8u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x809BB4C8u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x809BB4E0: probably an effect created; calls createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 172, + 176 (by use) */
@@ -9103,7 +9103,7 @@ static void enb_execute(GM_CTX) {
         R(6) = sp + 8;
         R(4) = 462;
         R(7) = 0;
-        BL(0x809BC978u, fn_80198660);
+        BL(0x809BC978u, hle_fn_80198660);
         R(12) = gm_u32(R(29) + 1468);
         R(3) = R(29) + 1468;
         R(12) = gm_u32(R(12) + 20);

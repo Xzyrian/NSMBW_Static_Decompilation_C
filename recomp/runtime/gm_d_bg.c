@@ -2058,7 +2058,7 @@ static void bg_78300(GM_CTX) {
                 R(5) = R(1) + 8;
                 R(4) = 569;
                 R(6) = 0;
-                BL(0x800783D8u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                BL(0x800783D8u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
             }
         }
         NV_R(28, R(28) + 1);

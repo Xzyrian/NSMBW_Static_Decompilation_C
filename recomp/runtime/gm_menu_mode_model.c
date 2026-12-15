@@ -5740,7 +5740,7 @@ static void pm_initializeState_OnStageEndWait(GM_CTX) {
     gm_set_u8(R(5) + 600, (uint8_t)R(6));
     gm_set_u8(R(5) + 602, (uint8_t)R(7));
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019CA00(ctx, base); return;
+    hle_fn_8019CA00(ctx, base); return;
 }
 
 /* 0x80796560: dModelPlayManager_c::executeState_OnStageEndWait (its StateID's, sinit) */

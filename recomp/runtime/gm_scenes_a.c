@@ -717,7 +717,7 @@ static void oi_finalizeState_Initial(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019CA00(ctx, base); return;
+    hle_fn_8019CA00(ctx, base); return;
 }
 
 /* 0x80916960: (empty; no StateID or vtable here refers to it) (by use) */
@@ -2456,7 +2456,7 @@ static void gs_initializeState_FileSelect(GM_CTX) {
     R(5) = gm_u32(R(31) + 232);
     gm_set_u8(R(5) + 731, (uint8_t)R(0));
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80918774u, fn_8019BA20);
+    BL(0x80918774u, hle_fn_8019BA20);
 }
 
 /* 0x809188F0: dScGameSetup_c::finalizeState_FileSelect (its StateID's, sinit) */
@@ -2525,7 +2525,7 @@ static void gs_initializeState_StartMember(GM_CTX) {
     R(3) = gm_u32(R(3) + 208);
     gm_set_u8(R(3) + 618, (uint8_t)R(0));
     R(3) = gm_u32(SNDSCENEMGR_P);
-    fn_8019BA20(ctx, base); return;
+    hle_fn_8019BA20(ctx, base); return;
 }
 
 /* 0x80918B10: dScGameSetup_c::executeState_StartMember (its StateID's, sinit) */
@@ -2663,7 +2663,7 @@ static void gs_initializeState_ConnectionCheck(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 2;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80918D04u, fn_8019BA20);
+    BL(0x80918D04u, hle_fn_8019BA20);
     R(11) = sp + 32;
 }
 
@@ -2904,7 +2904,7 @@ static void gs_executeState_VoiceEndWait(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(SND_AUDIO_MGR_P);
     R(4) = 803;
-    BL(0x80919164u, CheckIfPlayingSound_80196600);
+    BL(0x80919164u, hle_CheckIfPlayingSound);
     if (CMPS(R(3), 0) == 0) {
         R(12) = gm_u32(R(31) + GS_STATE);
         R(3) = R(31) + GS_STATE;
@@ -4547,7 +4547,7 @@ static void mp_initializeState_ReturnTitleFinalConfirm(GM_CTX) {
     R(4) = 7;
     gm_set_u8(R(5) + 661, (uint8_t)R(0));
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019CA00(ctx, base); return;
+    hle_fn_8019CA00(ctx, base); return;
 }
 
 /* 0x8091ADB0: dScMulti_c::executeState_ReturnTitleFinalConfirm (its StateID's, sinit) */
@@ -8987,7 +8987,7 @@ static void ci_executeState_initSoundProc(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = rotl32(R(28), 28) & 0xFu;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x8091FB00u, FUN_8019d5b0__11SndSceneMgrFUc_8019D470);
+    BL(0x8091FB00u, hle_FUN_8019d5b0__11SndSceneMgrFUc);
     BL(0x8091FB04u, fn_8006A250);
     R(4) = 0;
     BL(0x8091FB0Cu, fn_8006A730);
@@ -11712,7 +11712,7 @@ static void mv_ctor(GM_CTX) {
     R(4) = 1;
     R(5) = gm_u32(R(3) + 1468);
     R(3) = R(31);
-    BL(0x809224D4u, __ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer_80197300);
+    BL(0x809224D4u, hle___ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer);
     R(3) = MV_DATA_D3D0;
     gm_set_u32(R(31) + 0, R(3));
     R(3) = R(31) + 100;
@@ -11776,7 +11776,7 @@ static void mv_stateIfD3D0_dtor(GM_CTX) {
         BL(0x8092260Cu, __destroy_arr_802DCA98);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80922618u, __dt__15NMSndObjectBaseFv_80197380);
+        BL(0x80922618u, hle___dt__15NMSndObjectBaseFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x80922628u, __dl__FPv_802B9280);
@@ -11800,7 +11800,7 @@ static void mv_stateIfD3A0_dtor(GM_CTX) {
             BL(0x80922690u, __destroy_arr_802DCA98);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x8092269Cu, __dt__15NMSndObjectBaseFv_80197380);
+            BL(0x8092269Cu, hle___dt__15NMSndObjectBaseFv);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
@@ -11829,7 +11829,7 @@ static void mv_sw_dtor(GM_CTX) {
             BL(0x80922714u, __destroy_arr_802DCA98);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x80922720u, __dt__15NMSndObjectBaseFv_80197380);
+            BL(0x80922720u, hle___dt__15NMSndObjectBaseFv);
         }
     }
     if (CMPS(R(31), 0) > 0) {
@@ -11866,7 +11866,7 @@ static void mv_dtor(GM_CTX) {
                 BL(0x809227ACu, __destroy_arr_802DCA98);
                 R(3) = R(31);
                 R(4) = 0;
-                BL(0x809227B8u, __dt__15NMSndObjectBaseFv_80197380);
+                BL(0x809227B8u, hle___dt__15NMSndObjectBaseFv);
             }
         }
     }
@@ -12275,7 +12275,7 @@ static void mv_execute(GM_CTX) {
                                     R(4) = gm_u32(R(4) + 8);
                                     R(3) = R(27) + 204;
                                     R(5) = 0;
-                                    BL(0x80922DA0u, fn_80199E90);
+                                    BL(0x80922DA0u, hle_fn_80199E90);
                                 }
                                 R(3) = gm_u32(R(27) + 348);
                                 if (CMPS(R(3), 500) <= 0) {
@@ -12817,7 +12817,7 @@ static void mv_sw_getState(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x80923570u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80923570u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }
@@ -12880,7 +12880,7 @@ static void mv_sw_getNewStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = R(30);
-        BL(0x80923650u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80923650u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = 0x80430000u;
         R(4) = R(28);
         R(3) = gm_u32(R(3) - 23416);
@@ -12995,7 +12995,7 @@ static void mv_sw_getStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x809237D0u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x809237D0u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }
@@ -13112,7 +13112,7 @@ static void mv_sw_getOldStateID(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = R(31);
-        BL(0x80923958u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80923958u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(27);
         R(11) = sp + 48;
         return;
