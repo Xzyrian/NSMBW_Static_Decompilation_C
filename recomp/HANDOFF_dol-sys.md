@@ -2,11 +2,10 @@
 
 Branch `stage6/dol-sys`, from main_working 3ea28fb, with main_working 90ea254 merged in (564fdda).
 
-**STATUS: paused at the user's request (2026-12-15) before the delivery steps.** Done: the
-conversion, the build, the frame / jump-table checks and the strict A/B on all four inputs (on the
-pre-merge build). Not done yet: the register verify (re-run with the corrected list below), the
-self-test run, the count (reach) run, the rebuild + strict A/B on the merged tree, and the push.
-Committed locally only; nothing pushed.
+**STATUS:** the conversion, the build, the frame / jump-table checks, the strict A/B in the
+session (four inputs, pre-merge build), the register verify, the self-test and the reach count
+(merged build) are done. The strict A/B on the user's PC (`ab_runner.py`, job
+`stage6-dol-sys-1215-200846`, runs qs,goal,d,roy,tower) is queued; its result goes below.
 
 ## Extents
 
@@ -80,28 +79,50 @@ nand/ per run, at most four runs in parallel.
 
 `python3 tools/gm_check_frames.py`: clean. `python3 tools/check_jumptables.py`: 0 cases running into default.
 
-**Register verify** (first attempt, s_stock_quicksave, 335-function list): the run hung at boot -
-the list held the start-up chain (fn_800C9F60 -> 800C9F10 -> 800E48D0, dSys_c's create, which
-inits audio / DSP: run twice it waits forever). Before the hang, 22 functions verified, 0
-different except second-run artifacts:
-- fn_800CD6C0: r3 - a one-time init guarded by a flag (0x80429FA4) the first run already set
-- fn_800E51A0: CR0 (EQ instead of LT) - it moves the MEM1 arena's low end; the first run already moved it
-- fn_800DC570 (4 calls): r4 - dRemoconMng_c::dConnect_c's constructor (builds a dStateMgr_c): should not have been in the list
-Corrected list (323 functions): the 335 minus fn_800C9F10, 800C9F40, 800C9F60, 800CD6C0,
-800DC570, 800E51A0, 800E52D0, 800E5330 (start-up / one-time), 800CD1A0, 800CD710 (create /
-constructor), 800B66F0, 800B6790 (register colliders in a list). To run next:
-`RT_GM_VERIFY=@<list> RT_GM_VERIFY_REGS=1 RT_GM_SELFTEST=dolsys` on s_stock_quicksave and
-d_no_input.
+**Strict A/B on the user's PC** (job stage6-dol-sys-1215-200846, qs / goal / d / roy / tower):
+pending - queued behind the baselines job and four other rows' jobs.
 
-**Self-test** `RT_GM_SELFTEST=dolsys` (105 leaf functions x 300 rounds, scratch 0x2000 bytes at
-0x80380000 + the low 128 KB compared and restored; started from dGameKey_c::read): not run yet.
+Merged build (main_working 90ea254 merged), the same environment:
+
+**Reach** (`RT_GM_VERIFY=count:@<all 412>` on s_stock_quicksave and the goal recipe, plus the
+no-input register run): **200 of the 412** run (181 on quicksave, 183 on the goal recipe), 0
+different; **262** with the self-test. The 150 never reached are mostly dGameKeyCore_c's shake /
+pointer helpers (0x800B6520-0x800B82D0), dRemoconMng_c's extension states (0x800DBC00-0x800DD180,
+no Nunchuk / extension change in the inputs), the ride colliders' constructors / init,
+TagProcessor_c's picture / number tags and the float helpers 0x800E77C0-0x800E80D0, the
+destructors (0x800B09A0, 0x800C91F0, 0x800CDAB0, 0x800CE740, 0x800DE970 ...).
+
+**Register verify** (`RT_GM_VERIFY=@<323 functions> RT_GM_VERIFY_REGS=1`; the list is the 412
+minus constructors / destructors / create / static init / allocators, and minus 12 more found
+by a first attempt: fn_800C9F10, 800C9F40, 800C9F60 - the start-up chain into dSys_c's create,
+which inits audio / DSP and hangs when run twice; 800CD6C0, 800E51A0, 800E52D0, 800E5330 - one-time
+start-up (a flag, the MEM1 arena, the heaps, the function chain); 800DC570, 800CD710 -
+constructors; 800CD1A0 - creates an actor; 800B66F0, 800B6790 - add colliders to a list):
+
+| run | functions reached | calls | with differences |
+|---|---|---|---|
+| s_stock_quicksave (600 s, with the self-test) | 192 | 14,158,114 | 21 |
+| d_no_input (600 s; fn_800DD090 / 800DC980 run 2-3 times a frame per remote) | 122 | 822,502,495 | 19 |
+
+Every difference is the second run's (the PowerPC version runs first, then the native on the
+state it left; only 4 bytes at the object are put back) or a poll count:
+- poll counts only: beginPad_BR, painter__8dGraph_cFv (GX waits), calc__8dFader_cFv (some), fn_800E63A0 (some), fn_800CD520, fn_800E5820, fn_800CD840
+- the Wii Remote reads: execute__13dRemoconMng_cFv, endPad_BR (r5 0x9032 for 0x1032: the KPAD status the first read already took), read__10dGameKey_cFv (f2), beginPad_BR (f11), fn_800B5C60 (+0x90, a key's edge byte: 01 / 00 swapped - the previous state the first run already stored)
+- dRemoconMng_c::dConnect_c's state machine: fn_800DC980 (CR0), fn_800DD090 (r3) - the state the first run already changed
+- the fader: draw__8dFader_cFv (f5), calc__8dFader_cFv (r3: already finished), startFadeIn / startFadeOut (r3 0: already fading) - fields past the 4 bytes put back
+- TagProcessor_c's text tags: fn_800E6310 / 800E68B0 (f0, the text writer's cursor), fn_800E63A0 / 800E6680 / 800E5AD0 (r5), fn_800E65E0 (r3), preProcess (r3) - the read pointer and the writer (arguments in r4 / r5, not put back) already advanced
+- fn_800CD9C0 (r3: an address from the heap - it allocates), addToList__13BasicColliderFv (the list's links): should not be in the list (allocate / register)
+All of these run identically in the strict A/B.
+
+**Self-test** `RT_GM_SELFTEST=dolsys` (s_stock_quicksave, with RT_GM_VERIFY_REGS=1): 102 leaf
+functions x 300 rounds over a scratch object (0x2000 bytes at 0x80380000 + the low 128 KB,
+compared and put back): **30,600 calls, 0 different** (no self-tested function is in the lists
+above). Left out: the three leaves that walk a list (fn_800B0EB0, dRc_c::chkLink, fn_800DFD20) -
+the first attempt hung in chkLink: random links make a cycle it never leaves.
 
 ## To finish
 
-1. Build the merged tree (`BUILD_TMP=... sh build_linux_clang.sh`; no tools/gen.sh needed - the merge touched only rt_* files and tools/ab_local).
-2. Strict A/B again on the merged build (the four inputs above) - or, once ASSIGNMENTS.md says "A/B runner: ON", submit to the user's PC.
-3. Register verify with the corrected list + self-test; count run (`RT_GM_VERIFY=count:@<all 412>`) for the reach numbers.
-4. Fill in the numbers here, push `stage6/dol-sys`.
+1. The PC job's result (above); fix anything it finds.
 
 ## CHANGELOG entry (draft)
 
@@ -117,7 +138,7 @@ entries. Strict A/B identical on quicksave / 1-1 / goal / no input.
 
 ## DECOMP.md row (draft)
 
-| dol-sys | gm_d_sys.c: dFader_c, dFontMng_c, dGameKey_c, dGraph_c, dMaskMng, dMdActor, dPad, dRc_c, dRemoconMng_c, dSys_c, TagProcessor_c, FrameCounter_c and the rest of LytBase_c / dMessage_c / save block / dRes_c / dSaveMng_c (412 functions, 8 DOL ranges 0x800B03E0-0x800E8300) | strict A/B identical (4 inputs); register verify / self-test pending |
+| dol-sys | gm_d_sys.c: dFader_c, dFontMng_c, dGameKey_c, dGraph_c, dMaskMng, dMdActor, dPad, dRc_c, dRemoconMng_c, dSys_c, TagProcessor_c, FrameCounter_c and the rest of LytBase_c / dMessage_c / save block / dRes_c / dSaveMng_c (412 functions, 8 DOL ranges 0x800B03E0-0x800E8300) | strict A/B identical (4 inputs), register verify, count reach (200 / 262 with the self-test), self-test dolsys |
 
 ## Open items
 

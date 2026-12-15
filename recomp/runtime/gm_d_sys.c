@@ -13179,7 +13179,8 @@ GM_HLE_INT (fn_800E81E0, A(0), 20) { sys_e81e0(GM_PASS); }
 /* ---- the self-test (RT_GM_SELFTEST=dolsys): the leaf functions (no calls, no stores outside their
    arguments) over a scratch object of random words and small numbers, three random small arguments;
    the scratch and the low memory a small number points into are compared and put back. Started from
-   the first dGameKey_c::read (every frame from boot). */
+   the first dGameKey_c::read (every frame from boot). Left out: the three leaves that walk a list
+   (fn_800B0EB0, dRc_c::chkLink, fn_800DFD20) - random links make cycles they never leave. */
 #define SYS_SCRATCH          0x80380000u
 #define SYS_SCRATCH_LEN      0x2000
 #define SYS_S_PTR            (SYS_SCRATCH + 0x1000)  /* (the object: its fields to +0x1000 in the scratch) */
@@ -13189,7 +13190,7 @@ GM_HLE_INT (fn_800E81E0, A(0), 20) { sys_e81e0(GM_PASS); }
 #define SYS_ROUNDS           300
 static const gm_test_t sys_tests[] = {
     GM_TEST(fn_800B04A0, 0, "iii"), GM_TEST(fn_800B04B0, 0, "iii"), GM_TEST(fn_800B04C0, 0, "iii"),
-    GM_TEST(fn_800B07B0, 0, "iii"), GM_TEST(fn_800B0800, 0, "iii"), GM_TEST(fn_800B0EB0, 0, "iii"),
+    GM_TEST(fn_800B07B0, 0, "iii"), GM_TEST(fn_800B0800, 0, "iii"),
     GM_TEST(getFont__10dFontMng_cFi, 0, "iii"), GM_TEST(fn_800B5B90, 0, "iii"), GM_TEST(getAccVerticalAngleX__14dGameKeyCore_cFv, 0, "iii"),
     GM_TEST(fn_800B6080, 0, "iii"), GM_TEST(fn_800B6680, 0, "iii"), GM_TEST(fn_800B70D0, 0, "iii"),
     GM_TEST(fn_800B7A20, 0, "iii"), GM_TEST(fn_800B7A50, 0, "iii"), GM_TEST(fn_800B7EA0, 0, "iii"),
@@ -13202,7 +13203,7 @@ static const gm_test_t sys_tests[] = {
     GM_TEST(fn_800CDEC0, 0, "iii"), GM_TEST(fn_800CE860, 0, "iii"), GM_TEST(fn_800CE940, 0, "iii"),
     GM_TEST(fn_800CEB80, 0, "iii"), GM_TEST(__ct__5dRc_cFv, 0, "iii"), GM_TEST(set__5dRc_cFP8dActor_cUc, 0, "iii"),
     GM_TEST(setRide__5dRc_cFP11dRide_ctr_c, 0, "iii"), GM_TEST(getRide__5dRc_cCFv, 0, "iii"), GM_TEST(isRideFlag__5dRc_cFUs, 0, "iii"),
-    GM_TEST(clrLink__5dRc_cFv, 0, "iii"), GM_TEST(chkLink__5dRc_cFv, 0, "iii"), GM_TEST(fn_800D9B60, 0, "iii"),
+    GM_TEST(clrLink__5dRc_cFv, 0, "iii"), GM_TEST(fn_800D9B60, 0, "iii"),
     GM_TEST(fn_800D9D00, 0, "iii"), GM_TEST(fn_800D9D40, 0, "iii"), GM_TEST(fn_800DAE60, 0, "iii"),
     GM_TEST(fn_800DAF30, 0, "iii"), GM_TEST(fn_800DB120, 0, "iii"), GM_TEST(fn_800DB2B0, 0, "iii"),
     GM_TEST(fn_800DB2D0, 0, "iii"), GM_TEST(setPosition__21RideableActorColliderFP7Point2dP7Point2d, 0, "iii"), GM_TEST(setPosition__21RideableActorColliderFffff, 0, "iii"),
@@ -13212,7 +13213,7 @@ static const gm_test_t sys_tests[] = {
     GM_TEST(fn_800DCA10, 0, "iii"), GM_TEST(fn_800DCB50, 0, "iii"), GM_TEST(fn_800DCB60, 0, "iii"),
     GM_TEST(fn_800DCC80, 0, "iii"), GM_TEST(fn_800DCC90, 0, "iii"), GM_TEST(fn_800DCDB0, 0, "iii"),
     GM_TEST(fn_800DCDC0, 0, "iii"), GM_TEST(fn_800DCED0, 0, "iii"), GM_TEST(fn_800DCFF0, 0, "iii"),
-    GM_TEST(fn_800DD060, 0, "iii"), GM_TEST(fn_800DF890, 0, "iii"), GM_TEST(fn_800DFD20, 0, "iii"),
+    GM_TEST(fn_800DD060, 0, "iii"), GM_TEST(fn_800DF890, 0, "iii"),
     GM_TEST(fn_800E4730, 0, "iii"), GM_TEST(fn_800E4790, 0, "iii"), GM_TEST(fn_800E5370, 0, "iii"),
     GM_TEST(fn_800E5380, 0, "iii"), GM_TEST(fn_800E5390, 0, "iii"), GM_TEST(fn_800E53A0, 0, "iii"),
     GM_TEST(fn_800E53B0, 0, "iii"), GM_TEST(fn_800E53C0, 0, "iii"), GM_TEST(fn_800E53E0, 0, "iii"),
