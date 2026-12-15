@@ -1,44 +1,69 @@
 # HANDOFF: stage6/dol-lib (EAD's libraries, DOL 0x8015F130-0x80171400)
 
-## Status: paused (work in progress, not pushed)
+## Status
 
-Paused on the user's request (2026-12-15, for the local A/B runner). Committed locally only, on top of
-main_working 90ea254. Where it stopped:
+Branch stage6/dol-lib on main_working 90ea254 (the latest). Strict A/B: done in the session on
+the combined tree (below); the branch's own run is queued on the user's PC (job
+stage6-dol-lib-1215-201733: qs, goal, d, roy, tower, list "stage6") - its result is to be pasted
+here when it is in.
 
-- Done: the native file generated, callers wired to the `hle_` entries, the shared-file edits below,
-  `gm_check_frames.py` and `check_jumptables.py` clean, full build links.
-- Strict A/B, done on the COMBINED tree (both rows together, on main_working 3ea28fb, before the
-  split), native (`RT_GM_VERIFY=count:@<all 503>`) vs `RT_GM_VERIFY=orig:@<all 503>`, four runs in
-  parallel at a time on 4 cores:
+## Verification
 
-  | input | fields compared | different |
-  |---|---|---|
-  | s_stock_quicksave (480 s) | 21,852 | 0 |
-  | s_stock_1-1 (420 s) | 18,880 | 0 |
-  | d_no_input (420 s) | 20,313 | 0 |
-  | goal recipe (stock 1-1 to 88 s, then right + jumps, RT_TEST_POS=5500,4600,-480; 420 s) | 18,548 | 0 |
+The user's orig/ + disc, the common environment, a fresh nand/ per run, zig cc with the
+build_linux_clang flags, 4-core session.
 
-  Reach (count runs, the four inputs): 251 of the 503 functions run (125 lib, 126 sound).
-- NOT done yet: the strict A/B on this branch alone after the split onto 90ea254 (the lib branch
-  builds; the sound branch is generated but not built), the register verify, the self-test totals.
-- Register verify, partial (stopped mid-run, s_stock_1-1 / s_stock_quicksave, ~1,080 fields):
-  excluded so far as their second run cannot match: constructors (a vtable store), __nw / __dl /
-  allocators, the sound system init (fn_80194950, fn_80194B90: a second run hangs the boot), mDvd's
-  boot functions (0x8016AF50-0x8016C9E0: a second run stalls the loading), c_dylink
-  (0x8015FE50-0x80160AC0: a second run relocates the RELs twice). Differences still to explain or fix
-  (function, calls, different): beginPad 1073/1017 (polls, r6), endPad 1072/1072 (r5 0x9032 vs
-  0x1032: MSR EE - the PowerPC run is made with interrupts held off, a verify artifact),
-  fn_8016AD30 774/10, fn_80163520 262/109 (polls, r5), fn_80194C50 1069/1068, fn_8016F5D0 12/12,
-  fn_80195820 3/3, fn_80194E70 4/3, fn_8019E2E0 4/3, fn_8019B660 6/4, and single ones in
-  fn_801972D0, 8019BBA0, 8019DF40, PlaySoundWithFunctionB4, 8019E080, 80195D30, 80195760,
-  8019B560, 8019D480, 80195490. Many of the sound ones are likely sound-handle / poll artifacts,
-  but each needs a look (the strict A/B being identical says the game state matches).
-- Self-tests: eadlib (58 functions) and dolsnd (23 functions, host fn_80196690) start and finish
-  in s_stock_quicksave; the totals at exit were not collected yet.
+**Strict A/B** - on the combined tree (this row and dol-sound together, 503 functions, main_working
+3ea28fb; the split onto 90ea254 adds only tools/ab_local and RT_DET_STOP / RT_HIDDEN), native
+(`RT_GM_VERIFY=count:@<all 503>`) vs `RT_GM_VERIFY=orig:@<all 503>`, four runs at a time:
 
-Next steps: build this branch, rerun the strict A/B on the four inputs (or through the local A/B
-runner once it is on), finish the register verify list and explain each difference, collect the
-self-test totals, then the CHANGELOG / DECOMP.md drafts and push.
+| input | fields compared | different |
+|---|---|---|
+| s_stock_quicksave (480 s) | 21,852 | 0 |
+| s_stock_1-1 (420 s) | 18,880 | 0 |
+| d_no_input (420 s) | 20,313 | 0 |
+| goal recipe (stock 1-1 to 88 s, then right + jumps, RT_TEST_POS=5500,4600,-480; 420 s) | 18,548 | 0 |
+
+This branch built alone: a 60 s smoke run of s_stock_1-1 is identical to the combined native run
+over its 3,228 fields.
+
+Local A/B runner (job stage6-dol-lib-1215-201733): _pending_.
+
+**Reach** (count runs, the four inputs): **125 of the 263** run.
+
+**Register verify** (`RT_GM_VERIFY=@<45 functions> RT_GM_VERIFY_REGS=1`: the reached ones without
+the constructors (a vtable store), the allocators / heaps / __nw / __dl, mDvd's boot functions
+(0x8016AF50-0x8016C9E0: a second run stalls the loading), c_dylink (0x8015FE50-0x80160AC0: a second
+run relocates the RELs twice), the creates / inits / loads / draws):
+
+| run | fields | functions reached | calls | with differences |
+|---|---|---|---|---|
+| s_stock_quicksave (300 s, with the self-test) | 12,642 | 88 | 444,383 | 8 |
+| s_stock_1-1 (420 s) | 20,113 | 39 | 456,895 | 8 |
+| d_no_input (300 s) | 14,142 | 43 | 557,139 | 11 |
+
+Every difference left is a second run's (the PowerPC version runs first with interrupts held off,
+then the native on the same registers and memory; the heap, the sound engine, the controllers and
+the GX state outside the compared ranges are not put back):
+- r5 0x9032 vs 0x1032 (and 0x9032 vs 0): the MSR value OSRestoreInterrupts leaves in r5 - the
+  PowerPC run is made with MSR[EE] cleared, the native with it set. Every function that takes the
+  interrupt lock shows it.
+- poll counts: loops that wait for another thread (DVD, sound, the controllers' reads) or walk a
+  list the first run already changed.
+- beginPad / endPad (mPad, every frame), fn_8016F5D0 (the Wii Remote data format, WPAD): r6 / r5 /
+  r3 = -2 (WPAD_ERR_BUSY: the first run's request is still pending).
+- fn_8016AD30 (mColorFader_c's draw): f3, a volatile FPR left by the GX calls (84 of 1,377 calls) -
+  GX's shadow state differs on the second run (it skips the writes the first made). Not traced to
+  the instruction; the strict A/B matches.
+- fn_80163520 (m2d's animation binding): r5, heap pointers 0x50 apart, and polls - it allocates.
+- mEf::levelEffect_c cleanup / fade / update, effect_c::follow, fn_8016D640, fn_8016D8E0 (the
+  effects): r3 / r5 effect handles and polls - the first run already created / moved the emitter.
+
+**Self-test** (`RT_GM_SELFTEST=eadlib`, s_stock_quicksave, with RT_GM_VERIFY_REGS=1): 58 leaf
+functions x 300 rounds over a scratch object: **261,476 calls (with the game's own calls of the
+same functions), 0 different**.
+
+`python3 tools/gm_check_frames.py`: clean; `python3 tools/check_jumptables.py`: 0 cases running into
+default.
 
 ## What is in it
 
@@ -71,3 +96,32 @@ they stay recompiled.
 - Callers in other natives: plain-symbol calls of the newly listed functions changed to `hle_<name>`.
 - build.py / build_linux_clang.sh: gm_ead_lib before rt_plat_win / rt_plat_linux.
 - tools/gm_prologues.py RANGES: (0x8015F130, 0x80171400); runtime/gm_prologue.c regenerated.
+
+## CHANGELOG entry (draft)
+
+### Stage 6: EAD's libraries (dol-lib)
+What was not native yet of EAD's libraries in the main program (DOL 0x8015F130-0x80171400) is
+native: sLib / cLib (c_dylink's REL loader, c_math, c_m3d), the framework's leftovers (fBase_c,
+fManager_c, the archive loader), m2d, m3d's animation binders and capture, mAllocator_c,
+mColorFader_c, mDvd (the DVD commands and archive loaders), mEf (the effects), mMtx, mPad, mVideo
+and mVec - 263 functions in gm_ead_lib.c, structured, named from the symbol map and NSMBW-Decomp's
+slices; fn_8015F3B0 / fn_8015F410 moved from gm_pf_family.c, 40 older written-but-off natives of the
+range removed in favour of these. Strict A/B identical on quicksave / 1-1 / no input / goal.
+
+## DECOMP.md row (draft)
+
+| dol-lib | gm_ead_lib.c: sLib / cLib / the framework's leftovers, m2d, m3d binders, mAllocator_c, mDvd, mEf, mMtx, mPad, mVideo, mVec - DOL 0x8015F130-0x80171400 (263 functions) | strict A/B identical (4 inputs), register verify, count reach, self-test eadlib |
+
+## Open items
+
+1. Unreached (138 of 263): mostly mDvd / mEf / m3d paths these inputs don't take (the
+   effects' less used kinds, the archive loaders' error paths, m3d capture). A course with more
+   effects would reach more.
+2. Six functions stay recompiled: they are entries of gm_m3d_anm.c's OVR_ENTRIES family macro
+   (fn_80166110, 801663B0, 80166D10, 80166F90, sub80167a80__Q23m3d11anmTexSrt_cFv, fn_80167BD0);
+   moving them means splitting that macro.
+3. Most functions are named by address (lib_<5 hex>); field offsets stay numbers.
+4. The "written but off" comments in gm_m_2d.c, gm_m_fader.c and others still name natives
+   that were removed here; the files' comments need a tidy.
+5. The register verify leaves out mDvd's boot functions and c_dylink (their second run breaks the
+   boot) - covered by the strict A/B only.
