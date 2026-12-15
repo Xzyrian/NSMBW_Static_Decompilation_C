@@ -11533,7 +11533,7 @@ static void eik_EtcDamageCheck(GM_CTX) {
         R(3) = R(31);
         R(0) = R(0) | 0x2u;
         gm_set_u8(R(30) + 161, (uint8_t)R(0));
-        BL(0x80A22D10u, fn_80040EC0);
+        BL(0x80A22D10u, hle_fn_80040EC0);
         R(3) = 1;
     }
 }

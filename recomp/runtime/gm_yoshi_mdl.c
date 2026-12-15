@@ -1749,7 +1749,7 @@ static void ym_head(GM_CTX) {
                 STFS(sp + 12, 0);
                 STFS(sp + 16, 1);
                 STFS(sp + 20, 2);
-                BL(0x800FFD70u, fn_80152880);
+                BL(0x800FFD70u, hle_fn_80152880);
                 break;
             }
         }

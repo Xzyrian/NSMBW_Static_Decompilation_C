@@ -9363,11 +9363,11 @@ static void bkp_effect_b090(GM_CTX) {
                     } else {
                         if (CMPU(R(0), 0x69u) == 0) {
                             R(3) = R(30);
-                            BL(0x807CB2B8u, fn_80040EC0);
+                            BL(0x807CB2B8u, hle_fn_80040EC0);
                         } else {
                             if (CMPU(R(0), 0x68u) == 0) {
                                 R(3) = R(30);
-                                BL(0x807CB2CCu, fn_80123A00);
+                                BL(0x807CB2CCu, hle_fn_80123A00);
                                 gm_set_u32(R(30) + 980, R(26));
                             }
                         }
@@ -9732,7 +9732,7 @@ static void bkp_cb3e0(GM_CTX) {
                         }
                         if (!skip_27) {
                             R(3) = R(20);
-                            BL(0x807CB854u, fn_80040EC0);
+                            BL(0x807CB854u, hle_fn_80040EC0);
                             skip_27 = 1;
                         }
                     }
@@ -9748,7 +9748,7 @@ static void bkp_cb3e0(GM_CTX) {
                             BL(0x807CB878u, hle_isFoot__5dBc_cFv);
                             if (CMPS(R(3), 0) != 0) {
                                 R(3) = R(20);
-                                BL(0x807CB888u, fn_80123A00);
+                                BL(0x807CB888u, hle_fn_80123A00);
                                 gm_set_u32(R(20) + 980, R(24));
                             }
                         }

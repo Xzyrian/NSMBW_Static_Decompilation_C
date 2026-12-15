@@ -1520,12 +1520,12 @@ static void jcfp_101e0(GM_CTX) {
     }
     if (CMPU(R(3), 0x69u) == 0) {
         R(3) = R(30);
-        BL(0x808102F0u, fn_80040EC0);
+        BL(0x808102F0u, hle_fn_80040EC0);
         return;
     }
     if (CMPU(R(3), 0x68u) == 0) {
         R(3) = R(30);
-        BL(0x80810304u, fn_80123A00);
+        BL(0x80810304u, hle_fn_80123A00);
         R(0) = 1;
         gm_set_u32(R(30) + 980, R(0));
     }

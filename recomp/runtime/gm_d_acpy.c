@@ -20540,7 +20540,7 @@ static void py_executeState_PlayerEat(GM_CTX) {
         } else {
             R(3) = R(31);
             R(4) = R(30);
-            BL(0x8013B450u, fn_8014f030__9daYoshi_cFP7dAcPy_c_8014EEF0);
+            BL(0x8013B450u, hle_fn_8014f030__9daYoshi_cFP7dAcPy_c);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -20918,7 +20918,7 @@ static void py_checkSetFireBall(GM_CTX) {
                     R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                     R(4) = 0;
                     R(3) = (uint32_t)(int8_t)R(3);
-                    BL(0x8013BA50u, fn_801245C0);
+                    BL(0x8013BA50u, hle_fn_801245C0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = 1;
@@ -20929,7 +20929,7 @@ static void py_checkSetFireBall(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 0;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x8013BA24u, isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e_8011AF20);
+                BL(0x8013BA24u, hle_isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = 1;
@@ -21329,7 +21329,7 @@ static void py_setSpinFireBall(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x8013C24Cu, fn_801245C0);
+                BL(0x8013C24Cu, hle_fn_801245C0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     return;
@@ -21344,7 +21344,7 @@ static void py_setSpinFireBall(GM_CTX) {
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(4) = 1;
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x8013C218u, isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e_8011AF20);
+            BL(0x8013C218u, hle_isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;

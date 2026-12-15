@@ -38,7 +38,9 @@ RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.
           # (stage 6 dol-course-flow: gm_d_course_flow.c)
           (0x800B2C30, 0x800B58C0), (0x800BAAC0, 0x800BBD10), (0x800CFBF0, 0x800D0610), (0x800DD770, 0x800DE940), (0x800E19B0, 0x800E45F0), (0x8010AF40, 0x8010C020),
           # (stage 6 dol-bg-collision: gm_d_bg_collision.c)
-          (0x80043430, 0x80044940), (0x8006CF40, 0x80076BB0), (0x80084690, 0x8008DED0), (0x800D90C0, 0x800D9760)]
+          (0x80043430, 0x80044940), (0x8006CF40, 0x80076BB0), (0x80084690, 0x8008DED0), (0x800D90C0, 0x800D9760),
+          # (stage 6 dol-yoshi: gm_d_yoshi.c)
+          (0x80040920, 0x80041860), (0x8011A410, 0x8011B500), (0x801232B0, 0x80124C00)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

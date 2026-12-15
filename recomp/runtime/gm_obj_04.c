@@ -5251,7 +5251,7 @@ static void bf_playSound_9420(GM_CTX) {
                     R(3) = R(30);
                     R(0) = R(0) | 0x2u;
                     gm_set_u8(R(28) + 161, (uint8_t)R(0));
-                    BL(0x807E95CCu, fn_80040EC0);
+                    BL(0x807E95CCu, hle_fn_80040EC0);
                 }
             }
             return;
@@ -5298,7 +5298,7 @@ static void bf_playSound_9420(GM_CTX) {
     R(3) = R(30);
     R(0) = R(0) | 0x2u;
     gm_set_u8(R(28) + 161, (uint8_t)R(0));
-    BL(0x807E9504u, fn_80040EC0);
+    BL(0x807E9504u, hle_fn_80040EC0);
 }
 
 /* 0x807E95F0: daFireBall_Bros_c::doDelete (vtable 0x80959A40 + 0x14) */
@@ -5312,17 +5312,17 @@ static void bf_doDelete(GM_CTX) {
         R(0) = 0;
         gm_set_u32(R(5) - 31888, R(0));
     }
-    fn_80040DD0(ctx, base); return;
+    hle_fn_80040DD0(ctx, base); return;
 }
 
 /* 0x807E9610: a tail call to fn_800412B0 (no StateID or vtable here refers to it) (by use) */
 static void bf_thunk_e9610(GM_CTX) {
-    fn_800412B0(ctx, base); return;
+    hle_fn_800412B0(ctx, base); return;
 }
 
 /* 0x807E9620: a tail call to fn_800412C0 (no StateID or vtable here refers to it) (by use) */
 static void bf_thunk_e9620(GM_CTX) {
-    fn_800412C0(ctx, base); return;
+    hle_fn_800412C0(ctx, base); return;
 }
 
 /* 0x807E9630: not read further (by use): calls fn_8006CE70, UpdateObjectPosBasedOnSpeedValues_real, bf_e92c0, cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul, fn_80040EC0 ..; fields + 628, + 840 */
@@ -5356,7 +5356,7 @@ static void bf_e9630(GM_CTX) {
             R(6) = 0;
             BL(0x807E96A4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
             R(3) = R(30);
-            BL(0x807E96ACu, fn_80040EC0);
+            BL(0x807E96ACu, hle_fn_80040EC0);
         } else {
             R(3) = R(30) + 492;
             BL(0x807E96B8u, hle_isFoot__5dBc_cFv);
@@ -5381,7 +5381,7 @@ static void bf_e9630(GM_CTX) {
                         R(6) = 0;
                         BL(0x807E9714u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
                         R(3) = R(30);
-                        BL(0x807E971Cu, fn_80040EC0);
+                        BL(0x807E971Cu, hle_fn_80040EC0);
                     } else {
                         R(3) = R(30) + 492;
                         BL(0x807E9728u, hle_getSakaDir__5dBc_cFv);
@@ -5401,7 +5401,7 @@ static void bf_e9630(GM_CTX) {
 
 /* 0x807E9760: daFireBall_Bros_c::setEatTongueOff (vtable 0x80959A40 + 0x84) */
 static void bf_setEatTongueOff(GM_CTX) {
-    fn_80040EC0(ctx, base); return;
+    hle_fn_80040EC0(ctx, base); return;
 }
 
 /* 0x807E9770: not read further (by use): no calls */
@@ -5868,7 +5868,7 @@ static void pf_playSound_a1a0(GM_CTX) {
                         R(3) = R(30);
                         R(0) = R(0) | 0x2u;
                         gm_set_u8(R(28) + 161, (uint8_t)R(0));
-                        BL(0x807EA358u, fn_80040EC0);
+                        BL(0x807EA358u, hle_fn_80040EC0);
                     }
                 }
             }
@@ -5916,7 +5916,7 @@ static void pf_playSound_a1a0(GM_CTX) {
     R(3) = R(30);
     R(0) = R(0) | 0x2u;
     gm_set_u8(R(28) + 161, (uint8_t)R(0));
-    BL(0x807EA284u, fn_80040EC0);
+    BL(0x807EA284u, hle_fn_80040EC0);
 }
 
 /* 0x807EA380: daFireBall_Pakkun_c::doDelete (vtable 0x80959C60 + 0x14) */
@@ -5930,7 +5930,7 @@ static void pf_doDelete(GM_CTX) {
         R(0) = 0;
         gm_set_u32(R(5) - 31816, R(0));
     }
-    fn_80040DD0(ctx, base); return;
+    hle_fn_80040DD0(ctx, base); return;
 }
 
 /* 0x807EA3A0: not read further (by use): calls checkFoot__5dBc_cFv, checkWall__5dBc_cFPf, checkHead__5dBc_cFUl; fields + 628 */
@@ -5997,12 +5997,12 @@ static void pf_ea480(GM_CTX) {
 
 /* 0x807EA4B0: a tail call to fn_800412B0 (no StateID or vtable here refers to it) (by use) */
 static void pf_thunk_ea4b0(GM_CTX) {
-    fn_800412B0(ctx, base); return;
+    hle_fn_800412B0(ctx, base); return;
 }
 
 /* 0x807EA4C0: a tail call to fn_800412C0 (no StateID or vtable here refers to it) (by use) */
 static void pf_thunk_ea4c0(GM_CTX) {
-    fn_800412C0(ctx, base); return;
+    hle_fn_800412C0(ctx, base); return;
 }
 
 /* 0x807EA4D0: not read further (by use): calls UpdateObjectPosBasedOnSpeedValues_real, pf_ea3a0, pf_ea3f0, cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul, fn_80040EC0 */
@@ -6027,7 +6027,7 @@ static void pf_ea4d0(GM_CTX) {
         R(6) = 0;
         BL(0x807EA52Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
         R(3) = R(30);
-        BL(0x807EA534u, fn_80040EC0);
+        BL(0x807EA534u, hle_fn_80040EC0);
     }
 }
 

@@ -11124,7 +11124,7 @@ static void eb3_EtcDamageCheck(GM_CTX) {
             { ctx->lr = 0x809CAE1Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
         }
         R(3) = R(31);
-        BL(0x809CAE24u, fn_80040EC0);
+        BL(0x809CAE24u, hle_fn_80040EC0);
         R(3) = 1;
         return;
     }

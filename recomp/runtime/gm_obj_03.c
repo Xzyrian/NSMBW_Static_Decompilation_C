@@ -5682,7 +5682,7 @@ static void kd1_dba30(GM_CTX) {
             BL(0x807DBA6Cu, hle_isFoot__5dBc_cFv);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(30);
-                BL(0x807DBA7Cu, fn_80040EC0);
+                BL(0x807DBA7Cu, hle_fn_80040EC0);
             }
         }
         R(4) = R(30);
@@ -5704,7 +5704,7 @@ static void kd1_dba30(GM_CTX) {
             BL(0x807DBAC0u, hle_isFoot__5dBc_cFv);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(30);
-                BL(0x807DBAD0u, fn_80123A00);
+                BL(0x807DBAD0u, hle_fn_80123A00);
                 gm_set_u32(R(30) + 980, R(31));
             }
         }
