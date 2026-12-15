@@ -91,6 +91,11 @@ stage area with that power-up (0 small, 1 Super, 2 Fire, 3 Mini, 4 Propeller, 5 
 No input here picks up a flower, so the balls had never run. (dol-player-parts may want the same
 hook: it is 10 lines in gm_py_mng.c's initStage, easy to keep once.)
 
+**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): job
+`dol-yoshi-stack-1`, dol-yoshi at 536bb22 (the three rows with 90ea254; only the handoffs came after):
+qs, goal, d, roy, tower, and seven runs of these rows' own. Its result is
+`_stage6_coordination/ab_queue/results/dol-yoshi-stack-1.txt`; it was still queued when this was written.
+
 **Reach** (`RT_GM_VERIFY=count:` on the ten runs above): **215 of the
 338** run, 237 with the self-test.
 
