@@ -1,7 +1,7 @@
 # HANDOFF: stage 6, dol-player-parts (the player's parts in the main program)
 
-Branch `stage6/dol-player-parts`, from `main_working` c52123d (still the latest when the final
-binary was built and verified: nothing to merge). One new file, `runtime/gm_d_player_parts.c`
+Branch `stage6/dol-player-parts`, from `main_working` c52123d, with 3ea28fb (a renderer fix,
+rt_gxgl.inc only) merged in before the last strict A/B. One new file, `runtime/gm_d_player_parts.c`
 (377 functions, register-exact, structured, no gotos): 164 moved from `gm_pf_family.c`, 213
 recompiled only before.
 
@@ -110,6 +110,12 @@ is used), `.hash` over the shorter length:
 | 1-1 cleared: the pause menu, its question, leaving | `RT_TEST_PROGRESS=2 RT_WARP=0,0,0,0` | 8,183 | 0 |
 
 167,062 fields, 0 different; no single-field noise seen. No "no prologue" and no fatal error.
+
+That is the binary before the merge of 3ea28fb. **After the merge**, rebuilt in full, the first
+five runs and 8-4 again: s_stock_quicksave 28,926 fields, s_stock_1-1 20,385, d_no_input 16,308,
+the goal recipe 14,995, the directed 1-1 run 10,858, 8-4 area 2 9,695 - 101,167 fields, 0
+different; the self-test 0 different. The other seven course runs, the register verify and its
+control were not repeated (the merge changed no game code and these runs use the null renderer).
 
 **Register verify** (`RT_GM_VERIFY=@<list> RT_GM_VERIFY_REGS=1`; 290 = the 377 minus constructors,
 destructors, create / static inits, the allocating and the effect-starting ones), with a
