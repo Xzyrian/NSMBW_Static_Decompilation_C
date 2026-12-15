@@ -2518,7 +2518,7 @@ static void ea_beginFunsui(GM_CTX) {
 /* 0x809A5560: daEnAkoya_c::calcBoyonScale (vtable 0x80AD5B40 + 0x228; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ea_calcBoyonScale(GM_CTX) {
     R(3) = R(3) + 1124;
-    HandlesOverallScale_8009EA50(ctx, base); return;
+    hle_HandlesOverallScale(ctx, base); return;
 }
 
 /* 0x809A5570: daEnAkoya_c::isQuakeDamage (vtable 0x80AD5B40 + 0x150; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -4143,7 +4143,7 @@ static void eb_hitCallback_Star(GM_CTX) {
     R(3) = R(29);
     R(4) = R(30);
     R(5) = R(31);
-    BL(0x809A7258u, collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009F840);
+    BL(0x809A7258u, hle_collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -4196,7 +4196,7 @@ static void eb_a7320(GM_CTX) {
     gm_set_u32(sp + 16, R(0));
     gm_set_u32(sp + 20, R(0));
     R(10) = gm_u8(R(10) + 911);
-    BL(0x809A736Cu, fn_800A77A0);
+    BL(0x809A736Cu, hle_fn_800A77A0);
 }
 
 /* 0x809A7380: daEnBuku_c::ActorDrawCullCheck (vtable 0x80AD63A0 + 0x60) */
@@ -10011,7 +10011,7 @@ static void eb3_Normal_VsPlHitCheck(GM_CTX) {
         R(3) = R(28);
         R(4) = R(31);
         R(5) = 1;
-        BL(0x809AE078u, killByDieFall__5dEn_cFP13dStageActor_c_800A1190);
+        BL(0x809AE078u, hle_killByDieFall__5dEn_cFP13dStageActor_c);
         return;
     }
     R(3) = R(28);
@@ -10035,13 +10035,13 @@ static void eb3_Normal_VsYoshiHitCheck(GM_CTX) {
         }
         R(3) = R(28);
         R(4) = R(31);
-        BL(0x809AE100u, fn_800A0FB0);
+        BL(0x809AE100u, hle_fn_800A0FB0);
         return;
     }
     R(3) = R(28);
     R(4) = R(29);
     R(5) = R(30);
-    BL(0x809AE114u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+    BL(0x809AE114u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
 }
 
 /* 0x809AE140: daEnBasa_c::setDamage (vtable 0x80AD75C8 + 0x220; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -10993,7 +10993,7 @@ static void eb3_initializeState_DieFumi(GM_CTX) {
     LFS(1, F_1_D914);
     BL(0x809AF200u, hle_setUpdateRate__Q23m3d6banm_cFf);
     R(3) = R(31);
-    BL(0x809AF208u, dieFumi_Begin__5dEn_cFv_800A1470);
+    BL(0x809AF208u, hle_dieFumi_Begin__5dEn_cFv);
     R(0) = 21;
     gm_set_u32(R(31) + 1864, R(0));
 }
@@ -11897,7 +11897,7 @@ static void ebk_Normal_VsYoshiHitCheck(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(30);
         R(4) = R(31);
-        BL(0x809B04D8u, fn_800A0FB0);
+        BL(0x809B04D8u, hle_fn_800A0FB0);
     } else {
         R(12) = gm_u32(R(31) + 96);
         R(3) = R(31);
@@ -12042,7 +12042,7 @@ static void ebk_hitCallback_HipAttk(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x809B0780u, collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0150);
+        BL(0x809B0780u, hle_collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
@@ -12867,10 +12867,10 @@ static void ebk_executeState_Around(GM_CTX) {
         BL(0x809B1574u, hle_fn_3_DBD0);
         if (CMPS(R(28), 2) == 0) {
             R(3) = R(31);
-            BL(0x809B1584u, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+            BL(0x809B1584u, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
             R(4) = R(3);
             R(3) = R(30) + 1296;
-            BL(0x809B1590u, getComboScore__10dEnCombo_cFi_8009F710);
+            BL(0x809B1590u, hle_getComboScore__10dEnCombo_cFi);
             R(6) = gm_u8(R(30) + 1556);
             R(4) = 0x80430000u;
             R(7) = 0x80430000u;

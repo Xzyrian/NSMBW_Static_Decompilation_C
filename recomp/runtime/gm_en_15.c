@@ -12115,7 +12115,7 @@ static void rg_hitCallback_Star(GM_CTX) {
     R(5) = 0;
     BL(0x80A997ACu, hle_fn_80065B80);
     R(3) = R(30);
-    BL(0x80A997B4u, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+    BL(0x80A997B4u, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
     R(6) = 0x80430000u;
     R(7) = 0x80430000u;
     LFS(1, D_8042CC88);
@@ -12666,7 +12666,7 @@ static void rg_hitCallback_Ice(GM_CTX) {
 /* 0x80A9A0E0: hitCallback_Fire (vtable + 0x130) */
 static void rg_hitCallback_Fire(GM_CTX) {
     I2_FN(0x80A9A0E0u);
-    BL(0x80A9A0F0u, fn_80097E50);
+    BL(0x80A9A0F0u, hle_fn_80097E50);
     R(3) = 1;
 }
 

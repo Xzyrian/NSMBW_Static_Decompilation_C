@@ -337,7 +337,7 @@ static void wr_create(GM_CTX) {
 static void wr_preExecute(GM_CTX) {
     I2_FN(0x80ACA2A0u);
     NV_R(31, R(3));
-    BL(0x80ACA2B8u, beforeExecute__5dEn_cFv_80095240);
+    BL(0x80ACA2B8u, hle_beforeExecute__5dEn_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = 0;

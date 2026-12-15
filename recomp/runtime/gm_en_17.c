@@ -2734,7 +2734,7 @@ static void syb_preExecute(GM_CTX) {
     int skip_R0000 = 0;
     int skip_R0001 = 0;
     NV_R(30, R(3));
-    BL(0x80AAD72Cu, beforeExecute__5dEn_cFv_80095240);
+    BL(0x80AAD72Cu, hle_beforeExecute__5dEn_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(30) + 2484);
@@ -3641,7 +3641,7 @@ static void ter_create(GM_CTX) {
         gm_set_u32(R(3) + 2512, R(0));
         R(3) = 0x80430000u;
         R(3) = gm_u32(D_80429F10);
-        BL(0x80AAE91Cu, fn_800A76E0);
+        BL(0x80AAE91Cu, hle_fn_800A76E0);
         STFS(R(30) + AC_POS_Z, 1);
     }
     R(3) = R(30);
@@ -4114,7 +4114,7 @@ static void ter_hitCallback_Star(GM_CTX) {
     R(5) = 0;
     BL(0x80AAF0CCu, hle_fn_80065B80);
     R(3) = R(30);
-    BL(0x80AAF0D4u, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+    BL(0x80AAF0D4u, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
     R(6) = 0x80430000u;
     R(7) = 0x80430000u;
     LFS(1, D_8042CC88);
@@ -5819,7 +5819,7 @@ static void ter_hitCallback_Ice(GM_CTX) {
 /* 0x80AB0BE0: hitCallback_Fire (vtable + 0x130) */
 static void ter_hitCallback_Fire(GM_CTX) {
     I2_FN(0x80AB0BE0u);
-    BL(0x80AB0BF0u, fn_80097E50);
+    BL(0x80AB0BF0u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -6749,7 +6749,7 @@ static void tp_Normal_VsYoshiHitCheck(GM_CTX) {
         } else {
             R(3) = R(29);
             R(4) = R(31);
-            BL(0x80AB1F3Cu, fn_800A0FB0);
+            BL(0x80AB1F3Cu, hle_fn_800A0FB0);
         }
     } else {
         NV_R(30, 1);
@@ -6773,7 +6773,7 @@ static void tp_hitCallback_HipAttk(GM_CTX) {
     R(0) = gm_u32(R(3) + 1524);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
-        BL(0x80AB1FB0u, collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0150);
+        BL(0x80AB1FB0u, hle_collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     } else {
         R(3) = gm_u32(R(5) + 4);
         R(4) = R(6);
@@ -6793,7 +6793,7 @@ static void tp_hitCallback_YoshiHipAttk(GM_CTX) {
     R(0) = gm_u32(R(3) + 1524);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
-        BL(0x80AB2010u, collisionCat7_GroundPoundYoshi__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A02D0);
+        BL(0x80AB2010u, hle_collisionCat7_GroundPoundYoshi__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     } else {
         R(3) = gm_u32(R(5) + 4);
         R(4) = R(6);
@@ -7539,7 +7539,7 @@ static void tgm_hitCallback_YoshiHipAttk(GM_CTX) {
     NV_R(30, R(3));
     NV_R(31, gm_u32(R(5) + 4));
     R(4) = R(31);
-    BL(0x80AB2E54u, fn_80096D00);
+    BL(0x80AB2E54u, hle_fn_80096D00);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(5) = 0x80AD0000u;
     LFS(1, TGM_RO_4CF0);
@@ -7604,7 +7604,7 @@ static void tgm_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x80AB2F64u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x80AB2F64u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -8051,7 +8051,7 @@ static void tgm_f3620(GM_CTX) {
     R(5) = R(29) + 172;
     R(3) = gm_u32(D_80429F10);
     R(4) = gm_u32(R(3) + 344);
-    BL(0x80AB36A8u, breakdownSE__11dEnemyMng_cFiRC7mVec3_c_800A7C60);
+    BL(0x80AB36A8u, hle_breakdownSE__11dEnemyMng_cFiRC7mVec3_c);
     R(4) = gm_u32(D_80429F10);
     R(3) = gm_u32(R(4) + 344);
     R(0) = R(3) + 1;
@@ -9759,14 +9759,14 @@ static void tgm_isQuakeDamage(GM_CTX) {
 static void tgm_hitCallback_Slip(GM_CTX) {
     I2_FN(0x80AB5250u);
     R(4) = gm_u32(R(5) + 4);
-    BL(0x80AB5264u, fn_80097B90);
+    BL(0x80AB5264u, hle_fn_80097B90);
     R(3) = 1;
 }
 
 /* 0x80AB5280: hitCallback_Fire (vtable + 0x130) */
 static void tgm_hitCallback_Fire(GM_CTX) {
     I2_FN(0x80AB5280u);
-    BL(0x80AB5290u, fn_80097E50);
+    BL(0x80AB5290u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -10922,7 +10922,7 @@ static void tt_hitCallback_Shell(GM_CTX) {
             R(3) = R(28);
             R(4) = R(31);
             R(5) = R(30);
-            BL(0x80AB68B4u, collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0700);
+            BL(0x80AB68B4u, hle_collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics);
         }
     }
     R(3) = 1;
@@ -11260,7 +11260,7 @@ static void tt_hitCallback_Ice(GM_CTX) {
 /* 0x80AB6E10: hitCallback_Fire (vtable + 0x130) */
 static void tt_hitCallback_Fire(GM_CTX) {
     I2_FN(0x80AB6E10u);
-    BL(0x80AB6E20u, fn_80097E50);
+    BL(0x80AB6E20u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -13348,7 +13348,7 @@ static void uz_hitCallback_Star(GM_CTX) {
     R(3) = R(29);
     R(4) = R(30);
     R(5) = R(31);
-    BL(0x80AB9420u, collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009F840);
+    BL(0x80AB9420u, hle_collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics);
 }
 
 /* 0x80AB9440: hitCallback_Large (vtable + 0x108) */
@@ -13367,7 +13367,7 @@ static void uz_hitCallback_Large(GM_CTX) {
     R(3) = R(29);
     R(4) = R(30);
     R(5) = R(31);
-    BL(0x80AB9490u, _vf108__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009FE40);
+    BL(0x80AB9490u, hle__vf108__5dEn_cFP13ActivePhysicsP13ActivePhysics);
 }
 
 /* 0x80AB94B0: hitCallback_Fire (vtable + 0x130) */
@@ -13389,9 +13389,9 @@ static void uz_hitCallback_Fire(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x80AB950Cu, collisionCat1_Fireball_E_Explosion__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A08D0);
+        BL(0x80AB950Cu, hle_collisionCat1_Fireball_E_Explosion__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     } else {
-        BL(0x80AB9514u, fn_80097E50);
+        BL(0x80AB9514u, hle_fn_80097E50);
     }
     R(3) = 1;
 }
@@ -13407,7 +13407,7 @@ static void uz_hitCallback_Shell(GM_CTX) {
         STFS(R(3) + AC_SCALE_X, 0);
         STFS(R(3) + AC_SCALE_Y, 0);
         STFS(R(3) + AC_SCALE_Z, 0);
-        BL(0x80AB9570u, collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0700);
+        BL(0x80AB9570u, hle_collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
     R(3) = 1;
 }
@@ -13943,13 +13943,13 @@ static void uz_vf224(GM_CTX) {
         R(4) = gm_u32(D_8042C298);
         R(3) = R(3) + 1124;
         LFS(1, D_8042C29C);
-        begin__12dEnBoyoMng_cFif_8009EA30(ctx, base); return;
+        hle_begin__12dEnBoyoMng_cFif(ctx, base); return;
     }
     R(4) = 0x80AD0000u;
     R(3) = R(3) + 1124;
     LFS(1, UZ_RO_4FE0);
     R(4) = 16;
-    begin__12dEnBoyoMng_cFif_8009EA30(ctx, base); return;
+    hle_begin__12dEnBoyoMng_cFif(ctx, base); return;
 }
 
 /* 0x80AB9E90: (gm_en_enemies.c, unizoo_bubbles_b9e90: unizo: fn_3_117250; counts +1572 down and at 0 rearms 64 and calls fn_80078470 on dBg_c::m_bg_p with 3 (big) or 1, 1 and the point +1528; while +1612 is set counts +1620 down calling fn_80078470 with 10 each frame, clearing +1612 / +1620 at 1; for the big one with +1616 set, +1556 grows by a step to a limit (then +1640 = 1) and shrinks back to its base (then +1616 and +1640 cleared)) */

@@ -4874,7 +4874,7 @@ static void fob_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x807F5F34u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x807F5F34u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -5389,7 +5389,7 @@ static void fob_hitCallback_Ice(GM_CTX) {
 /* 0x807F6870: daFooBall_c::hitCallback_Fire (vtable 0x8095BC88 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void fob_hitCallback_Fire(GM_CTX) {
     I2_FN(0x807F6870u);
-    BL(0x807F6880u, fn_80097E50);
+    BL(0x807F6880u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -5402,7 +5402,7 @@ static void fob_hitCallback_PenguinSlide(GM_CTX) {
 static void fob_hitCallback_YoshiHipAttk(GM_CTX) {
     I2_FN(0x807F68B0u);
     R(4) = gm_u32(R(5) + 4);
-    BL(0x807F68C4u, fn_80096D00);
+    BL(0x807F68C4u, hle_fn_80096D00);
     R(3) = 0;
 }
 
@@ -7750,7 +7750,7 @@ static void gr_effect_92d0(GM_CTX) {
     R(5) = 0;
     BL(0x807F9388u, hle_fn_80065B80);
     R(3) = R(30);
-    BL(0x807F9390u, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+    BL(0x807F9390u, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     R(5) = R(3);
     if (!CR_BIT(ctx, 0)) {

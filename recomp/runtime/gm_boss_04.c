@@ -4503,7 +4503,7 @@ static void ebkja_build(GM_CTX) {
 
 /* 0x80B4AE20: a tail call to collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics (no StateID or vtable here refers to it) (by use) */
 static void ebkja_thunk_4ae20(GM_CTX) {
-    collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095950(ctx, base); return;
+    hle_collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics(ctx, base); return;
 }
 
 /* 0x80B4AE30: daEnBossKoopaJrA_c::daEnBossKoopaJrA_c (by use: the build's constructor, the vtable 0x80B80404) */
@@ -5984,7 +5984,7 @@ static void ebkjb_4ca40(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = R(31);
-    BL(0x80B4CA8Cu, collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095950);
+    BL(0x80B4CA8Cu, hle_collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics);
 }
 
 /* 0x80B4CAB0: daEnBossKoopaJrB_c::daEnBossKoopaJrB_c (by use: the build's constructor, the vtable 0x80B80B0C) */

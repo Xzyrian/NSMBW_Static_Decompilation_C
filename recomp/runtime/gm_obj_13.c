@@ -10012,7 +10012,7 @@ static void ois_preExecute(GM_CTX) {
     I2_FN(0x80877920u);
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
-    BL(0x8087793Cu, beforeExecute__5dEn_cFv_80095240);
+    BL(0x8087793Cu, hle_beforeExecute__5dEn_cFv);
     R(12) = gm_u32(R(30) + 916);
     NV_R(31, R(3));
     R(3) = R(30) + 916;
@@ -11611,7 +11611,7 @@ static void oiw_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x808796D4u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x808796D4u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -14027,7 +14027,7 @@ static void oiw_hitCallback_Ice(GM_CTX) {
 /* 0x8087BE00: daObjIggyWanwan_c::hitCallback_Fire (vtable 0x80972DA0 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void oiw_hitCallback_Fire(GM_CTX) {
     I2_FN(0x8087BE00u);
-    BL(0x8087BE10u, fn_80097E50);
+    BL(0x8087BE10u, hle_fn_80097E50);
     R(3) = 1;
 }
 

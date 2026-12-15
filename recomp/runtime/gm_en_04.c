@@ -1003,7 +1003,7 @@ static void enb_hitCallback_Star(GM_CTX) {
     R(5) = 0;
     BL(0x809D0C34u, hle_fn_80065B80);
     R(3) = R(28);
-    BL(0x809D0C3Cu, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+    BL(0x809D0C3Cu, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     R(5) = R(3);
     if (!CR_BIT(ctx, 0)) {
@@ -4189,7 +4189,7 @@ static void ecb_hitCallback_Ice(GM_CTX) {
 /* 0x809D4320: daEnCannonBullet_c::hitCallback_Fire (vtable 0x80ADF828 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ecb_hitCallback_Fire(GM_CTX) {
     I2_FN(0x809D4320u);
-    BL(0x809D4330u, fn_80097E50);
+    BL(0x809D4330u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -7540,7 +7540,7 @@ static void enc_executeState_DieFall(GM_CTX) {
     R(3) = R(3) + 1348;
     { ctx->lr = 0x809D8228u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x809D8230u, dieFall_Execute__5dEn_cFv_800A1830);
+    BL(0x809D8230u, hle_dieFall_Execute__5dEn_cFv);
 }
 
 /* 0x809D8250: daEnChorobon_c::Normal_VsPlHitCheck (vtable 0x80AE0678 + 0xF8; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -7587,7 +7587,7 @@ static void enc_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x809D8344u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x809D8344u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -8314,7 +8314,7 @@ static void ec2_Normal_VsPlHitCheck(GM_CTX) {
         R(3) = R(28);
         R(4) = R(31);
         R(5) = 1;
-        BL(0x809D9330u, killByDieFall__5dEn_cFP13dStageActor_c_800A1190);
+        BL(0x809D9330u, hle_killByDieFall__5dEn_cFP13dStageActor_c);
     }
 }
 
@@ -8331,13 +8331,13 @@ static void ec2_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(28);
         R(4) = R(29);
         R(5) = R(30);
-        BL(0x809D939Cu, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x809D939Cu, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
         return;
     }
     if (CMPS(R(3), 1) == 0) {
         R(3) = R(28);
         R(4) = R(31);
-        BL(0x809D93B4u, fn_800A0FB0);
+        BL(0x809D93B4u, hle_fn_800A0FB0);
     }
 }
 
@@ -9754,7 +9754,7 @@ static void ec2_initializeState_DieFumi(GM_CTX) {
     R(4) = R(30) + 1412;
     BL(0x809DAB94u, hle_bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf);
     R(3) = R(30);
-    BL(0x809DAB9Cu, dieFumi_Begin__5dEn_cFv_800A1470);
+    BL(0x809DAB9Cu, hle_dieFumi_Begin__5dEn_cFv);
     LFS(2, R(30) + 1044);
     LFS(1, R(31) + 248);
     LFS(0, R(31) + 96);
@@ -9778,7 +9778,7 @@ static void ec2_executeState_DieFumi(GM_CTX) {
     R(3) = R(3) + 1348;
     { ctx->lr = 0x809DAC08u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x809DAC10u, dieFumi_Execute__5dEn_cFv_800A1600);
+    BL(0x809DAC10u, hle_dieFumi_Execute__5dEn_cFv);
 }
 
 /* 0x809DAC30: daEnChoropu_c::initializeState_DieFall (vtable 0x80AE0B1C + 0x178; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -9828,7 +9828,7 @@ static void ec2_executeState_DieFall(GM_CTX) {
     R(3) = R(3) + 1348;
     { ctx->lr = 0x809DAD08u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x809DAD10u, dieFall_Execute__5dEn_cFv_800A1830);
+    BL(0x809DAD10u, hle_dieFall_Execute__5dEn_cFv);
 }
 
 /* 0x809DAD30: not read further (by use): no calls; fields + 172, + 176 */

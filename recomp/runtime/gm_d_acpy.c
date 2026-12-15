@@ -18108,7 +18108,7 @@ static void py_executeState_Balloon(GM_CTX) {
                     R(3) = gm_u32(DENEMYMNG_C_M_INSTANCE);
                     R(5) = 0;
                     R(6) = (uint32_t)(int8_t)R(6);
-                    BL(0x80138BECu, createRevivalBallon__11dEnemyMng_cFR7mVec3_cii_800A74C0);
+                    BL(0x80138BECu, hle_createRevivalBallon__11dEnemyMng_cFR7mVec3_cii);
                     return;
                 }
             }
@@ -18141,7 +18141,7 @@ static void py_executeState_Balloon(GM_CTX) {
                 R(6) = (uint32_t)(int8_t)R(6);
                 STFS(sp + 12, 1);
                 STFS(sp + 28, 2);
-                BL(0x80138C68u, createRevivalBallon__11dEnemyMng_cFR7mVec3_cii_800A74C0);
+                BL(0x80138C68u, hle_createRevivalBallon__11dEnemyMng_cFR7mVec3_cii);
                 return;
             } else {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
@@ -24066,7 +24066,7 @@ static void py_initializeState_DemoInVine(GM_CTX) {
     gm_set_u8(R(31) + AC_DIRECTION, R(3));
     gm_set_u16(R(31) + AC_ANGLE_Y, R(0));
     R(3) = gm_u32(DENEMYMNG_C_M_INSTANCE);
-    BL(0x8013EFC0u, demo_ivy_create__11dEnemyMng_cFP7mVec3_c_800A7690);
+    BL(0x8013EFC0u, hle_demo_ivy_create__11dEnemyMng_cFP7mVec3_c);
 }
 
 /* 0x8013EFE0: dAcPy_c::finalizeState_DemoInVine - (moved from gm_d_player_conv.c) */

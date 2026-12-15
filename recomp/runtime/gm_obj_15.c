@@ -1121,7 +1121,7 @@ static void pfad_8eab0(GM_CTX) {
 static void pfad_preExecute(GM_CTX) {
     I2_FN(0x8088EBF0u);
     NV_R(31, R(3));
-    BL(0x8088EC08u, beforeExecute__5dEn_cFv_80095240);
+    BL(0x8088EC08u, hle_beforeExecute__5dEn_cFv);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
     } else {

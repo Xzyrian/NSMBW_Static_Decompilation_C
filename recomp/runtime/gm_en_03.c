@@ -9461,7 +9461,7 @@ static void eb3_execute(GM_CTX) {
         if (CMPS(R(3), 0) == 0) {
             R(3) = R(29);
             R(4) = R(29) + AC_POS_X;
-            BL(0x809C9348u, fn_800975F0);
+            BL(0x809C9348u, hle_fn_800975F0);
             if (CMPS(R(3), 0) == 0) {
                 skip_21 = 1;
             }
@@ -10209,7 +10209,7 @@ static void eb3_Normal_VsYoshiHitCheck(GM_CTX) {
                     R(3) = R(28);
                     R(4) = R(29);
                     R(5) = R(30);
-                    BL(0x809C9FCCu, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+                    BL(0x809C9FCCu, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
                     R(11) = sp + 64;
                     return;
                 }
@@ -10268,7 +10268,7 @@ static void eb3_Normal_VsYoshiHitCheck(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = R(28);
         R(4) = R(26);
-        BL(0x809CA014u, fn_800A0FB0);
+        BL(0x809CA014u, hle_fn_800A0FB0);
     }
     R(11) = sp + 64;
 }
@@ -10393,7 +10393,7 @@ static void eb3_Normal_VsEnHitCheck(GM_CTX) {
         R(3) = R(28);
         R(4) = R(29);
         R(5) = R(30);
-        BL(0x809CA22Cu, spriteCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C10);
+        BL(0x809CA22Cu, hle_spriteCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
         R(11) = sp + 32;
         return;
     }
@@ -10599,7 +10599,7 @@ static void eb3_hitCallback_Shell(GM_CTX) {
         }
         R(4) = gm_u32(R(25) + 308);
         R(3) = R(28) + 1296;
-        BL(0x809CA540u, getComboScore__10dEnCombo_cFi_8009F710);
+        BL(0x809CA540u, hle_getComboScore__10dEnCombo_cFi);
         NV_R(29, R(3));
     } else {
         R(4) = 0x80430000u;
@@ -10933,7 +10933,7 @@ static void eb3_hitCallback_YoshiHipAttk(GM_CTX) {
         BL(0x809CAAF4u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
         R(4) = gm_u32(R(30) + 4);
         R(3) = R(29);
-        BL(0x809CAB00u, fn_800A0FB0);
+        BL(0x809CAB00u, hle_fn_800A0FB0);
         R(3) = 1;
     } else {
         R(3) = 0;

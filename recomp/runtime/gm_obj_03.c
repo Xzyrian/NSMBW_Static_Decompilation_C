@@ -10635,7 +10635,7 @@ static void chs_create(GM_CTX) {
 static void chs_preExecute(GM_CTX) {
     I2_FN(0x807E1B00u);
     NV_R(31, R(3));
-    BL(0x807E1B18u, beforeExecute__5dEn_cFv_80095240);
+    BL(0x807E1B18u, hle_beforeExecute__5dEn_cFv);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
     } else {

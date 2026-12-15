@@ -12793,7 +12793,7 @@ static void wsm_playSound_a950(GM_CTX) {
         R(3) = gm_u32(ENEMYMNG_P);
         STFS(sp + 20, 1);
         STFS(sp + 24, 0);
-        BL(0x808BA9ACu, fn_800A7740);
+        BL(0x808BA9ACu, hle_fn_800A7740);
         STFS(sp + 24, 1);
         R(3) = sp + 16;
         R(4) = 1;
