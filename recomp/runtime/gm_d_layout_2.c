@@ -1,6 +1,6 @@
 /* gm_d_layout_2.c - the warnings and the DOL's other 2D leftovers (track B, stage 6, row dol-layout-2;
  * gm.h, docs/DECOMP.md; STOCK.md stage 6): the game's own classes, DOL 0x80015D60-0x8001CBB0 and
- * 0x8010C9D0-0x8010F860.
+ * 0x8010C9D0-0x8010F860 (the row's 0x8010C020-0x8010F860: its start was native already).
  *
  * - The warnings: dWarningManager_c (WARNING_MANAGER, 2,964 bytes) holds five warning screens, each
  *   a layout (m2d::EmbedLayout_c) driven by a state machine (dStateWrapper_c: the state manager, the
@@ -21,7 +21,10 @@
  *
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives: converted from the recompiled
  * bodies, structured (no gotos: if / else, loops with GM_LOOP() on every back edge, the compares
- * folded into the branches that read them), the prologue / epilogue as I2_FN / GM_FN. */
+ * folded into the branches that read them), the prologue / epilogue as I2_FN / GM_FN.
+ *
+ * The PC raises none of the warnings by itself: RT_TEST_WARN (at the end, before the entry points)
+ * raises them for the tests; the self-test is RT_GM_SELFTEST=layout2 (HANDOFF_dol-layout-2.md). */
 #include "gm_i2.h"
 RT_STATE_FILE                                   /* (game code: its variables are part of a save state) */
 
