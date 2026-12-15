@@ -118,7 +118,7 @@ static void wp_ctor(GM_CTX) {
     gm_set_u32(R(30) + 428, R(0));
     gm_set_u32(R(30) + 432, R(0));
     gm_set_u32(R(30) + AC_VTABLE, R(5));
-    BL(0x80902824u, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
+    BL(0x80902824u, hle___ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e);
     R(5) = 0x80370000u;
     R(3) = 0x80940000u;
     R(4) = R(5) + 32200;
@@ -326,7 +326,7 @@ static void wp_createModel(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(0) = gm_u32(R(5) + R(0));
     R(5) = R(0) & 0xFFu;
-    BL(0x80902B90u, create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e_800D6DF0);
+    BL(0x80902B90u, hle_create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e);
     R(3) = R(31);
     R(4) = 0;
     R(5) = -1;

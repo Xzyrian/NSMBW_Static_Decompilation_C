@@ -8989,7 +8989,7 @@ static void rmc_f6030(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 3748;
-        BL(0x80A96054u, fn_8005E570);
+        BL(0x80A96054u, hle_fn_8005E570);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = 1;
@@ -9372,7 +9372,7 @@ static void rmc_f6630(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + 3748;
-                BL(0x80A966A4u, fn_8005E500);
+                BL(0x80A966A4u, hle_fn_8005E500);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(30);
@@ -9722,7 +9722,7 @@ static void rmc_executeState_Control(GM_CTX) {
         R(6) = 2;
         R(7) = 0;
         R(8) = 0;
-        BL(0x80A96BECu, fn_800D8B00);
+        BL(0x80A96BECu, hle_fn_800D8B00);
         R(0) = gm_u32(R(30) + 2904);
         cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
         if (!CR_BIT(ctx, 0)) {

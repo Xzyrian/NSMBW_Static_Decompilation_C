@@ -8321,7 +8321,7 @@ static void ko_28c50(GM_CTX) {
         R(5) = 1;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80828F54u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+        BL(0x80828F54u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
     } else {
         if (CMPS(R(0), 1) == 0) {
             if (CMPS(R(29), 0) <= 0) {
@@ -8331,7 +8331,7 @@ static void ko_28c50(GM_CTX) {
                 R(5) = 1;
                 R(6) = 0;
                 R(7) = 0;
-                BL(0x80828F84u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+                BL(0x80828F84u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
             }
         }
     }
@@ -12536,7 +12536,7 @@ static void la_build(GM_CTX) {
         R(3) = LA_MEMBER_VT_5110;
         gm_set_u32(R(31) + 1020, R(3));
         R(3) = R(30);
-        BL(0x8082E278u, fn_800D2390);
+        BL(0x8082E278u, hle_fn_800D2390);
         R(3) = LA_MEMBER_VT_5100;
         gm_set_u32(R(30) + 0, R(3));
         R(3) = R(31) + 1084;
@@ -13037,7 +13037,7 @@ static void la_create(GM_CTX) {
     STFS(R(29) + 796, 0);
     gm_set_u8(R(29) + 1318, (uint8_t)R(5));
     gm_set_u32(sp + 8, R(0));
-    BL(0x8082EAFCu, fn_800D2610);
+    BL(0x8082EAFCu, hle_fn_800D2610);
     R(3) = R(29) + 956;
     R(4) = R(29) + 916;
     BL(0x8082EB08u, hle_fn_8016A000);

@@ -2732,7 +2732,7 @@ static void ebcl_playSound_9520(GM_CTX) {
             R(5) = 0;
             R(6) = 3;
             R(7) = 0;
-            BL(0x80B29590u, fn_800D8850);
+            BL(0x80B29590u, hle_fn_800D8850);
         }
         NV_R(28, R(28) + 1);
         if (CMPS(R(28), 4) >= 0) break;
@@ -2852,7 +2852,7 @@ static void ebcl_29600(GM_CTX) {
             FS(0, F(1) + F(0));
             STFS(R(3) + 1880, 0);
             R(3) = gm_u32(QUAKE_P);
-            BL(0x80B297F8u, fn_800D8A80);
+            BL(0x80B297F8u, hle_fn_800D8A80);
             NV_R(27, 0);
             NV_R(29, 0x80430000u);
             NV_R(30, 1);
@@ -2869,7 +2869,7 @@ static void ebcl_29600(GM_CTX) {
                     R(6) = 3;
                     R(7) = 0;
                     R(8) = 0;
-                    BL(0x80B29834u, fn_800D8B00);
+                    BL(0x80B29834u, hle_fn_800D8B00);
                 }
                 NV_R(27, R(27) + 1);
                 if (CMPS(R(27), 4) >= 0) break;
@@ -4667,7 +4667,7 @@ static void ebcm_setAnim_b7a0(GM_CTX) {
     R(7) = 0;
     STFS(R(31) + AC_SPEED_Z, 0);
     R(3) = gm_u32(R(3) - 24568);
-    BL(0x80B2B830u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+    BL(0x80B2B830u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
     R(0) = 210;
     st16(base, (R(31) + 1280), R(0));
     LFS(1, R(31) + AC_POS_X);
@@ -8749,7 +8749,7 @@ static void ebcr_effect_ff90(GM_CTX) {
     R(6) = 0;
     R(7) = 0;
     R(3) = gm_u32(R(3) - 24568);
-    BL(0x80B3000Cu, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+    BL(0x80B3000Cu, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
     R(3) = R(30);
     BL(0x80B30014u, hle_fn_4_47250);
     gm_set_u8(R(30) + 4368, (uint8_t)R(31));

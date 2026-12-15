@@ -2697,7 +2697,7 @@ static void ei_290b0(GM_CTX) {
     R(4) = (int8_t)R(0);
     R(7) = 0;
     R(8) = 0;
-    fn_800D8B00(ctx, base); return;
+    hle_fn_800D8B00(ctx, base); return;
 }
 
 /* 0x80A290E0: not read further (by use): calls fn_800D8D30; fields + 3583 */
@@ -2709,7 +2709,7 @@ static void ei_290e0(GM_CTX) {
     R(6) = 0;
     R(4) = (int8_t)R(0);
     R(7) = 0;
-    fn_800D8D30(ctx, base); return;
+    hle_fn_800D8D30(ctx, base); return;
 }
 
 /* 0x80A29100: not read further (by use): calls fn_80097700 */
@@ -14240,7 +14240,7 @@ static void ej_executeState_CloudMove(GM_CTX) {
     int skip_46 = 0;
     if (!skip_45) {
         R(3) = R(30) + 3748;
-        BL(0x80A35E14u, fn_8005E4F0);
+        BL(0x80A35E14u, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         int skip_44 = 0;
         if (!CR_BIT(ctx, 2)) {
@@ -14252,7 +14252,7 @@ static void ej_executeState_CloudMove(GM_CTX) {
         }
         if (!skip_44) {
             R(3) = R(30) + 3748;
-            BL(0x80A35E38u, fn_8005E500);
+            BL(0x80A35E38u, hle_fn_8005E500);
             if (CMPS(R(3), 0) != 0) {
                 LFS(1, R(31) + 236);
                 LFS(0, R(31) + 244);
@@ -14268,7 +14268,7 @@ static void ej_executeState_CloudMove(GM_CTX) {
             }
         }
         R(3) = R(30) + 3748;
-        BL(0x80A35E6Cu, fn_8005E510);
+        BL(0x80A35E6Cu, hle_fn_8005E510);
         if (CMPS(R(3), 0) != 0) {
             LFS(1, R(31) + 256);
             R(0) = 1;
@@ -14280,7 +14280,7 @@ static void ej_executeState_CloudMove(GM_CTX) {
         }
         if (!skip_46) {
             R(3) = R(30) + 3748;
-            BL(0x80A35E98u, fn_8005E520);
+            BL(0x80A35E98u, hle_fn_8005E520);
             if (CMPS(R(3), 0) != 0) {
                 LFS(1, R(31) + 256);
                 R(0) = 0;

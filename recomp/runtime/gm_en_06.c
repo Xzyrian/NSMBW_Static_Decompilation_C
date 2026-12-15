@@ -1500,7 +1500,7 @@ static void en_executeState_DownMove(GM_CTX) {
         STFS(R(30) + AC_SPEED_Y, 0);
         R(7) = 0;
         R(3) = gm_u32(R(3) - 24568);
-        BL(0x809F6BECu, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+        BL(0x809F6BECu, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
         R(3) = R(30) + 492;
         BL(0x809F6BF4u, clear2__14collisionMgr_cFv_8006D000);
     } else {
@@ -1521,7 +1521,7 @@ static void en_executeState_DownMove(GM_CTX) {
         STFS(R(30) + AC_SPEED_Y, 0);
         R(7) = 0;
         R(3) = gm_u32(R(3) - 24568);
-        BL(0x809F6C44u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+        BL(0x809F6C44u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
     }
     R(3) = R(30);
     BL(0x809F6C4Cu, hle_spawnEffects__11daEnDosun_cFv);

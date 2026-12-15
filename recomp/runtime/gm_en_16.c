@@ -15155,7 +15155,7 @@ static void sc_fA970(GM_CTX) {
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
     R(8) = 0;
-    fn_800D8B00(ctx, base); return;
+    hle_fn_800D8B00(ctx, base); return;
 }
 
 /* 0x80AAA9A0: initializeState_SearchID (daEnStarCoin_c::StateID_SearchID) */

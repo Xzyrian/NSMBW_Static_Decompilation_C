@@ -12004,7 +12004,7 @@ static void mv_execute(GM_CTX) {
         }
     }
     R(3) = R(27) + 124;
-    BL(0x809229FCu, fn_800D8EA0);
+    BL(0x809229FCu, hle_fn_800D8EA0);
     R(0) = gm_u32(R(27) + 356);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     int skip_22 = 0;
@@ -12198,7 +12198,7 @@ static void mv_execute(GM_CTX) {
                                     R(3) = gm_u32(R(3) - 24568);
                                     R(4) = -1;
                                     R(6) = 0;
-                                    BL(0x80922C74u, fn_800D8E40);
+                                    BL(0x80922C74u, hle_fn_800D8E40);
                                 }
                             }
                             R(3) = gm_u32(R(27) + 352);

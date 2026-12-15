@@ -1246,7 +1246,7 @@ static void bggm_placeTile(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = gm_u32(D_8042A000);
         R(4) = 0;
-        BL(0x8007789Cu, fn_800D87B0);
+        BL(0x8007789Cu, hle_fn_800D87B0);
         if (CMPS(R(3), 0) != 0) NV_R(30, 4);
     }
     R(3) = R(26);
@@ -11773,11 +11773,11 @@ static void bg_81ab0(GM_CTX) {
     NV_R(30, R(3));
     NV_R(31, gm_u32(D_8042A000));
     R(3) = R(31);
-    BL(0x80081AD4u, fn_800D87D0);
+    BL(0x80081AD4u, hle_fn_800D87D0);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         R(4) = 0;
-        BL(0x80081AE8u, fn_800D87B0);
+        BL(0x80081AE8u, hle_fn_800D87B0);
         if (CMPS(R(3), 0) != 0) {
             if (CMPU(R(30), 0x1Eu) == 0) {
                 R(3) = 48;
@@ -11794,7 +11794,7 @@ static void bg_81ab0(GM_CTX) {
         }
         R(3) = R(31);
         R(4) = 1;
-        BL(0x80081B2Cu, fn_800D87B0);
+        BL(0x80081B2Cu, hle_fn_800D87B0);
         if (CMPS(R(3), 0) != 0) {
             if (CMPU(R(30), 0x3Bu) == 0) {
                 R(3) = 55;

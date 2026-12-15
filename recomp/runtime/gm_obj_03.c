@@ -1746,7 +1746,7 @@ static void cp_d7450(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(30) + 3748;
-                BL(0x807D74C4u, fn_8005E500);
+                BL(0x807D74C4u, hle_fn_8005E500);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(29);
                     R(4) = R(30);
@@ -3243,7 +3243,7 @@ static void cbd_effect_8c20(GM_CTX) {
             R(5) = 1;
             R(6) = 0;
             R(7) = 0;
-            BL(0x807D8D10u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+            BL(0x807D8D10u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
         }
         R(4) = R(31) + 0;
         R(3) = (int16_t)ld16(base, (R(30) + 1424));
@@ -5531,7 +5531,7 @@ static void kd1_db750(GM_CTX) {
                         if (!skip_10) {
                             R(3) = R(26) + 3748;
                             R(4) = 260;
-                            BL(0x807DB81Cu, setPermanentForcedButtons__14dPlayerInput_cFUi_8005E910);
+                            BL(0x807DB81Cu, hle_setPermanentForcedButtons__14dPlayerInput_cFUi);
                             STFS(sp + 8, 30);
                             R(3) = R(26);
                             R(12) = gm_u32(R(26) + 96);
@@ -5578,7 +5578,7 @@ static void kd1_db750(GM_CTX) {
                         if (!skip_10) {
                             R(3) = R(26) + 3748;
                             R(4) = 260;
-                            BL(0x807DB8C4u, unsetPermanentForcedButtons__14dPlayerInput_cFUi_8005E930);
+                            BL(0x807DB8C4u, hle_unsetPermanentForcedButtons__14dPlayerInput_cFUi);
                             R(3) = gm_u32(R(31) + 0);
                             R(0) = R(3) + 1;
                             gm_set_u32(R(31) + 0, R(0));
@@ -11526,7 +11526,7 @@ static void ck_effect_2a40(GM_CTX) {
         R(6) = 2;
         R(7) = 0;
         R(8) = 0;
-        BL(0x807E2C18u, fn_800D8B00);
+        BL(0x807E2C18u, hle_fn_800D8B00);
     }
     R(3) = R(30);
     R(4) = R(31);
@@ -11585,7 +11585,7 @@ static void ck_e2cb0(GM_CTX) {
         R(6) = 0;
         R(7) = 0;
         R(4) = (int8_t)R(0);
-        BL(0x807E2D20u, fn_800D8D30);
+        BL(0x807E2D20u, hle_fn_800D8D30);
     }
 }
 
