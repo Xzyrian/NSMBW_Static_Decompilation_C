@@ -1,8 +1,8 @@
 # HANDOFF: stage 6, dol-enemy-core (the rest of dEn_c, dEnBoss_c, dEnemyCarry_c, dEnCombo_c, dEnemyMng_c)
 
-Branch `stage6/dol-enemy-core`, from main_working 3ea28fb. main_working has since moved to 90ea254: not merged yet, so not pushed (the merge, a rebuild and the strict A/B rerun come first - ASSIGNMENTS.md).
+Branch `stage6/dol-enemy-core`, from main_working 3ea28fb, with main_working 90ea254 merged in (tools/ab_local, rt_det / rt_plat changes: none touch these functions; rebuilt, frame and jump-table checks clean, smoke run fine).
 
-**Stopped at a pause point (the user's request, 2026-12-15):** the code, the strict A/B on seven inputs, the self-test and a first register verify are done; the register verify's differences are read only at a first look (below, "Open items"). Not done: polishing the names (dEnBoss_c's functions are named by address) and the CFG cross-check other rows did.
+Paused once (the user's request, 2026-12-15) and resumed with the A/B on the user's PC (tools/ab_local). Not done: polishing the names (dEnBoss_c's functions are named by address) and the CFG cross-check other rows did.
 
 ## Extents
 
@@ -40,7 +40,7 @@ Converted from the recompiled bodies by a script (prologue / epilogue folded int
 
 The user's orig/ + disc, the common environment, a fresh nand/ per run, zig cc with build_linux_clang's flags; at most four runs in parallel.
 
-**Strict A/B** - native vs the same binary with `RT_GM_VERIFY=orig:<all 270>` (the directed test's: all but beforeExecute__5dEn_cFv, the hook's entry):
+**Strict A/B in this session** (before the merge) - native vs the same binary with `RT_GM_VERIFY=orig:<all 270>` (the directed test's: all but beforeExecute__5dEn_cFv, the hook's entry):
 
 | input | fields compared | different |
 |---|---|---|
@@ -65,11 +65,10 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, zig cc w
 | the directed test | 88 | 14,456 | 24 |
 | Roy's castle | 40 | 6,205 | 5 |
 
-The kinds seen, all where the first (PowerPC) run changes something outside the function's ranges that the second sees: the sound functions (playEnemyDownSound2, spinfumiSE ... : the sound engine's polls, 132 vs 102), the combo counters (calcPlFumiCnt / calcPlComboCnt: r3 2 vs 1, the player's counter counted twice), the state-method thunks fn_80098230 / 80098250 / 800982E0 / 80098300 (the state they call runs twice: +0x210 / +0x21C counters), collisionCallback and the directed test's hit callbacks (the other actor already hit), beforeExecute (the hook runs only in the native: 255 polls vs 0), fn_800983C0 (49 vs 48 polls). Earlier, the static inits fn_8009A320 / 8009F070 / 800A1E20 / 800A82C0 differed the same way (state-ID registration counters). The strict A/B above is identical on every input, these included.
+The kinds seen, all where the first (PowerPC) run changes something outside the function's ranges that the second sees: the sound functions (playEnemyDownSound2, spinfumiSE ... : the sound engine's polls, 132 vs 102), the combo counters (calcPlFumiCnt / calcPlComboCnt: r3 2 vs 1, the player's counter counted twice), the state-method thunks fn_80098230 / 80098250 / 800982E0 / 80098300 (the state they call runs twice: +0x210 / +0x21C counters), collisionCallback and the directed test's hit callbacks (the other actor already hit), beforeExecute (the hook runs only in the native: 255 polls vs 0), fn_800983C0 (49 vs 48 polls). Two belonged to the left-out kinds and were in the list by mistake: fn_800984B0 is a deleting destructor (destroys its sound objects, then frees itself: r5 0x9032 vs 0x1032 after the second run) and fn_80098700 makes a heap at +0x524 and loads into it (byte +0x52A of the heap header differs: the heap made twice). Earlier, the static inits fn_8009A320 / 8009F070 / 800A1E20 / 800A82C0 differed the same way (state-ID registration counters). The strict A/B above is identical on every input, these included.
 
 ## Open items
 
-- Register verify: confirm the second-run reading of **fn_800984B0** (r5 0x9032 vs 0x1032, once in each run - a flag bit the first run set?) and fn_80098700 (once, Roy's castle); the rest as above.
 - Not reached: dEnemyCarry_c's carry state (needs a carryable enemy picked up), dEnBoss_c's damage paths (a boss beaten), the dieFumi state (stomps go through the enemies' own code), dEnemyMng_c's 0x800A7540-0x800A79A0 helpers, the state-method thunks 0x80098290-0x80098330.
 - Polish: dEnBoss_c's names by address; a few `cr_cmp_s` + `if (CR_BIT ...)` pairs the folding left where the compare and the branch are apart.
 
