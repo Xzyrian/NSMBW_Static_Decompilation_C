@@ -5684,7 +5684,7 @@ static void ec_playSound_b300(GM_CTX) {
     if (CMPS(R(29), 7) >= 0) {
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24656);
-        BL(0x809EB3A8u, OneofManySoundPlayers_800CE8C0);
+        BL(0x809EB3A8u, hle_OneofManySoundPlayers);
     }
     R(4) = R(31);
     R(3) = sp + 16;

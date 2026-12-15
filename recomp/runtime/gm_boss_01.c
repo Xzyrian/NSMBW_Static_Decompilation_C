@@ -227,7 +227,7 @@ static void ebci_build(GM_CTX) {
         gm_set_u32(R(30) + 3760, R(8));
         BL(0x80B1CC44u, __construct_array_802DC9A0);
         R(3) = R(30) + 3932;
-        BL(0x80B1CC4Cu, fn_800E8130);
+        BL(0x80B1CC4Cu, hle_fn_800E8130);
         NV_R(29, R(30) + 3960);
         R(3) = R(29);
         BL(0x80B1CC58u, hle___ct__Q23EGG6EffectFv);
@@ -537,7 +537,7 @@ static void ebci_1d010(GM_CTX) {
     LFS(1, R(31) + 96);
     R(3) = R(30) + 3932;
     LFS(2, R(31) + 116);
-    BL(0x80B1D20Cu, fn_800E81A0);
+    BL(0x80B1D20Cu, hle_fn_800E81A0);
     R(0) = gm_u32(R(30) + AC_PROPERTIES);
     R(11) = sp + 64;
     R(3) = 1;
@@ -844,7 +844,7 @@ static void ebci_1d490(GM_CTX) {
     R(11) = sp + 80;
 }
 
-/* 0x80B1D6B0: not read further (by use): calls fn_800E81E0, fn_800E85A0; fields + 3712, + 3932 */
+/* 0x80B1D6B0: not read further (by use): calls hle_fn_800E81E0, fn_800E85A0; fields + 3712, + 3932 */
 static void ebci_1d6b0(GM_CTX) {
     I2_FN(0x80B1D6B0u);
     NV_R(30, R(3));
@@ -852,7 +852,7 @@ static void ebci_1d6b0(GM_CTX) {
     LFS(0, R(4) + 1764);
     STFS(R(3) + AC_POS_X, 0);
     R(3) = R(3) + 3932;
-    BL(0x80B1D6DCu, fn_800E81E0);
+    BL(0x80B1D6DCu, hle_fn_800E81E0);
     LFS(1, R(30) + 3932);
     R(3) = R(30) + 3760;
     NV_R(31, gm_u32(R(30) + 3712));
@@ -918,7 +918,7 @@ static void ebci_1d790(GM_CTX) {
     }
 }
 
-/* 0x80B1D800: not read further (by use): calls fn_800E81C0; fields + 1348 */
+/* 0x80B1D800: not read further (by use): calls hle_fn_800E81C0; fields + 1348 */
 static void ebci_1d800(GM_CTX) {
     I2_FN(0x80B1D800u);
     R(4) = 0x80B70000u;
@@ -926,7 +926,7 @@ static void ebci_1d800(GM_CTX) {
     R(4) = 0;
     NV_R(31, R(3));
     R(3) = R(3) + 3932;
-    BL(0x80B1D828u, fn_800E81C0);
+    BL(0x80B1D828u, hle_fn_800E81C0);
     R(12) = gm_u32(R(31) + 1348);
     R(3) = R(31) + 1348;
     R(4) = 1382;
@@ -3373,7 +3373,7 @@ static void ebci_dtor(GM_CTX) {
     }
     R(3) = R(29) + 3932;
     R(4) = -1;
-    BL(0x80B1FF18u, fn_800E8160);
+    BL(0x80B1FF18u, hle_fn_800E8160);
     R(3) = R(29) + 3788;
     R(4) = FN_EBCI_STATEIF64F0_DTOR;
     R(5) = 24;

@@ -8506,11 +8506,11 @@ static void pm_build(GM_CTX) {
         R(3) = R(30) + 1472;
         R(4) = PM_DATA_5DC0;
         gm_set_u32(R(29) + 0, R(4));
-        BL(0x80A82B24u, __ct__21RideableActorColliderFv_800DB450);
+        BL(0x80A82B24u, hle___ct__21RideableActorColliderFv);
         R(3) = R(30) + 1564;
-        BL(0x80A82B2Cu, __ct__21RideableActorColliderFv_800DB450);
+        BL(0x80A82B2Cu, hle___ct__21RideableActorColliderFv);
         R(3) = R(30) + 1656;
-        BL(0x80A82B34u, __ct__21RideableActorColliderFv_800DB450);
+        BL(0x80A82B34u, hle___ct__21RideableActorColliderFv);
         NV_R(29, R(30) + 1748);
         R(3) = R(29);
         BL(0x80A82B40u, hle___ct__Q23EGG6EffectFv);
@@ -8551,11 +8551,11 @@ static void pm_buildBig(GM_CTX) {
         R(3) = R(30) + 1472;
         R(4) = PM_DATA_5DC0;
         gm_set_u32(R(29) + 0, R(4));
-        BL(0x80A82C04u, __ct__21RideableActorColliderFv_800DB450);
+        BL(0x80A82C04u, hle___ct__21RideableActorColliderFv);
         R(3) = R(30) + 1564;
-        BL(0x80A82C0Cu, __ct__21RideableActorColliderFv_800DB450);
+        BL(0x80A82C0Cu, hle___ct__21RideableActorColliderFv);
         R(3) = R(30) + 1656;
-        BL(0x80A82C14u, __ct__21RideableActorColliderFv_800DB450);
+        BL(0x80A82C14u, hle___ct__21RideableActorColliderFv);
         NV_R(29, R(30) + 1748);
         R(3) = R(29);
         BL(0x80A82C20u, hle___ct__Q23EGG6EffectFv);
@@ -8655,21 +8655,21 @@ static void pm_create(GM_CTX) {
             R(3) = R(30) + 1564;
             LFS(3, PM_RO_39B4);
             LFS(4, PM_RO_39B8);
-            BL(0x80A82DE0u, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+            BL(0x80A82DE0u, hle_init__21RideableActorColliderFP13dStageActor_cffff);
             LFS(1, PM_RO_39BC);
             R(4) = R(30);
             LFS(2, PM_RO_39B8);
             R(3) = R(30) + 1656;
             LFS(3, PM_RO_39C0);
             LFS(4, PM_RO_3994);
-            BL(0x80A82DFCu, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+            BL(0x80A82DFCu, hle_init__21RideableActorColliderFP13dStageActor_cffff);
             LFS(2, PM_RO_39B8);
             R(4) = R(30);
             LFS(1, PM_RO_39B4);
             R(3) = R(30) + 1472;
             FU(4) = FU(2);
             LFS(3, PM_RO_39BC);
-            BL(0x80A82E18u, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+            BL(0x80A82E18u, hle_init__21RideableActorColliderFP13dStageActor_cffff);
             R(4) = R(30);
             R(3) = R(30) + 328;
             R(5) = PM_RO_3940;
@@ -8684,7 +8684,7 @@ static void pm_create(GM_CTX) {
         R(3) = R(30) + 1472;
         FU(4) = FU(2);
         LFS(3, PM_RO_39AC);
-        BL(0x80A82DA4u, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+        BL(0x80A82DA4u, hle_init__21RideableActorColliderFP13dStageActor_cffff);
         R(4) = R(30);
         R(3) = R(30) + 328;
         R(5) = PM_RO_391C;
@@ -8698,21 +8698,21 @@ static void pm_create(GM_CTX) {
         R(3) = R(30) + 1564;
         LFS(3, PM_RO_39BC);
         LFS(4, PM_RO_39B8);
-        BL(0x80A82E48u, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+        BL(0x80A82E48u, hle_init__21RideableActorColliderFP13dStageActor_cffff);
         LFS(1, PM_RO_39B4);
         R(4) = R(30);
         LFS(2, PM_RO_39B8);
         R(3) = R(30) + 1656;
         LFS(3, PM_RO_39B0);
         LFS(4, PM_RO_3994);
-        BL(0x80A82E64u, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+        BL(0x80A82E64u, hle_init__21RideableActorColliderFP13dStageActor_cffff);
         LFS(2, PM_RO_39B8);
         R(4) = R(30);
         LFS(1, PM_RO_39BC);
         R(3) = R(30) + 1472;
         FU(4) = FU(2);
         LFS(3, PM_RO_39B4);
-        BL(0x80A82E80u, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+        BL(0x80A82E80u, hle_init__21RideableActorColliderFP13dStageActor_cffff);
         R(4) = R(30);
         R(3) = R(30) + 328;
         R(5) = PM_RO_3964;
@@ -8728,12 +8728,12 @@ static void pm_create(GM_CTX) {
         R(0) = gm_u8(D_80429D28);
         gm_set_u8(R(30) + 1730, R(0));
         gm_set_u8(R(30) + 1725, R(4));
-        BL(0x80A82EB8u, addToList__13BasicColliderFv_800DAE80);
+        BL(0x80A82EB8u, hle_addToList__13BasicColliderFv);
         R(3) = R(30) + 1564;
-        BL(0x80A82EC0u, addToList__13BasicColliderFv_800DAE80);
+        BL(0x80A82EC0u, hle_addToList__13BasicColliderFv);
     }
     R(3) = R(30) + 1472;
-    BL(0x80A82EC8u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x80A82EC8u, hle_addToList__13BasicColliderFv);
     R(3) = R(30) + 328;
     BL(0x80A82ED0u, hle_ActivePhysics_AddToList);
     R(12) = gm_u32(R(30) + FB_VTABLE);
@@ -8936,14 +8936,14 @@ static void pm_doDelete(GM_CTX) {
     I2_FN(0x80A831F0u);
     NV_R(31, R(3));
     R(3) = R(3) + 1472;
-    BL(0x80A8320Cu, fn_800DAED0);
+    BL(0x80A8320Cu, hle_fn_800DAED0);
     R(0) = gm_u32(R(31) + 2072);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + 1564;
-        BL(0x80A83220u, fn_800DAED0);
+        BL(0x80A83220u, hle_fn_800DAED0);
         R(3) = R(31) + 1656;
-        BL(0x80A83228u, fn_800DAED0);
+        BL(0x80A83228u, hle_fn_800DAED0);
     }
     R(3) = 1;
 }
@@ -9819,19 +9819,19 @@ static void pm_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x80A83F78u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x80A83F78u, hle___dt__13BasicColliderFv);
         }
         { uint32_t a_ = R(29); R(3) = a_ + 0x61Cu; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x80A83F88u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x80A83F88u, hle___dt__13BasicColliderFv);
         }
         { uint32_t a_ = R(29); R(3) = a_ + 0x5C0u; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x80A83F98u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x80A83F98u, hle___dt__13BasicColliderFv);
         }
         { uint32_t a_ = R(29); R(3) = a_ + 0x588u; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));

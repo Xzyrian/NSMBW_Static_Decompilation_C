@@ -7155,7 +7155,7 @@ static void rd_executeState_OpenReady(GM_CTX) {
         R(3) = gm_u32(R(3) - 24752);
         R(3) = R(3) + R(0);
         R(3) = gm_u32(R(3) + 4);
-        BL(0x80895C1Cu, getAccVerticalAngleX__14dGameKeyCore_cFv_800B5C50);
+        BL(0x80895C1Cu, hle_getAccVerticalAngleX__14dGameKeyCore_cFv);
         R(0) = rotl32(R(3), 16) & 0xFFFFu;
         R(0) = (int16_t)R(0);
         if (CMPS(R(0), 8192) >= 0) {
@@ -7213,7 +7213,7 @@ static void rd_executeState_Open(GM_CTX) {
             R(3) = gm_u32(R(3) - 24752);
             R(3) = R(3) + R(0);
             R(3) = gm_u32(R(3) + 4);
-            BL(0x80895D20u, getAccVerticalAngleX__14dGameKeyCore_cFv_800B5C50);
+            BL(0x80895D20u, hle_getAccVerticalAngleX__14dGameKeyCore_cFv);
             R(0) = rotl32(R(3), 16) & 0xFFFFu;
             R(0) = (int16_t)R(0);
             if (CMPS(R(0), 4096) <= 0) {
@@ -7484,7 +7484,7 @@ static void rll_build(GM_CTX) {
         gm_set_u32(R(30) + 1128, R(3));
         R(3) = R(30) + 1172;
         gm_set_u32(R(30) + 1168, R(31));
-        BL(0x80896320u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x80896320u, hle___ct__18StandOnTopColliderFv);
         R(3) = R(30) + 1268;
         BL(0x80896328u, fn_800C0D70);
     }
@@ -7781,11 +7781,11 @@ static void rll_create(GM_CTX) {
     R(5) = 0;
     R(6) = 1;
     R(7) = 0;
-    BL(0x80896828u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x80896828u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(0) = 4;
     gm_set_u32(R(30) + 1232, R(0));
     R(3) = R(30) + 1172;
-    BL(0x80896838u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x80896838u, hle_addToList__13BasicColliderFv);
     LFS(2, R(30) + AC_POS_Y);
     R(3) = R(30) + 1268;
     LFS(0, R(30) + AC_POS_X);
@@ -7901,7 +7901,7 @@ static void rll_draw(GM_CTX) {
 static void rll_doDelete(GM_CTX) {
     I2_FN(0x80896A30u);
     R(3) = R(3) + 1172;
-    BL(0x80896A44u, fn_800DAED0);
+    BL(0x80896A44u, hle_fn_800DAED0);
     R(3) = 1;
 }
 
@@ -8078,7 +8078,7 @@ static void rll_executeState_Wait(GM_CTX) {
             R(3) = gm_u32(R(3) - 24752);
             R(3) = R(3) + R(0);
             R(3) = gm_u32(R(3) + 4);
-            BL(0x80896D28u, getAccVerticalAngleX__14dGameKeyCore_cFv_800B5C50);
+            BL(0x80896D28u, hle_getAccVerticalAngleX__14dGameKeyCore_cFv);
             R(0) = rotl32(R(3), 16) & 0xFFFFu;
             R(0) = (int16_t)R(0);
             if (CMPS(R(0), 8192) >= 0) {
@@ -8320,7 +8320,7 @@ static void rll_dtor(GM_CTX) {
     CR0(ctx, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x80897100u, __dt__13BasicColliderFv_800DAE00);
+        BL(0x80897100u, hle___dt__13BasicColliderFv);
     }
     R(3) = R(28) + 1128;
     R(4) = -1;
@@ -8709,7 +8709,7 @@ static void rsd_executeState_OpenReady(GM_CTX) {
         R(3) = gm_u32(R(3) - 24752);
         R(3) = R(3) + R(0);
         R(3) = gm_u32(R(3) + 4);
-        BL(0x8089793Cu, getAccVerticalAngleX__14dGameKeyCore_cFv_800B5C50);
+        BL(0x8089793Cu, hle_getAccVerticalAngleX__14dGameKeyCore_cFv);
         R(0) = rotl32(R(3), 16) & 0xFFFFu;
         R(0) = (int16_t)R(0);
         if (CMPS(R(0), 8192) >= 0) {
@@ -8755,7 +8755,7 @@ static void rsd_executeState_Open(GM_CTX) {
             R(3) = gm_u32(R(3) - 24752);
             R(3) = R(3) + R(0);
             R(3) = gm_u32(R(3) + 4);
-            BL(0x80897A0Cu, getAccVerticalAngleX__14dGameKeyCore_cFv_800B5C50);
+            BL(0x80897A0Cu, hle_getAccVerticalAngleX__14dGameKeyCore_cFv);
             R(0) = rotl32(R(3), 16) & 0xFFFFu;
             R(0) = (int16_t)R(0);
             if (CMPS(R(0), 4096) <= 0) {

@@ -835,7 +835,7 @@ static void ei_create(GM_CTX) {
             R(4) = gm_u8(R(4) + 4622);
             LFS(1, R(26) + 3072);
             LFS(2, R(26) + 3076);
-            BL(0x80A27334u, RestoreObjectState_800B0FD0);
+            BL(0x80A27334u, hle_RestoreObjectState);
             R(0) = R(3) & 0xFFFFu;
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
@@ -5225,7 +5225,7 @@ static void ei_executeState_AkoyaLinkWait(GM_CTX) {
             R(4) = gm_u8(R(4) + 4622);
             LFS(1, R(31) + 3072);
             LFS(2, R(31) + 3076);
-            BL(0x80A2BAACu, StoreObjectState_800B1100);
+            BL(0x80A2BAACu, hle_StoreObjectState);
         }
         R(3) = R(31);
         BL(0x80A2BAB4u, hle_fn_3_85430);
@@ -15089,7 +15089,7 @@ static void ejb_Normal_VsYoshiHitCheck(GM_CTX) {
     hle_fn_3_93D70(ctx, base); return;
 }
 
-/* 0x80A36C90: not read further (by use): calls ScoreSet__11dScoreMng_cFP8dActor_cUliff, fn_800CEA20; fields + 96, + 909 */
+/* 0x80A36C90: not read further (by use): calls ScoreSet__11dScoreMng_cFP8dActor_cUliff, hle_fn_800CEA20; fields + 96, + 909 */
 static void ejb_36c90(GM_CTX) {
     I2_FN(0x80A36C90u);
     NV_R(31, R(3));
@@ -15109,7 +15109,7 @@ static void ejb_36c90(GM_CTX) {
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24656);
         R(4) = (int8_t)R(4);
-        BL(0x80A36CECu, fn_800CEA20);
+        BL(0x80A36CECu, hle_fn_800CEA20);
     }
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);

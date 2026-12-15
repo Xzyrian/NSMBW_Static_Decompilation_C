@@ -48,25 +48,6 @@ static void ms_ctor(GM_CTX) {
     gm_set_u32(R(31) + 24, 0);
     R(0) = lr;
 }
-static void ms_dtor(GM_CTX) {
-    GM_FN(0x800CDAB0); GM_NV_KEEP; GM_LR_KEEP;
-    uint32_t lr = ctx->lr;
-    int c = cmps(ctx, (int32_t)R(3), 0);
-    R(31) = R(4); R(30) = R(3);
-    if (c != 0) {
-        R(3) = gm_u32(R(3) + 24);
-        if (cmps(ctx, (int32_t)R(3), 0) != 0) {
-            R(12) = gm_u32(R(3) + 28); R(4) = 1;
-            R(12) = gm_u32(R(12) + 8); ctx->ctr = R(12);
-            GM_CALLV(0x800CDAF4u, R(12), 0);                                 /* delete mpMsgRes */
-        }
-        R(3) = R(30); R(4) = (uint32_t)-1;
-        GM_CALLV(0x800CDB00u, F_LOADER_DT, 0);
-        if (cmps(ctx, (int32_t)R(31), 0) > 0) { R(3) = R(30); GM_CALLV(0x800CDB10u, F_OP_DELETE, 0); }
-    }
-    R(3) = R(30);
-    R(0) = lr;
-}
 /* create(heap): once - the localised archive, mounted, its BMG, the MsgRes_c */
 static void ms_create(GM_CTX) {
     GM_FN(0x800CDB30); GM_NV_KEEP; GM_LR_KEEP;
@@ -235,19 +216,6 @@ static void mr_ctor(GM_CTX) {
     gm_set_u32(R(31) + 28, R(4));                                            /* the vtable */
     R(0) = lr;
 }
-static void mr_dtor(GM_CTX) {
-    GM_FN(0x800CE740); GM_NV_KEEP; GM_LR_KEEP;
-    uint32_t lr = ctx->lr;
-    int c = cmps(ctx, (int32_t)R(3), 0);
-    R(31) = R(4); R(30) = R(3);
-    if (c != 0) {
-        R(4) = 0;
-        GM_CALLV(0x800CE76Cu, F_EGG_MSG_DT, 0);
-        if (cmps(ctx, (int32_t)R(31), 0) > 0) { R(3) = R(30); GM_CALLV(0x800CE77Cu, F_OP_DELETE, 0); }
-    }
-    R(3) = R(30);
-    R(0) = lr;
-}
 /* getScale / getFont(group, id): the message entry's +4 (u16) / +6 (u8) */
 static void mr_entry_field(GM_CTX, uint32_t a, int off, int sz) {
     GM_FN(a); GM_LR_KEEP;
@@ -270,7 +238,6 @@ static void mr_entry_field(GM_CTX, uint32_t a, int off, int sz) {
 #define E(name, len) GM_HLE(name)
 #endif
 E(fn_800CDA70, 28) { ms_ctor(GM_PASS); }                                           /* dMessage_c::dMessage_c */
-GM_HLE(fn_800CDAB0) { ms_dtor(GM_PASS); }                                           /* ::~dMessage_c */
 E(create__10dMessage_cFPQ23EGG4Heap, 4) { ms_create(GM_PASS); }                    /* ::create */
 E(fn_800CDBF0, 28) { ms_build(GM_PASS); }                                          /* ::buildMsgRes */
 E(fn_800CDC40, 4)  { R(6) = MSG_OBJ; R(0) = R(3); R(5) = R(4);                     /* ::getMsg(group, id) */
@@ -280,6 +247,5 @@ E(fn_800CDC70, 4)  { ms_num_to_string(GM_PASS); }                               
 E(fn_800CDDB0, 4)  { ms_num_to_full(GM_PASS); }                                    /* ::numToFullWidth */
 E(fn_800CDDF0, 4)  { ms_to_full_size(GM_PASS); }                                   /* ::changetoFullSize */
 E(fn_800CE700, 32) { mr_ctor(GM_PASS); }                                           /* MsgRes_c::MsgRes_c */
-GM_HLE(fn_800CE740) { mr_dtor(GM_PASS); }                                           /* ::~MsgRes_c */
 E(fn_800CE7A0, 4)  { mr_entry_field(GM_PASS, 0x800CE7A0u, 4, 2); }                 /* ::getScale   FNADDR */
 E(fn_800CE7D0, 4)  { mr_entry_field(GM_PASS, 0x800CE7D0u, 6, 1); }                 /* ::getFont   FNADDR */

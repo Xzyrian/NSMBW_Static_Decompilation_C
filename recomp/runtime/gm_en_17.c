@@ -4130,7 +4130,7 @@ static void ter_hitCallback_Star(GM_CTX) {
         R(3) = 0x80430000u;
         R(4) = R(31);
         R(3) = gm_u32(D_80429FB0);
-        BL(0x80AAF114u, fn_800CEA20);
+        BL(0x80AAF114u, hle_fn_800CEA20);
     }
     R(0) = gm_u32(R(29) + 2512);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);

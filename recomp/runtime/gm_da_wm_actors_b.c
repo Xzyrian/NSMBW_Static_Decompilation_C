@@ -2628,26 +2628,26 @@ static void to_184b50(GM_CTX) {
         break;
     }
     R(3) = R(22) + 604;
-    BL(0x808F2434u, releaseAnim__8dsChrLibFPQ23m3d8anmChr_c_800DFBE0);
+    BL(0x808F2434u, hle_releaseAnim__8dsChrLibFPQ23m3d8anmChr_c);
     R(3) = R(22) + 424;
     R(4) = R(22) + 604;
     R(5) = R(30) + 160;
     R(6) = 0;
-    BL(0x808F2448u, fn_800DF990);
+    BL(0x808F2448u, hle_fn_800DF990);
     NV_R(23, 0);
     for (;;) {
         R(3) = R(24);
-        BL(0x808F2454u, releaseAnim__8dsChrLibFPQ23m3d8anmChr_c_800DFBE0);
+        BL(0x808F2454u, hle_releaseAnim__8dsChrLibFPQ23m3d8anmChr_c);
         R(4) = R(24);
         R(3) = R(22) + 424;
         R(5) = R(30) + 172;
         R(6) = 0;
-        BL(0x808F2468u, fn_800DF990);
+        BL(0x808F2468u, hle_fn_800DF990);
         R(4) = R(24);
         R(3) = R(22) + 424;
         R(5) = R(30) + 184;
         R(6) = 0;
-        BL(0x808F247Cu, fn_800DF990);
+        BL(0x808F247Cu, hle_fn_800DF990);
         NV_R(23, (R(23) + 1));
         NV_R(24, (R(24) + 56));
         if (CMPS(R(23), 3) < 0) {
@@ -11031,9 +11031,9 @@ static void di_processCutsceneCommand(GM_CTX) {
                 gm_set_u8(R(3) - 30916, R(0));
                 R(3) = R(27);
                 BL(0x808FB3E4u, hle_fn_80101630);
-                BL(0x808FB3E8u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x808FB3E8u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 R(3) = 60;
-                BL(0x808FB3F0u, startFadeIn__8dFader_cFUs_800B0A20);
+                BL(0x808FB3F0u, hle_startFadeIn__8dFader_cFUs);
                 R(4) = 0x80430000u;
                 R(3) = sp + 16;
                 R(4) = gm_u32(R(4) - 24160);
@@ -11053,9 +11053,9 @@ static void di_processCutsceneCommand(GM_CTX) {
                 gm_set_u8(R(3) - 30916, R(0));
                 R(3) = R(27);
                 BL(0x808FB438u, hle_fn_80101630);
-                BL(0x808FB43Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x808FB43Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 R(3) = 60;
-                BL(0x808FB444u, startFadeIn__8dFader_cFUs_800B0A20);
+                BL(0x808FB444u, hle_startFadeIn__8dFader_cFUs);
                 R(3) = 0x80430000u;
                 R(4) = 0x80940000u;
                 R(3) = gm_u32(R(3) - 25552);
@@ -11076,9 +11076,9 @@ static void di_processCutsceneCommand(GM_CTX) {
                 R(4) = R(3);
                 R(3) = R(30);
                 BL(0x808FB490u, hle_fn_2_18E7B0);
-                BL(0x808FB494u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x808FB494u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 R(3) = 60;
-                BL(0x808FB49Cu, startFadeOut__8dFader_cFUs_800B0A90);
+                BL(0x808FB49Cu, hle_startFadeOut__8dFader_cFUs);
                 break;
             case 0x808FB4A0u:
                 R(3) = 0x80430000u;
@@ -11089,9 +11089,9 @@ static void di_processCutsceneCommand(GM_CTX) {
                 R(4) = R(3);
                 R(3) = R(30);
                 BL(0x808FB4C0u, hle_fn_2_18E7B0);
-                BL(0x808FB4C4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x808FB4C4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 R(3) = 60;
-                BL(0x808FB4CCu, startFadeOut__8dFader_cFUs_800B0A90);
+                BL(0x808FB4CCu, hle_startFadeOut__8dFader_cFUs);
                 break;
             case 0x808FB4D0u:
                 BL(0x808FB4D4u, hle_fn_2_18E590);
@@ -12209,7 +12209,7 @@ static void di_18edc0(GM_CTX) {
                 gm_set_u32(sp + 8, R(3));
                 if (!(CR_BIT(ctx, 2))) {
                     R(3) = sp + 8;
-                    BL(0x808FC624u, fn_800DFD20);
+                    BL(0x808FC624u, hle_fn_800DFD20);
                     NV_R(30, R(3));
                     NV_R(28, 0);
                     NV_R(31, 0x80980000u);
@@ -12218,7 +12218,7 @@ static void di_18edc0(GM_CTX) {
                         GM_LOOP();
                         R(4) = R(28);
                         R(3) = sp + 8;
-                        BL(0x808FC640u, fn_800DFDD0);
+                        BL(0x808FC640u, hle_fn_800DFDD0);
                         if (CMPS(R(3), 0) != 0) {
                             R(0) = gm_u32(R(3) + 8);
                             if (CMPS(R(0), 0) != 0) {

@@ -6199,7 +6199,7 @@ static void pb_setLandSmokeEffectLight(GM_CTX) {
     STFS(sp + 20, 2);
     STFS(sp + 24, 1);
     STFS(sp + 28, 0);
-    BL(0x8004CC40u, isCaveMask__8dMaskMngFv_800CD2C0);
+    BL(0x8004CC40u, hle_isCaveMask__8dMaskMngFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!((CR_BIT(ctx, 2)
           || (R(0) = gm_u8(R(31) + AC_LAYER),
@@ -9911,7 +9911,7 @@ static void pb_setDemoGoal(GM_CTX) {
                      cr_cmp_s(ctx, 0, (int32_t)R(0), (int32_t)R(3)),
                      !CR_BIT(ctx, 2)))) {
                 R(3) = gm_u32(FREE_MODE_P);
-                BL(0x8005100Cu, OneofManySoundPlayers_800CE8C0);
+                BL(0x8005100Cu, hle_OneofManySoundPlayers);
             }
         }
         BL(0x80051030u, hle_getItemKinopioNum__9daPyMng_cFv);
@@ -10464,7 +10464,7 @@ static void pb_executeDemoGoal_KimePose(GM_CTX) {
                 R(3) = gm_u32(FREE_MODE_P);
                 R(5) = gm_u32(R(5) + R(0));
                 R(4) = (uint32_t)(int8_t)R(4);
-                BL(0x80051A48u, fn_800CEA70);
+                BL(0x80051A48u, hle_fn_800CEA70);
             }
         } else {
             R(3) = gm_u32(R(30) + PL_KIME_POSE_MODE);

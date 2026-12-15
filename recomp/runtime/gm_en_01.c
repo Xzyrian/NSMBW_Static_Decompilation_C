@@ -7226,7 +7226,7 @@ static void eb2_build(GM_CTX) {
         R(3) = R(31) + 1348;
         BL(0x809AB18Cu, hle_fn_8016A2F0);
         R(3) = R(31) + 1400;
-        BL(0x809AB194u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x809AB194u, hle___ct__18StandOnTopColliderFv);
     }
     R(3) = R(31);
 }
@@ -7239,7 +7239,7 @@ static void eb2_ab1b0(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x809AB1DCu, __dt__13BasicColliderFv_800DAE00);
+        BL(0x809AB1DCu, hle___dt__13BasicColliderFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x809AB1ECu, __dl__FPv_802B9280);
@@ -7303,12 +7303,12 @@ static void eb2_create(GM_CTX) {
     STFS(R(30) + 796, 0);
     R(0) = gm_u8(D_80429D28);
     gm_set_u8(R(30) + 1474, (uint8_t)R(0));
-    BL(0x809AB2F8u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x809AB2F8u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(4) = 0x40000u;
     R(3) = R(30) + 1400;
     R(0) = R(4) + 6;
     gm_set_u32(R(30) + 1460, R(0));
-    BL(0x809AB30Cu, addToList__13BasicColliderFv_800DAE80);
+    BL(0x809AB30Cu, hle_addToList__13BasicColliderFv);
     LFS(2, R(31) + 4);
     R(4) = 0x80430000u;
     LFS(1, R(31) + 8);
@@ -7752,7 +7752,7 @@ static void eb2_draw(GM_CTX) {
 static void eb2_doDelete(GM_CTX) {
     I2_FN(0x809AB990u);
     R(3) = R(3) + 1400;
-    BL(0x809AB9A4u, fn_800DAED0);
+    BL(0x809AB9A4u, hle_fn_800DAED0);
     R(3) = 1;
 }
 
@@ -8594,7 +8594,7 @@ static void eb2_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x809AC724u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x809AC724u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(30) + 1348;
         R(4) = -1;
@@ -9201,7 +9201,7 @@ static void eb3_create(GM_CTX) {
     }
     R(0) = 0;
     gm_set_u32(R(30) + 1872, R(0));
-    BL(0x809AD280u, fn_800CD250);
+    BL(0x809AD280u, hle_fn_800CD250);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 1;
         gm_set_u32(R(30) + 1872, R(0));

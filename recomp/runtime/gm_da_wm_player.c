@@ -7820,7 +7820,7 @@ static void cs_begin(GM_CTX) {
     }
     case 0x80909D6Cu: {
         R(3) = 1;
-        BL(0x80909D74u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x80909D74u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(3) = R(28);
         R(4) = 1;
         BL(0x80909D80u, hle_fn_2_19F7E0);
@@ -10821,9 +10821,9 @@ static void wp_cutStarStep(GM_CTX) {
                 LFS(0, sp + 12);
                 STFS(R(4) + 440, 0);
                 gm_set_u8(R(4) + 450, (uint8_t)R(0));
-                BL(0x8090C894u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x8090C894u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 R(3) = 60;
-                BL(0x8090C89Cu, startFadeIn__8dFader_cFUs_800B0A20);
+                BL(0x8090C89Cu, hle_startFadeIn__8dFader_cFUs);
             }
             R(0) = 6;
             gm_set_u32(R(30) + 756, R(0));
@@ -11116,9 +11116,9 @@ static void wp_cutFadeOut(GM_CTX) {
             LFS(0, sp + 12);
             STFS(R(4) + 440, 0);
             gm_set_u8(R(4) + 450, (uint8_t)R(30));
-            BL(0x8090CD40u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+            BL(0x8090CD40u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
             R(3) = 60;
-            BL(0x8090CD48u, startFadeIn__8dFader_cFUs_800B0A20);
+            BL(0x8090CD48u, hle_startFadeIn__8dFader_cFUs);
             NV_R(27, ((int32_t)R(27) * 36));
             NV_R(30, 0x80990000u);
             R(3) = R(28);

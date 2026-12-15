@@ -4536,12 +4536,12 @@ static void ph_194070(GM_CTX) {
         R(0) = gm_u32(R(24) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(27);
-            BL(0x80901948u, releaseAnim__8dsChrLibFPQ23m3d8anmChr_c_800DFBE0);
+            BL(0x80901948u, hle_releaseAnim__8dsChrLibFPQ23m3d8anmChr_c);
             R(5) = gm_u32(R(24) + 0);
             R(4) = R(27);
             R(3) = R(22) + 428;
             R(6) = 1;
-            BL(0x8090195Cu, fn_800DF990);
+            BL(0x8090195Cu, hle_fn_800DF990);
         }
         NV_R(23, (R(23) + 1));
         NV_R(27, (R(27) + 56));
@@ -5511,9 +5511,9 @@ static void pl_19f7f0(GM_CTX) {
     LFS(0, sp + 12);
     STFS(R(4) + 440, 0);
     gm_set_u8(R(4) + 450, R(0));
-    BL(0x8090D064u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8090D064u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 60;
-    BL(0x8090D06Cu, startFadeIn__8dFader_cFUs_800B0A20);
+    BL(0x8090D06Cu, hle_startFadeIn__8dFader_cFUs);
     R(3) = 0x80430000u;
     R(4) = R(31) & 0xFFu;
     R(3) = gm_u8(R(3) - 23987);

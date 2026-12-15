@@ -22124,7 +22124,7 @@ static void py_setPropelSpinSmokeEffect(GM_CTX) {
     STFS(sp + 12, 3);
     STFS(sp + 20, 1);
     STFS(sp + 16, 0);
-    BL(0x8013D098u, isCaveMask__8dMaskMngFv_800CD2C0);
+    BL(0x8013D098u, hle_isCaveMask__8dMaskMngFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + AC_LAYER);
@@ -28759,7 +28759,7 @@ static void py_postBgCross(GM_CTX) {
                             R(4) = R(4) & 0xFFFEFFFFu;
                             gm_set_u32(R(31) + PL_NOW_BG_CROSS1, R(4));
                             gm_set_u32(R(31) + 580, R(0));
-                            BL(0x80143D30u, clrLink__5dRc_cFv_800D9AC0);
+                            BL(0x80143D30u, hle_clrLink__5dRc_cFv);
                         }
                     }
                 }
