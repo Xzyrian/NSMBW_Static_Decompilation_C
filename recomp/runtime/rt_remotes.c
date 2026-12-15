@@ -42,7 +42,6 @@ typedef struct {
     uint64_t addr;                   /* its Bluetooth address (0 = unknown) */
     int temp;                        /* a remote with no address, here for now (not saved) */
     uint8_t led_sent, rumble;        /* lights last sent (0xFF: none yet), rumble bit of its last output */
-    uint32_t btn;                    /* online game: the remote's core buttons (we read its reports) */
     uint8_t ax, ay, az, have_accel;  /* online game: last accelerometer reading */
     int shake;                       /* online game: polls of shake left */
 } slot_t;
@@ -134,14 +133,13 @@ static void put_in_slot(int s, int dev, uint64_t addr, int temp) {
 static void take_out(int s, const char *why) {
     rt_log("remotes", "Wii Remote %012llX out of player slot %d (%s)", (unsigned long long)S[s].addr, s + 1, why);
     if (!strcmp(why, "disconnected") && A[s].kind == A_REMOTE && A[s].addr == S[s].addr) { A[s].kind = A_NONE; A[s].addr = 0; }   /* (its slot is free again) */
-    S[s].dev = -1; S[s].temp = 0; S[s].btn = 0; S[s].shake = 0;
+    S[s].dev = -1; S[s].temp = 0; S[s].shake = 0;
 }
 
-/* online game: the remote's reports -> buttons and shake (its buttons go online) */
+/* online game: the remote's reports -> shake (its buttons: remotes_dev_buttons) */
 static void pump_own(int s) {
     uint8_t r[23]; int n;
     while ((n = plat_wm_read(S[s].dev, r, sizeof r)) > 0) {
-        if (n >= 3 && ((r[0] >= 0x20 && r[0] <= 0x22) || (r[0] >= 0x30 && r[0] <= 0x37))) S[s].btn = (r[1] & 0x1F) | ((uint32_t)(r[2] & 0x9F) << 8);
         if (r[0] == 0x20) { uint8_t q[3] = {0x12, 0x04, 0x31}; plat_wm_write(S[s].dev, q, 3); S[s].led_sent = 0xFF; }   /* (a status report resets the mode) */
         if ((r[0] == 0x31 || r[0] == 0x33 || r[0] == 0x35 || r[0] == 0x37) && n >= 6) {
             int d = abs(r[3] - S[s].ax) + abs(r[4] - S[s].ay) + abs(r[5] - S[s].az);
@@ -252,7 +250,7 @@ uint32_t remotes_local_buttons(int p) {
     if (s < 0) return p == 0 ? plat_buttons() : 0;            /* (nothing set up: the keyboard plays player 1) */
     if (session_on()) {                                     /* (online game: its remotes are pumped here) */
         uint32_t b = A[s].kind == A_KEYBOARD ? plat_buttons() : 0;
-        if (S[s].dev >= 0) b |= S[s].btn | (S[s].shake > 0 ? 0x10000u : 0);
+        if (S[s].dev >= 0) b |= remotes_dev_buttons(S[s].dev) | (S[s].shake > 0 ? 0x10000u : 0);
         if (S[s].shake > 0) S[s].shake--;
         return b;
     }
@@ -260,6 +258,7 @@ uint32_t remotes_local_buttons(int p) {
     return dev_btn[s];
 }
 int remotes_read(int dev, uint8_t *r, int max) { return plat_wm_read(dev, r, max); }
+uint32_t remotes_dev_buttons(int dev) { return input_buttons(plat_wm_source(dev)); }
 void remotes_write(int dev, const uint8_t *r, int len) {
     int s = slot_of_dev(dev);
     uint8_t b[23]; if (len > 23) len = 23; memcpy(b, r, len);

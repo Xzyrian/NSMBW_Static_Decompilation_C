@@ -41,8 +41,14 @@ void hw_update(void) {                          /* every poll point */
     if (f != vi_field) {
         vi_field = f; g_vi_fields++;
         input_test_stall(0); input_trace_field();   /* (testing: rt_input.c) */
-        if (g_det) det_field();                 /* (inputs for this field; checks) */
-        plat_pump(); { extern void rt_funcstat_tick(void); rt_funcstat_tick(); }
+        plat_pump();                            /* (the window's messages: the key presses up to now ...) */
+        input_field();                          /* (... decide this field's buttons: rt_input.c) */
+        if (g_det) det_field();                 /* (latch them; checks; online: everyone's) */
+        { extern void rt_funcstat_tick(void); rt_funcstat_tick(); }
+        if (input_early()) {                    /* the remotes' reports with this field's buttons, before the retrace: the */
+            ios_next_ns = now + IOS_UPDATE_NS;  /* game samples its pads right after it (mPad::beginPad), and sees a report */
+            ios_update();                       /* that comes behind that a whole field later */
+        }
         vi_field_start();                       /* the retrace (rt_vi.c) */
         si_tick();                              /* GameCube controller polling (rt_si.c) */
     }

@@ -132,7 +132,21 @@ int  plat_pump(void);                                    /* process window event
 uint32_t plat_buttons(void);                             /* keyboard -> Wii Remote buttons */
 void plat_thread_start(void (*fn)(void *), void *arg);   /* a background thread */
 void plat_thread_sleep_us(unsigned us);                  /* (that thread's own sleep; plat_idle_wait is the game thread's) */
-/* rt_input.c: the trace (RT_INPUT_TRACE: every press from the key to the screen) and its simulated keyboard */
+/* rt_input.c: each device's buttons, decided once per video field without losing a press */
+#define INPUT_MAX_REMOTES 8
+#define INPUT_MAX_PADS    8
+enum { INPUT_KEYBOARD, INPUT_REMOTE0, INPUT_PAD0 = INPUT_REMOTE0 + INPUT_MAX_REMOTES,   /* the keyboard, the Wii Remotes connected, the controllers */
+       INPUT_SOURCES = INPUT_PAD0 + INPUT_MAX_PADS };
+void input_source_set(int source, uint32_t buttons);                         /* its buttons now (any thread) */
+void input_source_report(int source, const uint8_t *report, int len);        /* ... from a Wii Remote's input report */
+int  input_report_buttons(const uint8_t *report, int len, uint32_t *buttons);   /* 0: a report without buttons */
+void input_source_change(int source, uint32_t mask, int down, uint64_t t);   /* buttons that went down / up at time t */
+void input_source_reset(int source);                     /* another device is this source now */
+uint32_t input_source_down(int source);                  /* held on the device right now */
+uint32_t input_buttons(int source);                      /* its buttons for this field */
+void input_field(void);                                  /* a new video field: decide them */
+int  input_early(void);                                  /* they reach the game in that same field (not in RT_DETERMINISTIC=1 runs) */
+/* the trace (RT_INPUT_TRACE: every press from the key to the screen) and its simulated keyboard */
 int  input_trace_on(void);
 void input_trace_down(uint32_t mask, uint64_t t);        /* buttons that went down at time t (rt_now_ns), any thread */
 void input_trace_handed(uint32_t buttons);               /* what the game is given from now on */
@@ -149,6 +163,7 @@ void input_test_stall(int where);
 typedef struct { int id; uint64_t addr; } plat_wm_dev;
 int  plat_wm_list(plat_wm_dev *out, int max);              /* the remotes connected now */
 int  plat_wm_read(int id, uint8_t *r, int max);            /* next input report, 0 = none */
+int  plat_wm_source(int id);                               /* its source in rt_input.c (its buttons), -1 = gone */
 void plat_wm_write(int id, const uint8_t *r, int len);     /* output report */
 /* pairing (Options > Controls): looks for remotes in pairing mode (red SYNC button) and pairs
    them with the PC for good - the remote remembers the PC and reconnects with any button */
@@ -164,6 +179,7 @@ int  remotes_slot_dev(int slot);                           /* remote device in s
 int  remotes_slot_keyboard(int slot);                      /* the keyboard is this slot's */
 uint32_t remotes_game_buttons(int slot, uint32_t device);  /* slot's buttons for the game (device = its remote's) */
 int  remotes_read(int dev, uint8_t *r, int max);
+uint32_t remotes_dev_buttons(int dev);                     /* a real remote's buttons for this field */
 void remotes_write(int dev, const uint8_t *r, int len);    /* (puts the player lights into LED reports) */
 int  remotes_player_of_slot(int slot);                     /* the game's player 0-3 for it, -1 = not in yet */
 uint8_t remotes_lights_for(int player);                    /* LED pattern, bit 0 = light 1 */

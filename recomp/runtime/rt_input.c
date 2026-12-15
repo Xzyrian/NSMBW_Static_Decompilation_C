@@ -1,5 +1,118 @@
-/* rt_input.c - measuring the input: how long a press takes to reach the game, and whether it
- * gets there at all (docs/CONTROLLERS.md "Measuring").
+/* rt_input.c - the buttons, from the devices to the game.
+ *
+ * Every device that plays (the keyboard, a controller, a real Wii Remote) is a *source* here: its
+ * button changes are noted when they happen, from whatever thread hears of them first, and once per
+ * video field (input_field, just before the game's field starts) each source's buttons for that
+ * field are decided - one value, which everything then uses: the game, recording, the online
+ * game (docs/ONLINE.md), our menus.
+ *
+ * No press is lost: a button's changes are queued, not just its latest state. A button that went
+ * down and up since the last field is down for this one, and stays down until the game has sampled
+ * its pads with it down (a slow frame lasts two fields or more, and the game samples once a frame);
+ * let go and pressed again in between, the game sees it go up first. A release is passed on in the
+ * very next field once that is done. After a long stall at most the last INPUT_PEND_MAX changes
+ * are played back.
+ *
+ * The second half of the file measures all this.
+ */
+#include "rt.h"
+#include <math.h>
+
+extern uint64_t g_vi_fields;
+static volatile int src_lock;
+static void lock_take(volatile int *l) { while (__atomic_exchange_n(l, 1, __ATOMIC_ACQUIRE)) plat_yield(); }
+static void lock_drop(volatile int *l) { __atomic_store_n(l, 0, __ATOMIC_RELEASE); }
+
+#define INPUT_BITS          17               /* the core buttons, and the shake (0x10000) */
+#define INPUT_PEND_MAX      4                /* changes of one button kept for later fields: two presses */
+#define INPUT_UNREAD_FIELDS 6                /* a change waits at most this long for the game to sample its pads (loading) */
+typedef struct {
+    uint32_t down;                           /* as the device has it now */
+    uint32_t shown;                          /* this field's value */
+    uint8_t  pend[INPUT_BITS];               /* changes since, not shown yet */
+    uint32_t samples[INPUT_BITS];            /* pad_samples() when the last change was shown ... */
+    uint8_t  fields[INPUT_BITS];             /* ... and fields since */
+} source_t;
+static source_t src[INPUT_SOURCES];
+/* how often the game has sampled its pads: mPad::beginPad counts it, once per frame, right at the
+   start of a field (dGameKey_c::read makes the players' buttons of it later in the frame) */
+#define PAD_SAMPLES 0x8042A470u
+static uint32_t pad_samples(void) { return R32(PAD_SAMPLES); }
+
+/* any thread: source s now has these buttons down */
+static void source_set(source_t *s, uint32_t buttons) {
+    uint32_t ch = s->down ^ buttons;
+    s->down = buttons;
+    for (int b = 0; ch && b < INPUT_BITS; b++) if (ch & (1u << b)) {
+        ch &= ~(1u << b);
+        if (++s->pend[b] > INPUT_PEND_MAX) s->pend[b] -= 2;      /* (a press and its release: too many to play back) */
+    }
+}
+void input_source_set(int s, uint32_t buttons) {
+    if (s < 0 || s >= INPUT_SOURCES) return;
+    lock_take(&src_lock);
+    uint32_t went = buttons & ~src[s].down;
+    source_set(&src[s], buttons);
+    lock_drop(&src_lock);
+    if (went) input_trace_down(went, rt_now_ns());
+}
+void input_source_change(int s, uint32_t mask, int down, uint64_t t) {
+    if (s < 0 || s >= INPUT_SOURCES || !mask) return;
+    lock_take(&src_lock);
+    uint32_t went = down ? mask & ~src[s].down : 0;
+    source_set(&src[s], down ? src[s].down | mask : src[s].down & ~mask);
+    lock_drop(&src_lock);
+    if (went) input_trace_down(went, t);
+}
+/* a Wii Remote's input report: the core buttons are in all but the data-only ones */
+#define WM_STATUS   0x20                     /* 0x20-0x22: status, memory read, acknowledge */
+#define WM_ACK      0x22
+#define WM_DATA     0x30                     /* 0x30-0x37: buttons, and motion / IR / extension */
+#define WM_DATA_END 0x37
+int input_report_buttons(const uint8_t *r, int n, uint32_t *buttons) {
+    if (n < 3 || !((r[0] >= WM_STATUS && r[0] <= WM_ACK) || (r[0] >= WM_DATA && r[0] <= WM_DATA_END))) return 0;
+    *buttons = (r[1] & 0x1Fu) | ((uint32_t)(r[2] & 0x9F) << 8);
+    return 1;
+}
+void input_source_report(int s, const uint8_t *r, int n) { uint32_t b; if (input_report_buttons(r, n, &b)) input_source_set(s, b); }
+uint32_t input_source_down(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].down : 0; }
+/* another device is this source now: nothing held, nothing waiting */
+void input_source_reset(int s) {
+    if (s < 0 || s >= INPUT_SOURCES) return;
+    lock_take(&src_lock); memset(&src[s], 0, sizeof src[s]); lock_drop(&src_lock);
+}
+static uint32_t source_take(source_t *s, uint32_t samples) {
+    for (int b = 0; b < INPUT_BITS; b++) {
+        if (s->fields[b] < INPUT_UNREAD_FIELDS) s->fields[b]++;
+        if (!s->pend[b]) continue;
+        if (s->samples[b] == samples && s->fields[b] < INPUT_UNREAD_FIELDS) continue;   /* (the game hasn't seen the last change) */
+        s->shown ^= 1u << b; s->pend[b]--;
+        s->samples[b] = samples; s->fields[b] = 0;
+    }
+    return s->shown;
+}
+/* a new video field (rt_hw.c), the window's messages handled: every source's buttons for it. Not
+   for a field that runs again after a rollback (rt_net.c): its buttons were decided the first time. */
+void input_field(void) {
+    static uint64_t newest;
+    if (g_resim && g_vi_fields <= newest) return;
+    newest = g_vi_fields;
+    lock_take(&src_lock);
+    uint32_t n = pad_samples();
+    for (int s = 0; s < INPUT_SOURCES; s++) source_take(&src[s], n);
+    lock_drop(&src_lock);
+    uint32_t all = 0; for (int s = 0; s < INPUT_SOURCES; s++) all |= src[s].shown;
+    input_trace_handed(all);
+}
+/* A press reaches the game in the field it is decided for: its report goes out before that field's
+   retrace (rt_hw.c), and twice (rt_wiimote.c: KPAD holds the newest report back). Not in
+   RT_DETERMINISTIC=1 runs without an online game: recordings and the A/B inputs play with the
+   timing they were made with, a field later. */
+int input_early(void) { return !g_det || session_on(); }
+uint32_t input_buttons(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].shown : 0; }   /* source s's buttons for this field */
+/* ================================================================== measuring
+ * How long a press takes to reach the game, and whether it gets there at all
+ * (docs/CONTROLLERS.md "Measuring").
  *
  * RT_INPUT_TRACE=file follows every press of a keyboard key through the port:
  *   event     the key went down (the time Windows gives the message; the simulator's own time)
@@ -16,18 +129,15 @@
  * the platform's key messages (Linux: rt_plat_linux.c handles it in plat_pump, as Windows'
  * message queue is). RT_STALL="every:ms[:where]" makes every n-th field slow by that much: where = 0
  * (default) on the game thread (a slow frame), 1 inside plat_pump (Windows' message handling). */
-#include "rt.h"
-#include <math.h>
 
 /* ------------------------------------------------------------------ the trace */
-#define TRACE_BITS            17              /* the core buttons and the shake (0x10000) */
+#define TRACE_BITS            INPUT_BITS
 #define TRACE_GIVE_UP_FIELDS  30              /* half a second: the game isn't going to see it */
 #define TRACE_SUMMARY_PRESSES 100
 #define TRACE_SHAKE_BIT       0x10000u        /* (the game never sees a button for it: not followed) */
 #define GAME_KEY_P            0x80429F50u     /* dGameKey_c::m_instance: +4 a dGameKeyCore_c per player */
 #define CORE_HOLD             12              /* dGameKeyCore_c: the buttons held */
 
-extern uint64_t g_vi_fields;
 static int tr_on = -1; static FILE *tr_f;
 typedef struct { int on; uint64_t t_ev, t_hand, t_read, f_ev, f_hand, f_read, frame; } tr_press;
 static tr_press tr_p[TRACE_BITS], tr_s[TRACE_BITS];   /* on its way to the game / to the screen */
@@ -36,8 +146,8 @@ static tr_stat st_hand, st_read, st_total, st_show, st_fread, st_fcopy, st_fshow
 static uint64_t tr_presses, tr_missed, tr_seen, tr_spurious, tr_t_field;
 static uint32_t tr_last_hold, tr_last_handed;
 static volatile int tr_lock;         /* (events come from other threads) */
-static void lock(void) { while (__atomic_exchange_n(&tr_lock, 1, __ATOMIC_ACQUIRE)) plat_yield(); }
-static void unlock(void) { __atomic_store_n(&tr_lock, 0, __ATOMIC_RELEASE); }
+static void lock(void) { lock_take(&tr_lock); }
+static void unlock(void) { lock_drop(&tr_lock); }
 static void stat_add(tr_stat *s, double v) { s->n++; s->sum += v; if (v > s->max) s->max = v; }
 static double stat_avg(const tr_stat *s) { return s->n ? s->sum / (double)s->n : 0; }
 #define NS_MS 1e6
