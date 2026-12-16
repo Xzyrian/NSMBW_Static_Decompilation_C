@@ -2,7 +2,7 @@
 
 Branch `stage6/lib-g3d`, from main_working a5dfcd8.
 
-**STATUS:** written and verified in my session; the strict A/B job on the user's PC is queued (job `stage6-lib-g3d-1216-073324`, on 0d181c8; result below once it ran).
+**STATUS:** done. Strict A/B on the user's PC (job stage6-lib-g3d-1216-073324): identical on all five runs.
 
 ## Extents
 
@@ -77,7 +77,18 @@ build_linux_clang flags (zig cc).
 (A first quicksave pair run three at once on 4 cores had one isolated field, 5,368, with the next
 field agreeing again - the known hash noise under load; the rerun was identical.)
 
-**Strict A/B on the user's PC** (job stage6-lib-g3d-1216-073324, `--runs qs,goal,d,roy,tower`): pending - paste the result here.
+**Strict A/B on the user's PC** (job stage6-lib-g3d-1216-073324, `--runs qs,goal,d,roy,tower`, every stage-6 native against the PowerPC code):
+
+```
+A/B job stage6-lib-g3d-1216-073324 - IDENTICAL
+stage6/lib-g3d at 0d181c88a5cf, windows, 48.2 min
+  qs       native  32000 fields | vs PowerPC (22296 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22296 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22296 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22296 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22296 natives): 9000 fields, 0 differ
+```
+(c604ec4, the tip, changes only this file.)
 
 **Reach** (`RT_GM_VERIFY=count:<all 270>`; qs, goal, d, roy, tower, 08-04 dark RT_WARP=7,3,0,0, 03-20 dark 2,19,0,0, 05-21 ghost house 4,20,0,0, 6-6 fire): **16 of 270**:
 fn_80250710 (every input, the locked-cache / DMA copy: 13,000-128,000 calls), fn_8025AB10 (132,424, d), fn_80252020 (43,410, d), fn_80241A00, fn_8023CD90, fn_80256610, fn_80256F90, fn_8025C370, ScnMdlSimple::Construct, fn_80258680, fn_80252FB0 / fn_80253570 (once per course start, roy and f1), fn_80239EA0, fn_8023EAE0 / EB00 / EBF0. The earlier bulk conversion (gm_nw4r_g3d.c, 2026-11-13) took every convertible g3d function the A/B inputs reached, so this row is mostly what no input reaches: the animation kinds and scene-object features NSMBW doesn't use in these courses (Vis / MatClr / TexPat / TexSrt animation objects, ScnMdl's copied materials, the camera's other projections, lights / fog setters). The self-tests below cover 99 of the leaves; the rest is checked only by being converted by the same script as the verified ones.
