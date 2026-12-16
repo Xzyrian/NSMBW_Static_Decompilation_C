@@ -128,7 +128,7 @@ static void ids_allA(GM_CTX) {
                 if (CMPS(R(27), R(0)) >= 0) break;
                 GM_LOOP();
                 R(3) = ld16(base, (R(29) + 0));
-                BL(0x800FE0B0u, fn_8008F620);
+                BL(0x800FE0B0u, hle_fn_8008F620);
                 if (CMPS(R(3), 1) != 0) {
                     R(3) = 0;
                     R(11) = sp + 32;
@@ -171,7 +171,7 @@ static void ids_allB(GM_CTX) {
                 if (CMPS(R(27), 0) < 0) break;
                 GM_LOOP();
                 R(3) = ld16(base, (R(29) + 0));
-                BL(0x800FE16Cu, fn_8008F610);
+                BL(0x800FE16Cu, hle_fn_8008F610);
                 if (CMPS(R(3), 0) == 0) {
                     R(3) = 0;
                     R(11) = sp + 32;

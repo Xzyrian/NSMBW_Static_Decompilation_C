@@ -106,7 +106,7 @@ static void if_ctor(GM_CTX, gptr self) {
     I2_FN(0x800BB090u);
     R(4) = INFO_VTABLE; NV_R(31, self);
     gm_set_u32(self, INFO_VTABLE);
-    R(3) = self + IF_CYUUKAN; BL(0x800BB0B8u, fn_8008ED70);          /* (dCyuukan_c's) */
+    R(3) = self + IF_CYUUKAN; BL(0x800BB0B8u, hle_fn_8008ED70);          /* (dCyuukan_c's) */
     gm_set_u32(INFO_P, R(31));
     R(3) = R(31); ctx->lr = 0x800BB0C4u; if_initPlayerTypes(GM_PASS, R(3));
     R(3) = R(31);
@@ -250,7 +250,7 @@ static void if_initGame(GM_CTX, gptr self) {
     R(4) = SGI; R(0) = (uint32_t)-1; NV_R(31, 0); NV_R(30, 2); NV_R(29, self);
     gm_set_u32(INFO_FLAGS, 2); gm_set_u32(SGI + 8, 0); gm_set_u32(self + IF_START_CYUUKAN, (uint32_t)-1);
     ctx->lr = 0x800BB440u; if_initWorldMap(GM_PASS, self);
-    R(3) = R(29) + IF_CYUUKAN; BL(0x800BB448u, fn_8008EDB0);       /* (dCyuukan_c::clear) */
+    R(3) = R(29) + IF_CYUUKAN; BL(0x800BB448u, hle_fn_8008EDB0);       /* (dCyuukan_c::clear) */
     R(4) = R(29); gm_set_u32(R(29) + IF_FREE_C, 0); R(5) = 0; gm_set_u8(R(29) + IF_FREE_D, 0);
     ctx->ctr = R(30);
     for (;;) {                                  /* (44 flags a pass, and two of the four bytes) */
@@ -324,7 +324,7 @@ static void if_startStage(GM_CTX, gptr self) {
     R(0) = 0; gm_set_u32(self + IF_ZOROME_TIME, 0); gm_set_u32(self + IF_FIREWORKS, 0);
     gm_set_u8(self + IF_KINOPIO_IN_CHUKAN, 0);
     R(3) = R(31); gm_set_u32(GOAL_TYPE, 0);
-    BL(0x800BBABCu, fn_8008EE00);              /* (dCyuukan_c::courseIN) */
+    BL(0x800BBABCu, hle_fn_8008EE00);              /* (dCyuukan_c::courseIN) */
     R(3) = SGI; R(0) = gm_u8(SGI + SGI_LEVEL);
     /* the checkpoint started from: none on stages 25-31 and 40 (by use: the Toad houses and the like), else dCyuukan_c's */
     int none;

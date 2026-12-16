@@ -25732,7 +25732,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
                     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
                     R(3) = sp + 16;
                     R(4) = R(31) + AC_POS;
-                    BL(0x801409B8u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+                    BL(0x801409B8u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
                     R(3) = R(30);
                     R(5) = sp + 16;
                     R(4) = 673;
@@ -26062,7 +26062,7 @@ static void py_initChangeInit(GM_CTX) {
     }
     R(3) = gm_u8(R(31) + AC_PLAYER_NO);
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x80140F24u, pauseOffMove__6dAudioFi_8006A7F0);
+    BL(0x80140F24u, hle_pauseOffMove__6dAudioFi);
 }
 
 /* 0x80140F40: dAcPy_c::executeChangeInit - (NSMBW-Decomp's order) */
@@ -26082,7 +26082,7 @@ static void py_executeChangeInit(GM_CTX) {
         BL(0x80140F88u, hle_continueFromMpPauseFix1);
         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
         R(3) = (uint32_t)(int8_t)R(3);
-        BL(0x80140F94u, pauseMove__6dAudioFi_8006A7D0);
+        BL(0x80140F94u, hle_pauseMove__6dAudioFi);
         R(3) = R(31);
         R(4) = 1;
         BL(0x80140FA0u, hle_continueFromMpPauseFix2);
@@ -30051,7 +30051,7 @@ static void py_create(GM_CTX) {
         if (CR_BIT(ctx, 2)) {
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x80144FBCu, getRemotePlayer__6dAudioFi_80069530);
+            BL(0x80144FBCu, hle_getRemotePlayer__6dAudioFi);
             gm_set_u32(R(31) + 3652, R(3));
         }
     }

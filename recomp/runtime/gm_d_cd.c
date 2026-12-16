@@ -114,13 +114,6 @@ static gptr cd_rect_find(GM_CTX, gptr cd, uint32_t list, uint32_t count, uint32_
 }
 #define cd_area(cd, id, bound)  cd_rect_find(GM_PASS, (cd), CD_AREAS, 156, 24, 12, (id), (bound))
 #define cd_range(cd, id, bound) cd_rect_find(GM_PASS, (cd), CD_RANGES, 160, 12, 8, (id), (bound))
-/* getScrlAreaDataP(id) */
-static gptr cd_scrl_area(GM_CTX, gptr cd, uint32_t id) {
-    ctx->r[0] = gm_u32(cd + 164);
-    if (!(cmpu(ctx, ctx->r[0], id) > 0)) return 0;
-    ctx->r[0] = id * 20u;
-    return gm_ptr(cd + CD_SCRL_AREA) + ctx->r[0];
-}
 
 /* the 14 area getters: getAreaDataP(id, 0)'s field (u8 or u16) - a null area reads low memory,
    as the game does */
@@ -284,4 +277,3 @@ GM_HLE_INT(fn_8008E800, 0, 0) { GM_RET(cd_area_no(GM_PASS, A(0), A(1), 1)); }   
 GM_HLE_INT(getRectByID__9dCourse_cFUcP5mRect, A(2), 16) { GM_RET(cd_range(A(0), A(1), A(2))); }      /* ::getRangeDataP */
 GM_HLE_INT(fn_8008E950, 0, 0) { GM_RET(cd_check_pos(GM_PASS, A(1), A(2))); }                         /* ::checkRange(pos) */
 GM_HLE_INT(fn_8008EA20, 0, 0) { GM_RET(cd_check_rect(GM_PASS, A(1), A(2))); }                        /* ::checkRange(box) */
-GM_HLE(fn_8008EAF0) { GM_RET(cd_scrl_area(GM_PASS, A(0), A(1))); }                         /* ::getScrlAreaDataP */

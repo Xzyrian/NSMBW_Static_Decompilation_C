@@ -458,7 +458,7 @@ static void se_update(GM_CTX, gptr self) {
     gptr sp = gm_frame_sp;
     /* player 1's object at the map player */
     R(4) = gm_u32(WM_PLAYER_P); NV_R(30, self); NV_R(31, gm_u32(self + SE_PLY)); R(3) = sp + 24; R(4) += WM_PLY_POS;
-    BL(0x801045CCu, fn_8006A5E0);
+    BL(0x801045CCu, hle_fn_8006A5E0);
     LF(0, sp + 24); NV_R(29, 0); STF(R(31) + SO_POS2D, 0); LF(0, sp + 28); STF(R(31) + SO_POS2D + 4, 0);
     se_snd_calc(GM_PASS, sp, 31, 29, 28, 144, 0x801045ECu);
     /* index 4: at 0, or at the map player */
@@ -469,7 +469,7 @@ static void se_update(GM_CTX, gptr self) {
         se_snd_calc(GM_PASS, sp, 29, 31, 28, 112, 0x8010477Cu);
     } else {
         R(4) = gm_u32(WM_PLAYER_P); R(3) = sp + 16; NV_R(29, gm_u32(R(30) + SE_PLY_4)); R(4) += WM_PLY_POS;
-        BL(0x801048F0u, fn_8006A5E0);
+        BL(0x801048F0u, hle_fn_8006A5E0);
         LF(0, sp + 16); NV_R(31, 0); STF(R(29) + SO_POS2D, 0); LF(0, sp + 20); STF(R(29) + SO_POS2D + 4, 0);
         se_snd_calc(GM_PASS, sp, 29, 31, 28, 80, 0x80104910u);
     }
@@ -482,7 +482,7 @@ static void se_update(GM_CTX, gptr self) {
         if (CMPS(R(0), 0) != 0) {
             R(5) = gm_u32(R(31) + WM_PLY_INFO); R(3) = sp + 8; R(4) = R(31) + WM_PLY_POS; R(5) = gm_u32(R(5) + 4);
             R(0) = gm_u8(R(5) + 337); R(0) = LSL2(R(0)); R(5) = R(30) + R(0); NV_R(29, gm_u32(R(5) + SE_PLY));
-            BL(0x80104AA8u, fn_8006A5E0);
+            BL(0x80104AA8u, hle_fn_8006A5E0);
             LF(0, sp + 8); NV_R(28, 0); STF(R(29) + SO_POS2D, 0); LF(0, sp + 12); STF(R(29) + SO_POS2D + 4, 0);
             se_snd_calc(GM_PASS, sp, 29, 28, 26, 48, 0x80104AC8u);
         }
@@ -494,7 +494,7 @@ static void se_update(GM_CTX, gptr self) {
     const int none = CMPS(R(3), 0) == 0;
     R(4) = R(3);
     if (!none) {
-        R(3) = sp + 32; R(4) += WM_PLY_POS; BL(0x80104C5Cu, fn_8006A5E0);
+        R(3) = sp + 32; R(4) += WM_PLY_POS; BL(0x80104C5Cu, hle_fn_8006A5E0);
         R(3) = gm_u32(R(30) + SE_MAP_OBJ); R(4) = sp + 32; se_vcall(GM_PASS, 0x80104C74u, VT_SET_POS);
     }
     /* the active entries */
@@ -519,12 +519,12 @@ static void se_entry(GM_CTX, gptr self, uint32_t i) {
         R(3) = sp + 32; BL(0x80104D10u, hle_fn_800FC4F0);
         LF(0, sp + 32); R(3) = sp + 16; STF(R(30) + E_POS, 0); R(4) = R(30) + E_POS;
         LF(0, sp + 36); STF(R(30) + E_POS + 4, 0); LF(0, sp + 40); STF(R(30) + E_POS + 8, 0);
-        BL(0x80104D34u, fn_8006A5E0);
+        BL(0x80104D34u, hle_fn_8006A5E0);
         LF(1, sp + 16); LF(0, sp + 20); STF(sp + 24, 1); STF(sp + 28, 0);
     } else if (R(5) = gm_u32(R(30) + E_SRC_POS), CMPS(R(5), 0) != 0) {
         LF(0, R(5)); R(3) = sp + 8; STF(R(30) + E_POS, 0); R(4) = R(30) + E_POS;
         LF(0, R(5) + 4); STF(R(30) + E_POS + 4, 0); LF(0, R(5) + 8); STF(R(30) + E_POS + 8, 0);
-        BL(0x80104D78u, fn_8006A5E0);
+        BL(0x80104D78u, hle_fn_8006A5E0);
         LF(1, sp + 8); LF(0, sp + 12); STF(sp + 24, 1); STF(sp + 28, 0);
     }
     R(4) = gm_u32(R(30) + E_ID); R(3) = R(31); BL(0x80104D94u, hle_fn_801056C0);
@@ -666,7 +666,7 @@ static void se_playSound(GM_CTX) {
         static const int kinds[] = { 2, 3, 4, 5, 6 };
         switch (se_chain(GM_PASS, R(3), kinds, 5)) {
         case 0:
-            R(4) = R(29); R(3) = sp + 16; BL(0x801052B8u, fn_8006A5E0);
+            R(4) = R(29); R(3) = sp + 16; BL(0x801052B8u, hle_fn_8006A5E0);
             R(3) = gm_u32(R(27) + SE_OBJ_2D_B); R(4) = R(31); R(6) = R(30); R(5) = sp + 16;
             se_vcall(GM_PASS, 0x801052D8u, VT_START_2D);
             break;
@@ -675,7 +675,7 @@ static void se_playSound(GM_CTX) {
             se_vcall(GM_PASS, 0x801052F8u, VT_START);
             break;
         case 2:
-            R(4) = R(29); R(3) = sp + 8; BL(0x80105308u, fn_8006A5E0);
+            R(4) = R(29); R(3) = sp + 8; BL(0x80105308u, hle_fn_8006A5E0);
             R(3) = gm_u32(R(27) + SE_OBJ_2D_A); R(4) = R(31); R(6) = R(30); R(5) = sp + 8;
             se_vcall(GM_PASS, 0x80105328u, VT_START_2D);
             break;

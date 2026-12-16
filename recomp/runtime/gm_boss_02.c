@@ -516,7 +516,7 @@ static void ebcl_createModel_6ed0(GM_CTX) {
     R(8) = 0;
     BL(0x80B26F40u, hle_setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi);
     R(3) = R(29) + 1540;
-    BL(0x80B26F48u, fn_80064C00);
+    BL(0x80B26F48u, hle_fn_80064C00);
     R(3) = R(29) + 1536;
     R(4) = R(30) + 236;
     BL(0x80B26F54u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -563,7 +563,7 @@ static void ebcl_createModel_6ed0(GM_CTX) {
     R(8) = 0;
     BL(0x80B26FFCu, hle_setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi);
     R(3) = R(29) + 1752;
-    BL(0x80B27004u, fn_80064C00);
+    BL(0x80B27004u, hle_fn_80064C00);
     R(3) = R(29) + 1536;
     R(4) = R(30) + 268;
     BL(0x80B27010u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -875,7 +875,7 @@ static void ebcl_playSound_7470(GM_CTX) {
         if (CMPS(R(29), 0) != 0) {
             R(3) = sp + 8;
             R(4) = R(26) + 4376;
-            BL(0x80B2755Cu, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+            BL(0x80B2755Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
             R(3) = R(26) + 1348;
             R(5) = sp + 8;
             R(4) = 1418;
@@ -2522,7 +2522,7 @@ static void ebcl_executeState_GoUpToAirship(GM_CTX) {
                 R(3) = sp + 8;
                 STFS(sp + 20, 30);
                 R(4) = sp + 16;
-                BL(0x80B2929Cu, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+                BL(0x80B2929Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
                 R(3) = R(29);
                 R(5) = sp + 8;
                 R(4) = 1419;
@@ -2740,7 +2740,7 @@ static void ebcl_playSound_9520(GM_CTX) {
     }
     R(3) = sp + 8;
     R(4) = R(27) + 4376;
-    BL(0x80B295A8u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+    BL(0x80B295A8u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(27) + 1348;
     R(5) = sp + 8;
     R(4) = 1417;
@@ -4712,7 +4712,7 @@ static void ebcm_setAnim_b7a0(GM_CTX) {
     R(3) = sp + 16;
     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
     R(4) = R(31) + AC_POS_X;
-    BL(0x80B2B8E8u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+    BL(0x80B2B8E8u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(30);
     R(5) = sp + 16;
     R(4) = 1396;
@@ -5963,7 +5963,7 @@ static void ebcm_playSound_cd90(GM_CTX) {
     st16(base, (R(3) + 1280), R(0));
     R(3) = sp + 8;
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
-    BL(0x80B2CDCCu, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+    BL(0x80B2CDCCu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(31);
     R(5) = sp + 8;
     R(4) = 1404;
@@ -7602,7 +7602,7 @@ static void ebcr_draw(GM_CTX) {
 
 /* 0x80B2EBB0: daEnBossCastleRoy_c::postDraw (vtable 0x80B79D18 + 0x34) */
 static void ebcr_postDraw(GM_CTX) {
-    afterDraw__13dStageActor_cFi_800645E0(ctx, base); return;
+    hle_afterDraw__13dStageActor_cFi(ctx, base); return;
 }
 
 /* 0x80B2EBC0: daEnBossCastleRoy_c::doDelete (vtable 0x80B79D18 + 0x14) */
@@ -11053,7 +11053,7 @@ static void ebcw_327b0(GM_CTX) {
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
     R(3) = sp + 16;
     R(4) = sp + 36;
-    BL(0x80B328D0u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+    BL(0x80B328D0u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(31);
     R(5) = sp + 16;
     R(6) = (int16_t)R(30);

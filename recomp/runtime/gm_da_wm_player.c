@@ -2854,7 +2854,7 @@ static void proc_2(GM_CTX) {
     NV_R(31, 0x80940000u);
     NV_R(31, R(31) - 10480);
     NV_R(29, R(3));
-    BL(0x80905024u, fn_8006CC00);
+    BL(0x80905024u, hle_fn_8006CC00);
     R(3) = R(29);
     BL(0x8090502Cu, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(0) = gm_u32(R(29) + WP_ANM_KIND);
@@ -3490,7 +3490,7 @@ static void wp_setWalkState3(GM_CTX) {
 static void proc_3(GM_CTX) {
     I2_FN(0x809059C0u);
     NV_R(31, R(3));
-    BL(0x809059D8u, fn_8006CC00);
+    BL(0x809059D8u, hle_fn_8006CC00);
     R(3) = R(31);
     BL(0x809059E0u, hle_UpdateObjectPosBasedOnSpeedValues_real);
 }
@@ -3650,7 +3650,7 @@ static void proc_7(GM_CTX) {
     LFS(1, R(5) + 180);
     STFS(sp + 16, 1);
     STFS(sp + 12, 0);
-    BL(0x80905C94u, fn_8006CC00);
+    BL(0x80905C94u, hle_fn_8006CC00);
     R(3) = R(31);
     BL(0x80905C9Cu, hle_UpdateObjectPosBasedOnSpeedValues_real);
     R(3) = R(31);
@@ -8830,7 +8830,7 @@ static void cs_execute(GM_CTX) {
     }
     switch (sw_56) {                    /* (the jump table: CTR = the case's address) */
     case 0x8090AA94u: {
-        BL(0x8090AA98u, fn_8006CC00);
+        BL(0x8090AA98u, hle_fn_8006CC00);
         R(3) = R(30);
         BL(0x8090AAA0u, hle_UpdateObjectPosBasedOnSpeedValues_real);
         R(3) = R(30);
@@ -8929,7 +8929,7 @@ static void cs_execute(GM_CTX) {
         ctx->ctr = R(12);
         { ctx->lr = 0x8090ABECu; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(30);
-        BL(0x8090ABF4u, fn_8006CC00);
+        BL(0x8090ABF4u, hle_fn_8006CC00);
         R(3) = R(30);
         BL(0x8090ABFCu, hle_UpdateObjectPosBasedOnSpeedValues_real);
         R(3) = R(30) + 172;
@@ -9022,7 +9022,7 @@ static void cs_execute(GM_CTX) {
         return;
     }
     case 0x8090AD48u: {
-        BL(0x8090AD4Cu, fn_8006CC00);
+        BL(0x8090AD4Cu, hle_fn_8006CC00);
         R(3) = R(30);
         BL(0x8090AD54u, hle_UpdateObjectPosBasedOnSpeedValues_real);
         R(3) = R(30);
@@ -9042,7 +9042,7 @@ static void cs_execute(GM_CTX) {
         return;
     }
     case 0x8090AD8Cu: {
-        BL(0x8090AD90u, fn_8006CC00);
+        BL(0x8090AD90u, hle_fn_8006CC00);
         R(3) = R(30);
         BL(0x8090AD98u, hle_UpdateObjectPosBasedOnSpeedValues_real);
         R(3) = sp + 104;
@@ -9120,7 +9120,7 @@ static void cs_execute(GM_CTX) {
         BL(0x8090AE90u, hle_fn_2_19B0B0);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(30);
-            BL(0x8090AEA0u, fn_8006CC00);
+            BL(0x8090AEA0u, hle_fn_8006CC00);
             R(3) = R(30);
             BL(0x8090AEA8u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(4) = R(30);

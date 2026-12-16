@@ -1286,7 +1286,7 @@ static void pb_execute(GM_CTX) {
     BL(0x80046C40u, hle_Actor_GetVec3WithValuesAdded);
     R(3) = sp + 8;
     R(4) = sp + 16;
-    BL(0x80046C4Cu, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+    BL(0x80046C4Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     LFS(0, sp + 8);
     NV_R(31, 0);
     STFS(R(28) + (PL_SND_OBJ + 164), 0);
@@ -4611,7 +4611,7 @@ static void pb_DemoAnmBossAttention(GM_CTX) {
     STFS(sp + 16, 2);
     STFS(sp + 20, 1);
     STFS(sp + 24, 0);
-    BL(0x8004ADD0u, search__12dAttention_cF7mVec3_c_80069270);
+    BL(0x8004ADD0u, hle_search__12dAttention_cF7mVec3_c);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(4) = R(3);
@@ -11899,31 +11899,31 @@ static void pb_updateEndingDance(GM_CTX) {
                     R(4) = STATUS_ENDING_DANCE_AUTO;
                     BL(0x80053244u, hle_setFlag__10daPlBase_cFi);
                     R(3) = 2;
-                    BL(0x8005324Cu, isBgmAccentSign__6dAudioFUc_8006A200);
+                    BL(0x8005324Cu, hle_isBgmAccentSign__6dAudioFUc);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         R(3) = 4;
-                        BL(0x80053268u, isBgmAccentSign__6dAudioFUc_8006A200);
+                        BL(0x80053268u, hle_isBgmAccentSign__6dAudioFUc);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(3) = 8;
-                            BL(0x80053284u, isBgmAccentSign__6dAudioFUc_8006A200);
+                            BL(0x80053284u, hle_isBgmAccentSign__6dAudioFUc);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (CR_BIT(ctx, 2)) {
                                 R(3) = 16;
-                                BL(0x800532ACu, isBgmAccentSign__6dAudioFUc_8006A200);
+                                BL(0x800532ACu, hle_isBgmAccentSign__6dAudioFUc);
                                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                 if (CR_BIT(ctx, 2)) {
                                     R(3) = 32;
-                                    BL(0x800532E0u, isBgmAccentSign__6dAudioFUc_8006A200);
+                                    BL(0x800532E0u, hle_isBgmAccentSign__6dAudioFUc);
                                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                     if (CR_BIT(ctx, 2)) {
                                         R(3) = 64;
-                                        BL(0x80053314u, isBgmAccentSign__6dAudioFUc_8006A200);
+                                        BL(0x80053314u, hle_isBgmAccentSign__6dAudioFUc);
                                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                         if (CR_BIT(ctx, 2)) {
                                             R(3) = 128;
-                                            BL(0x80053330u, isBgmAccentSign__6dAudioFUc_8006A200);
+                                            BL(0x80053330u, hle_isBgmAccentSign__6dAudioFUc);
                                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                             if (!CR_BIT(ctx, 2)) {
                                                 R(3) = gm_u32(DBGPARAMETER_C_MS_INSTANCE_P);
@@ -15714,7 +15714,7 @@ static void pb_calcHeadAttentionAngle(GM_CTX) {
         STFS(sp + 88, 2);
         STFS(sp + 92, 1);
         STFS(sp + 96, 0);
-        BL(0x800584F0u, search__12dAttention_cF7mVec3_c_80069270);
+        BL(0x800584F0u, hle_search__12dAttention_cF7mVec3_c);
         NV_R(28, R(3));
     } else {
         R(3) = R(26);
@@ -15733,7 +15733,7 @@ static void pb_calcHeadAttentionAngle(GM_CTX) {
             STFS(sp + 100, 2);
             STFS(sp + 104, 1);
             STFS(sp + 108, 0);
-            BL(0x800584C0u, searchPlayer__12dAttention_cFPC8dActor_c7mVec3_c_800693E0);
+            BL(0x800584C0u, hle_searchPlayer__12dAttention_cFPC8dActor_c7mVec3_c);
             NV_R(28, R(3));
         }
     }

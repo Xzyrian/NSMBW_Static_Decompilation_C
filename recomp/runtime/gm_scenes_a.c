@@ -262,7 +262,7 @@ static void oi_build(GM_CTX) {
 static void oi_ctor(GM_CTX) {
     I2_FN(0x80916120u);
     NV_R(30, R(3));
-    BL(0x8091613Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x8091613Cu, hle___ct__7dBase_cFv);
     R(3) = R(30) + OI_LAYOUT;
     R(4) = OI_VTABLE;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -388,7 +388,7 @@ static void oi_dtor(GM_CTX) {
     BL(0x8091636Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80916378u, __dt__7dBase_cFv_8006C490);
+    BL(0x80916378u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x80916388u, hle__Z17FreeFromGameHeap1Pv);
@@ -1707,73 +1707,73 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
 static void gs_resReady(GM_CTX) {
     I2_FN(0x80917A80u);
     R(3) = 698;
-    BL(0x80917A94u, fn_8008F620);
+    BL(0x80917A94u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 700;
-    BL(0x80917AACu, fn_8008F620);
+    BL(0x80917AACu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 694;
-    BL(0x80917AC4u, fn_8008F620);
+    BL(0x80917AC4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 697;
-    BL(0x80917ADCu, fn_8008F620);
+    BL(0x80917ADCu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 721;
-    BL(0x80917AF4u, fn_8008F620);
+    BL(0x80917AF4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 724;
-    BL(0x80917B0Cu, fn_8008F620);
+    BL(0x80917B0Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 725;
-    BL(0x80917B24u, fn_8008F620);
+    BL(0x80917B24u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 718;
-    BL(0x80917B3Cu, fn_8008F620);
+    BL(0x80917B3Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 735;
-    BL(0x80917B54u, fn_8008F620);
+    BL(0x80917B54u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 736;
-    BL(0x80917B6Cu, fn_8008F620);
+    BL(0x80917B6Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 737;
-    BL(0x80917B84u, fn_8008F620);
+    BL(0x80917B84u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 738;
-    BL(0x80917B9Cu, fn_8008F620);
+    BL(0x80917B9Cu, hle_fn_8008F620);
     R(0) = R(3) - 1;
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
@@ -1782,7 +1782,7 @@ static void gs_resReady(GM_CTX) {
 /* 0x80917BC0: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void gs_loadSound(GM_CTX) {
     I2_FN(0x80917BC0u);
-    BL(0x80917BD0u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x80917BD0u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -1807,7 +1807,7 @@ static void gs_arcsLoaded(GM_CTX) {
     R(3) = R(3) + 4;
     BL(0x80917C5Cu, hle_EnsureAllArcsAreLoaded);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x80917C68u, isLoadedSceneSnd__6dAudioFv_8006A760);
+        BL(0x80917C68u, hle_isLoadedSceneSnd__6dAudioFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -2018,7 +2018,7 @@ static void gs_childrenReady(GM_CTX) {
 /* 0x80917FE0: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void gs_soundLoaded(GM_CTX) {
     I2_FN(0x80917FE0u);
-    BL(0x80917FF0u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x80917FF0u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -2976,73 +2976,73 @@ static void gs_doDelete(GM_CTX) {
     R(4) = 1;
     BL(0x80919294u, hle_fn_2_1ABE20);
     R(3) = 698;
-    BL(0x8091929Cu, fn_8008F610);
+    BL(0x8091929Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 700;
-    BL(0x809192B4u, fn_8008F610);
+    BL(0x809192B4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 694;
-    BL(0x809192CCu, fn_8008F610);
+    BL(0x809192CCu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 697;
-    BL(0x809192E4u, fn_8008F610);
+    BL(0x809192E4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 721;
-    BL(0x809192FCu, fn_8008F610);
+    BL(0x809192FCu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 724;
-    BL(0x80919314u, fn_8008F610);
+    BL(0x80919314u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 725;
-    BL(0x8091932Cu, fn_8008F610);
+    BL(0x8091932Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 718;
-    BL(0x80919344u, fn_8008F610);
+    BL(0x80919344u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 735;
-    BL(0x8091935Cu, fn_8008F610);
+    BL(0x8091935Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 736;
-    BL(0x80919374u, fn_8008F610);
+    BL(0x80919374u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 737;
-    BL(0x8091938Cu, fn_8008F610);
+    BL(0x8091938Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 738;
-    BL(0x809193A4u, fn_8008F610);
+    BL(0x809193A4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -3980,19 +3980,19 @@ static void mp_drawScene(GM_CTX) {
 static void mp_resReady(GM_CTX) {
     I2_FN(0x8091A3C0u);
     R(3) = 701;
-    BL(0x8091A3D4u, fn_8008F620);
+    BL(0x8091A3D4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 739;
-    BL(0x8091A3ECu, fn_8008F620);
+    BL(0x8091A3ECu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091A404u, fn_8008F620);
+    BL(0x8091A404u, hle_fn_8008F620);
     R(0) = R(3) - 1;
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
@@ -4001,7 +4001,7 @@ static void mp_resReady(GM_CTX) {
 /* 0x8091A420: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void mp_loadSound(GM_CTX) {
     I2_FN(0x8091A420u);
-    BL(0x8091A430u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091A430u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -4026,7 +4026,7 @@ static void mp_arcsLoaded(GM_CTX) {
     R(3) = R(3) + 4;
     BL(0x8091A4BCu, hle_EnsureAllArcsAreLoaded);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x8091A4C8u, isLoadedSceneSnd__6dAudioFv_8006A760);
+        BL(0x8091A4C8u, hle_isLoadedSceneSnd__6dAudioFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -4108,7 +4108,7 @@ static void mp_childrenReady(GM_CTX) {
 /* 0x8091A640: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void mp_soundLoaded(GM_CTX) {
     I2_FN(0x8091A640u);
-    BL(0x8091A650u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x8091A650u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -4712,19 +4712,19 @@ static void mp_doDelete(GM_CTX) {
     R(4) = 1;
     BL(0x8091B024u, hle_fn_2_1ADAD0);
     R(3) = 701;
-    BL(0x8091B02Cu, fn_8008F610);
+    BL(0x8091B02Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 739;
-    BL(0x8091B044u, fn_8008F610);
+    BL(0x8091B044u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091B05Cu, fn_8008F610);
+    BL(0x8091B05Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -5314,7 +5314,7 @@ static void rs_drawScene(GM_CTX) {
 static void rs_resReady(GM_CTX) {
     I2_FN(0x8091BB40u);
     R(3) = 712;
-    BL(0x8091BB54u, fn_8008F620);
+    BL(0x8091BB54u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
@@ -5325,7 +5325,7 @@ static void rs_resReady(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = 714;
-        BL(0x8091BB7Cu, fn_8008F620);
+        BL(0x8091BB7Cu, hle_fn_8008F620);
         if (CMPS(R(3), 1) == 0) {
             R(3) = 1;
             return;
@@ -5334,7 +5334,7 @@ static void rs_resReady(GM_CTX) {
         return;
     }
     R(3) = 713;
-    BL(0x8091BB94u, fn_8008F620);
+    BL(0x8091BB94u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
@@ -5345,7 +5345,7 @@ static void rs_resReady(GM_CTX) {
 /* 0x8091BBC0: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void rs_loadSound(GM_CTX) {
     I2_FN(0x8091BBC0u);
-    BL(0x8091BBD0u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091BBD0u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -5432,7 +5432,7 @@ static void rs_childrenReady(GM_CTX) {
 /* 0x8091BD60: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void rs_soundLoaded(GM_CTX) {
     I2_FN(0x8091BD60u);
-    BL(0x8091BD70u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x8091BD70u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -5692,7 +5692,7 @@ static void rs_doDelete(GM_CTX) {
     NV_R(31, R(3));
     BL(0x8091C21Cu, hle_fn_2_1AED70);
     R(3) = 712;
-    BL(0x8091C224u, fn_8008F610);
+    BL(0x8091C224u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -5700,7 +5700,7 @@ static void rs_doDelete(GM_CTX) {
     R(0) = gm_u32(R(31) + 192);
     if (CMPS(R(0), 0) != 0) {
         R(3) = 713;
-        BL(0x8091C248u, fn_8008F610);
+        BL(0x8091C248u, hle_fn_8008F610);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -5711,7 +5711,7 @@ static void rs_doDelete(GM_CTX) {
     R(0) = gm_u32(R(31) + 196);
     if (CMPS(R(0), 0) != 0) {
         R(3) = 714;
-        BL(0x8091C274u, fn_8008F610);
+        BL(0x8091C274u, hle_fn_8008F610);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -6261,25 +6261,25 @@ static void w9_drawScene(GM_CTX) {
 static void w9_stateIfBD08_dtor(GM_CTX) {
     I2_FN(0x8091CC80u);
     R(3) = 666;
-    BL(0x8091CC94u, fn_8008F620);
+    BL(0x8091CC94u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 689;
-    BL(0x8091CCACu, fn_8008F620);
+    BL(0x8091CCACu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 690;
-    BL(0x8091CCC4u, fn_8008F620);
+    BL(0x8091CCC4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091CCDCu, fn_8008F620);
+    BL(0x8091CCDCu, hle_fn_8008F620);
     R(0) = R(3) - 1;
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
@@ -6288,7 +6288,7 @@ static void w9_stateIfBD08_dtor(GM_CTX) {
 /* 0x8091CD00: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void w9_loadSound(GM_CTX) {
     I2_FN(0x8091CD00u);
-    BL(0x8091CD10u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091CD10u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -6362,7 +6362,7 @@ static void w9_arcsLoaded(GM_CTX) {
     R(3) = R(3) + 4;
     BL(0x8091CE7Cu, hle_EnsureAllArcsAreLoaded);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x8091CE88u, isLoadedSceneSnd__6dAudioFv_8006A760);
+        BL(0x8091CE88u, hle_isLoadedSceneSnd__6dAudioFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -6449,7 +6449,7 @@ static void w9_childrenReady(GM_CTX) {
 /* 0x8091D000: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void w9_soundLoaded(GM_CTX) {
     I2_FN(0x8091D000u);
-    BL(0x8091D010u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x8091D010u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -7213,25 +7213,25 @@ static void w9_doDelete(GM_CTX) {
     NV_R(30, gm_u32(D_8042A038));
     BL(0x8091DC68u, hle_fn_2_1B0780);
     R(3) = 666;
-    BL(0x8091DC70u, fn_8008F610);
+    BL(0x8091DC70u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 689;
-    BL(0x8091DC88u, fn_8008F610);
+    BL(0x8091DC88u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 690;
-    BL(0x8091DCA0u, fn_8008F610);
+    BL(0x8091DCA0u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091DCB8u, fn_8008F610);
+    BL(0x8091DCB8u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -8369,7 +8369,7 @@ static void ci_create(GM_CTX) {
     R(3) = gm_u8(R(4) + 14);
     R(5) = DSCSTAGE_C_MCDARCNAME;
     R(4) = gm_u8(R(4) + 15);
-    BL(0x8091F100u, fn_8008EC90);
+    BL(0x8091F100u, hle_fn_8008EC90);
     R(3) = 0x80430000u;
     R(4) = 0x80430000u;
     NV_R(30, 1);
@@ -8577,7 +8577,7 @@ static void ci_freeStage(GM_CTX) {
         NV_R(28, R(28) + 1);
     }
     BL(0x8091F46Cu, hle_fn_80101CE0);
-    BL(0x8091F470u, fn_8008EBE0);
+    BL(0x8091F470u, hle_fn_8008EBE0);
     R(3) = 1;
 }
 
@@ -8901,10 +8901,10 @@ static void ci_executeState_loadCourseProc(GM_CTX) {
     R(4) = 0x80370000u;
     NV_R(30, R(3));
     R(3) = gm_u32(MHEAP_GAMEHEAPS);
-    BL(0x8091F994u, fn_8008EB20);
+    BL(0x8091F994u, hle_fn_8008EB20);
     NV_R(31, 0x80430000u);
     R(3) = gm_u32(CD_P);
-    BL(0x8091F9A0u, fn_8008EC40);
+    BL(0x8091F9A0u, hle_fn_8008EC40);
     R(6) = gm_u32(R(31) - 24936);
     R(0) = gm_u32(R(6) + 44);
     if (CMPS(R(0), 0) == 0) {
@@ -8988,10 +8988,10 @@ static void ci_executeState_initSoundProc(GM_CTX) {
     R(4) = rotl32(R(28), 28) & 0xFu;
     R(3) = gm_u32(R(3) - 23384);
     BL(0x8091FB00u, FUN_8019d5b0__11SndSceneMgrFUc_8019D470);
-    BL(0x8091FB04u, fn_8006A250);
+    BL(0x8091FB04u, hle_fn_8006A250);
     R(4) = 0;
-    BL(0x8091FB0Cu, fn_8006A730);
-    BL(0x8091FB10u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091FB0Cu, hle_fn_8006A730);
+    BL(0x8091FB10u, hle_loadSceneSnd__6dAudioFv);
     NV_R(27, 0);
     NV_R(28, 0);
     NV_R(30, 0x80430000u);
@@ -9011,7 +9011,7 @@ static void ci_executeState_initSoundProc(GM_CTX) {
                     if (CMPU(R(25), R(0)) >= 0) break;
                     GM_LOOP();
                     R(3) = gm_u8(R(26) + 22);
-                    BL(0x8091FB5Cu, fn_8006A750);
+                    BL(0x8091FB5Cu, hle_fn_8006A750);
                     NV_R(26, R(26) + 24);
                     NV_R(25, R(25) + 1);
                 }
@@ -10539,19 +10539,19 @@ static void go_drawScene(GM_CTX) {
 static void go_resReady(GM_CTX) {
     I2_FN(0x809210E0u);
     R(3) = 722;
-    BL(0x809210F4u, fn_8008F620);
+    BL(0x809210F4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 726;
-    BL(0x8092110Cu, fn_8008F620);
+    BL(0x8092110Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 742;
-    BL(0x80921124u, fn_8008F620);
+    BL(0x80921124u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
@@ -10562,7 +10562,7 @@ static void go_resReady(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = 712;
-        BL(0x8092114Cu, fn_8008F620);
+        BL(0x8092114Cu, hle_fn_8008F620);
         if (CMPS(R(3), 1) != 0) {
             R(3) = 0;
             return;
@@ -10574,7 +10574,7 @@ static void go_resReady(GM_CTX) {
 /* 0x80921170: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void go_loadSound(GM_CTX) {
     I2_FN(0x80921170u);
-    BL(0x80921180u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x80921180u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -10651,7 +10651,7 @@ static void go_childrenLoaded(GM_CTX) {
 /* 0x809212B0: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void go_soundLoaded(GM_CTX) {
     I2_FN(0x809212B0u);
-    BL(0x809212C0u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x809212C0u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -10862,19 +10862,19 @@ static void go_clearDraw(GM_CTX) {
 static void go_doDelete(GM_CTX) {
     I2_FN(0x80921670u);
     R(3) = 722;
-    BL(0x80921684u, fn_8008F610);
+    BL(0x80921684u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 726;
-    BL(0x8092169Cu, fn_8008F610);
+    BL(0x8092169Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 742;
-    BL(0x809216B4u, fn_8008F610);
+    BL(0x809216B4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -10885,7 +10885,7 @@ static void go_doDelete(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = 712;
-        BL(0x809216DCu, fn_8008F610);
+        BL(0x809216DCu, hle_fn_8008F610);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -11670,14 +11670,14 @@ static void mv_loadEffects(GM_CTX) {
 /* 0x809223F0: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void mv_loadSound(GM_CTX) {
     I2_FN(0x809223F0u);
-    BL(0x80922400u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x80922400u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
 /* 0x80922420: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void mv_soundLoaded(GM_CTX) {
     I2_FN(0x80922420u);
-    BL(0x80922430u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x80922430u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;

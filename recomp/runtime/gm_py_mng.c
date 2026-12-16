@@ -657,15 +657,15 @@ static void py_addRest(GM_CTX, uint32_t p, uint32_t n, uint32_t sound) {
         ctx->f[1].d = ctx->ps1[1] = frsp(ctx->f[2].d - ctx->f[1].d);
         ctx->f[0].d = ctx->ps1[0] = frsp(ctx->f[3].d + ctx->f[0].d);
         stfs(base, sp + 36, ctx->f[1].d); stfs(base, sp + 32, ctx->f[0].d);     /* (the centre) */
-        BL(0x800604CCu, getRemotePlayer__6dAudioFi_80069530);
+        BL(0x800604CCu, hle_getRemotePlayer__6dAudioFi);
         NV_R(30, gm_u32(SND_MAP_P)); NV_R(31, R(3));
-        R(3) = sp + 24; R(4) = sp + 32; BL(0x800604E0u, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+        R(3) = sp + 24; R(4) = sp + 32; BL(0x800604E0u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(30); R(6) = R(31); R(5) = sp + 24; R(4) = SE_1UP_A;
         BL(0x800604F4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
         R(3) = gm_u32(sp + 8);
-        BL(0x800604FCu, getRemotePlayer__6dAudioFi_80069530);
+        BL(0x800604FCu, hle_getRemotePlayer__6dAudioFi);
         NV_R(31, gm_u32(SND_MAP_P)); NV_R(30, R(3));
-        R(3) = sp + 16; R(4) = sp + 32; BL(0x80060510u, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+        R(3) = sp + 16; R(4) = sp + 32; BL(0x80060510u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(31); R(6) = R(30); R(5) = sp + 16; R(4) = SE_1UP_B;
         BL(0x80060524u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
     }
@@ -697,7 +697,7 @@ static uint32_t py_decRest(GM_CTX, uint32_t p) {
     gm_set_u32(sp + 8, p); R(3) = sp + 8;
     ctx->lr = 0x80060618u; py_changeItemKinopioPlrNo(GM_PASS, R(3));
     R(3) = gm_u32(sp + 8);
-    BL(0x80060620u, getRemotePlayer__6dAudioFi_80069530);
+    BL(0x80060620u, hle_getRemotePlayer__6dAudioFi);
     R(5) = R(3); R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = SE_MISS;
     BL(0x80060630u, hle_startSystemSe__11SndAudioMgrFUiUl);
     R(0) = gm_u32(sp + 8) << 2; R(4) = PY_TYPE; R(3) = PY_REST;
@@ -768,17 +768,17 @@ static void py_incCoin(GM_CTX, uint32_t p) {
         stfs(base, sp + 36, ctx->f[1].d); stfs(base, sp + 32, ctx->f[0].d);
         for (;;) {
             R(0) = gm_u32(R(29));
-            if (CMPS(R(0), 0) != 0) { R(3) = R(30); BL(0x80060308u, getRemotePlayer__6dAudioFi_80069530); NV_R(27, R(27) | R(3)); }
+            if (CMPS(R(0), 0) != 0) { R(3) = R(30); BL(0x80060308u, hle_getRemotePlayer__6dAudioFi); NV_R(27, R(27) | R(3)); }
             NV_R(30, R(30) + 1); NV_R(29, R(29) + 4);
             if (CMPS(R(30), 4) >= 0) break;
             GM_LOOP();
         }
         NV_R(30, gm_u32(SND_MAP_P));
-        R(3) = sp + 24; R(4) = sp + 32; BL(0x8006032Cu, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+        R(3) = sp + 24; R(4) = sp + 32; BL(0x8006032Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(30); R(6) = R(27); R(5) = sp + 24; R(4) = SE_COIN_1UP_A;
         BL(0x80060340u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
         NV_R(30, gm_u32(SND_MAP_P));
-        R(3) = sp + 16; R(4) = sp + 32; BL(0x80060350u, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+        R(3) = sp + 16; R(4) = sp + 32; BL(0x80060350u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(30); R(6) = R(27); R(5) = sp + 16; R(4) = SE_COIN_1UP_B;
         BL(0x80060364u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
     }

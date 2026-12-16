@@ -142,7 +142,7 @@ static void rd_build(GM_CTX) {
 static void rd_ctor(GM_CTX) {
     I2_FN(0x807A3FC0u);
     NV_R(30, R(3));
-    BL(0x807A3FDCu, __ct__7dBase_cFv_8006C420);
+    BL(0x807A3FDCu, hle___ct__7dBase_cFv);
     R(3) = R(30) + RD_LAYOUT;
     R(4) = RD_VTABLE;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -279,7 +279,7 @@ static void rd_dtor(GM_CTX) {
     BL(0x807A4244u, hle___dt__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x807A4250u, __dt__7dBase_cFv_8006C490);
+    BL(0x807A4250u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x807A4260u, hle__Z17FreeFromGameHeap1Pv);
@@ -3625,7 +3625,7 @@ static void rf_build(GM_CTX) {
 static void rf_ctor(GM_CTX) {
     I2_FN(0x807A77E0u);
     NV_R(30, R(3));
-    BL(0x807A77FCu, __ct__7dBase_cFv_8006C420);
+    BL(0x807A77FCu, hle___ct__7dBase_cFv);
     R(3) = R(30) + RF_LAYOUT;
     R(4) = RF_VTABLE;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -3751,7 +3751,7 @@ static void rf_dtor(GM_CTX) {
     BL(0x807A7A2Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x807A7A38u, __dt__7dBase_cFv_8006C490);
+    BL(0x807A7A38u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x807A7A48u, hle__Z17FreeFromGameHeap1Pv);
@@ -4702,7 +4702,7 @@ static void rm_build(GM_CTX) {
 static void rm_ctor(GM_CTX) {
     I2_FN(0x807A8A30u);
     NV_R(30, R(3));
-    BL(0x807A8A4Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x807A8A4Cu, hle___ct__7dBase_cFv);
     R(3) = R(30) + RM_LAYOUT;
     R(4) = RM_VTABLE;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -4828,7 +4828,7 @@ static void rm_dtor(GM_CTX) {
     BL(0x807A8C7Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x807A8C88u, __dt__7dBase_cFv_8006C490);
+    BL(0x807A8C88u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x807A8C98u, hle__Z17FreeFromGameHeap1Pv);

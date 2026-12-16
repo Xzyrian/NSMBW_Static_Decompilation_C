@@ -200,7 +200,7 @@ static void gd_classInit(GM_CTX) {
 static void gd_ctor(GM_CTX, gptr self) {
     I2_FN(0x80157710u);
     NV_R(29, self);
-    BL(0x80157730u, __ct__7dBase_cFv_8006C420);
+    BL(0x80157730u, hle___ct__7dBase_cFv);
     R(4) = GD_VTABLE; R(3) = R(29) + GD_LAYOUT; gm_set_u32(R(29) + 96, R(4));
     BL(0x80157744u, hle___ct__Q23m2d13EmbedLayout_cFv);
     NV_R(30, R(29) + GD_EFFECT); R(3) = R(30);
@@ -261,7 +261,7 @@ static void gd_dtor(GM_CTX, gptr self, int32_t del) {
             if (CMPS(R(31), 0) != 0) { R(3) = R(31); R(4) = 0; BL(0x801579DCu, hle___dt__Q23EGG6EffectFv); }
         }
         R(3) = R(29) + GD_LAYOUT; R(4) = (uint32_t)-1; BL(0x801579E8u, hle___dt__Q23m2d13EmbedLayout_cFv);
-        R(3) = R(29); R(4) = 0; BL(0x801579F4u, __dt__7dBase_cFv_8006C490);
+        R(3) = R(29); R(4) = 0; BL(0x801579F4u, hle___dt__7dBase_cFv);
         if (CMPS(R(30), 0) > 0) { R(3) = R(29); BL(0x80157A04u, hle__Z17FreeFromGameHeap1Pv); }
     }
     R(3) = R(29);

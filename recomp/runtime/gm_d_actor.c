@@ -488,30 +488,24 @@ GM_HLE_VOID(fn_80065CB0, A(0) + 0x134, 4) { ctx->r[0] = 0; gm_set_u32(A(0) + 0x1
 GM_HLE(removeMyActivePhysics__13dStageActor_cFv) { GM_CALL(F_CC_REMOVE, 1, A(0) + 0x148); }                /* ::removeCc */
 GM_HLE(addMyActivePhysics__13dStageActor_cFv) { GM_CALL(F_CC_ADD, 1, A(0) + 0x148); }                      /* ::reviveCc */
 
-/* part 2. Not in hle_funcs.txt yet (written and reviewed, but no test run reaches them: a looping
-   stage, a kill by the level end / a star, Yoshi swallowing): fn_80064880 searchNearPlayerLoop,
-   fn_80064A50 getTrgToSrcDirLoop, fn_800656C0 killActor, _vf90 setEatGlupDown. Enable them
-   with a run that reaches them (A/B + memory compare). */
+/* part 2. (fn_80064880 searchNearPlayerLoop, fn_80064A50 getTrgToSrcDirLoop, fn_800656C0
+   killActor and _vf90 setEatGlupDown, never in hle_funcs.txt, are now gm_actor_core.c's:
+   dol-actor-core) */
 GM_HLE(fn_800647A0) { GM_RET(dActor_searchNearPlayerNormal(GM_PASS, A(0), A(1))); }                       /* ::searchNearPlayerNormal */
-GM_HLE(fn_80064880) { GM_RET(dActor_searchNearPlayerLoop(GM_PASS, A(0), A(1))); }                         /* ::searchNearPlayerLoop */
 GM_HLE_INT(fn_80064A40, KIND_STRING, 4) { cr_fcmp(ctx, 0, GM_FARG(0), GM_FARG(1)); GM_RET(ctx->cr >> 31); }                               /* ::getTrgToSrcDirNormal */
-GM_HLE(fn_80064A50) { double t = GM_FARG(0), s = GM_FARG(1); GM_RET(dActor_getTrgToSrcDirLoop(GM_PASS, t, s)); }   /* ::getTrgToSrcDirLoop */
 GM_HLE_INT(fn_80065110, A(0) + 0x34A, 1) { GM_RET(hasamare_r(GM_PASS)); }                /* ::HasamareBgCheck */
 GM_HLE(outOfZone__13dStageActor_cF7Point3dPfUc) { GM_RET(dActor_areaCullCheck(GM_PASS, A(0), A(1), A(2), A(3))); }   /* ::areaCullCheck */
 GM_HLE(checkZoneBoundaries__13dStageActor_cFUi) { GM_RET(dActor_scrOutCheck(GM_PASS, A(0), A(1))); }        /* ::ActorScrOutCheck */
 GM_HLE(fn_80065FC0) { GM_RET(dActor_checkCarried(GM_PASS, A(0), A(1))); }                                  /* ::checkCarried */
-GM_HLE(fn_800656C0) { dActor_killActor(GM_PASS, A(0), A(1), A(2)); }                                       /* ::killActor */
-GM_HLE(_vf90__13dStageActor_cFP13dStageActor_c) { GM_RET(dActor_setEatGlupDown(GM_PASS, A(0), A(1))); }    /* ::setEatGlupDown */
 GM_HLE(fn_80065B80) { dActor_slideComboSE(GM_PASS, A(0), A(1), A(2)); }                                    /* ::slideComboSE */
 
 /* ================================================================== part 3: the thin jumps, soft
    lights, the level-clear death effect, Yoshi eating and the splash effects.
    In hle_funcs.txt (reached by the test runs): searchNearPlayer_Main, getTrgToSrcDir_Main,
    changePosAngle, setSoftLight_Enemy / _Map / _MapObj / _Item, waterSplashEffect.
-   Written but not in hle_funcs.txt (no test run reaches them): setChangePosAngleFunc,
-   setSoftLight_Player / _Boss, allEnemyDeathEffSet (killedByLevelClear), calcSpitOutPos,
-   calcEatScaleRate, calcEatInScale, eatMove (Yoshi), yoganSplashEffect, poisonSplashEffect
-   (dEn_c has its own lava / poison splashes, so these are for the other actors). */
+   (setChangePosAngleFunc, setSoftLight_Player / _Boss, allEnemyDeathEffSet (killedByLevelClear),
+   calcSpitOutPos, calcEatScaleRate, calcEatInScale, eatMove (Yoshi), yoganSplashEffect and
+   poisonSplashEffect, never in hle_funcs.txt, are now gm_actor_core.c's: dol-actor-core) */
 #define F_SOFT_PLAYER 0x800B3E50u        /* dGameCom::SetSoftLight_Player(mdl, 0) ... */
 #define F_SOFT_ENEMY  0x800B4170u
 #define F_SOFT_MAP    0x800B3F50u
@@ -621,18 +615,8 @@ void dActor_splash(GM_CTX, gptr self, gptr pos, double size, int kind) {
 GM_HLE(fn_80064790) { GM_RET(GM_CALL(gm_u32(SEARCH_FUNC), 2, A(0), A(1))); }                               /* ::searchNearPlayer_Main */
 GM_HLE(fn_80064A30) { GM_RET(GM_CALL(gm_u32(TRGDIR_FUNC), 0)); }                                           /* ::getTrgToSrcDir_Main (f1, f2) */
 GM_HLE(fn_80064AF0) { GM_RET(GM_CALL(gm_u32(SDA - 0x5458), 3, A(0), A(1), A(2))); }                        /* ::changePosAngle */
-GM_HLE(fn_80064B00) { GM_RET(GM_CALL(F_SET_CHANGE_POS, 1, A(0))); }                                        /* ::setChangePosAngleFunc */
-GM_HLE(fn_80064BC0) { GM_RET(GM_CALL(F_SOFT_PLAYER, 2, A(0), 0)); }                                        /* ::setSoftLight_Player */
 GM_HLE(sub_80064BD0) { GM_RET(GM_CALL(F_SOFT_ENEMY, 2, A(0), 0)); }                                        /* ::setSoftLight_Enemy */
 GM_HLE(fn_80064BE0) { GM_RET(GM_CALL(F_SOFT_MAP, 2, A(0), 0)); }                                           /* ::setSoftLight_Map */
 GM_HLE(sub_80064BF0__Q23m3d5mdl_cFv) { GM_RET(GM_CALL(F_SOFT_MAPOBJ, 2, A(0), 0)); }                       /* ::setSoftLight_MapObj */
-GM_HLE(fn_80064C00) { GM_RET(GM_CALL(F_SOFT_BOSS, 2, A(0), 0)); }                                          /* ::setSoftLight_Boss */
 GM_HLE(oneSetupType__Q23m3d5mdl_cFv) { dActor_setSoftLightItem(GM_PASS, A(0)); }                           /* ::setSoftLight_Item */
-GM_HLE(killedByLevelClear__13dStageActor_cFv) { GM_RET(dActor_allEnemyDeathEffSet(GM_PASS, A(0))); }       /* ::allEnemyDeathEffSet */
-GM_HLE(_vfA4__13dStageActor_cFPv) { dActor_calcSpitOutPos(GM_PASS, A(0), A(1)); }                          /* ::calcSpitOutPos */
-GM_HLE(_vfA8__13dStageActor_cFPv) { GM_FRET(dActor_calcEatScaleRate(GM_PASS, A(1))); }                     /* ::calcEatScaleRate */
-GM_HLE(_vfAC__13dStageActor_cFPv) { dActor_calcEatInScale(GM_PASS, A(0), A(1)); }                          /* ::calcEatInScale */
-GM_HLE(_vf94__13dStageActor_cFPv) { dActor_eatMove(GM_PASS, A(0), A(1)); }                                 /* ::eatMove */
 GM_HLE(_vfC8__13dStageActor_cFP7Point2df) { dActor_splash(GM_PASS, A(0), A(1), GM_FARG(0), 0); }           /* ::waterSplashEffect */
-GM_HLE(_vfCC__13dStageActor_cFP7Point2df) { dActor_splash(GM_PASS, A(0), A(1), GM_FARG(0), 1); }           /* ::yoganSplashEffect */
-GM_HLE(_vfD0__13dStageActor_cFP7Point2df) { dActor_splash(GM_PASS, A(0), A(1), GM_FARG(0), 2); }           /* ::poisonSplashEffect */

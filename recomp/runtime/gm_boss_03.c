@@ -352,7 +352,7 @@ static void ebi_createModel_5100(GM_CTX) {
     R(8) = 0;
     BL(0x80B35170u, hle_setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi);
     R(3) = R(29) + 1540;
-    BL(0x80B35178u, fn_80064C00);
+    BL(0x80B35178u, hle_fn_80064C00);
     R(3) = R(29) + 1536;
     R(4) = R(30) + 960;
     BL(0x80B35184u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -420,7 +420,7 @@ static void ebi_createModel_5100(GM_CTX) {
     R(8) = 0;
     BL(0x80B35280u, hle_setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi);
     R(3) = R(29) + 1752;
-    BL(0x80B35288u, fn_80064C00);
+    BL(0x80B35288u, hle_fn_80064C00);
     R(3) = R(29) + 1536;
     R(4) = R(30) + 1004;
     BL(0x80B35294u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -4004,7 +4004,7 @@ static void ebk_createModel_9200(GM_CTX) {
     R(8) = 0;
     BL(0x80B39270u, hle_setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi);
     R(3) = R(29) + 1540;
-    BL(0x80B39278u, fn_80064C00);
+    BL(0x80B39278u, hle_fn_80064C00);
     R(3) = R(29) + 1536;
     R(4) = R(30) + 340;
     BL(0x80B39284u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -4220,7 +4220,7 @@ static void ebk_execute(GM_CTX) {
 
 /* 0x80B39630: daEnBossKameck_c::postDraw (vtable 0x80B7CB2C + 0x34) */
 static void ebk_postDraw(GM_CTX) {
-    afterDraw__13dStageActor_cFi_800645E0(ctx, base); return;
+    hle_afterDraw__13dStageActor_cFi(ctx, base); return;
 }
 
 /* 0x80B39640: probably the model's matrix (setDrawMatrix / calcWorld); calls SinFIdx__Q24nw4r4mathFf, fn_80064AF0, PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 916, + 3700 (by use) */
@@ -6942,7 +6942,7 @@ static void ebk_3c3c0(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 25280);
-    allEnemyDeath__11dActorMng_cFi_80066A40(ctx, base); return;
+    hle_allEnemyDeath__11dActorMng_cFi(ctx, base); return;
 }
 
 /* 0x80B3C3D0: not read further (by use): no calls */
@@ -8694,7 +8694,7 @@ static void en_createModel_e330(GM_CTX) {
     R(8) = 0;
     BL(0x80B3E3A0u, hle_setup__Q23m3d5mdl_cFQ34nw4r3g3d6ResMdlPvUiiPUi);
     R(3) = R(29) + 1540;
-    BL(0x80B3E3A8u, fn_80064C00);
+    BL(0x80B3E3A8u, hle_fn_80064C00);
     R(3) = R(29) + 1536;
     R(4) = R(30) + 104;
     BL(0x80B3E3B4u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -9483,7 +9483,7 @@ static void en_draw(GM_CTX) {
 
 /* 0x80B3F050: daEnBossKoopa_c::postDraw (vtable 0x80B7E750 + 0x34) */
 static void en_postDraw(GM_CTX) {
-    afterDraw__13dStageActor_cFi_800645E0(ctx, base); return;
+    hle_afterDraw__13dStageActor_cFi(ctx, base); return;
 }
 
 /* 0x80B3F060: daEnBossKoopa_c::deleteReady (vtable 0x80B7E750 + 0x38) */
@@ -12018,7 +12018,7 @@ static void en_41800(GM_CTX) {
     R(3) = sp + 24;
     STFS(sp + 36, 31);
     R(4) = sp + 32;
-    BL(0x80B419E8u, cvtSndObjctPos__6dAudioFRC7mVec2_c_8006A3F0);
+    BL(0x80B419E8u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
     R(3) = R(29);
     R(5) = sp + 24;
     R(4) = 1493;
@@ -12515,7 +12515,7 @@ static void en_effect_2000(GM_CTX) {
             R(3) = sp + 32;
             NV_R(27, gm_u32(DAUDIO_G_PSNDOBJMAP));
             R(4) = sp + 76;
-            BL(0x80B42234u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+            BL(0x80B42234u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
             R(3) = R(27);
             R(5) = sp + 32;
             R(4) = 1495;
@@ -12613,7 +12613,7 @@ static void en_effect_2000(GM_CTX) {
             R(3) = sp + 24;
             NV_R(27, gm_u32(DAUDIO_G_PSNDOBJMAP));
             R(4) = sp + 64;
-            BL(0x80B423BCu, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+            BL(0x80B423BCu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
             R(3) = R(27);
             R(5) = sp + 24;
             R(4) = 1496;
