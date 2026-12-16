@@ -74,7 +74,30 @@ into his room); blocks `3,21,0,0` (kinds 0-2), `2,2,2,0` (3), `7,0,0,0` (4, 5), 
 
 ## Verification
 
-**Strict A/B on the user's PC:** job `dol-enemy-boss-effects-1` - RESULT PENDING. (Its text goes here.)
+**Strict A/B on the user's PC** (the runner, a Windows build): 14 runs, 163,500 fields, 0 different.
+
+```
+A/B job dol-enemy-boss-effects-1 - IDENTICAL
+stage6/dol-enemy-boss-effects at a4ab26bd19ba, windows, 18.3 min
+  qs       native  32000 fields | vs PowerPC (347 natives): 32000 fields, 0 differ
+  s1       native  20000 fields | vs PowerPC (347 natives): 20000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (347 natives): 20000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (347 natives): 12000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (347 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (347 natives): 9000 fields, 0 differ
+  jr_a     native   9000 fields | vs PowerPC (346 natives): 9000 fields, 0 differ
+  jr_b     native   9500 fields | vs PowerPC (346 natives): 9500 fields, 0 differ
+  jr_c     native   9500 fields | vs PowerPC (346 natives): 9500 fields, 0 differ
+  fx       native   6500 fields | vs PowerPC (346 natives): 6500 fields, 0 differ
+  blocks_w4 native   6000 fields | vs PowerPC (346 natives): 6000 fields, 0 differ
+  blocks_w3 native   6000 fields | vs PowerPC (346 natives): 6000 fields, 0 differ
+  blocks_w7 native   6000 fields | vs PowerPC (346 natives): 6000 fields, 0 differ
+  blocks_w8 native   6000 fields | vs PowerPC (346 natives): 6000 fields, 0 differ
+```
+
+The first six are the presets. The others use the directed test (so without fn_800923D0): jr_a / b / c
+the 4, 6 and 8 airships' fights with hits on Bowser Jr., `fx` the effects in 7-2, `blocks_*` the
+breaking blocks' kinds 0-6. Only the handoff changed after a4ab26b.
 
 Here, only a check: the 4 airship's fight with three hits and his end, `RT_WARP=3,37,0,2`, 8,000
 fields, native against `orig:` of the row's 346 (without fn_800923D0): 0 different.
@@ -121,7 +144,8 @@ functions, doDelete, the sweat, and small ones of the car (its knock-back, its s
 part of these the three Jr. classes may simply override.
 
 `tools/gm_check_frames.py` and `tools/check_jumptables.py` report nothing. Every changed gm_*.c
-compiles for Windows (zig cc -target x86_64-windows-gnu); no Windows binary was linked or run here.
+compiles for Windows here (zig cc -target x86_64-windows-gnu); the A/B job linked and ran the Windows
+build.
 
 ## CHANGELOG entry (draft)
 
@@ -133,17 +157,17 @@ compiles for Windows (zig cc -target x86_64-windows-gnu); no Windows binary was 
   dEffectBreakMgr_c / dEffActorMng_c with their effect actors (the pieces of blocks, tiles, ice and
   chains, the splashes). All recompiled only before. Register-exact, structured (no gotos). Directed
   test `RT_TEST_EBFX` (broken blocks, tiles, ice, chains, splashes, the shared effects, hits on
-  Bowser Jr.). Verified: strict A/B PENDING; a full-memory register verify over six runs (8,777
+  Bowser Jr.). Verified: strict A/B identical over 14 runs (163,500 fields: the
+  stock inputs, the goal, Roy, the tower, the three fights, the directed effects); a full-memory register verify over six runs (8,777
   calls; the one difference is in the PowerPC-against-itself control too); self-test ebfx 67 x 300,
   0 different. HANDOFF_dol-enemy-boss-effects.md.
 
 ## docs/DECOMP.md row (draft)
 
-| dol-enemy-boss-effects: Bowser Jr.'s base classes and the effects (main program 0x8008F920-0x80094E7F, 0x8009ACA0-0x8009E66F, 0x800A2870-0x800A70AF: dEf, dEffectBreakMgr_c / dEffActorMng_c and the effect actors, BGGMEffectRenderer, EffectManager_c, dEnBossKoopaJrBase_c, dEnFumiProc_c, dEnJrClownBase_c - all recompiled only before) | gm_d_enemy_boss_effects.c | 347 | track B, register-exact, structured; strict A/B (PENDING), full-memory register verify with a control, self-test ebfx; RT_TEST_EBFX | **on** | 2026-12-16 (dol-enemy-boss-effects) |
+| dol-enemy-boss-effects: Bowser Jr.'s base classes and the effects (main program 0x8008F920-0x80094E7F, 0x8009ACA0-0x8009E66F, 0x800A2870-0x800A70AF: dEf, dEffectBreakMgr_c / dEffActorMng_c and the effect actors, BGGMEffectRenderer, EffectManager_c, dEnBossKoopaJrBase_c, dEnFumiProc_c, dEnJrClownBase_c - all recompiled only before) | gm_d_enemy_boss_effects.c | 347 | track B, register-exact, structured; strict A/B (14 runs), full-memory register verify with a control, self-test ebfx; RT_TEST_EBFX | **on** | 2026-12-16 (dol-enemy-boss-effects) |
 
 ## Open items
 
-- The strict A/B's result (above).
 - 59 functions not reached in the game (above).
 - The block kinds 7 and 8 (Kamek's block) were not spawned: his course ended before the directed
   test.
