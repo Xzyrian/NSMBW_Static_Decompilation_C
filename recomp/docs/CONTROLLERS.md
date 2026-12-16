@@ -1,8 +1,5 @@
 # Controls: keyboard, controllers, and how a press reaches the game
 
-> **Work in progress (2026-12-15).** The controllers, the Change Buttons page and tilt described here
-> are written but not tested yet; see HANDOFF_input.md.
-
 (Wii Remotes: docs/WIIMOTES.md.)
 
 ## For the player
@@ -92,7 +89,7 @@ keep up, at most 2 frames).
 
 | | covers | costs |
 |---|---|---|
-| **SDL2 GameController** (chosen) | Xbox, PlayStation (USB and Bluetooth, without extra drivers), Switch Pro, hundreds of generic pads by its layout list; hot-plug, rumble, player lights; Windows and Linux | one DLL (1.8 MB, zlib licence); its own idea of focus and windows (kept out: our thread, our focus check) |
+| **SDL2 GameController** (chosen) | Xbox, PlayStation (USB and Bluetooth, without extra drivers), Switch Pro, hundreds of generic pads by its layout list; hot-plug, rumble, player lights; Windows and Linux | one DLL (1.6 MB, zlib licence; downloaded by build.py from SDL's release, checksum pinned: tools/fetch_sdl.py); its own idea of focus and windows (kept out: our thread, our focus check) |
 | XInput | Xbox pads only, at most 4 | nothing to ship; PlayStation / Switch pads need Steam or DS4Windows |
 | Windows.Gaming.Input / GameInput | Xbox, many others on new Windows | C++ / COM, Windows 10+, PlayStation support partial |
 | HID by hand (as the Wii Remotes) | what we write | a driver per family: what SDL already is |

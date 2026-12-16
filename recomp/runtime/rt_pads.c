@@ -166,7 +166,8 @@ static void added(int index) {
     lock();
     memset(p, 0, sizeof *p);
     p->gc = gc; p->which = which; p->key = key; p->type = p_GameControllerGetType(gc); p->player = p->want_player = -1;
-    snprintf(p->name, sizeof p->name, "%s", nm && *nm ? nm : "Controller");
+    int alike = 1; for (int i = 0; i < INPUT_MAX_PADS; i++) if (PD[i].used && !strncmp(PD[i].name, nm && *nm ? nm : "Controller", strlen(nm && *nm ? nm : "Controller"))) alike++;
+    snprintf(p->name, sizeof p->name, alike > 1 ? "%.40s %d" : "%.40s", nm && *nm ? nm : "Controller", alike);
     p->used = 1;
     unlock();
     rt_log("pads", "connected: %s (%04X:%04X)", p->name, vid, pid);

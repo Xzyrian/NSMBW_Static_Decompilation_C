@@ -121,6 +121,7 @@ int plat_pump(void) {
     return 1;
 }
 void plat_thread_sleep_us(unsigned us) { usleep(us); }
+int plat_hidden(void) { return 0; }                      /* (Windows only: no window here anyway) */
 void plat_thread_urgent(void) {}
 /* RT_UNFOCUS="frame:frames" (testing): the window loses the focus then */
 int plat_window_focused(void) {
