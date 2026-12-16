@@ -759,7 +759,7 @@ static void yn_populateLayout(GM_CTX) {
         R(3) = R(28) + 656;
         R(6) = 1;
         R(4) = YN_DATA_B884;
-        BL(0x807691D0u, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+        BL(0x807691D0u, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
         R(3) = gm_u32(R(28) + 604);
         R(4) = R(30);
         R(5) = 302;
@@ -1222,7 +1222,7 @@ static void yn_initializeState_SelectWait(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(31) + R(0);
     R(3) = gm_u32(R(3) + 584);
-    BL(0x807698E4u, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+    BL(0x807698E4u, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
 }
 
 /* 0x80769900: executeState_SelectWait: a cancel (+ 665): the quick-saved type's hit animation, -> StateID_ClouseAnimeEndWait; a hit (+ 662): the game's music stopped (dAudio::pauseOffGameWithReset) on Yes for the return-to-map / back-to-course types, -> StateID_HitAnimeEndWait; a cursor move: the cursor sound, -> StateID_ButtonChangeAnimeEndWait */

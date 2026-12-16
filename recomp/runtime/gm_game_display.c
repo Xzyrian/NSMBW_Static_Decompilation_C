@@ -458,7 +458,7 @@ static void gd_setLives(GM_CTX, gptr self, gptr lives) {
             }
             R(0) = gm_u32(R(29)); R(3) = R(28); R(5) = gm_u32(R(31)); R(4) = DIGITS_LIVES; R(0) <<= 2;
             gm_set_u32(R(30) + GD_LIVES, R(5)); R(5) = R(26) + R(0); R(6) = 0; R(5) = gm_u32(R(5) + GD_TEXT);
-            BL(0x8015992Cu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+            BL(0x8015992Cu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
         }
         NV_R(27, R(27) + 1); NV_R(30, R(30) + 4);
         int more = CMPS(R(27), 4) < 0;
@@ -479,7 +479,7 @@ static void gd_setCoin(GM_CTX, gptr self, uint32_t coins) {
     if (CMPS(R(0), coins) == 0) return;
     gm_set_u32(self + GD_COINS, coins);
     R(4) = DIGITS_COINS; R(5) = gm_u32(self + GD_TEXT_COINS); R(6) = 0; R(3) = self + GD_COINS;
-    BL(0x801599ACu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x801599ACu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     if (CMPS(R(30), 0) != 0) return;
     R(0) = gm_u32(R(31) + GD_SETTLING);
     if (CMPS(R(0), 0) != 0) return;
@@ -493,7 +493,7 @@ static void gd_setCoin(GM_CTX, gptr self, uint32_t coins) {
     LF(2, sp + 36); LF(1, sp + 52);
     gd_pane_store(GM_PASS, sp, 31);
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
-    BL(0x80159A88u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x80159A88u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_COIN100; R(4) = 0; R(6) = 0; R(7) = 0;
     BL(0x80159AA4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
@@ -503,7 +503,7 @@ static void gd_setTime(GM_CTX, gptr self, uint32_t t) {
     if (CMPS(R(0), t) == 0) return;
     gm_set_u32(self + GD_TIME, t);
     R(4) = DIGITS_TIME; R(5) = gm_u32(self + GD_TEXT_TIME); R(6) = 1; R(3) = self + GD_TIME;
-    LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60(ctx, base);
+    hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb(ctx, base);
 }
 static void gd_setScore(GM_CTX, gptr self, uint32_t s) {
     R(0) = gm_u32(self + GD_SCORE);
@@ -516,7 +516,7 @@ static void gd_setScore(GM_CTX, gptr self, uint32_t s) {
     R(0) = 0; gm_set_u32(self + GD_SCORE_WAIT, 0); gm_set_u32(self + GD_SCORE, s);
     if (!under) gm_set_u32(self + GD_SCORE, R(6));
     R(5) = gm_u32(self + GD_TEXT_SCORE); R(4) = DIGITS_SCORE; R(6) = 1; R(3) = self + GD_SCORE;
-    LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60(ctx, base);
+    hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb(ctx, base);
 }
 static void gd_starCoinGet(GM_CTX, gptr self, uint32_t i);
 /* (by use: setStarCoins) the three Star Coins: collected this time (their effect when it changes),
@@ -578,7 +578,7 @@ static void gd_starCoinGet(GM_CTX, gptr self, uint32_t i) {
     LF(2, sp + 36); LF(1, sp + 52);
     gd_pane_store(GM_PASS, sp, 31);
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
-    BL(0x80159848u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x80159848u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_STARCOIN_GET; R(4) = 0; R(6) = 0; R(7) = 0;
     BL(0x80159864u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
@@ -599,7 +599,7 @@ static void gd_starCoinVanish(GM_CTX, gptr self) {
             LF(1, sp + 36); LF(0, sp + 52);
             gd_pane_store(GM_PASS, sp, 25);
             stfs(base, sp + 8, F(1)); stfs(base, sp + 12, F(0)); stfs(base, sp + 16, F(31));
-            BL(0x80159730u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+            BL(0x80159730u, hle_GetPosForLayoutEffect__FP7Point3db);
             R(3) = R(26) + (FX_STARCOIN_VANISH - 0x80320000u); R(5) = sp + 8; R(4) = 0; R(6) = 0; R(7) = 0;
             BL(0x80159748u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         }
@@ -634,12 +634,12 @@ static void gd_1upEffect(GM_CTX, gptr self, uint32_t plr) {
     LF(2, sp + 36); LF(1, sp + 52);
     gd_pane_store(GM_PASS, sp, 31);
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
-    BL(0x801591D0u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x801591D0u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_1UP_A; R(4) = 0; R(6) = 0; R(7) = 0;
     BL(0x801591ECu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     LF(2, sp + 36); R(3) = sp + 8; LF(1, sp + 52); R(4) = 1; LF(0, F_ZERO);
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
-    BL(0x80159210u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x80159210u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_1UP_B; R(4) = 0; R(6) = 0; R(7) = 0;
     BL(0x8015922Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
@@ -769,7 +769,7 @@ static void gd_checkBehind(GM_CTX, gptr self) {
             R(3) = R(30); BL(0x80158960u, hle_getPlayer__9daPyMng_cFi);
             if (CMPS(R(3), 0) != 0) {
                 R(4) = R(3); R(3) = sp + 8; BL(0x80158974u, hle_Actor_GetVec3WithValuesAdded);
-                R(3) = sp + 8; BL(0x8015897Cu, getGlbPosToLyt__8dGameComFR7mVec3_c_800B33D0);
+                R(3) = sp + 8; BL(0x8015897Cu, hle_getGlbPosToLyt__8dGameComFR7mVec3_c);
                 for (uint32_t k = 0; k < 3; k++) {
                     const gptr r = R(29) + GD_BOX_RECT + 16 * k;
                     R(0) = gm_u8(R(29) + GD_BEHIND + k);
@@ -923,7 +923,7 @@ static uint32_t gd_create(GM_CTX, gptr self) {
         if (!more) break;
         GM_LOOP();
     }
-    R(3) = sp + 8; BL(0x80157E10u, DispSizeScale__8dGameComFRQ34nw4r4math4VEC2_800B50F0);
+    R(3) = sp + 8; BL(0x80157E10u, hle_DispSizeScale__8dGameComFRQ34nw4r4math4VEC2);
     R(4) = gm_u32(R(24) + GD_PANE + 60); R(3) = R(24);
     LF(0, sp + 8); stfs(base, R(4) + PANE_SCALE, F(0)); LF(0, sp + 12); stfs(base, R(4) + PANE_SCALE + 4, F(0));
     R(4) = gm_u32(R(24) + GD_PANE + 64);
@@ -1042,7 +1042,7 @@ static uint32_t gd_settleTime(GM_CTX, gptr self) {
             GM_LOOP();
         }
     }
-    R(3) = R(5); R(4) = (uint32_t)(int16_t)R(6); BL(0x80158CB4u, fn_800E3910);   /* (the timer set) */
+    R(3) = R(5); R(4) = (uint32_t)(int16_t)R(6); BL(0x80158CB4u, hle_fn_800E3910);   /* (the timer set) */
     R(0) = gm_u32(INFO_FLAGS) & 0x40; CR0(ctx, R(0));
     if (R(0) == 0) { R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = SE_COUNT; R(5) = 1; BL(0x80158CD0u, fn_801953A0); }
     R(3) = R(31); R(4) = (uint32_t)-1; BL(0x80158CDCu, hle_addScore__9daPyMng_cFii);
@@ -1063,13 +1063,13 @@ static uint32_t gd_settleAlt(GM_CTX, gptr self) {
         if ((int32_t)R(0) < 0) { R(0) = 0; gm_set_u32(self + GD_COINS, 0); }
     }
     R(5) = gm_u32(self + GD_TEXT_COINS); R(4) = DIGITS_COINS; R(6) = 0; R(3) = self + GD_COINS;
-    BL(0x80158D8Cu, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x80158D8Cu, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     if (CMPS(R(30), 0) != 0) {
         R(0) = gm_u32(R(28) + GD_TIME_STEP); R(0) = (uint32_t)(int16_t)R(0); NV_R(30, R(30) - R(0));
         R(0) = (uint32_t)(int16_t)R(30); CR0(ctx, R(0));
         if ((int32_t)R(0) < 0) NV_R(30, 0);
     }
-    R(3) = R(31); R(4) = (uint32_t)(int16_t)R(30); BL(0x80158DB8u, fn_800E3910);
+    R(3) = R(31); R(4) = (uint32_t)(int16_t)R(30); BL(0x80158DB8u, hle_fn_800E3910);
     if (CMPS(R(29), 0) != 0) {
         R(3) = gm_u32(R(28) + GD_SCORE_PER_SEC); R(0) = gm_u32(R(28) + GD_TIME_STEP);
         R(0) = (uint32_t)((int32_t)R(3) * (int32_t)R(0)); NV_R(29, R(29) - R(0)); CR0(ctx, R(29));

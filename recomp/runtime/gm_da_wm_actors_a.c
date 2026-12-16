@@ -962,7 +962,7 @@ static void am_15ba40(GM_CTX) {
         NV_R(22, gm_u32(R(3) + 556));
         for (;;) {
             R(3) = R(30);
-            BL(0x808C9314u, fn_800B2ED0);
+            BL(0x808C9314u, hle_fn_800B2ED0);
             R(3) = rotl32(R(3), 2) & 0xFFFFFFFCu;
             R(0) = gm_u32(R(29) + R(3));
             if (CMPS(R(0), 0) > 0 && ((CMPS(R(28), 0) != 0 && CMPS(R(22), R(0)) != 0) || CMPS(R(28), 0) == 0)) {
@@ -3350,7 +3350,7 @@ static void bb_15e310(GM_CTX) {
     LFS(0, R(3) + 180);
     R(3) = 8;
     STFS(R(4) + 960, 0);
-    BL(0x808CBB00u, rndInt__8dGameComFUl_800B2EE0);
+    BL(0x808CBB00u, hle_rndInt__8dGameComFUl);
     R(7) = 0x43300000u;
     gm_set_u32(sp + 12, R(3));
     R(3) = 0x80940000u;
@@ -10695,7 +10695,7 @@ static void is_166310(GM_CTX) {
     LFS(1, R(4) - 14880);
     R(4) = 0;
     BL(0x808D3B98u, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
-    BL(0x808D3B9Cu, fn_800B4600);
+    BL(0x808D3B9Cu, hle_fn_800B4600);
     R(0) = R(3) & 0xFFu;
     if (CMPS(R(0), 3) != 0) {
         if (CMPS(R(0), 2) != 0) {
@@ -10858,7 +10858,7 @@ static void is_166480(GM_CTX) {
     }
     R(3) = R(28) + 324;
     R(4) = 1;
-    BL(0x808D3E1Cu, SetSoftLight_Map__8dGameComFRQ23m3d6bmdl_ci_800B3F50);
+    BL(0x808D3E1Cu, hle_SetSoftLight_Map__8dGameComFRQ23m3d6bmdl_ci);
     R(3) = R(28) + 296;
     BL(0x808D3E24u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
 }
@@ -11781,7 +11781,7 @@ static void it_167480(GM_CTX) {
     }
     R(3) = R(29) + 324;
     R(4) = 1;
-    BL(0x808D4EA0u, SetupTextures_Item__FPQ23m3d5mdl_ci_800B43D0);
+    BL(0x808D4EA0u, hle_SetupTextures_Item__FPQ23m3d5mdl_ci);
     R(3) = R(29) + 296;
     BL(0x808D4EA8u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     R(11) = sp + 176;

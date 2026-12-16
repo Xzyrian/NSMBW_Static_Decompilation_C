@@ -663,7 +663,7 @@ static void lw_initializeState_StartAnimeEndWait(GM_CTX) {
     NV_R(30, gm_u32(R(4) + R(0)));
     for (;;) {
         R(3) = R(29);
-        BL(0x8078A1ECu, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x8078A1ECu, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             NV_R(30, 62);
         } else {
@@ -1450,7 +1450,7 @@ static void mw_create(GM_CTX) {
     R(3) = sp + 8;
     gm_set_u8(R(31) + 597, (uint8_t)R(0));
     gm_set_u8(R(31) + 599, (uint8_t)R(0));
-    BL(0x8078B088u, DispSizeScale__8dGameComFRQ34nw4r4math4VEC2_800B50F0);
+    BL(0x8078B088u, hle_DispSizeScale__8dGameComFRQ34nw4r4math4VEC2);
     R(6) = gm_u32(R(31) + 592);
     R(3) = R(31) + MW_LAYOUT;
     LFS(0, sp + 8);
@@ -2909,7 +2909,7 @@ static void mc_finalizeState_StartWait(GM_CTX) {
     gm_set_u32(R(3) + 724, R(30));
     for (;;) {
         R(3) = R(29);
-        BL(0x8078C958u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x8078C958u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(28) + R(29);
             gm_set_u8(R(3) + 731, (uint8_t)R(31));
@@ -3151,7 +3151,7 @@ static void mc_initializeState_ResultDispAnimeEndWait(GM_CTX) {
             R(4) = R(27);
             NV_R(29, R(31) + R(0));
             R(3) = gm_u32(R(29) + 656);
-            BL(0x8078CD38u, Player1upColor__8dGameComFP12LytTextBox_ci_800B4730);
+            BL(0x8078CD38u, hle_Player1upColor__8dGameComFP12LytTextBox_ci);
             R(3) = R(31) + MC_LAYOUT;
             R(4) = R(27) + 3;
             R(5) = 0;

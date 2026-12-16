@@ -1697,30 +1697,30 @@ static void bg_flagCheck(GM_CTX) {
             R(4) = gm_u8(R(4) + 1);
             gm_set_u8(R(3) - 23305, (uint8_t)R(4));
             R(3) = gm_u32(SWITCHFLAGMNG_P);
-            BL(0x807B55B4u, get448__10dFlagMgr_cFUc_800E45E0);
+            BL(0x807B55B4u, hle_get448__10dFlagMgr_cFUc);
             R(0) = R(3) & 0xFFu;
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(4) = R(29) + 0x20000u;
                 R(3) = gm_u32(R(28) - 24456);
                 R(4) = gm_u8(R(4) - 23305);
-                BL(0x807B55CCu, get208__10dFlagMgr_cFUc_800E45B0);
+                BL(0x807B55CCu, hle_get208__10dFlagMgr_cFUc);
                 R(4) = R(29) + 0x20000u;
                 gm_set_u8(R(4) - 23306, (uint8_t)R(3));
                 R(4) = gm_u8(R(4) - 23305);
                 R(3) = gm_u32(R(28) - 24456);
-                BL(0x807B55E0u, get248__10dFlagMgr_cFUc_800E45C0);
+                BL(0x807B55E0u, hle_get248__10dFlagMgr_cFUc);
                 R(5) = R(29) + 0x20000u;
                 gm_set_u32(R(5) - 23404, R(4));
                 R(4) = gm_u8(R(5) - 23305);
                 gm_set_u32(R(5) - 23408, R(3));
                 R(3) = gm_u32(R(28) - 24456);
-                BL(0x807B55F8u, get8__10dFlagMgr_cFUc_800E4590);
+                BL(0x807B55F8u, hle_get8__10dFlagMgr_cFUc);
                 STFS(R(29) + AC_POS_Y, 1);
                 R(3) = R(29) + 0x20000u;
                 R(4) = gm_u8(R(3) - 23305);
                 R(3) = gm_u32(R(28) - 24456);
-                BL(0x807B560Cu, get108__10dFlagMgr_cFUc_800E45A0);
+                BL(0x807B560Cu, hle_get108__10dFlagMgr_cFUc);
                 F(0) = frsp(F(1));
                 R(4) = R(29) + 0x20000u;
                 LFS(2, R(29) + AC_POS_Y);
@@ -2595,7 +2595,7 @@ static void bg_executeState_Switch(GM_CTX) {
     LFS(2, R(6) - 23368);
     R(7) = gm_u32(R(6) - 23408);
     R(8) = gm_u32(R(6) - 23404);
-    BL(0x807B62E4u, setSpecial__10dFlagMgr_cFUcffUcUiUl_800E4550);
+    BL(0x807B62E4u, hle_setSpecial__10dFlagMgr_cFUcffUcUiUl);
 }
 
 /* 0x807B6300: daBGpolygon_c::initializeState_WaitAutoScroll (its StateID's, sinit) */

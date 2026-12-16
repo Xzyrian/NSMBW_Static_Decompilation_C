@@ -269,7 +269,7 @@ static void fi_calcPos(GM_CTX, gptr self) {
     LF(1, sp + 28); R(3) = sp + 28; LF(0, R(29) + FI_OFFSET); LF(2, sp + 32); FS(0, F(1) + F(0)); LF(1, sp + 36);
     stfs(base, sp + 28, F(0)); LF(0, R(29) + FI_OFFSET + 4); FS(0, F(2) + F(0)); stfs(base, sp + 32, F(0));
     LF(0, R(29) + FI_OFFSET + 8); FS(0, F(1) + F(0)); stfs(base, sp + 36, F(0));
-    BL(0x800B1B84u, getGlbPosToLyt__8dGameComFR7mVec3_c_800B33D0);
+    BL(0x800B1B84u, hle_getGlbPosToLyt__8dGameComFR7mVec3_c);
     LF(1, sp + 32); LF(2, sp + 28); R(3) = gm_u32(R(29) + FI_ROOT); LF(0, F_ZERO);
     stfs(base, R(3) + 44, F(2)); stfs(base, R(3) + 48, F(1));
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(2)); stfs(base, sp + 20, F(1)); stfs(base, sp + 24, F(0));
@@ -573,7 +573,7 @@ static uint32_t fm_create(GM_CTX, gptr self) {
 static uint32_t fm_execute(GM_CTX, gptr self) {
     I2_FN(0x80157060u);
     NV_R(30, self); R(3) = (uint32_t)-1;
-    BL(0x80157080u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x80157080u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) { R(3) = 1; return R(3); }
     NV_R(31, R(30) + FM_INFO);
     for (NV_R(30, 0);;) {

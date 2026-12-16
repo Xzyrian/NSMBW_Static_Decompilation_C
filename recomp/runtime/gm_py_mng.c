@@ -795,7 +795,7 @@ static void py_incCoin(GM_CTX, uint32_t p) {
             if (life) { R(3) = R(27); R(5) = R(29); R(4) = 1; ctx->lr = 0x800603CCu; py_addRest(GM_PASS, R(3), R(4), R(5)); }
             else {                              /* (flag 4 clear: the 1-up as points) */
                 R(3) = gm_u32(SCORE_MNG_P); R(5) = R(27); R(6) = R(28); R(4) = 8;
-                BL(0x800603B8u, fn_800e25a0__11dScoreMng_cFUlii_800E24B0);
+                BL(0x800603B8u, hle_fn_800e25a0__11dScoreMng_cFUlii);
             }
         }
         NV_R(27, R(27) + 1); NV_R(30, R(30) + 4);
@@ -1311,7 +1311,7 @@ static void py_createCourseInit(GM_CTX) {
         /* a random key per player (key[4] at sp + 24) ... */
         NV_FL(31, ldfs(base, F_KEY_BIAS)); NV_R(29, sp + 24);
         for (NV_R(28, 0);;) {
-            BL(0x8005F170u, rnd__8dGameComFv_800B2F00);                   /* (f1: 0..1) */
+            BL(0x8005F170u, hle_rnd__8dGameComFv);                   /* (f1: 0..1) */
             ctx->f[0].d = ctx->ps1[0] = frsp(ctx->f[31].d + ctx->f[1].d);
             NV_R(28, R(28) + 1);
             int more = CMPS(R(28), 4) < 0;
@@ -1423,6 +1423,16 @@ static void py_test_lives(void) {
     if (n <= 0) return;
     for (int i = 0; i < 4; i++) gm_set_u32(PY_REST + 4 * i, (uint32_t)n);
 }
+/* RT_TEST_POWERUP=<0-6> (a directed test, inert without the variable - dol-yoshi,
+   HANDOFF_dol-yoshi.md): player 1's character starts each stage area with that power-up
+   (mPlayerMode: 0 small, 1 Super, 2 Fire, 3 Mini, 4 Propeller, 5 Penguin, 6 Ice) - no input here
+   picks up a Fire or Ice Flower, so the fireballs and iceballs never ran. */
+static void py_test_powerup(void) {
+    static int mode = -2;
+    if (mode == -2) { const char *e = getenv("RT_TEST_POWERUP"); mode = e && *e ? atoi(e) : -1; }
+    if (mode < 0 || mode > 6) return;
+    gm_set_u32(PY_MODE + 4 * (gm_u32(PY_TYPE) & 3), (uint32_t)mode);
+}
 static void py_initStage(GM_CTX) {
     I2_FN(0x8005EB10u);
     gptr sp = FRAME_SP;
@@ -1430,6 +1440,7 @@ static void py_initStage(GM_CTX) {
     ctx->lr = 0x8005EB30u; py_checkCorrectCreateInfo(GM_PASS);
     py_test_yoshi();
     py_test_lives();
+    py_test_powerup();
     NV_R(31, 0); gm_set_u32(PY_NUM, 0); NV_R(27, 0); NV_R(29, PY_STAR_TIME);
     gm_set_u32(PY_CTRL_PLR_NO, 0); NV_R(28, PY_STAR_COUNT); gm_set_u8(PY_ACT_INFO, 0);
     for (;;) {

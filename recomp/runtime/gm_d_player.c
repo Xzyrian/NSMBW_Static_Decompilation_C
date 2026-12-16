@@ -897,7 +897,7 @@ static void py_initBcData(GM_CTX, gptr self) {
     I2_FN(0x801434E0u);
     NV_R(31, self);
     R(3) = self + AC_BC;
-    BL(0x801434FCu, init__5dBc_cFv_8006CFE0);
+    BL(0x801434FCu, hle_init__5dBc_cFv);
     R(3) = self; R(4) = 1;
     BL(0x80143508u, hle_fn_80142660);                                        /* (setBcData) */
     R(0) = 0;
@@ -1061,7 +1061,7 @@ static void py_isDrawingCarryFukidashi(GM_CTX, gptr self) {
     BL(0x80147B78u, hle_fn_80147A80);                                        /* (isDrawingFukidashi) */
     if (CMPS(R(3), 0) != 0) {
         R(3) = self + AC_BC;
-        BL(0x80147B88u, isFoot__5dBc_cFv_80070CB0);
+        BL(0x80147B88u, hle_isFoot__5dBc_cFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(self + PY_CARRY_ACTOR_ID);
             BL(0x80147B98u, hle_search__7fBase_cFUi);
@@ -1601,7 +1601,7 @@ static void py_checkSpinLiftUpRoofHeight(GM_CTX, gptr self) {
     R(0) = R(5) ^ 0x80000000u;
     R(5) = gm_u8(self + AC_LAYER);
     gm_set_u32(sp + 28, R(0));
-    BL(0x8012E3C8u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+    BL(0x8012E3C8u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
     if (CMPS(R(3), 0) != 0) {
         LDF(0, sp + 8);
         cr_fcmp(ctx, 0, F(31), F(0));
@@ -2012,7 +2012,7 @@ static void py_doDelete(GM_CTX, gptr self) {
         VCALL(0x80144AD4u, self, VT_IS_ITEM_KINOPIO);
         if (CMPS(R(3), 0) == 0) {
             R(3) = (uint32_t)(int8_t)gm_u8(self + AC_PLAYER_NO); R(4) = 1;
-            BL(0x80144AECu, FUN_800b37b0__8dGameComFii_800B37B0);
+            BL(0x80144AECu, hle_FUN_800b37b0__8dGameComFii);
         }
     }
     R(3) = self; BL(0x80144AF4u, hle_fn_80144B20);                          /* (setSceneChangeInfo) */

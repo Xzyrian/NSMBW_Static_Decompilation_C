@@ -828,10 +828,10 @@ static void en_IsNeedChasePlayer(GM_CTX) {
    rate, while wait-walking */
 static void en_IsRandomWalk(GM_CTX) {
     I2_FN(0x800F8D00u);
-    NV_R(29, R(3)); R(3) = RND_MAX; BL(0x800F8D24u, rndInt__8dGameComFUl_800B2EE0);
+    NV_R(29, R(3)); R(3) = RND_MAX; BL(0x800F8D24u, hle_rndInt__8dGameComFUl);
     NV_R(31, R(3)); NV_R(30, 0);
     while (CMPS(R(31), 0) >= 0) {
-        GM_LOOP(); R(3) = RND_MAX; BL(0x800F8D38u, rndInt__8dGameComFUl_800B2EE0); NV_R(30, R(3)); NV_R(31, R(31) - 1);
+        GM_LOOP(); R(3) = RND_MAX; BL(0x800F8D38u, hle_rndInt__8dGameComFUl); NV_R(30, R(3)); NV_R(31, R(31) - 1);
     }
     R(0) = gm_u32(R(29) + EN_PROC); NV_R(31, 0);
     if (CMPS(R(0), PROC_WAIT_WALK) == 0) {

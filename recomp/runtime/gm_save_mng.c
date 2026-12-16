@@ -340,7 +340,7 @@ static void sm_prepareSave(GM_CTX, gptr self) {
     gptr sp = gm_frame_sp;
     R(4) = (uint32_t)-1; SAVE_GAME(0x800E16ACu, self, R(4));
     NV_R(30, gm_u32(INFO_P)); NV_R(31, R(3));
-    BL(0x800E16B8u, fn_800B5400);
+    BL(0x800E16B8u, hle_fn_800B5400);
     R(4) = gm_u32(PY_SCORE); R(3) = R(31); BL(0x800E16C4u, hle_fn_800CE100);
     NV_R(25, PY_TYPE); NV_R(26, PY_MODE); NV_R(27, PY_REST); NV_R(28, PY_CREATE_ITEM); NV_R(29, PY_COIN);
     for (NV_R(23, 0);;) {                       /* (player i plays character mPlayerType[i]) */

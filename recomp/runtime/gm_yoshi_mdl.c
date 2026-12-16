@@ -494,7 +494,7 @@ static void ym_createMdl(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x800FE724u; ppc_call_indirect(ctx, base, ctx->ctr); }
     LFS(1, F_60);
-    BL(0x800FE72Cu, fn_800B2F10);
+    BL(0x800FE72Cu, hle_fn_800B2F10);
     LFS(0, F_3);
     FS(0, F(0) + F(1));
     FU(0) = fctiw_bits(F(0), 1);
@@ -627,7 +627,7 @@ static void ym_play(GM_CTX) {
         BL(0x800FE974u, hle_isEntryAnimationDone__Q23m3d11anmTexPat_cFv);
         if (CMPS(R(3), 0) != 0) {
             LFS(1, F_60);
-            BL(0x800FE984u, fn_800B2F10);
+            BL(0x800FE984u, hle_fn_800B2F10);
             LFS(0, F_3);
             R(3) = R(31) + YM_544;
             R(4) = 0;
@@ -1714,7 +1714,7 @@ static void ym_head(GM_CTX) {
             R(6) = 0;
             R(7) = 1;
             R(8) = 0;
-            BL(0x800FFCE0u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+            BL(0x800FFCE0u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
             if (CMPS(R(3), 0) != 0) {
                 LFS(0, sp + 8);
                 LFS(2, sp + 24);
@@ -1749,7 +1749,7 @@ static void ym_head(GM_CTX) {
                 STFS(sp + 12, 0);
                 STFS(sp + 16, 1);
                 STFS(sp + 20, 2);
-                BL(0x800FFD70u, fn_80152880);
+                BL(0x800FFD70u, hle_fn_80152880);
                 break;
             }
         }

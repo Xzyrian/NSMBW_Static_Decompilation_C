@@ -401,7 +401,7 @@ static void dm_goalStart(GM_CTX, gptr self) {
         if (p) {
             BL(0x8005BBACu, hle_fn_800510F0);
             R(5) = gm_u8(R(23) + PL_LINE); R(3) = R(23) + PL_POS; R(4) = ground; R(6) = 1; R(7) = (uint32_t)-1;
-            BL(0x8005BBC4u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+            BL(0x8005BBC4u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
             R(0) = gm_u8(R(23) + PL_LAYER);
             if (CMPU(R(0), 2) == 0) {
                 ctx->f[1].d = ctx->ps1[1] = ldfs(base, ground); ctx->f[0].d = ctx->ps1[0] = ldfs(base, F_GOAL_DROP_L);
@@ -643,7 +643,7 @@ static void dm_shootFirework(GM_CTX, gptr self) {
         BL(0x8005C390u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
         return;
     }
-    R(3) = 6; BL(0x8005C39Cu, rndInt__8dGameComFUl_800B2EE0);
+    R(3) = 6; BL(0x8005C39Cu, hle_rndInt__8dGameComFUl);
     R(0) = gm_u8(R(30) + DM_FW_COLOR); R(8) = FW_COLORS; R(5) = sp + 24; R(4) = 0;
     R(3) = R(0) + R(3); R(6) = 0; R(3) += 1; R(7) = 0;
     R(0) = (R(3) << 2) & 0xC; R(3) &= 3; gm_set_u8(R(30) + DM_FW_COLOR, (uint8_t)R(3));
@@ -1129,7 +1129,7 @@ static void dm_setCourseInList(GM_CTX, gptr self) {
             }
         }
         if (take) {
-            NV_R(24, R(24) + 1); R(3) = R(24); BL(0x8005D398u, rndInt__8dGameComFUl_800B2EE0);   /* (0 .. how many so far - 1) */
+            NV_R(24, R(24) + 1); R(3) = R(24); BL(0x8005D398u, hle_rndInt__8dGameComFUl);   /* (0 .. how many so far - 1) */
             dm_insert_move(GM_PASS, "daPyDemoMng_c::setCourseInList", rest, 3, 4, 9, 5, 5, 6);
             R(0) = R(3) << 2; gm_set_u32(R(21) + R(0), R(23));
         }
