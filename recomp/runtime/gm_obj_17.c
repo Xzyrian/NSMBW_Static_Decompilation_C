@@ -5098,7 +5098,7 @@ static void tkd_b1940(GM_CTX) {
     gm_set_u8(R(5) + 3018, (uint8_t)R(31));
     R(4) = gm_u32(R(4) - 24816);
     gm_set_u32(R(4) + 348, R(31));
-    BL(0x808B1978u, fn_8001CD20);
+    BL(0x808B1978u, hle_fn_8001CD20);
     gm_set_u32(R(30) + 864, R(31));
 }
 
@@ -5175,7 +5175,7 @@ static void tkd_b19b0(GM_CTX) {
         R(0) = 1;
         R(4) = gm_u32(R(4) - 23768);
         gm_set_u8(R(4) + 1100, (uint8_t)R(0));
-        BL(0x808B1A8Cu, GameMgrBossEndFunc_8001CDB0);
+        BL(0x808B1A8Cu, hle_GameMgrBossEndFunc);
         R(3) = gm_u32(R(31) + 864);
         R(0) = R(3) + 1;
         gm_set_u32(R(31) + 864, R(0));
@@ -5241,7 +5241,7 @@ static void tkd_b19b0(GM_CTX) {
             return;
         }
         R(4) = 0;
-        BL(0x808B1B58u, fn_8001CE60);
+        BL(0x808B1B58u, hle_fn_8001CE60);
         R(3) = gm_u32(R(31) + 864);
         R(0) = R(3) + 1;
         gm_set_u32(R(31) + 864, R(0));

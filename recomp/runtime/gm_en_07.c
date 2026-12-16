@@ -12511,7 +12511,7 @@ static void eh_12450(GM_CTX) {
     NV_R(31, EH_RO_0710);
     NV_R(30, R(3));
     LFS(1, R(31) + 128);
-    BL(0x80A12484u, fn_80024E80);
+    BL(0x80A12484u, hle_fn_80024E80);
     R(0) = gm_u32(R(30) + 2132);
     R(3) = R(31) + 8;
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
@@ -12597,7 +12597,7 @@ static void eh_125d0(GM_CTX) {
     LFS(1, F_4_790);
     R(5) = 1;
     NV_R(31, R(3));
-    BL(0x80A125FCu, fn_80024E80);
+    BL(0x80A125FCu, hle_fn_80024E80);
     R(3) = 0x80AD0000u;
     LFS(0, F_0_760);
     STFS(R(31) + AC_SPEED_X, 0);
@@ -12855,7 +12855,7 @@ static void eh_128a0(GM_CTX) {
             cr_fcmp(ctx, 0, F(1), F(31));
             if (CR_BIT(ctx, 0)) {
                 R(3) = R(29);
-                BL(0x80A12AA0u, fn_80024190);
+                BL(0x80A12AA0u, hle_fn_80024190);
                 R(12) = gm_u32(R(29) + FB_VTABLE);
                 R(3) = R(29);
                 R(12) = gm_u32(R(12) + 744);

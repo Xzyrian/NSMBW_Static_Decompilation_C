@@ -5799,7 +5799,7 @@ static void eb_create(GM_CTX) {
     gm_set_u32(R(31) + 1540, R(0));
     LFS(1, R(31) + AC_POS_Y);
     R(3) = R(31);
-    BL(0x809B8A54u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x809B8A54u, hle_blockInit__15daEnBlockMain_cFf);
     LFS(1, R(30) + 16);
     LFS(0, R(30) + 20);
     R(3) = D_80429D18;
@@ -5878,7 +5878,7 @@ static void eb_execute(GM_CTX) {
         BL(0x809B8B9Cu, hle_calc__9dBg_ctr_cFv);
     }
     R(3) = R(31);
-    BL(0x809B8BA4u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x809B8BA4u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(3) = R(31);
     R(4) = 0;
     BL(0x809B8BB0u, hle_checkZoneBoundaries__13dStageActor_cFUi);
@@ -6213,7 +6213,7 @@ static void eb_b90f0(GM_CTX) {
     int skip_3 = 0;
     if (CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x809B915Cu, fn_800223C0);
+        BL(0x809B915Cu, hle_fn_800223C0);
         if (CMPS(R(3), 0) != 0) {
             return;
         }
@@ -6227,7 +6227,7 @@ static void eb_b90f0(GM_CTX) {
     if (!skip_3) {
         if (CMPU(R(6), 0xEu) == 0) {
             R(4) = 3;
-            BL(0x809B9184u, fn_80021910);
+            BL(0x809B9184u, hle_fn_80021910);
             return;
         }
         if (CMPU(R(6), 0xAu) == 0) {
@@ -6275,7 +6275,7 @@ static void eb_b9220(GM_CTX) {
 
 /* 0x809B9230: a tail call to upMove_End__15daEnBlockMain_cFv (no StateID or vtable here refers to it) (by use) */
 static void eb_thunk_b9230(GM_CTX) {
-    upMove_End__15daEnBlockMain_cFv_80022E90(ctx, base); return;
+    hle_upMove_End__15daEnBlockMain_cFv(ctx, base); return;
 }
 
 /* 0x809B9240: not read further (by use): calls updateScale__15daEnBlockMain_cFb, UpdateObjectPosBasedOnSpeedValues_real; fields + 96, + 176, + 236, + 1584, + 2070 */
@@ -6294,7 +6294,7 @@ static void eb_b9240(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 0;
-    BL(0x809B9294u, updateScale__15daEnBlockMain_cFb_80022DC0);
+    BL(0x809B9294u, hle_updateScale__15daEnBlockMain_cFb);
     R(3) = R(30);
     BL(0x809B929Cu, hle_UpdateObjectPosBasedOnSpeedValues_real);
     LFS(1, R(30) + 1584);
@@ -6332,7 +6332,7 @@ static void eb_b9320(GM_CTX) {
 
 /* 0x809B9330: a tail call to downMove_End__15daEnBlockMain_cFv (no StateID or vtable here refers to it) (by use) */
 static void eb_thunk_b9330(GM_CTX) {
-    downMove_End__15daEnBlockMain_cFv_80022F70(ctx, base); return;
+    hle_downMove_End__15daEnBlockMain_cFv(ctx, base); return;
 }
 
 /* 0x809B9340: not read further (by use): calls updateScale__15daEnBlockMain_cFb, UpdateObjectPosBasedOnSpeedValues_real; fields + 96, + 176, + 236, + 1584, + 2070 */
@@ -6350,7 +6350,7 @@ static void eb_b9340(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 1;
-    BL(0x809B9390u, updateScale__15daEnBlockMain_cFb_80022DC0);
+    BL(0x809B9390u, hle_updateScale__15daEnBlockMain_cFb);
     R(3) = R(30);
     BL(0x809B9398u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     LFS(1, R(30) + 1584);

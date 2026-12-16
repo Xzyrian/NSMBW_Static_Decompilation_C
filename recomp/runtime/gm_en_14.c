@@ -1452,7 +1452,7 @@ static void rtb_create(GM_CTX) {
     STFS(R(3) + 208, 2);
     STFS(R(3) + 212, 0);
     R(3) = R(31);
-    BL(0x80A7AEB0u, blockInit__15daEnBlockMain_cFf_80021690);
+    BL(0x80A7AEB0u, hle_blockInit__15daEnBlockMain_cFf);
     LFS(4, RTB_RO_36C8);
     R(11) = 0x80020000u;
     LFS(3, RTB_RO_36D4);
@@ -1611,7 +1611,7 @@ static void rtb_execute(GM_CTX) {
     R(3) = R(31) + 1332;
     BL(0x80A7B10Cu, hle_calc__9dBg_ctr_cFv);
     R(3) = R(31);
-    BL(0x80A7B114u, blockUpdate__15daEnBlockMain_cFv_800217B0);
+    BL(0x80A7B114u, hle_blockUpdate__15daEnBlockMain_cFv);
     R(0) = gm_u32(R(31) + 1788);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -1685,7 +1685,7 @@ static void rtb_fB200(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x80A7B258u, blockResult__15daEnBlockMain_cFv_800212C0);
+        BL(0x80A7B258u, hle_blockResult__15daEnBlockMain_cFv);
         R(0) = R(3) & 0xFFu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
@@ -6917,7 +6917,7 @@ static void ptb_f0D40(GM_CTX) {
         gm_set_u32(sp + 64, R(6));
         gm_set_u8(sp + 69, R(0));
         gm_set_u8(sp + 70, R(0));
-        BL(0x80A80E08u, fn_80022810);
+        BL(0x80A80E08u, hle_fn_80022810);
         return;
     }
     LFS(2, sp + 8);
@@ -6941,7 +6941,7 @@ static void ptb_f0D40(GM_CTX) {
     gm_set_u8(sp + 44, R(7));
     gm_set_u8(sp + 45, R(7));
     gm_set_u8(sp + 46, R(0));
-    BL(0x80A80E64u, fn_80022B10);
+    BL(0x80A80E64u, hle_fn_80022B10);
 }
 
 /* 0x80A80E80: calledWhenUpMoveExecutes (vtable + 0x288) (daEnBlockMain_c's slot: calledWhenUpMoveExecutes) */
