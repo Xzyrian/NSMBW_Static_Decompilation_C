@@ -29415,7 +29415,7 @@ fn_80083EC0
 fn_80083EE0
 fn_80083FC0
 
-# track B (stage 6): lib-ut-math - nw4r ut (0x80228DD0-0x802331A0) and math (0x80237A60-0x80239E30), the functions not native yet: runtime/gm_nw4r_ut_math.c (158)
+# track B (stage 6): lib-ut-math - nw4r ut (0x80228DD0-0x802331A0) and math (0x80237A60-0x80239E30), the functions not native yet: runtime/gm_nw4r_ut_math.c (160)
 fn_80229240
 fn_802292E0
 fn_80229300
@@ -29574,3 +29574,5 @@ fn_80239380
 fn_802394E0
 fn_80239780
 fn_802399B0
+__ct__Q34nw4r2ut17TextWriterBase<w>Fv
+__dt__Q34nw4r2ut17TextWriterBase<w>Fv

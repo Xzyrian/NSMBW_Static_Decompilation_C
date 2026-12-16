@@ -60,6 +60,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define D_8042AC50                           0x8042AC50u /* (.sbss) */
 #define D_8042AC54                           0x8042AC54u /* (.sbss) */
 #define D_8042AC58                           0x8042AC58u /* (.sbss) */
+#define D_8042AC5C                           0x8042AC5Cu /* (.sbss) */
 #define STR_8042E420                         0x8042E420u /* "C0" */
 #define STR_8042E430                         0x8042E430u /* "C0" */
 #define STR_8042E450                         0x8042E450u /* "C0" */
@@ -4554,6 +4555,42 @@ static void utm_30760(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
+/* 0x80230780 nw4r::ut::TextWriterBase<w>::__ct: calls fn_8022C600; a 16-byte frame */
+static void utm_nw4r_ut_TextWriterBase_w____ct(GM_CTX) {
+    I2_FN(0x80230780u);
+    NV_R(31, R(3));
+    BL(0x80230798u, hle_fn_8022C600);
+    LFS(0, F_0_E44C);
+    R(5) = 4;
+    LFS(1, F_3_40282E38);
+    R(4) = 0;
+    R(0) = D_8042AC5C;
+    STFS(R(31) + 76, 1);
+    R(3) = R(31);
+    STFS(R(31) + 80, 0);
+    STFS(R(31) + 84, 0);
+    gm_set_u32(R(31) + 88, R(5));
+    gm_set_u32(R(31) + 92, R(4));
+    gm_set_u32(R(31) + 96, R(0));
+}
+
+/* 0x802307E0 nw4r::ut::TextWriterBase<w>::__dt: calls fn_8022C980, __dl__FPv; a 16-byte frame */
+static void utm_nw4r_ut_TextWriterBase_w____dt(GM_CTX) {
+    I2_FN(0x802307E0u);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    NV_R(31, R(4));
+    NV_R(30, R(3));
+    if (!CR_BIT(ctx, 2)) {
+        R(4) = 0;
+        BL(0x8023080Cu, hle_fn_8022C980);
+        if (CMPS(R(31), 0) > 0) {
+            R(3) = R(30);
+            BL(0x8023081Cu, __dl__FPv_802B9280);
+        }
+    }
+    R(3) = R(30);
+}
+
 /* 0x80230840: virtual calls; a 48-byte frame */
 static void utm_30840(GM_CTX) {
     I2_FN(0x80230840u);
@@ -6273,6 +6310,8 @@ GM_HLE_INT (fn_8022F960, A(0), 52) { utm_2f960(GM_PASS); }
 GM_HLE_INT (fn_8022FA70, A(0), 4) { utm_2fa70(GM_PASS); }
 GM_HLE_INT (fn_80230280, A(0), 4) { utm_30280(GM_PASS); }
 GM_HLE_INT (fn_80230760, A(0), 4) { utm_30760(GM_PASS); }
+GM_HLE_INT (__ct__Q34nw4r2ut17TextWriterBase_w_Fv, A(0), 100) { utm_nw4r_ut_TextWriterBase_w____ct(GM_PASS); }
+GM_HLE_INT (__dt__Q34nw4r2ut17TextWriterBase_w_Fv, A(0), 4) { utm_nw4r_ut_TextWriterBase_w____dt(GM_PASS); }
 GM_HLE_INT (fn_80230840, A(0), 88) { utm_30840(GM_PASS); }
 GM_HLE_INT (fn_80230950, A(0), 4) { utm_30950(GM_PASS); }
 GM_HLE_INT (fn_80230B60, A(0), 4) { utm_30b60(GM_PASS); }
