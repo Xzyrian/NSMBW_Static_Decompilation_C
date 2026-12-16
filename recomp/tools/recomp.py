@@ -548,7 +548,8 @@ class Recompiler:
         found = set()
         for a, s, n, _ in self.funcs:
             if n in self.hle:
-                self.body_ident[a] = f'orig_{n}'; self.ident[a] = f'hle_{n}'; found.add(n)
+                cn = re.sub(r'[^A-Za-z0-9_]', '_', n)   # (a name with characters C can't take, '<w>': as an identifier)
+                self.body_ident[a] = f'orig_{cn}'; self.ident[a] = f'hle_{cn}'; found.add(n)
         return self.hle - found
 
     def call(self, tgt):

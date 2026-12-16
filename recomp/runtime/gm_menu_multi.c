@@ -5579,7 +5579,7 @@ static void mcc_setup(GM_CTX) {
     R(12) = gm_u32(R(12) + 104);
     ctx->ctr = R(12);
     { ctx->lr = 0x8079E09Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
-    BL(0x8079E0A0u, fn_802B3300);
+    BL(0x8079E0A0u, hle_fn_802B3300);
     R(4) = R(31);
     R(5) = 0;
     BL(0x8079E0ACu, hle_ReplaceImage__Q34nw4r3lyt6TexMapFP10TPLPaletteUl);

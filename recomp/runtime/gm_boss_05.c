@@ -17485,7 +17485,7 @@ static void ebw_6c870(GM_CTX) {
         LFS(0, R(4) + 80);
         STFS(sp + 8, 1);
         STFS(sp + 12, 0);
-        BL(0x80B6CBB0u, fn_802AE3D0);
+        BL(0x80B6CBB0u, hle_fn_802AE3D0);
         LFS(1, sp + 48);
         R(3) = R(20);
         LFS(0, sp + 40);
