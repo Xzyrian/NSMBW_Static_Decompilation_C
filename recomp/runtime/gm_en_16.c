@@ -2598,7 +2598,7 @@ static void sb_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x80A9D344u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x80A9D344u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -2629,7 +2629,7 @@ static void sb_hitCallback_Star(GM_CTX) {
     R(5) = 0;
     BL(0x80A9D3CCu, hle_fn_80065B80);
     R(3) = R(31);
-    BL(0x80A9D3D4u, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+    BL(0x80A9D3D4u, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
     R(5) = R(3);
     R(3) = R(30);
     R(4) = R(31);
@@ -3512,14 +3512,14 @@ static void sb_setDeathInfo_Quake(GM_CTX) {
     R(5) = R(31) + 172;
     R(3) = gm_u32(D_80429F10);
     R(4) = gm_u32(R(3) + 340);
-    BL(0x80A9E160u, breakdownSE__11dEnemyMng_cFiRC7mVec3_c_800A7C60);
+    BL(0x80A9E160u, hle_breakdownSE__11dEnemyMng_cFiRC7mVec3_c);
     R(3) = gm_u32(D_80429F10);
     R(4) = 0;
-    BL(0x80A9E16Cu, incQuakeComboCount__11dEnemyMng_cFi_800A7C00);
+    BL(0x80A9E16Cu, hle_incQuakeComboCount__11dEnemyMng_cFi);
     R(4) = gm_u32(D_80429F10);
     R(3) = R(31) + 1296;
     R(4) = gm_u32(R(4) + 340);
-    BL(0x80A9E17Cu, getQuakeScore__10dEnCombo_cCFi_8009F6F0);
+    BL(0x80A9E17Cu, hle_getQuakeScore__10dEnCombo_cCFi);
     R(11) = SB_RO_4350;
     R(4) = gm_u32(SB_RO_4350);
     R(0) = gm_u32(SB_RO_436C);
@@ -4361,7 +4361,7 @@ static void sb_hitCallback_HipAttk(GM_CTX) {
 static void sb_hitCallback_Slip(GM_CTX) {
     I2_FN(0x80A9EF20u);
     R(4) = gm_u32(R(5) + 4);
-    BL(0x80A9EF34u, fn_80097B90);
+    BL(0x80A9EF34u, hle_fn_80097B90);
     R(3) = 1;
 }
 
@@ -6006,7 +6006,7 @@ static void sbe_finalizeState_DamageFall(GM_CTX) {
 
 /* 0x80AA0BF0: executeState_DamageFall (daEnSanboEl_c::StateID_DamageFall) */
 static void sbe_executeState_DamageFall(GM_CTX) {
-    dieFall_Execute__5dEn_cFv_800A1830(ctx, base); return;
+    hle_dieFall_Execute__5dEn_cFv(ctx, base); return;
 }
 
 /* 0x80AA0C00: initializeState_CriticalFall (daEnSanboEl_c::StateID_CriticalFall) */
@@ -8134,10 +8134,10 @@ static void sp2_f3560(GM_CTX) {
     gm_set_u8(R(3) + 4284, R(0));
     NV_R(29, R(3));
     R(3) = R(26);
-    BL(0x80AA358Cu, calcPlStarCnt__10dEnCombo_cFP8dActor_c_8009F630);
+    BL(0x80AA358Cu, hle_calcPlStarCnt__10dEnCombo_cFP8dActor_c);
     R(4) = R(3);
     R(3) = R(29) + 1296;
-    BL(0x80AA3598u, getComboScore__10dEnCombo_cFi_8009F710);
+    BL(0x80AA3598u, hle_getComboScore__10dEnCombo_cFi);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 8);
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 0)) {
@@ -9243,7 +9243,7 @@ static void sp2_Normal_VsEnHitCheck(GM_CTX) {
     R(3) = R(27);
     R(4) = R(28);
     R(5) = R(29);
-    BL(0x80AA46E4u, spriteCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C10);
+    BL(0x80AA46E4u, hle_spriteCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(11) = sp + 32;
 }
 
@@ -9378,7 +9378,7 @@ static void sp2_hitCallback_PenguinSlide(GM_CTX) {
             R(3) = R(29);
             R(4) = R(30);
             R(5) = R(31);
-            BL(0x80AA4920u, collisionCatA_PenguinMario__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009FCC0);
+            BL(0x80AA4920u, hle_collisionCatA_PenguinMario__5dEn_cFP13ActivePhysicsP13ActivePhysics);
             return;
         }
     }
@@ -10238,7 +10238,7 @@ static void sp2_initializeState_DieFumi(GM_CTX) {
     R(3) = R(31) + 3752;
     BL(0x80AA5700u, hle_release__9dBg_ctr_cFv);
     R(3) = R(31);
-    BL(0x80AA5708u, dieFumi_Begin__5dEn_cFv_800A1470);
+    BL(0x80AA5708u, hle_dieFumi_Begin__5dEn_cFv);
     R(3) = R(31);
     BL(0x80AA5710u, hle_fn_3_100A20);
 }
@@ -10258,7 +10258,7 @@ static void sp2_executeState_DieFumi(GM_CTX) {
     R(3) = R(3) + 1352;
     { ctx->lr = 0x80AA5768u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80AA5770u, dieFumi_Execute__5dEn_cFv_800A1600);
+    BL(0x80AA5770u, hle_dieFumi_Execute__5dEn_cFv);
 }
 
 /* 0x80AA5790: initializeState_DieFall (vtable + 0x178) */
@@ -10297,7 +10297,7 @@ static void sp2_executeState_DieFall(GM_CTX) {
     R(3) = R(3) + 1352;
     { ctx->lr = 0x80AA5838u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80AA5840u, dieFall_Execute__5dEn_cFv_800A1830);
+    BL(0x80AA5840u, hle_dieFall_Execute__5dEn_cFv);
 }
 
 /* 0x80AA5860: vf8 (vtable SP2_VTABLE1 + 0x8) */

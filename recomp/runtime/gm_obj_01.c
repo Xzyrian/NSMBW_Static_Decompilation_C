@@ -10312,7 +10312,7 @@ static void bhm_initializeState_Waki(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = R(31);
     R(3) = gm_u32(R(3) - 24816);
-    BL(0x807BF0B8u, fn_800A7640);
+    BL(0x807BF0B8u, hle_fn_800A7640);
     R(0) = gm_u32(R(31) + 976);
     R(3) = R(0) & 0xFFu;
     BL(0x807BF0C4u, hle_GetRail);

@@ -4187,7 +4187,7 @@ static void ebk_39380(GM_CTX) {
 static void ebk_preExecute(GM_CTX) {
     I2_FN(0x80B39580u);
     NV_R(31, R(3));
-    BL(0x80B39598u, fn_80098830);
+    BL(0x80B39598u, hle_fn_80098830);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -8441,7 +8441,7 @@ static void en_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(29, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80B3DF54u, fn_800983C0);
+        BL(0x80B3DF54u, hle_fn_800983C0);
         NV_R(30, 0);
         R(3) = EN_VTABLE;
         gm_set_u32(R(29) + 96, R(3));
@@ -9264,7 +9264,7 @@ static void en_postExecute(GM_CTX) {
     }
     R(3) = R(27);
     R(4) = R(28);
-    BL(0x80B3ECA4u, fn_80098900);
+    BL(0x80B3ECA4u, hle_fn_80098900);
     R(11) = sp + 32;
 }
 
@@ -14903,7 +14903,7 @@ static void en_449f0(GM_CTX) {
     I2_FN(0x80B449F0u);
     NV_R(31, 0);
     NV_R(30, R(3));
-    BL(0x80B44A10u, fn_80098AD0);
+    BL(0x80B44A10u, hle_fn_80098AD0);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u32(R(30) + 1900);
         if (CMPS(R(0), 0) == 0) {
@@ -14991,7 +14991,7 @@ static void en_dtor(GM_CTX) {
         BL(0x80B44B6Cu, hle___dt__Q23m3d5mdl_cFv);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80B44B78u, fn_800985B0);
+        BL(0x80B44B78u, hle_fn_800985B0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x80B44B88u, hle__Z17FreeFromGameHeap1Pv);

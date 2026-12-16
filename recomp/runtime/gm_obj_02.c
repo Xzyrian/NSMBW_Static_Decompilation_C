@@ -3342,7 +3342,7 @@ static void bjc_c43b0(GM_CTX) {
     NV_R(29, gm_u32(R(4) + 4));
     R(0) = ld16(base, (R(29) + 8));
     if (CMPU(R(0), 0x12Au) != 0) {
-        BL(0x807C451Cu, collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095950);
+        BL(0x807C451Cu, hle_collisionCallback__5dEn_cFP13ActivePhysicsP13ActivePhysics);
         return;
     }
     NV_R(30, gm_u32(R(3) + 4));
@@ -5012,7 +5012,7 @@ static void bjc_c6110(GM_CTX) {
 /* 0x807C6140: not read further (by use): calls fn_80097E50 */
 static void bjc_c6140(GM_CTX) {
     I2_FN(0x807C6140u);
-    BL(0x807C6150u, fn_80097E50);
+    BL(0x807C6150u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -9358,7 +9358,7 @@ static void bkp_effect_b090(GM_CTX) {
                             R(3) = R(30);
                             R(4) = R(27);
                             R(5) = 0;
-                            BL(0x807CB2A4u, fn_800A0B30);
+                            BL(0x807CB2A4u, hle_fn_800A0B30);
                         }
                     } else {
                         if (CMPU(R(0), 0x69u) == 0) {

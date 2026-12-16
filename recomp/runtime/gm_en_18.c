@@ -2434,7 +2434,7 @@ static void wpk_hitCallback_PenguinSlide(GM_CTX) {
     STFS(sp + 36, 2);
     STFS(sp + 40, 1);
     STFS(sp + 44, 0);
-    BL(0x80ABD944u, calcPlComboCnt__10dEnCombo_cFP8dActor_c_8009F690);
+    BL(0x80ABD944u, hle_calcPlComboCnt__10dEnCombo_cFP8dActor_c);
     LFS(2, sp + 36);
     R(5) = 1;
     LFS(3, sp + 32);
@@ -2472,7 +2472,7 @@ static void wpk_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x80ABD9F4u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x80ABD9F4u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -4593,7 +4593,7 @@ static void ww_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x80AC0104u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x80AC0104u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -5178,7 +5178,7 @@ static void ww_executeState_DieFall(GM_CTX) {
     R(0) = 1;
     gm_set_u8(R(31) + 1114, R(0));
     R(3) = R(31);
-    BL(0x80AC0B98u, dieFall_Execute__5dEn_cFv_800A1830);
+    BL(0x80AC0B98u, hle_dieFall_Execute__5dEn_cFv);
 }
 
 /* 0x80AC0BB0: initializeState_Walk (daEnWanWan_c::StateID_Walk) */
@@ -6260,7 +6260,7 @@ static void ww_eatIn(GM_CTX) {
 /* 0x80AC1D80: hitCallback_Fire (vtable WW_VTABLE0 (daEnWanWan_c) + 0x130) */
 static void ww_hitCallback_Fire(GM_CTX) {
     I2_FN(0x80AC1D80u);
-    BL(0x80AC1D90u, fn_80097E50);
+    BL(0x80AC1D90u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -9671,7 +9671,7 @@ static void wtp_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(29);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x80AC5F74u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x80AC5F74u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -9681,7 +9681,7 @@ static void wtp_hitCallback_YoshiHipAttk(GM_CTX) {
     NV_R(30, R(3));
     NV_R(31, gm_u32(R(5) + 4));
     R(4) = R(31);
-    BL(0x80AC5FB4u, fn_80096CA0);
+    BL(0x80AC5FB4u, hle_fn_80096CA0);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(3) = R(30);
     R(4) = R(31);

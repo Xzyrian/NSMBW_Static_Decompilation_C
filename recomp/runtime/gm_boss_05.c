@@ -5768,7 +5768,7 @@ static void ebm_5fd60(GM_CTX) {
 /* 0x80B5FDC0: not read further (by use): calls BowserDamageKill */
 static void ebm_5fdc0(GM_CTX) {
     I2_FN(0x80B5FDC0u);
-    BL(0x80B5FDD0u, BowserDamageKill_80098D80);
+    BL(0x80B5FDD0u, hle_BowserDamageKill);
     R(3) = 0x80430000u;
     R(0) = 2;
     R(3) = gm_u32(R(3) - 24816);

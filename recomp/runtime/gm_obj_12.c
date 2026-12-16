@@ -8213,7 +8213,7 @@ static void mgbs_65680(GM_CTX) {
     R(3) = R(3) + 1456;
     { ctx->lr = 0x808656A8u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x808656B0u, dieFall_Execute__5dEn_cFv_800A1830);
+    BL(0x808656B0u, hle_dieFall_Execute__5dEn_cFv);
 }
 
 /* 0x808656D0: a tail call to dieFumi_End__5dEn_cFv (no StateID or vtable here refers to it) (by use) */
@@ -10538,7 +10538,7 @@ static void mgwm_create(GM_CTX) {
 static void mgwm_preExecute(GM_CTX) {
     I2_FN(0x808683C0u);
     NV_R(31, R(3));
-    BL(0x808683D8u, beforeExecute__5dEn_cFv_80095240);
+    BL(0x808683D8u, hle_beforeExecute__5dEn_cFv);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;

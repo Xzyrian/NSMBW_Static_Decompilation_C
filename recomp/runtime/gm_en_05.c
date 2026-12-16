@@ -5169,7 +5169,7 @@ static void ec_eaa70(GM_CTX) {
     R(0) = R(0) & 0xFFFFu;
     if (CMPU(R(0), 0x3u) >= 0) {
         R(4) = gm_u32(R(3) + 1620);
-        BL(0x809EAAB0u, playEnemyDownComboSound__5dEn_cFPv_800A1C80);
+        BL(0x809EAAB0u, hle_playEnemyDownComboSound__5dEn_cFPv);
         R(3) = R(30);
         BL(0x809EAAB8u, hle_fn_3_47BD0);
         R(3) = R(30) + 328;
@@ -5226,21 +5226,21 @@ static void ec_eaa70(GM_CTX) {
 /* 0x809EAB90: daEnCrasher_c::hitCallback_Fire (vtable 0x80AE5548 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ec_hitCallback_Fire(GM_CTX) {
     I2_FN(0x809EAB90u);
-    BL(0x809EABA0u, collisionCat1_Fireball_E_Explosion__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A08D0);
+    BL(0x809EABA0u, hle_collisionCat1_Fireball_E_Explosion__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(3) = 1;
 }
 
 /* 0x809EABC0: daEnCrasher_c::hitCallback_Star (vtable 0x80AE5548 + 0x100; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ec_hitCallback_Star(GM_CTX) {
     I2_FN(0x809EABC0u);
-    BL(0x809EABD0u, collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009F840);
+    BL(0x809EABD0u, hle_collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(3) = 1;
 }
 
 /* 0x809EABF0: daEnCrasher_c::hitCallback_Large (vtable 0x80AE5548 + 0x108; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ec_hitCallback_Large(GM_CTX) {
     I2_FN(0x809EABF0u);
-    BL(0x809EAC00u, _vf108__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009FE40);
+    BL(0x809EAC00u, hle__vf108__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(3) = 1;
 }
 
@@ -5249,7 +5249,7 @@ static void ec_hitCallback_Shell(GM_CTX) {
     I2_FN(0x809EAC20u);
     R(0) = gm_u32(R(3) + 1644);
     if (CMPS(R(0), 0) == 0) {
-        BL(0x809EAC3Cu, collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0700);
+        BL(0x809EAC3Cu, hle_collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics);
         R(3) = 1;
     } else {
         R(3) = 0;
@@ -5259,21 +5259,21 @@ static void ec_hitCallback_Shell(GM_CTX) {
 /* 0x809EAC60: daEnCrasher_c::hitCallback_Slip (vtable 0x80AE5548 + 0x104; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ec_hitCallback_Slip(GM_CTX) {
     I2_FN(0x809EAC60u);
-    BL(0x809EAC70u, collisionCat5_Mario__5dEn_cFP13ActivePhysicsP13ActivePhysics_8009FB50);
+    BL(0x809EAC70u, hle_collisionCat5_Mario__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(3) = 1;
 }
 
 /* 0x809EAC90: daEnCrasher_c::hitCallback_HipAttk (vtable 0x80AE5548 + 0x118; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ec_hitCallback_HipAttk(GM_CTX) {
     I2_FN(0x809EAC90u);
-    BL(0x809EACA0u, collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0150);
+    BL(0x809EACA0u, hle_collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(3) = 1;
 }
 
 /* 0x809EACC0: daEnCrasher_c::hitCallback_YoshiHipAttk (vtable 0x80AE5548 + 0x11C; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ec_hitCallback_YoshiHipAttk(GM_CTX) {
     I2_FN(0x809EACC0u);
-    BL(0x809EACD0u, collisionCat7_GroundPoundYoshi__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A02D0);
+    BL(0x809EACD0u, hle_collisionCat7_GroundPoundYoshi__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     R(3) = 1;
 }
 
@@ -5287,7 +5287,7 @@ static void ec_setEatSpitOut(GM_CTX) {
     I2_FN(0x809EAD00u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x809EAD18u, _vf8C__5dEn_cFPv_80097D30);
+    BL(0x809EAD18u, hle__vf8C__5dEn_cFPv);
     R(4) = 0x80AD0000u;
     R(3) = R(31);
     LFS(0, F_20);
@@ -6007,7 +6007,7 @@ static void ec_executeState_Walk(GM_CTX) {
     LFS(1, R(29) + 340);
     R(3) = R(30);
     LFS(2, R(29) + 320);
-    BL(0x809EB92Cu, CheckIfPlayerBelow__5dEn_cFff_800978C0);
+    BL(0x809EB92Cu, hle_CheckIfPlayerBelow__5dEn_cFff);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(30) + 916);
         R(3) = R(30) + 916;
@@ -6273,7 +6273,7 @@ static void ec_executeState_Wait(GM_CTX) {
                         LFS(1, R(30) + 340);
                         R(3) = R(31);
                         LFS(2, R(30) + 320);
-                        BL(0x809EBD84u, CheckIfPlayerBelow__5dEn_cFff_800978C0);
+                        BL(0x809EBD84u, hle_CheckIfPlayerBelow__5dEn_cFff);
                         if (CMPS(R(3), 0) != 0) {
                             R(3) = R(31);
                             R(4) = R(31) + AC_POS_X;
@@ -6318,7 +6318,7 @@ static void ec_executeState_Wait(GM_CTX) {
                             LFS(1, R(30) + 340);
                             R(3) = R(31);
                             LFS(2, R(30) + 320);
-                            BL(0x809EBE24u, CheckIfPlayerBelow__5dEn_cFff_800978C0);
+                            BL(0x809EBE24u, hle_CheckIfPlayerBelow__5dEn_cFff);
                             if (CMPS(R(3), 0) != 0) {
                                 R(3) = R(31);
                                 R(4) = R(31) + AC_POS_X;
@@ -6627,7 +6627,7 @@ static void ec_executeState_AttackWalk(GM_CTX) {
         LFS(1, R(31) + 340);
         R(3) = R(29);
         LFS(2, R(31) + 320);
-        BL(0x809EC328u, CheckIfPlayerBelow__5dEn_cFff_800978C0);
+        BL(0x809EC328u, hle_CheckIfPlayerBelow__5dEn_cFff);
         if (CMPS(R(3), 0) == 0) {
             R(12) = gm_u32(R(29) + 916);
             R(3) = R(29) + 916;
@@ -7808,7 +7808,7 @@ static void enc_Normal_VsPlHitCheck(GM_CTX) {
         R(3) = R(25);
         R(4) = R(29);
         R(5) = 1;
-        BL(0x809EDABCu, killByDieFall__5dEn_cFP13dStageActor_c_800A1190);
+        BL(0x809EDABCu, hle_killByDieFall__5dEn_cFP13dStageActor_c);
     }
     R(11) = sp + 80;
 }
@@ -7854,14 +7854,14 @@ static void enc_Normal_VsYoshiHitCheck(GM_CTX) {
         R(3) = R(27);
         R(4) = R(28);
         R(5) = R(29);
-        BL(0x809EDB88u, yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics_80095C80);
+        BL(0x809EDB88u, hle_yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics);
         R(11) = sp + 32;
         return;
     }
     if (CMPS(R(3), 1) == 0) {
         R(3) = R(27);
         R(4) = R(31);
-        BL(0x809EDBA0u, fn_800A0FB0);
+        BL(0x809EDBA0u, hle_fn_800A0FB0);
     }
     R(11) = sp + 32;
 }
@@ -8762,7 +8762,7 @@ static void enc_initializeState_DieFumi(GM_CTX) {
     NV_R(31, R(3));
     BL(0x809EEB2Cu, hle_fn_3_4AFC0);
     R(3) = R(31);
-    BL(0x809EEB34u, dieFumi_Begin__5dEn_cFv_800A1470);
+    BL(0x809EEB34u, hle_dieFumi_Begin__5dEn_cFv);
     R(0) = 21;
     gm_set_u32(R(31) + 1484, R(0));
 }
@@ -10274,7 +10274,7 @@ static void eldf_f0ac0(GM_CTX) {
 /* 0x809F0B80: not read further (by use): calls fn_800962A0 */
 static void eldf_f0b80(GM_CTX) {
     R(4) = R(3) + AC_POS_X;
-    fn_800962A0(ctx, base); return;
+    hle_fn_800962A0(ctx, base); return;
 }
 
 /* 0x809F0B90: not read further (by use): no calls */
@@ -10728,7 +10728,7 @@ static void erdf_f1620(GM_CTX) {
 static void erdf_f16e0(GM_CTX) {
     I2_FN(0x809F16E0u);
     R(4) = R(3) + AC_POS_X;
-    BL(0x809F16F4u, fn_800962A0);
+    BL(0x809F16F4u, hle_fn_800962A0);
     R(3) = R(3) ^ 0x1u;
 }
 

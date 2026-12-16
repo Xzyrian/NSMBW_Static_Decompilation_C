@@ -614,7 +614,7 @@ static void ok_preExecute(GM_CTX) {
     NV_R(30, OK_PROFILE);
     NV_R(29, OK_BSS_D688);
     NV_R(28, R(3));
-    BL(0x8087CE8Cu, beforeExecute__5dEn_cFv_80095240);
+    BL(0x8087CE8Cu, hle_beforeExecute__5dEn_cFv);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;

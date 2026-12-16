@@ -1675,7 +1675,7 @@ static void ls_execute(GM_CTX) {
         R(3) = gm_u32(ENEMYMNG_P);
         gm_set_u32(R(3) + 312, R(0));
         R(3) = gm_u32(ENEMYMNG_P);
-        BL(0x80830848u, fn_800A7D30);
+        BL(0x80830848u, hle_fn_800A7D30);
         R(4) = gm_u32(R(31) - 24816);
         R(3) = gm_u32(R(4) + 372);
         if (CMPS(R(3), 0) > 0) {

@@ -2579,7 +2579,7 @@ static void st_createActors(GM_CTX) {
     BL(0x8092608Cu, hle_fn_80066490);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24816);
-    BL(0x80926098u, fn_800A7450);
+    BL(0x80926098u, hle_fn_800A7450);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24928);
     BL(0x809260A4u, hle_fn_8008ECC0);

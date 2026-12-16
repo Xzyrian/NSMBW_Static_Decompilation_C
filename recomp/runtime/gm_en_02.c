@@ -856,7 +856,7 @@ static void ebh_Normal_VsPlHitCheck(GM_CTX) {
         { ctx->lr = 0x809B29FCu; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(31);
         R(4) = R(30);
-        BL(0x809B2A08u, fn_80096CA0);
+        BL(0x809B2A08u, hle_fn_80096CA0);
         R(3) = R(30);
         NV_R(30, 10);
         R(12) = gm_u32(R(3) + 96);
@@ -954,7 +954,7 @@ static void ebh_Normal_VsYoshiHitCheck(GM_CTX) {
         { ctx->lr = 0x809B2BB4u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(28);
         R(4) = R(31);
-        BL(0x809B2BC0u, fn_80096D00);
+        BL(0x809B2BC0u, hle_fn_80096D00);
         R(3) = R(31);
         NV_R(31, 10);
         R(12) = gm_u32(R(3) + 96);
@@ -1816,7 +1816,7 @@ static void ebh_hitCallback_Ice(GM_CTX) {
 /* 0x809B3A90: daEnBigHanachan_c::hitCallback_Fire (vtable 0x80AD7F18 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ebh_hitCallback_Fire(GM_CTX) {
     I2_FN(0x809B3A90u);
-    BL(0x809B3AA0u, fn_80097E50);
+    BL(0x809B3AA0u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -2565,7 +2565,7 @@ static void ebi_hitCallback_Shell(GM_CTX) {
         BL(0x809B4AE4u, hle_fn_2_545E0);
         R(3) = 0;
     } else {
-        BL(0x809B4AF0u, collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics_800A0700);
+        BL(0x809B4AF0u, hle_collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics);
     }
 }
 
@@ -5555,7 +5555,7 @@ static void ebt_hitCallback_Ice(GM_CTX) {
 /* 0x809B8260: daEnBigTogetekkyu_c::hitCallback_Fire (vtable 0x80AD8D20 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ebt_hitCallback_Fire(GM_CTX) {
     I2_FN(0x809B8260u);
-    BL(0x809B8270u, fn_80097E50);
+    BL(0x809B8270u, hle_fn_80097E50);
     R(3) = 1;
 }
 
@@ -6977,7 +6977,7 @@ static void ebl_hitCallback_Ice(GM_CTX) {
 /* 0x809BA1A0: daEnBigpileLeft_c::hitCallback_Fire (vtable 0x80AD95D8 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void ebl_hitCallback_Fire(GM_CTX) {
     I2_FN(0x809BA1A0u);
-    BL(0x809BA1B0u, fn_80097E50);
+    BL(0x809BA1B0u, hle_fn_80097E50);
     R(3) = 0;
 }
 
@@ -8191,7 +8191,7 @@ static void emb_EtcDamageCheck(GM_CTX) {
 /* 0x809BB630: daEnMortonBigPile_c::hitCallback_Fire (vtable 0x80ADA0C8 + 0x130; the slot's name from NSMBW-Decomp's dEn_c) */
 static void emb_hitCallback_Fire(GM_CTX) {
     I2_FN(0x809BB630u);
-    BL(0x809BB640u, fn_80097E50);
+    BL(0x809BB640u, hle_fn_80097E50);
     R(3) = 1;
 }
 

@@ -2860,7 +2860,7 @@ static void ebci_noop_1f8a0(GM_CTX) {
 /* 0x80B1F8B0: not read further (by use): calls HandlesOverallScale */
 static void ebci_1f8b0(GM_CTX) {
     R(3) = R(3) + 1124;
-    HandlesOverallScale_8009EA50(ctx, base); return;
+    hle_HandlesOverallScale(ctx, base); return;
 }
 
 /* 0x80B1F8C0: (empty; no StateID or vtable here refers to it) (by use) */

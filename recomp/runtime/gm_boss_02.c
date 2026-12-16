@@ -435,7 +435,7 @@ static void ebcl_create(GM_CTX) {
     STFS(R(3) + 4376, 2);
     STFS(R(3) + 4380, 1);
     STFS(R(3) + 4384, 0);
-    fn_80098660(ctx, base); return;
+    hle_fn_80098660(ctx, base); return;
 }
 
 /* 0x80B26DD0: not read further (by use): calls fn_4_3D640, ebcl_27050, ebcl_271f0, ebcl_27270; fields + 288, + 3740, + 4424 */
