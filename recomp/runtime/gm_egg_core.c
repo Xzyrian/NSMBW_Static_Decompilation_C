@@ -5583,7 +5583,7 @@ static void egg_c83d0(GM_CTX) {
     R(3) = R(31);
 }
 
-/* ================================================================== AssignAnmScnToLightInfo */
+/* ================================================================== EGG::LightManager / LightObj (after the free function AssignAnmScnToLightInfo, by address) */
 
 /* 0x802C9310: calls fn_802C9840; a 48-byte frame */
 static void egg_c9310(GM_CTX) {
@@ -11829,12 +11829,12 @@ static const gm_test_t egg_tests[] = {
     GM_TEST(fn_802BDB70, 0, "ii"), GM_TEST(fn_802BE140, 0, "i"), GM_TEST(fn_802BE160, 0, "i"),
     GM_TEST(fn_802BE180, 0, "i"), GM_TEST(fn_802BE1A0, 0, "i"), GM_TEST(fn_802BE1C0, 0, "i"),
     GM_TEST(fn_802BE800, 0, "i"), GM_TEST(fn_802BE9F0, 0, "!i"), GM_TEST(fn_802BEC60, 0, "!"),
-    GM_TEST(fn_802BECC0, 0, "!"), GM_TEST(fn_802BECD0, 0, "!ii"), GM_TEST(fn_802BED00, 0, "!i"),
-    GM_TEST(fn_802BF710, 0, "!"), GM_TEST(fn_802BF720, 0, "!iii"), GM_TEST(fn_802BF760, 0, "!iii"),
+    GM_TEST(fn_802BECC0, 0, "!"), GM_TEST(fn_802BECD0, 0, "!iP"), GM_TEST(fn_802BED00, 0, "!i"),
+    GM_TEST(fn_802BF710, 0, "!"), GM_TEST(fn_802BF720, 0, "!iPP"), GM_TEST(fn_802BF760, 0, "!iPP"),
     GM_TEST(fn_802BF7E0, 0, "!"), GM_TEST(fn_802BF9B0, 0, ""), GM_TEST(fn_802BF9C0, 0, ""),
-    GM_TEST(fn_802BFD30, 0, "!"), GM_TEST(fn_802BFD40, 0, "!iii"), GM_TEST(fn_802BFEF0, 0, "!"),
+    GM_TEST(fn_802BFD30, 0, "!"), GM_TEST(fn_802BFD40, 0, "!iPP"), GM_TEST(fn_802BFEF0, 0, "!"),
     GM_TEST(fn_802BFF00, 0, "!"), GM_TEST(fn_802BFF10, 0, "!"), GM_TEST(fn_802BFF20, 0, "!"),
-    GM_TEST(fn_802C17D0, 0, "!"), GM_TEST(fn_802C51D0, 0, "i"), GM_TEST(fn_802C6020, 0, "!"),
+    GM_TEST(fn_802C17D0, 0, "!"), GM_TEST(fn_802C51D0, 0, "P"), GM_TEST(fn_802C6020, 0, "!"),
     GM_TEST(fn_802C6030, 0, "!"), GM_TEST(fn_802C61D0, 0, "i"), GM_TEST(fn_802C6530, 0, "!"),
     GM_TEST(fn_802C68C0, 0, ""), GM_TEST(fn_802C9810, 0, ""), GM_TEST(fn_802C9A00, 0, "!"),
     GM_TEST(fn_802C9A10, 0, "!"), GM_TEST(fn_802C9A20, 0, "!"), GM_TEST(fn_802CB3F0, 0, "!"),
@@ -11842,13 +11842,13 @@ static const gm_test_t egg_tests[] = {
     GM_TEST(fn_802CDB40, 0, "!"), GM_TEST(fn_802CDB50, 0, "!"), GM_TEST(fn_802CE6F0, 0, "!ii"),
     GM_TEST(fn_802CE840, 0, "!"), GM_TEST(fn_802D1280, 0, "iii"), GM_TEST(fn_802D12B0, 0, ""),
     GM_TEST(fn_802D6630, 0, "!"), GM_TEST(fn_802D78D0, 0, "!ii"), GM_TEST(fn_802D78F0, 0, "!ii"),
-    GM_TEST(fn_802D7900, 0, "!ii"), GM_TEST(setScale__Q23EGG6EffectFRCQ34nw4r4math4VEC3, 0, "i"),
-    GM_TEST(fn_802D94E0, 0, "i"), GM_TEST(fn_802D9770, 0, ""), GM_TEST(fn_802D98B0, 0, "i"),
+    GM_TEST(fn_802D7900, 0, "!ii"), GM_TEST(setScale__Q23EGG6EffectFRCQ34nw4r4math4VEC3, 0, "P"),
+    GM_TEST(fn_802D94E0, 0, "i"), GM_TEST(fn_802D9770, 0, ""), GM_TEST(fn_802D98B0, 0, "P"),
     GM_TEST(fn_802D9A80, 0, ""), GM_TEST(fn_802D9AA0, 0, ""), GM_TEST(fn_802D9AC0, 0, ""),
     GM_TEST(fn_802D9BF0, 0, ""), GM_TEST(fn_802D9C10, 0, ""), GM_TEST(fn_802D9C30, 0, ""),
     GM_TEST(fn_802D9D60, 0, ""), GM_TEST(fn_802D9D80, 0, ""), GM_TEST(fn_802D9DA0, 0, ""),
     GM_TEST(fn_802D9ED0, 0, ""), GM_TEST(fn_802D9EF0, 0, ""), GM_TEST(fn_802D9F10, 0, ""),
-    GM_TEST(fn_802DAF10, 0, "ii"), GM_TEST(fn_802DB910, 0, "i"), GM_TEST(fn_802DBC90, 0, ""),
+    GM_TEST(fn_802DAF10, 0, "Pi"), GM_TEST(fn_802DB910, 0, "P"), GM_TEST(fn_802DBC90, 0, ""),
     GM_TEST(fn_802DBCE0, 0, ""), GM_TEST(fn_802DBD40, 0, ""), GM_TEST(fn_802DBD90, 0, ""),
     GM_TEST(fn_802DBDE0, 0, ""), GM_TEST(fn_802DBE30, 0, ""), GM_TEST(fn_802DBE90, 0, ""),
     GM_TEST(fn_802DBEF0, 0, ""), GM_TEST(fn_802DBF50, 0, ""), GM_TEST(fn_802DBFB0, 0, "!i"),
