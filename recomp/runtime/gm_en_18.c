@@ -7298,7 +7298,7 @@ static void wwp_f3180(GM_CTX) {
     R(3) = gm_u32(D_80429EE8);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80AC31BCu, fn_80092AD0);
+    BL(0x80AC31BCu, hle_fn_80092AD0);
 }
 
 /* 0x80AC31D0: initializeState_Wait (daEnWanPile_c::StateID_Wait) */

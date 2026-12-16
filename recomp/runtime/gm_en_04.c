@@ -509,7 +509,7 @@ static void en_create(GM_CTX) {
     R(5) = R(30) | R(0);
     R(6) = (int8_t)R(29);
     R(3) = gm_u32(R(3) - 24856);
-    BL(0x809D0324u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+    BL(0x809D0324u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
     R(11) = sp + 32;
     R(3) = 1;
 }

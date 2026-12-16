@@ -3181,7 +3181,7 @@ static void dactor_yoganSplashEffect(GM_CTX) {
     STFS(R(1) + 16, 4);
     STFS(R(1) + 20, 4);
     STFS(R(1) + 24, 4);
-    BL(0x80065E38u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80065E38u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
     R(3) = R(1) + 8;
     R(4) = R(1) + 40;
@@ -3233,7 +3233,7 @@ static void dactor_poisonSplashEffect(GM_CTX) {
     STFS(R(1) + 16, 3);
     STFS(R(1) + 20, 3);
     STFS(R(1) + 24, 3);
-    BL(0x80065F38u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80065F38u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
     R(4) = R(30);
     R(3) = R(1) + 8;

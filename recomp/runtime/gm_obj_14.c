@@ -2332,7 +2332,7 @@ static void ok_initializeState_Crash(GM_CTX) {
         }
     }
     R(6) = -1;
-    BL(0x8087E9E4u, fn_80092830);
+    BL(0x8087E9E4u, hle_fn_80092830);
     R(0) = gm_u32(sp + 16);
     R(3) = sp + 36;
     R(4) = R(30) + 1348;

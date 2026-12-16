@@ -4303,7 +4303,7 @@ static void pb_executeState_Throw(GM_CTX) {
             STFS(sp + 64, 0);
             STFS(sp + 68, 0);
             STFS(sp + 72, 0);
-            BL(0x808929F4u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x808929F4u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             R(4) = 0x80430000u;
             R(3) = sp + 32;
             NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -4355,7 +4355,7 @@ static void pb_executeState_Throw(GM_CTX) {
                 R(5) = R(0) | 0x7u;
                 STFS(sp + 56, 0);
                 STFS(sp + 60, 0);
-                BL(0x80892AC4u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+                BL(0x80892AC4u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
                 R(4) = 0x80430000u;
                 R(3) = sp + 24;
                 NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -4394,7 +4394,7 @@ static void pb_executeState_Throw(GM_CTX) {
                     R(5) = R(0) | 0x5u;
                     STFS(sp + 44, 0);
                     STFS(sp + 48, 0);
-                    BL(0x80892B64u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+                    BL(0x80892B64u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
                     R(4) = 0x80430000u;
                     R(3) = sp + 16;
                     NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));

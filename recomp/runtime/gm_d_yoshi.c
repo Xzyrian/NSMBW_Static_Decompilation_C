@@ -849,7 +849,7 @@ static void yo_40D70(GM_CTX) {
 /* 0x80040D80: (by use): calls fn_800944F0 */
 static void yo_40D80(GM_CTX) {
     R(3) = R(3) + 172;
-    fn_800944F0(ctx, base);
+    hle_fn_800944F0(ctx, base);
 }
 /* 0x80040D90: daFireBall_Base_c::draw() */
 static void yo_fb_draw(GM_CTX) {
@@ -919,7 +919,7 @@ static void yo_40EC0(GM_CTX) {
     NV_R(31, R(3));
     R(3) = STR_WM_MR_FIREBALL_HIT;
     R(5) = R(31) + AC_POS;
-    BL(0x80040EF0u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+    BL(0x80040EF0u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(0) = 1;
     gm_set_u32(R(31) + 1032, R(0));
 }
@@ -998,7 +998,7 @@ static void yo_41000(GM_CTX) {
     R(5) = R(31) | 0x2u;
     STFS(sp + 32, 0);
     STFS(sp + 36, 0);
-    BL(0x8004108Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x8004108Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     LFS(0, F_1);
     R(4) = sp + 40;
     STFS(sp + 16, 0);
@@ -1008,7 +1008,7 @@ static void yo_41000(GM_CTX) {
     STFS(sp + 20, 0);
     R(6) = -1;
     STFS(sp + 24, 0);
-    BL(0x800410B4u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x800410B4u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 8;
     LFS(1, R(30) + 172);
@@ -1052,7 +1052,7 @@ static void yo_410F0(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x80041188u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80041188u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 18;
     LFS(1, R(30) + 172);
@@ -1096,7 +1096,7 @@ static void yo_411D0(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x80041268u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80041268u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 25;
     LFS(1, R(30) + 172);
@@ -1618,7 +1618,7 @@ static void yo_1A680(GM_CTX) {
         R(7) = 0;
         STFS(sp + 28, 2);
         STFS(sp + 32, 0);
-        BL(0x8011A730u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+        BL(0x8011A730u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
         R(3) = sp + 16;
         R(4) = R(30) + 172;
@@ -1756,7 +1756,7 @@ static void yo_1A970(GM_CTX) {
     R(6) = -1;
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x8011AA1Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x8011AA1Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 8;
     LFS(1, R(30) + 172);
@@ -2533,7 +2533,7 @@ static void yo_ice_bgCheck(GM_CTX) {
 /* 0x80123A00: void daIceBall_c::setDeleteEffect() */
 static void yo_ice_setDeleteEffect(GM_CTX) {
     R(3) = R(3) + AC_POS;
-    SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c_800943B0(ctx, base);
+    hle_SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c(ctx, base);
 }
 /* 0x80123A10: static void daIceBall_c::ccCallback_Iceball(dCc_c *self, dCc_c *other) */
 static void yo_ice_ccCallback(GM_CTX) {
@@ -2790,7 +2790,7 @@ static void yo_ice_waterSplash(GM_CTX) {
     R(6) = -1;
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x80123F00u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80123F00u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 8;
     LFS(1, sp + 28);
@@ -2830,7 +2830,7 @@ static void yo_ice_yoganSplash(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x80123FBCu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80123FBCu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 18;
     LFS(1, sp + 40);
@@ -2870,7 +2870,7 @@ static void yo_ice_poisonSplash(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x8012407Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x8012407Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(3) = gm_u32(DBG_C_M_BG_P);
     R(4) = 25;
     LFS(1, sp + 40);
@@ -2903,7 +2903,7 @@ static void yo_ice_executeState_FireMove(GM_CTX) {
     const gptr sp = gm_frame_sp;
     NV_R(30, R(3));
     R(3) = R(3) + AC_POS;
-    BL(0x80124120u, SetIceBallEffect__15EffectManager_cFP7mVec3_c_80094560);
+    BL(0x80124120u, hle_SetIceBallEffect__15EffectManager_cFP7mVec3_c);
     if (CMPS(R(0) = gm_u32(R(30) + ICE_ALIVE_TIMER), 0) != 0
         && (ADDIC(0, 0, -1), gm_set_u32(R(30) + ICE_ALIVE_TIMER, R(0)), CMPS(R(0), 0) == 0)) {
         R(0) = gm_u8(R(30) + AC_PLAYER_NO);
@@ -3027,7 +3027,7 @@ static void yo_ice_executeState_Move(GM_CTX) {
     const gptr sp = gm_frame_sp;
     NV_R(30, R(3));
     R(3) = R(3) + AC_POS;
-    BL(0x80124360u, SetIceBallEffect__15EffectManager_cFP7mVec3_c_80094560);
+    BL(0x80124360u, hle_SetIceBallEffect__15EffectManager_cFP7mVec3_c);
     if (CMPS(R(0) = gm_u32(R(30) + ICE_ALIVE_TIMER), 0) != 0
         && (ADDIC(0, 0, -1), gm_set_u32(R(30) + ICE_ALIVE_TIMER, R(0)), CMPS(R(0), 0) == 0)) {
         R(0) = gm_u8(R(30) + AC_PLAYER_NO);
@@ -3112,7 +3112,7 @@ static void yo_ice_executeState_EatIn(GM_CTX) {
     I2_FN(0x801244D0u);
     NV_R(31, R(3));
     R(3) = R(3) + AC_POS;
-    BL(0x801244ECu, SetIceBallEffect__15EffectManager_cFP7mVec3_c_80094560);
+    BL(0x801244ECu, hle_SetIceBallEffect__15EffectManager_cFP7mVec3_c);
     if (CMPU(R(0) = gm_u8(R(31) + AC_EAT_STATE), 2) == 0) {
         R(12) = gm_u32(R(31) + ICE_STATE_MGR);
         R(3) = R(31) + ICE_STATE_MGR;

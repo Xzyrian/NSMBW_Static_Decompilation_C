@@ -3349,7 +3349,7 @@ static void ice_effect_1270(GM_CTX) {
     R(3) = gm_u32(EFFACTORMNG_P);
     R(4) = sp + 24;
     R(6) = -1;
-    BL(0x808013B0u, fn_80092720);
+    BL(0x808013B0u, hle_fn_80092720);
     R(3) = R(29);
     R(4) = 1;
     BL(0x808013BCu, hle_Delete__13dStageActor_cFUc);
@@ -6543,7 +6543,7 @@ static void jca_build(GM_CTX) {
 
 /* 0x80804EB0: a state interface (nothing else in its vtable)'s destructor (this, flags; vtable 0x8095E484) (by use) */
 static void jca_stateIfE484_dtor(GM_CTX) {
-    fn_800A2BF0(ctx, base); return;
+    hle_fn_800A2BF0(ctx, base); return;
 }
 
 /* 0x80804EC0: (empty; no StateID or vtable here refers to it) (by use) */
@@ -6555,7 +6555,7 @@ static void jca_noop_4ec0(GM_CTX) {
 static void jca_ctor(GM_CTX) {
     I2_FN(0x80804ED0u);
     NV_R(31, R(3));
-    BL(0x80804EE8u, fn_800A2D20);
+    BL(0x80804EE8u, hle_fn_800A2D20);
     R(3) = R(31);
     R(4) = JCA_VTABLE;
     gm_set_u32(R(31) + FB_VTABLE, R(4));
@@ -6569,7 +6569,7 @@ static void jca_dtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x80804F3Cu, fn_800A2F40);
+        BL(0x80804F3Cu, hle_fn_800A2F40);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x80804F4Cu, hle__Z17FreeFromGameHeap1Pv);
@@ -6584,7 +6584,7 @@ static void jca_4f70(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(29, JCA_RO_7648);
     NV_R(28, R(3));
-    BL(0x80804F9Cu, fn_800A3430);
+    BL(0x80804F9Cu, hle_fn_800A3430);
     R(12) = gm_u32(R(28) + FB_VTABLE);
     R(3) = R(28);
     R(4) = 0;
@@ -6761,7 +6761,7 @@ static void jca_5230(GM_CTX) {
 /* 0x80805250: daJrClownA_c::draw (vtable 0x8095E4A8 + 0x2C) */
 static void jca_draw(GM_CTX) {
     I2_FN(0x80805250u);
-    BL(0x80805260u, fn_800A3D00);
+    BL(0x80805260u, hle_fn_800A3D00);
     R(3) = 1;
 }
 
@@ -6770,7 +6770,7 @@ static void jca_doDelete(GM_CTX) {
     I2_FN(0x80805280u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80805298u, fn_800A3C80);
+    BL(0x80805298u, hle_fn_800A3C80);
     R(3) = R(31) + 1620;
     BL(0x808052A0u, hle_release__9dBg_ctr_cFv);
     NV_R(31, gm_u32(sp + 12));
@@ -7117,19 +7117,19 @@ static void jca_5720(GM_CTX) {
 static void jca_5820(GM_CTX) {
     I2_FN(0x80805820u);
     NV_R(31, R(3));
-    BL(0x80805838u, fn_800A55C0);
+    BL(0x80805838u, hle_fn_800A55C0);
     R(0) = 0;
     st16(base, (R(31) + AC_ANGLE_Y), R(0));
 }
 
 /* 0x80805860: a tail call to fn_800A5610 (no StateID or vtable here refers to it) (by use) */
 static void jca_thunk_5860(GM_CTX) {
-    fn_800A5610(ctx, base); return;
+    hle_fn_800A5610(ctx, base); return;
 }
 
 /* 0x80805870: a tail call to fn_800A5620 (no StateID or vtable here refers to it) (by use) */
 static void jca_thunk_5870(GM_CTX) {
-    fn_800A5620(ctx, base); return;
+    hle_fn_800A5620(ctx, base); return;
 }
 
 /* 0x80805880: probably an animation bound (bind / bindAnim); calls fn_800A5670, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c ..; fields + 96, + 172, + 176, + 1876 (by use) */
@@ -7138,7 +7138,7 @@ static void jca_setAnim_5880(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(30, JCA_RO_7648);
     NV_R(28, R(3));
-    BL(0x808058ACu, fn_800A5670);
+    BL(0x808058ACu, hle_fn_800A5670);
     R(3) = R(28) + 1344;
     R(4) = JCA_DATA_E490;
     BL(0x808058BCu, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -7315,7 +7315,7 @@ static void jca_59d0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(28);
     R(4) = (int16_t)R(0);
-    BL(0x80805BACu, fn_800A4480);
+    BL(0x80805BACu, hle_fn_800A4480);
 }
 
 /* 0x80805BE0: not read further (by use): no calls */
@@ -7419,7 +7419,7 @@ static void jca_5cf0(GM_CTX) {
     R(0) = ld16(base, (R(29) + 1282));
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(29);
-        BL(0x80805D98u, fn_800A4D70);
+        BL(0x80805D98u, hle_fn_800A4D70);
         NV_R(30, gm_u32(R(29) + 3344));
         if (CMPS(R(30), 0) >= 0) {
             R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -7544,7 +7544,7 @@ static void jca_5cf0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(29);
     R(4) = (int16_t)R(0);
-    BL(0x80805F7Cu, fn_800A4480);
+    BL(0x80805F7Cu, hle_fn_800A4480);
 }
 
 /* 0x80805FA0: not read further (by use): no calls */
@@ -7952,7 +7952,7 @@ static void jcb_build(GM_CTX) {
 static void jcb_ctor(GM_CTX) {
     I2_FN(0x80806970u);
     NV_R(31, R(3));
-    BL(0x80806988u, fn_800A2D20);
+    BL(0x80806988u, hle_fn_800A2D20);
     R(3) = R(31);
     R(4) = JCB_VTABLE;
     gm_set_u32(R(31) + FB_VTABLE, R(4));
@@ -7966,7 +7966,7 @@ static void jcb_dtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x808069DCu, fn_800A2F40);
+        BL(0x808069DCu, hle_fn_800A2F40);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x808069ECu, hle__Z17FreeFromGameHeap1Pv);
@@ -7982,7 +7982,7 @@ static void jcb_6a10(GM_CTX) {
     R(11) = sp + 64;
     NV_R(27, R(3));
     NV_R(28, JCB_RO_7708);
-    BL(0x80806A34u, fn_800A3430);
+    BL(0x80806A34u, hle_fn_800A3430);
     NV_R(29, 0);
     R(3) = 3;
     R(4) = 37;
@@ -8199,7 +8199,7 @@ static void jcb_6d80(GM_CTX) {
     R(0) = R(4) + 1;
     gm_set_u32(R(3) + 3404, R(0));
     R(3) = R(3) + 3376;
-    BL(0x80806DB4u, fn_800A3060);
+    BL(0x80806DB4u, hle_fn_800A3060);
     R(3) = gm_u32(R(30) + 3460);
     if (CMPS(R(3), 0) > 0) {
         R(0) = R(3) - 1;
@@ -8252,7 +8252,7 @@ static void jcb_6d80(GM_CTX) {
             R(4) = 0x80930000u;
             R(3) = R(30);
             LFS(1, F_0_6);
-            BL(0x80806E84u, fn_800A5460);
+            BL(0x80806E84u, hle_fn_800A5460);
             skip_8 = 1;
         }
     }
@@ -8270,7 +8270,7 @@ static void jcb_6d80(GM_CTX) {
         if (CMPS(R(3), 0) != 0) {
             LFS(1, R(30) + 3548);
             R(3) = R(30);
-            BL(0x80806EC4u, fn_800A5460);
+            BL(0x80806EC4u, hle_fn_800A5460);
         }
     }
     R(3) = R(30) + 1620;
@@ -8311,7 +8311,7 @@ static void jcb_6d80(GM_CTX) {
 /* 0x80806F60: daJrClownB_c::draw (vtable 0x8095EAE0 + 0x2C) */
 static void jcb_draw(GM_CTX) {
     I2_FN(0x80806F60u);
-    BL(0x80806F70u, fn_800A3D00);
+    BL(0x80806F70u, hle_fn_800A3D00);
     R(3) = 1;
 }
 
@@ -8320,7 +8320,7 @@ static void jcb_doDelete(GM_CTX) {
     I2_FN(0x80806F90u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80806FA8u, fn_800A3C80);
+    BL(0x80806FA8u, hle_fn_800A3C80);
     R(3) = R(31) + 1620;
     BL(0x80806FB0u, hle_release__9dBg_ctr_cFv);
     NV_R(31, gm_u32(sp + 12));
@@ -9396,7 +9396,7 @@ static void jcb_playSound_8190(GM_CTX) {
         { ctx->lr = 0x80808280u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(29);
-    BL(0x80808288u, fn_800A4740);
+    BL(0x80808288u, hle_fn_800A4740);
     R(3) = 0x80930000u;
     LFS(1, R(29) + AC_SPEED_X);
     LFS(0, F_5);
@@ -9454,14 +9454,14 @@ static void jcb_8360(GM_CTX) {
 static void jcb_8370(GM_CTX) {
     I2_FN(0x80808370u);
     NV_R(31, R(3));
-    BL(0x80808388u, fn_800A55C0);
+    BL(0x80808388u, hle_fn_800A55C0);
     R(0) = 0;
     st16(base, (R(31) + AC_ANGLE_Y), R(0));
 }
 
 /* 0x808083B0: a tail call to fn_800A5610 (no StateID or vtable here refers to it) (by use) */
 static void jcb_thunk_83b0(GM_CTX) {
-    fn_800A5610(ctx, base); return;
+    hle_fn_800A5610(ctx, base); return;
 }
 
 /* 0x808083C0: not read further (by use): calls fn_8016F130, fn_8007FCE0, fn_8007FD10, fn_800A5620; fields + 172, + 176, + 180, + 260 */
@@ -9498,7 +9498,7 @@ static void jcb_83c0(GM_CTX) {
     R(3) = R(31) + 1620;
     BL(0x80808448u, hle_fn_8007FD10);
     R(3) = R(31);
-    BL(0x80808450u, fn_800A5620);
+    BL(0x80808450u, hle_fn_800A5620);
 }
 
 /* 0x80808470: probably an animation bound (bind / bindAnim); calls fn_800A5670, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c ..; fields + 96, + 172, + 176, + 1876 (by use) */
@@ -9509,7 +9509,7 @@ static void jcb_setAnim_8470(GM_CTX) {
     NV_R(27, R(3));
     NV_R(29, JCB_DATA_E990);
     NV_R(30, JCB_RO_7708);
-    BL(0x8080849Cu, fn_800A5670);
+    BL(0x8080849Cu, hle_fn_800A5670);
     R(3) = R(27) + 1344;
     R(4) = R(29) + 308;
     BL(0x808084A8u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -9733,7 +9733,7 @@ static void jcb_85b0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(29);
     R(4) = (int16_t)R(0);
-    BL(0x8080883Cu, fn_800A4480);
+    BL(0x8080883Cu, hle_fn_800A4480);
 }
 
 /* 0x80808860: not read further (by use): no calls */
@@ -9778,7 +9778,7 @@ static void jcb_8890(GM_CTX) {
         { ctx->lr = 0x80808908u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(30);
-    BL(0x80808910u, fn_800A4D70);
+    BL(0x80808910u, hle_fn_800A4D70);
     NV_R(31, gm_u32(R(30) + 3344));
     if (CMPS(R(31), 0) >= 0) {
         R(12) = gm_u32(R(30) + FB_VTABLE);
@@ -9910,7 +9910,7 @@ static void jcb_89b0(GM_CTX) {
     { uint32_t ea_ = sp + 16; st64(base, ea_, FU(0)); }
     R(0) = gm_u32(sp + 20);
     st16(base, (R(28) + 1860), R(0));
-    BL(0x80808B2Cu, fn_800A4E90);
+    BL(0x80808B2Cu, hle_fn_800A4E90);
     R(12) = gm_u32(R(28) + FB_VTABLE);
     R(3) = R(28);
     R(12) = gm_u32(R(12) + 828);
@@ -9968,7 +9968,7 @@ static void jcb_89b0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(28);
     R(4) = (int16_t)R(0);
-    BL(0x80808C14u, fn_800A4480);
+    BL(0x80808C14u, hle_fn_800A4480);
     R(3) = R(28) + 492;
     BL(0x80808C1Cu, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
@@ -10391,7 +10391,7 @@ static void jcb_executeState_AlignMove(GM_CTX) {
         }
     }
     R(3) = R(31);
-    BL(0x808091F4u, fn_800A4E90);
+    BL(0x808091F4u, hle_fn_800A4E90);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 828);
@@ -10477,7 +10477,7 @@ static void jcb_executeState_AlignMove(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x80809344u, fn_800A4480);
+    BL(0x80809344u, hle_fn_800A4480);
     R(3) = R(31);
     BL(0x8080934Cu, hle_fn_2_9A110);
 }
@@ -10643,7 +10643,7 @@ static void jcb_executeState_EscapeMove(GM_CTX) {
             }
             if (!skip_18) {
                 R(3) = R(31);
-                BL(0x808095F4u, fn_800A4C10);
+                BL(0x808095F4u, hle_fn_800A4C10);
                 if (CMPS(R(3), 0) == 0) {
                     skip_18 = 1;
                 }
@@ -10673,7 +10673,7 @@ static void jcb_executeState_EscapeMove(GM_CTX) {
         }
     }
     R(3) = R(31);
-    BL(0x80809650u, fn_800A4E90);
+    BL(0x80809650u, hle_fn_800A4E90);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 828);
@@ -10759,7 +10759,7 @@ static void jcb_executeState_EscapeMove(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x808097A0u, fn_800A4480);
+    BL(0x808097A0u, hle_fn_800A4480);
     R(3) = R(31);
     BL(0x808097A8u, hle_fn_2_99E90);
     if (CMPS(R(3), 0) != 0) {
@@ -10981,7 +10981,7 @@ static void jcb_executeState_Thrust(GM_CTX) {
         }
     }
     R(3) = R(31);
-    BL(0x80809B28u, fn_800A4E90);
+    BL(0x80809B28u, hle_fn_800A4E90);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 828);
@@ -11039,7 +11039,7 @@ static void jcb_executeState_Thrust(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x80809C10u, fn_800A4480);
+    BL(0x80809C10u, hle_fn_800A4480);
     R(3) = R(31) + 492;
     BL(0x80809C18u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
@@ -11242,7 +11242,7 @@ static void jcb_executeState_ThrustOnNoDmg(GM_CTX) {
         BL(0x80809F70u, hle_fn_2_9AB80);
     }
     R(3) = R(29);
-    BL(0x80809F78u, fn_800A4E90);
+    BL(0x80809F78u, hle_fn_800A4E90);
     R(12) = gm_u32(R(29) + FB_VTABLE);
     R(3) = R(29);
     R(12) = gm_u32(R(12) + 828);
@@ -11300,7 +11300,7 @@ static void jcb_executeState_ThrustOnNoDmg(GM_CTX) {
     R(0) = R(3);
     R(3) = R(29);
     R(4) = (int16_t)R(0);
-    BL(0x8080A060u, fn_800A4480);
+    BL(0x8080A060u, hle_fn_800A4480);
     R(3) = R(29) + 492;
     BL(0x8080A068u, hle_checkFootEnm__5dBc_cFv);
     if (CMPS(R(3), 0) != 0) {
@@ -11382,7 +11382,7 @@ static void jcb_a100(GM_CTX) {
 
 /* 0x8080A1E0: a tail call to fn_800A5B50 (no StateID or vtable here refers to it) (by use) */
 static void jcb_thunk_a1e0(GM_CTX) {
-    fn_800A5B50(ctx, base); return;
+    hle_fn_800A5B50(ctx, base); return;
 }
 
 /* 0x8080A1F0: not read further (by use): calls fn_80166280, checkFootEnm__5dBc_cFv, checkHead__5dBc_cFUl, checkWall__5dBc_cFPf, doSpriteMovement, cvtSndObjctPos__6dAudioFRC7mVec3_c ..; fields + 0, + 96, + 232, + 258, + 840, + 864, + 3448, + 3452 */
@@ -12192,7 +12192,7 @@ static void jcc_build(GM_CTX) {
 static void jcc_ctor(GM_CTX) {
     I2_FN(0x8080B250u);
     NV_R(30, R(3));
-    BL(0x8080B26Cu, fn_800A2D20);
+    BL(0x8080B26Cu, hle_fn_800A2D20);
     R(3) = JCC_VTABLE;
     NV_R(31, R(30) + 3480);
     R(4) = JCC_MEMBER_VT_F580;
@@ -12239,7 +12239,7 @@ static void jcc_dtor(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 0;
-    BL(0x8080B344u, fn_800A2F40);
+    BL(0x8080B344u, hle_fn_800A2F40);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x8080B354u, hle__Z17FreeFromGameHeap1Pv);
@@ -12389,7 +12389,7 @@ static void jcc_b5c0(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(30, JCC_RO_77F0);
     NV_R(29, R(3));
-    BL(0x8080B5E8u, fn_800A3430);
+    BL(0x8080B5E8u, hle_fn_800A3430);
     R(4) = R(30) + 0;
     LFS(4, R(29) + AC_POS_X);
     LFS(1, R(30) + 160);
@@ -12744,7 +12744,7 @@ static void jcc_bb00(GM_CTX) {
 static void jcc_bc20(GM_CTX) {
     I2_FN(0x8080BC20u);
     NV_R(31, R(3));
-    BL(0x8080BC38u, fn_800A4930);
+    BL(0x8080BC38u, hle_fn_800A4930);
     R(3) = R(31);
     BL(0x8080BC40u, hle_fn_2_9E250);
     R(0) = gm_u32(R(31) + 3452);
@@ -12902,7 +12902,7 @@ static void jcc_be00(GM_CTX) {
         { ctx->lr = 0x8080BED0u; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(29);
-    BL(0x8080BED8u, fn_800A4740);
+    BL(0x8080BED8u, hle_fn_800A4740);
     R(0) = 1;
     gm_set_u8(R(29) + 3368, (uint8_t)R(0));
 }
@@ -13052,7 +13052,7 @@ static void jcc_c0c0(GM_CTX) {
 static void jcc_c170(GM_CTX) {
     I2_FN(0x8080C170u);
     NV_R(31, R(3));
-    BL(0x8080C188u, fn_800A4E60);
+    BL(0x8080C188u, hle_fn_800A4E60);
     if (CMPS(R(3), 0) == 0) {
         LFS(1, R(31) + AC_POS_X);
         LFS(0, R(31) + 1872);
@@ -13076,14 +13076,14 @@ static void jcc_c170(GM_CTX) {
 static void jcc_c1e0(GM_CTX) {
     I2_FN(0x8080C1E0u);
     NV_R(31, R(3));
-    BL(0x8080C1F8u, fn_800A55C0);
+    BL(0x8080C1F8u, hle_fn_800A55C0);
     R(0) = 0;
     st16(base, (R(31) + AC_ANGLE_Y), R(0));
 }
 
 /* 0x8080C220: a tail call to fn_800A5610 (no StateID or vtable here refers to it) (by use) */
 static void jcc_thunk_c220(GM_CTX) {
-    fn_800A5610(ctx, base); return;
+    hle_fn_800A5610(ctx, base); return;
 }
 
 /* 0x8080C230: not read further (by use): calls fn_8016F130, fn_8007FCE0, fn_8007FD10, fn_800A5620; fields + 172, + 176, + 180 */
@@ -13115,7 +13115,7 @@ static void jcc_c230(GM_CTX) {
     R(3) = R(31) + 1620;
     BL(0x8080C2A0u, hle_fn_8007FD10);
     R(3) = R(31);
-    BL(0x8080C2A8u, fn_800A5620);
+    BL(0x8080C2A8u, hle_fn_800A5620);
 }
 
 /* 0x8080C2C0: probably an animation bound (bind / bindAnim); calls fn_800A5670, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c ..; fields + 96, + 172, + 176, + 1876 (by use) */
@@ -13124,7 +13124,7 @@ static void jcc_setAnim_c2c0(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(30, JCC_RO_77F0);
     NV_R(28, R(3));
-    BL(0x8080C2ECu, fn_800A5670);
+    BL(0x8080C2ECu, hle_fn_800A5670);
     R(3) = R(28) + 1344;
     R(4) = JCC_DATA_F194;
     BL(0x8080C2FCu, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
@@ -13350,7 +13350,7 @@ static void jcc_c430(GM_CTX) {
     R(0) = R(3);
     R(3) = R(28);
     R(4) = (int16_t)R(0);
-    BL(0x8080C6B8u, fn_800A4480);
+    BL(0x8080C6B8u, hle_fn_800A4480);
 }
 
 /* 0x8080C6E0: not read further (by use): no calls */
@@ -13465,7 +13465,7 @@ static void jcc_c810(GM_CTX) {
     R(0) = ld16(base, (R(31) + 1282));
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(31);
-        BL(0x8080C8DCu, fn_800A4D70);
+        BL(0x8080C8DCu, hle_fn_800A4D70);
         NV_R(28, gm_u32(R(31) + 3344));
         if (CMPS(R(28), 0) >= 0) {
             R(12) = gm_u32(R(31) + FB_VTABLE);
@@ -13580,7 +13580,7 @@ static void jcc_c810(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x8080CAA0u, fn_800A4480);
+    BL(0x8080CAA0u, hle_fn_800A4480);
     R(3) = R(31);
     BL(0x8080CAA8u, hle_fn_2_9E2B0);
     if (CMPS(R(3), 0) != 0) {
@@ -14120,7 +14120,7 @@ static void jcc_executeState_LargeBombardReady(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x8080D344u, fn_800A4480);
+    BL(0x8080D344u, hle_fn_800A4480);
     R(0) = gm_u32(R(30) + 864);
     if (CMPS(R(0), 1) != 0) {
         if (CMPS(R(0), 2) == 0) {
@@ -14348,7 +14348,7 @@ static void jcc_setAnim_d720(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, JCC_RO_77F0);
     NV_R(30, R(3));
-    BL(0x8080D744u, fn_800A59D0);
+    BL(0x8080D744u, hle_fn_800A59D0);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(3) = R(30);
     R(4) = 2;
@@ -14784,7 +14784,7 @@ static void jcc_ddd0(GM_CTX) {
     R(0) = ld16(base, (R(29) + 1282));
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(29);
-        BL(0x8080DE90u, fn_800A4D70);
+        BL(0x8080DE90u, hle_fn_800A4D70);
         NV_R(30, gm_u32(R(29) + 3344));
         if (CMPS(R(30), 0) >= 0) {
             R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -14899,7 +14899,7 @@ static void jcc_ddd0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(29);
     R(4) = (int16_t)R(0);
-    BL(0x8080E054u, fn_800A4480);
+    BL(0x8080E054u, hle_fn_800A4480);
 }
 
 /* 0x8080E080: a member's virtual (its vtable 0x8095F580 + 0xC) (by use) */

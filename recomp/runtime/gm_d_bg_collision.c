@@ -537,7 +537,7 @@ static void bc_43820(GM_CTX) {
             STFS(sp + 16, 1);
             R(6) = -1;
             STFS(sp + 20, 1);
-            BL(0x80043950u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x80043950u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             R(3) = gm_u32(DBG_C_M_BG_P);
             R(4) = 14;
             LFS(1, sp + 36);
@@ -551,7 +551,7 @@ static void bc_43820(GM_CTX) {
             STFS(sp + 28, 1);
             R(6) = -1;
             STFS(sp + 32, 1);
-            BL(0x80043918u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x80043918u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             R(3) = gm_u32(DBG_C_M_BG_P);
             R(4) = 16;
             LFS(1, sp + 36);
@@ -1537,10 +1537,10 @@ static void bc_6D170(GM_CTX) {
                 BL(0x8006D214u, hle_addScore__9daPyMng_cFii);
                 if (CMPU(R(27), 4) != 0) {
                     R(3) = sp + 40;
-                    BL(0x8006D230u, fn_80094370);
+                    BL(0x8006D230u, hle_fn_80094370);
                 } else {
                     R(3) = sp + 40;
-                    BL(0x8006D224u, fn_80094390);
+                    BL(0x8006D224u, hle_fn_80094390);
                 }
                 LFS(0, R(30) + 4);
                 R(4) = 0x43300000u;
@@ -12784,7 +12784,7 @@ static void bc_88030(GM_CTX) {
     R(5) = R(31);
     R(6) = R(30);
     R(4) = sp + 16;
-    BL(0x800880B8u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+    BL(0x800880B8u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
     if (CMPS(R(29), 0) == 0) {
         NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
         R(3) = sp + 8;

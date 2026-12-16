@@ -384,7 +384,7 @@ static void en_hipatkEffect(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0(ctx, base); return;
+        hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
         return;
     }
     R(5) = R(4);
@@ -392,13 +392,13 @@ static void en_hipatkEffect(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0(ctx, base); return;
+    hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
     R(5) = R(4);
     R(3) = D_80311BCC;
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0(ctx, base); return;
+    hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
 }
 
 /* 0x80095580: dEn_c::fumidamageSE (the symbols' dEn_c::playEnemyDownSound2) - not read further: calls dAudio::cvtSndObjctPos, SndObjctCmnEmy::startSound; uses DAUDIO_G_PSNDOBJEMY */
@@ -5858,12 +5858,12 @@ static void death_setDeathInfo_Quake(GM_CTX) {
     STFS(sp + 16, 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = sp + 8;
-        BL(0x800A0CC8, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+        BL(0x800A0CC8, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
         LFS(31, F_2_C308);
     } else {
         if (CMPS(R(4), 1) == 0) {
             R(3) = sp + 8;
-            BL(0x800A0CE0, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+            BL(0x800A0CE0, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
             LFS(31, F_3_5);
         }
     }

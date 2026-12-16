@@ -1650,7 +1650,7 @@ static void ls_execute(GM_CTX) {
         }
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24856);
-        BL(0x808307E4u, fn_800923D0);
+        BL(0x808307E4u, hle_fn_800923D0);
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 25264);
         BL(0x808307F0u, hle_fn_800691B0);
@@ -1911,7 +1911,7 @@ static void ls_draw(GM_CTX) {
     I2_FN(0x80830BC0u);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24856);
-    BL(0x80830BD8u, fn_80092480);
+    BL(0x80830BD8u, hle_fn_80092480);
     R(3) = 1;
 }
 
@@ -9562,7 +9562,7 @@ static void ll_39cb0(GM_CTX) {
     STFS(sp + 8, 0);
     STFS(sp + 12, 0);
     STFS(sp + 16, 0);
-    BL(0x80839D0Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80839D0Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     LFS(0, R(30) + AC_LAST_POS_Y);
     LFS(2, R(31) + 4);
     if (wm_fle(GM_PASS, 0, 2)) {

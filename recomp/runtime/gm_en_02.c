@@ -1617,7 +1617,7 @@ static void ebh_executeState_Dush(GM_CTX) {
             R(5) = R(0) | 0x6u;
             STFS(sp + 52, 0);
             STFS(sp + 56, 0);
-            BL(0x809B3748u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x809B3748u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             R(4) = 0x80430000u;
             R(3) = sp + 16;
             NV_R(27, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -2730,7 +2730,7 @@ static void ebi_setAnim_4d50(GM_CTX) {
 /* 0x809B4DF0: not read further (by use): calls fn_800944C0 */
 static void ebi_b4df0(GM_CTX) {
     R(3) = R(3) + 2444;
-    fn_800944C0(ctx, base); return;
+    hle_fn_800944C0(ctx, base); return;
 }
 
 /* 0x809B4E00: not read further (by use): calls getPlayer__9daPyMng_cFi; fields + 172 */
@@ -6051,7 +6051,7 @@ static void eb_b8e90(GM_CTX) {
         R(3) = gm_u32(R(3) - 24856);
         R(5) = 0;
         R(6) = -1;
-        BL(0x809B8ED4u, fn_80092830);
+        BL(0x809B8ED4u, hle_fn_80092830);
         R(3) = 0x80430000u;
         R(6) = 0x80430000u;
         R(4) = gm_u32(SCSTAGE_P);
@@ -6151,7 +6151,7 @@ static void eb_b8e90(GM_CTX) {
         R(3) = gm_u32(R(3) - 24856);
         R(5) = 0;
         R(6) = -1;
-        BL(0x809B904Cu, fn_80092830);
+        BL(0x809B904Cu, hle_fn_80092830);
         R(3) = R(31);
         R(4) = 0;
         BL(0x809B9058u, hle_fn_3_16320);

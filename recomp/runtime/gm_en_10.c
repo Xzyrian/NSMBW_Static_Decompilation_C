@@ -3655,7 +3655,7 @@ static void jp_hitCallback_HipAttk(GM_CTX) {
     STFS(sp + 36, 1);
     R(7) = 0;
     STFS(sp + 40, 0);
-    BL(0x80A3B708u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+    BL(0x80A3B708u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(0) = 1;
     gm_set_u8(R(27) + 1536, R(0));
     R(3) = R(27);
@@ -6308,7 +6308,7 @@ static void kth_callback_E0A0(GM_CTX) {
                                     R(3) = sp + 84;
                                     STFS(sp + 84, 1);
                                     STFS(sp + 92, 0);
-                                    BL(0x80A3E470u, fn_80094490);
+                                    BL(0x80A3E470u, hle_fn_80094490);
                                     cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                                     if (!CR_BIT(ctx, 2)) {
                                         R(0) = rotl32(R(28), 5) & 0xFFFFFFE0u;
@@ -9800,7 +9800,7 @@ static void kr_f2140(GM_CTX) {
     R(7) = 0;
     STFS(sp + 28, 1);
     STFS(sp + 32, 0);
-    BL(0x80A42234u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+    BL(0x80A42234u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     LFS(1, sp + 36);
     R(3) = R(27) + 916;
     LFS(0, R(27) + 208);
@@ -12468,12 +12468,12 @@ static void krh_setDeathInfo_Quake(GM_CTX) {
     STFS(sp + 16, 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = sp + 8;
-        BL(0x80A45174u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+        BL(0x80A45174u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
     } else {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 1);
         if (CR_BIT(ctx, 2)) {
             R(3) = sp + 8;
-            BL(0x80A45188u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+            BL(0x80A45188u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
             LFS(31, KRH_RO_2144);
         }
     }
@@ -14120,7 +14120,7 @@ static void krp_doSomethingWithHardHitAndSoftHitEffects(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0(ctx, base); return;
+    hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
 }
 
 /* 0x80A46F30: create (vtable + 0x8) */

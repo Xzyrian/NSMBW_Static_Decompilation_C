@@ -2785,7 +2785,7 @@ static void sys_b7290(GM_CTX) {
             R(5) = R(0) | 0x6u;
             STFS(f + 44, 0);
             STFS(f + 48, 0);
-            BL(0x800B74B8u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x800B74B8u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
             R(3) = (f + 16);
             R(4) = R(31) + 128;
@@ -3674,7 +3674,7 @@ static void sys_b82d0(GM_CTX) {
     R(3) = gm_u32(DEFFACTORMNG_C_M_INSTANCE);
     R(4) = (f + 8);
     R(6) = -1;
-    BL(0x800B8324u, fn_80092720);
+    BL(0x800B8324u, hle_fn_80092720);
 }
 
 /* 0x800B8340: a leaf (its arguments' fields only) */
@@ -9726,14 +9726,14 @@ static void sys_e5060(GM_CTX) {
     R(0) = ctx->lr;
     R(3) = gm_u32(D_8042A080);
     R(4) = gm_u32(D_8042A084);
-    BL(0x800E5078u, create__15EffectManager_cFPQ23EGG4HeapPQ23EGG4Heap_800931F0);
+    BL(0x800E5078u, hle_create__15EffectManager_cFPQ23EGG4HeapPQ23EGG4Heap);
     R(3) = gm_u32(D_8042A084);
     BL(0x800E5080u, hle_dump__Q23EGG4HeapFv);
     R(3) = gm_u32(D_8042A0A8);
     R(4) = gm_u32(D_8042A0AC);
     R(3) = gm_u32(R(3) + 16);
     R(4) = gm_u32(R(4) + 16);
-    BL(0x800E5094u, setResource__15EffectManager_cFPvPv_800933C0);
+    BL(0x800E5094u, hle_setResource__15EffectManager_cFPvPv);
     R(3) = gm_u32(D_8042A0A8);
     BL(0x800E509Cu, hle_destroy__14mDvd_command_cFv);
     R(3) = gm_u32(D_8042A0AC);

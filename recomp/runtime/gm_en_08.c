@@ -10138,7 +10138,7 @@ static void ei2_setAnim_1250(GM_CTX) {
 /* 0x80A21310: not read further (by use): calls fn_800944C0 */
 static void ei2_21310(GM_CTX) {
     R(3) = R(3) + 1532;
-    fn_800944C0(ctx, base); return;
+    hle_fn_800944C0(ctx, base); return;
 }
 
 /* 0x80A21320: not read further (by use): calls getPlayer__9daPyMng_cFi; fields + 172 */
@@ -10256,7 +10256,7 @@ static void ei2_effect_1460(GM_CTX) {
     R(3) = gm_u32(R(3) - 24856);
     R(5) = 3;
     R(6) = -1;
-    BL(0x80A21548u, fn_80092830);
+    BL(0x80A21548u, hle_fn_80092830);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -13631,7 +13631,7 @@ static void ei3_playSound_53d0(GM_CTX) {
     R(5) = rotl32(R(0), 16) & 0xFFFF0000u;
     STFS(sp + 36, 0);
     STFS(sp + 40, 0);
-    BL(0x80A2543Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80A2543Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(0) = gm_u8(R(30) + 912);
     if (CMPS(R(0), 0) != 0) {
         R(4) = 0x80430000u;

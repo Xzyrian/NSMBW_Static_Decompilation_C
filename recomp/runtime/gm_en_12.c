@@ -13858,7 +13858,7 @@ static void met_vf2EC(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0(ctx, base); return;
+    hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
 }
 
 /* 0x80A69070: vf2DC (vtable + 0x2DC) (past dEn_c's slots: the class's own) */

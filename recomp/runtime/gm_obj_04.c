@@ -4680,7 +4680,7 @@ static void fbz_effect_8a10(GM_CTX) {
     NV_R(31, R(3));
     R(3) = FBZ_DATA_97D0;
     R(5) = R(31) + AC_POS_X;
-    BL(0x807E8A40u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+    BL(0x807E8A40u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(0) = 1;
     gm_set_u32(R(31) + 1036, R(0));
 }

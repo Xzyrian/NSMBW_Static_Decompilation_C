@@ -388,7 +388,7 @@ static void kf_playSound_ffc0(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80820020u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+    BL(0x80820020u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = R(29);
     BL(0x80820028u, hle_Delete__7fBase_cFv);
 }
@@ -4839,7 +4839,7 @@ static void kr_25200(GM_CTX) {
     STFS(sp + 32, 0);
     R(7) = sp + 24;
     R(6) = -1;
-    BL(0x808252DCu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x808252DCu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(0) = gm_u8(R(29) + 4160);
     R(3) = 0x80430000u;
     FU(2) = FU(31);
@@ -7201,7 +7201,7 @@ static void ktb_27c70(GM_CTX) {
 /* 0x80827CC0: not read further (by use): calls fn_800944F0 */
 static void ktb_27cc0(GM_CTX) {
     R(3) = R(3) + AC_POS_X;
-    fn_800944F0(ctx, base); return;
+    hle_fn_800944F0(ctx, base); return;
 }
 
 /* 0x80827CD0: daKokoopaThreewayBlitz_c::initializeState_Move (its StateID's, sinit) */
@@ -8844,7 +8844,7 @@ static void kjfcd_build(GM_CTX) {
 static void kjfcd_ctor(GM_CTX) {
     I2_FN(0x80829CD0u);
     NV_R(31, R(3));
-    BL(0x80829CE8u, fn_8009AD30);
+    BL(0x80829CE8u, hle_fn_8009AD30);
     R(3) = R(31);
     R(4) = KJFCD_VTABLE;
     gm_set_u32(R(31) + FB_VTABLE, R(4));
@@ -8858,7 +8858,7 @@ static void kjfcd_dtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x80829D3Cu, fn_8009AF40);
+        BL(0x80829D3Cu, hle_fn_8009AF40);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x80829D4Cu, hle__Z17FreeFromGameHeap1Pv);
@@ -8872,7 +8872,7 @@ static void kjfcd_29d70(GM_CTX) {
     I2_FN(0x80829D70u);
     NV_R(31, KJFCD_RO_8388);
     NV_R(30, R(3));
-    BL(0x80829D94u, fn_8009B400);
+    BL(0x80829D94u, hle_fn_8009B400);
     LFS(0, R(31) + 120);
     R(3) = R(30);
     STFS(R(30) + AC_SCALE_X, 0);
@@ -9047,7 +9047,7 @@ static void kjfcd_calcModel_9ed0(GM_CTX) {
     R(4) = 0;
     BL(0x8082A078u, hle_calcWorld__Q23m3d5mdl_cFb);
     R(3) = R(30);
-    BL(0x8082A080u, fn_8009BEB0);
+    BL(0x8082A080u, hle_fn_8009BEB0);
 }
 
 /* 0x8082A0A0: not read further (by use): calls search__7fBase_cF6ActorsP7fBase_c, ksfcd_2d4f0, fn_8016F130 */
@@ -9158,7 +9158,7 @@ static void kjfcd_2a210(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x8082A288u, fn_8009B980);
+    BL(0x8082A288u, hle_fn_8009B980);
 }
 
 /* 0x8082A2A0: not read further (by use): no calls */
@@ -9240,7 +9240,7 @@ static void kjfcd_executeState_ProvocateOnFloor(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x8082A3F8u, fn_8009B980);
+    BL(0x8082A3F8u, hle_fn_8009B980);
     R(3) = R(31) + 1604;
     BL(0x8082A400u, hle_isAnimationDone__Q23m3d6fanm_cFv);
     if (CMPS(R(3), 0) != 0) {
@@ -9441,7 +9441,7 @@ static void kjfcd_executeState_JumpOnShip(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x8082A78Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = R(31);
-            BL(0x8082A794u, fn_8009C810);
+            BL(0x8082A794u, hle_fn_8009C810);
             R(3) = gm_u32(R(31) + 864);
             R(0) = R(3) + 1;
             gm_set_u32(R(31) + 864, R(0));
@@ -9449,7 +9449,7 @@ static void kjfcd_executeState_JumpOnShip(GM_CTX) {
         }
         if (CMPS(R(0), 4) == 0) {
             R(3) = R(31);
-            BL(0x8082A7ACu, fn_8009C860);
+            BL(0x8082A7ACu, hle_fn_8009C860);
             R(3) = 27;
             R(4) = 0;
             BL(0x8082A7B8u, hle_search__7fBase_cF6ActorsP7fBase_c);
@@ -9527,7 +9527,7 @@ static void kjfcd_executeState_JumpOnShip(GM_CTX) {
                         R(3) = R(31) + 1604;
                         BL(0x8082A8D0u, hle_setUpdateRate__Q23m3d6banm_cFf);
                         R(3) = R(31);
-                        BL(0x8082A8D8u, fn_8009C810);
+                        BL(0x8082A8D8u, hle_fn_8009C810);
                         R(12) = gm_u32(R(31) + 1348);
                         R(3) = R(31) + 1348;
                         R(4) = 1444;
@@ -9788,7 +9788,7 @@ static void kjfcd_executeState_ProvocateOnFloorLong(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x8082AD20u, fn_8009B980);
+    BL(0x8082AD20u, hle_fn_8009B980);
     R(0) = gm_u32(R(30) + 864);
     if (CMPS(R(0), 1) != 0) {
         if (CMPS(R(0), 2) == 0) {
@@ -10173,7 +10173,7 @@ static void kjfcd_executeState_FallDown(GM_CTX) {
     LFS(0, R(4) + 12);
     STFS(R(30) + AC_SPEED_X, 1);
     STFS(R(30) + AC_SPEED_Y, 0);
-    BL(0x8082B304u, fn_8009C810);
+    BL(0x8082B304u, hle_fn_8009C810);
     R(12) = gm_u32(R(30) + 1348);
     R(3) = R(30) + 1348;
     R(4) = 1438;
