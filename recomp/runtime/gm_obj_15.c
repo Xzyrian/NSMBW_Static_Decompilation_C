@@ -5508,7 +5508,7 @@ static void pr_mvt8850_C(GM_CTX) {
         STFS(sp + 8, 1);
         STFS(sp + 12, 0);
         STFS(sp + 16, 0);
-        BL(0x80894028u, fn_80241A00);
+        BL(0x80894028u, hle_fn_80241A00);
     }
 }
 
@@ -12069,7 +12069,7 @@ static void roc_mvtA360_C(GM_CTX) {
         STFS(sp + 44, 2);
         STFS(sp + 48, 1);
         STFS(sp + 52, 0);
-        BL(0x8089B9C8u, fn_80241A00);
+        BL(0x8089B9C8u, hle_fn_80241A00);
         R(11) = sp + 112;
         return;
     }
@@ -12091,7 +12091,7 @@ static void roc_mvtA360_C(GM_CTX) {
         STFS(sp + 32, 2);
         STFS(sp + 36, 1);
         STFS(sp + 40, 0);
-        BL(0x8089BA1Cu, fn_80241A00);
+        BL(0x8089BA1Cu, hle_fn_80241A00);
         R(11) = sp + 112;
         return;
     }
@@ -12113,7 +12113,7 @@ static void roc_mvtA360_C(GM_CTX) {
         STFS(sp + 20, 2);
         STFS(sp + 24, 1);
         STFS(sp + 28, 0);
-        BL(0x8089BA70u, fn_80241A00);
+        BL(0x8089BA70u, hle_fn_80241A00);
         R(11) = sp + 112;
         return;
     }
@@ -12135,7 +12135,7 @@ static void roc_mvtA360_C(GM_CTX) {
         STFS(sp + 8, 2);
         STFS(sp + 12, 1);
         STFS(sp + 16, 0);
-        BL(0x8089BAC4u, fn_80241A00);
+        BL(0x8089BAC4u, hle_fn_80241A00);
     }
     R(11) = sp + 112;
 }

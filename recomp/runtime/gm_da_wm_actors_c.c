@@ -11798,7 +11798,7 @@ static void ca_draw(GM_CTX) {
         BL(0x80914184u, hle_VIGetNextField);
         R(4) = R(3);
         R(3) = sp + 8;
-        BL(0x80914190u, SetViewportJitter__Q34nw4r3g3d6CameraFUi_80253E20);
+        BL(0x80914190u, hle_SetViewportJitter__Q34nw4r3g3d6CameraFUi);
     }
     R(3) = R(31);
     BL(0x80914198u, hle_fn_2_1A6D70);

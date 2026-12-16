@@ -13575,7 +13575,7 @@ static void uz_f9760(GM_CTX) {
             R(4) = sp + 8;
             STFS(sp + 12, 0);
             STFS(sp + 16, 0);
-            BL(0x80AB9858u, fn_80241A00);
+            BL(0x80AB9858u, hle_fn_80241A00);
         }
     }
 }

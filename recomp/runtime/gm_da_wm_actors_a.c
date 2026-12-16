@@ -10970,7 +10970,7 @@ static void is_166790(GM_CTX) {
                 if (!CR_BIT(ctx, 2) && (R(3) = sp + 12, BL(0x808D4000u, hle_fn_8023D190), CMPS(R(3), -1) != 0)) {
                     R(4) = gm_u32(R(27) + 640);
                     R(3) = sp + 12;
-                    BL(0x808D4014u, fn_8023D170);
+                    BL(0x808D4014u, hle_fn_8023D170);
                 }
                 NV_R(28, (R(28) + 1));
                 continue;

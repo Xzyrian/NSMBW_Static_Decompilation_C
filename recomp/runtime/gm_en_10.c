@@ -1549,7 +1549,7 @@ static void jd_f9150(GM_CTX) {
         STFS(sp + 8, 1);
         STFS(sp + 12, 0);
         STFS(sp + 16, 0);
-        BL(0x80A391C8u, fn_80241A00);
+        BL(0x80A391C8u, hle_fn_80241A00);
     }
 }
 
