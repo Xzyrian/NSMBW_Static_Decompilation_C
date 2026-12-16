@@ -1,11 +1,10 @@
 # HANDOFF: stage 6, dol-sys (the main program's systems)
 
-Branch `stage6/dol-sys`, from main_working 3ea28fb, with main_working 90ea254 merged in (564fdda).
+Branch `stage6/dol-sys`, from main_working 3ea28fb, with main_working 90ea254 merged in (564fdda) and a5dfcd8 (tools/ab_local and CHANGELOG only).
 
 **STATUS:** the conversion, the build, the frame / jump-table checks, the strict A/B in the
 session (four inputs, pre-merge build), the register verify, the self-test and the reach count
-(merged build) are done. The strict A/B on the user's PC (`ab_runner.py`, job
-`stage6-dol-sys-1215-200846`, runs qs,goal,d,roy,tower) is queued; its result goes below.
+(merged build), and the strict A/B on the user's PC (five inputs, identical): done.
 
 ## Extents
 
@@ -79,8 +78,17 @@ nand/ per run, at most four runs in parallel.
 
 `python3 tools/gm_check_frames.py`: clean. `python3 tools/check_jumptables.py`: 0 cases running into default.
 
-**Strict A/B on the user's PC** (job stage6-dol-sys-1215-200846, qs / goal / d / roy / tower):
-pending - queued behind the baselines job and four other rows' jobs.
+**Strict A/B on the user's PC** (tools/ab_local):
+
+```
+A/B job stage6-dol-sys-1215-200846 - IDENTICAL
+stage6/dol-sys at bd31c57c7cf1, windows, 34.7 min
+  qs       native  32000 fields | vs PowerPC (22437 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22437 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22437 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22437 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22437 natives): 9000 fields, 0 differ
+```
 
 Merged build (main_working 90ea254 merged), the same environment:
 
@@ -120,10 +128,6 @@ compared and put back): **30,600 calls, 0 different** (no self-tested function i
 above). Left out: the three leaves that walk a list (fn_800B0EB0, dRc_c::chkLink, fn_800DFD20) -
 the first attempt hung in chkLink: random links make a cycle it never leaves.
 
-## To finish
-
-1. The PC job's result (above); fix anything it finds.
-
 ## CHANGELOG entry (draft)
 
 ### Stage 6: the main program's systems (dol-sys, `gm_d_sys.c`)
@@ -142,7 +146,6 @@ entries. Strict A/B identical on quicksave / 1-1 / goal / no input.
 
 ## Open items
 
-1. The steps under "To finish".
-2. Most functions are named by address (sys_<addr>); field offsets stay numbers.
-3. gm_d_util.c is an empty stub now (see above).
-4. gm_check_consts lists the r13 / r2 SDA offsets (136) - the same class of false positive as gm_d_bg.c.
+1. Most functions are named by address (sys_<addr>); field offsets stay numbers.
+2. gm_d_util.c is an empty stub now (see above).
+3. gm_check_consts lists the r13 / r2 SDA offsets (136) - the same class of false positive as gm_d_bg.c.
