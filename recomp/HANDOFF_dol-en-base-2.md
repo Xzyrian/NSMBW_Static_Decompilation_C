@@ -3,8 +3,7 @@
 Branch `stage6/dol-en-base-2`, from `main_working` 118d4ed (the latest at the time of pushing). One
 new file, `runtime/gm_en_base_2.c`.
 
-**STATUS:** written, built, checked in this session (below); the strict A/B on the user's PC is job
-`dol-en-base-2-1` (its result goes in "Verification" when it is done).
+**STATUS:** done. Strict A/B on the user's PC (job dol-en-base-2-1): identical on all seven runs.
 
 ## Extent
 
@@ -83,8 +82,20 @@ spawn B: `RT_TEST_SPAWN=5390:96:0:160:96:pakkun;5400:97:0:200:0:pakkun;5410:98:0
 EN_UP / DOWN / RIGHT / LEFT_DOKAN_PAKKUN 91-94, ..._FPAKKUN 95-98, EN_DOOR 228, EN_SWITCHDOOR 229,
 EN_OBAKEDOOR 230, EN_TORIDEDOOR 231, EN_CASTLEDOOR 232.)
 
-**Strict A/B on the user's PC:** job `dol-en-base-2-1` (qs, goal, d, roy, tower, spawnA, spawnB;
-`list: file:tools/ab_local/lists/dol-en-base-2.txt`) - result to be pasted here.
+**Strict A/B on the user's PC** (`list: file:tools/ab_local/lists/dol-en-base-2.txt`; spawnA /
+spawnB = the two spawn runs above, 12,000 fields each):
+
+```
+A/B job dol-en-base-2-1 - IDENTICAL
+stage6/dol-en-base-2 at 8faed9613284, windows, 31.8 min
+  qs       native  32000 fields | vs PowerPC (366 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (366 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (366 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (366 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (366 natives): 9000 fields, 0 differ
+  spawnA   native  12000 fields | vs PowerPC (366 natives): 12000 fields, 0 differ
+  spawnB   native  12000 fields | vs PowerPC (366 natives): 12000 fields, 0 differ
+```
 
 - Reach (`RT_GM_VERIFY=count:`): quicksave 57, no input 55, spawn A 125, spawn B adds some: 144 of 366
   in all, 0 different.
