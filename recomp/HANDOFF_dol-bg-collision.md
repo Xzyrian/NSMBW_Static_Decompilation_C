@@ -1,7 +1,7 @@
 # HANDOFF: stage 6, dol-bg-collision (dBc_c, the tilemaps' drawing, m3d::capture_c, the stage camera, dCc_c / dRail_c (rest), BG_GM)
 
 Branch `stage6/dol-bg-collision`, stacked on `stage6/dol-course-flow` (its calls to dGameCom link to
-that file): merge that one first. From main_working c52123d, with 90ea254
+that file): merge that one first. From main_working c52123d, with a5dfcd8
 merged in.
 
 ## Extents
@@ -84,10 +84,26 @@ cores.
 "course" is s_stock_to_course and x_mixed's play from 92 s; the goal is s_stock_1-1 to 88 s, then
 `90:004:200000` and a jump every 0.8 s from 92 s.
 
-**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): job
-`dol-yoshi-stack-1`, dol-yoshi at 536bb22 (the three rows with 90ea254; only the handoffs came after):
-qs, goal, d, roy, tower, and seven runs of these rows' own. Its result is
-`_stage6_coordination/ab_queue/results/dol-yoshi-stack-1.txt`; it was still queued when this was written.
+**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): dol-yoshi at 536bb22,
+the three rows with 90ea254 merged. After it only the handoffs and main_working's a5dfcd8 (tools/ab_local,
+CHANGELOG) came in. yoshi, ice and timeup leave out their hook's function (fn_2_1B82C0, fn_800E3930).
+
+```
+A/B job dol-yoshi-stack-1 - IDENTICAL
+stage6/dol-yoshi at 536bb2228557, windows, 65.1 min
+  qs       native  32000 fields | vs PowerPC (22978 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22978 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22978 natives):  9000 fields, 0 differ
+  yoshi    native  13000 fields | vs PowerPC (22977 natives): 13000 fields, 0 differ
+  ice      native   8600 fields | vs PowerPC (22977 natives):  8600 fields, 0 differ
+  fire     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  c7-2     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  c1-2     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  pause    native  11000 fields | vs PowerPC (22978 natives): 11000 fields, 0 differ
+  timeup   native   9000 fields | vs PowerPC (22977 natives):  9000 fields, 0 differ
+```
 
 **Reach** (`RT_GM_VERIFY=count:` on the goal, no input, five courses and dol-yoshi's runs): **199 of the 302** run, 216
 with the self-test.
