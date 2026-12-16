@@ -17593,16 +17593,16 @@ static void la_execute(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(0) = gm_u16(R(13) - 28494);
         if (CMPU(R(0), 0x3u) == 0) {
-            BL(0x80124C98u, calcGroupForWm__15EffectManager_cFv_80093A50);
+            BL(0x80124C98u, hle_calcGroupForWm__15EffectManager_cFv);
         } else {
             if (CMPU(R(0), 0x8u) == 0) {
                 R(3) = gm_u32(R(13) - 21704);
                 R(0) = gm_u8(R(3) + 412);
                 if (CMPS(R(0), 0) == 0 || (R(0) = gm_u8(R(3) + 413), CMPS(R(0), 0) != 0)) {
-                    BL(0x80124CC4u, calcGroup__15EffectManager_cFv_80093530);
+                    BL(0x80124CC4u, hle_calcGroup__15EffectManager_cFv);
                 }
             } else {
-                BL(0x80124CCCu, calcGroup__15EffectManager_cFv_80093530);
+                BL(0x80124CCCu, hle_calcGroup__15EffectManager_cFv);
             }
         }
     }

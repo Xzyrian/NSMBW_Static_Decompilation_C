@@ -45,8 +45,8 @@ decompilation - local play goes back to the game's own 4 players. Decided with t
 - **Stage 4 (characters): started (0.1.85).** The 12-character roster on the game's select and
   the 4 player types; the character is the look (docs/CHARACTERS.md "On stock").
 - **Stage 6 (the game's own classes decompiled): in progress (2026-12-03 -).** On 2026-12-16
-  86.8% of the game's own code by functions is register-exact native (82.2% by bytes): the RELs
-  99.8%, the main program 68.4% (its game code rows and the libraries' EGG, g3d, snd, lyt/ef,
+  90.5% of the game's own code by functions is register-exact native (85.9% by bytes): the RELs
+  99.8%, the main program 77.3% (its game code rows and the libraries' EGG, g3d, snd, lyt/ef,
   ut/math merged; the rest of the libraries are being worked on - "Stage 7" below).
 - **Stages 3, 5: not started.** Until stage 3 the game saves to `wiimj2d.sav` (the game's own
   file): progress in `nsmbw-save.json` (made by the module) is not read - it is left untouched

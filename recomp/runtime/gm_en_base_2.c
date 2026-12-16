@@ -4241,7 +4241,7 @@ static void eb2_2cbd0(GM_CTX) {
     STFS(R(31) + 1740, 0);
     STFS(R(31) + 1744, 4);
     gm_set_u32(R(31) + 1708, R(0));
-    BL(0x8002CC4Cu, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x8002CC4Cu, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(0) = 0;
     gm_set_u16(R(31) + 1716, R(0));
     R(3) = R(31) + 1348;
@@ -5447,11 +5447,11 @@ static void eb2_2e020(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 1) == 0) {
             R(3) = R(1) + 8;
-            BL(0x8002E098u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+            BL(0x8002E098u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
         }
     } else {
         R(3) = R(1) + 8;
-        BL(0x8002E084u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+        BL(0x8002E084u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
     }
     R(3) = gm_u32(D_ENEMY_MNG_C_M_INSTANCE);
     R(5) = R(30) + 172;
@@ -7177,7 +7177,7 @@ static void eb2_30010(GM_CTX) {
     STFS(R(1) + 80, 0);
     STFS(R(1) + 84, 0);
     STFS(R(1) + 88, 0);
-    BL(0x8003010Cu, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x8003010Cu, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = GM_HA(FN_D_ICE_INFO_DT);
     NV_R(31, R(3));
     R(3) = R(1) + 32;
@@ -7305,11 +7305,11 @@ static void eb2_30310(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 1) == 0) {
             R(3) = R(1) + 8;
-            BL(0x80030370u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+            BL(0x80030370u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
         }
     } else {
         R(3) = R(1) + 8;
-        BL(0x8003035Cu, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+        BL(0x8003035Cu, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
     }
     R(3) = gm_u32(D_ENEMY_MNG_C_M_INSTANCE);
     R(5) = R(31) + 172;
@@ -11608,7 +11608,7 @@ static void eb2_34e10(GM_CTX) {
     gm_set_u32(R(1) + 32, R(5));
     gm_set_u32(R(1) + 36, R(4));
     gm_set_u32(R(1) + 40, R(0));
-    BL(0x80035298u, fn_800353E0);
+    BL(0x80035298u, hle_fn_800353E0);
     NV_R(29, R(3));
     R(4) = R(27);
     R(3) = R(28) + 332;

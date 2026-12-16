@@ -6,6 +6,86 @@ without re-deriving it.
 
 ---
 
+## 2026-12-16 - Claude: stage 6 - four more main-program rows (ice, enemy bases 2 and 3, Bowser Jr. and the effects) and feature/input merged
+
+1,455 more natives: by functions the game is now 90.5% native (86.8% before), the main program
+77.3% (68.4%). Two main-program rows are left (dol-level-mech, dol-koopalings).
+
+- **Calls across rows:** 13 calls in gm_d_actors_ice.c, gm_en_base_2.c and gm_en_base_3.c named a
+  function another of these rows now lists (EffectManager_c, freezeMgr_c / dIceMng_c, dEf, one
+  plain fn_) - now through `hle_`. runtime/gm_prologue.c regenerated (18,752 functions).
+- **Build lists:** both sides (the four rows' files, feature/input's rt_input / rt_bind / rt_pads).
+- **feature/input:** SDL2.dll is no longer committed: tools/fetch_sdl.py downloads SDL's official
+  2.32.10 release and checks both the zip and the DLL against pinned SHA-256s (checked by hand
+  against the release: both match). On real controllers it is untested - its handoff lists what to
+  try on Windows.
+- **Verified:** each row's job on the user's PC identical with its own list (dol-en-base-3's
+  1-1 spawn run stops at field 5,218 on both sides alike - a recipe problem, see its handoff);
+  feature/input's native runs identical to the Windows baselines on all six presets. On the merged
+  tree: gm_check_frames / check_jumptables clean; the tower's native run identical to the previous
+  merge's over 9,000 fields. The full job with every stage-6 name goes to the user's PC on this
+  commit.
+
+The rows' and the feature's entries, as drafted:
+
+- **The ice and some stage actors are native (stage 6, dol-actors-ice).** The enemies' freeze manager
+  (dIceMng_c / freezeMgr_c), the ice around a frozen enemy (ENEMY_ICE), the ice block it leaves
+  (daIce_c: carried, thrown, floating, sinking, melting), the ? balloon, the eat-coin, the
+  far background, the light mask and the scene's last actor - 373 functions of the main program in
+  runtime/gm_d_actors_ice.c, all recompiled only before - now run as structured C, register-exact.
+  Checked against the original code: strict A/B identical over the stock inputs, the goal, Roy's
+  castle, the tower, iceballs at 1-1's enemies (RT_TEST_POWERUP=6) and the six actors spawned in a
+  course; register verify, self-test `actorsice`.
+
+- **Stage 6: dol-en-base-2 - the enemy base classes in the main program (2/3) native (366
+  functions).** `runtime/gm_en_base_2.c`: 0x800281C0-0x8003531F - daEnDfpakkun_c (the pipe fire
+  piranha plants), daEnDoor_c (the doors: normal, ghost house, tower, castle, switch),
+  daEnDpakkun_c / daEnDpakkunBase_c (the pipe piranha plants), daEnJimenPakkunBase_c (the ground
+  piranha plants), daEnKuriboBase_c (the Goombas) and daEnLkuriboBase_c (the large Goombas). All
+  recompiled only before. Register-exact, structured (no gotos); named from the symbol map and by
+  address. Verified: strict A/B identical on two spawn runs (Goombas of every size, the ground and
+  pipe piranha plants, the doors) and job dol-en-base-2-1 on the user's PC; register verify, only
+  second-run artifacts; self-test enbase2 145 x 300, 0 different. HANDOFF_dol-en-base-2.md.
+
+- **Stage 6: dol-en-base-3 - the enemy and object base classes in the main program (3/3) native
+  (369 functions).** `runtime/gm_en_base_3.c`: 0x80035320-0x80040920, 0x80041860-0x80043430,
+  0x80044940-0x800460CF - daEnNetNoko_c (the climbing Koopas), daEnObjCoinBlock_c,
+  daEnShell_c (the shell enemies' base: sleep, carry, kick and slide, wake-up, the hit checks),
+  daEnSuperBigPile_c (the giant skewers' push / return), daEnTogezoBase_c (the Spiny: walk, the
+  rolled-up ball, the changes), daLiftDownOnBase_c (the lifts that sink when stood on),
+  daNetEnemy_c (the fence enemies) and the pipe base (by use), with the units' static
+  initialisers. All recompiled only before. Register-exact, structured (no gotos); the classes
+  and states from their StateIDs, the virtuals from the vtables (NSMBW-Decomp's slot order,
+  reference only), the two units NSMBW-Decomp has by its definition order, the rest by use.
+  Verified: local A/B identical on qs, goal, d, roy, tower and eight course runs (1-20, 1-22, 1-24, 2-2, 2-3, 4-24 twice, 6-3), the 1-1 spawn run identical up to where both sides stop alike; register verify,
+  only second-run artifacts; self-test enbase3 146 x 300, 0 different. HANDOFF_dol-en-base-3.md.
+
+- **Stage 6: dol-enemy-boss-effects - Bowser Jr.'s base classes and the effects, native (347
+  functions).** `runtime/gm_d_enemy_boss_effects.c`: dEnBossKoopaJrBase_c (the fights on the
+  airships: states, hits, life, the aura), dEnJrClownBase_c (the Junior Clown Car: propeller,
+  steering, spin attack, faces), dEnFumiProc_c (is it a stomp), EffectManager_c (the effect system,
+  its files, the groups' matrices, the copied screen, the shared effects), BGGMEffectRenderer, and
+  dEffectBreakMgr_c / dEffActorMng_c with their effect actors (the pieces of blocks, tiles, ice and
+  chains, the splashes). All recompiled only before. Register-exact, structured (no gotos). Directed
+  test `RT_TEST_EBFX` (broken blocks, tiles, ice, chains, splashes, the shared effects, hits on
+  Bowser Jr.). Verified: strict A/B identical over 14 runs (163,500 fields: the
+  stock inputs, the goal, Roy, the tower, the three fights, the directed effects); a full-memory register verify over six runs (8,777
+  calls; the one difference is in the PowerPC-against-itself control too); self-test ebfx 67 x 300,
+  0 different. HANDOFF_dol-enemy-boss-effects.md.
+
+**Input: no dropped presses, a field less delay, controllers (feature/input)**
+- A key or button that goes down and up between two fields, or during a slow frame or a stall, now reaches the
+  game (300 short taps: 23 lost before, 0 now; with slow frames 69 -> 0; Wii Remote 27 -> 0). The keyboard is
+  read on its own thread on Windows; losing the window's focus lets go of every key.
+- A press reaches the game a whole field sooner (32 -> 14 ms on average): the SDK's pad library holds
+  its newest report back, so changed reports are sent twice.
+- Xbox, PlayStation, Switch Pro and other controllers (SDL2, downloaded by the build): the first one plays
+  together with the keyboard, more take free slots; hot-plug, rumble, tilt on the right stick.
+- Options > Controls > Change Buttons: every key and controller button can be changed.
+- Online needs this build on every PC (NET_REV 2). docs/CONTROLLERS.md.
+
+---
+
 ## 2026-12-16 - Claude: stage 6 - nineteen rows merged: 16 of the main program's, the leftovers, and the libraries' EGG, g3d, snd, lyt/ef, ut/math
 
 The first merge after the A/B runner (tools/ab_local) went live. 17 branch tips (dol-yoshi carried

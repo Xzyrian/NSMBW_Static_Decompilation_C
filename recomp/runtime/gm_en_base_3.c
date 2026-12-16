@@ -344,7 +344,7 @@ static void netnoko_create(GM_CTX) {
     R(0) = R(0) & 0x1u;
     gm_set_u32(R(30) + 1520, R(0));
     R(6) = 3;
-    BL(0x80035714u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80035714u, hle_setSomething__11freezeMgr_cFUiUiUi);
     LFS(2, F_1_B544);
     R(4) = R(30);
     LFS(1, F_0_B548);
@@ -4088,7 +4088,7 @@ static void shell_kickEffect(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0(ctx, base);
+    hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base);
 }
 
 /* 0x800397B0 daEnShell_c::isSlideTowards (NSMBW-Decomp's definition order): calls dBc_c::isFoot; a
@@ -8658,7 +8658,7 @@ static void togezo_createIceActor(GM_CTX) {
     STFS(R(1) + 68, 0);
     STFS(R(1) + 72, 0);
     STFS(R(1) + 76, 0);
-    BL(0x8003E810u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x8003E810u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = GM_HA(FN_D_ICE_INFO_DT);
     NV_R(31, R(3));
     R(3) = R(1) + 20;
