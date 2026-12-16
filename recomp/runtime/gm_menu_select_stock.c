@@ -1796,7 +1796,7 @@ static void sb_setTexture(GM_CTX) {
             R(12) = gm_u32(R(12) + 104);
             ctx->ctr = R(12);
             { ctx->lr = 0x807AD97Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
-            BL(0x807AD980u, fn_802B3300);
+            BL(0x807AD980u, hle_fn_802B3300);
             R(4) = R(28);
             R(5) = 0;
             BL(0x807AD98Cu, hle_ReplaceImage__Q34nw4r3lyt6TexMapFP10TPLPaletteUl);
