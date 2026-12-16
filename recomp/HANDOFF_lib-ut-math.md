@@ -2,7 +2,7 @@
 
 Branch `stage6/lib-ut-math`, from main_working a5dfcd8.
 
-**STATUS:** code done, in-session checks pass; the strict A/B on the user's PC (job `lib-ut-math-2`) is queued - its result goes in the Verification section below.
+**STATUS:** done. Strict A/B on the user's PC (job lib-ut-math-2): identical on all five runs. main_working is still a5dfcd8 (the branch's base): nothing to merge.
 
 ## Extents
 
@@ -54,7 +54,18 @@ Names: this DOL has symbols for few of these (all by address, `utm_<5 hex>`, eac
 
 The user's orig/ + extracted disc, the common environment, a fresh nand/ per run, zig cc (the build_linux_clang flags).
 
-**Strict A/B on the user's PC:** job `lib-ut-math-2` (lib-ut-math-1, on the first push without the two wide-text functions, was cancelled) (qs, goal, d, roy, tower; list: stage6) - result to paste here.
+**Strict A/B on the user's PC:** job `lib-ut-math-2` (lib-ut-math-1, on the first push without the two wide-text functions, was cancelled), `list: stage6`:
+
+```
+A/B job lib-ut-math-2 - IDENTICAL
+stage6/lib-ut-math at fdcade446932, windows, 37.5 min
+  qs       native  32000 fields | vs PowerPC (22184 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22184 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22184 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22184 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22184 natives): 9000 fields, 0 differ
+```
+(The runner's stage6 list takes hle_funcs.txt's names as written, so the two `<w>` names do not match their natives' registered names (`..._w_Fv`) and stay native in the PowerPC run; they were checked in my session against their PowerPC code: 13,209 / 54,445 calls, 0 different.)
 
 **Strict A/B in my session** (native vs `RT_GM_VERIFY=orig:@<the 160>`): d_no_input to RT_DET_STOP=20000: 20,000 fields, identical (`cmp` of the two .hash files); the same with the 158 before the last two were added.
 
