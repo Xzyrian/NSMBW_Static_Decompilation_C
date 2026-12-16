@@ -7593,7 +7593,7 @@ static void pku_vf2A4(GM_CTX) {
     I2_FN(0x80A81AC0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80A81AD8u, fn_800315F0);
+    BL(0x80A81AD8u, hle_fn_800315F0);
     R(0) = gm_u32(R(31) + 2272);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -7722,7 +7722,7 @@ static void pku_vf2A8(GM_CTX) {
         ctx->ctr = R(12);
         { ctx->lr = 0x80A81CF4u; ppc_call_indirect(ctx, base, ctx->ctr); }
     } else {
-        BL(0x80A81CFCu, fn_80031950);
+        BL(0x80A81CFCu, hle_fn_80031950);
     }
 }
 
@@ -8147,7 +8147,7 @@ static void pku_executeState_Pata_Walk(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(29);
-                BL(0x80A823FCu, fn_80031FA0);
+                BL(0x80A823FCu, hle_fn_80031FA0);
                 LFS(1, PKU_RO_3880);
                 R(3) = R(29) + 2208;
                 BL(0x80A82408u, hle_setUpdateRate__Q23m3d6banm_cFf);

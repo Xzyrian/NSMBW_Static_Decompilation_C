@@ -10628,7 +10628,7 @@ static void kd_execute(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80A52B30u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80A52B38u, fn_8002B180);
+    BL(0x80A52B38u, hle_fn_8002B180);
     R(3) = R(31);
     R(4) = 0;
     BL(0x80A52B44u, hle_checkZoneBoundaries__13dStageActor_cFUi);
@@ -18133,9 +18133,9 @@ static void lkb_CreateIceActors(GM_CTX) {
 static void lkb_vf5C(GM_CTX) {
     I2_FN(0x80A5ADA0u);
     NV_R(31, R(3));
-    BL(0x80A5ADB8u, fn_800334F0);
+    BL(0x80A5ADB8u, hle_fn_800334F0);
     R(3) = R(31);
-    BL(0x80A5ADC0u, fn_80033650);
+    BL(0x80A5ADC0u, hle_fn_80033650);
 }
 
 /* 0x80A5ADE0: vf2C0 (vtable + 0x2C0) (past dEn_c's slots: the class's own) */
@@ -18181,7 +18181,7 @@ static void lkb_vf230(GM_CTX) {
     LFS(1, LKB_RO_2AF0);
     R(5) = 0;
     NV_R(31, R(3));
-    BL(0x80A5AE9Cu, fn_80034260);
+    BL(0x80A5AE9Cu, hle_fn_80034260);
     R(4) = 0x80AD0000u;
     R(3) = R(31) + 1412;
     LFS(1, LKB_RO_2B48);
@@ -18234,12 +18234,12 @@ static void lkb_vf2CC(GM_CTX) {
     LFS(1, LKB_RO_2AF0);
     R(5) = 0;
     NV_R(31, R(3));
-    BL(0x80A5AF9Cu, fn_80034260);
+    BL(0x80A5AF9Cu, hle_fn_80034260);
     R(4) = 0x80B00000u;
     R(3) = R(31);
     R(4) = LKB_DATA_8E68;
     R(5) = 0;
-    BL(0x80A5AFB0u, fn_800342F0);
+    BL(0x80A5AFB0u, hle_fn_800342F0);
 }
 
 /* 0x80A5AFD0: dtor (vtable + 0x48) */
