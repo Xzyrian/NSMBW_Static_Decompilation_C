@@ -4,7 +4,9 @@
 recompiled code in out/. A decompiled function replays it with GM_FN(address) (gm.h), so the
 stack ends up as the PowerPC code leaves it (the game copies stale stack words around)."""
 import re, glob, sys
-RANGES = [(0x80228000, 0x802DC000),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.c - the single ranges below predate this)
+RANGES = [(0x80228000, 0x802DC000),
+          # (stage 6 dol-boot: m3d::anmChr_c's unit, dWmActor_c (rest), dReset / dDvdErr_c / dRomFontMgr_c, dHbm::Manage_c - gm_d_boot.c)
+          (0x800F1920, 0x800F2AF0), (0x80106DD0, 0x8010AF40),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.c - the single ranges below predate this)
           (0x809A2000, 0x80ACE000),   # (the enemy module d_enemiesNP, linked: instance 1's gm_en_*.c)
           (0x80064000, 0x80066100), (0x8006C400, 0x8006D000), (0x80070B00, 0x80070D00), (0x80077400, 0x80077800), (0x80081800, 0x80081B00),
           (0x80083B00, 0x80084000), (0x80094E80, 0x800A2900), (0x800A7D00, 0x800A8300), (0x80167F00, 0x8016A600),

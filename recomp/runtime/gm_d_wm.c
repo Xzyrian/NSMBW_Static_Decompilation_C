@@ -169,9 +169,7 @@ E(fn_800F2910, 320) { wa_pre_draw(GM_PASS); }                                   
 E(fn_800F29E0, 320) { GM_TAIL(F_BASE_POST_DRAW, 0); }                              /* ::postDraw */
 E(fn_800F29F0, 320) { GM_TAIL(F_BASE_DRAW_8006CA80, 0); }
 E(fn_800F2A00, 320) { GM_TAIL(F_CREATE_CHILD, 0); }                                /* ::construct */
-GM_HLE(fn_800F2A10) { R(4) = 0; GM_TAIL(0x800B3F50u, 0); }                         /* ::setSoftLight_Map */
 E(fn_800F2A20, 320) { R(4) = 0; GM_TAIL(0x800B42B0u, 0); }                         /* ::setSoftLight_MapObj */
 E(fn_800F2A30, 320) { R(4) = 0; GM_TAIL(0x800B4170u, 0); }                         /* ::setSoftLight_Enemy */
 E(fn_800F2A40, 320) { R(4) = 0; GM_TAIL(0x800B4050u, 0); }                         /* ::setSoftLight_Boss */
-GM_HLE(fn_800F2A50) { R(3) = 0; }                                                  /* ::GetActorType */
 

@@ -392,7 +392,7 @@ static void ib_18f760(GM_CTX) {
         BL(0x808FD128u, hle_setFrameForEntry__Q23m3d11anmTexSrt_cFfi);
     }
     R(3) = R(28) + 420;
-    BL(0x808FD130u, fn_800F2A10);
+    BL(0x808FD130u, hle_fn_800F2A10);
     R(3) = R(28) + 392;
     BL(0x808FD138u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
 }

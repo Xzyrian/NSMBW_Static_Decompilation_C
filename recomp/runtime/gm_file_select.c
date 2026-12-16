@@ -3611,7 +3611,7 @@ static void ep_preExecute(GM_CTX) {
         R(3) = 0;
         return;
     }
-    BL(0x807806B0u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+    BL(0x807806B0u, hle_GetInstance__Q26dReset8Manage_cFv);
     R(6) = gm_u32(R(3) + 12);
     R(5) = 1;
     R(4) = 1;
@@ -3637,8 +3637,8 @@ static void ep_preExecute(GM_CTX) {
         }
     }
     if (CMPS(R(5), 0) == 0) {
-        BL(0x80780710u, GetInstance__Q26dReset8Manage_cFv_80107F10);
-        BL(0x80780714u, IsFaderBlank__Q26dReset8Manage_cCFv_80108330);
+        BL(0x80780710u, hle_GetInstance__Q26dReset8Manage_cFv);
+        BL(0x80780714u, hle_IsFaderBlank__Q26dReset8Manage_cCFv);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 1;
             return;
@@ -3720,7 +3720,7 @@ static void ep_doDelete(GM_CTX) {
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
     } else {
-        BL(0x80780868u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+        BL(0x80780868u, hle_GetInstance__Q24dHbm8Manage_cFv);
         R(0) = gm_u32(R(3) + 472);
         R(0) = R(0) & 0xFFFFFFBFu;
         gm_set_u32(R(3) + 472, R(0));
@@ -3839,7 +3839,7 @@ static void ep_executeState_DispWait(GM_CTX) {
     gptr sp = gm_frame_sp;
     R(11) = sp + 32;
     NV_R(31, R(3));
-    BL(0x80780A5Cu, GetInstance__Q24dHbm8Manage_cFv_80109340);
+    BL(0x80780A5Cu, hle_GetInstance__Q24dHbm8Manage_cFv);
     R(0) = gm_u32(R(3) + 472);
     R(0) = R(0) | 0x40u;
     gm_set_u32(R(3) + 472, R(0));
@@ -4250,7 +4250,7 @@ static void ep_executeState_ExitAnimeEndWait(GM_CTX) {
     R(3) = R(3) + EP_LAYOUT;
     BL(0x80781110u, hle_isAnimOn__Q23m2d13EmbedLayout_cFi);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x8078111Cu, GetInstance__Q24dHbm8Manage_cFv_80109340);
+        BL(0x8078111Cu, hle_GetInstance__Q24dHbm8Manage_cFv);
         R(5) = gm_u32(R(3) + 472);
         R(0) = 0;
         R(5) = R(5) & 0xFFFFFFBFu;
@@ -8263,13 +8263,13 @@ static void fs_executeState_ConfirmationButtonSelect(GM_CTX) {
     { ctx->lr = 0x807854FCu; ppc_call_indirect(ctx, base, ctx->ctr); }
     if (CMPS(R(3), 0) != 0) {
         if (CMPS(R(29), 2) == 0) {
-            BL(0x80785510u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+            BL(0x80785510u, hle_GetInstance__Q24dHbm8Manage_cFv);
             R(0) = gm_u32(R(3) + 472);
             R(0) = R(0) | 0x20u;
             gm_set_u32(R(3) + 472, R(0));
-            BL(0x80785520u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+            BL(0x80785520u, hle_GetInstance__Q26dReset8Manage_cFv);
             R(4) = 1;
-            BL(0x80785528u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+            BL(0x80785528u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
             R(3) = 0x80430000u;
             R(0) = 1;
             R(3) = gm_u32(R(3) - 23848);
@@ -8714,13 +8714,13 @@ static void fs_executeState_CopyOrDeleteEndDispWait(GM_CTX) {
     R(0) = gm_u8(R(4) + 546);
     if (CMPS(R(0), 0) == 0) {
         if (CMPS(R(5), 0) < 0) {
-            BL(0x80785CFCu, GetInstance__Q24dHbm8Manage_cFv_80109340);
+            BL(0x80785CFCu, hle_GetInstance__Q24dHbm8Manage_cFv);
             R(0) = gm_u32(R(3) + 472);
             R(0) = R(0) & 0xFFFFFFDFu;
             gm_set_u32(R(3) + 472, R(0));
-            BL(0x80785D0Cu, GetInstance__Q26dReset8Manage_cFv_80107F10);
+            BL(0x80785D0Cu, hle_GetInstance__Q26dReset8Manage_cFv);
             R(4) = 0;
-            BL(0x80785D14u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+            BL(0x80785D14u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
             R(3) = 0x80430000u;
             R(5) = gm_u32(WARNINGMANAGER_P);
             R(0) = 0;
