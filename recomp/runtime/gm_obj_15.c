@@ -7486,7 +7486,7 @@ static void rll_build(GM_CTX) {
         gm_set_u32(R(30) + 1168, R(31));
         BL(0x80896320u, hle___ct__18StandOnTopColliderFv);
         R(3) = R(30) + 1268;
-        BL(0x80896328u, fn_800C0D70);
+        BL(0x80896328u, hle_fn_800C0D70);
     }
     R(3) = R(30);
 }
@@ -7795,7 +7795,7 @@ static void rll_create(GM_CTX) {
     LFS(1, R(31) + 56);
     R(6) = 0;
     STFS(sp + 28, 2);
-    BL(0x80896860u, fn_800C10F0);
+    BL(0x80896860u, hle_fn_800C10F0);
     LFS(1, R(31) + 84);
     R(3) = R(30) + 1268;
     LFS(0, R(31) + 56);
@@ -7803,7 +7803,7 @@ static void rll_create(GM_CTX) {
     STFS(sp + 16, 1);
     R(5) = 1;
     STFS(sp + 20, 0);
-    BL(0x80896880u, fn_800C1560);
+    BL(0x80896880u, hle_fn_800C1560);
     LFS(1, R(31) + 88);
     R(3) = R(30) + 1268;
     LFS(0, R(31) + 56);
@@ -7811,7 +7811,7 @@ static void rll_create(GM_CTX) {
     STFS(sp + 8, 1);
     R(5) = 2;
     STFS(sp + 12, 0);
-    BL(0x808968A0u, fn_800C1560);
+    BL(0x808968A0u, hle_fn_800C1560);
     R(5) = 0;
     R(0) = -1;
     gm_set_u8(R(30) + 1516, (uint8_t)R(5));
@@ -7908,7 +7908,7 @@ static void rll_doDelete(GM_CTX) {
 /* 0x80896A60: daRemoLineLift_c::initializeState_Fall (its StateID's, sinit) */
 static void rll_initializeState_Fall(GM_CTX) {
     R(3) = R(3) + 1268;
-    fn_800C1580(ctx, base); return;
+    hle_fn_800C1580(ctx, base); return;
 }
 
 /* 0x80896A70: daRemoLineLift_c::finalizeState_Fall (its StateID's, sinit) */
@@ -7922,10 +7922,10 @@ static void rll_executeState_Fall(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1268;
-    BL(0x80896A9Cu, fn_800C1230);
+    BL(0x80896A9Cu, hle_fn_800C1230);
     R(3) = sp + 8;
     R(4) = R(31) + 1268;
-    BL(0x80896AA8u, fn_800C12B0);
+    BL(0x80896AA8u, hle_fn_800C12B0);
     LFS(0, sp + 8);
     R(3) = R(31) + 1376;
     STFS(R(31) + AC_POS_X, 0);
@@ -8204,12 +8204,12 @@ static void rll_executeState_Move(GM_CTX) {
     }
     STFS(R(28) + 1512, 1);
     R(3) = R(28) + 1268;
-    BL(0x80896F64u, fn_800C1510);
+    BL(0x80896F64u, hle_fn_800C1510);
     R(3) = R(28) + 1268;
-    BL(0x80896F6Cu, fn_800C1230);
+    BL(0x80896F6Cu, hle_fn_800C1230);
     R(3) = sp + 24;
     R(4) = R(28) + 1268;
-    BL(0x80896F78u, fn_800C12B0);
+    BL(0x80896F78u, hle_fn_800C12B0);
     LFS(0, sp + 24);
     STFS(R(28) + AC_POS_X, 0);
     R(0) = gm_u8(R(28) + 1374);
@@ -11039,7 +11039,7 @@ static void li_9a510(GM_CTX) {
 static void li_draw(GM_CTX) {
     I2_FN(0x8089A610u);
     R(3) = R(3) + 1248;
-    BL(0x8089A624u, fn_800BFD80);
+    BL(0x8089A624u, hle_fn_800BFD80);
     R(3) = 1;
 }
 
@@ -11078,7 +11078,7 @@ static void li_9a640(GM_CTX) {
     R(5) = R(30) + 3;
     R(7) = 2;
     FS(1, F(0) - F(1));
-    BL(0x8089A6DCu, fn_800BFC60);
+    BL(0x8089A6DCu, hle_fn_800BFC60);
     R(4) = R(29) + 3;
     gm_set_u32(sp + 20, R(4));
     R(0) = R(30) + 3;

@@ -61,7 +61,9 @@ RANGES = [(0x80228000, 0x802DC000),
           (0x800B03E0, 0x800B14E0), (0x800B58C0, 0x800B8440), (0x800C8950, 0x800CA060), (0x800CD1A0, 0x800CEC10),
           (0x800D0610, 0x800D0910), (0x800D9760, 0x800DD770), (0x800DE940, 0x800E19B0), (0x800E45F0, 0x800E8300),
           # (stage 6 lib-egg: EGG's tail past the library range above - gm_egg_core.c)
-          (0x802DC000, 0x802DC6A0)]
+          (0x802DC000, 0x802DC6A0),
+          # (stage 6 dol-level-mech: the lifts' models, dLineMng_c, the water, the map's music sync - gm_d_level_mech.c)
+          (0x800BBD10, 0x800C8950), (0x800EA540, 0x800F1920)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

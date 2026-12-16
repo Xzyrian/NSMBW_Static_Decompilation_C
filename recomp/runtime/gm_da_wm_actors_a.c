@@ -1064,7 +1064,7 @@ static void am_15bc00(GM_CTX) {
                     R(0) = (uint32_t)((int32_t)R(0) * 3064);
                     R(3) = R(25) + R(0);
                     R(3) = R(3) + 416;
-                    BL(0x808C94A8u, fn_800EF570);
+                    BL(0x808C94A8u, hle_fn_800EF570);
                     R(5) = gm_u32(R(26) + 0);
                     R(4) = R(25);
                     R(3) = sp + 36;
@@ -1142,7 +1142,7 @@ static void am_15bd70(GM_CTX) {
                 R(5) = R(3) - 48;
                 R(3) = R(7) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x808C95C0u, fn_800EF570);
+                BL(0x808C95C0u, hle_fn_800EF570);
             }
             NV_R(26, (R(26) + 1));
             if (CMPS(R(26), 2) < 0) {
@@ -1270,7 +1270,7 @@ static void am_15bf50(GM_CTX) {
                             R(0) = (uint32_t)((int32_t)R(0) * 3064);
                             R(3) = R(3) + R(0);
                             R(3) = R(3) + 416;
-                            BL(0x808C97F8u, fn_800EF700);
+                            BL(0x808C97F8u, hle_fn_800EF700);
                             R(3) = 30;
                             R(0) = 6;
                             gm_set_u32(R(30) + 428, R(3));

@@ -1105,7 +1105,7 @@ static void en_s_809F6530__11daEnDosun_cFv(GM_CTX) {
     R(3) = gm_u32(R(3) - 24320);
     STFS(sp + 20, 1);
     R(8) = gm_u8(R(29) + 911);
-    BL(0x809F6588u, queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi_800EB930);
+    BL(0x809F6588u, hle_queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi);
     R(0) = (int8_t)R(3);
     if (CMPS(R(0), 1) == 0) {
         NV_R(30, R(30) | 0x1u);

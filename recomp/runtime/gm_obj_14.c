@@ -3015,7 +3015,7 @@ static void ob_createModel_f5f0(GM_CTX) {
     R(4) = R(30) + 916;
     R(5) = R(30) + 944;
     R(6) = R(6) + R(0);
-    BL(0x8087F690u, fn_800BC2E0);
+    BL(0x8087F690u, hle_fn_800BC2E0);
     R(3) = R(30) + 916;
     BL(0x8087F698u, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
@@ -3407,7 +3407,7 @@ static void ob_draw(GM_CTX) {
     R(3) = R(31) + 948;
     LFS(1, F_0_A1F4);
     R(4) = R(31) + 124;
-    BL(0x8087FD04u, drawWithMatrix__21SomethingAboutShroomsFfP4mMtx_800BC6B0);
+    BL(0x8087FD04u, hle_drawWithMatrix__21SomethingAboutShroomsFfP4mMtx);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -8245,7 +8245,7 @@ static void omog_create(GM_CTX) {
     R(5) = R(29) + 2;
     R(6) = 0;
     R(7) = 3;
-    BL(0x80885540u, fn_800BFC60);
+    BL(0x80885540u, hle_fn_800BFC60);
     LFS(2, R(28) + 172);
     R(3) = R(28);
     LFS(1, R(28) + 176);
@@ -8285,7 +8285,7 @@ static void omog_execute(GM_CTX) {
 static void omog_draw(GM_CTX) {
     I2_FN(0x80885600u);
     R(3) = R(3) + 1216;
-    BL(0x80885614u, fn_800BFD80);
+    BL(0x80885614u, hle_fn_800BFD80);
     R(3) = 1;
 }
 
@@ -11647,7 +11647,7 @@ static void osa_createModel_8f70(GM_CTX) {
     R(4) = R(31) + 1220;
     R(5) = R(31) + 1248;
     R(6) = OSA_RO_A5E0;
-    BL(0x80888FF4u, fn_800BC5D0);
+    BL(0x80888FF4u, hle_fn_800BC5D0);
     R(3) = R(31) + 1220;
     BL(0x80888FFCu, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
@@ -11682,7 +11682,7 @@ static void osa_draw(GM_CTX) {
     R(3) = R(31) + 1252;
     LFS(1, F_0_A604);
     R(4) = R(31) + 124;
-    BL(0x80889098u, drawWithMatrix__21SomethingAboutShroomsFfP4mMtx_800BC6B0);
+    BL(0x80889098u, hle_drawWithMatrix__21SomethingAboutShroomsFfP4mMtx);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -11874,7 +11874,7 @@ static void osc_draw(GM_CTX) {
     STFS(R(3) + 18948, 1);
     STFS(R(3) + 18952, 0);
     R(3) = R(3) + 1220;
-    BL(0x8088939Cu, fn_800BFD80);
+    BL(0x8088939Cu, hle_fn_800BFD80);
     R(3) = 1;
 }
 
@@ -11896,7 +11896,7 @@ static void osc_893b0(GM_CTX) {
     R(6) = 0;
     R(7) = 4;
     R(3) = R(3) + 1220;
-    BL(0x808893FCu, fn_800BFC60);
+    BL(0x808893FCu, hle_fn_800BFC60);
     R(0) = R(29) + 2;
     R(6) = 0x43300000u;
     R(0) = rotl32(R(0), 4) & 0xFFFFFFF0u;
@@ -12662,7 +12662,7 @@ static void ow_create(GM_CTX) {
     STFS(sp + 48, 30);
     gm_set_u8(sp + 57, (uint8_t)R(31));
     gm_set_u8(sp + 56, (uint8_t)R(31));
-    BL(0x8088A15Cu, fn_800EB5C0);
+    BL(0x8088A15Cu, hle_fn_800EB5C0);
     R(4) = R(26) + 0x20000u;
     FU(1) = FU(31);
     gm_set_u32(R(4) - 23420, R(3));
@@ -12670,7 +12670,7 @@ static void ow_create(GM_CTX) {
     R(4) = R(26) + AC_POS_X;
     R(5) = 1;
     R(6) = 0;
-    BL(0x8088A17Cu, fn_800EBBE0);
+    BL(0x8088A17Cu, hle_fn_800EBBE0);
     LFS(5, R(30) + 20);
     FU(1) = FU(31);
     LFS(0, R(26) + AC_POS_Y);
@@ -12686,7 +12686,7 @@ static void ow_create(GM_CTX) {
     R(6) = 1;
     STFS(sp + 24, 0);
     STFS(sp + 28, 4);
-    BL(0x8088A1BCu, fn_800EAA00);
+    BL(0x8088A1BCu, hle_fn_800EAA00);
     LFS(1, R(30) + 24);
     R(3) = R(26) + 0x20000u;
     LFS(0, R(28) + 4);
@@ -12841,7 +12841,7 @@ static void ow_execute(GM_CTX) {
     LFS(0, R(29) + AC_POS_Y);
     STFS(R(3) - 10364, 0);
     R(3) = R(29) + 1300;
-    BL(0x8088A498u, fn_800ECAE0);
+    BL(0x8088A498u, hle_fn_800ECAE0);
     NV_R(28, OW_DATA_6CB0);
     LFS(0, R(29) + AC_POS_Y);
     R(3) = OW_BSS_DF08;
@@ -12856,7 +12856,7 @@ static void ow_execute(GM_CTX) {
     STFS(R(29) + 1228, 2);
     FS(0, F(30) - F(3));
     STFS(R(29) + 1284, 0);
-    BL(0x8088A4DCu, fn_800EAA70);
+    BL(0x8088A4DCu, hle_fn_800EAA70);
     LFS(0, R(28) + 24);
     R(3) = R(29) + 0x20000u;
     LFS(3, R(31) + 0);
@@ -12874,7 +12874,7 @@ static void ow_execute(GM_CTX) {
     STFS(R(29) + 804, 3);
     STFS(R(29) + 796, 0);
     R(3) = gm_u32(WATERENTRYMNG_P);
-    BL(0x8088A524u, fn_800EBBA0);
+    BL(0x8088A524u, hle_fn_800EBBA0);
     R(3) = R(29);
     BL(0x8088A52Cu, hle_fn_2_11D080);
     R(3) = 0x809A0000u;
@@ -13184,12 +13184,12 @@ static void ow_draw(GM_CTX) {
         GM_LOOP();
     }
     R(3) = R(29) + 1300;
-    BL(0x8088AA38u, fn_800EDE10);
+    BL(0x8088AA38u, hle_fn_800EDE10);
     R(4) = 0x80970000u;
     R(3) = R(29) + 976;
     R(0) = gm_u32(OW_DATA_6CB0);
     R(4) = R(0) & 0xFFu;
-    BL(0x8088AA4Cu, fn_800EAB20);
+    BL(0x8088AA4Cu, hle_fn_800EAB20);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -13200,12 +13200,12 @@ static void ow_doDelete(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1300;
-    BL(0x8088AA8Cu, fn_800EDEB0);
+    BL(0x8088AA8Cu, hle_fn_800EDEB0);
     R(4) = R(31) + 0x20000u;
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24320);
     R(4) = gm_u32(R(4) - 23420);
-    BL(0x8088AAA0u, fn_800EBB30);
+    BL(0x8088AAA0u, hle_fn_800EBB30);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }

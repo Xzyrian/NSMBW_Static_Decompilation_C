@@ -3223,7 +3223,7 @@ static void wl_create(GM_CTX) {
     st16(base, (R(29) + 1264), R(0));
     st16(base, (R(29) + 1266), R(0));
     st16(base, (R(29) + 1268), R(0));
-    BL(0x808BF064u, fn_800C06C0);
+    BL(0x808BF064u, hle_fn_800C06C0);
     LFS(0, R(30) + 28);
     R(3) = 0x80430000u;
     LFS(1, R(30) + 24);
@@ -3247,7 +3247,7 @@ static void wl_create(GM_CTX) {
     LFS(1, R(30) + 40);
     R(3) = R(29) + 980;
     R(4) = R(29) + AC_POS_X;
-    BL(0x808BF0C4u, fn_800C0750);
+    BL(0x808BF0C4u, hle_fn_800C0750);
     LFS(2, R(30) + 24);
     LFS(1, R(30) + 40);
     R(3) = R(29) + 916;
@@ -3291,7 +3291,7 @@ static void wl_execute(GM_CTX) {
         R(3) = R(31) + 980;
         LFS(1, F_64_BE40);
         R(4) = R(31) + AC_POS_X;
-        BL(0x808BF198u, fn_800C0750);
+        BL(0x808BF198u, hle_fn_800C0750);
         R(3) = 1;
     }
 }
@@ -3300,7 +3300,7 @@ static void wl_execute(GM_CTX) {
 static void wl_draw(GM_CTX) {
     I2_FN(0x808BF1B0u);
     R(3) = R(3) + 980;
-    BL(0x808BF1C4u, fn_800C07B0);
+    BL(0x808BF1C4u, hle_fn_800C07B0);
     R(3) = 1;
 }
 
@@ -3711,7 +3711,7 @@ static void wa_create(GM_CTX) {
     STFS(sp + 24, 0);
     gm_set_u8(sp + 33, (uint8_t)R(5));
     gm_set_u8(sp + 32, (uint8_t)R(0));
-    BL(0x808BFA80u, fn_800EB5C0);
+    BL(0x808BFA80u, hle_fn_800EB5C0);
     cr_cmp_s(ctx, 0, (int32_t)R(28), 0);
     gm_set_u32(R(30) + 1188, R(3));
     if (CR_BIT(ctx, 2)) {
@@ -3767,7 +3767,7 @@ static void wa_execute(GM_CTX) {
     R(5) = gm_u32(R(31) + 1188);
     R(3) = gm_u32(R(3) - 24320);
     R(4) = R(31) + AC_POS_X;
-    BL(0x808BFB6Cu, fn_800EBB70);
+    BL(0x808BFB6Cu, hle_fn_800EBB70);
     R(3) = R(31);
     BL(0x808BFB74u, hle_fn_2_152890);
     R(3) = R(31);
@@ -3818,7 +3818,7 @@ static void wa_doDelete(GM_CTX) {
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24320);
     R(4) = gm_u32(R(4) + 1188);
-    BL(0x808BFC50u, fn_800EBB30);
+    BL(0x808BFC50u, hle_fn_800EBB30);
     R(3) = 1;
 }
 
@@ -4068,7 +4068,7 @@ static void wa_c0040(GM_CTX) {
                 STFS(sp + 20, 0);
                 R(6) = gm_u32(R(27) + 1188);
                 R(7) = gm_u8(R(28) + 911);
-                BL(0x808C00C8u, fn_800EBAB0);
+                BL(0x808C00C8u, hle_fn_800EBAB0);
                 R(0) = (int8_t)R(3);
                 if (CMPS(R(0), -1) != 0) {
                     R(12) = gm_u32(R(28) + 96);
@@ -4636,7 +4636,7 @@ static void wxm_create(GM_CTX) {
     gm_set_u8(sp + 45, (uint8_t)R(0));
     STFS(sp + 36, 0);
     gm_set_u8(sp + 44, (uint8_t)R(0));
-    BL(0x808C0BD8u, fn_800EB5C0);
+    BL(0x808C0BD8u, hle_fn_800EB5C0);
     R(7) = R(28) + 0x20000u;
     LFS(0, R(28) + AC_POS_X);
     gm_set_u32(R(7) - 23368, R(3));
@@ -4657,7 +4657,7 @@ static void wxm_create(GM_CTX) {
     FS(0, F(0) - F(1));
     STFS(sp + 12, 0);
     LFS(1, R(7) - 23364);
-    BL(0x808C0C2Cu, fn_800EBBE0);
+    BL(0x808C0C2Cu, hle_fn_800EBBE0);
     R(5) = R(28) + 0x20000u;
     R(3) = R(28) + 976;
     LFS(1, R(5) - 23364);
@@ -4665,7 +4665,7 @@ static void wxm_create(GM_CTX) {
     LFS(2, R(5) - 23360);
     R(5) = 90;
     R(6) = 1;
-    BL(0x808C0C4Cu, fn_800EAA00);
+    BL(0x808C0C4Cu, hle_fn_800EAA00);
     R(3) = R(28) + 0x20000u;
     R(0) = gm_u8(R(3) - 23372);
     if (CMPS(R(0), 0) != 0) {
@@ -4740,7 +4740,7 @@ static void wxm_execute(GM_CTX) {
     STFS(sp + 12, 0);
     LFS(1, R(5) - 23364);
     LFS(2, R(5) - 23360);
-    BL(0x808C0D74u, fn_800EAAC0);
+    BL(0x808C0D74u, hle_fn_800EAAC0);
     R(4) = R(31) + 0x10000u;
     LFS(2, R(31) + AC_POS_X);
     LFS(1, R(31) + AC_POS_Y);
@@ -4749,13 +4749,13 @@ static void wxm_execute(GM_CTX) {
     STFS(R(4) - 10368, 2);
     STFS(R(4) - 10364, 1);
     STFS(R(4) - 10360, 0);
-    BL(0x808C0D98u, fn_800ECAE0);
+    BL(0x808C0D98u, hle_fn_800ECAE0);
     R(5) = R(31) + 0x20000u;
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24320);
     R(4) = R(31) + AC_POS_X;
     R(5) = gm_u32(R(5) - 23368);
-    BL(0x808C0DB0u, fn_800EBB70);
+    BL(0x808C0DB0u, hle_fn_800EBB70);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -4766,10 +4766,10 @@ static void wxm_draw(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1300;
-    BL(0x808C0DECu, fn_800EDE10);
+    BL(0x808C0DECu, hle_fn_800EDE10);
     R(3) = R(31) + 976;
     R(4) = 90;
-    BL(0x808C0DF8u, fn_800EAB20);
+    BL(0x808C0DF8u, hle_fn_800EAB20);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -4780,12 +4780,12 @@ static void wxm_doDelete(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1300;
-    BL(0x808C0E2Cu, fn_800EDEB0);
+    BL(0x808C0E2Cu, hle_fn_800EDEB0);
     R(4) = R(31) + 0x20000u;
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24320);
     R(4) = gm_u32(R(4) - 23368);
-    BL(0x808C0E40u, fn_800EBB30);
+    BL(0x808C0E40u, hle_fn_800EBB30);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -5430,9 +5430,9 @@ static void wr_execute(GM_CTX) {
     R(3) = R(3) + 916;
     { ctx->lr = 0x808C1A28u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31) + 976;
-    BL(0x808C1A30u, fn_800EAA70);
+    BL(0x808C1A30u, hle_fn_800EAA70);
     R(3) = R(31) + 1300;
-    BL(0x808C1A38u, fn_800ECAE0);
+    BL(0x808C1A38u, hle_fn_800ECAE0);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -5443,10 +5443,10 @@ static void wr_draw(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1300;
-    BL(0x808C1A6Cu, fn_800EDE10);
+    BL(0x808C1A6Cu, hle_fn_800EDE10);
     R(3) = R(31) + 976;
     R(4) = 90;
-    BL(0x808C1A78u, fn_800EAB20);
+    BL(0x808C1A78u, hle_fn_800EAB20);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -5455,7 +5455,7 @@ static void wr_draw(GM_CTX) {
 static void wr_doDelete(GM_CTX) {
     I2_FN(0x808C1A90u);
     R(3) = R(3) + 1300;
-    BL(0x808C1AA4u, fn_800EDEB0);
+    BL(0x808C1AA4u, hle_fn_800EDEB0);
     R(3) = 1;
 }
 
@@ -5514,14 +5514,14 @@ static void wr_c1ac0(GM_CTX) {
     FS(0, F(3) - F(4));
     STFS(sp + 12, 0);
     R(6) = gm_u8(R(6) - 23375);
-    BL(0x808C1BB4u, fn_800EAA00);
+    BL(0x808C1BB4u, hle_fn_800EAA00);
     R(4) = R(29) + 0x20000u;
     LFS(1, R(30) + 20);
     R(5) = gm_u32(R(4) - 23392);
     R(3) = R(29) + 1300;
     R(6) = gm_u8(R(4) - 23376);
     R(4) = R(29) + AC_POS_X;
-    BL(0x808C1BD0u, fn_800EBBE0);
+    BL(0x808C1BD0u, hle_fn_800EBBE0);
 }
 
 /* 0x808C1C00: not read further (by use): no calls; fields + 96 */
@@ -11355,7 +11355,7 @@ static void wma_c8190(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808C8238u, fn_800F17B0);
+    BL(0x808C8238u, hle_fn_800F17B0);
     R(4) = 0x80940000u;
     R(3) = R(30);
     LFS(0, F_1_C214);
