@@ -4950,7 +4950,7 @@ static void ebhp_c3ec0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809C3EE8u, __dl__FPv_802B9280);
+            BL(0x809C3EE8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -6225,7 +6225,7 @@ static void en_c57c0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809C57E8u, __dl__FPv_802B9280);
+            BL(0x809C57E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -14557,7 +14557,7 @@ static void ebb_create(GM_CTX) {
         for (;;) {
             R(3) = R(31);
             R(4) = R(28);
-            BL(0x809CEC1Cu, fn_802BE800);
+            BL(0x809CEC1Cu, hle_fn_802BE800);
             R(3) = gm_u32(R(30) + 24);
             NV_R(26, R(26) + 1);
             cr_cmp_s(ctx, 0, (int32_t)R(26), 6);
@@ -15299,13 +15299,13 @@ static void ebb_stateIfE970_dtor(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = -1;
         R(3) = R(3) + 12;
-        BL(0x809CF840u, fn_802BE7C0);
+        BL(0x809CF840u, hle_fn_802BE7C0);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x809CF84Cu, fn_802BE7C0);
+        BL(0x809CF84Cu, hle_fn_802BE7C0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809CF85Cu, __dl__FPv_802B9280);
+            BL(0x809CF85Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -15444,14 +15444,14 @@ static void ebb_stateIfEA28_dtor(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(4) = -1;
             R(3) = R(3) + 12;
-            BL(0x809CFAF4u, fn_802BE7C0);
+            BL(0x809CFAF4u, hle_fn_802BE7C0);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x809CFB00u, fn_802BE7C0);
+            BL(0x809CFB00u, hle_fn_802BE7C0);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809CFB10u, __dl__FPv_802B9280);
+            BL(0x809CFB10u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -15479,10 +15479,10 @@ static void ebb_stateIfEA34_dtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x809CFBACu, fn_802BE7C0);
+        BL(0x809CFBACu, hle_fn_802BE7C0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809CFBBCu, __dl__FPv_802B9280);
+            BL(0x809CFBBCu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

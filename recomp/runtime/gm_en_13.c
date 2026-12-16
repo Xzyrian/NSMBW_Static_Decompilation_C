@@ -8522,7 +8522,7 @@ static void nk_f25F0(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80A72618u, __dl__FPv_802B9280);
+            BL(0x80A72618u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -13737,7 +13737,7 @@ static void op_f7E30(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80A77E7Cu, __dl__FPv_802B9280);
+            BL(0x80A77E7Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -13769,7 +13769,7 @@ static void op_f7EA0(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(29);
-            BL(0x80A77F18u, __dl__FPv_802B9280);
+            BL(0x80A77F18u, hle___dl__FPv);
         }
     }
     R(3) = R(29);

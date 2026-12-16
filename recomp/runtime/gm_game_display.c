@@ -227,7 +227,7 @@ static void gd_dtor_plain(GM_CTX, uint32_t fn) {
     const uint32_t ra = fn + 0x28;
     int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
-    if (!none && CMPS(R(4), 0) > 0) BL(ra, __dl__FPv_802B9280);
+    if (!none && CMPS(R(4), 0) > 0) BL(ra, hle___dl__FPv);
     R(3) = R(31);
 }
 /* the state managers' (sFStateMgr_c): the dStateMgrBase_c at + 24 */
@@ -239,7 +239,7 @@ static void gd_dtor_smgr(GM_CTX, uint32_t fn) {
     if (!none) {
         R(3) = gd_addic(GM_PASS, R(3), 0x18); CR0(ctx, R(3));
         if (R(3) != 0) { R(4) = 0; BL(0x801578C4u + o, hle___dt__15dStateMgrBase_cFv); }
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x801578D4u + o, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x801578D4u + o, hle___dl__FPv); }
     }
     R(3) = R(30);
 }

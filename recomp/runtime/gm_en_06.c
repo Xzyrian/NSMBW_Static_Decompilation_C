@@ -4233,7 +4233,7 @@ static void ef2_fa1a0(GM_CTX) {
     BL(0x809FA224u, hle___dt__Q23m3d5mdl_cFv);
     if (CMPS(R(30), 0) > 0) {
         R(3) = R(29);
-        BL(0x809FA234u, __dl__FPv_802B9280);
+        BL(0x809FA234u, hle___dl__FPv);
     }
     NV_R(31, gm_u32(sp + 28));
     R(3) = R(29);
@@ -4246,7 +4246,7 @@ static void ef2_mvt98A0_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809FA288u, __dl__FPv_802B9280);
+            BL(0x809FA288u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8127,7 +8127,7 @@ static void ef3_fe9c0(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809FE9FCu, __dl__FPv_802B9280);
+            BL(0x809FE9FCu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -8150,7 +8150,7 @@ static void ef3_stateIfA440_dtor(GM_CTX) {
         BL(0x809FEA68u, __dt__15NMSndObjectBaseFv_80197380);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809FEA78u, __dl__FPv_802B9280);
+            BL(0x809FEA78u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -8180,7 +8180,7 @@ static void ef3_stateIfA400_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x809FEB00u, __dl__FPv_802B9280);
+        BL(0x809FEB00u, hle___dl__FPv);
     }
     R(3) = R(30);
 }

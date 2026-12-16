@@ -6808,7 +6808,7 @@ static void eii_mvt1E78_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80A2D758u, __dl__FPv_802B9280);
+            BL(0x80A2D758u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

@@ -410,7 +410,7 @@ static void dc_mvt89E0_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x807E3C28u, __dl__FPv_802B9280);
+            BL(0x807E3C28u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8264,7 +8264,7 @@ static void fde_ecca0(GM_CTX) {
         BL(0x807ECCDCu, hle___dt__Q23m3d5mdl_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807ECCECu, __dl__FPv_802B9280);
+            BL(0x807ECCECu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

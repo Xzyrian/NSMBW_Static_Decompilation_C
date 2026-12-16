@@ -362,7 +362,7 @@ static void lrs_mvt8188_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8083ED28u, __dl__FPv_802B9280);
+            BL(0x8083ED28u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -1428,7 +1428,7 @@ static void lrx_mvt83B0_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80840038u, __dl__FPv_802B9280);
+            BL(0x80840038u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -3870,7 +3870,7 @@ static void lro_stateIf8858_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80842A68u, __dl__FPv_802B9280);
+            BL(0x80842A68u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9149,7 +9149,7 @@ static void lss_stateMgr_dtor_8880(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x808488C8u, __dl__FPv_802B9280);
+        BL(0x808488C8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -9169,7 +9169,7 @@ static void lss_stateMgr_dtor_88f0(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80848934u, __dl__FPv_802B9280);
+            BL(0x80848934u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -9182,7 +9182,7 @@ static void lss_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80848978u, __dl__FPv_802B9280);
+            BL(0x80848978u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9195,7 +9195,7 @@ static void lss_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808489B8u, __dl__FPv_802B9280);
+            BL(0x808489B8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

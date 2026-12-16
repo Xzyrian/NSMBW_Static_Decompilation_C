@@ -239,7 +239,7 @@ static void ym_cb_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x800FE2C8u, __dl__FPv_802B9280);
+            BL(0x800FE2C8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -266,7 +266,7 @@ static void ym_dtor(GM_CTX) {
         BL(0x800FE32Cu, hle_fn_800D54E0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x800FE33Cu, __dl__FPv_802B9280);
+            BL(0x800FE33Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

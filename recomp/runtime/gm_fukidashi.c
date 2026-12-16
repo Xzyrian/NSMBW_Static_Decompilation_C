@@ -130,7 +130,7 @@ static void fi_dtor_plain(GM_CTX, uint32_t fn) {
     I2_FN(fn); /* FNADDR 0x800B1590 0x800B15D0 */
     int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
-    if (!none && CMPS(R(4), 0) > 0) BL(fn + 0x28, __dl__FPv_802B9280);
+    if (!none && CMPS(R(4), 0) > 0) BL(fn + 0x28, hle___dl__FPv);
     R(3) = R(31);
 }
 static void fi_dtor_smgr(GM_CTX, uint32_t fn) {
@@ -141,7 +141,7 @@ static void fi_dtor_smgr(GM_CTX, uint32_t fn) {
     if (!none) {
         R(3) = fk_addic(GM_PASS, R(3), 0x18); CR0(ctx, R(3));
         if (R(3) != 0) { R(4) = 0; BL(0x800B1644u + o, hle___dt__15dStateMgrBase_cFv); }
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800B1654u + o, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800B1654u + o, hle___dl__FPv); }
     }
     R(3) = R(30);
 }
@@ -157,7 +157,7 @@ static void fi_dtor(GM_CTX, gptr self, int32_t del) {
             if (R(3) != 0) { R(4) = 0; BL(0x800B1728u, hle___dt__15dStateMgrBase_cFv); }
         }
         R(3) = R(30) + FI_LAYOUT; R(4) = (uint32_t)-1; BL(0x800B1734u, hle___dt__Q23m2d13EmbedLayout_cFv);
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800B1744u, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800B1744u, hle___dl__FPv); }
     }
     R(3) = R(30);
 }

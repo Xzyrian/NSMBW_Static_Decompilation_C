@@ -649,7 +649,7 @@ static void ep_dtor(GM_CTX) {
     I2_FN(0x800F7020u);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
-    if (!none && CMPS(R(4), 0) > 0) BL(0x800F7048u, __dl__FPv_802B9280);
+    if (!none && CMPS(R(4), 0) > 0) BL(0x800F7048u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x800F7060 init(names, count, connect, cyclic, dir): the path's points linked (in a ring if

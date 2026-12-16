@@ -300,7 +300,7 @@ static void ea_m3d_banm_dtor(GM_CTX) {
         BL(0x809A306Cu, hle___dt__Q23m3d6fanm_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809A307Cu, __dl__FPv_802B9280);
+            BL(0x809A307Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -5384,7 +5384,7 @@ static void ebg_a8ad0(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809A8B28u, __dl__FPv_802B9280);
+            BL(0x809A8B28u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -5450,7 +5450,7 @@ static void ebg_a8c20(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809A8C48u, __dl__FPv_802B9280);
+            BL(0x809A8C48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7242,7 +7242,7 @@ static void eb2_ab1b0(GM_CTX) {
         BL(0x809AB1DCu, __dt__13BasicColliderFv_800DAE00);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809AB1ECu, __dl__FPv_802B9280);
+            BL(0x809AB1ECu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

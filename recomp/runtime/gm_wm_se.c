@@ -212,7 +212,7 @@ static void se_not_playing(GM_CTX) {
 /* ================================================================== create / destroy */
 static void se_create(GM_CTX) {
     I2_FN(0x80103E40u);
-    R(3) = SE_SIZE; BL(0x80103E58u, __nw__FUl_802B9210);
+    R(3) = SE_SIZE; BL(0x80103E58u, hle___nw__FUl);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
     if (!none) {
@@ -228,7 +228,7 @@ static void se_ent_dtor(GM_CTX) {
     I2_FN(0x80103ED0u);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
-    if (!none && CMPS(R(4), 0) > 0) BL(0x80103EF8u, __dl__FPv_802B9280);
+    if (!none && CMPS(R(4), 0) > 0) BL(0x80103EF8u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x80103F10: delete the objects and the manager */
@@ -262,7 +262,7 @@ static void se_obj_dtor(GM_CTX) {
         R(4) = SND_HANDLE_DT; R(5) = 8; R(6) = 6; R(3) += SO_HANDLE;
         BL(0x80104098u, __destroy_arr_802DCA98);
         R(3) = R(30); R(4) = 0; BL(0x801040A4u, __dt__15NMSndObjectBaseFv_80197380);
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x801040B4u, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x801040B4u, hle___dl__FPv); }
     }
     R(3) = R(30);
 }
@@ -274,7 +274,7 @@ static void se_dtor(GM_CTX) {
     if (!none) {
         R(4) = SE_ENT_DTOR; R(5) = SE_ENT_SIZE; R(6) = SE_ENTRIES; R(3) += E_ID;
         BL(0x8010410Cu, __destroy_arr_802DCA98);
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x8010411Cu, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x8010411Cu, hle___dl__FPv); }
     }
     R(3) = R(30);
 }
@@ -285,7 +285,7 @@ static void se_obj_base(GM_CTX, uint32_t ra, uint32_t type) {
 }
 /* a 2D object's construction (380 bytes; ras: new, the base, the array, the count) */
 static void se_new_2d(GM_CTX, const uint32_t *ra, uint32_t vt) {
-    R(3) = SO_2D_SIZE; BL(ra[0], __nw__FUl_802B9210);
+    R(3) = SO_2D_SIZE; BL(ra[0], hle___nw__FUl);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(22, R(3));
     if (none) return;
@@ -323,7 +323,7 @@ static void se_init(GM_CTX, gptr self) {
     NV_FL(31, ldfs(base, F_ZERO)); NV_R(23, SO_PLY_VT_BASE); NV_R(30, SO_PLY_VT); NV_R(20, 0); NV_R(24, 0);
     NV_R(25, 0x80040000u); NV_R(26, 0x80040000u); NV_R(27, 6); NV_R(28, 1); NV_R(29, 5);
     for (;;) {
-        R(3) = SO_PLY_SIZE; BL(0x80104278u, __nw__FUl_802B9210);
+        R(3) = SO_PLY_SIZE; BL(0x80104278u, hle___nw__FUl);
         const int none = CMPS(R(3), 0) == 0;
         NV_R(22, R(3));
         if (!none) {
@@ -345,7 +345,7 @@ static void se_init(GM_CTX, gptr self) {
         break;
     }
     /* index 4 */
-    R(3) = SO_PLY_SIZE; BL(0x80104318u, __nw__FUl_802B9210);
+    R(3) = SO_PLY_SIZE; BL(0x80104318u, hle___nw__FUl);
     int none = CMPS(R(3), 0) == 0;
     NV_R(22, R(3));
     if (!none) {
@@ -364,7 +364,7 @@ static void se_init(GM_CTX, gptr self) {
     R(3) = R(31); R(4) = 0; BL(0x801043C8u, hle_fn_80105B40);
     R(4) = gm_u32(R(31) + SE_PLY_4); gm_set_u32(R(4) + SO_PLY_KIND, R(3));
     /* the map's object */
-    R(3) = SO_MAP_SIZE; BL(0x801043D8u, __nw__FUl_802B9210);
+    R(3) = SO_MAP_SIZE; BL(0x801043D8u, hle___nw__FUl);
     none = CMPS(R(3), 0) == 0;
     NV_R(22, R(3));
     if (!none) {

@@ -9135,7 +9135,7 @@ static void kk_f11C0(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80A511E8u, __dl__FPv_802B9280);
+            BL(0x80A511E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

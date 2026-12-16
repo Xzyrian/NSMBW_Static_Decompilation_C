@@ -115,7 +115,7 @@ static const uint16_t ef_names[47] = {
 /* ================================================================== dWmEffectManager_c */
 static void ef_create(GM_CTX) {
     I2_FN(0x80102F10u);
-    R(3) = EF_SIZE; BL(0x80102F28u, __nw__FUl_802B9210);
+    R(3) = EF_SIZE; BL(0x80102F28u, hle___nw__FUl);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
     if (!none) {
@@ -148,7 +148,7 @@ static void ef_ent_dtor(GM_CTX) {
         BL(0x80103044u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
         if (CMPS(R(31), 0) != 0) { R(3) = R(31); R(4) = 0; BL(0x80103058u, hle___dt__Q23EGG6EffectFv); }
     }
-    if (CMPS(R(30), 0) > 0) { R(3) = R(29); BL(0x80103068u, __dl__FPv_802B9280); }
+    if (CMPS(R(30), 0) > 0) { R(3) = R(29); BL(0x80103068u, hle___dl__FPv); }
     R(3) = R(29);
 }
 /* 0x80103090 (by use): delete the manager */
@@ -168,7 +168,7 @@ static void ef_dtor(GM_CTX) {
     if (!none) {
         R(4) = EF_ENT_DTOR; R(5) = EF_ENT_SIZE; R(6) = EF_ENTRIES; R(3) += EF_ENT;
         BL(0x8010311Cu, __destroy_arr_802DCA98);
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x8010312Cu, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x8010312Cu, hle___dl__FPv); }
     }
     R(3) = R(30);
 }
@@ -355,7 +355,7 @@ static void pf_dtor(GM_CTX) {
     I2_FN(0x80103B00u);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
-    if (!none && CMPS(R(4), 0) > 0) BL(0x80103B28u, __dl__FPv_802B9280);
+    if (!none && CMPS(R(4), 0) > 0) BL(0x80103B28u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x80103B40: a step along the path - speed up to the top speed, slow down near the end (an

@@ -90,7 +90,7 @@ static void pa_dtor(GM_CTX) {
         BL(0x800FDAFCu, __destroy_arr_802DCA98);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x800FDB0Cu, __dl__FPv_802B9280);
+            BL(0x800FDB0Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

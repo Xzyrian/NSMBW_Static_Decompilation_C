@@ -5106,7 +5106,7 @@ static void en_mvtC378_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80A09908u, __dl__FPv_802B9280);
+            BL(0x80A09908u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -5133,7 +5133,7 @@ static void en_m3d_banm_dtor(GM_CTX) {
         BL(0x80A0998Cu, hle___dt__Q23m3d6banm_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80A0999Cu, __dl__FPv_802B9280);
+            BL(0x80A0999Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -13329,7 +13329,7 @@ static void enh_134c0(GM_CTX) {
         R(3) = 632;
         FS(0, F(0) + F(29));
         STFS(sp + 56, 0);
-        BL(0x80A135F0u, __nw__FUl_802B9210);
+        BL(0x80A135F0u, hle___nw__FUl);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(30, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -13442,7 +13442,7 @@ static void enh_137e0(GM_CTX) {
     NV_R(31, R(4) + 1);
     R(3) = ((int32_t)R(31) * 12);
     R(3) = R(3) + 16;
-    BL(0x80A1380Cu, __nwa__FUl_802B9250);
+    BL(0x80A1380Cu, hle___nwa__FUl);
     R(7) = R(31);
     R(6) = 12;
     R(4) = D_809D2930;

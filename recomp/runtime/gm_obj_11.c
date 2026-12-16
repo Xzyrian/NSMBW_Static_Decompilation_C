@@ -1082,7 +1082,7 @@ static void lw_4f790(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8084F7F4u, __dl__FPv_802B9280);
+            BL(0x8084F7F4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -9714,7 +9714,7 @@ static void lt_59620(GM_CTX) {
     }
     if (CMPS(R(29), 0) > 0) {
         R(3) = R(28);
-        BL(0x808596E0u, __dl__FPv_802B9280);
+        BL(0x808596E0u, hle___dl__FPv);
     }
     NV_R(31, gm_u32(sp + 28));
     R(3) = R(28);

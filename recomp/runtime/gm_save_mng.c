@@ -132,7 +132,7 @@ static void sm_create(GM_CTX, gptr heap) {
     I2_FN(0x800E0180u);
     R(3) = heap; BL(0x800E0194u, hle_fn_8016E4F0);   /* (mHeap: the current heap, the old one back) */
     NV_R(31, R(3));
-    R(3) = SM_SIZE; R(4) = 32; BL(0x800E01A4u, fn_802B9230);   /* (operator new, aligned) */
+    R(3) = SM_SIZE; R(4) = 32; BL(0x800E01A4u, hle_fn_802B9230);   /* (operator new, aligned) */
     if (CMPS(R(3), 0) != 0) { ctx->lr = 0x800E01B0u; sm_ctor(GM_PASS, R(3)); }
     R(3) = R(31); BL(0x800E01B8u, hle_fn_8016E4F0);
 }
@@ -161,7 +161,7 @@ static void mj_dtor(GM_CTX, gptr self, int32_t del) {
     I2_FN(0x800E0290u);
     int none = CMPS(self, 0) == 0;
     NV_R(31, self);
-    if (!none && CMPS(del, 0) > 0) BL(0x800E02B8u, __dl__FPv_802B9280);
+    if (!none && CMPS(del, 0) > 0) BL(0x800E02B8u, hle___dl__FPv);
     R(3) = R(31);
 }
 

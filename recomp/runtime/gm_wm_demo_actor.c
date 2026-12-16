@@ -316,7 +316,7 @@ static void da_CreateShadowModel(GM_CTX) {
     BL(0x800F6780u, hle_GetResMdl__Q34nw4r3g3d7ResFileCFPCc);
     gm_set_u32(sp + 8, R(3)); R(3) = R(28) + DA_MODEL; R(4) = sp + 8; R(5) = R(28) + DA_HEAP; R(6) = HEAP_ALIGN; R(7) = 1; R(8) = 0;
     BL(0x800F67A0u, hle_fn_8016A3A0);
-    R(3) = SV_MDL_SIZE; BL(0x800F67A8u, __nw__FUl_802B9210);
+    R(3) = SV_MDL_SIZE; BL(0x800F67A8u, hle___nw__FUl);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
     if (!none) { BL(0x800F67B8u, hle___ct__Q23m3d9scnLeaf_cFv); R(3) = SV_MDL_VT; gm_set_u32(R(31), R(3)); }

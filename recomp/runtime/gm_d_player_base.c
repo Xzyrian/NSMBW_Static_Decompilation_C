@@ -875,7 +875,7 @@ static void pb_startPatternRumble(GM_CTX, gptr self) {
     R(3) = RUMBLE_CORES;
     R(5) = 0; R(0) = X4(R(0)); R(6) = 0;
     R(3) = gm_u32(R(3) + R(0));
-    startPatternRumble__Q23EGG14CoreControllerFPCcib_802BC980(ctx, base);
+    hle_startPatternRumble__Q23EGG14CoreControllerFPCcib(ctx, base);
 }
 
 /* ================================================================== sounds */
@@ -922,7 +922,7 @@ static void pb_soundHandlePrm_dt(GM_CTX, gptr h, uint32_t del) {
     NV_R(31, del); NV_R(30, h);
     if (h) {
         BL(0x800464BCu, DetachSound__Q34nw4r3snd11SoundHandleFv_8027A200);
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800464CCu, __dl__FPv_802B9280); }
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800464CCu, hle___dl__FPv); }
     }
     R(3) = R(30);
 }

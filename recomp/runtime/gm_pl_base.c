@@ -833,7 +833,7 @@ static void pb_effect_dtor(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80046450u, __dl__FPv_802B9280);
+    BL(0x80046450u, hle___dl__FPv);
     R(3) = R(30);
 }
 
@@ -863,7 +863,7 @@ static void pb_sndObj_dtor_a(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80046548u, __dl__FPv_802B9280);
+    BL(0x80046548u, hle___dl__FPv);
     R(3) = R(30);
 }
 
@@ -895,7 +895,7 @@ static void pb_sndObj_dtor_b(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x800465D0u, __dl__FPv_802B9280);
+    BL(0x800465D0u, hle___dl__FPv);
     R(3) = R(30);
 }
 
@@ -927,7 +927,7 @@ static void pb_sndObj_dtor_c(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80046654u, __dl__FPv_802B9280);
+    BL(0x80046654u, hle___dl__FPv);
     R(3) = R(30);
 }
 
@@ -940,7 +940,7 @@ static void pb_empty_dtor_a(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80046698u, __dl__FPv_802B9280);
+    BL(0x80046698u, hle___dl__FPv);
     R(3) = R(31);
 }
 
@@ -953,7 +953,7 @@ static void pb_empty_dtor_b(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x800466D8u, __dl__FPv_802B9280);
+    BL(0x800466D8u, hle___dl__FPv);
     R(3) = R(31);
 }
 
@@ -980,7 +980,7 @@ static void pb_stateMgr_dtor_a(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80046734u, __dl__FPv_802B9280);
+    BL(0x80046734u, hle___dl__FPv);
     R(3) = R(30);
 }
 
@@ -1005,7 +1005,7 @@ static void pb_stateMgr_dtor_b(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80046798u, __dl__FPv_802B9280);
+    BL(0x80046798u, hle___dl__FPv);
     R(3) = R(30);
 }
 
@@ -15353,7 +15353,7 @@ static void pb_empty_dtor_c(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x800579A8u, __dl__FPv_802B9280);
+    BL(0x800579A8u, hle___dl__FPv);
     R(3) = R(31);
 }
 

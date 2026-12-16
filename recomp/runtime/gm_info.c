@@ -118,7 +118,7 @@ static void if_dtor(GM_CTX, gptr self, int32_t del) {
     if (!none) {
         int free = CMPS(del, 0) > 0;
         R(0) = 0; gm_set_u32(INFO_P, 0);
-        if (free) BL(0x800BB110u, __dl__FPv_802B9280);
+        if (free) BL(0x800BB110u, hle___dl__FPv);
     }
     R(3) = R(31);
 }

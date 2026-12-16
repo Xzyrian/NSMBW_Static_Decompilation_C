@@ -2054,7 +2054,7 @@ static void fjcm_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x807F2F28u, __dl__FPv_802B9280);
+            BL(0x807F2F28u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2067,7 +2067,7 @@ static void fjcm_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x807F2F68u, __dl__FPv_802B9280);
+            BL(0x807F2F68u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2088,7 +2088,7 @@ static void fjcm_stateMgr_dtor_2f80(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807F2FC4u, __dl__FPv_802B9280);
+            BL(0x807F2FC4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2114,7 +2114,7 @@ static void fjcm_stateMgr_dtor_2fe0(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x807F3028u, __dl__FPv_802B9280);
+        BL(0x807F3028u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -2155,7 +2155,7 @@ static void fjcm_mvtB678_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x807F30BCu, __dl__FPv_802B9280);
+        BL(0x807F30BCu, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -2198,7 +2198,7 @@ static void fjcm_mvtB638_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x807F3150u, __dl__FPv_802B9280);
+        BL(0x807F3150u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -2213,14 +2213,14 @@ static void fjcm_stateIfB628_dtor(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(4) = -1;
             R(3) = R(3) + 12;
-            BL(0x807F31A4u, fn_802BE7C0);
+            BL(0x807F31A4u, hle_fn_802BE7C0);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x807F31B0u, fn_802BE7C0);
+            BL(0x807F31B0u, hle_fn_802BE7C0);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807F31C0u, __dl__FPv_802B9280);
+            BL(0x807F31C0u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2248,10 +2248,10 @@ static void fjcm_stateIfB61C_dtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x807F325Cu, fn_802BE7C0);
+        BL(0x807F325Cu, hle_fn_802BE7C0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807F326Cu, __dl__FPv_802B9280);
+            BL(0x807F326Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2275,7 +2275,7 @@ static void fjcm_mvtB600_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807F32ECu, __dl__FPv_802B9280);
+            BL(0x807F32ECu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2301,7 +2301,7 @@ static void fjcm_mvtB7D4_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807F3370u, __dl__FPv_802B9280);
+            BL(0x807F3370u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2344,7 +2344,7 @@ static void fjcm_mvtB5D8_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x807F3424u, __dl__FPv_802B9280);
+        BL(0x807F3424u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -2401,10 +2401,10 @@ static void fjcm_dtor(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31) + 12;
             R(4) = -1;
-            BL(0x807F3500u, fn_802BE7C0);
+            BL(0x807F3500u, hle_fn_802BE7C0);
             R(3) = R(31);
             R(4) = 0;
-            BL(0x807F350Cu, fn_802BE7C0);
+            BL(0x807F350Cu, hle_fn_802BE7C0);
         }
     }
     R(3) = R(29);
@@ -2573,7 +2573,7 @@ static void fjcm_f3770(GM_CTX) {
     for (;;) {
         R(3) = R(31);
         R(4) = R(30);
-        BL(0x807F37E8u, fn_802BE800);
+        BL(0x807F37E8u, hle_fn_802BE800);
         R(3) = gm_u32(R(28) + 1136);
         NV_R(29, R(29) + 1);
         cr_cmp_s(ctx, 0, (int32_t)R(29), 4);
@@ -3727,7 +3727,7 @@ static void fjcm_mvtB5D8_C(GM_CTX) {
     NV_R(31, R(3));
     gm_set_u32(R(3) + FB_PARAM, R(4));
     R(3) = ((int32_t)R(4) * 20);
-    BL(0x807F49E0u, __nwa__FUl_802B9250);
+    BL(0x807F49E0u, hle___nwa__FUl);
     gm_set_u32(R(31) + FB_PROF_NAME, R(3));
     R(3) = R(31);
     R(4) = 0;
@@ -3752,7 +3752,7 @@ static void fjcm_mvtB5D8_10(GM_CTX) {
     R(4) = R(31);
     R(5) = 4;
     R(3) = ((int32_t)R(0) * 20);
-    BL(0x807F4A54u, __nwa__FUlPQ23EGG4Heapi_802B9270);
+    BL(0x807F4A54u, hle___nwa__FUlPQ23EGG4Heapi);
     gm_set_u32(R(30) + FB_PROF_NAME, R(3));
     R(3) = R(30);
     R(4) = R(31);
@@ -3776,7 +3776,7 @@ static void fjcm_mvtB7D4_C(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         NV_R(31, R(4));
         R(3) = R(4) + 16;
-        BL(0x807F4AD0u, __nwa__FUl_802B9250);
+        BL(0x807F4AD0u, hle___nwa__FUl);
         R(7) = R(31);
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
@@ -3786,7 +3786,7 @@ static void fjcm_mvtB7D4_C(GM_CTX) {
     } else {
         NV_R(31, R(4));
         R(3) = R(4) + 16;
-        BL(0x807F4AFCu, __nwa__FUl_802B9250);
+        BL(0x807F4AFCu, hle___nwa__FUl);
         R(7) = R(31);
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
@@ -3824,7 +3824,7 @@ static void fjcm_mvtB7D4_10(GM_CTX) {
         R(4) = R(30);
         R(5) = 4;
         R(3) = R(31) + 16;
-        BL(0x807F4BB0u, __nwa__FUlPQ23EGG4Heapi_802B9270);
+        BL(0x807F4BB0u, hle___nwa__FUlPQ23EGG4Heapi);
         R(7) = R(31);
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
@@ -3836,7 +3836,7 @@ static void fjcm_mvtB7D4_10(GM_CTX) {
         R(4) = R(30);
         R(5) = 4;
         R(3) = R(31) + 16;
-        BL(0x807F4BE4u, __nwa__FUlPQ23EGG4Heapi_802B9270);
+        BL(0x807F4BE4u, hle___nwa__FUlPQ23EGG4Heapi);
         R(7) = R(31);
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
@@ -4856,7 +4856,7 @@ static void fob_f5eb0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x807F5ED8u, __dl__FPv_802B9280);
+            BL(0x807F5ED8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

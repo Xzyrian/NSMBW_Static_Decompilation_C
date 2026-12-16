@@ -619,7 +619,7 @@ static void te_182ae0(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2) && CMPS(R(4), 0) > 0) {
-        BL(0x808F02B8u, __dl__FPv_802B9280);
+        BL(0x808F02B8u, hle___dl__FPv);
     }
     R(3) = R(31);
 }
@@ -694,7 +694,7 @@ static void te_create(GM_CTX) {
     I2_FN(0x808F03F0u);
     NV_R(31, R(3));
     R(3) = 64;
-    BL(0x808F040Cu, __nw__FUl_802B9210);
+    BL(0x808F040Cu, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(5) = 0x80980000u;
         R(4) = 0x80940000u;
@@ -4049,7 +4049,7 @@ static void yp_186580(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2) && CMPS(R(4), 0) > 0) {
-        BL(0x808F3D58u, __dl__FPv_802B9280);
+        BL(0x808F3D58u, hle___dl__FPv);
     }
     R(3) = R(31);
 }
@@ -4060,7 +4060,7 @@ static void yp_1865c0(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2) && CMPS(R(4), 0) > 0) {
-        BL(0x808F3D98u, __dl__FPv_802B9280);
+        BL(0x808F3D98u, hle___dl__FPv);
     }
     R(3) = R(31);
 }
@@ -4079,7 +4079,7 @@ static void yp_186600(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808F3DF4u, __dl__FPv_802B9280);
+            BL(0x808F3DF4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -4101,7 +4101,7 @@ static void yp_186660(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808F3E58u, __dl__FPv_802B9280);
+            BL(0x808F3E58u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -4220,7 +4220,7 @@ static void yp_create(GM_CTX) {
     gm_set_u8(R(31) + 1301, R(30));
     STFS(R(31) + 176, 0);
     STFS(R(31) + 600, 0);
-    BL(0x808F40A4u, __nw__FUl_802B9210);
+    BL(0x808F40A4u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 0x80320000u;
         R(4) = R(4) + 5296;
@@ -4244,7 +4244,7 @@ static void yp_create(GM_CTX) {
     gm_set_u32(R(3) + 4, R(4));
     gm_set_u32(R(3) + 8, R(0));
     R(3) = 64;
-    BL(0x808F4104u, __nw__FUl_802B9210);
+    BL(0x808F4104u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 0x80980000u;
         LFS(0, R(29) + 124);
@@ -5150,7 +5150,7 @@ static void bo_187980(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2) && CMPS(R(4), 0) > 0) {
-        BL(0x808F5158u, __dl__FPv_802B9280);
+        BL(0x808F5158u, hle___dl__FPv);
     }
     R(3) = R(31);
 }
@@ -5334,7 +5334,7 @@ static void bo_create(GM_CTX) {
     R(3) = 28;
     STFS(R(30) + 1076, 0);
     gm_set_u32(R(30) + 1000, R(0));
-    BL(0x808F545Cu, __nw__FUl_802B9210);
+    BL(0x808F545Cu, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 0x80320000u;
         R(0) = 0;
@@ -8257,7 +8257,7 @@ static void km_vf78(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 96;
-    BL(0x808F842Cu, __nw__FUl_802B9210);
+    BL(0x808F842Cu, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = R(31);
         BL(0x808F843Cu, hle_fn_4_509B0);
@@ -8291,7 +8291,7 @@ static void km_vf78(GM_CTX) {
         gm_set_u32(R(31) + 1096, R(0));
     }
     R(3) = 64;
-    BL(0x808F84B0u, __nw__FUl_802B9210);
+    BL(0x808F84B0u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(5) = 0x80980000u;
         R(4) = 0x80940000u;
@@ -10505,7 +10505,7 @@ static void pa_create(GM_CTX) {
     I2_FN(0x808FAA80u);
     NV_R(31, R(3));
     R(3) = 28;
-    BL(0x808FAA9Cu, __nw__FUl_802B9210);
+    BL(0x808FAA9Cu, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 0x80320000u;
         R(0) = 0;
@@ -10937,7 +10937,7 @@ static void di_18da60(GM_CTX) {
     R(4) = (uint32_t)-1;
     BL(0x808FB24Cu, hle_fn_8016A960);
     R(3) = 12;
-    BL(0x808FB254u, __nw__FUl_802B9210);
+    BL(0x808FB254u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         BL(0x808FB260u, fn_80014970);
     }
@@ -10947,7 +10947,7 @@ static void di_18da60(GM_CTX) {
     R(6) = 130;
     BL(0x808FB274u, fn_80014A30);
     R(3) = 12;
-    BL(0x808FB27Cu, __nw__FUl_802B9210);
+    BL(0x808FB27Cu, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         BL(0x808FB288u, fn_80014B30);
     }
@@ -10955,7 +10955,7 @@ static void di_18da60(GM_CTX) {
     R(4) = R(30) + 392;
     BL(0x808FB294u, fn_80014BE0);
     R(3) = 8;
-    BL(0x808FB29Cu, __nw__FUl_802B9210);
+    BL(0x808FB29Cu, hle___nw__FUl);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!(CR_BIT(ctx, 2))) {

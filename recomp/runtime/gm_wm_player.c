@@ -413,7 +413,7 @@ static void pl_rumble(GM_CTX) {
                 R(0) = gm_u32(R(3) + 4);
                 R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
                 R(3) = gm_u32(R(30) + R(0));
-                BL(0x80101044u, fn_802BC9A0);
+                BL(0x80101044u, hle_fn_802BC9A0);
             }
         }
         NV_R(27, R(27) + 1);
