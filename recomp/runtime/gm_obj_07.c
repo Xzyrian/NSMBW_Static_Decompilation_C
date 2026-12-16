@@ -8814,7 +8814,7 @@ static void kfad_183b0(GM_CTX) {
                 BL(0x8081847Cu, hle_fn_800E81E0);
                 LFS(1, R(31) + 1736);
                 R(3) = R(31) + 1760;
-                BL(0x80818488u, fn_800E85A0);
+                BL(0x80818488u, hle_fn_800E85A0);
                 LFS(0, R(31) + 1716);
                 R(3) = 1;
                 R(0) = gm_u8(R(31) + 1752);
@@ -8874,7 +8874,7 @@ static void kfad_183b0(GM_CTX) {
                 BL(0x8081854Cu, hle_fn_800E81E0);
                 LFS(1, R(31) + 1736);
                 R(3) = R(31) + 1760;
-                BL(0x80818558u, fn_800E85A0);
+                BL(0x80818558u, hle_fn_800E85A0);
                 LFS(0, R(31) + 1716);
                 LFS(3, R(31) + AC_POS_X);
                 FS(4, F(0) + F(1));
@@ -9484,7 +9484,7 @@ static void kfcd_192c0(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         LFS(1, R(31) + 1924);
         R(3) = R(31) + 1728;
-        BL(0x80819314u, fn_800E85A0);
+        BL(0x80819314u, hle_fn_800E85A0);
         R(3) = 0x80930000u;
         F(2) = frsp(F(1));
         LFS(0, F_0_7C30);
@@ -10373,7 +10373,7 @@ static void kfcd_setAnim_a0a0(GM_CTX) {
     FU(2) = FU(2) ^ 0x8000000000000000ull;
     FS(0, F(0) + F(2));
     STFS(R(29) + AC_POS_X, 0);
-    BL(0x8081A290u, fn_800E85A0);
+    BL(0x8081A290u, hle_fn_800E85A0);
     LFS(0, R(29) + 1592);
     R(0) = 0;
     R(3) = R(29) + 1348;
@@ -10479,7 +10479,7 @@ static void kfcd_1a360(GM_CTX) {
                         BL(0x8081A3FCu, hle_fn_800E81E0);
                         LFS(1, R(30) + 1704);
                         R(3) = R(30) + 1604;
-                        BL(0x8081A408u, fn_800E85A0);
+                        BL(0x8081A408u, hle_fn_800E85A0);
                         LFS(0, R(30) + 1592);
                         R(5) = 0;
                         R(4) = 0x80430000u;
@@ -10597,7 +10597,7 @@ static void kfcd_1a360(GM_CTX) {
                 BL(0x8081A59Cu, hle_fn_800E81E0);
                 LFS(1, R(30) + 1704);
                 R(3) = R(30) + 1604;
-                BL(0x8081A5A8u, fn_800E85A0);
+                BL(0x8081A5A8u, hle_fn_800E85A0);
                 LFS(0, R(30) + 1592);
                 R(0) = 0x43300000u;
                 R(5) = 0x80430000u;

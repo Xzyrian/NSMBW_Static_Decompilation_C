@@ -15467,7 +15467,7 @@ static void ebb_cfb30(GM_CTX) {
     gm_set_u32(R(3) + FB_PROF_NAME, R(0));
     gm_set_u32(R(3) + 0, R(4));
     R(3) = R(3) + 12;
-    BL(0x809CFB64u, fn_800E8340);
+    BL(0x809CFB64u, hle_fn_800E8340);
     R(3) = R(31);
 }
 

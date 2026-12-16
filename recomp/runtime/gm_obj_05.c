@@ -2236,7 +2236,7 @@ static void fjcm_f31e0(GM_CTX) {
     gm_set_u32(R(3) + FB_PROF_NAME, R(0));
     gm_set_u32(R(3) + 0, R(4));
     R(3) = R(3) + 12;
-    BL(0x807F3214u, fn_800E8300);
+    BL(0x807F3214u, hle_fn_800E8300);
     R(3) = R(31);
 }
 
@@ -3138,7 +3138,7 @@ static void fjcm_executeState_Idle(GM_CTX) {
                 FS(1, F(1) - F(26));
                 FS(24, F(1) * F(0));
                 FU(1) = FU(24);
-                BL(0x807F4040u, fn_800E85A0);
+                BL(0x807F4040u, hle_fn_800E85A0);
                 FS(0, F(28) - F(29));
                 FS(25, F(25) + F(1));
                 cr_fcmp(ctx, 0, F(0), F(24));
