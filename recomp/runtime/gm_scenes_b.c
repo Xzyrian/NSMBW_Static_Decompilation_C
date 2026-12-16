@@ -9992,11 +9992,11 @@ static void wc_2d9c0(GM_CTX) {
     R(4) = 1;
     STFS(sp + 16, 0);
     R(5) = 0;
-    BL(0x8092DA00u, fn_80238540);
+    BL(0x8092DA00u, hle_fn_80238540);
     R(3) = sp + 8;
     R(4) = 1;
     R(5) = 0;
-    BL(0x8092DA10u, fn_80238540);
+    BL(0x8092DA10u, hle_fn_80238540);
     LFS(1, R(30) + 1624);
     LFS(0, R(31) + 0);
     cr_fcmp(ctx, 0, F(1), F(0));

@@ -10843,7 +10843,7 @@ static void bg_80900(GM_CTX) {
             gm_set_u32(R(1) + 196, R(7));
             gm_set_u32(R(1) + 200, R(0));
             STFS(R(1) + 204, 3);
-            BL(0x80080994u, fn_802394E0);
+            BL(0x80080994u, hle_fn_802394E0);
             if (CMPS(R(3), 0) == 0) {
                 R(3) = 0;
             } else {
