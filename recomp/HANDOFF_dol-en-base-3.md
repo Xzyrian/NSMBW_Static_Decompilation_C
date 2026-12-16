@@ -60,7 +60,33 @@ The user's game files, the common environment, a fresh nand/ per run, build_linu
 (zig cc). "course" below is s_stock_to_course + x_mixed's play from 92 s.
 
 **Strict A/B on the user's PC** (tools/ab_local, job `dol-en-base-3-1`, `list: file:tools/ab_lists/dol-en-base-3.txt`):
-pending - the result goes here.
+every run identical; the spawn run stopped early on both sides alike.
+
+    A/B job dol-en-base-3-1 - ERROR (the spawn run ended early on both sides, see below)
+    stage6/dol-en-base-3 at 1ba31e05aa90, windows, 33.7 min
+      qs       native  32000 fields | vs PowerPC (369 natives): 32000 fields, 0 differ
+      goal     native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      d        native  20000 fields | vs PowerPC (369 natives): 20000 fields, 0 differ
+      roy      native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      tower    native   9000 fields | vs PowerPC (369 natives): 9000 fields, 0 differ
+      spawn    native   5218 fields (incomplete) | vs PowerPC (369 natives): 5218 fields, 0 differ
+      climb    native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      skewer   native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      spiny    native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      spiketop native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      koopa    native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      lift     native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      pipe     native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+      met      native  12000 fields | vs PowerPC (369 natives): 12000 fields, 0 differ
+
+The verdict says ERROR only because the spawn run ended early: both the native and the PowerPC
+run stop at field 5,218 with the same fatal call to 0 in m3d::mdl_c::calcWorld (lr 0x8016A1C8),
+right after the last spawned Spiny (profile 57) is created. It is the same recipe problem as the
+lift / Buzzy Beetle spawns in this session (an actor created outside its course with a model it
+can't bind), not a native: the two runs agree on every field up to it. A spawn recipe without the
+later Spinies (two Koopas, a cliff Koopa and two Spinies created at frames 4810 / 4820, which ran
+9,000 fields here without stopping) is the one to use if the coordinator wants a full-length
+spawn run.
 
 Runs in the job: qs, goal, d, roy, tower, and on the course input: spawn (1-1, RT_TEST_SPAWN
 two Koopas, two Spinies, a ceiling Spiny, a cliff Koopa), climb (4-24 at the climbing Koopas),
@@ -106,7 +132,7 @@ leaves both out.
   initialisers. All recompiled only before. Register-exact, structured (no gotos); the classes
   and states from their StateIDs, the virtuals from the vtables (NSMBW-Decomp's slot order,
   reference only), the two units NSMBW-Decomp has by its definition order, the rest by use.
-  Verified: local A/B (qs, goal, d, roy, tower and nine course / spawn runs); register verify,
+  Verified: local A/B identical on qs, goal, d, roy, tower and eight course runs (1-20, 1-22, 1-24, 2-2, 2-3, 4-24 twice, 6-3), the 1-1 spawn run identical up to where both sides stop alike; register verify,
   only second-run artifacts; self-test enbase3 146 x 300, 0 different. HANDOFF_dol-en-base-3.md.
 
 ## docs/DECOMP.md row (draft)
