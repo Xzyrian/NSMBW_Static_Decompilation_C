@@ -10,7 +10,6 @@ cancels that job (its game runs too). See tools/ab_local/README.md for the job f
                                                           once, N game runs at once between them
     python ab_runner.py submit --ref BRANCH [--runs qs,goal,d,roy,tower] [--id NAME]
     python ab_runner.py cancel ID                     cancel a queued or running job
-    python ab_runner.py wait ID [--timeout S]         print a job's result once it exists
     python ab_runner.py status                        the running jobs, their progress, the queue
     python ab_runner.py run JOB.json                  run one job file now, in this window (testing)
 
@@ -280,7 +279,7 @@ class Runner:
         return exe, rc, tip
 
     # --- one game run --------------------------------------------------------------------
-    def run_one(self, exe, rdir, env_extra, fields, timeout):
+    def run_one(self, exe, rdir, env_extra, fields):
         safe_rmtree(rdir, self.work)                     # (a run cut off before: its files go first)
         if os.path.exists(rdir):                         # (still in use - an older runner's game run:
             rdir = rdir + '_%d' % int(time.time())       #  this run goes beside it)
@@ -293,19 +292,18 @@ class Runner:
             link_tree(self.mod, os.path.join(rdir, 'mod'), skip_ext=('.zip',))
         env = dict(os.environ); env.update(COMMON_ENV); env.update(env_extra)
         env['RT_DET_HASH'] = os.path.join(rdir, 'run.hash'); env['RT_DET_STOP'] = str(fields)
-        t0 = time.time(); timed_out = False
+        t0 = time.time()
         with open(os.path.join(rdir, 'stdout.txt'), 'w', encoding='utf-8') as out:
             flags = 0x08000000 if WIN else 0                       # (CREATE_NO_WINDOW: no console either)
             p = subprocess.Popen([exe, rdir, self.disc], cwd=rdir, env=env, stdout=out, stderr=subprocess.STDOUT,
                                  creationflags=flags)
-            try: p.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                timed_out = True; p.kill(); p.wait()
+            p.wait()                                                # (no time limit: a run takes as long as it
+                                                                    #  takes; a stuck job is cancelled by hand)
         lines = hash_lines(env['RT_DET_HASH'])
         reached = max(0, len(lines) - 1)
-        res = {'fields': reached, 'seconds': round(time.time() - t0), 'exit': p.returncode, 'timed_out': timed_out,
+        res = {'fields': reached, 'seconds': round(time.time() - t0), 'exit': p.returncode,
                'complete': reached >= fields, 'hash': env['RT_DET_HASH']}
-        if not res['complete'] and not timed_out:                  # (ended early: a crash or a fatal error)
+        if not res['complete']:                  # (ended early: a crash or a fatal error)
             logf = os.path.join(rdir, 'nsmbw_log.txt')
             if not os.path.exists(logf): logf = os.path.join(rdir, 'stdout.txt')
             with open(logf, encoding='utf-8', errors='replace') as f: res['log_tail'] = f.read()[-2500:]
@@ -408,13 +406,9 @@ class Runner:
         self.set_status(state='running', job=jid, ref=ref, runs_total=len(tasks), runs_done=0)
         def go(t):
             r, side, env = t
-            # the PowerPC side slows as the list grows: at 27,557 names it does ~4 fields/s
-            # (d: 20,000 fields in ~80 min on the user's PC), so it gets 0.5 s a field
-            per = 6 if side == 'native' else 2
-            timeout = int(job.get('timeout_s') or max(1800, r['fields'] // per))
             slot = self.run_slots.acquire()              # (shared with the other job windows)
             try:
-                return t, self.run_one(exe, os.path.join(jdir, '%s_%s' % (r['name'], side)), env, r['fields'], timeout)
+                return t, self.run_one(exe, os.path.join(jdir, '%s_%s' % (r['name'], side)), env, r['fields'])
             finally:
                 self.run_slots.release(slot)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(tasks))) as ex:
@@ -450,7 +444,7 @@ class Runner:
             for side in ('native', 'orig'):
                 s = out.get(side)
                 if s and not s['complete']:
-                    verdict = 'error' if not s['timed_out'] else (verdict if verdict == 'differs' else 'incomplete')
+                    verdict = 'error'
             result['runs'].append(out)
         result['verdict'] = verdict
         result['minutes'] = round((time.time() - t0) / 60, 1)
@@ -579,7 +573,7 @@ def summary(res):
 # ----------------------------------------------------------------------------- the command line
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('cmd', choices=['serve', 'work', 'run', 'submit', 'cancel', 'wait', 'status'])
+    ap.add_argument('cmd', choices=['serve', 'work', 'run', 'submit', 'cancel', 'status'])
     ap.add_argument('arg', nargs='?')
     ap.add_argument('--queue', default=os.path.join(ROOT, '_stage6_coordination', 'ab_queue'))
     ap.add_argument('--work', default=os.path.join(os.path.dirname(ROOT), 'nsmbw_ab_work'))
@@ -592,7 +586,6 @@ def main():
     ap.add_argument('--binary', help='testing: use this game binary instead of building the job\'s branch')
     ap.add_argument('--repo-url')
     ap.add_argument('--ref'); ap.add_argument('--runs'); ap.add_argument('--id'); ap.add_argument('--requester', default='')
-    ap.add_argument('--timeout', type=int, default=170)
     a = ap.parse_args()
     q = os.path.abspath(a.queue)
     if a.cmd == 'submit':
@@ -630,12 +623,6 @@ def main():
                 except OSError: pass
             print('job %s: cancelled (its window and game runs ended)' % jid); return
         sys.exit('no queued or running job %s' % jid)
-    if a.cmd == 'wait':
-        p = os.path.join(q, 'results', (a.arg or '') + '.txt'); t0 = time.time()
-        while not os.path.exists(p):
-            if time.time() - t0 > a.timeout: print('not finished yet'); sys.exit(2)
-            time.sleep(5)
-        print(open(p, encoding='utf-8').read()); return
     if a.cmd == 'status':
         p = os.path.join(q, 'status.json')
         st = json.load(open(p)) if os.path.exists(p) else {'state': 'not running'}

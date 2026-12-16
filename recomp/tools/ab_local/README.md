@@ -41,11 +41,14 @@ digits, `.`, `_`, `-`), or let the runner write it:
     python3 tools/ab_local/ab_runner.py submit --ref stage6/dol-sys --runs qs,goal,d,roy,tower --requester dol-sys
 
 (from a shell on the user's machine; `--queue` if the folder isn't at its usual place). The
-result appears as `ab_queue/results/<id>.txt` (and `.json`); `ab_runner.py wait <id>` waits up to
-170 s for it, `ab_runner.py status` lists the running jobs with their progress and the queue
-(oldest first). **Push your branch before you submit**: the runner builds what is on GitHub,
-not your session's files. Pushed a fix while your job runs? `ab_runner.py cancel <id>` the old
-one before you submit the new one, so the PC doesn't spend half an hour on a stale build.
+result appears as `ab_queue/results/<id>.txt` (and `.json`); `ab_runner.py status` lists the
+running jobs with their progress and the queue (oldest first). **Push your branch before you
+submit**: the runner builds what is on GitHub, not your session's files. Pushed a fix while your
+job runs? `ab_runner.py cancel <id>` the old one before you submit the new one.
+
+**After submitting, end your reply** - tell the user the job's id and stop. No waiting, sleeping,
+timers or polling: runs have no time limit and take as long as they take. The user tells you when
+the job is done; then read its result.
 
     {
      "ref": "stage6/dol-sys",            the branch (main_working, stage6/..., fix/..., feature/...)
@@ -62,8 +65,6 @@ one before you submit the new one, so the PC doesn't spend half an hour on a sta
      "exclude": ["fn_2_1B9E20"],         left out of the list for every run (a hook's own function)
      "baseline": "compare"               or "record": compare each native run with (or store it as)
                                          this PC's baseline of that run's name
-     "timeout_s": 7200                   optional: each run's time limit (default: native 1 s for
-                                         6 fields, PowerPC 1 s for 2 fields, at least 30 min)
     }
 
 Presets (tools/ab_inputs; the fields each run stops at):
@@ -84,7 +85,7 @@ folder, are refused. The usual rule holds: a hook's own function goes in `exclud
 PowerPC run skips the hook (tools/ab_inputs/README.md).
 
 **Which list:** the PowerPC side gets slower as the list grows (with every stage-6 name, 27,557
-on 2026-12-16, the job takes about 65-90 minutes, most of it d's PowerPC run). For a row's own
+on 2026-12-16, a full job takes well over an hour, most of it d's PowerPC run). For a row's own
 check, `"list": "file:<your list>"` with just your row's names is enough and much faster - it
 runs your natives as the original's code with everything else native. The full `"stage6"` list
 is what the coordinator runs on a merge.
@@ -98,8 +99,7 @@ is what the coordinator runs on a merge.
 
 The verdict is `identical`, `cancelled` (its window was closed, or `ab_runner.py cancel`), `differs` (some difference persists over consecutive fields - a real
 one), `isolated differences only` (single fields that agree again at once: report them with
-their field numbers, they are not counted as a pass), `incomplete` (a run hit its time limit
-before its last field), or `error` (a bad job, a failed build - its log is in the result - or a
+their field numbers, they are not counted as a pass), or `error` (a bad job, a failed build - its log is in the result - or a
 run that ended early, with the end of its log). The `.json` has the details: each run's fields,
 the first differing field and the two hash lines there.
 
