@@ -775,7 +775,7 @@ static void tat_build(GM_CTX) {
         R(3) = TAT_DATA_5110;
         gm_set_u32(R(31) + 1020, R(3));
         R(3) = R(30);
-        BL(0x808ACE18u, fn_800D2390);
+        BL(0x808ACE18u, hle_fn_800D2390);
         R(3) = TAT_DATA_5100;
         gm_set_u32(R(30) + 0, R(3));
         R(3) = R(31) + 1728;
@@ -1849,7 +1849,7 @@ static void tat_create(GM_CTX) {
     R(5) = 16;
     R(9) = 0;
     R(10) = 1;
-    BL(0x808ADDFCu, fn_800D2610);
+    BL(0x808ADDFCu, hle_fn_800D2610);
     R(3) = R(30) + 1020;
     BL(0x808ADE04u, hle_fn_800D23B0);
     R(3) = R(30) + 956;
@@ -1978,7 +1978,7 @@ static void ti_build(GM_CTX) {
         R(3) = TI_DATA_5110;
         gm_set_u32(R(31) + 1168, R(3));
         R(3) = R(30);
-        BL(0x808AE060u, fn_800D2390);
+        BL(0x808AE060u, hle_fn_800D2390);
         R(3) = TI_DATA_5100;
         gm_set_u32(R(30) + 0, R(3));
         R(3) = R(31) + 1876;
@@ -3312,7 +3312,7 @@ static void ti_create(GM_CTX) {
     R(5) = 16;
     R(9) = R(0) & 0x1u;
     R(10) = 1;
-    BL(0x808AF44Cu, fn_800D2610);
+    BL(0x808AF44Cu, hle_fn_800D2610);
     R(3) = R(26) + 1168;
     BL(0x808AF454u, hle_fn_800D23B0);
     R(3) = R(26) + 1104;

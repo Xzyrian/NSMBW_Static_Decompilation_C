@@ -385,7 +385,7 @@ static void hr_build(GM_CTX) {
         gm_set_u32(R(28) + 1240, R(29));
         BL(0x807FDA14u, hle_fn_8016A740);
         R(3) = R(27) + 28;
-        BL(0x807FDA1Cu, fn_800CCD90);
+        BL(0x807FDA1Cu, hle_fn_800CCD90);
         R(3) = R(27) + 84;
         BL(0x807FDA24u, hle_fn_8016A740);
         gm_set_u32(R(27) + 112, R(29));
@@ -4738,7 +4738,7 @@ static void in_effect_2c60(GM_CTX) {
     }
     LFS(31, R(31) + 144);
     R(3) = R(4) + 3748;
-    BL(0x80802CB0u, fn_8005E740);
+    BL(0x80802CB0u, hle_fn_8005E740);
     if (CMPS(R(3), 0) != 0) {
         LFS(31, R(31) + 148);
     }

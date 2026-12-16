@@ -3337,13 +3337,13 @@ static void pb_createModel(GM_CTX) {
         R(4) = 0x80940000u;
         R(4) = R(4) - 12800;
         R(4) = gm_u32(R(4) + R(29));
-        BL(0x808EB848u, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
+        BL(0x808EB848u, hle___ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e);
     }
     gm_set_u32(R(28) + SP_MDL_MNG, R(3));
     R(4) = R(31);
     R(5) = R(30) & 0xFFu;
     R(6) = 1;
-    BL(0x808EB85Cu, create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e_800D6DF0);
+    BL(0x808EB85Cu, hle_create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e);
     R(0) = 21;
     gm_set_u32(R(28) + 656, R(0));
     R(3) = 84;

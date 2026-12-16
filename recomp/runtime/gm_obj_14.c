@@ -4167,7 +4167,7 @@ static void ol_809e0(GM_CTX) {
             R(4) = 4;
             R(5) = 1;
             R(6) = 0;
-            BL(0x80880A44u, fn_800D8960);
+            BL(0x80880A44u, hle_fn_800D8960);
         }
     }
     R(3) = 0x809A0000u;
@@ -4287,7 +4287,7 @@ static void ol_80b40(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         LFS(0, R(30) + 8);
         if (wm_fle(GM_PASS, 1, 0)) {
-            BL(0x80880C6Cu, fn_800D8A80);
+            BL(0x80880C6Cu, hle_fn_800D8A80);
         }
     }
     LFS(2, R(31) + 1752);
@@ -6821,7 +6821,7 @@ static void om_initializeState_AttackSideWait(GM_CTX) {
     R(5) = 1;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80883C9Cu, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+    BL(0x80883C9Cu, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
 }
 
 /* 0x80883CC0: daObjMorton_c::finalizeState_AttackSideWait (its StateID's, sinit) */
@@ -9466,7 +9466,7 @@ static void or_initializeState_Appear(GM_CTX) {
     STFS(sp + 24, 7);
     STFS(sp + 28, 6);
     STFS(sp + 32, 2);
-    BL(0x80886BB8u, fn_800D8960);
+    BL(0x80886BB8u, hle_fn_800D8960);
     R(0) = gm_u32(R(30) + 1684);
     if (CMPS(R(0), 0) == 0) {
         BL(0x80886BC8u, getDispCenterY__8dGameComFv_800B30E0);
@@ -9587,7 +9587,7 @@ static void or_executeState_Appear(GM_CTX) {
         if (CMPS(R(3), R(0)) >= 0) {
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 24568);
-            BL(0x80886DE8u, fn_800D8A80);
+            BL(0x80886DE8u, hle_fn_800D8A80);
             LFS(0, R(29) + 8);
             STFS(R(31) + 2568, 0);
             R(3) = R(31);

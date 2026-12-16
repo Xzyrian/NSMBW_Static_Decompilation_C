@@ -737,7 +737,7 @@ static void pb_ctor(GM_CTX) {
     gm_set_u32(R(25) + 176, R(5));
     gm_set_u8(R(25) + 180, R(31));
     gm_set_u32(R(25), R(4));
-    BL(0x800462D8u, fn_8005DFD0);
+    BL(0x800462D8u, hle_fn_8005DFD0);
     R(3) = R(30) + PL_CC1;
     BL(0x800462E0u, hle___ct__13ActivePhysicsFv);
     R(3) = R(30) + PL_ATT_CC1;
@@ -1053,7 +1053,7 @@ static void pb_dtor(GM_CTX) {
     BL(0x80046868u, hle___dt__13ActivePhysicsFv);
     R(3) = R(30) + PL_KEY;
     R(4) = -1;
-    BL(0x80046874u, fn_8005DFF0);
+    BL(0x80046874u, hle_fn_8005DFF0);
     ADDIC(29, R(30), 0xDECu);
     CR0(ctx, R(29));
     if (!(((CR_BIT(ctx, 2) || CR_BIT(ctx, 2)) || CR_BIT(ctx, 2)) || CR_BIT(ctx, 2))) {
@@ -1263,10 +1263,10 @@ static void pb_execute(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(28) + PL_KEY;
         R(4) = 0;
-        BL(0x80046BF4u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x80046BF4u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     }
     R(3) = R(28) + PL_KEY;
-    BL(0x80046BFCu, fn_8005E040);
+    BL(0x80046BFCu, hle_fn_8005E040);
     R(12) = gm_u32(R(28) + FB_VTABLE);
     R(3) = R(28);
     R(12) = gm_u32(R(12) + VT_SET_ZPOSITION_1);
@@ -1280,7 +1280,7 @@ static void pb_execute(GM_CTX) {
     ctx->ctr = R(12);
     ICALL(0x80046C2Cu);
     R(3) = R(28) + PL_KEY;
-    BL(0x80046C34u, fn_8005E2B0);
+    BL(0x80046C34u, hle_fn_8005E2B0);
     R(4) = R(28);
     R(3) = sp + 16;
     BL(0x80046C40u, hle_Actor_GetVec3WithValuesAdded);
@@ -1733,7 +1733,7 @@ static void pb_walkAction_Move(GM_CTX) {
             || (LFS(0, R(3) + PL_WIND_SPEED), cr_fcmp(ctx, 0, F(0), F(1)), !CR_BIT(ctx, 2))) {
             R(4) = 0;
             R(3) = R(3) + PL_KEY;
-            BL(0x8004768Cu, fn_8005E7A0);
+            BL(0x8004768Cu, hle_fn_8005E7A0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(12) = gm_u32(R(30) + FB_VTABLE);
@@ -1773,7 +1773,7 @@ static void pb_walkAction_Move(GM_CTX) {
             if (!CR_BIT(ctx, 2)
                 || (R(3) = R(30) + PL_KEY,
                     R(4) = 0,
-                    BL(0x8004771Cu, fn_8005E7A0),
+                    BL(0x8004771Cu, hle_fn_8005E7A0),
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                     CR_BIT(ctx, 2))) {
                 R(12) = gm_u32(R(30) + FB_VTABLE);
@@ -1833,7 +1833,7 @@ static void pb_calcSpeedOnIceLift(GM_CTX) {
     }
     R(4) = 0;
     R(3) = R(3) + PL_KEY;
-    BL(0x80047874u, fn_8005E7A0);
+    BL(0x80047874u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(0) = rotl32(R(31), 2) & 0x3FCu;
@@ -1891,7 +1891,7 @@ static void pb_calcAccOnIceLift(GM_CTX) {
     }
     R(4) = 0;
     R(3) = R(3) + PL_KEY;
-    BL(0x80047958u, fn_8005E7A0);
+    BL(0x80047958u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         return;
@@ -1945,13 +1945,13 @@ static void pb_finalizeState_Jump(GM_CTX) {
     gm_set_u32(R(31) + PL_JUMP_DAI_FALL_TIMER, R(0));
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x80047A90u, fn_8005E460);
+    BL(0x80047A90u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x80047A9Cu, fn_8005E460);
+    BL(0x80047A9Cu, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 1;
-    BL(0x80047AA8u, fn_8005E460);
+    BL(0x80047AA8u, hle_fn_8005E460);
 }
 
 /* 0x80047AC0: void daPlBase_c::executeState_Jump() (the vtable's slot 171) - (gm_d_player_conv.c) */
@@ -1970,7 +1970,7 @@ static void pb_executeState_Jump(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80047B04u, fn_8005E740);
+        BL(0x80047B04u, hle_fn_8005E740);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)
             || (R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1),
@@ -2399,11 +2399,11 @@ static void pb_executeState_Slip(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)
             || (R(3) = R(31) + PL_KEY,
-                BL(0x80048318u, fn_8005E6F0),
+                BL(0x80048318u, hle_fn_8005E6F0),
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                 !(!CR_BIT(ctx, 2)
                  || (R(3) = R(31) + PL_KEY,
-                     BL(0x80048328u, fn_8005E4E0),
+                     BL(0x80048328u, hle_fn_8005E4E0),
                      cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                      !CR_BIT(ctx, 2))))) {
             R(12) = gm_u32(R(31) + FB_VTABLE);
@@ -2485,7 +2485,7 @@ static void pb_setSlipActionEnd(GM_CTX) {
     NV_R(31, R(3));
     BL(0x8004856Cu, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
-    BL(0x80048574u, fn_8005E830);
+    BL(0x80048574u, hle_fn_8005E830);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         return;
@@ -2502,7 +2502,7 @@ static void pb_setSlipActionViewLimitEnd(GM_CTX) {
     NV_R(31, R(3));
     BL(0x800485BCu, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
-    BL(0x800485C4u, fn_8005E830);
+    BL(0x800485C4u, hle_fn_8005E830);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = gm_u32(SCSTAGE_P);
@@ -2634,7 +2634,7 @@ static void pb_slipActionMove(GM_CTX) {
                     return;
                 }
                 R(3) = R(30) + PL_KEY;
-                BL(0x80048880u, fn_8005E830);
+                BL(0x80048880u, hle_fn_8005E830);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(30);
@@ -2721,7 +2721,7 @@ static void pb_changeActionSlipEnd(GM_CTX) {
     NV_R(31, R(4));
     NV_R(30, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80048914u, fn_8005E510);
+    BL(0x80048914u, hle_fn_8005E510);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (((CR_BIT(ctx, 2)
           || (R(4) = gm_u8(R(30) + AC_DIRECTION),
@@ -2732,7 +2732,7 @@ static void pb_changeActionSlipEnd(GM_CTX) {
              cr_fcmp(ctx, 0, F(1), F(0)),
              !CR_BIT(ctx, 1)))
         && (R(3) = R(30) + PL_KEY,
-            BL(0x80048940u, fn_8005E520),
+            BL(0x80048940u, hle_fn_8005E520),
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
             (CR_BIT(ctx, 2)
              || (R(4) = gm_u8(R(30) + AC_DIRECTION),
@@ -2743,7 +2743,7 @@ static void pb_changeActionSlipEnd(GM_CTX) {
                 cr_fcmp(ctx, 0, F(1), F(0)),
                 !CR_BIT(ctx, 0)))) {
         R(3) = R(30) + PL_KEY;
-        BL(0x800489B4u, fn_8005E510);
+        BL(0x800489B4u, hle_fn_8005E510);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!(((CR_BIT(ctx, 2)
                || (R(4) = gm_u8(R(30) + AC_DIRECTION),
@@ -2754,7 +2754,7 @@ static void pb_changeActionSlipEnd(GM_CTX) {
                   cr_fcmp(ctx, 0, F(1), F(0)),
                   !CR_BIT(ctx, 0)))
              && (R(3) = R(30) + PL_KEY,
-                 BL(0x800489E0u, fn_8005E520),
+                 BL(0x800489E0u, hle_fn_8005E520),
                  cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                  (CR_BIT(ctx, 2)
                   || (R(4) = gm_u8(R(30) + AC_DIRECTION),
@@ -2853,7 +2853,7 @@ static void pb_checkTurn(GM_CTX) {
     cr_fcmp(ctx, 0, F(1), F(0));
     if ((!CR_BIT(ctx, 0)
          || (R(3) = R(31) + PL_KEY,
-             BL(0x80048ADCu, fn_8005E520),
+             BL(0x80048ADCu, hle_fn_8005E520),
              cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
              CR_BIT(ctx, 2)))
         || (R(0) = gm_u8(R(31) + AC_DIRECTION),
@@ -2867,7 +2867,7 @@ static void pb_checkTurn(GM_CTX) {
             return;
         }
         R(3) = R(31) + PL_KEY;
-        BL(0x80048B08u, fn_8005E510);
+        BL(0x80048B08u, hle_fn_8005E510);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)
             || (R(0) = gm_u8(R(31) + AC_DIRECTION), cr_cmp_u(ctx, 0, R(0), 0x1u), !CR_BIT(ctx, 2))) {
@@ -3099,7 +3099,7 @@ static void pb_HipAction_AttackFall(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x800493A4u, fn_8005E500);
+        BL(0x800493A4u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31);
@@ -3196,7 +3196,7 @@ static void pb_HipAction_AttackFall(GM_CTX) {
     R(3) = R(31) + PL_KEY;
     STFS(R(31) + AC_ACCEL_Y, 0);
     R(4) = sp + 8;
-    BL(0x80049308u, fn_8005E7A0);
+    BL(0x80049308u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u32(sp + 8);
@@ -3208,7 +3208,7 @@ static void pb_HipAction_AttackFall(GM_CTX) {
         STFS(R(31) + AC_MAX_SPEED_F, 0);
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80049334u, fn_8005E500);
+    BL(0x80049334u, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!(CR_BIT(ctx, 2)
          || (LFS(1, R(31) + AC_SPEED_Y),
@@ -3226,7 +3226,7 @@ static void pb_HipAction_AttackFall(GM_CTX) {
         return;
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80049370u, fn_8005E4F0);
+    BL(0x80049370u, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         return;
@@ -3267,7 +3267,7 @@ static void pb_HipAction_StandNormal(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x800496ACu, fn_8005E830);
+        BL(0x800496ACu, hle_fn_8005E830);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -3304,7 +3304,7 @@ static void pb_HipAction_StandNormal(GM_CTX) {
         return;
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x800495C0u, fn_8005E500);
+    BL(0x800495C0u, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
@@ -3529,7 +3529,7 @@ static void pb_initializeState_JumpDai(GM_CTX) {
     BL(0x80049AE4u, hle_setFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x80049AF0u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x80049AF0u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     LFS(3, F_ZERO);
     STFS(R(31) + AC_SPEED_Y, 3);
     R(4) = gm_u32(R(31) + PL_MDL_MNG);
@@ -3565,7 +3565,7 @@ static void pb_finalizeState_JumpDai(GM_CTX) {
     BL(0x80049B88u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x80049B94u, fn_8005E460);
+    BL(0x80049B94u, hle_fn_8005E460);
 }
 
 /* 0x80049BB0: void daPlBase_c::executeState_JumpDai() (the vtable's slot 198) */
@@ -3734,7 +3734,7 @@ static void pb_initializeState_PlayerJumpDai(GM_CTX) {
     }
     R(3) = R(30) + PL_KEY;
     R(4) = 5;
-    BL(0x80049F08u, fn_8005E8B0);
+    BL(0x80049F08u, hle_fn_8005E8B0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(0) = 0;
@@ -3798,7 +3798,7 @@ static void pb_executeState_PlayerJumpDai(GM_CTX) {
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         R(3) = R(30) + PL_KEY;
-                        BL(0x8004A114u, fn_8005E740);
+                        BL(0x8004A114u, hle_fn_8005E740);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(12) = gm_u32(R(30) + FB_VTABLE);
@@ -3838,7 +3838,7 @@ static void pb_executeState_PlayerJumpDai(GM_CTX) {
                     return;
                 }
                 R(3) = R(30) + PL_KEY;
-                BL(0x8004A0BCu, fn_8005E6F0);
+                BL(0x8004A0BCu, hle_fn_8005E6F0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(0) = 1;
@@ -3995,7 +3995,7 @@ static void pb_releaseFunsui(GM_CTX) {
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
     gm_set_u32(R(31) + PL_SUBSTATE, R(0));
-    BL(0x8004A3B8u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8004A3B8u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(3) = R(31);
     R(4) = STATUS_7F;
     BL(0x8004A3C4u, hle_clearFlag__10daPlBase_cFi);
@@ -4058,7 +4058,7 @@ static void pb_initializeState_Funsui(GM_CTX) {
     R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
-    BL(0x8004A4B0u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x8004A4B0u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
     R(0) = 8;
     gm_set_u32(R(31) + PL_SUBSTATE_TIMER, R(0));
 }
@@ -4071,7 +4071,7 @@ static void pb_finalizeState_Funsui(GM_CTX) {
     BL(0x8004A4ECu, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x8004A4F8u, fn_8005E460);
+    BL(0x8004A4F8u, hle_fn_8005E460);
 }
 
 /* 0x8004A510: void daPlBase_c::executeState_Funsui() (the vtable's slot 204) */
@@ -4102,7 +4102,7 @@ static void pb_executeState_Funsui(GM_CTX) {
         R(6) = 0;
         R(4) = (uint32_t)(int8_t)R(0);
         R(7) = 0;
-        BL(0x8004A580u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x8004A580u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
     }
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
@@ -4138,7 +4138,7 @@ static void pb_executeState_Funsui(GM_CTX) {
     }
     R(3) = R(31) + PL_KEY;
     R(4) = sp + 8;
-    BL(0x8004A600u, fn_8005E7A0);
+    BL(0x8004A600u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(0, F_ZERO);
@@ -4330,7 +4330,7 @@ static void pb_updateCloudMove(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + PL_KEY;
-        BL(0x8004A97Cu, fn_8005E6F0);
+        BL(0x8004A97Cu, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(30);
@@ -4760,7 +4760,7 @@ static void pb_initializeState_WaitJump(GM_CTX) {
     BL(0x8004B014u, hle_setFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x8004B020u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8004B020u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     LFS(3, F_ZERO);
     R(5) = LIS(PY_MDL_HIO);
     STFS(R(31) + AC_SPEED_F, 3);
@@ -4849,7 +4849,7 @@ static void pb_checkSlipEndKey(GM_CTX) {
         return;
     }
     R(3) = R(3) + PL_KEY;
-    BL(0x8004B3A8u, fn_8005E500);
+    BL(0x8004B3A8u, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + AC_BC;
@@ -4861,7 +4861,7 @@ static void pb_checkSlipEndKey(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 4);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x8004B3F0u, fn_8005E510);
+                BL(0x8004B3F0u, hle_fn_8005E510);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)
                     || (R(3) = R(31) + AC_BC,
@@ -4869,7 +4869,7 @@ static void pb_checkSlipEndKey(GM_CTX) {
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                         !CR_BIT(ctx, 2))) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x8004B410u, fn_8005E520);
+                    BL(0x8004B410u, hle_fn_8005E520);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!(CR_BIT(ctx, 2)
                          || (R(3) = R(31) + AC_BC,
@@ -4886,7 +4886,7 @@ static void pb_checkSlipEndKey(GM_CTX) {
             }
         } else {
             R(3) = R(31) + PL_KEY;
-            BL(0x8004B3C8u, fn_8005E4D0);
+            BL(0x8004B3C8u, hle_fn_8005E4D0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = 1;
@@ -4895,7 +4895,7 @@ static void pb_checkSlipEndKey(GM_CTX) {
         }
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x8004B438u, fn_8005E4F0);
+    BL(0x8004B438u, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = 0;
@@ -4934,7 +4934,7 @@ static void pb_setSandMoveSpeed(GM_CTX) {
     }
     R(3) = R(3) + PL_KEY;
     R(4) = sp + 8;
-    BL(0x8004B66Cu, fn_8005E7A0);
+    BL(0x8004B66Cu, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(0, F_ZERO);
@@ -5003,7 +5003,7 @@ static void pb_moveSpeedSet(GM_CTX) {
     }
     R(3) = R(29) + PL_KEY;
     R(4) = sp + 8;
-    BL(0x8004B798u, fn_8005E7A0);
+    BL(0x8004B798u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(0, F_ZERO);
@@ -5031,7 +5031,7 @@ static void pb_moveSpeedSet(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(29) + PL_KEY;
-            BL(0x8004B844u, fn_8005E610);
+            BL(0x8004B844u, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 NV_R(31, gm_u32(sp + 8));
@@ -5081,7 +5081,7 @@ static void pb_moveSpeedSet(GM_CTX) {
             CR_SETBIT(ctx, 2, (CR_BIT(ctx, 1) | CR_BIT(ctx, 2)));
             if (CR_BIT(ctx, 2)
                 || (R(3) = R(29) + PL_KEY,
-                    BL(0x8004B80Cu, fn_8005E610),
+                    BL(0x8004B80Cu, hle_fn_8005E610),
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                     !CR_BIT(ctx, 2))) {
                 STFS(R(29) + AC_MAX_SPEED_F, 29);
@@ -5149,7 +5149,7 @@ static void pb_simpleMoveSpeedSet(GM_CTX) {
     }
     R(3) = R(31) + PL_KEY;
     R(4) = sp + 8;
-    BL(0x8004B9CCu, fn_8005E7A0);
+    BL(0x8004B9CCu, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(0, F_ZERO);
@@ -5157,7 +5157,7 @@ static void pb_simpleMoveSpeedSet(GM_CTX) {
         return;
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x8004B9DCu, fn_8005E610);
+    BL(0x8004B9DCu, hle_fn_8005E610);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31);
@@ -5227,7 +5227,7 @@ static void pb_slipPowerSet(GM_CTX) {
     STFS(R(30) + AC_ACCEL_F, 1);
     R(3) = R(30) + PL_KEY;
     R(4) = sp + 8;
-    BL(0x8004BB20u, fn_8005E7A0);
+    BL(0x8004BB20u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u32(sp + 8);
@@ -5246,7 +5246,7 @@ static void pb_slipPowerSet(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = R(30) + PL_KEY;
         R(4) = sp + 12;
-        BL(0x8004BB68u, fn_8005E7A0);
+        BL(0x8004BB68u, hle_fn_8005E7A0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = gm_u8(R(30) + AC_DIRECTION);
@@ -5319,7 +5319,7 @@ static void pb_normalPowerSet(GM_CTX) {
         BL(0x8004BCECu, hle_fn_8004BF80);
         R(3) = R(30) + PL_KEY;
         R(4) = 0;
-        BL(0x8004BCF8u, fn_8005E7A0);
+        BL(0x8004BCF8u, hle_fn_8005E7A0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = gm_u8(R(30) + AC_DIRECTION);
@@ -5376,7 +5376,7 @@ static void pb_normalPowerSet(GM_CTX) {
                         return;
                     }
                     R(3) = R(30) + PL_KEY;
-                    BL(0x8004BE4Cu, fn_8005E610);
+                    BL(0x8004BE4Cu, hle_fn_8005E610);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         LFS(0, sp + 28);
@@ -5695,7 +5695,7 @@ static void pb_airPowerSet(GM_CTX) {
     R(0) = rotl32(R(0), 1) & 0x1u;
     R(0) = (uint32_t)((int32_t)R(0) * 28);
     NV_R(31, R(31) + R(0));
-    BL(0x8004C368u, fn_8005E7A0);
+    BL(0x8004C368u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(0, R(31));
@@ -5735,7 +5735,7 @@ static void pb_airPowerSet(GM_CTX) {
                 return;
             }
             R(3) = R(30) + PL_KEY;
-            BL(0x8004C3DCu, fn_8005E610);
+            BL(0x8004C3DCu, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 LFS(0, R(31) + 8);
@@ -5810,7 +5810,7 @@ static void pb_setNormalJumpGravity(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(4) = 4;
         R(3) = R(3) + PL_KEY;
-        BL(0x8004C65Cu, fn_8005E460);
+        BL(0x8004C65Cu, hle_fn_8005E460);
     }
     R(12) = gm_u32(R(29) + FB_VTABLE);
     R(3) = R(29);
@@ -7300,7 +7300,7 @@ static void pb_executeState_DemoNone(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
             !CR_BIT(ctx, 2))) {
         R(3) = R(31) + PL_KEY;
-        BL(0x8004E578u, fn_8005E520);
+        BL(0x8004E578u, hle_fn_8005E520);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(0) = 0;
@@ -7317,7 +7317,7 @@ static void pb_executeState_DemoNone(GM_CTX) {
             }
         }
         R(3) = R(31) + PL_KEY;
-        BL(0x8004E5B4u, fn_8005E510);
+        BL(0x8004E5B4u, hle_fn_8005E510);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(0) = 0;
@@ -7401,7 +7401,7 @@ static void pb_executeState_DemoNone(GM_CTX) {
         return;
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x8004E6D8u, fn_8005E500);
+    BL(0x8004E6D8u, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         return;
@@ -7689,7 +7689,7 @@ static void pb_executeDemoInDokan(GM_CTX) {
             if (CR_BIT(ctx, 2)) {
                 R(4) = 0;
                 R(3) = R(3) + PL_KEY;
-                BL(0x8004ED50u, fn_8005E7A0);
+                BL(0x8004ED50u, hle_fn_8005E7A0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -8108,7 +8108,7 @@ static void pb_setDokanIn(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(30), 1);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(29) + PL_KEY;
-                BL(0x8004F374u, fn_8005E500);
+                BL(0x8004F374u, hle_fn_8005E500);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29) + AC_BC;
@@ -8121,7 +8121,7 @@ static void pb_setDokanIn(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(29) + PL_KEY;
-                    BL(0x8004F39Cu, fn_8005E4F0);
+                    BL(0x8004F39Cu, hle_fn_8005E4F0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(29) + AC_BC;
@@ -11207,7 +11207,7 @@ static void pb_initializeState_DemoControl(GM_CTX) {
     }
     R(3) = R(30) + PL_KEY;
     R(4) = 7;
-    BL(0x80052770u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x80052770u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(3) = R(30);
     R(4) = STATUS_72;
     BL(0x8005277Cu, hle_setFlag__10daPlBase_cFi);
@@ -11282,7 +11282,7 @@ static void pb_finalizeState_DemoControl(GM_CTX) {
     R(4) = 7;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x800528A0u, fn_8005E460);
+    BL(0x800528A0u, hle_fn_8005E460);
     R(3) = R(31);
     R(4) = STATUS_72;
     BL(0x800528ACu, hle_clearFlag__10daPlBase_cFi);
@@ -11410,7 +11410,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
             if (!CR_BIT(ctx, 0)) {
                 R(3) = R(31) + PL_KEY;
                 R(4) = 8;
-                BL(0x80052AE4u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+                BL(0x80052AE4u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
                 LFS(0, R(31) + PL_CONTROL_DEMO_SPEED_F);
                 FU(0) = FU(0) ^ 0x8000000000000000ull;
                 STFS(R(31) + AC_SPEED_F, 0);
@@ -11418,7 +11418,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
             }
             R(3) = R(31) + PL_KEY;
             R(4) = 4;
-            BL(0x80052ACCu, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+            BL(0x80052ACCu, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
             LFS(0, R(31) + PL_CONTROL_DEMO_SPEED_F);
             STFS(R(31) + AC_SPEED_F, 0);
             return;
@@ -11570,7 +11570,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
         if (!CR_BIT(ctx, 0)) {
             R(3) = R(31) + PL_KEY;
             R(4) = 8;
-            BL(0x80052D00u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+            BL(0x80052D00u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
             LFS(0, R(31) + PL_CONTROL_DEMO_SPEED_F);
             R(0) = 1;
             gm_set_u32(R(31) + PL_ITEM_KINOPIO_DIRECTION, R(0));
@@ -11579,7 +11579,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
         } else {
             R(3) = R(31) + PL_KEY;
             R(4) = 4;
-            BL(0x80052CE0u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+            BL(0x80052CE0u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
             LFS(0, R(31) + PL_CONTROL_DEMO_SPEED_F);
             R(0) = 0;
             STFS(R(31) + AC_SPEED_F, 0);
@@ -11629,7 +11629,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
                 R(4) = 8;
-                BL(0x80052DD8u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+                BL(0x80052DD8u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
                 LFS(1, F_NEG_0_5625);
                 R(3) = R(31) + AC_SPEED_F;
                 LFS(2, F_0_1_2);
@@ -11638,7 +11638,7 @@ static void pb_executeState_DemoControl(GM_CTX) {
             }
             R(3) = R(31) + PL_KEY;
             R(4) = 4;
-            BL(0x80052DB8u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+            BL(0x80052DB8u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
             LFS(1, F_0_5625);
             R(3) = R(31) + AC_SPEED_F;
             LFS(2, F_0_1_2);
@@ -11790,7 +11790,7 @@ static void pb_initializeState_DemoNextGotoBlock(GM_CTX) {
     R(4) = 7;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80053000u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x80053000u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(3) = R(31);
     R(4) = STATUS_DEMO_NEXT_GOTO_BLOCK;
     BL(0x8005300Cu, hle_setFlag__10daPlBase_cFi);
@@ -11810,7 +11810,7 @@ static void pb_finalizeState_DemoNextGotoBlock(GM_CTX) {
     R(4) = 7;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80053060u, fn_8005E460);
+    BL(0x80053060u, hle_fn_8005E460);
     R(3) = R(31);
     R(4) = STATUS_DEMO_NEXT_GOTO_BLOCK;
     BL(0x8005306Cu, hle_clearFlag__10daPlBase_cFi);
@@ -11940,32 +11940,32 @@ static void pb_updateEndingDance(GM_CTX) {
                                             }
                                         } else {
                                             R(3) = R(31) + PL_KEY;
-                                            BL(0x80053324u, fn_8005E980);
+                                            BL(0x80053324u, hle_fn_8005E980);
                                         }
                                     } else {
                                         R(3) = R(31) + PL_KEY;
                                         R(4) = 256;
-                                        BL(0x800532F4u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+                                        BL(0x800532F4u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
                                         R(3) = R(31) + PL_KEY;
                                         R(4) = 256;
-                                        BL(0x80053300u, setPermanentForcedButtons__14dPlayerInput_cFUi_8005E910);
+                                        BL(0x80053300u, hle_setPermanentForcedButtons__14dPlayerInput_cFUi);
                                         R(0) = 30;
                                         gm_set_u32(R(31) + (PL_ENDING_DANCE_KEY_TIMERS + 16), R(0));
                                     }
                                 } else {
                                     R(3) = R(31) + PL_KEY;
                                     R(4) = 256;
-                                    BL(0x800532C0u, setTransientForcedButtons__14dPlayerInput_cFUi_8005E960);
+                                    BL(0x800532C0u, hle_setTransientForcedButtons__14dPlayerInput_cFUi);
                                     R(3) = R(31) + PL_KEY;
                                     R(4) = 256;
-                                    BL(0x800532CCu, setPermanentForcedButtons__14dPlayerInput_cFUi_8005E910);
+                                    BL(0x800532CCu, hle_setPermanentForcedButtons__14dPlayerInput_cFUi);
                                     R(0) = 5;
                                     gm_set_u32(R(31) + (PL_ENDING_DANCE_KEY_TIMERS + 12), R(0));
                                 }
                             } else {
                                 R(3) = R(31) + PL_KEY;
                                 R(4) = 1;
-                                BL(0x80053298u, setPermanentForcedButtons__14dPlayerInput_cFUi_8005E910);
+                                BL(0x80053298u, hle_setPermanentForcedButtons__14dPlayerInput_cFUi);
                                 R(0) = 6;
                                 gm_set_u32(R(31) + (PL_ENDING_DANCE_KEY_TIMERS + 8), R(0));
                             }
@@ -11992,13 +11992,13 @@ static void pb_updateEndingDance(GM_CTX) {
                             if (!CR_BIT(ctx, 1)) {
                                 R(3) = R(31) + PL_KEY;
                                 R(4) = 256;
-                                BL(0x800533B0u, unsetPermanentForcedButtons__14dPlayerInput_cFUi_8005E930);
+                                BL(0x800533B0u, hle_unsetPermanentForcedButtons__14dPlayerInput_cFUi);
                             } else {
                                 cr_cmp_s(ctx, 0, (int32_t)R(29), 2);
                                 if (CR_BIT(ctx, 2)) {
                                     R(3) = R(31) + PL_KEY;
                                     R(4) = 1;
-                                    BL(0x800533A0u, unsetPermanentForcedButtons__14dPlayerInput_cFUi_8005E930);
+                                    BL(0x800533A0u, hle_unsetPermanentForcedButtons__14dPlayerInput_cFUi);
                                 }
                             }
                         }
@@ -12579,9 +12579,9 @@ static void pb_setStampPlayerJump(GM_CTX) {
         R(6) = 0;
         R(4) = (uint32_t)(int8_t)R(0);
         R(7) = 0;
-        BL(0x80053EDCu, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x80053EDCu, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         R(3) = R(30) + PL_KEY;
-        BL(0x80053EE4u, fn_8005E740);
+        BL(0x80053EE4u, hle_fn_8005E740);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(31, D_643_072);
@@ -14527,7 +14527,7 @@ static void pb_setPressBgDamage(GM_CTX) {
         R(6) = 0;
         R(4) = (uint32_t)(int8_t)R(0);
         R(7) = 0;
-        BL(0x80056580u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x80056580u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         R(3) = 1;
         return;
     }
@@ -15300,7 +15300,7 @@ static void pb_setDelayHelpJump(GM_CTX) {
     I2_FN(0x800578D0u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x800578ECu, fn_8005E6F0);
+    BL(0x800578ECu, hle_fn_8005E6F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = 0;
@@ -15394,7 +15394,7 @@ static void pb_startJump(GM_CTX) {
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                     CR_BIT(ctx, 2))) {
                 R(3) = R(29) + PL_KEY;
-                BL(0x80057A60u, fn_8005E6F0);
+                BL(0x80057A60u, hle_fn_8005E6F0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = 0;

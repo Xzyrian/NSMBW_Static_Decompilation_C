@@ -4517,7 +4517,7 @@ static void pb_initializeState_Shock(GM_CTX) {
         R(6) = 3;
         R(7) = 12;
         R(8) = 0;
-        BL(0x80892D74u, fn_800D8B00);
+        BL(0x80892D74u, hle_fn_800D8B00);
     } else {
         R(3) = 0x80430000u;
         R(4) = -1;
@@ -4526,7 +4526,7 @@ static void pb_initializeState_Shock(GM_CTX) {
         R(6) = 1;
         R(7) = 12;
         R(8) = 0;
-        BL(0x80892D98u, fn_800D8B00);
+        BL(0x80892D98u, hle_fn_800D8B00);
     }
     LFS(0, R(29) + 1132);
     R(3) = 0x80430000u;
@@ -4651,7 +4651,7 @@ static void pb_initializeState_Shock2(GM_CTX) {
         R(6) = 3;
         R(7) = 12;
         R(8) = 0;
-        BL(0x80892FD4u, fn_800D8B00);
+        BL(0x80892FD4u, hle_fn_800D8B00);
     }
     LFS(0, R(29) + 1132);
     R(3) = 0x80430000u;
@@ -6449,7 +6449,7 @@ static void pr_executeState_Carry(GM_CTX) {
         if (!skip_10) {
             R(3) = R(31) + 1476;
             R(4) = 0;
-            BL(0x80894EBCu, finalizePropelFly__14dPropelParts_cFs_800D8510);
+            BL(0x80894EBCu, hle_finalizePropelFly__14dPropelParts_cFs);
             skip_10 = 1;
         }
     }
@@ -6696,7 +6696,7 @@ static void pr_initializeState_Down(GM_CTX) {
     R(3) = R(30) + 1476;
     R(4) = 0;
     gm_set_u32(R(30) + 2180, R(31));
-    BL(0x808952D4u, finalizePropelFly__14dPropelParts_cFs_800D8510);
+    BL(0x808952D4u, hle_finalizePropelFly__14dPropelParts_cFs);
     R(3) = R(30) + 1844;
     BL(0x808952DCu, hle_release__9dBg_ctr_cFv);
     LFS(0, R(30) + 2128);
@@ -8235,7 +8235,7 @@ static void rll_executeState_Move(GM_CTX) {
                 R(5) = 7;
                 R(6) = 0;
                 R(7) = 0;
-                BL(0x80896FD8u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+                BL(0x80896FD8u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
             }
             NV_R(29, R(29) + 1);
             NV_R(30, rotl32(R(30), 31) & 0x7FFFFFFFu);

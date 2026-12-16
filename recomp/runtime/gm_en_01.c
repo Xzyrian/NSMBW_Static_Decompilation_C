@@ -12307,32 +12307,32 @@ static void ebk_b0be0(GM_CTX) {
     }
     R(3) = R(4) + 3748;
     NV_R(29, 0);
-    BL(0x809B0C2Cu, fn_8005E530);
+    BL(0x809B0C2Cu, hle_fn_8005E530);
     if (CMPS(R(3), 0) != 0) {
         NV_R(29, R(29) | 0x8u);
     }
     R(3) = R(28) + 3748;
-    BL(0x809B0C40u, fn_8005E540);
+    BL(0x809B0C40u, hle_fn_8005E540);
     if (CMPS(R(3), 0) != 0) {
         NV_R(29, R(29) | 0x4u);
     }
     R(3) = R(28) + 3748;
-    BL(0x809B0C54u, fn_8005E550);
+    BL(0x809B0C54u, hle_fn_8005E550);
     if (CMPS(R(3), 0) != 0) {
         NV_R(29, R(29) | 0x2u);
     }
     R(3) = R(28) + 3748;
-    BL(0x809B0C68u, fn_8005E560);
+    BL(0x809B0C68u, hle_fn_8005E560);
     if (CMPS(R(3), 0) != 0) {
         NV_R(29, R(29) | 0x1u);
     }
     R(3) = R(28) + 3748;
-    BL(0x809B0C7Cu, fn_8005E590);
+    BL(0x809B0C7Cu, hle_fn_8005E590);
     if (CMPS(R(3), 0) != 0) {
         NV_R(29, R(29) | 0x10u);
     }
     R(3) = R(28) + 3748;
-    BL(0x809B0C90u, fn_8005E570);
+    BL(0x809B0C90u, hle_fn_8005E570);
     if (CMPS(R(3), 0) != 0) {
         NV_R(29, R(29) | 0x20u);
     }
@@ -12437,7 +12437,7 @@ static void ebk_b0e40(GM_CTX) {
     R(4) = (int8_t)R(0);
     R(7) = 0;
     R(8) = 0;
-    fn_800D8B00(ctx, base); return;
+    hle_fn_800D8B00(ctx, base); return;
 }
 
 /* 0x809B0E70: daEnBeansKuribo_c::initializeState_Walk (its StateID's, sinit) */

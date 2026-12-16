@@ -2254,7 +2254,7 @@ static void jcfp_setAnim_d90(GM_CTX) {
         R(6) = 0;
         R(4) = (int8_t)R(0);
         R(7) = 0;
-        BL(0x80810FCCu, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x80810FCCu, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         R(3) = 1;
     } else {
         R(3) = 0;

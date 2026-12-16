@@ -4524,7 +4524,7 @@ static void pop_fE400(GM_CTX) {
             if (CR_BIT(ctx, 2)) skip_80A7E478 = 1;
             if (!skip_80A7E478) {
                 R(3) = R(3) + 1324;
-                BL(0x80A7E474u, fn_800D7980);
+                BL(0x80A7E474u, hle_fn_800D7980);
                 skip_80A7E480 = 1;
             }
         }
@@ -4675,7 +4675,7 @@ static void pop_executeState_Vanish(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(3) + 1324;
-                BL(0x80A7E694u, fn_800D7980);
+                BL(0x80A7E694u, hle_fn_800D7980);
                 LFS(0, R(31) + 1416);
                 R(4) = 0x80B20000u;
                 LFS(1, R(31) + 1420);

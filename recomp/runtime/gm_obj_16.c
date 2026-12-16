@@ -8619,7 +8619,7 @@ static void sb_a5e30(GM_CTX) {
             R(7) = 0;
             R(4) = (int8_t)R(0);
             R(8) = 0;
-            BL(0x808A5EDCu, fn_800D8B00);
+            BL(0x808A5EDCu, hle_fn_800D8B00);
         }
         R(12) = gm_u32(R(30) + 96);
         R(3) = R(30);

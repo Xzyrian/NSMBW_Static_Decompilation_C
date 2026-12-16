@@ -1665,7 +1665,7 @@ static void jd_callback_92B0(GM_CTX) {
                     STFS(R(4) + 1500, 1);
                     gm_set_u16(R(28) + 1580, R(31));
                     STFS(R(29) + 268, 0);
-                    BL(0x80A393A0u, fn_8005E740);
+                    BL(0x80A393A0u, hle_fn_8005E740);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(28) + R(30);
@@ -2139,7 +2139,7 @@ static void jd_f9AA0(GM_CTX) {
     R(3) = R(30) + 3748;
     STFS(R(30) + 268, 0);
     NV_R(26, 0);
-    BL(0x80A39B40u, fn_8005E6F0);
+    BL(0x80A39B40u, hle_fn_8005E6F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = (uint32_t)(int8_t)R(29);

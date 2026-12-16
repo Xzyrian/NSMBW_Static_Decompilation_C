@@ -1073,7 +1073,7 @@ static void wc_bc760(GM_CTX) {
     if (CMPU(R(0), 0x1u) == 0) {
         NV_R(31, R(4));
         R(3) = R(4) + 3748;
-        BL(0x808BC790u, fn_8005E500);
+        BL(0x808BC790u, hle_fn_8005E500);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(30);
             R(4) = R(31);
@@ -8878,13 +8878,13 @@ static void w2p_c59a0(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         R(4) = R(31) + 96;
         R(4) = gm_u32(R(4) + R(28));
-        BL(0x808C5A04u, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
+        BL(0x808C5A04u, hle___ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e);
     }
     gm_set_u32(R(27) + 296, R(3));
     R(4) = R(30);
     R(5) = R(29) & 0xFFu;
     R(6) = 2;
-    BL(0x808C5A18u, create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e_800D6DF0);
+    BL(0x808C5A18u, hle_create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e);
     R(3) = gm_u32(R(27) + 296);
     R(4) = 0;
     LFS(1, R(31) + 128);

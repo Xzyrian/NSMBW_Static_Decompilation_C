@@ -8051,7 +8051,7 @@ static void bh_f3EF0(GM_CTX) {
         R(3) = 0x80430000u;
         R(3) = gm_u32(D_8042A1C8);
         R(3) = R(3) + 196;
-        BL(0x80AC3F80u, fn_800D14B0);
+        BL(0x80AC3F80u, hle_fn_800D14B0);
     }
 }
 
@@ -11440,7 +11440,7 @@ static void wst_callback_7F60(GM_CTX) {
             R(6) = 0;
             R(5) = gm_u32(R(5) + R(27));
             R(7) = 0;
-            BL(0x80AC8030u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+            BL(0x80AC8030u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
             R(0) = 8;
             gm_set_u32(R(29) + 1636, R(0));
         } else {
@@ -11450,7 +11450,7 @@ static void wst_callback_7F60(GM_CTX) {
             R(6) = 0;
             R(5) = gm_u32(R(5) + R(27));
             R(7) = 0;
-            BL(0x80AC8058u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+            BL(0x80AC8058u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
             R(0) = 8;
             gm_set_u32(R(29) + 1636, R(0));
         }
@@ -11518,7 +11518,7 @@ static void wst_callback_80B0(GM_CTX) {
             R(6) = 0;
             R(5) = gm_u32(R(5) + R(27));
             R(7) = 0;
-            BL(0x80AC8180u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+            BL(0x80AC8180u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
             R(0) = 8;
             gm_set_u32(R(29) + 1636, R(0));
         } else {
@@ -11528,7 +11528,7 @@ static void wst_callback_80B0(GM_CTX) {
             R(6) = 0;
             R(5) = gm_u32(R(5) + R(27));
             R(7) = 0;
-            BL(0x80AC81A8u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+            BL(0x80AC81A8u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
             R(0) = 8;
             gm_set_u32(R(29) + 1636, R(0));
         }
@@ -12102,7 +12102,7 @@ static void wb_f8B00(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(3) + 3748;
-            BL(0x80AC8B4Cu, fn_8005E6F0);
+            BL(0x80AC8B4Cu, hle_fn_8005E6F0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 { uint32_t s_ = R(30) & 63; R(0) = s_ > 31 ? 0 : R(31) << s_; }

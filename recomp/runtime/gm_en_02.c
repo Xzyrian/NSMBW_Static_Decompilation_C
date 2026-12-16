@@ -3206,7 +3206,7 @@ static void ebi_executeState_DownMove(GM_CTX) {
             R(5) = 1;
             R(6) = 0;
             R(7) = 0;
-            BL(0x809B562Cu, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+            BL(0x809B562Cu, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
             R(0) = 1;
             gm_set_u32(R(31) + 2508, R(0));
             R(5) = 0x80430000u;
@@ -8089,7 +8089,7 @@ static void emb_bb450(GM_CTX) {
     R(5) = 1;
     R(6) = 0;
     R(7) = 0;
-    startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60(ctx, base); return;
+    hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib(ctx, base); return;
 }
 
 /* 0x809BB470: probably a sound at a position (startSound / holdSound); calls fn_800B30C0, getDispCenterY__8dGameComFv, cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul; fields + 180 (by use) */

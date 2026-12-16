@@ -281,11 +281,11 @@ static void pb_fstateFct_dispose(GM_CTX, gptr pp) { R(0) = 0; gm_set_u32(pp, 0);
 static void pb_create(GM_CTX, gptr self) {
     I2_FN(0x80046A50u);
     NV_R(31, self);
-    R(3) = self + PL_KEY; BL(0x80046A6Cu, fn_8005E030);                  /* (mKey.init()) */
+    R(3) = self + PL_KEY; BL(0x80046A6Cu, hle_fn_8005E030);                  /* (mKey.init()) */
     R(0) = gm_u32(GAME_MODE);
     if (CMPS(R(0), 2) == 0) {                                            /* (the title: STATUS_FORCE_RIGHT) */
         R(3) = self + PL_KEY; R(4) = 8;
-        BL(0x80046A84u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x80046A84u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     }
     VCALL(0x80046A98u, self, VT_SET_Z_POSITION);
     R(3) = 1;
@@ -361,7 +361,7 @@ static void pb_finalizeState_WaitJump(GM_CTX, gptr self) {
     I2_FN(0x8004B090u);
     NV_R(31, self);
     CLEARFLAG(0x8004B0ACu, STATUS_WAIT_JUMP);
-    R(3) = self + PL_KEY; R(4) = 4; BL(0x8004B0B8u, fn_8005E460);       /* (mKey.offStatus(STATUS_FORCE_NO_JUMP)) */
+    R(3) = self + PL_KEY; R(4) = 4; BL(0x8004B0B8u, hle_fn_8005E460);       /* (mKey.offStatus(STATUS_FORCE_NO_JUMP)) */
 }
 /* endDemoInDokan (also finalizeState_DemoInDokanU) */
 static void pb_endDemoInDokan(GM_CTX, gptr self) {
@@ -862,7 +862,7 @@ static void pb_fadeOutTurnEffect(GM_CTX, gptr self) {
 static void pb_startQuakeShock(GM_CTX, gptr self, uint32_t type) {
     R(5) = self; R(3) = gm_u32(QUAKE_P); R(0) = gm_u8(self + PL_PLAYER_NO);
     R(5) = type; R(6) = 0; R(7) = 0; R(4) = (uint32_t)(int8_t)R(0);
-    shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0(ctx, base);
+    hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib(ctx, base);
 }
 /* startPatternRumble(pattern): the player's remote, if its rumble is on */
 static void pb_startPatternRumble(GM_CTX, gptr self) {
@@ -1400,7 +1400,7 @@ static void pb_changeState(GM_CTX, gptr self) {
 static void pb_setCrouchJump(GM_CTX, gptr self) {
     I2_FN(0x80047B70u);
     NV_R(31, self);
-    R(3) = self + PL_KEY; BL(0x80047B8Cu, fn_8005E6F0);                     /* (mKey.triggerJump()) */
+    R(3) = self + PL_KEY; BL(0x80047B8Cu, hle_fn_8005E6F0);                     /* (mKey.triggerJump()) */
     if (CMPS(R(3), 0) == 0) { R(3) = 0; return; }
     CHANGE_STATE(0x80047BB4u, STATE_SIT_JUMP, 0);
     R(3) = 1;
@@ -1515,7 +1515,7 @@ static void pb_setHipAttack_StandNormalEnd(GM_CTX, gptr self) {
 static void pb_HipAction_Ground(GM_CTX, gptr self) {
     I2_FN(0x800494D0u);
     NV_R(31, self);
-    R(3) = self + PL_KEY; BL(0x800494ECu, fn_8005E500);                     /* (mKey.buttonDown()) */
+    R(3) = self + PL_KEY; BL(0x800494ECu, hle_fn_8005E500);                     /* (mKey.buttonDown()) */
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u32(self + PL_NOW_BG_CROSS1) & 1u; CR0(ctx, R(0));
         if (!R(0)) { CHANGE_STATE(0x80049520u, STATE_FALL2, 0); return; }
@@ -1637,7 +1637,7 @@ static void pb_setJumpGravity(GM_CTX, gptr self) {
     NV_R(31, self);
     R(0) = gm_u32(self + PL_NO_GRAVITY_TIMER);
     if (CMPS(R(0), 0) != 0) { LDF(0, F_ZERO); STF(self + PL_ACCEL_Y, 0); return; }
-    R(3) = self + PL_KEY; BL(0x8004C524u, fn_8005E740);                     /* (mKey.buttonJump()) */
+    R(3) = self + PL_KEY; BL(0x8004C524u, hle_fn_8005E740);                     /* (mKey.buttonJump()) */
     if (CMPS(R(3), 0) != 0) { R(3) = self; BL(0x8004C534u, hle_fn_8004C560); }    /* (setButtonJumpGravity) */
     else { R(3) = self; BL(0x8004C540u, hle_fn_8004C620); }                   /* (setNormalJumpGravity) */
 }
@@ -1963,7 +1963,7 @@ static void pb_initStampReduction(GM_CTX, gptr self) {
     R(3) = self; R(4) = 52; R(5) = 0; VCALL(0x8005403Cu, self, VT_PLAY_VOICE);   /* (VOICE_STOMPED) */
     R(0) = gm_u8(self + PL_PLAYER_NO); R(5) = 7; R(3) = gm_u32(QUAKE_P); R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0); R(7) = 0;
-    BL(0x80054058u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x80054058u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
 }
 
 /* ================================================================== background-check bookkeeping */

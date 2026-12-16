@@ -2359,7 +2359,7 @@ static void wb_land(GM_CTX) {
                     R(5) = 1;
                     R(6) = 0;
                     R(7) = 0;
-                    BL(0x80ACC540u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+                    BL(0x80ACC540u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
                     R(0) = gm_u32(R(31) + 1840);
                     R(3) = 0x80430000u;
                     NV_R(29, gm_u32(SND_OBJ_MAP_P));

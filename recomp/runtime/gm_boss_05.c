@@ -6782,7 +6782,7 @@ static void ebm_setAnim_ed0(GM_CTX) {
     R(7) = 0;
     STFS(R(30) + AC_SPEED_Z, 0);
     R(3) = gm_u32(R(3) - 24568);
-    BL(0x80B60F60u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+    BL(0x80B60F60u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
     R(3) = R(30);
     BL(0x80B60F68u, hle_fn_4_43770);
     R(12) = gm_u32(R(30) + 1348);
@@ -9819,7 +9819,7 @@ static void ebr_setAnim_45b0(GM_CTX) {
     R(7) = 0;
     STFS(R(30) + AC_SPEED_Z, 0);
     R(3) = gm_u32(R(3) - 24568);
-    BL(0x80B64640u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+    BL(0x80B64640u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
     R(3) = R(30);
     BL(0x80B64648u, hle_fn_4_47250);
     LFS(2, R(30) + AC_POS_Z);

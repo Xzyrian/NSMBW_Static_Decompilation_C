@@ -14043,7 +14043,7 @@ static void op_f8280(GM_CTX) {
         if (CR_BIT(ctx, 2)) skip_80A782D0 = 1;
         if (!skip_80A782D0) {
             R(3) = R(3) + 1380;
-            BL(0x80A782CCu, fn_800D7980);
+            BL(0x80A782CCu, hle_fn_800D7980);
             skip_80A782D8 = 1;
         }
     }
@@ -14548,7 +14548,7 @@ static void op_executeState_Vanish(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + 1380;
-                BL(0x80A78A94u, fn_800D7980);
+                BL(0x80A78A94u, hle_fn_800D7980);
                 R(12) = gm_u32(R(31) + FB_VTABLE);
                 R(4) = 0x80B20000u;
                 R(3) = R(31);

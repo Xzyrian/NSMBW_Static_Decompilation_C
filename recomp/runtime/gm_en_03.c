@@ -402,7 +402,7 @@ static void eb_create(GM_CTX) {
     STFS(R(30) + 796, 3);
     gm_set_u32(R(30) + 308, R(0));
     R(3) = gm_u32(R(3) - 24576);
-    BL(0x809BEF68u, fn_800D87B0);
+    BL(0x809BEF68u, hle_fn_800D87B0);
     R(0) = rotl32(R(28), 9) & 0x1u;
     CR0(ctx, R(0));
     gm_set_u8(R(30) + 2080, (uint8_t)R(3));
@@ -1242,12 +1242,12 @@ static void eb_bfcc0(GM_CTX) {
             R(4) = 0;
             NV_R(30, gm_u32(D_8042A000));
             R(3) = R(30);
-            BL(0x809BFD14u, fn_800D87B0);
+            BL(0x809BFD14u, hle_fn_800D87B0);
             R(0) = gm_u8(R(28) + 2080);
             if (CMPU(R(0), R(3)) != 0) {
                 R(3) = R(30);
                 R(4) = 0;
-                BL(0x809BFD2Cu, fn_800D87B0);
+                BL(0x809BFD2Cu, hle_fn_800D87B0);
                 if (CMPS(R(3), 0) == 0) {
                     NV_R(29, 7);
                 }

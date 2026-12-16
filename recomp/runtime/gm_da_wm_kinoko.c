@@ -2004,13 +2004,13 @@ static void kp_16c3c0(GM_CTX) {
     BL(0x808D9B8Cu, __nw__FUl_802B9210);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 4;
-        BL(0x808D9B9Cu, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
+        BL(0x808D9B9Cu, hle___ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e);
     }
     gm_set_u32(R(31) + 392, R(3));
     R(4) = 1;
     R(5) = 1;
     R(6) = 1;
-    BL(0x808D9BB0u, create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e_800D6DF0);
+    BL(0x808D9BB0u, hle_create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e);
     R(4) = 0x80980000u;
     R(5) = 0x80980000u;
     R(4) = R(4) + 16220;

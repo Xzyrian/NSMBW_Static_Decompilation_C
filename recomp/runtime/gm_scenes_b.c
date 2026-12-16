@@ -1172,7 +1172,7 @@ static void st_ctor(GM_CTX) {
     R(0) = R(31) + 128;
     gm_set_u32(QUAKE_P, R(0));
     R(3) = R(31) + 196;
-    BL(0x80924AB4u, fn_800D09A0);
+    BL(0x80924AB4u, hle_fn_800D09A0);
     R(3) = R(31) + 228;
     BL(0x80924ABCu, fn_80066380);
     NV_R(30, 0);
@@ -2168,7 +2168,7 @@ static void st_pauseCheck(GM_CTX) {
     BL(0x80925A1Cu, isGameStop__8dGameComFUl_800B3B50);
     if (CMPS(R(3), 0) == 0) {
         R(3) = R(31) + 128;
-        BL(0x80925A2Cu, fn_800D8EA0);
+        BL(0x80925A2Cu, hle_fn_800D8EA0);
     }
 }
 
@@ -2190,7 +2190,7 @@ static void st_execute(GM_CTX) {
     R(0) = R(4) + 1;
     gm_set_u32(R(3) + 116, R(0));
     R(3) = R(3) + 196;
-    BL(0x80925A98u, fn_800D0A70);
+    BL(0x80925A98u, hle_fn_800D0A70);
     R(0) = gm_u32(R(31) + 4628);
     R(4) = ST_RO_DEA4;
     R(3) = R(31);
@@ -2437,7 +2437,7 @@ static void st_initStage(GM_CTX) {
     R(4) = 0x80430000u;
     R(3) = R(30) + 196;
     gm_set_u32(D_8042A1EC, R(0));
-    BL(0x80925E48u, fn_800D0A20);
+    BL(0x80925E48u, hle_fn_800D0A20);
     R(3) = 0x80430000u;
     R(0) = 0;
     R(4) = gm_u32(INFO_P);
@@ -2457,10 +2457,10 @@ static void st_createActors(GM_CTX) {
     NV_R(30, gm_u32(D_80429FC0));
     BL(0x80925EA8u, hle_fn_2_1B8B30);
     R(3) = R(29) + 196;
-    BL(0x80925EB0u, fn_800D0A40);
+    BL(0x80925EB0u, hle_fn_800D0A40);
     R(3) = R(29) + 196;
     R(4) = 0;
-    BL(0x80925EBCu, fn_800D0B20);
+    BL(0x80925EBCu, hle_fn_800D0B20);
     BL(0x80925EC0u, hle_fn_80101990);
     NV_R(31, 0x80430000u);
     R(3) = gm_u32(DSCSTAGE_C_M_LOOPTYPE);
@@ -2930,7 +2930,7 @@ static void st_dtor(GM_CTX) {
         BL(0x8092663Cu, fn_80066420);
         R(3) = R(30) + 196;
         R(4) = -1;
-        BL(0x80926648u, fn_800D09D0);
+        BL(0x80926648u, hle_fn_800D09D0);
         { uint32_t a_ = R(30); R(0) = a_ + 0x80u; ctx->xer_ca = R(0) < a_; }
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {

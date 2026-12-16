@@ -7548,7 +7548,7 @@ static void egbu_c1e0(GM_CTX) {
     R(5) = 5;
     R(6) = 0;
     R(7) = 0;
-    startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60(ctx, base); return;
+    hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib(ctx, base); return;
 }
 
 /* 0x80A0C200: daEnGokubutoBigPileUnder_c::preDraw (vtable 0x80AEC564 + 0x30) */
@@ -8584,7 +8584,7 @@ static void engbu_d720(GM_CTX) {
     R(5) = 5;
     R(6) = 0;
     R(7) = 0;
-    startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60(ctx, base); return;
+    hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib(ctx, base); return;
 }
 
 /* 0x80A0D740: not read further (by use): calls fn_800B30C0; fields + 172 */

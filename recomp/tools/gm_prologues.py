@@ -38,7 +38,9 @@ RANGES = [(0x80228000, 0x802DC000),
           # (stage 6: dNandThread_c, the save file's thread - gm_nand.c; its constructor's aligned frame is built by hand)
           (0x800CEC10, 0x800CFBF0), (0x8005B3A0, 0x8005D7E0), (0x800B14E0, 0x800B2C30),
           # (stage 6: dWmConnect_c's construction - gm_wm_connect.c)
-          (0x800F2A60, 0x800F32F0)]
+          (0x800F2A60, 0x800F32F0),
+          # (stage 6 dol-player-parts: the player's parts not covered above - gm_d_player_parts.c)
+          (0x8005D7E0, 0x8005E9A0), (0x800CA060, 0x800CAA10), (0x800CCA40, 0x800CD1A0), (0x800D0910, 0x800D1500), (0x800D8400, 0x800D90C0)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

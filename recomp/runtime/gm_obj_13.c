@@ -2231,7 +2231,7 @@ static void ni_6f090(GM_CTX) {
     NV_R(30, R(3));
     BL(0x8086F0ACu, hle_fn_8016A740);
     R(3) = R(30) + 28;
-    BL(0x8086F0B4u, fn_800CCD90);
+    BL(0x8086F0B4u, hle_fn_800CCD90);
     R(3) = R(30) + 84;
     BL(0x8086F0BCu, hle_fn_8016A740);
     NV_R(31, 0);
@@ -7277,7 +7277,7 @@ static void ob_executeState_ReturnHome(GM_CTX) {
                 R(5) = 3;
                 R(6) = 0;
                 R(7) = 0;
-                BL(0x80874C10u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+                BL(0x80874C10u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
             }
         }
     }
@@ -7414,7 +7414,7 @@ static void ob_executeState_GoAim(GM_CTX) {
                 R(5) = 3;
                 R(6) = 0;
                 R(7) = 0;
-                BL(0x80874E28u, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib_800D8C60);
+                BL(0x80874E28u, hle_startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib);
             }
         }
     }

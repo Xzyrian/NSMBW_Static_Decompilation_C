@@ -1901,7 +1901,7 @@ static void ls_execute(GM_CTX) {
     }
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 24616);
-    BL(0x80830B98u, fn_800D1260);
+    BL(0x80830B98u, hle_fn_800D1260);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -13112,7 +13112,7 @@ static void lrb_3dc20(GM_CTX) {
     R(4) = (int8_t)R(0);
     R(7) = 0;
     R(8) = 0;
-    fn_800D8B00(ctx, base); return;
+    hle_fn_800D8B00(ctx, base); return;
 }
 
 /* 0x8083DC50: not read further (by use): calls fn_80043A30, hideFukidashiTemporarily__8dGameComFiii, getRemotePlayer__6dAudioFi, cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul; fields + 1544 */

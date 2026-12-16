@@ -1016,7 +1016,7 @@ static void py_setHipAttackSpecialEffect(GM_CTX) {
                     R(3) = EF_VS_HIPATTACK2; R(5) = sp + 8; R(4) = 0; R(6) = 0; R(7) = 0;
                     BL(0x80060E98u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                     R(3) = gm_u32(QUAKE_P); R(4) = (uint32_t)(int8_t)R(26); R(5) = 3; R(6) = 3; R(7) = 18; R(8) = 0;
-                    BL(0x80060EB4u, fn_800D8B00);
+                    BL(0x80060EB4u, hle_fn_800D8B00);
                 }
             }
         }
@@ -1038,7 +1038,7 @@ static void py_setHipAttackQuake(GM_CTX, uint32_t type, uint32_t p) {
     if (none) return;
     if (CMPS(type, 2) == 0) {
         R(3) = gm_u32(QUAKE_P); R(4) = (uint32_t)(int8_t)p; R(5) = QUAKE_SHOCK_VS; R(6) = 0; R(7) = 0;
-        BL(0x80060C4Cu, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x80060C4Cu, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         return;
     }
     R(0) = gm_u8(VS_MODE); R(9) = (p << 2) & 0x3FC; R(6) = PY_QUAKE_TIMER; R(7) = 5;
@@ -1075,11 +1075,11 @@ static void py_setHipAttackQuake(GM_CTX, uint32_t type, uint32_t p) {
     }
     if (CMPS(type, 1) == 0) {
         R(3) = gm_u32(QUAKE_P); R(4) = (uint32_t)(int8_t)p; R(5) = 3; R(6) = 3; R(7) = 0; R(8) = 0;
-        BL(0x80060D84u, fn_800D8B00);
+        BL(0x80060D84u, hle_fn_800D8B00);
         return;
     }
     R(3) = gm_u32(QUAKE_P); R(4) = (uint32_t)(int8_t)p; R(5) = QUAKE_SHOCK_HIP; R(6) = 0; R(7) = 0;
-    BL(0x80060DA0u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x80060DA0u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
 }
 /* (by use: yoshiToFront(yoshi): the Yoshi becomes 0 in the order, those that were before it move back one) */
 static void py_yoshiToFront(GM_CTX, gptr yoshi) {
@@ -1559,7 +1559,7 @@ static void py_update(GM_CTX) {
     R(0) = gm_u32(PY_CREATE_DONE);
     R(4) = CMPS(R(0), 0) == 0;                  /* (r4: 1 once the course's players are created) */
     R(3) = gm_u32(CAMERA_LOCK_P);
-    BL(R(4) ? 0x8005F804u : 0x8005F814u, fn_800D0B20);
+    BL(R(4) ? 0x8005F804u : 0x8005F814u, hle_fn_800D0B20);
     R(3) = gm_u32(PY_STOP_TIMER); R(0) = gm_u32(PY_STOP_TIMER_OLD);
     if (CMPS(R(3), R(0)) != 0) {
         int stop = CMPS(R(3), 0) != 0;
