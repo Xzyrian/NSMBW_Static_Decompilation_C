@@ -52,7 +52,21 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, zig cc w
 | 6-6 with fire (x_mixed, RT_WARP=5,5,0,0, powerup fire) | 10,867 | 0 |
 | the directed test (below) | 7,987 | 0 (and the two runs' "encore" logs identical, 76 lines) |
 
-**Directed test - RT_TEST_ENCORE=`<frame>:<period>`** (new, inert without the variable): from game frame <frame>, every <period> frames, the first live enemy whose dEn_c::preExecute runs gets the next of 63 cases through its entry point (the hit callbacks with its own mCc and player 1's, the death setters, the stomp / spin / Yoshi jump and score setters, sounds, effects, the combo, the enemy manager's counters, the revival balloon, the ice). r3 / f1 logged ("encore"). A killed enemy is left alone 600 frames. Recipe: `s_stock_to_course.txt`, `RT_TEST_ENCORE=5400:6`, `RT_TEST_SPAWN=` 16 Goombas (`5390+30i:51:0:300+4i:32`, i = 0..15), 180 s. Leave beforeExecute__5dEn_cFv out of an orig: list with it.
+**Strict A/B on the user's PC** (tools/ab_local, after the merge; the PowerPC side replaces every stage-6 native):
+
+    A/B job dol-enemy-core-1 - DIFFERS
+    stage6/dol-enemy-core at 375fe7c6065f, windows, 33.7 min
+      qs       native  32000 fields | vs PowerPC (22296 natives): 32000 fields, 0 differ
+      goal     native  12000 fields | vs PowerPC (22296 natives): 12000 fields, 0 differ
+      d        native  20000 fields | vs PowerPC (22296 natives): 20000 fields, 0 differ
+      roy      native  12000 fields | vs PowerPC (22296 natives): 12000 fields, 0 differ
+      tower    native   9000 fields | vs PowerPC (22296 natives): 9000 fields, 0 differ
+      encore   native   8000 fields | vs PowerPC (22295 natives): 8000 fields, 2591 differ (0 isolated, 2591 persistent; first at field 5409)
+      f1       native  10000 fields | vs PowerPC (22296 natives): 10000 fields, 0 differ
+
+The encore run's difference is the job's, not the code's: with every stage-6 native on the PowerPC side, the stage scene's execute (fn_2_1B82C0, scenes-b) runs as PowerPC code there, and RT_TEST_SPAWN's hook lives in its native entry - the PowerPC run spawns no Goombas (the first difference at field 5409, the first spawn's frame). The in-session A/B (only these 270 on the PowerPC side) was identical with the same hook. Rerun as job dol-enemy-core-2 with fn_2_1B82C0 also excluded. **With RT_TEST_SPAWN, leave fn_2_1B82C0 out of an orig: list.**
+
+**Directed test - RT_TEST_ENCORE=`<frame>:<period>`** (new, inert without the variable): from game frame <frame>, every <period> frames, the first live enemy whose dEn_c::preExecute runs gets the next of 63 cases through its entry point (the hit callbacks with its own mCc and player 1's, the death setters, the stomp / spin / Yoshi jump and score setters, sounds, effects, the combo, the enemy manager's counters, the revival balloon, the ice). r3 / f1 logged ("encore"). A killed enemy is left alone 600 frames. Recipe: `s_stock_to_course.txt`, `RT_TEST_ENCORE=5400:6`, `RT_TEST_SPAWN=` 16 Goombas (`5390+30i:51:0:300+4i:32`, i = 0..15), 180 s. Leave beforeExecute__5dEn_cFv out of an orig: list with it, and fn_2_1B82C0 (the stage scene's execute, where RT_TEST_SPAWN runs).
 
 **Self-test - RT_GM_SELFTEST=encore** (on the first enemy's preExecute, its 0x600 bytes randomised and put back): the 83 leaves (dEnBoss_c's small virtuals and queries, dEnBoyoMng_c, dEnemyCarry_c's throw state, dEnCombo_c's scores, dEnemyMng_c's counters), 300 rounds: **24,900 calls, 0 different**.
 
