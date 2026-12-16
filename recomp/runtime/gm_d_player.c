@@ -427,7 +427,7 @@ static void py_isIceSlipAnmPlay(GM_CTX, gptr self) {
     R(0) = gm_u32(self + PL_NOW_BG_CROSS1) & 0x800000; CR0(ctx, R(0));
     if (R(0)) {
         R(4) = 0; R(3) = self + PL_KEY;
-        BL(0x8012C60Cu, fn_8005E7A0);                                    /* (mKey.buttonWalk(nullptr)) */
+        BL(0x8012C60Cu, hle_fn_8005E7A0);                                    /* (mKey.buttonWalk(nullptr)) */
         if (CMPS(R(3), 0) == 0) {
             R(0) = gm_u32(self + PL_POWERUP);
             if (CMPS(R(0), 5) != 0) { R(3) = 1; return; }
@@ -697,10 +697,10 @@ static void py_endPropelFlyPartsMove(GM_CTX, gptr self) {
     BL(0x8013D028u, hle_fn_8012DC60);                                    /* (getCarryPropelActor) */
     if (CMPS(R(3), 0) != 0) {
         R(3) = gm_u32(R(3) + AC_PROPEL_PARTS); R(4) = (uint32_t)(int16_t)gm_u16(self + PY_PROPEL_ROLL_SPD);
-        BL(0x8013D03Cu, finalizePropelFly__14dPropelParts_cFs_800D8510);
+        BL(0x8013D03Cu, hle_finalizePropelFly__14dPropelParts_cFs);
     }
     R(3) = gm_u32(self + AC_PROPEL_PARTS); R(4) = (uint32_t)(int16_t)gm_u16(self + PY_PROPEL_ROLL_SPD);
-    BL(0x8013D048u, finalizePropelFly__14dPropelParts_cFs_800D8510);
+    BL(0x8013D048u, hle_finalizePropelFly__14dPropelParts_cFs);
 }
 /* setPropelFallSpinEffect: the sound, the effect on */
 static void py_setPropelFallSpinEffect(GM_CTX, gptr self) {
@@ -897,7 +897,7 @@ static void py_initBcData(GM_CTX, gptr self) {
     I2_FN(0x801434E0u);
     NV_R(31, self);
     R(3) = self + AC_BC;
-    BL(0x801434FCu, init__5dBc_cFv_8006CFE0);
+    BL(0x801434FCu, hle_init__5dBc_cFv);
     R(3) = self; R(4) = 1;
     BL(0x80143508u, hle_fn_80142660);                                        /* (setBcData) */
     R(0) = 0;
@@ -1028,7 +1028,7 @@ static void py_setInvalidKeyTimer(GM_CTX, gptr self, uint32_t a, uint32_t b) {
     R(4) = 1;
     gm_set_u32(self + PY_KEY_TIMER_B, b);
     R(3) = self + PL_KEY;
-    setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0(ctx, base);   /* (b: mKey.onStatus(STATUS_NO_INPUT)) */
+    hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags(ctx, base);   /* (b: mKey.onStatus(STATUS_NO_INPUT)) */
 }
 /* startQuakeShock(type) / startPatternRumble(pattern): the base's, and the carried player's */
 static void py_passOnToCarried(GM_CTX, gptr self, uint32_t arg, uint32_t ra0, gm_native_fn fn, uint32_t ra1, uint32_t ra2, uint32_t slot) {
@@ -1061,7 +1061,7 @@ static void py_isDrawingCarryFukidashi(GM_CTX, gptr self) {
     BL(0x80147B78u, hle_fn_80147A80);                                        /* (isDrawingFukidashi) */
     if (CMPS(R(3), 0) != 0) {
         R(3) = self + AC_BC;
-        BL(0x80147B88u, isFoot__5dBc_cFv_80070CB0);
+        BL(0x80147B88u, hle_isFoot__5dBc_cFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(self + PY_CARRY_ACTOR_ID);
             BL(0x80147B98u, hle_search__7fBase_cFUi);
@@ -1471,7 +1471,7 @@ static void py_landToWalk(GM_CTX, gptr self, uint32_t blend) {
     I2_FN(0x80128190u);
     NV_R(31, blend); R(4) = 0; NV_R(30, self);
     R(3) = self + PL_KEY;
-    BL(0x801281B8u, fn_8005E7A0);                                        /* (mKey.buttonWalk(nullptr)) */
+    BL(0x801281B8u, hle_fn_8005E7A0);                                        /* (mKey.buttonWalk(nullptr)) */
     if (CMPS(R(3), 0) != 0) {
         LDF(2, self + AC_SPEED_F); LDF(1, self + AC_MAX_SPEED_F); LDF(0, R(2) - 22824);   /* (0.0f) */
         FS(1, F(2) * F(1));
@@ -1601,7 +1601,7 @@ static void py_checkSpinLiftUpRoofHeight(GM_CTX, gptr self) {
     R(0) = R(5) ^ 0x80000000u;
     R(5) = gm_u8(self + AC_LAYER);
     gm_set_u32(sp + 28, R(0));
-    BL(0x8012E3C8u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+    BL(0x8012E3C8u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
     if (CMPS(R(3), 0) != 0) {
         LDF(0, sp + 8);
         cr_fcmp(ctx, 0, F(31), F(0));
@@ -1638,7 +1638,7 @@ static void py_checkEnableThrow(GM_CTX, gptr self) {
         R(3) = 0; return;
     }
     R(3) = self + PL_KEY;
-    BL(0x8012E740u, fn_8005E680);                                        /* (mKey.buttonCarry()) */
+    BL(0x8012E740u, hle_fn_8005E680);                                        /* (mKey.buttonCarry()) */
     R(0) = cntlzw(R(3));
     R(3) = i2_rotl(R(0), 27) & 0x7FFFFFFu;
 }
@@ -1735,7 +1735,7 @@ static void py_finalizeState_FlyDamage(GM_CTX, gptr self) {
     BL(0x801380ECu, PL_offStatus);
     py_offStatusList(GM_PASS, self, fl, 0x801380F8u, 3);
     R(3) = self + PL_KEY; R(4) = 1;
-    BL(0x8013811Cu, fn_8005E460);                                        /* (mKey.offStatus(STATUS_DISABLE_LR)) */
+    BL(0x8013811Cu, hle_fn_8005E460);                                        /* (mKey.offStatus(STATUS_DISABLE_LR)) */
     R(3) = self; OFF_STATUS(0x80138128u, ST_PENGUIN_RECOIL);
 }
 /* setDrawBalloonInPlayer(pos): in a balloon - drawn there (pos.y raised by the power-up's offset) */
@@ -1790,7 +1790,7 @@ static void py_initializeState_RideYoshi(GM_CTX, gptr self) {
     NV_R(31, self);
     BL(0x80139A28u, hle_startYoshiBGM__9daPyMng_cFv);
     R(3) = self + PL_KEY; R(4) = 1;
-    BL(0x80139A34u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);   /* (mKey.onStatus(STATUS_DISABLE_LR)) */
+    BL(0x80139A34u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);   /* (mKey.onStatus(STATUS_DISABLE_LR)) */
     for (int i = 0; i < 4; i++) { R(3) = self; ON_STATUS(0x80139A40u + 12 * i, fl[i]); }
     LDF(0, R(2) - 22824); R(0) = 10;                                     /* (0.0f) */
     STF(self + AC_ACCEL_Y, 0);
@@ -1831,7 +1831,7 @@ static void py_checkFireJump(GM_CTX, gptr self) {
     R(0) = gm_u32(self + PL_NOW_BG_CROSS1) & 1; CR0(ctx, R(0));
     if (R(0)) {
         R(3) = self + PL_KEY;
-        BL(0x8013BB28u, fn_8005E6F0);                                    /* (mKey.triggerJump()) */
+        BL(0x8013BB28u, hle_fn_8005E6F0);                                    /* (mKey.triggerJump()) */
         if (CMPS(R(3), 0) != 0) {
             R(0) = gm_u32(self + PL_NOW_BG_CROSS1) & 0x4000; CR0(ctx, R(0));
             if (R(0)) { LDF(0, R(2) - 30756); STF(self + AC_SPEED_Y, 0); }  /* (sc_WaterJumpSpeed) */
@@ -1915,7 +1915,7 @@ static void py_setStartPropelJumpEffect(GM_CTX, gptr self) {
     if (!R(0)) return;
     LDF(0, self + AC_POS + 8); LDF(1, self + AC_POS + 4); LDF(2, self + AC_POS);
     STF(sp + 8, 2); STF(sp + 12, 1); STF(sp + 16, 0);
-    BL(0x8013D17Cu, isCaveMask__8dMaskMngFv_800CD2C0);
+    BL(0x8013D17Cu, hle_isCaveMask__8dMaskMngFv);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u8(self + AC_LAYER);
         if (CMPS(R(0), 0) == 0) {
@@ -2012,7 +2012,7 @@ static void py_doDelete(GM_CTX, gptr self) {
         VCALL(0x80144AD4u, self, VT_IS_ITEM_KINOPIO);
         if (CMPS(R(3), 0) == 0) {
             R(3) = (uint32_t)(int8_t)gm_u8(self + AC_PLAYER_NO); R(4) = 1;
-            BL(0x80144AECu, FUN_800b37b0__8dGameComFii_800B37B0);
+            BL(0x80144AECu, hle_FUN_800b37b0__8dGameComFii);
         }
     }
     R(3) = self; BL(0x80144AF4u, hle_fn_80144B20);                          /* (setSceneChangeInfo) */

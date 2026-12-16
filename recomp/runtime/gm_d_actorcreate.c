@@ -704,23 +704,6 @@ static void acm_initial_set(GM_CTX, gptr m) {
     R(3) = m;
     acm_initial(GM_PASS);
 }
-static void acm_initial_next(GM_CTX, gptr m) {
-    gptr file = course_file(GM_PASS, 5, 4, 5);
-    R(4) = gm_u32(R(13) - SDA_STAGE);
-    R(8) = 1;
-    R(0) = gm_u8(R(4) + 4623) << 2;
-    R(7) = file + R(0);
-    R(5) = gm_u32(R(7) + 688);
-    R(4) = gm_u32(R(7) + 176);
-    R(0) = R(5) << 1;
-    R(6) = m + R(5);
-    R(5) = m + R(0);
-    R(7) = gm_u32(R(7) + 432);
-    R(5) += MAC_DELETE;
-    R(6) += MAC_SPAWN;
-    R(3) = m;
-    acm_initial(GM_PASS);
-}
 /* setMapActorCreate(): every spawn flag and delete value cleared, the screen state reset, the file's actors */
 static void acm_set(GM_CTX, gptr m) {
     R(0) = 125; R(5) = m; R(7) = 0; R(4) = 0;
@@ -738,43 +721,22 @@ static void acm_set(GM_CTX, gptr m) {
     for (int i = 0; i < 4; i++) gm_set_u32(m + 3020 + 4 * i, 0);
     acm_initial_set(GM_PASS, m);
 }
-/* setMapActorCreate_next(): the spawned bits cleared, the screen state reset, the area's actors */
-static void acm_set_next(GM_CTX, gptr m) {
-    R(0) = gm_u32(R(13) - SDA_GAME_FLAG) & 1;
-    if (rec0(ctx, R(0))) return;
-    R(0) = gm_u8(m + 3018);
-    if (cmps(ctx, (int32_t)R(0), 0) != 0) return;
-    R(0) = 125; R(5) = 0;
-    ctx->ctr = 125;
-    for (;;) {
-        R(4) = m + R(5); R(5) += 8;
-        for (int k = 0; k < 8; k++) { R(0) = gm_u8(R(4) + MAC_SPAWN + k) & 0xFEu; gm_set_u8(R(4) + MAC_SPAWN + k, (uint8_t)R(0)); }
-        if (--ctx->ctr == 0) break;
-        GM_LOOP();
-    }
-    R(0) = 0;
-    for (int i = 0; i < 4; i++) gm_set_u32(m + 3020 + 4 * i, 0);
-    acm_initial_next(GM_PASS, m);
-}
 
 /* ================================================================== hle entry points
    On (18): reached by the test runs (setMapActorCreate, MapActorInital_set / InitialCreate,
    ScroolCreateCheck / ScrollCreate, GlobalActorCheck, mapActorSpawn, the Z counters) or run
    inside them; ScroolAreaInCheck, ActorCreateInfoClear and the two scroll functions checked with
-   RT_GM_VERIFY_REGS=1 (0 differences). Written but off (not reached): setMapActorCreate_next,
-   MapActorInital_next, processGroupId, GroupIdCheck. */
+   RT_GM_VERIFY_REGS=1 (0 differences). (setMapActorCreate_next, MapActorInital_next,
+   processGroupId and GroupIdCheck, never in hle_funcs.txt, are now gm_actor_core.c's:
+   dol-actor-core; acm_group / acm_no_group stay for the calls above.) */
 #define A(i) GM_ARG(i)
 #define ACM_MEM A(0), 3036
 GM_HLE_VOID(fn_80068040, ACM_MEM) { acm_info_clear(GM_PASS, A(0)); }                           /* dActorCreateMng_c::ActorCreateInfoClear */
 GM_HLE_INT(fn_80068070, 0, 0) { acm_area_in(GM_PASS); }                                           /* ::ScroolAreaInCheck */
 GM_HLE_INT(fn_800680A0, 0, 0) { acm_area_in(GM_PASS); }                                           /* ::ScroolAreaInLoopCheck */
 GM_HLE(fn_800680B0) { acm_set(GM_PASS, A(0)); }                                                   /* ::setMapActorCreate */
-GM_HLE(fn_80068140) { acm_set_next(GM_PASS, A(0)); }                                              /* ::setMapActorCreate_next */
 GM_HLE(fn_800681F0) { acm_initial_set(GM_PASS, A(0)); }                                           /* ::MapActorInital_set */
-GM_HLE(fn_80068230) { acm_initial_next(GM_PASS, A(0)); }                                          /* ::MapActorInital_next */
 GM_HLE_INT(fn_80068290, 0, 0) { acm_global(GM_PASS, A(1)); }                                      /* ::GlobalActorCheck */
-GM_HLE(fn_800682F0) { acm_group(GM_PASS, A(1), A(2), A(3)); }                                     /* ::processGroupId */
-GM_HLE(fn_80068310) { acm_no_group(GM_PASS, A(1)); }                                    /* ::GroupIdCheck */
 GM_HLE(fn_80068320) { acm_initial(GM_PASS); }                                                     /* ::MapActorInitialCreate */
 GM_HLE(fn_80068620) { acm_scroll_check(GM_PASS, A(0)); }                                          /* ::MapActorScroolCreateCheck */
 GM_HLE(fn_80068850) { acm_scroll_create(GM_PASS); }                                               /* ::MapActorScrollCreate */

@@ -550,7 +550,7 @@ static void py_initializeState_SpinHipAttack(GM_CTX) {
     BL(0x801269ECu, hle_setFlag__10daPlBase_cFi);
     R(3) = R(30) + PL_KEY;
     R(4) = 4;
-    BL(0x801269F8u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x801269F8u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(0) = gm_u32(R(30) + PL_STATE_ARG);
     LFS(0, F_0);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -638,7 +638,7 @@ static void py_executeState_SpinHipAttack(GM_CTX) {
             R(4) = DATA_802F570C;
             R(3) = R(31) + AC_MAX_FALL_SPEED;
             LFS(1, R(4) + 52);
-            BL(0x80126B74u, fn_8015F470);
+            BL(0x80126B74u, hle_fn_8015F470);
         } else {
             LFS(0, F_M3);
             STFS(R(31) + AC_MAX_FALL_SPEED, 0);
@@ -757,7 +757,7 @@ static void py_executeState_SpinHipAttack(GM_CTX) {
             }
         }
         R(3) = R(31) + PL_KEY;
-        BL(0x80126D14u, fn_8005E500);
+        BL(0x80126D14u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(0) = gm_u32(R(31) + PL_SUBSTATE_TIMER);
@@ -901,7 +901,7 @@ static void py_finalizeState_SpinHipAttack(GM_CTX) {
     BL(0x80126F14u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x80126F20u, fn_8005E460);
+    BL(0x80126F20u, hle_fn_8005E460);
     R(3) = R(31);
     R(4) = 0;
     BL(0x80126F2Cu, hle_fn_80147250);
@@ -1411,7 +1411,7 @@ static void py_jump_common(GM_CTX) {
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
                 R(4) = 1;
-                BL(0x80127938u, fn_8005E460);
+                BL(0x80127938u, hle_fn_8005E460);
             }
             LFS(1, R(31) + AC_SPEED_Y);
             LFS(0, F_0);
@@ -1420,7 +1420,7 @@ static void py_jump_common(GM_CTX) {
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
                 R(4) = 3;
-                BL(0x80127958u, fn_8005E460);
+                BL(0x80127958u, hle_fn_8005E460);
             }
             R(0) = gm_u32(R(31) + PL_SUBSTATE);
             R(4) = D_80324B38;
@@ -1659,7 +1659,7 @@ static void py_jumpExecAir(GM_CTX) {
             }
             LFS(1, F_0);
             R(3) = R(31) + AC_SPEED_Y;
-            BL(0x80127CD4u, fn_8015F470);
+            BL(0x80127CD4u, hle_fn_8015F470);
         }
     }
     R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -1741,7 +1741,7 @@ static void py_jumpExecAir(GM_CTX) {
                         if (!skip_80127E04) {
                             R(3) = R(31) + PL_KEY;
                             R(4) = 0;
-                            BL(0x80127DF4u, fn_8005E7A0);
+                            BL(0x80127DF4u, hle_fn_8005E7A0);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (CR_BIT(ctx, 2)) {
                                 LFS(0, F_0);
@@ -2070,7 +2070,7 @@ static void py_executeState_Land(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
             R(4) = 1;
-            BL(0x801283E0u, fn_8005E460);
+            BL(0x801283E0u, hle_fn_8005E460);
         }
         R(3) = R(31);
         BL(0x801283E8u, hle_fn_8012C5E0);
@@ -2083,7 +2083,7 @@ static void py_executeState_Land(GM_CTX) {
                 R(3) = R(31) + PL_KEY;
                 STFS(R(31) + AC_SPEED_F, 0);
                 R(4) = 0;
-                BL(0x80128468u, fn_8005E7A0);
+                BL(0x80128468u, hle_fn_8005E7A0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = gm_u32(R(31) + PY_MDL);
@@ -2175,7 +2175,7 @@ static void py_checkWallSlideEnable(GM_CTX) {
                             if (CR_BIT(ctx, 2)) {
                                 R(4) = R(31);
                                 R(3) = R(30) + AC_BC;
-                                BL(0x80128548u, getWallAttr__5dBc_cFi_80070740);
+                                BL(0x80128548u, hle_getWallAttr__5dBc_cFi);
                                 R(0) = R(3) & 0xFFFFu;
                                 cr_cmp_u(ctx, 0, R(0), 0x7u);
                                 if (!CR_BIT(ctx, 2)) {
@@ -2363,7 +2363,7 @@ static void py_executeState_WallSlide(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(3) + PL_KEY;
-        BL(0x801289C8u, fn_8005E6F0);
+        BL(0x801289C8u, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31);
@@ -2374,7 +2374,7 @@ static void py_executeState_WallSlide(GM_CTX) {
             } else {
                 R(3) = R(31) + PL_KEY;
                 R(4) = sp + 8;
-                BL(0x80128A10u, fn_8005E7A0);
+                BL(0x80128A10u, hle_fn_8005E7A0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = gm_u32(sp + 8);
@@ -2544,7 +2544,7 @@ static void py_initializeState_WallJump(GM_CTX) {
             STFS(sp + 12, 0);
             R(6) = gm_u8(R(29) + AC_LAYER);
             R(7) = gm_u8(R(29) + PL_AMI_LAYER);
-            BL(0x80128C60u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+            BL(0x80128C60u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 LFS(1, sp + 28);
@@ -2555,7 +2555,7 @@ static void py_initializeState_WallJump(GM_CTX) {
                 STFS(sp + 28, 0);
                 R(5) = gm_u8(R(29) + AC_LAYER);
                 R(6) = gm_u8(R(29) + PL_AMI_LAYER);
-                BL(0x80128C8Cu, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+                BL(0x80128C8Cu, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     LFS(2, R(29) + PL_MODEL_HEIGHT);
@@ -2584,7 +2584,7 @@ static void py_initializeState_WallJump(GM_CTX) {
     }
     R(3) = R(29) + PL_KEY;
     R(4) = 3;
-    BL(0x80128CF0u, fn_8005E460);
+    BL(0x80128CF0u, hle_fn_8005E460);
     R(0) = 35;
     gm_set_u16(R(29) + 10888, R(0));
 }
@@ -2684,7 +2684,7 @@ static void py_setSpinSpeed(GM_CTX) {
                 R(3) = R(31) + PL_KEY;
                 R(4) = 0;
                 STFS(R(31) + AC_SPEED_F, 30);
-                BL(0x80128F34u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                BL(0x80128F34u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                 R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
                 R(5) = 30;
                 R(4) = 8192;
@@ -2706,7 +2706,7 @@ static void py_setSpinSpeed(GM_CTX) {
                 R(6) = 0;
                 R(7) = 0;
                 R(4) = (uint32_t)(int8_t)R(0);
-                BL(0x80128F8Cu, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+                BL(0x80128F8Cu, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
                 R(3) = 1;
                 return;
             }
@@ -2965,7 +2965,7 @@ static void py_initializeState_SpinJump(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = R(30) + PL_KEY;
         R(4) = 3;
-        BL(0x8012943Cu, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x8012943Cu, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
         LFS(0, R(30) + AC_SPEED_Y);
         R(4) = 0x80310000u;
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
@@ -3134,7 +3134,7 @@ static void py_executeState_SpinJump(GM_CTX) {
     } else {
         R(3) = R(31) + PL_KEY;
         R(4) = 5;
-        BL(0x801295B4u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x801295B4u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
         R(3) = R(31) + PL_KEY;
         BL(0x801295BCu, hle_fn_8005E780);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -3156,7 +3156,7 @@ static void py_executeState_SpinJump(GM_CTX) {
         LFS(2, F_1);
         STFS(R(31) + AC_ACCEL_Y, 0);
         STFS(R(31) + PL_ACCEL_F, 0);
-        BL(0x80129604u, fn_8015F470);
+        BL(0x80129604u, hle_fn_8015F470);
         R(3) = R(31);
         BL(0x8012960Cu, hle_fn_80057AD0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -3165,15 +3165,15 @@ static void py_executeState_SpinJump(GM_CTX) {
         } else {
             R(3) = R(31) + PL_KEY;
             R(4) = 0;
-            BL(0x80129620u, fn_8005E7A0);
+            BL(0x80129620u, hle_fn_8005E7A0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x80129630u, fn_8005E560);
+                BL(0x80129630u, hle_fn_8005E560);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x80129640u, fn_8005E550);
+                    BL(0x80129640u, hle_fn_8005E550);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         skip_8012966C = 1;
@@ -3257,19 +3257,19 @@ static void py_finalizeState_SpinJump(GM_CTX) {
     BL(0x80129824u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x80129830u, fn_8005E460);
+    BL(0x80129830u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x8012983Cu, fn_8005E460);
+    BL(0x8012983Cu, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 1;
-    BL(0x80129848u, fn_8005E460);
+    BL(0x80129848u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x80129854u, fn_8005E460);
+    BL(0x80129854u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 5;
-    BL(0x80129860u, fn_8005E460);
+    BL(0x80129860u, hle_fn_8005E460);
     R(12) = gm_u32(R(31) + AC_VTABLE);
     R(3) = R(31);
     R(4) = gm_u8(R(31) + AC_DIRECTION);
@@ -3324,7 +3324,7 @@ static void py_initializeState_RideOffJump(GM_CTX) {
     R(4) = 4;
     STFS(R(31) + 244, 0);
     gm_set_u32(R(31) + PL_SUBSTATE_TIMER, R(0));
-    BL(0x80129A94u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x80129A94u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(12) = gm_u32(R(31) + AC_VTABLE);
     R(3) = R(31);
     R(4) = gm_u8(R(31) + AC_DIRECTION);
@@ -3406,10 +3406,10 @@ static void py_finalizeState_RideOffJump(GM_CTX) {
     BL(0x80129BF4u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x80129C00u, fn_8005E460);
+    BL(0x80129C00u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x80129C0Cu, fn_8005E460);
+    BL(0x80129C0Cu, hle_fn_8005E460);
 }
 
 /* 0x80129C20: dAcPy_c::executeState_RideOffJump - (NSMBW-Decomp's order) */
@@ -3555,10 +3555,10 @@ static void py_finalizeState_SitJump(GM_CTX) {
     BL(0x80129E70u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x80129E7Cu, fn_8005E460);
+    BL(0x80129E7Cu, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x80129E88u, fn_8005E460);
+    BL(0x80129E88u, hle_fn_8005E460);
 }
 
 /* 0x80129EA0: dAcPy_c::executeState_SitJump - (moved from gm_d_player_conv.c) */
@@ -3626,7 +3626,7 @@ static void py_executeState_SitJump(GM_CTX) {
         R(4) = 170;
         BL(0x80129F7Cu, hle_clearFlag__10daPlBase_cFi);
         R(3) = R(31) + PL_KEY;
-        BL(0x80129F84u, fn_8005E830);
+        BL(0x80129F84u, hle_fn_8005E830);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             return;
@@ -3810,7 +3810,7 @@ static void py_initializeState_CannonJump(GM_CTX) {
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
     R(3) = gm_u32(QUAKE_P);
-    BL(0x8012A294u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x8012A294u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
     R(12) = gm_u32(R(30) + AC_VTABLE);
     R(3) = R(30);
     R(4) = 35;
@@ -3830,10 +3830,10 @@ static void py_initializeState_CannonJump(GM_CTX) {
     { ctx->lr = 0x8012A2DCu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(30) + PL_KEY;
     R(4) = 1;
-    BL(0x8012A2E8u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8012A2E8u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(3) = R(30) + PL_KEY;
     R(4) = 4;
-    BL(0x8012A2F4u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8012A2F4u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(12) = gm_u32(R(30) + AC_VTABLE);
     R(3) = R(30);
     R(4) = gm_u8(R(30) + AC_DIRECTION);
@@ -3897,10 +3897,10 @@ static void py_finalizeState_CannonJump(GM_CTX) {
     BL(0x8012A3F8u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 1;
-    BL(0x8012A404u, fn_8005E460);
+    BL(0x8012A404u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x8012A410u, fn_8005E460);
+    BL(0x8012A410u, hle_fn_8005E460);
     R(0) = 0;
     gm_set_u16(R(31) + AC_ANGLE_X, R(0));
 }
@@ -4211,7 +4211,7 @@ static void py_initializeState_BlockJump(GM_CTX) {
     R(3) = R(31) + PL_KEY;
     STFS(R(31) + AC_SPEED_F, 0);
     R(4) = 3;
-    BL(0x8012A888u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8012A888u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(12) = gm_u32(R(31) + AC_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 224);
@@ -4240,7 +4240,7 @@ static void py_finalizeState_BlockJump(GM_CTX) {
     BL(0x8012A8F8u, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x8012A904u, fn_8005E460);
+    BL(0x8012A904u, hle_fn_8005E460);
 }
 
 /* 0x8012A920: dAcPy_c::executeState_BlockJump - (NSMBW-Decomp's order) */
@@ -4322,7 +4322,7 @@ static void py_setSlipAction(GM_CTX) {
     NV_R(31, R(3));
     LFS(1, R(3) + AC_SPEED_F);
     R(3) = R(3) + AC_BC;
-    BL(0x8012AA50u, getSakaAngleBySpeed__5dBc_cFf_80070900);
+    BL(0x8012AA50u, hle_getSakaAngleBySpeed__5dBc_cFf);
     R(0) = gm_u32(R(31) + PL_POWERUP);
     gm_set_u16(R(31) + 4392, R(3));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 5);
@@ -4349,7 +4349,7 @@ static void py_setSlipAction(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31) + AC_BC;
-            BL(0x8012AA9Cu, getSakaDir__5dBc_cFv_800707E0);
+            BL(0x8012AA9Cu, hle_getSakaDir__5dBc_cFv);
             gm_set_u8(R(31) + AC_DIRECTION, R(3));
         }
         R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -4421,7 +4421,7 @@ static void py_initializeState_RollSlip(GM_CTX) {
     BL(0x8012AD78u, hle_setFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x8012AD84u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8012AD84u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
 }
 
 /* 0x8012ADA0: dAcPy_c::finalizeState_RollSlip - clears roll flags/timers and forced jump, caps leftover speed (moved from gm_d_player_conv.c) */
@@ -4453,7 +4453,7 @@ static void py_finalizeState_RollSlip(GM_CTX) {
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
     gm_set_u32(R(31) + 1084, R(0));
-    BL(0x8012AE1Cu, fn_8005E460);
+    BL(0x8012AE1Cu, hle_fn_8005E460);
     LFS(1, R(31) + AC_SPEED_F);
     LFS(0, F_1);
     FU(1) = FU(1) & ~0x8000000000000000ull;
@@ -4496,7 +4496,7 @@ static void py_executeState_RollSlip(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x8012AEC8u, fn_8005E6F0);
+        BL(0x8012AEC8u, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -4588,7 +4588,7 @@ static void py_executeState_RollSlip(GM_CTX) {
                 CR0(ctx, R(0));
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x8012B044u, fn_8005E830);
+                    BL(0x8012B044u, hle_fn_8005E830);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);
@@ -4643,7 +4643,7 @@ static void py_executeState_RollSlip(GM_CTX) {
                         cr_fcmp(ctx, 0, F(1), F(0));
                         if (CR_BIT(ctx, 0)) {
                             R(3) = R(31) + PL_KEY;
-                            BL(0x8012B128u, fn_8005E830);
+                            BL(0x8012B128u, hle_fn_8005E830);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (!CR_BIT(ctx, 2)) {
                                 R(3) = R(31);
@@ -4874,18 +4874,18 @@ static void py_checkPenguinSlideJump(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + PL_KEY;
-        BL(0x8012B468u, fn_8005E6F0);
+        BL(0x8012B468u, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = -1;
             gm_set_u32(sp + 8, R(0));
             R(3) = R(31) + PL_KEY;
-            BL(0x8012B480u, fn_8005E500);
+            BL(0x8012B480u, hle_fn_8005E500);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
                 R(4) = sp + 8;
-                BL(0x8012B494u, fn_8005E7A0);
+                BL(0x8012B494u, hle_fn_8005E7A0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = gm_u32(sp + 8);
@@ -5031,7 +5031,7 @@ static void py_executeState_PenguinSlide(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = gm_u8(R(30) + AC_DIRECTION);
         R(3) = R(30) + AC_BC;
-        BL(0x8012B698u, getSakaAngle__5dBc_cFUc_800708C0);
+        BL(0x8012B698u, hle_getSakaAngle__5dBc_cFUc);
         R(4) = R(3);
     }
     R(3) = R(30) + AC_ANGLE_X;
@@ -5144,12 +5144,12 @@ static void py_executeState_PenguinSlide(GM_CTX) {
                             R(0) = -1;
                             gm_set_u32(sp + 8, R(0));
                             R(3) = R(30) + PL_KEY;
-                            BL(0x8012B848u, fn_8005E500);
+                            BL(0x8012B848u, hle_fn_8005E500);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (CR_BIT(ctx, 2)) {
                                 R(3) = R(30) + PL_KEY;
                                 R(4) = sp + 8;
-                                BL(0x8012B85Cu, fn_8005E7A0);
+                                BL(0x8012B85Cu, hle_fn_8005E7A0);
                                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                 if (!CR_BIT(ctx, 2)) {
                                     R(3) = gm_u32(sp + 8);
@@ -5585,7 +5585,7 @@ static void py_checkWalkNextAction(GM_CTX) {
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
                     R(4) = 0;
-                    BL(0x8012BE88u, fn_8005E7A0);
+                    BL(0x8012BE88u, hle_fn_8005E7A0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = gm_u8(R(31) + AC_DIRECTION);
@@ -5594,7 +5594,7 @@ static void py_checkWalkNextAction(GM_CTX) {
                         if (!CR_BIT(ctx, 2)) {
                             R(3) = R(31) + PL_KEY;
                             R(4) = 6;
-                            BL(0x8012BEACu, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                            BL(0x8012BEACu, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                             R(3) = R(31);
                             BL(0x8012BEB4u, hle_fn_80048A60);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -5781,7 +5781,7 @@ static void py_setWalkActionAnm(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = gm_u8(R(30) + AC_DIRECTION);
         R(3) = R(30) + AC_BC;
-        BL(0x8012C114u, getSakaUpDown__5dBc_cFUc_80070820);
+        BL(0x8012C114u, hle_getSakaUpDown__5dBc_cFUc);
         cr_cmp_u(ctx, 0, R(3), 0x1u);
         if (CR_BIT(ctx, 2)) {
             LFS(0, R(30) + AC_MAX_SPEED_F);
@@ -5914,7 +5914,7 @@ static void py_setWaitActionAnm(GM_CTX) {
                 STFS(sp + 20, 2);
                 R(6) = gm_u8(R(30) + 911);
                 R(7) = gm_u8(R(30) + 4149);
-                BL(0x8012C364u, checkGroundAngle__5dBc_cFPC7mVec3_cPfPsUcUcScPii_80075820);
+                BL(0x8012C364u, hle_checkGroundAngle__5dBc_cFPC7mVec3_cPfPsUcUcScPii);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     LFS(1, sp + 12);
@@ -6713,7 +6713,7 @@ static void py_initializeState_Turn(GM_CTX) {
     BL(0x8012D0A0u, hle_fn_8012D110);
     R(3) = R(31) + PL_KEY;
     R(4) = 6;
-    BL(0x8012D0ACu, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8012D0ACu, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
 }
 
 /* 0x8012D110: dAcPy_c::turnPowerSet - Skid deceleration from turn power data: uphill/downhill/flat on ground, air value in the last phase (moved from gm_d_player_conv.c) */
@@ -6748,7 +6748,7 @@ static void py_turnPowerSet(GM_CTX) {
         } else {
             R(4) = R(31);
             R(3) = R(30) + AC_BC;
-            BL(0x8012D190u, getSakaUpDown__5dBc_cFUc_80070820);
+            BL(0x8012D190u, hle_getSakaUpDown__5dBc_cFUc);
             cr_cmp_u(ctx, 0, R(3), 0x1u);
             if (!CR_BIT(ctx, 2)) {
                 LFS(0, sp + 16);
@@ -6814,7 +6814,7 @@ static void py_executeState_Turn(GM_CTX) {
             }
             R(3) = R(31) + PL_KEY;
             R(4) = 0;
-            BL(0x8012D2E0u, fn_8005E7A0);
+            BL(0x8012D2E0u, hle_fn_8005E7A0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 return;
@@ -6894,11 +6894,11 @@ static void py_executeState_Turn(GM_CTX) {
                     LFS(31, F_0);
                     R(3) = R(31) + PL_KEY;
                     R(4) = sp + 8;
-                    BL(0x8012D3E0u, fn_8005E7A0);
+                    BL(0x8012D3E0u, hle_fn_8005E7A0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31) + PL_KEY;
-                        BL(0x8012D3F0u, fn_8005E610);
+                        BL(0x8012D3F0u, hle_fn_8005E610);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(3) = R(31);
@@ -6974,7 +6974,7 @@ static void py_checkCrouch(GM_CTX) {
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         R(3) = R(31) + PL_KEY;
-                        BL(0x8012D514u, fn_8005E830);
+                        BL(0x8012D514u, hle_fn_8005E830);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             R(0) = gm_u32(R(31) + PL_POWERUP);
@@ -7153,7 +7153,7 @@ static void py_CrouchActionGround(GM_CTX) {
                 R(3) = R(31);
                 BL(0x8012D8E8u, hle_fn_8012D5B0);
                 R(3) = R(31) + PL_KEY;
-                BL(0x8012D8F0u, fn_8005E830);
+                BL(0x8012D8F0u, hle_fn_8005E830);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -7191,7 +7191,7 @@ static void py_CrouchActionWater(GM_CTX) {
     I2_FN(0x8012D940u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x8012D95Cu, fn_8005E6F0);
+    BL(0x8012D95Cu, hle_fn_8005E6F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -7199,7 +7199,7 @@ static void py_CrouchActionWater(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x8012D9FCu, fn_8005E830);
+            BL(0x8012D9FCu, hle_fn_8005E830);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 return;
@@ -7683,7 +7683,7 @@ static void py_setSpinLiftUpReserve(GM_CTX) {
                                     R(6) = 0;
                                     R(4) = (uint32_t)(int8_t)R(0);
                                     R(7) = 0;
-                                    BL(0x8012E324u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+                                    BL(0x8012E324u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
                                     R(12) = gm_u32(R(31) + 96);
                                     R(3) = R(31);
                                     R(4) = R(30);
@@ -8015,7 +8015,7 @@ static void py_setThrowActor(GM_CTX) {
                 FS(0, F(0) + F(31));
                 STFS(sp + 28, 0);
                 R(6) = gm_u8(R(30) + AC_LAYER);
-                BL(0x8012EC10u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+                BL(0x8012EC10u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(0) = gm_u32(R(30) + PL_POWERUP);
@@ -8035,7 +8035,7 @@ static void py_setThrowActor(GM_CTX) {
                         STFS(sp + 20, 1);
                         STFS(sp + 24, 2);
                         R(5) = gm_u8(R(30) + AC_LAYER);
-                        BL(0x8012EC60u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+                        BL(0x8012EC60u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             LFS(1, F_16);
@@ -8071,7 +8071,7 @@ static void py_setThrowActor(GM_CTX) {
                 STFS(sp + 44, 1);
                 STFS(sp + 48, 2);
                 R(5) = gm_u8(R(30) + AC_LAYER);
-                BL(0x8012ECDCu, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+                BL(0x8012ECDCu, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(12) = gm_u32(R(30) + AC_VTABLE);
@@ -8147,7 +8147,7 @@ static void py_executeThrowCommon(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x8012EEC0u, fn_8005E6F0);
+                BL(0x8012EEC0u, hle_fn_8005E6F0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -8301,7 +8301,7 @@ static void py_executeState_PropelThrow(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(3) + PL_KEY;
-        BL(0x8012F118u, fn_8005E740);
+        BL(0x8012F118u, hle_fn_8005E740);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = DATA_802F570C;
@@ -8433,7 +8433,7 @@ static void py_setSpinLiftUpActor(GM_CTX) {
         R(6) = 0;
         R(7) = 0;
         R(4) = (uint32_t)(int8_t)R(0);
-        BL(0x8012F320u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x8012F320u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         return;
     }
 }
@@ -8605,7 +8605,7 @@ static void py_executeState_LiftUp(GM_CTX) {
         } else {
             R(3) = R(31) + PL_KEY;
             R(4) = sp + 8;
-            BL(0x8012F5C8u, fn_8005E7A0);
+            BL(0x8012F5C8u, hle_fn_8005E7A0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -9287,7 +9287,7 @@ static void py_initializeState_Swim(GM_CTX) {
             STFS(sp + 20, 3);
             R(5) = gm_u8(R(31) + AC_LAYER);
             R(6) = gm_u8(R(31) + PL_AMI_LAYER);
-            BL(0x801301F4u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+            BL(0x801301F4u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 LFS(31, R(31) + PL_MODEL_HEIGHT);
@@ -9391,7 +9391,7 @@ static void py_setWaterSurfaceJump(GM_CTX) {
     int skip_80130424 = 0;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80130364u, fn_8005E6F0);
+    BL(0x80130364u, hle_fn_8005E6F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u32(R(31) + PL_SUBSTATE);
@@ -9401,7 +9401,7 @@ static void py_setWaterSurfaceJump(GM_CTX) {
             gm_set_u8(R(31) + PY_WATER_JUMP_M_B88, R(0));
         } else {
             R(3) = R(31) + PL_KEY;
-            BL(0x80130380u, fn_8005E4F0);
+            BL(0x80130380u, hle_fn_8005E4F0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(0) = 20;
@@ -9495,7 +9495,7 @@ static void py_setWaterSurfaceJump(GM_CTX) {
             { ctx->lr = 0x801304BCu; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = R(31) + PL_KEY;
             R(4) = 3;
-            BL(0x801304C8u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+            BL(0x801304C8u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
             R(3) = R(31);
             R(4) = 168;
             BL(0x801304D4u, hle_setFlag__10daPlBase_cFi);
@@ -9601,7 +9601,7 @@ static void py_SwimAction_Swim(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x801306A0u, fn_8005E6F0);
+                BL(0x801306A0u, hle_fn_8005E6F0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -9630,11 +9630,11 @@ static void py_SwimAction_Swim(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x80130724u, fn_8005E6F0);
+                BL(0x80130724u, hle_fn_8005E6F0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x80130778u, fn_8005E740);
+                    BL(0x80130778u, hle_fn_8005E740);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         return;
@@ -9677,7 +9677,7 @@ static void py_SwimAction_Swim(GM_CTX) {
                     R(3) = R(31);
                     BL(0x801307C0u, hle_fn_8012FE50);
                     R(3) = R(31) + PL_KEY;
-                    BL(0x801307C8u, fn_8005E6F0);
+                    BL(0x801307C8u, hle_fn_8005E6F0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = gm_u32(R(31) + PY_MDL);
@@ -9707,7 +9707,7 @@ static void py_SwimAction_Swim(GM_CTX) {
                         return;
                     } else {
                         R(3) = R(31) + PL_KEY;
-                        BL(0x80130830u, fn_8005E740);
+                        BL(0x80130830u, hle_fn_8005E740);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(0) = 2;
@@ -9773,7 +9773,7 @@ static void py_SwimAction_Swim(GM_CTX) {
                         R(3) = R(31);
                         BL(0x80130908u, hle_fn_80130040);
                         R(3) = R(31) + PL_KEY;
-                        BL(0x80130910u, fn_8005E740);
+                        BL(0x80130910u, hle_fn_8005E740);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             return;
@@ -9932,7 +9932,7 @@ static void py_SwimAction_Walk(GM_CTX) {
         ctx->ctr = R(12);
         { ctx->lr = 0x80130C54u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(31) + PL_KEY;
-        BL(0x80130C5Cu, fn_8005E6F0);
+        BL(0x80130C5Cu, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -9991,7 +9991,7 @@ static void py_getPenguinSwinAngleX(GM_CTX) {
     }
     LFS(30, R(3) + 8300);
     R(3) = R(3) + PL_KEY;
-    BL(0x80130D2Cu, fn_8005E4F0);
+    BL(0x80130D2Cu, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         LFS(0, F_0);
@@ -10001,7 +10001,7 @@ static void py_getPenguinSwinAngleX(GM_CTX) {
         }
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80130D4Cu, fn_8005E500);
+    BL(0x80130D4Cu, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         LFS(0, F_0);
@@ -10132,7 +10132,7 @@ static void py_setPenWaterMoveSpeed(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 3748;
-        BL(0x80130F80u, fn_8005E540);
+        BL(0x80130F80u, hle_fn_8005E540);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = 0;
@@ -10141,7 +10141,7 @@ static void py_setPenWaterMoveSpeed(GM_CTX) {
     }
     R(3) = R(27) + 3748;
     NV_R(31, 0);
-    BL(0x80130F9Cu, fn_8005E4F0);
+    BL(0x80130F9Cu, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(0) = gm_u32(R(27) + 8304);
@@ -10150,7 +10150,7 @@ static void py_setPenWaterMoveSpeed(GM_CTX) {
             skip_80130FC4 = 1;
         } else {
             R(3) = R(27) + 3748;
-            BL(0x80130FB8u, fn_8005E500);
+            BL(0x80130FB8u, hle_fn_8005E500);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 skip_80130FC4 = 1;
@@ -10164,7 +10164,7 @@ static void py_setPenWaterMoveSpeed(GM_CTX) {
     R(3) = R(27) + 3748;
     NV_R(30, 0);
     R(4) = 0;
-    BL(0x80130FD4u, fn_8005E7A0);
+    BL(0x80130FD4u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         NV_R(30, 1);
@@ -10178,7 +10178,7 @@ static void py_setPenWaterMoveSpeed(GM_CTX) {
             NV_R(29, 8192);
         }
         R(3) = R(27) + 3748;
-        BL(0x80131004u, fn_8005E500);
+        BL(0x80131004u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = (uint32_t)-(int32_t)R(29);
@@ -10440,7 +10440,7 @@ static void py_setPenguinPaddleSwim(GM_CTX) {
     I2_FN(0x801313D0u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801313ECu, fn_8005E6F0);
+    BL(0x801313ECu, hle_fn_8005E6F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = 0;
@@ -10550,14 +10550,14 @@ static void py_SwimAction_Penguin(GM_CTX) {
                         if (!CR_BIT(ctx, 2)) {
                             LFS(2, F_0_03);
                             R(3) = sp + 8;
-                            BL(0x801315D4u, fn_8015F470);
+                            BL(0x801315D4u, hle_fn_8015F470);
                         } else {
                             R(3) = R(30);
                             BL(0x801315B4u, hle_fn_80130040);
                             LFS(1, R(30) + 8292);
                             R(3) = sp + 8;
                             LFS(2, F_0_1);
-                            BL(0x801315C4u, fn_8015F470);
+                            BL(0x801315C4u, hle_fn_8015F470);
                         }
                         R(3) = gm_u32(R(30) + PY_MDL);
                         LFS(1, sp + 8);
@@ -10850,7 +10850,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x80131AB0u, fn_8005E740);
+                BL(0x80131AB0u, hle_fn_8005E740);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     LFS(31, F_M1_5);
@@ -10911,7 +10911,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
                 if (CR_BIT(ctx, 1)) {
                     LFS(2, F_0_1);
                     R(3) = R(31) + AC_SPEED_Y;
-                    BL(0x80131A7Cu, fn_8015F470);
+                    BL(0x80131A7Cu, hle_fn_8015F470);
                 }
             } else {
                 LFS(31, F_1);
@@ -10924,7 +10924,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
     R(3) = R(31) + AC_SPEED_Y;
     FU(1) = FU(31);
     F(2) = frsp(F(0));
-    BL(0x80131B04u, fn_8015F470);
+    BL(0x80131B04u, hle_fn_8015F470);
     R(0) = gm_u32(R(31) + PL_POWERUP);
     LFS(1, F_M4_B);
     LFS(0, F_0);
@@ -10950,7 +10950,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
                     FU(1) = FU(30);
                     LFS(2, F_0_5);
                     R(3) = R(31) + AC_SPEED_F;
-                    BL(0x80131B8Cu, fn_8015F470);
+                    BL(0x80131B8Cu, hle_fn_8015F470);
                 }
             }
         } else {
@@ -10969,7 +10969,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
     LFS(31, F_0);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x80131B9Cu, fn_8005E7A0);
+    BL(0x80131B9Cu, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + AC_DIRECTION);
@@ -11098,7 +11098,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
     }
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x80131D70u, fn_8005E7A0);
+    BL(0x80131D70u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         return;
@@ -11333,7 +11333,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
                 STFS(sp + 56, 0);
                 STFS(sp + 60, 4);
                 R(6) = gm_u8(R(29) + AC_LAYER);
-                BL(0x80132144u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+                BL(0x80132144u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     LFS(2, sp + 24);
@@ -11371,7 +11371,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         STFS(sp + 44, 1);
         STFS(sp + 48, 2);
         R(5) = gm_u8(R(29) + AC_LAYER);
-        BL(0x801321BCu, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+        BL(0x801321BCu, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(1, sp + 20);
@@ -11384,11 +11384,11 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         FU(1) = FU(31);
         LFS(2, F_1);
         R(3) = R(29) + 10860;
-        BL(0x801321E8u, fn_8015F470);
+        BL(0x801321E8u, hle_fn_8015F470);
         FU(1) = FU(30);
         LFS(2, F_1);
         R(3) = R(29) + PY_CC_M1598;
-        BL(0x801321F8u, fn_8015F470);
+        BL(0x801321F8u, hle_fn_8015F470);
         return;
     } else {
         LFS(0, F_0);
@@ -11430,7 +11430,7 @@ static void py_finalizeState_Swim(GM_CTX) {
         R(5) = gm_u8(R(31) + AC_LAYER);
         STFS(sp + 16, 1);
         STFS(sp + 32, 2);
-        BL(0x801322B4u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+        BL(0x801322B4u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(1, R(31) + PL_POS_Y);
@@ -11548,7 +11548,7 @@ static void py_setVineAction(GM_CTX) {
             CR_SETBIT(ctx, 2, (CR_BIT(ctx, 0) | CR_BIT(ctx, 2)));
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x801324A4u, fn_8005E4F0);
+                BL(0x801324A4u, hle_fn_8005E4F0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS2);
@@ -11614,7 +11614,7 @@ static void py_setKaniHangToVineAction(GM_CTX) {
     int skip_8013267C = 0;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801325ACu, fn_8005E500);
+    BL(0x801325ACu, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(31) + 5368);
@@ -11685,7 +11685,7 @@ static void py_setVineToKaniHangAction(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801326CCu, fn_8005E4F0);
+    BL(0x801326CCu, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(4) = gm_u32(R(31) + 5356);
@@ -11706,7 +11706,7 @@ static void py_setVineToKaniHangAction(GM_CTX) {
         { uint32_t ea_ = (uint32_t)(sp + 24); st64(base, ea_, FU(0)); }
         R(0) = gm_u32(sp + 28);
         gm_set_u32(sp + 12, R(0));
-        BL(0x80132720u, checkVineCollision__5dBc_cFP12sBcPointData_80071DC0);
+        BL(0x80132720u, hle_checkVineCollision__5dBc_cFP12sBcPointData);
         R(0) = R(3) & 0x3u;
         CR0(ctx, R(0));
         if (CR_BIT(ctx, 2)) {
@@ -11940,7 +11940,7 @@ static void py_calcVineSpeed(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(3) + PL_KEY;
-                BL(0x80132AE4u, fn_8005E610);
+                BL(0x80132AE4u, hle_fn_8005E610);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = LIFT_UP_POS_DATA;
@@ -11958,7 +11958,7 @@ static void py_calcVineSpeed(GM_CTX) {
     }
     if (!skip_80132B08) {
         R(3) = R(3) + PL_KEY;
-        BL(0x80132AC4u, fn_8005E610);
+        BL(0x80132AC4u, hle_fn_8005E610);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             LFS(31, F_1);
@@ -11970,11 +11970,11 @@ static void py_calcVineSpeed(GM_CTX) {
     LFS(0, F_0);
     R(3) = R(31) + PL_KEY;
     STFS(R(31) + AC_SPEED_Y, 0);
-    BL(0x80132B18u, fn_8005E4F0);
+    BL(0x80132B18u, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80132B44u, fn_8005E500);
+        BL(0x80132B44u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             FU(0) = FU(31) ^ 0x8000000000000000ull;
@@ -11998,7 +11998,7 @@ static void py_calcVineSpeed(GM_CTX) {
     STFS(R(31) + AC_SPEED_F, 31);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80132B84u, fn_8005E610);
+        BL(0x80132B84u, hle_fn_8005E610);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             LFS(31, F_0_5);
@@ -12006,11 +12006,11 @@ static void py_calcVineSpeed(GM_CTX) {
             LFS(31, F_0_7);
         }
         R(3) = R(31) + PL_KEY;
-        BL(0x80132BA0u, fn_8005E4F0);
+        BL(0x80132BA0u, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x80132BB0u, fn_8005E500);
+            BL(0x80132BB0u, hle_fn_8005E500);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 skip_80132C0C = 1;
@@ -12023,7 +12023,7 @@ static void py_calcVineSpeed(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x80132BC8u, fn_8005E610);
+            BL(0x80132BC8u, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = LIFT_UP_POS_DATA;
@@ -12036,7 +12036,7 @@ static void py_calcVineSpeed(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(0), 2);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x80132BF8u, fn_8005E610);
+                BL(0x80132BF8u, hle_fn_8005E610);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     LFS(31, F_0_875);
@@ -12048,11 +12048,11 @@ static void py_calcVineSpeed(GM_CTX) {
     }
     skip_80132C0C = 0;
     R(3) = R(31) + PL_KEY;
-    BL(0x80132C14u, fn_8005E510);
+    BL(0x80132C14u, hle_fn_8005E510);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80132C3Cu, fn_8005E520);
+        BL(0x80132C3Cu, hle_fn_8005E520);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -12095,7 +12095,7 @@ static void py_checkVineEnd(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(3) + PL_KEY;
-            BL(0x80132CA4u, fn_8005E4F0);
+            BL(0x80132CA4u, hle_fn_8005E4F0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 skip_80132CAC = 1;
@@ -12240,7 +12240,7 @@ static void py_VineActionIvy(GM_CTX) {
                         }
                     }
                     R(3) = R(31) + PL_KEY;
-                    BL(0x80132EA0u, fn_8005E610);
+                    BL(0x80132EA0u, hle_fn_8005E610);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         LFS(1, F_1_5);
@@ -12333,7 +12333,7 @@ static void py_VineActionNet(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x8013303Cu, fn_8005E620);
+                    BL(0x8013303Cu, hle_fn_8005E620);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         skip_801330AC = 1;
@@ -12423,7 +12423,7 @@ static void py_VineActionNet(GM_CTX) {
             FS(31, F(0) + F(1));
         }
         R(3) = R(31) + PL_KEY;
-        BL(0x80133118u, fn_8005E4F0);
+        BL(0x80133118u, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(0) = 0;
@@ -12451,11 +12451,11 @@ static void py_VineActionNet(GM_CTX) {
                     return;
                 } else {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x80133218u, fn_8005E510);
+                    BL(0x80133218u, hle_fn_8005E510);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         R(3) = R(31) + PL_KEY;
-                        BL(0x80133228u, fn_8005E520);
+                        BL(0x80133228u, hle_fn_8005E520);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(3) = gm_u32(R(31) + PY_MDL);
@@ -12488,7 +12488,7 @@ static void py_VineActionNet(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x801331C0u, fn_8005E610);
+                    BL(0x801331C0u, hle_fn_8005E610);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         LFS(0, F_1_5);
@@ -12511,7 +12511,7 @@ static void py_VineActionNet(GM_CTX) {
             }
         } else {
             R(3) = R(31) + PL_KEY;
-            BL(0x80133140u, fn_8005E610);
+            BL(0x80133140u, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 LFS(0, F_1_5);
@@ -12618,7 +12618,7 @@ static void py_VineActionAttack(GM_CTX) {
             CR_SETBIT(ctx, 2, (CR_BIT(ctx, 1) | CR_BIT(ctx, 2)));
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(30) + PL_KEY;
-                BL(0x801333F8u, fn_8005E4D0);
+                BL(0x801333F8u, hle_fn_8005E4D0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     skip_80133414 = 1;
@@ -12631,7 +12631,7 @@ static void py_VineActionAttack(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(30) + PL_KEY;
-                    BL(0x80133428u, fn_8005E620);
+                    BL(0x80133428u, hle_fn_8005E620);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(0) = 1;
@@ -13169,11 +13169,11 @@ static void py_HangActionStart(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80133DDCu, fn_8005E520);
+        BL(0x80133DDCu, hle_fn_8005E520);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x80133DECu, fn_8005E510);
+            BL(0x80133DECu, hle_fn_8005E510);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -13218,11 +13218,11 @@ static void py_HangActionWait(GM_CTX) {
     NV_R(31, R(3));
     STFS(R(3) + AC_SPEED_F, 0);
     R(3) = R(3) + PL_KEY;
-    BL(0x80133E84u, fn_8005E520);
+    BL(0x80133E84u, hle_fn_8005E520);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80133E94u, fn_8005E510);
+        BL(0x80133E94u, hle_fn_8005E510);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -13268,7 +13268,7 @@ static void py_HangActionMove(GM_CTX) {
     I2_FN(0x80133F50u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80133F6Cu, fn_8005E610);
+    BL(0x80133F6Cu, hle_fn_8005E610);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + AC_DIRECTION);
@@ -13307,11 +13307,11 @@ static void py_HangActionMove(GM_CTX) {
         return;
     } else {
         R(3) = R(31) + PL_KEY;
-        BL(0x80134004u, fn_8005E520);
+        BL(0x80134004u, hle_fn_8005E520);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x80134014u, fn_8005E510);
+            BL(0x80134014u, hle_fn_8005E510);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -13334,7 +13334,7 @@ static void py_executeState_Hang(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + PL_KEY;
-        BL(0x80134078u, fn_8005E500);
+        BL(0x80134078u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31);
@@ -13424,7 +13424,7 @@ static void py_setPoleAction(GM_CTX) {
                     skip_8013425C = 1;
                 } else {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x80134220u, fn_8005E4F0);
+                    BL(0x80134220u, hle_fn_8005E4F0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         skip_8013425C = 1;
@@ -13565,7 +13565,7 @@ static void py_PoleActionStart(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x8013442Cu, fn_8005E6F0);
+    BL(0x8013442Cu, hle_fn_8005E6F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = 1;
@@ -13583,7 +13583,7 @@ static void py_PoleActionStart(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
             R(4) = sp + 8;
-            BL(0x80134470u, fn_8005E7A0);
+            BL(0x80134470u, hle_fn_8005E7A0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(0) = gm_u32(sp + 8);
@@ -13641,11 +13641,11 @@ static void py_PoleActionWait(GM_CTX) {
         LFS(0, F_0);
         R(3) = R(31) + PL_KEY;
         STFS(R(31) + AC_SPEED_Y, 0);
-        BL(0x80134580u, fn_8005E500);
+        BL(0x80134580u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x8013459Cu, fn_8005E4F0);
+            BL(0x8013459Cu, hle_fn_8005E4F0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -13715,15 +13715,15 @@ static void py_PoleActionUp(GM_CTX) {
         STFS(R(31) + PL_POS_Y, 0);
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80134664u, fn_8005E500);
+    BL(0x80134664u, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80134680u, fn_8005E4F0);
+        BL(0x80134680u, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x8013469Cu, fn_8005E610);
+            BL(0x8013469Cu, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = gm_u32(R(31) + PY_MDL);
@@ -13786,15 +13786,15 @@ static void py_PoleActionDown(GM_CTX) {
         LFS(0, F_0);
         R(3) = R(31) + PL_KEY;
         STFS(R(31) + AC_SPEED_Y, 0);
-        BL(0x801347A0u, fn_8005E4F0);
+        BL(0x801347A0u, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x801347BCu, fn_8005E500);
+            BL(0x801347BCu, hle_fn_8005E500);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x801347D8u, fn_8005E610);
+                BL(0x801347D8u, hle_fn_8005E610);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     LFS(0, F_M2);
@@ -13928,7 +13928,7 @@ static void py_executeState_Pole(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_KEY;
-                    BL(0x80134A30u, fn_8005E6F0);
+                    BL(0x80134A30u, hle_fn_8005E6F0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);
@@ -14260,7 +14260,7 @@ static void py_initializeState_Kani(GM_CTX) {
     gm_set_u32(R(30) + 8276, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(30) + PL_KEY;
-        BL(0x80134F40u, fn_8005E500);
+        BL(0x80134F40u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             NV_R(31, 1);
@@ -14352,7 +14352,7 @@ static void py_setKaniMoveSpeed(GM_CTX) {
     R(4) = sp + 8;
     NV_R(30, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801350A4u, fn_8005E7A0);
+    BL(0x801350A4u, hle_fn_8005E7A0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(30) + AC_VTABLE);
@@ -14363,7 +14363,7 @@ static void py_setKaniMoveSpeed(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(30) + PL_KEY;
-            BL(0x801350F0u, fn_8005E610);
+            BL(0x801350F0u, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = LIFT_UP_POS_DATA;
@@ -14374,7 +14374,7 @@ static void py_setKaniMoveSpeed(GM_CTX) {
             }
         } else {
             R(3) = R(30) + PL_KEY;
-            BL(0x801350D0u, fn_8005E610);
+            BL(0x801350D0u, hle_fn_8005E610);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 LFS(1, F_1_05);
@@ -14614,11 +14614,11 @@ static void py_KaniAction_Walk(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80135598u, fn_8005E540);
+        BL(0x80135598u, hle_fn_8005E540);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x801355B4u, fn_8005E6F0);
+            BL(0x801355B4u, hle_fn_8005E6F0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -14800,7 +14800,7 @@ static void py_checkCliffHangFootGround(GM_CTX) {
     NV_R(31, R(3));
     R(5) = gm_u8(R(3) + AC_LAYER);
     R(3) = R(3) + AC_POS;
-    BL(0x80135844u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+    BL(0x80135844u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
@@ -14846,7 +14846,7 @@ static void py_checkCliffHangWater(GM_CTX) {
     FS(30, F(0) - F(1));
     LFS(1, R(31) + AC_POS);
     FU(2) = FU(30);
-    BL(0x80135924u, checkWater__5dBc_cFffUcPf_80075270);
+    BL(0x80135924u, hle_checkWater__5dBc_cFffUcPf);
     R(0) = R(3) & 0xFFu;
     cr_cmp_u(ctx, 0, R(0), 0x1u);
     if (CR_BIT(ctx, 2)) {
@@ -15023,12 +15023,12 @@ static void py_KaniAction_Hang(GM_CTX) {
                         return;
                     } else {
                         R(3) = R(31) + PL_KEY;
-                        BL(0x80135BC8u, fn_8005E4F0);
+                        BL(0x80135BC8u, hle_fn_8005E4F0);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(3) = R(31) + PL_KEY;
                             R(4) = sp + 8;
-                            BL(0x80135BDCu, fn_8005E7A0);
+                            BL(0x80135BDCu, hle_fn_8005E7A0);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (CR_BIT(ctx, 2)) {
                                 return;
@@ -15368,7 +15368,7 @@ static void py_setTarzanRopeAction(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31) + PL_KEY;
-                BL(0x80136110u, fn_8005E500);
+                BL(0x80136110u, hle_fn_8005E500);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31) + PL_PC;
@@ -15554,7 +15554,7 @@ static void py_setTarzanRopeJump(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x801363FCu, fn_8005E6F0);
+        BL(0x801363FCu, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = 0;
@@ -15572,11 +15572,11 @@ static void py_setTarzanRopeJump(GM_CTX) {
         LFS(0, R(31) + 5396);
         STFS(sp + 16, 30);
         STFS(sp + 20, 0);
-        BL(0x80136438u, fn_8005E510);
+        BL(0x80136438u, hle_fn_8005E510);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31) + PL_KEY;
-            BL(0x80136454u, fn_8005E520);
+            BL(0x80136454u, hle_fn_8005E520);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 LFS(0, F_1_5);
@@ -15636,7 +15636,7 @@ static void py_setTarzanRopeJump(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80136570u, fn_8005E6F0);
+        BL(0x80136570u, hle_fn_8005E6F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = 0;
@@ -15835,7 +15835,7 @@ static void py_checkStartSwingDown(GM_CTX) {
                 R(3) = R(29) + PL_KEY;
                 R(4) = sp + 8;
                 NV_R(31, 0);
-                BL(0x80136878u, fn_8005E7A0);
+                BL(0x80136878u, hle_fn_8005E7A0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = gm_u32(sp + 8);
@@ -16163,7 +16163,7 @@ static void py_TarzanRopeActionWait(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80136C44u, fn_8005E500);
+        BL(0x80136C44u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31);
@@ -16178,7 +16178,7 @@ static void py_TarzanRopeActionWait(GM_CTX) {
         return;
     } else {
         R(3) = R(31) + PL_KEY;
-        BL(0x80136C6Cu, fn_8005E4F0);
+        BL(0x80136C6Cu, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -16227,7 +16227,7 @@ static void py_TarzanRopeActionUp(GM_CTX) {
         BL(0x80136D1Cu, hle_fn_80135EF0);
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136D24u, fn_8005E610);
+    BL(0x80136D24u, hle_fn_8005E610);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(31) + PY_MDL);
@@ -16253,7 +16253,7 @@ static void py_TarzanRopeActionUp(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80136D84u, fn_8005E500);
+        BL(0x80136D84u, hle_fn_8005E500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31);
@@ -16262,7 +16262,7 @@ static void py_TarzanRopeActionUp(GM_CTX) {
         }
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136DA0u, fn_8005E4F0);
+    BL(0x80136DA0u, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         return;
@@ -16309,7 +16309,7 @@ static void py_TarzanRopeActionDown(GM_CTX) {
     STFS(R(31) + 7664, 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x80136E60u, fn_8005E4F0);
+        BL(0x80136E60u, hle_fn_8005E4F0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31);
@@ -16318,7 +16318,7 @@ static void py_TarzanRopeActionDown(GM_CTX) {
         }
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136E7Cu, fn_8005E500);
+    BL(0x80136E7Cu, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         return;
@@ -16340,7 +16340,7 @@ static void py_TarzanRopeActionHasigoMove(GM_CTX) {
     I2_FN(0x80136EB0u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80136EDCu, fn_8005E4F0);
+    BL(0x80136EDCu, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + 5414);
@@ -16353,7 +16353,7 @@ static void py_TarzanRopeActionHasigoMove(GM_CTX) {
         }
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136F04u, fn_8005E610);
+    BL(0x80136F04u, hle_fn_8005E610);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(31, F_1);
@@ -16361,7 +16361,7 @@ static void py_TarzanRopeActionHasigoMove(GM_CTX) {
         LFS(31, F_1_5);
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136F20u, fn_8005E610);
+    BL(0x80136F20u, hle_fn_8005E610);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         LFS(30, F_1_5);
@@ -16369,7 +16369,7 @@ static void py_TarzanRopeActionHasigoMove(GM_CTX) {
         LFS(30, F_1_875);
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136F3Cu, fn_8005E4F0);
+    BL(0x80136F3Cu, hle_fn_8005E4F0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + 5414);
@@ -16392,7 +16392,7 @@ static void py_TarzanRopeActionHasigoMove(GM_CTX) {
         }
     }
     R(3) = R(31) + PL_KEY;
-    BL(0x80136F8Cu, fn_8005E500);
+    BL(0x80136F8Cu, hle_fn_8005E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + 5414);
@@ -16514,7 +16514,7 @@ static void py_setTarzanRopeActionHasigoHangUp(GM_CTX) {
     FS(0, F(0) + F(1));
     STFS(sp + 16, 0);
     R(5) = gm_u8(R(31) + AC_LAYER);
-    BL(0x8013718Cu, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+    BL(0x8013718Cu, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         LFS(1, R(31) + PL_POS_Y);
@@ -16859,7 +16859,7 @@ static void py_initializeState_Quake(GM_CTX) {
     BL(0x80137734u, hle_setFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x80137740u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x80137740u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     R(12) = gm_u32(R(31) + AC_VTABLE);
     R(3) = R(31);
     R(4) = 51;
@@ -16885,7 +16885,7 @@ static void py_finalizeState_Quake(GM_CTX) {
     R(4) = 0;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801377C0u, fn_8005E460);
+    BL(0x801377C0u, hle_fn_8005E460);
     R(12) = gm_u32(R(31) + AC_VTABLE);
     R(3) = R(31);
     R(4) = gm_u8(R(31) + AC_DIRECTION);
@@ -16995,7 +16995,7 @@ static void py_initializeState_ElecShock(GM_CTX) {
     BL(0x80137990u, hle_setFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x8013799Cu, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+    BL(0x8013799Cu, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
 }
 
 /* 0x801379B0: dAcPy_c::finalizeState_ElecShock - (NSMBW-Decomp's order) */
@@ -17006,7 +17006,7 @@ static void py_finalizeState_ElecShock(GM_CTX) {
     BL(0x801379CCu, hle_clearFlag__10daPlBase_cFi);
     R(3) = R(31) + PL_KEY;
     R(4) = 0;
-    BL(0x801379D8u, fn_8005E460);
+    BL(0x801379D8u, hle_fn_8005E460);
 }
 
 /* 0x801379F0: dAcPy_c::executeState_ElecShock - (NSMBW-Decomp's order) */
@@ -17322,7 +17322,7 @@ static void py_initializeState_FlyDamage(GM_CTX) {
     if (CR_BIT(ctx, 1)) {
         R(3) = R(31) + PL_KEY;
         R(4) = 1;
-        BL(0x80137F40u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x80137F40u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
         R(0) = gm_u32(R(31) + 9492);
         R(4) = 0x80430000u;
         R(5) = gm_u8(R(31) + AC_DIRECTION);
@@ -17446,7 +17446,7 @@ static void py_executeState_FlyDamage(GM_CTX) {
     if (CR_BIT(ctx, 2)) {
         R(3) = R(3) + PL_KEY;
         R(4) = sp + 8;
-        BL(0x80138174u, fn_8005E7A0);
+        BL(0x80138174u, hle_fn_8005E7A0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = gm_u32(sp + 8);
@@ -17658,7 +17658,7 @@ static void py_executeState_FlyDamage(GM_CTX) {
                                     } else {
                                         R(3) = R(31) + PL_KEY;
                                         R(4) = 0;
-                                        BL(0x8013849Cu, fn_8005E7A0);
+                                        BL(0x8013849Cu, hle_fn_8005E7A0);
                                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                         if (!CR_BIT(ctx, 2)) {
                                             R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -17749,7 +17749,7 @@ static void py_setBreakBalloonJump(GM_CTX) {
     R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
-    BL(0x80138584u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x80138584u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
     R(0) = gm_u32(R(30) + PL_NOW_BG_CROSS1);
     R(3) = 30;
     gm_set_u32(R(30) + PL_JUMP_DAI_TIMER, R(3));
@@ -18034,7 +18034,7 @@ static void py_executeState_Balloon(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
-            BL(0x80138AE8u, moveMissFin__11SndSceneMgrFv_8019C370);
+            BL(0x80138AE8u, hle_moveMissFin__11SndSceneMgrFv);
         }
     }
     R(3) = R(31) + 10128;
@@ -18069,7 +18069,7 @@ static void py_executeState_Balloon(GM_CTX) {
         } else {
             gm_set_u32(R(31) + PL_SUBSTATE, R(29));
             R(3) = 5;
-            BL(0x80138B78u, rndInt__8dGameComFUl_800B2EE0);
+            BL(0x80138B78u, hle_rndInt__8dGameComFUl);
             R(0) = (uint32_t)((int32_t)R(3) * 30);
             gm_set_u32(R(31) + PL_SUBSTATE_TIMER, R(0));
             return;
@@ -18108,7 +18108,7 @@ static void py_executeState_Balloon(GM_CTX) {
                     R(3) = gm_u32(DENEMYMNG_C_M_INSTANCE);
                     R(5) = 0;
                     R(6) = (uint32_t)(int8_t)R(6);
-                    BL(0x80138BECu, createRevivalBallon__11dEnemyMng_cFR7mVec3_cii_800A74C0);
+                    BL(0x80138BECu, hle_createRevivalBallon__11dEnemyMng_cFR7mVec3_cii);
                     return;
                 }
             }
@@ -18141,7 +18141,7 @@ static void py_executeState_Balloon(GM_CTX) {
                 R(6) = (uint32_t)(int8_t)R(6);
                 STFS(sp + 12, 1);
                 STFS(sp + 28, 2);
-                BL(0x80138C68u, createRevivalBallon__11dEnemyMng_cFR7mVec3_cii_800A74C0);
+                BL(0x80138C68u, hle_createRevivalBallon__11dEnemyMng_cFR7mVec3_cii);
                 return;
             } else {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
@@ -18168,7 +18168,7 @@ static void py_executeState_Balloon(GM_CTX) {
                     cr_cmp_s(ctx, 0, (int32_t)R(0), 4);
                     if (CR_BIT(ctx, 2)) {
                         R(3) = R(31) + 11496;
-                        BL(0x80138CB0u, update__18dPlayerOrchestra_cFv_800D70E0);
+                        BL(0x80138CB0u, hle_update__18dPlayerOrchestra_cFv);
                         R(0) = gm_u8(R(31) + AC_PLAYER_NO);
                         NV_R(30, 1);
                         R(4) = gm_u32(PAUSE_ENABLE_INFO);
@@ -18301,7 +18301,7 @@ static void py_setBalloonButtonA(GM_CTX) {
     I2_FN(0x80138F40u);
     NV_R(30, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80138F60u, fn_8005E4C0);
+    BL(0x80138F60u, hle_fn_8005E4C0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = gm_u32(D_80429FC0);
@@ -18615,7 +18615,7 @@ static void py_setBalloonInDispOutBase(GM_CTX) {
             R(6) = 0;
             R(4) = (uint32_t)(int8_t)R(0);
             R(7) = 0;
-            BL(0x801393A8u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+            BL(0x801393A8u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         }
         skip_801393A8 = 0;
         R(3) = 1;
@@ -18720,7 +18720,7 @@ static void py_initializeState_IceDamage(GM_CTX) {
     R(7) = 0;
     R(3) = gm_u32(QUAKE_P);
     R(4) = (uint32_t)(int8_t)R(0);
-    BL(0x80139570u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x80139570u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
     R(3) = gm_u32(R(31) + PY_MDL);
     R(4) = 5;
     LFS(1, F_0);
@@ -18823,7 +18823,7 @@ static void py_setRideOffPlayerJump(GM_CTX) {
         STFS(sp + 16, 0);
         STFS(sp + 20, 3);
         R(5) = gm_u8(R(31) + AC_LAYER);
-        BL(0x80139730u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+        BL(0x80139730u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -18916,7 +18916,7 @@ static void py_setRideOffYoshiJump(GM_CTX) {
                         { ctx->lr = 0x8013990Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
                         R(3) = R(30) + PL_KEY;
                         R(4) = 3;
-                        BL(0x80139918u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                        BL(0x80139918u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                     } else {
                         R(0) = 10;
                         gm_set_u32(R(30) + 9520, R(0));
@@ -18981,7 +18981,7 @@ static void py_finalizeState_RideYoshi(GM_CTX) {
     gm_set_u32(R(30) + PL_RIDE_ACTOR_ID, R(0));
     R(3) = R(30) + PL_KEY;
     R(4) = 1;
-    BL(0x80139AFCu, fn_8005E460);
+    BL(0x80139AFCu, hle_fn_8005E460);
     R(3) = R(30);
     R(4) = 75;
     BL(0x80139B08u, hle_clearFlag__10daPlBase_cFi);
@@ -19112,7 +19112,7 @@ static void py_getCloudOffsetY(GM_CTX) {
     NV_R(30, gm_u32(R(3) + PL_POWERUP));
     R(3) = PY_MDL_HIO;
     R(4) = R(0) & 0xFFu;
-    BL(0x80139D2Cu, changeHioType__16dPyMdlBase_HIO_cFUc_8005DC20);
+    BL(0x80139D2Cu, hle_changeHioType__16dPyMdlBase_HIO_cFUc);
     R(0) = R(3) & 0xFFu;
     R(3) = PY_MDL_HIO;
     R(0) = (uint32_t)((int32_t)R(0) * 68);
@@ -19127,7 +19127,7 @@ static void py_getCloudOffsetY(GM_CTX) {
     gm_set_u32(sp + 12, R(7));
     gm_set_u32(sp + 16, R(6));
     gm_set_u32(sp + 20, R(0));
-    BL(0x80139D68u, getValue__16dPyMdlBase_HIO_cF14dPyModelData_sUc_8005DC40);
+    BL(0x80139D68u, hle_getValue__16dPyMdlBase_HIO_cF14dPyModelData_sUc);
 }
 
 /* 0x80139D80: dAcPy_c::setCloudStateMove - Cloud sub-state: idle on the cloud (WAIT anim) (moved from gm_d_player_conv.c) */
@@ -19153,7 +19153,7 @@ static void py_checkCloudStateCrouch(GM_CTX) {
     I2_FN(0x80139DE0u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80139DFCu, fn_8005E830);
+    BL(0x80139DFCu, hle_fn_8005E830);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -19280,7 +19280,7 @@ static void py_executeState_Cloud(GM_CTX) {
                         { ctx->lr = 0x8013A04Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
                     }
                     R(3) = R(31) + PL_KEY;
-                    BL(0x8013A054u, fn_8005E830);
+                    BL(0x8013A054u, hle_fn_8005E830);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         return;
@@ -19458,14 +19458,14 @@ static void py_setDropCarryPlayer(GM_CTX) {
                         STFS(sp + 20, 3);
                         R(6) = gm_u8(R(30) + AC_LAYER);
                         R(7) = gm_u8(R(30) + PL_AMI_LAYER);
-                        BL(0x8013A288u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+                        BL(0x8013A288u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(5) = gm_u8(R(30) + AC_LAYER);
                             R(3) = sp + 12;
                             R(6) = gm_u8(R(30) + PL_AMI_LAYER);
                             R(4) = sp + 8;
-                            BL(0x8013A2A4u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+                            BL(0x8013A2A4u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (!CR_BIT(ctx, 2)) {
                                 R(4) = gm_u32(R(30) + PL_POWERUP);
@@ -19662,7 +19662,7 @@ static void py_initializeState_CarryPlayer(GM_CTX) {
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(4) = 8;
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x8013A520u, hideFukidashiForSession__8dGameComFii_800B3780);
+            BL(0x8013A520u, hle_hideFukidashiForSession__8dGameComFii);
             return;
         }
     }
@@ -19732,7 +19732,7 @@ static void py_finalizeState_CarryPlayer(GM_CTX) {
     gm_set_u32(R(31) + PL_RIDE_ACTOR_ID, R(0));
     R(3) = R(31) + PL_KEY;
     R(4) = 1;
-    BL(0x8013A648u, fn_8005E460);
+    BL(0x8013A648u, hle_fn_8005E460);
     R(3) = R(31);
     BL(0x8013A650u, hle_fn_80055D00);
 }
@@ -19926,7 +19926,7 @@ static void py_setCarryPlayerMode_Fire(GM_CTX) {
         R(3) = gm_u32(R(3) + 3560);
         FU(1) = FU(31);
         R(3) = gm_u32(R(3) + 4);
-        BL(0x8013A904u, copyLinkAnm__12dPyMdlBase_cFf_800D6940);
+        BL(0x8013A904u, hle_copyLinkAnm__12dPyMdlBase_cFf);
         return;
     }
 }
@@ -20140,7 +20140,7 @@ static void py_setEatSpitOut(GM_CTX) {
         R(6) = 0;
         R(4) = (uint32_t)(int8_t)R(0);
         R(7) = 0;
-        BL(0x8013ADB4u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+        BL(0x8013ADB4u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
         R(4) = gm_u8(R(31) + 840);
         R(3) = R(30);
         gm_set_u8(R(30) + AC_DIRECTION, R(4));
@@ -20266,7 +20266,7 @@ static void py_setEatSpitOut(GM_CTX) {
         FS(0, F(0) + F(31));
         STFS(sp + 36, 0);
         R(6) = gm_u8(R(30) + AC_LAYER);
-        BL(0x8013AFB8u, checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c_80075FD0);
+        BL(0x8013AFB8u, hle_checkWall__5dBc_cFPC7mVec3_cPC7mVec3_cPfUcUcPP8dActor_c);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(0, F_0);
@@ -20301,7 +20301,7 @@ static void py_setEatSpitOut(GM_CTX) {
         FS(0, F(31) + F(0));
         STFS(sp + 52, 0);
         R(5) = gm_u8(R(30) + AC_LAYER);
-        BL(0x8013B040u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+        BL(0x8013B040u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(0, sp + 8);
@@ -20540,7 +20540,7 @@ static void py_executeState_PlayerEat(GM_CTX) {
         } else {
             R(3) = R(31);
             R(4) = R(30);
-            BL(0x8013B450u, fn_8014f030__9daYoshi_cFP7dAcPy_c_8014EEF0);
+            BL(0x8013B450u, hle_fn_8014f030__9daYoshi_cFP7dAcPy_c);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -20899,7 +20899,7 @@ static void py_checkSetFireBall(GM_CTX) {
     I2_FN(0x8013B9C0u);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x8013B9DCu, fn_8005E690);
+    BL(0x8013B9DCu, hle_fn_8005E690);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(31) + AC_VTABLE);
@@ -20918,7 +20918,7 @@ static void py_checkSetFireBall(GM_CTX) {
                     R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                     R(4) = 0;
                     R(3) = (uint32_t)(int8_t)R(3);
-                    BL(0x8013BA50u, fn_801245C0);
+                    BL(0x8013BA50u, hle_fn_801245C0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = 1;
@@ -20929,7 +20929,7 @@ static void py_checkSetFireBall(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 0;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x8013BA24u, isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e_8011AF20);
+                BL(0x8013BA24u, hle_isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = 1;
@@ -21329,7 +21329,7 @@ static void py_setSpinFireBall(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x8013C24Cu, fn_801245C0);
+                BL(0x8013C24Cu, hle_fn_801245C0);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     return;
@@ -21344,7 +21344,7 @@ static void py_setSpinFireBall(GM_CTX) {
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(4) = 1;
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x8013C218u, isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e_8011AF20);
+            BL(0x8013C218u, hle_isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -21398,7 +21398,7 @@ static void py_setPropelAction(GM_CTX) {
                         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                         R(4) = 1;
                         R(3) = (uint32_t)(int8_t)R(3);
-                        BL(0x8013C310u, hideFukidashiForSession__8dGameComFii_800B3780);
+                        BL(0x8013C310u, hle_hideFukidashiForSession__8dGameComFii);
                     }
                 }
                 R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -21465,7 +21465,7 @@ static void py_calcPropelMoveSpeedF(GM_CTX) {
     R(4) = sp + 8;
     NV_R(30, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x8013C414u, fn_8005E7A0);
+    BL(0x8013C414u, hle_fn_8005E7A0);
     NV_R(31, R(3) & 0xFFu);
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -21610,12 +21610,12 @@ static void py_PropelActionFly(GM_CTX) {
         R(4) = DATA_802F570C;
         LFS(1, R(4) + 44);
         LFS(2, R(4) + 48);
-        BL(0x8013C75Cu, fn_8015F470);
+        BL(0x8013C75Cu, hle_fn_8015F470);
     } else {
         LFS(1, F_3);
         R(3) = R(31) + AC_SPEED_Y;
         LFS(2, F_0_7);
-        BL(0x8013C740u, fn_8015F470);
+        BL(0x8013C740u, hle_fn_8015F470);
     }
     R(3) = gm_u32(R(31) + PY_PROPEL_M2EC);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -22069,7 +22069,7 @@ static void py_updatePropelParts(GM_CTX) {
     BL(0x8013CEC4u, hle_update__14dPropelParts_cFRC6mMtx_c);
     R(3) = gm_u32(R(31) + AC_PROPEL_PARTS);
     R(4) = 3;
-    BL(0x8013CED0u, isMode__14dPropelParts_cFQ214dPropelParts_c6Mode_e_800D84F0);
+    BL(0x8013CED0u, hle_isMode__14dPropelParts_cFQ214dPropelParts_c6Mode_e);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31);
@@ -22124,7 +22124,7 @@ static void py_setPropelSpinSmokeEffect(GM_CTX) {
     STFS(sp + 12, 3);
     STFS(sp + 20, 1);
     STFS(sp + 16, 0);
-    BL(0x8013D098u, isCaveMask__8dMaskMngFv_800CD2C0);
+    BL(0x8013D098u, hle_isCaveMask__8dMaskMngFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + AC_LAYER);
@@ -22143,7 +22143,7 @@ static void py_setPropelSpinSmokeEffect(GM_CTX) {
     R(4) = sp + 8;
     R(6) = 1;
     R(7) = -1;
-    BL(0x8013D0D8u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+    BL(0x8013D0D8u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         return;
@@ -22564,7 +22564,7 @@ static void py_initPlayerDownCommon(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
             R(4) = 1;
-            BL(0x8013D8D4u, fn_8019be60__11SndSceneMgrFi_8019BD20);
+            BL(0x8013D8D4u, hle_fn_8019be60__11SndSceneMgrFi);
         }
     }
     R(0) = 30;
@@ -22785,7 +22785,7 @@ static void py_initializeState_DemoDown(GM_CTX) {
     R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
-    BL(0x8013DC00u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x8013DC00u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
 }
 
 /* 0x8013DC30: dAcPy_c::executeState_DemoDown - wait, miss BGM and death jump, fall off screen then checkRest (moved from gm_d_player_conv.c) */
@@ -23121,7 +23121,7 @@ static void py_initializeState_DemoFireDown(GM_CTX) {
     R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
-    BL(0x8013E140u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x8013E140u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
     R(3) = R(30);
     BL(0x8013E148u, hle_fn_8013D8F0);
 }
@@ -23433,7 +23433,7 @@ static void py_releaseEatDie(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
             R(4) = 1;
-            BL(0x8013E604u, fn_8019bd90__11SndSceneMgrFi_8019BC50);
+            BL(0x8013E604u, hle_fn_8019bd90__11SndSceneMgrFi);
         }
     }
     R(3) = R(31);
@@ -24066,7 +24066,7 @@ static void py_initializeState_DemoInVine(GM_CTX) {
     gm_set_u8(R(31) + AC_DIRECTION, R(3));
     gm_set_u16(R(31) + AC_ANGLE_Y, R(0));
     R(3) = gm_u32(DENEMYMNG_C_M_INSTANCE);
-    BL(0x8013EFC0u, demo_ivy_create__11dEnemyMng_cFP7mVec3_c_800A7690);
+    BL(0x8013EFC0u, hle_demo_ivy_create__11dEnemyMng_cFP7mVec3_c);
 }
 
 /* 0x8013EFE0: dAcPy_c::finalizeState_DemoInVine - (moved from gm_d_player_conv.c) */
@@ -24130,7 +24130,7 @@ static void py_executeState_DemoInVine(GM_CTX) {
                 BL(0x8013F0A8u, hle_fn_80132D40);
                 R(3) = R(31) + AC_BC;
                 R(4) = 0;
-                BL(0x8013F0B4u, checkHead__5dBc_cFUl_8006EF40);
+                BL(0x8013F0B4u, hle_checkHead__5dBc_cFUl);
                 R(0) = gm_u32(R(31) + PL_DEMO_SUBSTATE_T);
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (!CR_BIT(ctx, 2)) {
@@ -24166,7 +24166,7 @@ static void py_isDoorDemoEnable(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x8013F13Cu, fn_8005E890);
+        BL(0x8013F13Cu, hle_fn_8005E890);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(12) = gm_u32(R(31) + PL_DEMO_STATE_MGR);
@@ -24536,7 +24536,7 @@ static void py_exeDemoOutDoor_MoveCenter(GM_CTX) {
         LFS(1, R(31) + PL_WARP_POS_X);
         R(3) = R(31) + AC_POS;
         LFS(2, R(31) + AC_SPEED_F);
-        BL(0x8013F6C8u, fn_8015F470);
+        BL(0x8013F6C8u, hle_fn_8015F470);
         return;
     } else {
         BL(0x8013F658u, hle_fn_8013F6E0);
@@ -24580,7 +24580,7 @@ static void py_exeDemoOutDoor_MoveInter(GM_CTX) {
     LFS(1, F_2);
     R(3) = R(27) + 10864;
     LFS(2, F_0_2);
-    BL(0x8013F784u, fn_8015F470);
+    BL(0x8013F784u, hle_fn_8015F470);
     R(3) = R(27) + 5452;
     R(4) = 255;
     R(5) = 15;
@@ -24591,7 +24591,7 @@ static void py_exeDemoOutDoor_MoveInter(GM_CTX) {
         LFS(1, R(27) + 1020);
         R(3) = R(27) + 172;
         LFS(2, F_0_4);
-        BL(0x8013F7B0u, fn_8015F470);
+        BL(0x8013F7B0u, hle_fn_8015F470);
     }
     R(0) = gm_u32(R(27) + 5212);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -24886,7 +24886,7 @@ static void py_executeState_DemoDokanCannon(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_X);
         R(3) = R(3) + AC_POS;
         LFS(2, F_1_B);
-        BL(0x8013FC34u, fn_8015F470);
+        BL(0x8013FC34u, hle_fn_8015F470);
         LFS(2, R(31) + AC_POS);
         LFS(1, R(31) + PL_WARP_POS_X);
         LFS(0, F_0_B);
@@ -24918,7 +24918,7 @@ static void py_executeState_DemoDokanCannon(GM_CTX) {
             LFS(0, F_32);
             LFS(2, F_0_75);
             FS(1, F(1) - F(0));
-            BL(0x8013FC98u, fn_8015F470);
+            BL(0x8013FC98u, hle_fn_8015F470);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -25044,7 +25044,7 @@ static void py_executeDemoGoal_Run(GM_CTX) {
             R(0) = gm_u32(R(3) + PL_GOAL_TOUCH_ORDER);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
             if (!CR_BIT(ctx, 0)) {
-                BL(0x8013FFD8u, rnd__8dGameComFv_800B2F00);
+                BL(0x8013FFD8u, hle_rnd__8dGameComFv);
                 LFS(0, F_0_5);
                 cr_fcmp(ctx, 0, F(1), F(0));
                 if (CR_BIT(ctx, 0)) {
@@ -25105,7 +25105,7 @@ static void py_executeDemoGoal_Run(GM_CTX) {
                     R(5) = 0;
                     R(6) = 1;
                     R(7) = -1;
-                    BL(0x8014014Cu, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+                    BL(0x8014014Cu, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         LFS(1, F_1);
@@ -25125,7 +25125,7 @@ static void py_executeDemoGoal_Run(GM_CTX) {
                 LFS(0, R(31) + PL_WARP_POS_X);
                 LFS(2, R(31) + AC_SPEED_F);
                 FS(1, F(1) + F(0));
-                BL(0x80140190u, fn_8015F470);
+                BL(0x80140190u, hle_fn_8015F470);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     return;
@@ -25613,7 +25613,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
             R(4) = (uint32_t)(int8_t)R(0);
             STFS(R(31) + PL_SPEED_Z, 1);
             R(3) = gm_u32(QUAKE_P);
-            BL(0x80140810u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+            BL(0x80140810u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
             R(12) = gm_u32(R(31) + AC_VTABLE);
             R(3) = R(31);
             R(4) = 36;
@@ -25695,7 +25695,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
             LFS(1, F_0);
             R(3) = R(31) + PY_AMI_RELATED2;
             LFS(2, F_0_008);
-            BL(0x80140940u, fn_8015F470);
+            BL(0x80140940u, hle_fn_8015F470);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -25732,12 +25732,12 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
                     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
                     R(3) = sp + 16;
                     R(4) = R(31) + AC_POS;
-                    BL(0x801409B8u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+                    BL(0x801409B8u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
                     R(3) = R(30);
                     R(5) = sp + 16;
                     R(4) = 673;
                     R(6) = 0;
-                    BL(0x801409CCu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                    BL(0x801409CCu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
                     return;
                 }
             } else {
@@ -25851,13 +25851,13 @@ static void py_setDokanIn(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(30), 1);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(29) + PL_KEY;
-                BL(0x80140B58u, fn_8005E500);
+                BL(0x80140B58u, hle_fn_8005E500);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29) + AC_BC;
                     R(4) = R(29) + PL_WARP_POS_X;
                     R(5) = sp + 8;
-                    BL(0x80140B70u, checkDokanDown__5dBc_cFP7mVec3_cPi_800714D0);
+                    BL(0x80140B70u, hle_checkDokanDown__5dBc_cFP7mVec3_cPi);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(4) = gm_u32(sp + 8);
@@ -25875,13 +25875,13 @@ static void py_setDokanIn(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = R(3) + 3748;
-                    BL(0x80140BA0u, fn_8005E4F0);
+                    BL(0x80140BA0u, hle_fn_8005E4F0);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(29) + AC_BC;
                         R(4) = R(29) + PL_WARP_POS_X;
                         R(5) = sp + 8;
-                        BL(0x80140BB8u, checkDokanUp__5dBc_cFP7mVec3_cPi_800717A0);
+                        BL(0x80140BB8u, hle_checkDokanUp__5dBc_cFP7mVec3_cPi);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             LFS(0, R(29) + PL_WARP_POS_X);
@@ -26062,7 +26062,7 @@ static void py_initChangeInit(GM_CTX) {
     }
     R(3) = gm_u8(R(31) + AC_PLAYER_NO);
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x80140F24u, pauseOffMove__6dAudioFi_8006A7F0);
+    BL(0x80140F24u, hle_pauseOffMove__6dAudioFi);
 }
 
 /* 0x80140F40: dAcPy_c::executeChangeInit - (NSMBW-Decomp's order) */
@@ -26082,7 +26082,7 @@ static void py_executeChangeInit(GM_CTX) {
         BL(0x80140F88u, hle_continueFromMpPauseFix1);
         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
         R(3) = (uint32_t)(int8_t)R(3);
-        BL(0x80140F94u, pauseMove__6dAudioFi_8006A7D0);
+        BL(0x80140F94u, hle_pauseMove__6dAudioFi);
         R(3) = R(31);
         R(4) = 1;
         BL(0x80140FA0u, hle_continueFromMpPauseFix2);
@@ -26496,7 +26496,7 @@ static void py_setFireBallDamage(GM_CTX) {
     R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0);
     R(7) = 0;
-    BL(0x801416D4u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x801416D4u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
 }
 
 /* 0x801416F0: dAcPy_c::ccCheckAttack - Player-vs-attack contact: spin lift-up, hip-attack/net-punch damage from players, fireball/Yoshi shot hits (moved from gm_d_player_conv.c) */
@@ -27589,7 +27589,7 @@ static void py_setBcData(GM_CTX) {
                             STFS(sp + 44, 4);
                             R(5) = gm_u8(R(30) + AC_LAYER);
                             R(6) = gm_u8(R(30) + PL_AMI_LAYER);
-                            BL(0x801429B4u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+                            BL(0x801429B4u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (!CR_BIT(ctx, 2)) {
                                 LFS(2, sp + 20);
@@ -27601,7 +27601,7 @@ static void py_setBcData(GM_CTX) {
                                     FS(2, F(0) + F(2));
                                     R(3) = gm_u8(R(30) + AC_LAYER);
                                     R(4) = gm_u8(R(30) + PL_AMI_LAYER);
-                                    BL(0x801429E4u, checkBg__5dBc_cFffUcUcUl_800709C0);
+                                    BL(0x801429E4u, hle_checkBg__5dBc_cFffUcUcUl);
                                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                     if (CR_BIT(ctx, 2)) {
                                         R(0) = gm_u32(sp + 96);
@@ -27915,7 +27915,7 @@ static void py_setBcData(GM_CTX) {
             STFS(sp + 28, 0);
             R(5) = gm_u8(R(30) + AC_LAYER);
             R(6) = gm_u8(R(30) + PL_AMI_LAYER);
-            BL(0x80142DF8u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+            BL(0x80142DF8u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(0) = gm_u32(sp + 92);
@@ -27997,7 +27997,7 @@ static void py_setBcData(GM_CTX) {
     R(5) = R(30) + 4260;
     R(6) = R(30) + 4244;
     R(7) = R(30) + 4276;
-    BL(0x80142EA8u, set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c_8006D090);
+    BL(0x80142EA8u, hle_set__5dBc_cFP8dActor_cPC13sBcSensorIf_cPC13sBcSensorIf_cPC13sBcSensorIf_c);
     R(3) = R(30);
     BL(0x80142EB0u, hle_fn_80053490);
     gm_set_u8(R(30) + 721, R(3));
@@ -28216,7 +28216,7 @@ static void py_801430E0(GM_CTX) {
         STFS(sp + 12, 0);
         FS(31, F(5) + F(1));
         R(5) = gm_u8(R(27) + 911);
-        BL(0x80143224u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+        BL(0x80143224u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(1, sp + 8);
@@ -28246,7 +28246,7 @@ static void py_801430E0(GM_CTX) {
                 FS(0, F(0) - F(1));
                 STFS(sp + 12, 0);
                 R(5) = gm_u8(R(27) + 911);
-                BL(0x8014328Cu, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+                BL(0x8014328Cu, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     LFS(1, sp + 8);
@@ -28538,7 +28538,7 @@ static void py_calcTimerProc(GM_CTX) {
                 return;
             } else {
                 R(3) = R(31) + PL_KEY;
-                BL(0x80143868u, fn_8005E790);
+                BL(0x80143868u, hle_fn_8005E790);
                 return;
             }
         }
@@ -28555,7 +28555,7 @@ static void py_checkBgCrossSub(GM_CTX) {
     NV_R(31, R(3));
     R(3) = R(3) + AC_BC;
     R(4) = R(31) + 5356;
-    BL(0x80143AB0u, checkPoleCollision__5dBc_cFP12sBcPointData_80072180);
+    BL(0x80143AB0u, hle_checkPoleCollision__5dBc_cFP12sBcPointData);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS2);
@@ -28564,7 +28564,7 @@ static void py_checkBgCrossSub(GM_CTX) {
     }
     R(3) = R(31) + AC_BC;
     R(4) = R(31) + 5356;
-    BL(0x80143AD0u, checkVineCollision__5dBc_cFP12sBcPointData_80071DC0);
+    BL(0x80143AD0u, hle_checkVineCollision__5dBc_cFP12sBcPointData);
     R(0) = R(3) & 0xFu;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -28623,7 +28623,7 @@ static void py_checkBgCrossSub(GM_CTX) {
         }
         R(3) = R(31) + AC_BC;
         R(4) = sp + 8;
-        BL(0x80143BA8u, checkVineCollision__5dBc_cFP12sBcPointData_80071DC0);
+        BL(0x80143BA8u, hle_checkVineCollision__5dBc_cFP12sBcPointData);
         R(4) = R(3) & 0x1u;
         CR0(ctx, R(4));
         if (CR_BIT(ctx, 2)) {
@@ -28759,7 +28759,7 @@ static void py_postBgCross(GM_CTX) {
                             R(4) = R(4) & 0xFFFEFFFFu;
                             gm_set_u32(R(31) + PL_NOW_BG_CROSS1, R(4));
                             gm_set_u32(R(31) + 580, R(0));
-                            BL(0x80143D30u, clrLink__5dRc_cFv_800D9AC0);
+                            BL(0x80143D30u, hle_clrLink__5dRc_cFv);
                         }
                     }
                 }
@@ -29033,10 +29033,10 @@ static void py_postBgCross(GM_CTX) {
     BL(0x80144004u, hle_fn_8013C380);
     R(3) = R(31) + PL_KEY;
     R(4) = 3;
-    BL(0x80144010u, fn_8005E460);
+    BL(0x80144010u, hle_fn_8005E460);
     R(3) = R(31) + PL_KEY;
     R(4) = 4;
-    BL(0x8014401Cu, fn_8005E460);
+    BL(0x8014401Cu, hle_fn_8005E460);
 }
 
 /* 0x80144030: dAcPy_c::clearJumpActionInfo - On landing: clears jump flags, flags head-bump unless goal pole/special, resets scroll mode and miss spin (moved from gm_d_player_conv.c) */
@@ -29141,7 +29141,7 @@ static void py_setPressBgDamage(GM_CTX) {
                     STFS(sp + 20, 0);
                     R(5) = gm_u8(R(28) + AC_LAYER);
                     R(6) = gm_u8(R(28) + PL_AMI_LAYER);
-                    BL(0x801441D0u, checkTenjou__5dBc_cFPC7mVec3_cPfUcUc_80075CA0);
+                    BL(0x801441D0u, hle_checkTenjou__5dBc_cFPC7mVec3_cPfUcUc);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(4) = gm_u32(R(28) + PL_POWERUP);
@@ -29377,7 +29377,7 @@ static void py_ctor(GM_CTX) {
     BL(0x80144570u, hle_getCourseInPlayerModelType__9daPyMng_cFUc);
     R(4) = R(3);
     R(3) = R(30) + 10848;
-    BL(0x8014457Cu, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
+    BL(0x8014457Cu, hle___ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e);
     NV_R(26, R(30) + 10900);
     R(3) = R(26);
     BL(0x80144588u, hle___ct__Q23EGG6EffectFv);
@@ -29453,7 +29453,7 @@ static void py_deleting_dtor_801446A0(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x801446C8u, __dl__FPv_802B9280);
+            BL(0x801446C8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -29481,7 +29481,7 @@ static void py_dtor(GM_CTX) {
                 R(3) = R(29);
                 R(4) = VT_MEF_LEVELEFFECT_C;
                 gm_set_u32(R(29), R(4));
-                BL(0x80144748u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80144748u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29);
@@ -29508,7 +29508,7 @@ static void py_dtor(GM_CTX) {
                 R(3) = R(29);
                 R(4) = VT_MEF_LEVELEFFECT_C;
                 gm_set_u32(R(29), R(4));
-                BL(0x8014479Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x8014479Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29);
@@ -29524,7 +29524,7 @@ static void py_dtor(GM_CTX) {
                 R(3) = R(29);
                 R(4) = VT_MEF_LEVELEFFECT_C;
                 gm_set_u32(R(29), R(4));
-                BL(0x801447D0u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x801447D0u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29);
@@ -29555,7 +29555,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144828u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144828u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29569,7 +29569,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144858u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144858u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29583,7 +29583,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144888u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144888u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29597,7 +29597,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801448B8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801448B8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29611,7 +29611,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801448E8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801448E8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29625,7 +29625,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144918u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144918u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29639,7 +29639,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144948u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144948u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29653,7 +29653,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144978u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144978u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29667,7 +29667,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801449A8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801449A8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29689,7 +29689,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801449ECu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801449ECu, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29703,7 +29703,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144A1Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144A1Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29717,7 +29717,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144A4Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144A4Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29907,7 +29907,7 @@ static void py_create(GM_CTX) {
     R(4) = gm_u8(R(3) + AC_PLAYER_NO);
     R(3) = R(3) + 10848;
     R(5) = R(0) & 0xFFu;
-    BL(0x80144D8Cu, create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e_800D6DF0);
+    BL(0x80144D8Cu, hle_create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e);
     R(4) = gm_u32(R(31) + PL_POWERUP);
     R(3) = R(31);
     gm_set_u32(R(31) + PL_POWERUP_COPY2, R(4));
@@ -30051,7 +30051,7 @@ static void py_create(GM_CTX) {
         if (CR_BIT(ctx, 2)) {
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x80144FBCu, getRemotePlayer__6dAudioFi_80069530);
+            BL(0x80144FBCu, hle_getRemotePlayer__6dAudioFi);
             gm_set_u32(R(31) + 3652, R(3));
         }
     }
@@ -30130,7 +30130,7 @@ static void py_postExecute(GM_CTX) {
                 R(3) = R(29) + 5420;
                 LFS(2, F_3);
                 NV_R(31, 0);
-                BL(0x80145120u, fn_8015F470);
+                BL(0x80145120u, hle_fn_8015F470);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     NV_R(31, 1);
@@ -30138,7 +30138,7 @@ static void py_postExecute(GM_CTX) {
                 LFS(1, sp + 12);
                 R(3) = R(29) + 5424;
                 LFS(2, F_3);
-                BL(0x8014513Cu, fn_8015F470);
+                BL(0x8014513Cu, hle_fn_8015F470);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     NV_R(31, 1);
@@ -30596,7 +30596,7 @@ static void py_calcModel(GM_CTX) {
         NV_R(29, gm_u32(R(31) + PL_POWERUP));
         R(3) = PY_MDL_HIO;
         R(4) = R(0) & 0xFFu;
-        BL(0x80145700u, changeHioType__16dPyMdlBase_HIO_cFUc_8005DC20);
+        BL(0x80145700u, hle_changeHioType__16dPyMdlBase_HIO_cFUc);
         R(0) = R(3) & 0xFFu;
         NV_R(30, PY_MDL_HIO);
         R(0) = (uint32_t)((int32_t)R(0) * 68);
@@ -30612,13 +30612,13 @@ static void py_calcModel(GM_CTX) {
         gm_set_u32(sp + 36, R(7));
         gm_set_u32(sp + 40, R(6));
         gm_set_u32(sp + 44, R(0));
-        BL(0x80145740u, getValue__16dPyMdlBase_HIO_cF14dPyModelData_sUc_8005DC40);
+        BL(0x80145740u, hle_getValue__16dPyMdlBase_HIO_cF14dPyModelData_sUc);
         R(0) = gm_u32(R(31) + 5332);
         FU(31) = FU(1);
         NV_R(29, gm_u32(R(31) + PL_POWERUP));
         R(3) = R(30);
         R(4) = R(0) & 0xFFu;
-        BL(0x80145758u, changeHioType__16dPyMdlBase_HIO_cFUc_8005DC20);
+        BL(0x80145758u, hle_changeHioType__16dPyMdlBase_HIO_cFUc);
         R(0) = R(3) & 0xFFu;
         R(3) = R(30);
         R(0) = (uint32_t)((int32_t)R(0) * 68);
@@ -30633,7 +30633,7 @@ static void py_calcModel(GM_CTX) {
         gm_set_u32(sp + 52, R(7));
         gm_set_u32(sp + 56, R(6));
         gm_set_u32(sp + 60, R(0));
-        BL(0x80145794u, getValue__16dPyMdlBase_HIO_cF14dPyModelData_sUc_8005DC40);
+        BL(0x80145794u, hle_getValue__16dPyMdlBase_HIO_cF14dPyModelData_sUc);
         FU(2) = FU(31);
         LFS(3, F_0);
         R(3) = sp + 320;
@@ -30935,7 +30935,7 @@ static void py_80145E90(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(4), 2);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(3) + PL_KEY;
-        BL(0x80145F58u, fn_8005E740);
+        BL(0x80145F58u, hle_fn_8005E740);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             NV_R(30, 0);
@@ -31050,7 +31050,7 @@ static void py_setDamage(GM_CTX) {
                     R(6) = 0;
                     R(4) = (uint32_t)(int8_t)R(0);
                     R(7) = 0;
-                    BL(0x801461A8u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+                    BL(0x801461A8u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
                     R(3) = 1;
                     return;
                 }
@@ -31101,7 +31101,7 @@ static void py_setForcedDamage(GM_CTX) {
                     R(6) = 0;
                     R(4) = (uint32_t)(int8_t)R(0);
                     R(7) = 0;
-                    BL(0x80146274u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+                    BL(0x80146274u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
                     R(3) = 1;
                     return;
                 }
@@ -31417,7 +31417,7 @@ static void py_setCenterOffset(GM_CTX) {
     }
     LFS(2, F_0_1);
     R(3) = R(3) + 1004;
-    BL(0x801466BCu, fn_8015F470);
+    BL(0x801466BCu, hle_fn_8015F470);
 }
 
 /* 0x801467B0: dAcPy_c::setPowerup - Sets a new power-up: model mode, player/speed/gravity data, propeller/penguin setup, mini bg flag, sounds (moved from gm_d_player_conv.c) */
@@ -31464,7 +31464,7 @@ static void py_setPowerup(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80146874u, FUN_800b37b0__8dGameComFii_800B37B0);
+                BL(0x80146874u, hle_FUN_800b37b0__8dGameComFii);
             }
             R(0) = 0;
             gm_set_u32(R(31) + 10840, R(0));
@@ -31685,7 +31685,7 @@ static void py__setJump(GM_CTX) {
                     if (CR_BIT(ctx, 2)) {
                         R(3) = R(25) + 3748;
                         R(4) = 1;
-                        BL(0x80146C98u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                        BL(0x80146C98u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                         R(3) = R(25);
                         R(4) = 167;
                         BL(0x80146CA4u, hle_setFlag__10daPlBase_cFi);
@@ -31696,12 +31696,12 @@ static void py__setJump(GM_CTX) {
                         if (CR_BIT(ctx, 2)) {
                             R(3) = R(25) + 3748;
                             R(4) = 4;
-                            BL(0x80146CD0u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                            BL(0x80146CD0u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                         }
                     } else {
                         R(3) = R(25) + 3748;
                         R(4) = 3;
-                        BL(0x80146CB8u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                        BL(0x80146CB8u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                     }
                     R(3) = 1;
                     skip_80146CD4 = 1;
@@ -31774,7 +31774,7 @@ static void py_80146D00(GM_CTX) {
                     BL(0x80146DACu, hle_fn_80127F10);
                     R(3) = R(31) + PL_KEY;
                     R(4) = 3;
-                    BL(0x80146DB8u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+                    BL(0x80146DB8u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
                     R(4) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
                     R(0) = 4;
                     gm_set_u8(R(31) + PY_WALL_SLIDE_CD, R(0));
@@ -31824,13 +31824,13 @@ static void py_setSpinActionReq(GM_CTX) {
     R(4) = 2;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x80147060u, fn_8005E460);
+    BL(0x80147060u, hle_fn_8005E460);
     R(0) = gm_u32(R(31) + PL_POWERUP);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 4);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
         R(4) = 2;
-        BL(0x80147078u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x80147078u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     }
     R(0) = gm_u32(R(31) + PY_SPIN_COOLDOWN);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -31967,7 +31967,7 @@ static void py_setInvalidKeyTimer(GM_CTX) {
     R(4) = 0;
     gm_set_u32(R(3) + 10216, R(5));
     R(3) = R(3) + PL_KEY;
-    setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0(ctx, base);
+    hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags(ctx, base);
 }
 
 /* 0x801472F0: dAcPy_c::calcInvalidKeyTimer - Counts down the two input-lockout timers (cleared early on landing/falling) and re-enables input (moved from gm_d_player_conv.c) */
@@ -32025,11 +32025,11 @@ static void py_calcInvalidKeyTimer(GM_CTX) {
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(27) + 3748;
                     R(4) = 1;
-                    BL(0x801473B0u, fn_8005E460);
+                    BL(0x801473B0u, hle_fn_8005E460);
                 } else {
                     R(3) = R(27) + 3748;
                     R(4) = 0;
-                    BL(0x801473A0u, fn_8005E460);
+                    BL(0x801473A0u, hle_fn_8005E460);
                 }
             }
         }
@@ -32112,7 +32112,7 @@ static void py_updateItemGetEffect(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x8014762Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = R(31) + PY_ITEM_GET_EF1;
-            BL(0x80147634u, copyExEffectParam__Q23mEf8effect_cFv_8016CFD0);
+            BL(0x80147634u, hle_copyExEffectParam__Q23mEf8effect_cFv);
             R(12) = gm_u32(R(31) + PY_ITEM_GET_EF2);
             R(3) = R(31) + PY_ITEM_GET_EF2;
             R(6) = sp + 20;
@@ -32274,7 +32274,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                     R(4) = 1;
                     R(5) = 0;
                     R(3) = (uint32_t)(int8_t)R(3);
-                    BL(0x80147A34u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                    BL(0x80147A34u, hle_hideFukidashiTemporarily__8dGameComFiii);
                     return;
                 }
             }
@@ -32283,14 +32283,14 @@ static void py_managePropelFukidashi(GM_CTX) {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147A68u, showFukidashi__8dGameComFii_800B3600);
+                BL(0x80147A68u, hle_showFukidashi__8dGameComFii);
                 return;
             } else {
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(4) = 1;
                 R(5) = 0;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147A54u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80147A54u, hle_hideFukidashiTemporarily__8dGameComFiii);
                 return;
             }
         } else {
@@ -32359,7 +32359,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                 R(4) = 8;
                 R(5) = 0;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147964u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80147964u, hle_hideFukidashiTemporarily__8dGameComFiii);
             }
             cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
             if (!CR_BIT(ctx, 2)) {
@@ -32371,7 +32371,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                 R(4) = 8;
                 R(3) = (uint32_t)(int8_t)R(3);
                 R(5) = 0;
-                BL(0x80147988u, hideFukidashiTemporarily__8dGameComFiii_800B3750);
+                BL(0x80147988u, hle_hideFukidashiTemporarily__8dGameComFiii);
                 return;
             }
         } else {
@@ -32384,7 +32384,7 @@ static void py_managePropelFukidashi(GM_CTX) {
                 gm_set_u32(R(31) + 10840, R(0));
                 R(4) = 8;
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x80147938u, showFukidashi__8dGameComFii_800B3600);
+                BL(0x80147938u, hle_showFukidashi__8dGameComFii);
                 R(0) = 240;
                 gm_set_u32(R(31) + 10844, R(0));
                 return;

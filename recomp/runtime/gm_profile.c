@@ -139,7 +139,7 @@ static void ci_build(GM_CTX) {
 static void ci_ctor(GM_CTX) {
     I2_FN(0x80768740u);
     NV_R(31, R(3));
-    BL(0x80768758u, __ct__7dBase_cFv_8006C420);
+    BL(0x80768758u, hle___ct__7dBase_cFv);
     R(4) = 0x80770000u;
     R(3) = R(31) + 112;
     R(4) = CI_VTABLE;
@@ -162,7 +162,7 @@ static void ci_dtor(GM_CTX) {
         BL(0x807687C0u, hle___dt__Q23m2d13EmbedLayout_cFv);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x807687CCu, __dt__7dBase_cFv_8006C490);
+        BL(0x807687CCu, hle___dt__7dBase_cFv);
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
@@ -355,7 +355,7 @@ static void yn_build(GM_CTX) {
 static void yn_ctor(GM_CTX) {
     I2_FN(0x80768AF0u);
     NV_R(30, R(3));
-    BL(0x80768B0Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x80768B0Cu, hle___ct__7dBase_cFv);
     R(4) = 0x80770000u;
     R(3) = R(30) + 112;
     R(4) = YN_VTABLE;
@@ -397,7 +397,7 @@ static void yn_dtor_sStateMgrIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768BC8u, __dl__FPv_802B9280);
+            BL(0x80768BC8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -411,7 +411,7 @@ static void yn_dtor_sStateIDChkIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768C08u, __dl__FPv_802B9280);
+            BL(0x80768C08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -425,7 +425,7 @@ static void yn_dtor_sStateIDChk(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768C48u, __dl__FPv_802B9280);
+            BL(0x80768C48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -439,7 +439,7 @@ static void yn_dtor_sStateFctIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768C88u, __dl__FPv_802B9280);
+            BL(0x80768C88u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -453,7 +453,7 @@ static void yn_dtor_sStateIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768CC8u, __dl__FPv_802B9280);
+            BL(0x80768CC8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -467,7 +467,7 @@ static void yn_dtor_sFState(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768D08u, __dl__FPv_802B9280);
+            BL(0x80768D08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -481,7 +481,7 @@ static void yn_dtor_sFStateFct(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768D48u, __dl__FPv_802B9280);
+            BL(0x80768D48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -503,7 +503,7 @@ static void yn_dtor_sStateMgr(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80768DA4u, __dl__FPv_802B9280);
+            BL(0x80768DA4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -527,7 +527,7 @@ static void yn_dtor_sFStateMgr(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80768E08u, __dl__FPv_802B9280);
+            BL(0x80768E08u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -557,7 +557,7 @@ static void yn_dtor(GM_CTX) {
         BL(0x80768E7Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80768E88u, __dt__7dBase_cFv_8006C490);
+        BL(0x80768E88u, hle___dt__7dBase_cFv);
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
@@ -612,7 +612,7 @@ static void yn_create(GM_CTX) {
             R(0) = 143;
             gm_set_u8(R(30) + 124, R(0));
             R(3) = R(30) + 112;
-            BL(0x80768F84u, CBGetBytesAvailableForRead_80007220);
+            BL(0x80768F84u, hle_CBGetBytesAvailableForRead);
             gm_set_u32(R(30) + 580, R(3));
             R(3) = R(30) + 112;
             R(4) = YN_PIC_NAMES;
@@ -759,7 +759,7 @@ static void yn_populateLayout(GM_CTX) {
         R(3) = R(28) + 656;
         R(6) = 1;
         R(4) = YN_DATA_B884;
-        BL(0x807691D0u, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+        BL(0x807691D0u, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
         R(3) = gm_u32(R(28) + 604);
         R(4) = R(30);
         R(5) = 302;
@@ -1222,7 +1222,7 @@ static void yn_initializeState_SelectWait(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(31) + R(0);
     R(3) = gm_u32(R(3) + 584);
-    BL(0x807698E4u, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+    BL(0x807698E4u, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
 }
 
 /* 0x80769900: executeState_SelectWait: a cancel (+ 665): the quick-saved type's hit animation, -> StateID_ClouseAnimeEndWait; a hit (+ 662): the game's music stopped (dAudio::pauseOffGameWithReset) on Yes for the return-to-map / back-to-course types, -> StateID_HitAnimeEndWait; a cursor move: the cursor sound, -> StateID_ButtonChangeAnimeEndWait */
@@ -1267,7 +1267,7 @@ static void yn_executeState_SelectWait(GM_CTX) {
                 R(0) = gm_u32(R(3) + 644);
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (CR_BIT(ctx, 2)) {
-                    BL(0x807699A4u, pauseOffGameWithReset__6dAudioFv_8006A990);
+                    BL(0x807699A4u, hle_pauseOffGameWithReset__6dAudioFv);
                 }
             }
             R(12) = gm_u32(R(30) + 520);

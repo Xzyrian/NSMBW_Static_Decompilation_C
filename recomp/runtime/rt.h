@@ -130,6 +130,7 @@ void plat_gl_present_end(void);                          /* swap buffers, FPS co
 void plat_idle_wait(uint64_t ns);                           /* sleep up to ns (woken early by events) */
 int  plat_pump(void);                                    /* process window events; 0 = quit */
 uint32_t plat_buttons(void);                             /* keyboard -> Wii Remote buttons */
+int plat_hidden(void);                    /* Windows: RT_HIDDEN=1, a test run (tools/ab_local); 0 elsewhere */
 void plat_thread_start(void (*fn)(void *), void *arg);   /* a background thread */
 void plat_thread_sleep_us(unsigned us);                  /* (that thread's own sleep; plat_idle_wait is the game thread's) */
 void plat_thread_urgent(void);                           /* this thread mostly waits: let it run at once when it wakes */

@@ -817,44 +817,25 @@ GM_HLE(PClownCarAfterCreate) { dEn_postCreate(GM_PASS, A(0), A(1)); }           
 GM_HLE(afterExecute__5dEn_cFi) { dEn_postExecute(GM_PASS, A(0), A(1)); }                                    /* ::postExecute */
 GM_HLE(beforeDraw__5dEn_cFv) { GM_RET(dActor_preDraw(GM_PASS, A(0)) != 0); }                               /* ::preDraw */
 GM_HLE(fn_800954D0) { dEn_hitdamageEffect(GM_PASS, A(1)); }                                                 /* ::hitdamageEffect */
-GM_HLE(spawnHitEffectAtPosition__5dEn_cF7Point2d) { dEn_hitdamageEffect(GM_PASS, A(1)); }                   /* ::fumidamageEffect */
-GM_HLE(doSomethingWithHardHitAndSoftHitEffects__5dEn_cF7Point3d) { GM_RET(dEn_hipatkEffect(GM_PASS, A(0), A(1))); }   /* ::hipatkEffect */
-GM_HLE(playEnemyDownSound2__5dEn_cFv) { dEn_fumidamageSE(GM_PASS, A(0)); }                                 /* ::fumidamageSE */
-GM_HLE(add2ToYSpeed__5dEn_cFv) { SF(A(0) + 0xEC, frsp(LF(A(0) + 0xEC) + R2F(28324))); }                    /* ::quakeAction */
 GM_HLE(doSpriteMovement) { dEn_posMove(GM_PASS, A(0)); }                                                    /* ::posMove */
 GM_HLE(stuffRelatingToCollisions__5dEn_cFfff) { dEn_bound(GM_PASS, A(0), GM_FARG(0), GM_FARG(1), GM_FARG(2)); }   /* ::Bound */
-GM_HLE(_vf218__5dEn_cFv) { GM_RET(dEn_checkDispIn(GM_PASS, A(0))); }                                        /* ::checkDispIn */
 GM_HLE(playerCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics) { dEn_vsHitCheck(GM_PASS, A(0), A(2)); }  /* ::Normal_VsPlHitCheck */
-GM_HLE(yoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics) { dEn_vsHitCheck(GM_PASS, A(0), A(2)); }   /* ::Normal_VsYoshiHitCheck */
 GM_HLE(preSpriteCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(dEn_enDamageCheck(GM_PASS, A(0), A(1), A(2))); }      /* ::EnDamageCheck */
 GM_HLE(prePlayerCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(dEn_plDamageCheck(GM_PASS, A(0), A(1), A(2))); }      /* ::PlDamageCheck */
 GM_HLE(preYoshiCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(dEn_yoshiDamageCheck(GM_PASS, A(0), A(1), A(2))); }    /* ::YoshiDamageCheck */
 GM_HLE(stageActorCollision__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(dEn_etcDamageCheck(GM_PASS, A(1), A(2))); }          /* ::EtcDamageCheck */
 GM_HLE(dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3) { GM_RET(dEn_getPlFlag(GM_PASS, A(1), 0)); }   /* ::getPl_LRflag */
-GM_HLE(fn_800962A0) { GM_RET(dEn_getPlFlag(GM_PASS, A(1), 1)); }                                           /* ::getPl_UDflag */
 GM_HLE(fn_80096300) { GM_RET(dEn_ceilCheck(GM_PASS, GM_FARG(0), A(0))); }                                  /* ::CeilCheck (static: y, cc) */
 GM_HLE(fn_80096330) { GM_RET(dEn_carryCheck(GM_PASS, A(0), A(1))); }                                       /* ::carry_check */
 GM_HLE(fn_800963B0) { GM_RET(dEn_checkWallAndBg(GM_PASS, A(0))); }                                         /* ::checkWallAndBg */
-GM_HLE(fn_80096460) { FN(0x80096460); gptr p = A(0); if (p && (int32_t)A(1) > 0) GM_CALLR(0x80096488u, F_DELETE, 1, p); GM_RET(p); }    /* (a small deleting destructor) */
 GM_HLE(usedForDeterminingStatePress_or_playerCollision) { GM_RET(dEn_enfumiCheck(GM_PASS, A(0), A(1), A(2), (int32_t)A(3))); }   /* ::Enfumi_check */
 GM_HLE(addScoreWhenHit__5dEn_cFPv) { dEn_setFumiComboScore(GM_PASS, A(0), A(1)); }                          /* ::FumiScoreSet */
 GM_HLE(bouncePlayerWhenJumpedOn__5dEn_cFPv) { dEn_playerFumiJump(GM_PASS, A(1), fumi_speed(GM_PASS)); }     /* ::FumiJumpSet */
-GM_HLE(_vf254__5dEn_cFPv) { dEn_mameFumiJumpSet(GM_PASS, A(0), A(1)); }                                    /* ::MameFumiJumpSet */
-GM_HLE(_vf258__5dEn_cFPv) { dEn_playerFumiJump(GM_PASS, A(1), fumi_speed(GM_PASS)); }                       /* ::YoshiFumiJumpSet */
-GM_HLE(_vf25C__5dEn_cFPv) { GM_RET(GM_CALL(gm_u32(gm_u32(A(0) + 0x60) + 0x250), 2, A(0), A(1))); }          /* ::YoshiFumiScoreSet */
-GM_HLE(fn_80096780) { GM_RET(GM_CALL(gm_u32(gm_u32(A(0) + 0x60) + 0x24C), 2, A(0), A(1))); }                /* ::SpinFumiJumpSet */
-GM_HLE(fn_80096790) { GM_RET(GM_CALL(gm_u32(gm_u32(A(0) + 0x60) + 0x250), 2, A(0), A(1))); }                /* ::SpinFumiScoreSet */
 GM_HLE(bouncePlayer__5dEn_cFPvf) { dEn_playerFumiJump(GM_PASS, A(1), GM_FARG(0)); }                        /* ::PlayerFumiJump */
 GM_HLE(fn_800967F0) { dEn_setFumiComboScore(GM_PASS, A(0), A(1)); }                                        /* ::setFumiComboScore */
 GM_HLE(_vf248__5dEn_cFi) { GM_RET((int32_t)A(1) >= (int32_t)gm_u32(0x802F0490u + 4 * gm_u32(A(0) + 0x510))); }   /* ::checkComboClap */
 GM_HLE(_vf260__5dEn_cFPv) { dEn_comboSE(GM_PASS, A(0), A(1), 0); }                                         /* ::fumiSE */
-GM_HLE(_vf268__5dEn_cFPv) { dEn_comboSE(GM_PASS, A(0), A(1), 1); }                                         /* ::spinfumiSE */
-GM_HLE(_vf278__5dEn_cFPv) { dEn_comboSE(GM_PASS, A(0), A(1), 2); }                                         /* ::yoshifumiSE */
-GM_HLE(playMameStepSound__5dEn_cFv) { dEn_centreSE(GM_PASS, A(0), 352); }                                  /* ::mamefumiSE */
-GM_HLE(fn_80096CA0) { dEn_centreSE(GM_PASS, A(0), 351); }                                                  /* ::fumistepSE */
-GM_HLE(fn_80096D00) { dEn_centreSE(GM_PASS, A(0), 353); }                                                  /* ::yoshifumistepSE */
 GM_HLE(_vf264__5dEn_cFP13dStageActor_c) { dEn_fumiEffect(GM_PASS, A(1)); }                                 /* ::fumiEffect */
-GM_HLE(spawnHitEffectAtPositionAgain__5dEn_cF7Point2d) { dEn_spinfumiEffect(GM_PASS, A(1)); }              /* ::spinfumiEffect */
 GM_HLE(SomeStrangeModification) { GM_RET(dEn_bgCheck(GM_PASS, A(0))); }                                    /* ::EnBgCheck */
 GM_HLE(fn_80096F60) { GM_RET(dEn_bgCheckFoot(GM_PASS, A(0))); }                                            /* ::EnBgCheckFoot */
 GM_HLE(fn_80097050) { GM_RET(dEn_bgCheckWall(GM_PASS, A(0))); }                                            /* ::EnBgCheckWall */
@@ -863,26 +844,19 @@ GM_HLE(fn_800971F0) { GM_RET(dEn_lineBoundaryCheck(GM_PASS, A(0), A(1))); }     
 GM_HLE(checkLiquidImmersion__5dEn_cFP7Point2df) { GM_RET(dEn_waterLineProc(GM_PASS, A(0), A(1), GM_FARG(0))); }   /* ::WaterLineProc */
 GM_HLE(_vfCC__5dEn_cFP7Point2df) { dEn_splash(GM_PASS, A(0), A(1), GM_FARG(0), 0); }                       /* ::yoganSplashEffect */
 GM_HLE(_vfD0__5dEn_cFP7Point2df) { dEn_splash(GM_PASS, A(0), A(1), GM_FARG(0), 1); }                       /* ::poisonSplashEffect */
-GM_HLE(fn_800975F0) { GM_RET(dEn_lavaCheck(GM_PASS, A(0), A(1))); }                                        /* ::EnLavaCheck */
 GM_HLE(fn_800976B0) { GM_RET(dEn_waterCheckSpeed(GM_PASS, A(0), A(1))); }                                  /* ::EnWaterCheck */
 GM_HLE(fn_80097700) { GM_RET(dEn_waterFlagCheck(GM_PASS, A(0), A(1))); }                                   /* ::EnWaterFlagCheck */
 GM_HLE(_vf21C__5dEn_cFv) { dEn_setWaterSpeed(GM_PASS, A(0)); }                                             /* ::setWaterSpeed */
-GM_HLE(fn_80097800) { GM_RET(dEn_areaCheck(GM_PASS, A(0), GM_FARG(0), 0, 0)); }                            /* ::Area_X_check */
-GM_HLE(CheckIfPlayerBelow__5dEn_cFff) { GM_RET(dEn_areaCheck(GM_PASS, A(0), GM_FARG(0), GM_FARG(1), 1)); }  /* ::Area_XY_check */
 GM_HLE(fn_800979B0) { GM_RET(dEn_playerCarryCheck(GM_PASS, A(0))); }                                       /* ::PlayerCarryCheck */
 GM_HLE(fn_80097A20) { dEn_calcCarryPos(GM_PASS, A(0), A(1), A(2)); }                                       /* ::calcCarryPos */
 GM_HLE(fn_80097B30) { GM_RET(dEn_turnangleCalc(GM_PASS, A(0), A(1), A(2))); }                              /* ::turnangle_calc */
 GM_HLE(eatIn__5dEn_cFv) { dEn_setEatTongue(GM_PASS, A(0), A(1)); }                                      /* ::setEatTongue */
-GM_HLE(disableEatIn__5dEn_cFv) { dEn_setEatTongueOff(GM_PASS, A(0), A(1)); }                               /* ::setEatTongueOff */
-GM_HLE(fn_80097DF0) { FN(0x80097DF0); gptr me = A(0); GM_CALLR(0x80097E08u, F_ACTOR_EAT_IN, 2, me, A(1)); gm_set_u32(me + 0x478, 0); }    /* ::calcEatInScale */
 GM_HLE(fn_80097E30) {                                                                                       /* ::setNicePoint_Death */
     uint32_t k = gm_u8(A(0) + 0x431);
     if (k > 3u) return;
     GM_RET(GM_CALL(F_NICE_POINT, 2, gm_u32(MULTI_MNG), (uint32_t)(int32_t)(int8_t)k));
 }
-GM_HLE(fn_80097E50) { dEn_fireballInvalid(GM_PASS, A(2)); }                                                /* ::fireballInvalid */
 GM_HLE(fn_80097EA0) { dEn_iceballInvalid(GM_PASS, A(2)); }                                                 /* ::iceballInvalid */
-GM_HLE(_vf220__5dEn_cFPv) { gptr a = A(1); GM_RET(GM_CALL(gm_u32(gm_u32(a + 0x60) + 0x3F4), 3, a, A(0), 0)); }   /* ::setDamage */
 GM_HLE(fn_80097F40) {                                                                                       /* ::boyonInit */
     gptr me = A(0), o = gm_u32(me + 0x47C);
     SF(me + 0x464, LF(o + 0xDC)); SF(me + 0x468, LF(o + 0xE0)); SF(me + 0x46C, LF(o + 0xE4));
@@ -891,11 +865,5 @@ GM_HLE(_vf224__5dEn_cFv) {                                                      
     ctx->f[1].d = ctx->ps1[1] = R2F(28132);
     GM_RET(GM_CALL(F_BOYO_BEGIN, 2, A(0) + 0x464, gm_u32(ctx->r[2] - 28136)));
 }
-GM_HLE(kill__5dEn_cFv) { dEn_blockHitInit(GM_PASS, A(0)); }                                                /* ::block_hit_init */
 GM_HLE(__ct__5dEn_cFv) { GM_RET(dEn_ctor(GM_PASS, A(0))); }                                                 /* dEn_c::dEn_c */
 GM_HLE(__dt__5dEn_cFv) { GM_RET(dEn_dtor(GM_PASS, A(0), (int32_t)A(1))); }                                 /* dEn_c::~dEn_c */
-GM_HLE(fn_800950B0) {                                                                                       /* dEnFumiProc_c::~dEnFumiProc_c */
-    FN(0x800950B0); gptr p = A(0);
-    if (p) { fumi_proc_dt(GM_PASS, p); if ((int32_t)A(1) > 0) GM_CALLR(0x80095114u, F_DELETE, 1, p); }
-    GM_RET(p);
-}

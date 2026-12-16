@@ -276,13 +276,11 @@ GM_HLE_INT(fn_8006CF10, ACTOR_MANAGE, 8) { GM_RET(fLiMgBa_countNodeByProfName(GM
 
 /* (part 54) the rest of dBase_c / dBaseActor_c: the post steps (fBase_c's, tail calls), the empty
    virtuals, calcBaseMtx-like (the translation, then the Y rotation into +124) and the clear of
-   the 2D actor list head */
+   the 2D actor list head (the empty virtuals fn_8006C680 and specialDraw1 / 2, never in
+   hle_funcs.txt, are now gm_actor_core.c's: dol-actor-core) */
 GM_HLE(afterExecute__7dBase_cFi) { GM_TAIL(0x80162110u, 0); }                                     /* dBase_c::postExecute */
 GM_HLE(afterDraw__7dBase_cFi)    { GM_TAIL(0x80162210u, 0); }                                     /* dBase_c::postDraw */
-GM_HLE(fn_8006C680) { }                                                                  /* dBaseActor_c::(an empty virtual) */
 GM_HLE(fn_8006CA40) { GM_TAIL(0x8006C650u, 0); }                                                   /* dBaseActor_c::postDraw (dBase_c's) */
-GM_HLE(specialDraw1__8dActor_cFv) { }                                                    /* dBaseActor_c::draw2D */
-GM_HLE(specialDraw2__8dActor_cFv) { }                                                    /* dBaseActor_c::draw2D_lyt2 */
 static void dba_calc_mtx(GM_CTX) {
     GM_FN(0x8006CCB0); GM_NV_KEEP; GM_LR_KEEP;
     uint32_t lr = ctx->lr; gptr f = gm_frame_sp;

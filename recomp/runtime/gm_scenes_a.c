@@ -262,7 +262,7 @@ static void oi_build(GM_CTX) {
 static void oi_ctor(GM_CTX) {
     I2_FN(0x80916120u);
     NV_R(30, R(3));
-    BL(0x8091613Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x8091613Cu, hle___ct__7dBase_cFv);
     R(3) = R(30) + OI_LAYOUT;
     R(4) = OI_VTABLE;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -296,7 +296,7 @@ static void oi_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809161F8u, __dl__FPv_802B9280);
+            BL(0x809161F8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -309,7 +309,7 @@ static void oi_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80916238u, __dl__FPv_802B9280);
+            BL(0x80916238u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -330,7 +330,7 @@ static void oi_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80916294u, __dl__FPv_802B9280);
+            BL(0x80916294u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -356,7 +356,7 @@ static void oi_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x809162F8u, __dl__FPv_802B9280);
+        BL(0x809162F8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -388,7 +388,7 @@ static void oi_dtor(GM_CTX) {
     BL(0x8091636Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80916378u, __dt__7dBase_cFv_8006C490);
+    BL(0x80916378u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x80916388u, hle__Z17FreeFromGameHeap1Pv);
@@ -454,7 +454,7 @@ static void oi_initLayout(GM_CTX) {
         R(5) = OI_RO_DD40;
         BL(0x809164C4u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + OI_LAYOUT;
-        BL(0x809164CCu, CBGetBytesAvailableForRead_80007220);
+        BL(0x809164CCu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + OI_LAYOUT;
         R(4) = R(31) + 416;
@@ -566,7 +566,7 @@ static void oi_cursor(GM_CTX) {
     R(0) = rotl32(R(0), 29) & 0x1FFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 608);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x809166B0: the notice's texts (dMessage_c, WriteBMGToTextBox) (by use) */
@@ -717,7 +717,7 @@ static void oi_finalizeState_Initial(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 1;
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019CA00(ctx, base); return;
+    hle_fn_8019CA00(ctx, base); return;
 }
 
 /* 0x80916960: (empty; no StateID or vtable here refers to it) (by use) */
@@ -816,7 +816,7 @@ static void oi_executeState_Select(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(4) + 4);
         R(4) = 8;
-        BL(0x80916AFCu, fn_800B63A0);
+        BL(0x80916AFCu, hle_fn_800B63A0);
         if (CMPS(R(3), 0) == 0) {
             skip_1 = 1;
         }
@@ -835,7 +835,7 @@ static void oi_executeState_Select(GM_CTX) {
     if (!skip_1) {
         R(3) = gm_u32(R(4) + 4);
         R(4) = 4;
-        BL(0x80916B34u, fn_800B63A0);
+        BL(0x80916B34u, hle_fn_800B63A0);
         if (CMPS(R(3), 0) != 0) {
             R(0) = 1;
             gm_set_u8(R(30) + 618, (uint8_t)R(0));
@@ -879,7 +879,7 @@ static void oi_executeState_Select(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x80916BD4u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x80916BD4u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 0;
         gm_set_u8(R(30) + 618, (uint8_t)R(0));
@@ -1707,73 +1707,73 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
 static void gs_resReady(GM_CTX) {
     I2_FN(0x80917A80u);
     R(3) = 698;
-    BL(0x80917A94u, fn_8008F620);
+    BL(0x80917A94u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 700;
-    BL(0x80917AACu, fn_8008F620);
+    BL(0x80917AACu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 694;
-    BL(0x80917AC4u, fn_8008F620);
+    BL(0x80917AC4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 697;
-    BL(0x80917ADCu, fn_8008F620);
+    BL(0x80917ADCu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 721;
-    BL(0x80917AF4u, fn_8008F620);
+    BL(0x80917AF4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 724;
-    BL(0x80917B0Cu, fn_8008F620);
+    BL(0x80917B0Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 725;
-    BL(0x80917B24u, fn_8008F620);
+    BL(0x80917B24u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 718;
-    BL(0x80917B3Cu, fn_8008F620);
+    BL(0x80917B3Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 735;
-    BL(0x80917B54u, fn_8008F620);
+    BL(0x80917B54u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 736;
-    BL(0x80917B6Cu, fn_8008F620);
+    BL(0x80917B6Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 737;
-    BL(0x80917B84u, fn_8008F620);
+    BL(0x80917B84u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 738;
-    BL(0x80917B9Cu, fn_8008F620);
+    BL(0x80917B9Cu, hle_fn_8008F620);
     R(0) = R(3) - 1;
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
@@ -1782,7 +1782,7 @@ static void gs_resReady(GM_CTX) {
 /* 0x80917BC0: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void gs_loadSound(GM_CTX) {
     I2_FN(0x80917BC0u);
-    BL(0x80917BD0u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x80917BD0u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -1807,7 +1807,7 @@ static void gs_arcsLoaded(GM_CTX) {
     R(3) = R(3) + 4;
     BL(0x80917C5Cu, hle_EnsureAllArcsAreLoaded);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x80917C68u, isLoadedSceneSnd__6dAudioFv_8006A760);
+        BL(0x80917C68u, hle_isLoadedSceneSnd__6dAudioFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -2018,7 +2018,7 @@ static void gs_childrenReady(GM_CTX) {
 /* 0x80917FE0: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void gs_soundLoaded(GM_CTX) {
     I2_FN(0x80917FE0u);
-    BL(0x80917FF0u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x80917FF0u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -2099,7 +2099,7 @@ static void gs_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80918188u, __dl__FPv_802B9280);
+            BL(0x80918188u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2112,7 +2112,7 @@ static void gs_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809181C8u, __dl__FPv_802B9280);
+            BL(0x809181C8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2133,7 +2133,7 @@ static void gs_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80918224u, __dl__FPv_802B9280);
+            BL(0x80918224u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2159,7 +2159,7 @@ static void gs_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80918288u, __dl__FPv_802B9280);
+        BL(0x80918288u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -2205,14 +2205,14 @@ static void gs_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x8091835Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091835Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
     BL(0x8091836Cu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x80918374u, fn_8016F430);
-    BL(0x80918378u, initGame__8dGameComFv_800B2FB0);
+    BL(0x80918374u, hle_fn_8016F430);
+    BL(0x80918378u, hle_initGame__8dGameComFv);
     R(3) = R(31);
     BL(0x80918380u, hle__Z20GameSetup__LoadScenePv);
     R(3) = 0x80430000u;
@@ -2371,7 +2371,7 @@ static void gs_setupPlayers(GM_CTX) {
     NV_R(30, 1);
     for (;;) {
         R(3) = R(26);
-        BL(0x80918614u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x80918614u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = gm_u32(R(28) + 4);
             { uint32_t ea_ = R(3) + 92; R(12) = ld32(base, ea_); R(3) = ea_; }
@@ -2446,7 +2446,7 @@ static void gs_initializeState_FileSelect(GM_CTX) {
     I2_FN(0x80918730u);
     NV_R(31, R(3));
     R(3) = 10;
-    BL(0x8091874Cu, _Z8WpadShiti_8016F640);
+    BL(0x8091874Cu, hle__Z8WpadShiti);
     R(4) = gm_u32(R(31) + 232);
     R(5) = 1;
     R(0) = 0;
@@ -2456,7 +2456,7 @@ static void gs_initializeState_FileSelect(GM_CTX) {
     R(5) = gm_u32(R(31) + 232);
     gm_set_u8(R(5) + 731, (uint8_t)R(0));
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80918774u, fn_8019BA20);
+    BL(0x80918774u, hle_fn_8019BA20);
 }
 
 /* 0x809188F0: dScGameSetup_c::finalizeState_FileSelect (its StateID's, sinit) */
@@ -2480,9 +2480,9 @@ static void gs_initializeState_FadeOut(GM_CTX) {
     R(0) = 0;
     gm_set_u8(D_8042873C, (uint8_t)R(0));
     R(3) = 0;
-    BL(0x80918940u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80918940u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 30;
-    BL(0x80918948u, startFadeOut__8dFader_cFUs_800B0A90);
+    BL(0x80918948u, hle_startFadeOut__8dFader_cFUs);
 }
 
 /* 0x809189D0: dScGameSetup_c::finalizeState_FadeOut (its StateID's, sinit) */
@@ -2503,9 +2503,9 @@ static void gs_finalizeState_FadeOut(GM_CTX) {
 static void gs_initializeState_FadeIn(GM_CTX) {
     I2_FN(0x80918A00u);
     R(3) = 0;
-    BL(0x80918A14u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80918A14u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 30;
-    BL(0x80918A1Cu, startFadeIn__8dFader_cFUs_800B0A20);
+    BL(0x80918A1Cu, hle_startFadeIn__8dFader_cFUs);
 }
 
 /* 0x80918AD0: dScGameSetup_c::finalizeState_FadeIn (its StateID's, sinit) */
@@ -2525,7 +2525,7 @@ static void gs_initializeState_StartMember(GM_CTX) {
     R(3) = gm_u32(R(3) + 208);
     gm_set_u8(R(3) + 618, (uint8_t)R(0));
     R(3) = gm_u32(SNDSCENEMGR_P);
-    fn_8019BA20(ctx, base); return;
+    hle_fn_8019BA20(ctx, base); return;
 }
 
 /* 0x80918B10: dScGameSetup_c::executeState_StartMember (its StateID's, sinit) */
@@ -2663,7 +2663,7 @@ static void gs_initializeState_ConnectionCheck(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 2;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80918D04u, fn_8019BA20);
+    BL(0x80918D04u, hle_fn_8019BA20);
     R(11) = sp + 32;
 }
 
@@ -2825,7 +2825,7 @@ static void gs_finalizeState_LowBatteryCheck(GM_CTX) {
         gm_set_u32(R(6) + 996, R(5));
         R(3) = 0;
         gm_set_u32(R(6) + 1000, R(5));
-        BL(0x80918FD4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x80918FD4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(3) = R(31);
         BL(0x80918FDCu, hle_fn_2_1AAD60);
         R(3) = 11;
@@ -2883,13 +2883,13 @@ static void gs_executeState_NandAccess(GM_CTX) {
 /* 0x809190F0: dScGameSetup_c::finalizeState_NandAccess (its StateID's, sinit) */
 static void gs_finalizeState_NandAccess(GM_CTX) {
     I2_FN(0x809190F0u);
-    BL(0x80919100u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+    BL(0x80919100u, hle_GetInstance__Q24dHbm8Manage_cFv);
     R(0) = gm_u32(R(3) + 472);
     R(0) = R(0) & 0xFFFFFFDFu;
     gm_set_u32(R(3) + 472, R(0));
-    BL(0x80919110u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+    BL(0x80919110u, hle_GetInstance__Q26dReset8Manage_cFv);
     R(4) = 0;
-    BL(0x80919118u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+    BL(0x80919118u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
 }
 
 /* 0x80919130: dScGameSetup_c::initializeState_VoiceEndWait (its StateID's, sinit) */
@@ -2904,7 +2904,7 @@ static void gs_executeState_VoiceEndWait(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(SND_AUDIO_MGR_P);
     R(4) = 803;
-    BL(0x80919164u, CheckIfPlayingSound_80196600);
+    BL(0x80919164u, hle_CheckIfPlayingSound);
     if (CMPS(R(3), 0) == 0) {
         R(12) = gm_u32(R(31) + GS_STATE);
         R(3) = R(31) + GS_STATE;
@@ -2924,7 +2924,7 @@ static void gs_finalizeState_VoiceEndWait(GM_CTX) {
     BL(0x809191C0u, hle_getSaveGame__10dSaveMng_cFSc);
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x809191CCu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x809191CCu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = gm_u8(R(31) + 2);
     R(0) = R(0) & 0x1u;
     CR0(ctx, R(0));
@@ -2976,73 +2976,73 @@ static void gs_doDelete(GM_CTX) {
     R(4) = 1;
     BL(0x80919294u, hle_fn_2_1ABE20);
     R(3) = 698;
-    BL(0x8091929Cu, fn_8008F610);
+    BL(0x8091929Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 700;
-    BL(0x809192B4u, fn_8008F610);
+    BL(0x809192B4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 694;
-    BL(0x809192CCu, fn_8008F610);
+    BL(0x809192CCu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 697;
-    BL(0x809192E4u, fn_8008F610);
+    BL(0x809192E4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 721;
-    BL(0x809192FCu, fn_8008F610);
+    BL(0x809192FCu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 724;
-    BL(0x80919314u, fn_8008F610);
+    BL(0x80919314u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 725;
-    BL(0x8091932Cu, fn_8008F610);
+    BL(0x8091932Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 718;
-    BL(0x80919344u, fn_8008F610);
+    BL(0x80919344u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 735;
-    BL(0x8091935Cu, fn_8008F610);
+    BL(0x8091935Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 736;
-    BL(0x80919374u, fn_8008F610);
+    BL(0x80919374u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 737;
-    BL(0x8091938Cu, fn_8008F610);
+    BL(0x8091938Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 738;
-    BL(0x809193A4u, fn_8008F610);
+    BL(0x809193A4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -3153,7 +3153,7 @@ static void gs_GameSetup__LoadScenePv(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x809195A4u, MakeScene_80007610);
+    BL(0x809195A4u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x809195B0u, hle_fn_2_1ABD00);
@@ -3980,19 +3980,19 @@ static void mp_drawScene(GM_CTX) {
 static void mp_resReady(GM_CTX) {
     I2_FN(0x8091A3C0u);
     R(3) = 701;
-    BL(0x8091A3D4u, fn_8008F620);
+    BL(0x8091A3D4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 739;
-    BL(0x8091A3ECu, fn_8008F620);
+    BL(0x8091A3ECu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091A404u, fn_8008F620);
+    BL(0x8091A404u, hle_fn_8008F620);
     R(0) = R(3) - 1;
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
@@ -4001,7 +4001,7 @@ static void mp_resReady(GM_CTX) {
 /* 0x8091A420: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void mp_loadSound(GM_CTX) {
     I2_FN(0x8091A420u);
-    BL(0x8091A430u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091A430u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -4026,7 +4026,7 @@ static void mp_arcsLoaded(GM_CTX) {
     R(3) = R(3) + 4;
     BL(0x8091A4BCu, hle_EnsureAllArcsAreLoaded);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x8091A4C8u, isLoadedSceneSnd__6dAudioFv_8006A760);
+        BL(0x8091A4C8u, hle_isLoadedSceneSnd__6dAudioFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -4108,7 +4108,7 @@ static void mp_childrenReady(GM_CTX) {
 /* 0x8091A640: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void mp_soundLoaded(GM_CTX) {
     I2_FN(0x8091A640u);
-    BL(0x8091A650u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x8091A650u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -4189,7 +4189,7 @@ static void mp_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091A7E8u, __dl__FPv_802B9280);
+            BL(0x8091A7E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4202,7 +4202,7 @@ static void mp_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091A828u, __dl__FPv_802B9280);
+            BL(0x8091A828u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4223,7 +4223,7 @@ static void mp_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8091A884u, __dl__FPv_802B9280);
+            BL(0x8091A884u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -4249,7 +4249,7 @@ static void mp_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x8091A8E8u, __dl__FPv_802B9280);
+        BL(0x8091A8E8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -4295,13 +4295,13 @@ static void mp_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x8091A9BCu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091A9BCu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
     BL(0x8091A9CCu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x8091A9D4u, fn_8016F430);
+    BL(0x8091A9D4u, hle_fn_8016F430);
     R(3) = R(31);
     BL(0x8091A9DCu, hle_fn_2_1ADA70);
     R(4) = 0x80430000u;
@@ -4495,7 +4495,7 @@ static void mp_executeState_SelectCourse(GM_CTX) {
         gm_set_u8(sp + 31, (uint8_t)R(4));
         for (;;) {
             R(3) = R(24);
-            BL(0x8091ACF0u, PlayerEnterCheck__8dGameComFi_800B4710);
+            BL(0x8091ACF0u, hle_PlayerEnterCheck__8dGameComFi);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = gm_u32(R(25) + 0);
                 gm_set_u32(R(26) + 0, R(29));
@@ -4547,7 +4547,7 @@ static void mp_initializeState_ReturnTitleFinalConfirm(GM_CTX) {
     R(4) = 7;
     gm_set_u8(R(5) + 661, (uint8_t)R(0));
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019CA00(ctx, base); return;
+    hle_fn_8019CA00(ctx, base); return;
 }
 
 /* 0x8091ADB0: dScMulti_c::executeState_ReturnTitleFinalConfirm (its StateID's, sinit) */
@@ -4623,7 +4623,7 @@ static void mp_executeState_ReturnTitleFinalConfirm(GM_CTX) {
             return;
         }
         R(3) = 0;
-        BL(0x8091AECCu, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+        BL(0x8091AECCu, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
         if (CMPS(R(3), 0) == 0) {
             return;
         }
@@ -4669,7 +4669,7 @@ static void mp_executeState_ReturnTitleHitAnimrEndWait(GM_CTX) {
         R(3) = gm_u32(R(3) - 24708);
         BL(0x8091AF80u, hle_fn_800BB560);
         R(3) = 0;
-        BL(0x8091AF88u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x8091AF88u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(3) = 0x80430000u;
         R(0) = gm_u32(DINFO_C_MGAMEFLAG);
         R(0) = R(0) & 0x20u;
@@ -4712,19 +4712,19 @@ static void mp_doDelete(GM_CTX) {
     R(4) = 1;
     BL(0x8091B024u, hle_fn_2_1ADAD0);
     R(3) = 701;
-    BL(0x8091B02Cu, fn_8008F610);
+    BL(0x8091B02Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 739;
-    BL(0x8091B044u, fn_8008F610);
+    BL(0x8091B044u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091B05Cu, fn_8008F610);
+    BL(0x8091B05Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -4835,7 +4835,7 @@ static void mp_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x8091B254u, MakeScene_80007610);
+    BL(0x8091B254u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x8091B260u, hle_fn_2_1AD9B0);
@@ -5293,7 +5293,7 @@ static void rs_drawScene(GM_CTX) {
     BL(0x8091BAE0u, hle_DrawXlu__Fv);
     R(3) = 128;
     R(4) = 146;
-    BL(0x8091BAECu, fn_800067D0);
+    BL(0x8091BAECu, hle_fn_800067D0);
     R(3) = 0;
     R(4) = 3;
     BL(0x8091BAF8u, RenderEffects__Fii_80093F10);
@@ -5302,7 +5302,7 @@ static void rs_drawScene(GM_CTX) {
     BL(0x8091BB04u, RenderEffects__Fii_80093F10);
     R(3) = 146;
     R(4) = 255;
-    BL(0x8091BB10u, fn_800067D0);
+    BL(0x8091BB10u, hle_fn_800067D0);
     BL(0x8091BB14u, hle_ClearLayoutDrawList__Fv);
     R(3) = 1;
     BL(0x8091BB1Cu, hle_UnlinkScene__Fi);
@@ -5314,7 +5314,7 @@ static void rs_drawScene(GM_CTX) {
 static void rs_resReady(GM_CTX) {
     I2_FN(0x8091BB40u);
     R(3) = 712;
-    BL(0x8091BB54u, fn_8008F620);
+    BL(0x8091BB54u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
@@ -5325,7 +5325,7 @@ static void rs_resReady(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = 714;
-        BL(0x8091BB7Cu, fn_8008F620);
+        BL(0x8091BB7Cu, hle_fn_8008F620);
         if (CMPS(R(3), 1) == 0) {
             R(3) = 1;
             return;
@@ -5334,7 +5334,7 @@ static void rs_resReady(GM_CTX) {
         return;
     }
     R(3) = 713;
-    BL(0x8091BB94u, fn_8008F620);
+    BL(0x8091BB94u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
@@ -5345,7 +5345,7 @@ static void rs_resReady(GM_CTX) {
 /* 0x8091BBC0: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void rs_loadSound(GM_CTX) {
     I2_FN(0x8091BBC0u);
-    BL(0x8091BBD0u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091BBD0u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -5432,7 +5432,7 @@ static void rs_childrenReady(GM_CTX) {
 /* 0x8091BD60: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void rs_soundLoaded(GM_CTX) {
     I2_FN(0x8091BD60u);
-    BL(0x8091BD70u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x8091BD70u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -5515,7 +5515,7 @@ static void rs_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091BF18u, __dl__FPv_802B9280);
+            BL(0x8091BF18u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -5528,7 +5528,7 @@ static void rs_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091BF58u, __dl__FPv_802B9280);
+            BL(0x8091BF58u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -5549,7 +5549,7 @@ static void rs_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8091BFB4u, __dl__FPv_802B9280);
+            BL(0x8091BFB4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -5575,7 +5575,7 @@ static void rs_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x8091C018u, __dl__FPv_802B9280);
+        BL(0x8091C018u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -5621,13 +5621,13 @@ static void rs_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x8091C0ECu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091C0ECu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
     BL(0x8091C0FCu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x8091C104u, fn_8016F430);
+    BL(0x8091C104u, hle_fn_8016F430);
     R(3) = R(31);
     BL(0x8091C10Cu, hle_fn_2_1AED10);
     R(3) = 1;
@@ -5692,7 +5692,7 @@ static void rs_doDelete(GM_CTX) {
     NV_R(31, R(3));
     BL(0x8091C21Cu, hle_fn_2_1AED70);
     R(3) = 712;
-    BL(0x8091C224u, fn_8008F610);
+    BL(0x8091C224u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -5700,7 +5700,7 @@ static void rs_doDelete(GM_CTX) {
     R(0) = gm_u32(R(31) + 192);
     if (CMPS(R(0), 0) != 0) {
         R(3) = 713;
-        BL(0x8091C248u, fn_8008F610);
+        BL(0x8091C248u, hle_fn_8008F610);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -5711,7 +5711,7 @@ static void rs_doDelete(GM_CTX) {
     R(0) = gm_u32(R(31) + 196);
     if (CMPS(R(0), 0) != 0) {
         R(3) = 714;
-        BL(0x8091C274u, fn_8008F610);
+        BL(0x8091C274u, hle_fn_8008F610);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -5864,7 +5864,7 @@ static void rs_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x8091C4F4u, MakeScene_80007610);
+    BL(0x8091C4F4u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x8091C500u, hle_fn_2_1AEC50);
@@ -6261,25 +6261,25 @@ static void w9_drawScene(GM_CTX) {
 static void w9_stateIfBD08_dtor(GM_CTX) {
     I2_FN(0x8091CC80u);
     R(3) = 666;
-    BL(0x8091CC94u, fn_8008F620);
+    BL(0x8091CC94u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 689;
-    BL(0x8091CCACu, fn_8008F620);
+    BL(0x8091CCACu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 690;
-    BL(0x8091CCC4u, fn_8008F620);
+    BL(0x8091CCC4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091CCDCu, fn_8008F620);
+    BL(0x8091CCDCu, hle_fn_8008F620);
     R(0) = R(3) - 1;
     R(0) = cntlzw(R(0));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
@@ -6288,7 +6288,7 @@ static void w9_stateIfBD08_dtor(GM_CTX) {
 /* 0x8091CD00: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void w9_loadSound(GM_CTX) {
     I2_FN(0x8091CD00u);
-    BL(0x8091CD10u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091CD10u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -6362,7 +6362,7 @@ static void w9_arcsLoaded(GM_CTX) {
     R(3) = R(3) + 4;
     BL(0x8091CE7Cu, hle_EnsureAllArcsAreLoaded);
     if (CMPS(R(3), 0) == 0) {
-        BL(0x8091CE88u, isLoadedSceneSnd__6dAudioFv_8006A760);
+        BL(0x8091CE88u, hle_isLoadedSceneSnd__6dAudioFv);
         if (CMPS(R(3), 0) != 0) {
             R(3) = 1;
             return;
@@ -6449,7 +6449,7 @@ static void w9_childrenReady(GM_CTX) {
 /* 0x8091D000: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void w9_soundLoaded(GM_CTX) {
     I2_FN(0x8091D000u);
-    BL(0x8091D010u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x8091D010u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -6530,7 +6530,7 @@ static void w9_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091D1A8u, __dl__FPv_802B9280);
+            BL(0x8091D1A8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -6543,7 +6543,7 @@ static void w9_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091D1E8u, __dl__FPv_802B9280);
+            BL(0x8091D1E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -6564,7 +6564,7 @@ static void w9_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8091D244u, __dl__FPv_802B9280);
+            BL(0x8091D244u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -6590,7 +6590,7 @@ static void w9_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x8091D2A8u, __dl__FPv_802B9280);
+        BL(0x8091D2A8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -6636,13 +6636,13 @@ static void w9_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(29, R(3));
     R(3) = 0;
-    BL(0x8091D384u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091D384u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
     BL(0x8091D394u, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x8091D39Cu, fn_8016F430);
+    BL(0x8091D39Cu, hle_fn_8016F430);
     R(3) = R(29);
     BL(0x8091D3A4u, hle_fn_2_1B0720);
     R(3) = 0x80430000u;
@@ -6819,13 +6819,13 @@ static void w9_executeState_World9OnStageAnimeEndWait(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x8091D668u; ppc_call_indirect(ctx, base, ctx->ctr); }
         } else {
-            BL(0x8091D670u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+            BL(0x8091D670u, hle_GetInstance__Q24dHbm8Manage_cFv);
             R(0) = gm_u32(R(3) + 472);
             R(0) = R(0) | 0x20u;
             gm_set_u32(R(3) + 472, R(0));
-            BL(0x8091D680u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+            BL(0x8091D680u, hle_GetInstance__Q26dReset8Manage_cFv);
             R(4) = 1;
-            BL(0x8091D688u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+            BL(0x8091D688u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
             R(12) = gm_u32(R(31) + W9_STATE);
             R(3) = R(31) + W9_STATE;
             R(12) = gm_u32(R(12) + 24);
@@ -6922,13 +6922,13 @@ static void w9_executeState_SaveButtonSelect(GM_CTX) {
                     R(0) = gm_u32(R(3) + 644);
                     if (CMPS(R(0), 1) != 0) {
                         gm_set_u8(R(3) + 666, (uint8_t)R(4));
-                        BL(0x8091D804u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+                        BL(0x8091D804u, hle_GetInstance__Q24dHbm8Manage_cFv);
                         R(0) = gm_u32(R(3) + 472);
                         R(0) = R(0) | 0x20u;
                         gm_set_u32(R(3) + 472, R(0));
-                        BL(0x8091D814u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+                        BL(0x8091D814u, hle_GetInstance__Q26dReset8Manage_cFv);
                         R(4) = 1;
-                        BL(0x8091D81Cu, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+                        BL(0x8091D81Cu, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
                     }
                     R(12) = gm_u32(R(31) + W9_STATE);
                     R(3) = R(31) + W9_STATE;
@@ -6938,7 +6938,7 @@ static void w9_executeState_SaveButtonSelect(GM_CTX) {
                     { ctx->lr = 0x8091D838u; ppc_call_indirect(ctx, base, ctx->ctr); }
                 } else {
                     R(3) = 0;
-                    BL(0x8091D844u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+                    BL(0x8091D844u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
                     if (CMPS(R(3), 0) != 0) {
                         R(5) = gm_u32(R(31) + 192);
                         R(0) = 1;
@@ -7069,13 +7069,13 @@ static void w9_executeState_SaveEndWindowOnStage(GM_CTX) {
     R(4) = gm_u32(R(3) + 192);
     R(0) = gm_u8(R(4) + 663);
     if (CMPS(R(0), 0) == 0) {
-        BL(0x8091DA68u, GetInstance__Q24dHbm8Manage_cFv_80109340);
+        BL(0x8091DA68u, hle_GetInstance__Q24dHbm8Manage_cFv);
         R(0) = gm_u32(R(3) + 472);
         R(0) = R(0) & 0xFFFFFFDFu;
         gm_set_u32(R(3) + 472, R(0));
-        BL(0x8091DA78u, GetInstance__Q26dReset8Manage_cFv_80107F10);
+        BL(0x8091DA78u, hle_GetInstance__Q26dReset8Manage_cFv);
         R(4) = 0;
-        BL(0x8091DA80u, ActiveSaveWindow__Q26dReset8Manage_cFb_80108160);
+        BL(0x8091DA80u, hle_ActiveSaveWindow__Q26dReset8Manage_cFb);
         R(3) = 0x80430000u;
         R(4) = 2304;
         R(3) = gm_u32(R(3) - 23448);
@@ -7213,25 +7213,25 @@ static void w9_doDelete(GM_CTX) {
     NV_R(30, gm_u32(D_8042A038));
     BL(0x8091DC68u, hle_fn_2_1B0780);
     R(3) = 666;
-    BL(0x8091DC70u, fn_8008F610);
+    BL(0x8091DC70u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 689;
-    BL(0x8091DC88u, fn_8008F610);
+    BL(0x8091DC88u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 690;
-    BL(0x8091DCA0u, fn_8008F610);
+    BL(0x8091DCA0u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 704;
-    BL(0x8091DCB8u, fn_8008F610);
+    BL(0x8091DCB8u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -7363,7 +7363,7 @@ static void w9_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x8091DF04u, MakeScene_80007610);
+    BL(0x8091DF04u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x8091DF10u, hle_fn_2_1B0660);
@@ -8131,7 +8131,7 @@ static void ci_queueStage(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x8091ECB0: whether the stage's archives are in (EnsureAllArcsAreLoaded), then fn_800E52D0 (by use) */
+/* 0x8091ECB0: whether the stage's archives are in (EnsureAllArcsAreLoaded), then hle_fn_800E52D0 (by use) */
 static void ci_stageLoaded(GM_CTX) {
     I2_FN(0x8091ECB0u);
     R(3) = 0x80430000u;
@@ -8141,7 +8141,7 @@ static void ci_stageLoaded(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
     } else {
-        BL(0x8091ECE0u, fn_800E52D0);
+        BL(0x8091ECE0u, hle_fn_800E52D0);
         R(3) = 1;
     }
 }
@@ -8224,7 +8224,7 @@ static void ci_ctor(GM_CTX) {
     gm_set_u32(R(6) + 36, R(5));
     gm_set_u32(R(31) + 112, R(0));
     gm_set_u32(D_8042A1B4, R(31));
-    BL(0x8091EE78u, _Z8WpadShiti_8016F640);
+    BL(0x8091EE78u, hle__Z8WpadShiti);
     R(3) = R(31);
 }
 
@@ -8235,7 +8235,7 @@ static void ci_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091EEB8u, __dl__FPv_802B9280);
+            BL(0x8091EEB8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8248,7 +8248,7 @@ static void ci_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8091EEF8u, __dl__FPv_802B9280);
+            BL(0x8091EEF8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8269,7 +8269,7 @@ static void ci_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8091EF54u, __dl__FPv_802B9280);
+            BL(0x8091EF54u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -8295,7 +8295,7 @@ static void ci_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x8091EFB8u, __dl__FPv_802B9280);
+        BL(0x8091EFB8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -8360,7 +8360,7 @@ static void ci_create(GM_CTX) {
         if (CR_BIT(ctx, 2)) {
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 24536);
-            BL(0x8091F0DCu, fn_800DBEE0);
+            BL(0x8091F0DCu, hle_fn_800DBEE0);
         }
         R(3) = 0;
         BL(0x8091F0E4u, VIEnableDimming_801BE2F0);
@@ -8369,18 +8369,18 @@ static void ci_create(GM_CTX) {
     R(3) = gm_u8(R(4) + 14);
     R(5) = DSCSTAGE_C_MCDARCNAME;
     R(4) = gm_u8(R(4) + 15);
-    BL(0x8091F100u, fn_8008EC90);
+    BL(0x8091F100u, hle_fn_8008EC90);
     R(3) = 0x80430000u;
     R(4) = 0x80430000u;
     NV_R(30, 1);
     gm_set_u8(RESCUE_ON, (uint8_t)R(30));
     R(3) = gm_u32(R(3) - 24752);
-    BL(0x8091F118u, fn_800B5A60);
+    BL(0x8091F118u, hle_fn_800B5A60);
     R(3) = 0x80430000u;
     R(0) = 0;
     gm_set_u32(DSCSTAGE_C_M_MINIGAME, R(0));
     R(3) = 0;
-    BL(0x8091F12Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091F12Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
@@ -8577,7 +8577,7 @@ static void ci_freeStage(GM_CTX) {
         NV_R(28, R(28) + 1);
     }
     BL(0x8091F46Cu, hle_fn_80101CE0);
-    BL(0x8091F470u, fn_8008EBE0);
+    BL(0x8091F470u, hle_fn_8008EBE0);
     R(3) = 1;
 }
 
@@ -8745,7 +8745,7 @@ static void ci_executeState_replayResWaitProc(GM_CTX) {
                 R(4) = gm_u32(R(17) - 24020);
                 R(3) = R(22);
                 R(5) = sp + 8;
-                BL(0x8091F77Cu, fn_800DDEA0);
+                BL(0x8091F77Cu, hle_fn_800DDEA0);
                 if (CMPS(R(3), 0) == 0) {
                     R(11) = sp + 112;
                     return;
@@ -8780,10 +8780,10 @@ static void ci_executeState_replayResWaitProc(GM_CTX) {
         int skip_3 = 0;
         if (!skip_2) {
             R(3) = R(26);
-            BL(0x8091F7F8u, fn_800DDF00);
+            BL(0x8091F7F8u, hle_fn_800DDF00);
             if (CMPS(R(25), 0) == 0) {
                 R(3) = gm_u32(R(26) + 176);
-                BL(0x8091F808u, fn_800B2EB0);
+                BL(0x8091F808u, hle_fn_800B2EB0);
                 R(4) = gm_u8(R(26) + 205);
                 R(3) = gm_u32(R(28) - 24708);
                 R(0) = (uint32_t)-(int32_t)R(4);
@@ -8901,10 +8901,10 @@ static void ci_executeState_loadCourseProc(GM_CTX) {
     R(4) = 0x80370000u;
     NV_R(30, R(3));
     R(3) = gm_u32(MHEAP_GAMEHEAPS);
-    BL(0x8091F994u, fn_8008EB20);
+    BL(0x8091F994u, hle_fn_8008EB20);
     NV_R(31, 0x80430000u);
     R(3) = gm_u32(CD_P);
-    BL(0x8091F9A0u, fn_8008EC40);
+    BL(0x8091F9A0u, hle_fn_8008EC40);
     R(6) = gm_u32(R(31) - 24936);
     R(0) = gm_u32(R(6) + 44);
     if (CMPS(R(0), 0) == 0) {
@@ -8987,11 +8987,11 @@ static void ci_executeState_initSoundProc(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = rotl32(R(28), 28) & 0xFu;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x8091FB00u, FUN_8019d5b0__11SndSceneMgrFUc_8019D470);
-    BL(0x8091FB04u, fn_8006A250);
+    BL(0x8091FB00u, hle_FUN_8019d5b0__11SndSceneMgrFUc);
+    BL(0x8091FB04u, hle_fn_8006A250);
     R(4) = 0;
-    BL(0x8091FB0Cu, fn_8006A730);
-    BL(0x8091FB10u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x8091FB0Cu, hle_fn_8006A730);
+    BL(0x8091FB10u, hle_loadSceneSnd__6dAudioFv);
     NV_R(27, 0);
     NV_R(28, 0);
     NV_R(30, 0x80430000u);
@@ -9011,7 +9011,7 @@ static void ci_executeState_initSoundProc(GM_CTX) {
                     if (CMPU(R(25), R(0)) >= 0) break;
                     GM_LOOP();
                     R(3) = gm_u8(R(26) + 22);
-                    BL(0x8091FB5Cu, fn_8006A750);
+                    BL(0x8091FB5Cu, hle_fn_8006A750);
                     NV_R(26, R(26) + 24);
                     NV_R(25, R(25) + 1);
                 }
@@ -9335,7 +9335,7 @@ static void ci_executeState_createReplayHeapProc(GM_CTX) {
             R(4) = R(29) + 15740;
             BL(0x80920080u, hle_fn_801024A0);
             R(3) = sp + 8;
-            BL(0x80920088u, fn_8016B410);
+            BL(0x80920088u, hle_fn_8016B410);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(31) + R(27);
                 gm_set_u8(R(3) + 964, (uint8_t)R(30));
@@ -9355,7 +9355,7 @@ static void ci_executeState_createReplayHeapProc(GM_CTX) {
         R(7) = 0;
         BL(0x809200D4u, hle_fn_801024A0);
         R(3) = sp + 8;
-        BL(0x809200DCu, fn_8016B410);
+        BL(0x809200DCu, hle_fn_8016B410);
         R(4) = 0x80430000u;
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         R(0) = gm_u32(DINFO_C_MGAMEFLAG);
@@ -9908,7 +9908,7 @@ static void ci_executeState_DispEndCheck(GM_CTX) {
                 }
                 R(4) = gm_u32(R(31) + FB_PARAM);
                 R(3) = 0;
-                BL(0x809205E4u, fn_800E37D0);
+                BL(0x809205E4u, hle_fn_800E37D0);
             }
         }
     }
@@ -10539,19 +10539,19 @@ static void go_drawScene(GM_CTX) {
 static void go_resReady(GM_CTX) {
     I2_FN(0x809210E0u);
     R(3) = 722;
-    BL(0x809210F4u, fn_8008F620);
+    BL(0x809210F4u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 726;
-    BL(0x8092110Cu, fn_8008F620);
+    BL(0x8092110Cu, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
     }
     R(3) = 742;
-    BL(0x80921124u, fn_8008F620);
+    BL(0x80921124u, hle_fn_8008F620);
     if (CMPS(R(3), 1) != 0) {
         R(3) = 0;
         return;
@@ -10562,7 +10562,7 @@ static void go_resReady(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = 712;
-        BL(0x8092114Cu, fn_8008F620);
+        BL(0x8092114Cu, hle_fn_8008F620);
         if (CMPS(R(3), 1) != 0) {
             R(3) = 0;
             return;
@@ -10574,7 +10574,7 @@ static void go_resReady(GM_CTX) {
 /* 0x80921170: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void go_loadSound(GM_CTX) {
     I2_FN(0x80921170u);
-    BL(0x80921180u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x80921180u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
@@ -10651,7 +10651,7 @@ static void go_childrenLoaded(GM_CTX) {
 /* 0x809212B0: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void go_soundLoaded(GM_CTX) {
     I2_FN(0x809212B0u);
-    BL(0x809212C0u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x809212C0u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -10707,7 +10707,7 @@ static void go_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809213E8u, __dl__FPv_802B9280);
+            BL(0x809213E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -10720,7 +10720,7 @@ static void go_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80921428u, __dl__FPv_802B9280);
+            BL(0x80921428u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -10741,7 +10741,7 @@ static void go_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80921484u, __dl__FPv_802B9280);
+            BL(0x80921484u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -10767,7 +10767,7 @@ static void go_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x809214E8u, __dl__FPv_802B9280);
+        BL(0x809214E8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -10813,7 +10813,7 @@ static void go_create(GM_CTX) {
     gm_set_u32(sp + 8, R(0));
     BL(0x809215ACu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x809215B4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x809215B4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(5) = 0x80430000u;
     R(3) = 1;
     R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
@@ -10862,19 +10862,19 @@ static void go_clearDraw(GM_CTX) {
 static void go_doDelete(GM_CTX) {
     I2_FN(0x80921670u);
     R(3) = 722;
-    BL(0x80921684u, fn_8008F610);
+    BL(0x80921684u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 726;
-    BL(0x8092169Cu, fn_8008F610);
+    BL(0x8092169Cu, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = 742;
-    BL(0x809216B4u, fn_8008F610);
+    BL(0x809216B4u, hle_fn_8008F610);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -10885,7 +10885,7 @@ static void go_doDelete(GM_CTX) {
     CR0(ctx, R(0));
     if (CR_BIT(ctx, 2)) {
         R(3) = 712;
-        BL(0x809216DCu, fn_8008F610);
+        BL(0x809216DCu, hle_fn_8008F610);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -11593,7 +11593,7 @@ static void mv_arcsLoaded(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x80922280: the movie's children created (fn_800CD9C0 for profiles 395 / 394, fBase_c::createChild) (by use) */
+/* 0x80922280: the movie's children created (hle_fn_800CD9C0 for profiles 395 / 394, fBase_c::createChild) (by use) */
 static void mv_createChildren(GM_CTX) {
     I2_FN(0x80922280u);
     R(5) = 0;
@@ -11602,13 +11602,13 @@ static void mv_createChildren(GM_CTX) {
     NV_R(31, R(3));
     R(3) = 395;
     R(4) = R(31);
-    BL(0x809222ACu, fn_800CD9C0);
+    BL(0x809222ACu, hle_fn_800CD9C0);
     R(4) = R(31);
     R(3) = 394;
     R(5) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x809222C4u, fn_800CD9C0);
+    BL(0x809222C4u, hle_fn_800CD9C0);
     R(4) = R(31);
     R(3) = 745;
     R(5) = 0;
@@ -11670,14 +11670,14 @@ static void mv_loadEffects(GM_CTX) {
 /* 0x809223F0: the scene's sounds loaded (dAudio::loadSceneSnd) (by use) */
 static void mv_loadSound(GM_CTX) {
     I2_FN(0x809223F0u);
-    BL(0x80922400u, loadSceneSnd__6dAudioFv_8006A6F0);
+    BL(0x80922400u, hle_loadSceneSnd__6dAudioFv);
     R(3) = 1;
 }
 
 /* 0x80922420: whether the scene's sounds are in (dAudio::isLoadedSceneSnd) (by use) */
 static void mv_soundLoaded(GM_CTX) {
     I2_FN(0x80922420u);
-    BL(0x80922430u, isLoadedSceneSnd__6dAudioFv_8006A760);
+    BL(0x80922430u, hle_isLoadedSceneSnd__6dAudioFv);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -11712,7 +11712,7 @@ static void mv_ctor(GM_CTX) {
     R(4) = 1;
     R(5) = gm_u32(R(3) + 1468);
     R(3) = R(31);
-    BL(0x809224D4u, __ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer_80197300);
+    BL(0x809224D4u, hle___ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer);
     R(3) = MV_DATA_D3D0;
     gm_set_u32(R(31) + 0, R(3));
     R(3) = R(31) + 100;
@@ -11752,11 +11752,11 @@ static void mv_soundHandleDtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (!CR_BIT(ctx, 2)) {
-            BL(0x8092259Cu, DetachSound__Q34nw4r3snd11SoundHandleFv_8027A200);
+            BL(0x8092259Cu, hle_DetachSound__Q34nw4r3snd11SoundHandleFv);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809225ACu, __dl__FPv_802B9280);
+            BL(0x809225ACu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -11776,10 +11776,10 @@ static void mv_stateIfD3D0_dtor(GM_CTX) {
         BL(0x8092260Cu, __destroy_arr_802DCA98);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80922618u, __dt__15NMSndObjectBaseFv_80197380);
+        BL(0x80922618u, hle___dt__15NMSndObjectBaseFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80922628u, __dl__FPv_802B9280);
+            BL(0x80922628u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -11800,11 +11800,11 @@ static void mv_stateIfD3A0_dtor(GM_CTX) {
             BL(0x80922690u, __destroy_arr_802DCA98);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x8092269Cu, __dt__15NMSndObjectBaseFv_80197380);
+            BL(0x8092269Cu, hle___dt__15NMSndObjectBaseFv);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809226ACu, __dl__FPv_802B9280);
+            BL(0x809226ACu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -11829,12 +11829,12 @@ static void mv_sw_dtor(GM_CTX) {
             BL(0x80922714u, __destroy_arr_802DCA98);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x80922720u, __dt__15NMSndObjectBaseFv_80197380);
+            BL(0x80922720u, hle___dt__15NMSndObjectBaseFv);
         }
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80922730u, __dl__FPv_802B9280);
+        BL(0x80922730u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -11866,7 +11866,7 @@ static void mv_dtor(GM_CTX) {
                 BL(0x809227ACu, __destroy_arr_802DCA98);
                 R(3) = R(31);
                 R(4) = 0;
-                BL(0x809227B8u, __dt__15NMSndObjectBaseFv_80197380);
+                BL(0x809227B8u, hle___dt__15NMSndObjectBaseFv);
             }
         }
     }
@@ -11905,7 +11905,7 @@ static void mv_create(GM_CTX) {
     gm_set_u32(sp + 8, R(0));
     BL(0x80922850u, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x80922858u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80922858u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = R(31);
     BL(0x80922860u, hle_fn_2_1B5AD0);
     R(3) = 1;
@@ -11970,11 +11970,11 @@ static void mv_execute(GM_CTX) {
         R(0) = gm_u32(R(3) + 332);
         if (CMPS(R(0), 60) == 0) {
             R(3) = 1;
-            BL(0x80922984u, fn_800B5280);
+            BL(0x80922984u, hle_fn_800B5280);
         }
         R(0) = gm_u32(R(27) + 332);
         if (CMPS(R(0), 500) == 0) {
-            BL(0x80922994u, fn_800B52C0);
+            BL(0x80922994u, hle_fn_800B52C0);
         }
     }
     R(0) = gm_u32(R(27) + 408);
@@ -11992,19 +11992,19 @@ static void mv_execute(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = 3;
-                BL(0x809229D8u, fn_800B5280);
+                BL(0x809229D8u, hle_fn_800B5280);
             } else {
                 R(3) = 2;
-                BL(0x809229E4u, fn_800B5280);
+                BL(0x809229E4u, hle_fn_800B5280);
             }
         }
         R(0) = gm_u32(R(27) + 332);
         if (CMPS(R(0), 3400) == 0) {
-            BL(0x809229F4u, fn_800B52C0);
+            BL(0x809229F4u, hle_fn_800B52C0);
         }
     }
     R(3) = R(27) + 124;
-    BL(0x809229FCu, fn_800D8EA0);
+    BL(0x809229FCu, hle_fn_800D8EA0);
     R(0) = gm_u32(R(27) + 356);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     int skip_22 = 0;
@@ -12198,7 +12198,7 @@ static void mv_execute(GM_CTX) {
                                     R(3) = gm_u32(R(3) - 24568);
                                     R(4) = -1;
                                     R(6) = 0;
-                                    BL(0x80922C74u, fn_800D8E40);
+                                    BL(0x80922C74u, hle_fn_800D8E40);
                                 }
                             }
                             R(3) = gm_u32(R(27) + 352);
@@ -12275,7 +12275,7 @@ static void mv_execute(GM_CTX) {
                                     R(4) = gm_u32(R(4) + 8);
                                     R(3) = R(27) + 204;
                                     R(5) = 0;
-                                    BL(0x80922DA0u, fn_80199E90);
+                                    BL(0x80922DA0u, hle_fn_80199E90);
                                 }
                                 R(3) = gm_u32(R(27) + 348);
                                 if (CMPS(R(3), 500) <= 0) {
@@ -12345,14 +12345,14 @@ static void mv_execute(GM_CTX) {
                                             CR0(ctx, R(0));
                                             if (CR_BIT(ctx, 2)) {
                                                 R(3) = 0;
-                                                BL(0x80922E88u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                                                BL(0x80922E88u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                                                 R(3) = 4;
                                                 R(4) = 0;
                                                 R(5) = 0;
                                                 BL(0x80922E98u, hle_DoSceneChange__FUsUiUi);
                                             } else {
                                                 R(3) = 0;
-                                                BL(0x80922EA4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                                                BL(0x80922EA4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                                                 BL(0x80922EA8u, hle_fn_80102A40);
                                                 R(4) = R(3);
                                                 R(3) = 3;
@@ -12449,7 +12449,7 @@ static void mv_execute(GM_CTX) {
             R(5) = 1;
             BL(0x80922FA8u, hle_fn_800CE380);
             R(3) = 0;
-            BL(0x80922FB0u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+            BL(0x80922FB0u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
             BL(0x80922FB4u, hle_fn_80102A40);
             R(4) = R(3);
             R(3) = 3;
@@ -12646,7 +12646,7 @@ static void mv_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x809232B4u, MakeScene_80007610);
+    BL(0x809232B4u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 0;
     BL(0x809232C0u, hle_fn_2_1B5B40);
@@ -12817,7 +12817,7 @@ static void mv_sw_getState(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x80923570u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80923570u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }
@@ -12880,7 +12880,7 @@ static void mv_sw_getNewStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = R(30);
-        BL(0x80923650u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80923650u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = 0x80430000u;
         R(4) = R(28);
         R(3) = gm_u32(R(3) - 23416);
@@ -12995,7 +12995,7 @@ static void mv_sw_getStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x809237D0u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x809237D0u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }
@@ -13112,7 +13112,7 @@ static void mv_sw_getOldStateID(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = R(31);
-        BL(0x80923958u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80923958u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(27);
         R(11) = sp + 48;
         return;
@@ -13165,14 +13165,14 @@ static void rc_create(GM_CTX) {
     R(3) = DSCRESTARTCRSIN_C_M_STAR;
     R(0) = gm_u32(R(3) + 8);
     if (CMPS(R(0), 2) == 0) {
-        BL(0x80923A74u, initGame__8dGameComFv_800B2FB0);
+        BL(0x80923A74u, hle_initGame__8dGameComFv);
     }
     R(5) = 0x80430000u;
     R(3) = 0;
     R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
     R(0) = R(4) + 1;
     gm_set_u32(DWARNINGMANAGER_C_M_WARN, R(0));
-    BL(0x80923A8Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80923A8Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 1;
     BL(0x80923A94u, hle_fn_800E1F70);
     R(0) = 255;
@@ -13205,7 +13205,7 @@ static void rc_execute(GM_CTX) {
 static void rc_doDelete(GM_CTX) {
     I2_FN(0x80923B30u);
     R(3) = 30;
-    BL(0x80923B44u, AXSetAuxCReturnVolume_800E1F50);
+    BL(0x80923B44u, hle_AXSetAuxCReturnVolume);
     R(3) = 30;
     BL(0x80923B4Cu, hle_fn_800E1F60);
     R(3) = 1;

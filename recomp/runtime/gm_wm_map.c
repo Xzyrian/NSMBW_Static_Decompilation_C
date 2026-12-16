@@ -266,7 +266,7 @@ static void mp_findFlag(GM_CTX) {
     R(3) = -1;
 }
 
-/* 0x80100430: the number of routes (by use: fn_800F0F30 / fn_800DFCE0 on the map's model data) */
+/* 0x80100430: the number of routes (by use: fn_800F0F30 / hle_fn_800DFCE0 on the map's model data) */
 static void mp_routeCount(GM_CTX) {
     I2_FN(0x80100430u);
     NV_R(30, R(3));
@@ -285,7 +285,7 @@ static void mp_routeCount(GM_CTX) {
         R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
         R(3) = R(30) + R(0);
         R(3) = R(3) + WM_MAP_MDL_RES;
-        BL(0x80100480u, fn_800DFCE0);
+        BL(0x80100480u, hle_fn_800DFCE0);
     }
     R(3) = R(31);
 }
@@ -308,7 +308,7 @@ static void mp_routeFrom(GM_CTX) {
         R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
         R(3) = R(30) + R(0);
         R(3) = R(3) + WM_MAP_MDL_RES;
-        BL(0x801004FCu, fn_800DFCE0);
+        BL(0x801004FCu, hle_fn_800DFCE0);
         NV_R(31, R(31) - 1);
     }
 }

@@ -484,9 +484,6 @@ GM_HLE_VOID(fn_80160AE0, A(0), 12) { cLib_addCalcPos(GM_PASS, A(0), A(1), FA(0),
 GM_HLE_INT(fn_80160D10, A(0), 12) { GM_RET(cLib_chasePos(GM_PASS, A(0), A(1), FA(0))); }                          /* ::chasePos */
 GM_HLE_INT(targetAngleY__4cLibFRC7mVec3_cRC7mVec3_c, 0, 0) { GM_RET(cLib_targetAngleY(GM_PASS, A(0), A(1))); }    /* ::targetAngleY */
 GM_HLE_INT(fn_80160EA0, 0, 0) { GM_RET(cLib_targetAngleX(GM_PASS, A(0), A(1))); }                                 /* ::targetAngleX */
-GM_HLE(fn_80161060) { cM3d_calcInDivPos1(GM_PASS, A(0), A(1), A(2)); }                             /* cM3d_calcInDivPos1 */
-GM_HLE(fn_801610B0) { cM3d_calcInDivPos2(GM_PASS, A(0), A(1), A(2), FA(0)); }                      /* cM3d_calcInDivPos2 */
-GM_HLE(fn_80161120) { GM_RET(cM_rad2s(GM_PASS, FA(0))); }                                               /* cM::rad2s */
 GM_HLE_INT(fn_80161180, 0, 0) { U_GetAtanTable(GM_PASS); }                                                        /* U_GetAtanTable */
 GM_HLE_INT(fn_801611C0, 0, 0) { GM_RET(cM_atan2s(GM_PASS)); }                                                     /* cM::atan2s */
 GM_HLE_VOID(fn_80161380, RND_RANGE) { cM_initRnd(GM_PASS, A(0)); }                                               /* ::initRnd */

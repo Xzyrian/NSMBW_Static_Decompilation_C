@@ -245,7 +245,7 @@ static void en_initializeBase(GM_CTX) {
     }
     gm_set_u8(R(31) + EN_WALK, (uint8_t)R(30));
     R(3) = R(31); BL(0x800F76B8u, hle_fn_800F81F0);
-    R(3) = BS_SIZE; BL(0x800F76C0u, __nw__FUl_802B9210);
+    R(3) = BS_SIZE; BL(0x800F76C0u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {                   /* dWmBgmSync_c() */
         R(4) = BS_VTABLE; R(0) = 0;
         gm_set_u32(R(3), R(4)); gm_set_u32(R(3) + BS_04, R(0)); gm_set_u32(R(3) + BS_08, R(0));
@@ -434,7 +434,7 @@ static void en_doWalk(GM_CTX) {
             }
             R(3) = R(31); VCALL(0x800F7E60u, VT_WALK_ANM_RATE);
             R(3) = R(31); VCALL(0x800F7E74u, VT_SET_WALK_ANM);
-            R(3) = R(31); BL(0x800F7E7Cu, fn_8006CC00);
+            R(3) = R(31); BL(0x800F7E7Cu, hle_fn_8006CC00);
             R(3) = R(31); BL(0x800F7E84u, hle_UpdateObjectPosBasedOnSpeedValues_real);
             R(3) = R(31); R(4) = R(31) + EN_PREV_POINT; R(5) = R(31) + EN_NEXT_POINT; R(6) = 0xFFFFFFFFu;
             BL(0x800F7E98u, hle_fn_800F6CD0);
@@ -828,10 +828,10 @@ static void en_IsNeedChasePlayer(GM_CTX) {
    rate, while wait-walking */
 static void en_IsRandomWalk(GM_CTX) {
     I2_FN(0x800F8D00u);
-    NV_R(29, R(3)); R(3) = RND_MAX; BL(0x800F8D24u, rndInt__8dGameComFUl_800B2EE0);
+    NV_R(29, R(3)); R(3) = RND_MAX; BL(0x800F8D24u, hle_rndInt__8dGameComFUl);
     NV_R(31, R(3)); NV_R(30, 0);
     while (CMPS(R(31), 0) >= 0) {
-        GM_LOOP(); R(3) = RND_MAX; BL(0x800F8D38u, rndInt__8dGameComFUl_800B2EE0); NV_R(30, R(3)); NV_R(31, R(31) - 1);
+        GM_LOOP(); R(3) = RND_MAX; BL(0x800F8D38u, hle_rndInt__8dGameComFUl); NV_R(30, R(3)); NV_R(31, R(31) - 1);
     }
     R(0) = gm_u32(R(29) + EN_PROC); NV_R(31, 0);
     if (CMPS(R(0), PROC_WAIT_WALK) == 0) {

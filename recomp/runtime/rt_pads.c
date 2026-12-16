@@ -278,6 +278,7 @@ static void pads_main(void *unused) {
 }
 void pads_start(void) {                                  /* (at start, on the game thread) */
     bind_load();
+    if (plat_hidden()) return;                           /* (a test run on the user's PC: tools/ab_local) */
     if (!rt_setting("controllers", 1)) { rt_log("pads", "controllers: off (settings.ini controllers = 0)"); return; }
     deadzone = rt_setting("controller_deadzone", 45); if (deadzone < 5) deadzone = 5; if (deadzone > 95) deadzone = 95;
     in_background = rt_setting("controller_background", 0); rumble_on = rt_setting("controller_rumble", 1);

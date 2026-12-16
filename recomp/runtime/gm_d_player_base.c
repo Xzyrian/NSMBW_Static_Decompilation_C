@@ -281,11 +281,11 @@ static void pb_fstateFct_dispose(GM_CTX, gptr pp) { R(0) = 0; gm_set_u32(pp, 0);
 static void pb_create(GM_CTX, gptr self) {
     I2_FN(0x80046A50u);
     NV_R(31, self);
-    R(3) = self + PL_KEY; BL(0x80046A6Cu, fn_8005E030);                  /* (mKey.init()) */
+    R(3) = self + PL_KEY; BL(0x80046A6Cu, hle_fn_8005E030);                  /* (mKey.init()) */
     R(0) = gm_u32(GAME_MODE);
     if (CMPS(R(0), 2) == 0) {                                            /* (the title: STATUS_FORCE_RIGHT) */
         R(3) = self + PL_KEY; R(4) = 8;
-        BL(0x80046A84u, setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags_8005E3B0);
+        BL(0x80046A84u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
     }
     VCALL(0x80046A98u, self, VT_SET_Z_POSITION);
     R(3) = 1;
@@ -361,7 +361,7 @@ static void pb_finalizeState_WaitJump(GM_CTX, gptr self) {
     I2_FN(0x8004B090u);
     NV_R(31, self);
     CLEARFLAG(0x8004B0ACu, STATUS_WAIT_JUMP);
-    R(3) = self + PL_KEY; R(4) = 4; BL(0x8004B0B8u, fn_8005E460);       /* (mKey.offStatus(STATUS_FORCE_NO_JUMP)) */
+    R(3) = self + PL_KEY; R(4) = 4; BL(0x8004B0B8u, hle_fn_8005E460);       /* (mKey.offStatus(STATUS_FORCE_NO_JUMP)) */
 }
 /* endDemoInDokan (also finalizeState_DemoInDokanU) */
 static void pb_endDemoInDokan(GM_CTX, gptr self) {
@@ -379,7 +379,7 @@ static void pb_demo_dokan_move_y(GM_CTX, gptr self) {
     R(3) = self + PL_POS_Y;
     FS(1, F(0) + F(2));
     ctx->f[2].u = ctx->f[3].u;
-    fn_8015F470(ctx, base);
+    hle_fn_8015F470(ctx, base);
 }
 /* initializeState_DemoGoal: initDemoGoalBase (virtual, a tail call) */
 static void pb_initializeState_DemoGoal(GM_CTX, gptr self) {
@@ -488,7 +488,7 @@ static void pb_isSlipSaka(GM_CTX, gptr self) {
     NV_R(31, self);
     BL(0x8004B1D8u, hle_fn_8004B1A0);
     if (CMPS(R(3), 0) == 0) { R(3) = 0; return; }
-    R(3) = self + PL_BC; BL(0x8004B1E8u, getFootAttr__5dBc_cFv_80070720);
+    R(3) = self + PL_BC; BL(0x8004B1E8u, hle_getFootAttr__5dBc_cFv);
     R(0) = R(3) & 0xFFFFu;
     R(3) = CMPU(R(0), 10) != 0;
 }
@@ -512,7 +512,7 @@ static void pb_getSlipMaxSpeedF(GM_CTX, gptr self) {
     NV_R(31, self);
     BL(0x8004B478u, hle_fn_8004B1A0);
     if (CMPS(R(3), 0) == 0) { LDF(1, F_ZERO); return; }
-    R(3) = self + PL_BC; BL(0x8004B488u, getSakaDir__5dBc_cFv_800707E0);
+    R(3) = self + PL_BC; BL(0x8004B488u, hle_getSakaDir__5dBc_cFv);
     R(0) = X4(R(3)); R(3) = DIR_SPEED;
     LDF(1, R(3) + R(0)); LDF(0, F_FOUR);
     FS(1, F(0) * F(1));
@@ -521,9 +521,9 @@ static void pb_getSlipMaxSpeedF(GM_CTX, gptr self) {
 static void pb_getSakaTable(GM_CTX, gptr self, uint32_t fn, uint32_t ra1, uint32_t ra2, uint32_t table) {
     I2_FN(fn); /* FNADDR 0x8004B4C0 0x8004B520 0x8004B580 */
     NV_R(30, self);
-    R(3) = self + PL_BC; BL(ra1, getSakaUpDown__5dBc_cFUc_80070820);   /* (r4: the direction, passed on) */
+    R(3) = self + PL_BC; BL(ra1, hle_getSakaUpDown__5dBc_cFUc);   /* (r4: the direction, passed on) */
     NV_R(31, X4(R(3)));
-    R(3) = self + PL_BC; BL(ra2, getSakaType__5dBc_cFv_80070760);
+    R(3) = self + PL_BC; BL(ra2, hle_getSakaType__5dBc_cFv);
     R(0) = (uint32_t)((int32_t)R(3) * 12); R(3) = table;
     R(0) = R(31) + R(0);
     LDF(1, R(3) + R(0));
@@ -862,7 +862,7 @@ static void pb_fadeOutTurnEffect(GM_CTX, gptr self) {
 static void pb_startQuakeShock(GM_CTX, gptr self, uint32_t type) {
     R(5) = self; R(3) = gm_u32(QUAKE_P); R(0) = gm_u8(self + PL_PLAYER_NO);
     R(5) = type; R(6) = 0; R(7) = 0; R(4) = (uint32_t)(int8_t)R(0);
-    shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0(ctx, base);
+    hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib(ctx, base);
 }
 /* startPatternRumble(pattern): the player's remote, if its rumble is on */
 static void pb_startPatternRumble(GM_CTX, gptr self) {
@@ -875,7 +875,7 @@ static void pb_startPatternRumble(GM_CTX, gptr self) {
     R(3) = RUMBLE_CORES;
     R(5) = 0; R(0) = X4(R(0)); R(6) = 0;
     R(3) = gm_u32(R(3) + R(0));
-    startPatternRumble__Q23EGG14CoreControllerFPCcib_802BC980(ctx, base);
+    hle_startPatternRumble__Q23EGG14CoreControllerFPCcib(ctx, base);
 }
 
 /* ================================================================== sounds */
@@ -897,7 +897,7 @@ static void pb_startPlayerVoice(GM_CTX, gptr self) {
     BL(0x80058074u, hle_fn_80057E00);
     if (CMPS(R(3), 0) != 0) return;
     R(4) = R(31); R(3) = self + PL_SND_OBJ; R(5) = 0;
-    BL(0x8005808Cu, fn_8019AAB0__11SndObjctPlyFUli_8019A970);
+    BL(0x8005808Cu, hle_fn_8019AAB0__11SndObjctPlyFUli);
 }
 /* startFootSoundPlayer(id): with |mSpeedF| */
 static void pb_startFootSoundPlayer(GM_CTX, gptr self) {
@@ -908,7 +908,7 @@ static void pb_startFootSoundPlayer(GM_CTX, gptr self) {
     LDF(0, self + PL_SPEED_F);
     R(4) = R(31); R(3) = self + PL_SND_OBJ; R(5) = 0;
     ctx->f[0].u &= ~0x8000000000000000ull; ctx->f[1].d = frsp(F(0));
-    BL(0x80058158u, startFootSound__11SndObjctPlyFUlfUl_8019A6D0);
+    BL(0x80058158u, hle_startFootSound__11SndObjctPlyFUlfUl);
 }
 /* NMSndObject<4>::SoundHandlePrm: the constructor / destructor __construct_array runs for the
    sound object's six handles (a SoundHandle and a float 1.0f) */
@@ -921,8 +921,8 @@ static void pb_soundHandlePrm_dt(GM_CTX, gptr h, uint32_t del) {
     CMPS(h, 0);
     NV_R(31, del); NV_R(30, h);
     if (h) {
-        BL(0x800464BCu, DetachSound__Q34nw4r3snd11SoundHandleFv_8027A200);
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800464CCu, __dl__FPv_802B9280); }
+        BL(0x800464BCu, hle_DetachSound__Q34nw4r3snd11SoundHandleFv);
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800464CCu, hle___dl__FPv); }
     }
     R(3) = R(30);
 }
@@ -1102,10 +1102,10 @@ PB_VOID(PlayPlayerSound, PB_MEM)                { pb_sound(GM_PASS, SELF, 0x8005
 PB_VOID(fn_80057F60, PB_MEM)                    { pb_sound(GM_PASS, SELF, 0x80057F60u, 0x80057F84u, SO_HOLD_SOUND, 0x80057FA8u); }
 PB_VOID(fn_80058050, PB_MEM)                    { pb_startPlayerVoice(GM_PASS, SELF); }
 PB_VOID(fn_80058110, PB_MEM)                    { pb_startFootSoundPlayer(GM_PASS, SELF); }
-PB_INT (fn_80057ED0, SELF, 0x100)               { startSound__11SndObjctPlyFUlUl_80199FB0(ctx, base); }
-PB_INT (fn_80057F50, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); startSound__11SndObjctPlyFUlsUl_8019A1F0(ctx, base); }
-PB_INT (fn_80057FC0, SELF, 0x100)               { holdSound__11SndObjctPlyFUlUl_8019A0A0(ctx, base); }
-PB_INT (fn_80058040, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); holdSound__11SndObjctPlyFUlsUl_8019A310(ctx, base); }
+PB_INT (fn_80057ED0, SELF, 0x100)               { hle_startSound__11SndObjctPlyFUlUl(ctx, base); }
+PB_INT (fn_80057F50, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); hle_startSound__11SndObjctPlyFUlsUl(ctx, base); }
+PB_INT (fn_80057FC0, SELF, 0x100)               { hle_holdSound__11SndObjctPlyFUlUl(ctx, base); }
+PB_INT (fn_80058040, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); hle_holdSound__11SndObjctPlyFUlsUl(ctx, base); }
 PB_VOID(fn_80046470, SELF, 8)                   { pb_soundHandlePrm_ct(GM_PASS, SELF); }
 PB_INT (fn_80046490, SELF, 8)                   { pb_soundHandlePrm_dt(GM_PASS, SELF, A(1)); }
 
@@ -1400,7 +1400,7 @@ static void pb_changeState(GM_CTX, gptr self) {
 static void pb_setCrouchJump(GM_CTX, gptr self) {
     I2_FN(0x80047B70u);
     NV_R(31, self);
-    R(3) = self + PL_KEY; BL(0x80047B8Cu, fn_8005E6F0);                     /* (mKey.triggerJump()) */
+    R(3) = self + PL_KEY; BL(0x80047B8Cu, hle_fn_8005E6F0);                     /* (mKey.triggerJump()) */
     if (CMPS(R(3), 0) == 0) { R(3) = 0; return; }
     CHANGE_STATE(0x80047BB4u, STATE_SIT_JUMP, 0);
     R(3) = 1;
@@ -1515,7 +1515,7 @@ static void pb_setHipAttack_StandNormalEnd(GM_CTX, gptr self) {
 static void pb_HipAction_Ground(GM_CTX, gptr self) {
     I2_FN(0x800494D0u);
     NV_R(31, self);
-    R(3) = self + PL_KEY; BL(0x800494ECu, fn_8005E500);                     /* (mKey.buttonDown()) */
+    R(3) = self + PL_KEY; BL(0x800494ECu, hle_fn_8005E500);                     /* (mKey.buttonDown()) */
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u32(self + PL_NOW_BG_CROSS1) & 1u; CR0(ctx, R(0));
         if (!R(0)) { CHANGE_STATE(0x80049520u, STATE_FALL2, 0); return; }
@@ -1637,7 +1637,7 @@ static void pb_setJumpGravity(GM_CTX, gptr self) {
     NV_R(31, self);
     R(0) = gm_u32(self + PL_NO_GRAVITY_TIMER);
     if (CMPS(R(0), 0) != 0) { LDF(0, F_ZERO); STF(self + PL_ACCEL_Y, 0); return; }
-    R(3) = self + PL_KEY; BL(0x8004C524u, fn_8005E740);                     /* (mKey.buttonJump()) */
+    R(3) = self + PL_KEY; BL(0x8004C524u, hle_fn_8005E740);                     /* (mKey.buttonJump()) */
     if (CMPS(R(3), 0) != 0) { R(3) = self; BL(0x8004C534u, hle_fn_8004C560); }    /* (setButtonJumpGravity) */
     else { R(3) = self; BL(0x8004C540u, hle_fn_8004C620); }                   /* (setNormalJumpGravity) */
 }
@@ -1818,7 +1818,7 @@ static void pb_demo_dokan_move_x(GM_CTX, gptr self) {
     I2_FN(0x8004F1C0u);
     ctx->f[0].u = ctx->f[1].u; ctx->f[31].u = ctx->f[2].u; ctx->f[2].u = ctx->f[0].u; NV_R(31, self);
     LDF(1, self + PL_WARP_POS_X); R(3) = self + PL_POS_X;
-    BL(0x8004F1F4u, fn_8015F470);                                          /* (sLib::chase) */
+    BL(0x8004F1F4u, hle_fn_8015F470);                                          /* (sLib::chase) */
     LDF(1, self + PL_POS_X); LDF(0, self + PL_WARP_POS_X);
     FS(0, F(1) - F(0));
     ctx->f[0].u &= ~SIGN64; ctx->f[0].d = frsp(F(0));
@@ -1963,7 +1963,7 @@ static void pb_initStampReduction(GM_CTX, gptr self) {
     R(3) = self; R(4) = 52; R(5) = 0; VCALL(0x8005403Cu, self, VT_PLAY_VOICE);   /* (VOICE_STOMPED) */
     R(0) = gm_u8(self + PL_PLAYER_NO); R(5) = 7; R(3) = gm_u32(QUAKE_P); R(6) = 0;
     R(4) = (uint32_t)(int8_t)R(0); R(7) = 0;
-    BL(0x80054058u, shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib_800D8BB0);
+    BL(0x80054058u, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
 }
 
 /* ================================================================== background-check bookkeeping */

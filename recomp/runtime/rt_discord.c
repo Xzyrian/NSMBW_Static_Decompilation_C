@@ -206,7 +206,8 @@ static void build(char *details, int dn, char *state, int sn, int *party) {
 
 void discord_frame(void) {
     if (enabled < 0) {
-        enabled = GAME_DISCORD_ID[0] && rt_setting("discord_presence", 1);
+        { const char *hid = getenv("RT_HIDDEN");                 /* (a test run: tools/ab_local) */
+          enabled = GAME_DISCORD_ID[0] && rt_setting("discord_presence", 1) && !(hid && *hid && *hid != '0'); }
         if (!GAME_DISCORD_ID[0]) rt_log("discord", "rich presence off in this build (no discord_app_id.txt)");
         else if (!enabled) rt_log("discord", "rich presence off (settings.ini discord_presence = 0)");
     }

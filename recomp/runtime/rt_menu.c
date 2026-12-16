@@ -446,9 +446,10 @@ static void set_speed(int i, float target) {
 }
 /* dGameKey_c::read: the title players read their (demo) remotes; holding 1 makes them run */
 static int run_key;
+void gm_sys_gamekey_read(ppc_context *ctx, uint8_t *base);
 void hle_read__10dGameKey_cFv(ppc_context *ctx, uint8_t *base) {
     uint32_t self = ctx->r[3];
-    orig_read__10dGameKey_cFv(ctx, base);
+    gm_sys_gamekey_read(ctx, base);                          /* (gm_d_sys.c: the native under this hook) */
     input_trace_read();
     if (run_key && cam_held()) for (int i = 0; i < RT_PLAYERS; i++) { uint32_t c = R32(self + 4 + 4 * i); if (c && !(cam_mode == CAM_RUNIN && runin_done[i])) W32(c + 8, R32(c + 8) | 0x200); }
 }

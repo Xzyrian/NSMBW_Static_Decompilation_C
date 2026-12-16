@@ -208,7 +208,7 @@ static void da_initJumpBase(GM_CTX) {
 /* 0x800F6390 procJumpBase(): a frame of the jump; at the target when passing its height going down */
 static void da_procJumpBase(GM_CTX) {
     I2_FN(0x800F6390u);
-    NV_R(31, R(3)); BL(0x800F63A8u, fn_8006CC00);
+    NV_R(31, R(3)); BL(0x800F63A8u, hle_fn_8006CC00);
     R(3) = R(31); BL(0x800F63B0u, hle_UpdateObjectPosBasedOnSpeedValues_real);
     LFS(0, R(31) + AC_LAST_POS + V_Y); LFS(1, R(31) + DA_TARGET + V_Y);
     cr_fcmp(ctx, 0, F(0), F(1)); CR_SETBIT(ctx, 2, CR_BIT(ctx, 1) | CR_BIT(ctx, 2));
@@ -316,7 +316,7 @@ static void da_CreateShadowModel(GM_CTX) {
     BL(0x800F6780u, hle_GetResMdl__Q34nw4r3g3d7ResFileCFPCc);
     gm_set_u32(sp + 8, R(3)); R(3) = R(28) + DA_MODEL; R(4) = sp + 8; R(5) = R(28) + DA_HEAP; R(6) = HEAP_ALIGN; R(7) = 1; R(8) = 0;
     BL(0x800F67A0u, hle_fn_8016A3A0);
-    R(3) = SV_MDL_SIZE; BL(0x800F67A8u, __nw__FUl_802B9210);
+    R(3) = SV_MDL_SIZE; BL(0x800F67A8u, hle___nw__FUl);
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
     if (!none) { BL(0x800F67B8u, hle___ct__Q23m3d9scnLeaf_cFv); R(3) = SV_MDL_VT; gm_set_u32(R(31), R(3)); }

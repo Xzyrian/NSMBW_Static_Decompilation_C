@@ -178,7 +178,7 @@ static void ms_build(GM_CTX) {
 static void ms_ctor(GM_CTX) {
     I2_FN(0x807904C0u);
     NV_R(30, R(3));
-    BL(0x807904DCu, __ct__7dBase_cFv_8006C420);
+    BL(0x807904DCu, hle___ct__7dBase_cFv);
     R(3) = R(30) + MS_LAYOUT;
     R(4) = MS_VTABLE;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -212,7 +212,7 @@ static void ms_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80790598u, __dl__FPv_802B9280);
+            BL(0x80790598u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -225,7 +225,7 @@ static void ms_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x807905D8u, __dl__FPv_802B9280);
+            BL(0x807905D8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -246,7 +246,7 @@ static void ms_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80790634u, __dl__FPv_802B9280);
+            BL(0x80790634u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -272,7 +272,7 @@ static void ms_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80790698u, __dl__FPv_802B9280);
+        BL(0x80790698u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -304,7 +304,7 @@ static void ms_dtor(GM_CTX) {
     BL(0x8079070Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80790718u, __dt__7dBase_cFv_8006C490);
+    BL(0x80790718u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x80790728u, hle__Z17FreeFromGameHeap1Pv);
@@ -398,7 +398,7 @@ static void ms_initLayout(GM_CTX) {
         R(7) = 6;
         BL(0x807908D0u, hle_setLangStrings__Q23m2d13EmbedLayout_cFPPCcPCiii);
         R(3) = R(30) + MS_LAYOUT;
-        BL(0x807908D8u, CBGetBytesAvailableForRead_80007220);
+        BL(0x807908D8u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 584, R(3));
         R(3) = R(30) + MS_LAYOUT;
         R(4) = R(31) + 392;
@@ -423,7 +423,7 @@ static void ms_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x80790948u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x80790948u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
         return;
@@ -673,7 +673,7 @@ static void ms_initializeState_SelectWait(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 588);
-    SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0(ctx, base); return;
+    hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
 /* 0x80790D70: dModeSelect_c::executeState_SelectWait (its StateID's, sinit) */
@@ -1247,7 +1247,7 @@ static void pa_build(GM_CTX) {
 static void pa_ctor(GM_CTX) {
     I2_FN(0x80791760u);
     NV_R(30, R(3));
-    BL(0x8079177Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x8079177Cu, hle___ct__7dBase_cFv);
     R(3) = PA_VTABLE;
     R(10) = PA_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
@@ -1281,7 +1281,7 @@ static void pa_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80791838u, __dl__FPv_802B9280);
+            BL(0x80791838u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -1294,7 +1294,7 @@ static void pa_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80791878u, __dl__FPv_802B9280);
+            BL(0x80791878u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -1315,7 +1315,7 @@ static void pa_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807918D4u, __dl__FPv_802B9280);
+            BL(0x807918D4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -1341,7 +1341,7 @@ static void pa_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80791938u, __dl__FPv_802B9280);
+        BL(0x80791938u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -1373,7 +1373,7 @@ static void pa_dtor(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 0;
-    BL(0x807919B8u, __dt__7dBase_cFv_8006C490);
+    BL(0x807919B8u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x807919C8u, hle__Z17FreeFromGameHeap1Pv);
@@ -1458,7 +1458,7 @@ static void pa_initLayout(GM_CTX) {
         R(5) = PA_RO_45C8;
         BL(0x80791B44u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + PA_LAYOUT;
-        BL(0x80791B4Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80791B4Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + PA_LAYOUT;
         R(4) = R(31) + 248;
@@ -2378,7 +2378,7 @@ static void pb_build(GM_CTX) {
 static void pb_ctor(GM_CTX) {
     I2_FN(0x80792B70u);
     NV_R(30, R(3));
-    BL(0x80792B8Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x80792B8Cu, hle___ct__7dBase_cFv);
     R(3) = PB_VTABLE;
     R(10) = PB_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
@@ -2412,7 +2412,7 @@ static void pb_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80792C48u, __dl__FPv_802B9280);
+            BL(0x80792C48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2425,7 +2425,7 @@ static void pb_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80792C88u, __dl__FPv_802B9280);
+            BL(0x80792C88u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2446,7 +2446,7 @@ static void pb_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80792CE4u, __dl__FPv_802B9280);
+            BL(0x80792CE4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2472,7 +2472,7 @@ static void pb_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80792D48u, __dl__FPv_802B9280);
+        BL(0x80792D48u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -2504,7 +2504,7 @@ static void pb_dtor(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80792DC8u, __dt__7dBase_cFv_8006C490);
+    BL(0x80792DC8u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x80792DD8u, hle__Z17FreeFromGameHeap1Pv);
@@ -2575,7 +2575,7 @@ static void pb_initLayout(GM_CTX) {
         R(5) = PB_RO_45F0;
         BL(0x80792F24u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + PB_LAYOUT;
-        BL(0x80792F2Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80792F2Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + PB_LAYOUT;
         R(4) = R(31) + 304;
@@ -2647,7 +2647,7 @@ static void pb_dispStarCoins(GM_CTX) {
     R(4) = PB_DATA_82C0;
     R(6) = 1;
     R(3) = R(3) + 648;
-    LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60(ctx, base); return;
+    hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb(ctx, base); return;
 }
 
 /* 0x80793050: dModelPlayBase_c::preExecute (vtable 0x809482E0 + 0x24) */
@@ -2762,7 +2762,7 @@ static void pb_effectCoinVanish(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80793220u, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+    BL(0x80793220u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(5) = sp + 8;
     R(3) = PB_DATA_82C4;
     R(4) = 0;
@@ -3492,7 +3492,7 @@ static void pd_build(GM_CTX) {
 static void pd_ctor(GM_CTX) {
     I2_FN(0x80793ED0u);
     NV_R(30, R(3));
-    BL(0x80793EECu, __ct__7dBase_cFv_8006C420);
+    BL(0x80793EECu, hle___ct__7dBase_cFv);
     R(3) = PD_VTABLE;
     R(10) = PD_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
@@ -3526,7 +3526,7 @@ static void pd_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80793FA8u, __dl__FPv_802B9280);
+            BL(0x80793FA8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -3539,7 +3539,7 @@ static void pd_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80793FE8u, __dl__FPv_802B9280);
+            BL(0x80793FE8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -3560,7 +3560,7 @@ static void pd_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80794044u, __dl__FPv_802B9280);
+            BL(0x80794044u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -3586,7 +3586,7 @@ static void pd_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x807940A8u, __dl__FPv_802B9280);
+        BL(0x807940A8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -3618,7 +3618,7 @@ static void pd_dtor(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80794128u, __dt__7dBase_cFv_8006C490);
+    BL(0x80794128u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x80794138u, hle__Z17FreeFromGameHeap1Pv);
@@ -3704,7 +3704,7 @@ static void pd_initLayout(GM_CTX) {
         R(5) = PD_RO_4620;
         BL(0x807942B8u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + PD_LAYOUT;
-        BL(0x807942C0u, CBGetBytesAvailableForRead_80007220);
+        BL(0x807942C0u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + PD_LAYOUT;
         R(4) = R(31) + 352;
@@ -3824,7 +3824,7 @@ static void pd_setTexts(GM_CTX) {
     R(5) = 1;
     gm_set_u32(sp + 8, R(0));
     R(4) = gm_u32(R(30) + 592);
-    BL(0x807944C0u, InsertIntIntoTextBox1_800B3BE0);
+    BL(0x807944C0u, hle_InsertIntIntoTextBox1);
     R(0) = gm_u32(R(30) + 652);
     if (CMPS(R(0), 19) <= 0) {
         R(4) = gm_u32(R(30) + 596);
@@ -3903,7 +3903,7 @@ static void pd_setTexts(GM_CTX) {
     R(3) = R(30) + 644;
     R(6) = 1;
     R(4) = PD_DATA_88C0;
-    BL(0x80794600u, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+    BL(0x80794600u, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
     R(0) = gm_u32(R(30) + 660);
     if (CMPS(R(0), 0) == 0) {
         R(3) = gm_u32(R(30) + 580);
@@ -4016,7 +4016,7 @@ static void pd_effectOpen(GM_CTX) {
         STFS(sp + 8, 2);
         STFS(sp + 12, 1);
         STFS(sp + 16, 0);
-        BL(0x807947ECu, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+        BL(0x807947ECu, hle_GetPosForLayoutEffect__FP7Point3db);
         R(5) = sp + 8;
         R(3) = PD_DATA_88C8;
         R(4) = 0;
@@ -4066,7 +4066,7 @@ static void pd_effectCoinKira(GM_CTX) {
         STFS(sp + 8, 2);
         STFS(sp + 12, 1);
         STFS(sp + 16, 0);
-        BL(0x807948CCu, GetPosForLayoutEffect__FP7Point3db_800B37E0);
+        BL(0x807948CCu, hle_GetPosForLayoutEffect__FP7Point3db);
         R(5) = sp + 8;
         R(3) = PD_DATA_88D8;
         R(4) = 0;
@@ -4458,7 +4458,7 @@ static void pg_build(GM_CTX) {
 static void pg_ctor(GM_CTX) {
     I2_FN(0x80795000u);
     NV_R(31, R(3));
-    BL(0x80795018u, __ct__7dBase_cFv_8006C420);
+    BL(0x80795018u, hle___ct__7dBase_cFv);
     R(3) = R(31) + PG_LAYOUT;
     R(4) = PG_VTABLE;
     gm_set_u32(R(31) + FB_VTABLE, R(4));
@@ -4480,7 +4480,7 @@ static void pg_dtor(GM_CTX) {
         BL(0x80795080u, hle___dt__Q23m2d13EmbedLayout_cFv);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x8079508Cu, __dt__7dBase_cFv_8006C490);
+        BL(0x8079508Cu, hle___dt__7dBase_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x8079509Cu, hle__Z17FreeFromGameHeap1Pv);
@@ -4548,7 +4548,7 @@ static void pg_initLayout(GM_CTX) {
         { ctx->lr = 0x807951CCu; ppc_call_indirect(ctx, base, ctx->ctr); }
     }
     R(3) = R(30) + PG_LAYOUT;
-    BL(0x807951D4u, CBGetBytesAvailableForRead_80007220);
+    BL(0x807951D4u, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(30) + 520, R(3));
     R(3) = 1;
 }
@@ -4611,7 +4611,7 @@ static void pm_build(GM_CTX) {
 static void pm_ctor(GM_CTX) {
     I2_FN(0x80795300u);
     NV_R(30, R(3));
-    BL(0x8079531Cu, __ct__7dBase_cFv_8006C420);
+    BL(0x8079531Cu, hle___ct__7dBase_cFv);
     R(3) = PM_VTABLE;
     R(10) = PM_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
@@ -4633,7 +4633,7 @@ static void pm_ctor(GM_CTX) {
     R(3) = R(30) + 228;
     R(4) = PM_VTABLE2;
     gm_set_u32(R(30) + PM_STATE, R(4));
-    BL(0x80795390u, fn_80006AA0);
+    BL(0x80795390u, hle_fn_80006AA0);
     gm_set_u8(R(30) + 2684, (uint8_t)R(31));
     R(3) = R(30);
     gm_set_u8(R(30) + 2688, (uint8_t)R(31));
@@ -4659,7 +4659,7 @@ static void pm_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80795418u, __dl__FPv_802B9280);
+            BL(0x80795418u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4672,7 +4672,7 @@ static void pm_stateFct_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80795458u, __dl__FPv_802B9280);
+            BL(0x80795458u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4693,7 +4693,7 @@ static void pm_stateMgr_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x807954B4u, __dl__FPv_802B9280);
+            BL(0x807954B4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -4719,7 +4719,7 @@ static void pm_sw_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80795518u, __dl__FPv_802B9280);
+        BL(0x80795518u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -4736,7 +4736,7 @@ static void pm_dtor(GM_CTX) {
     }
     R(4) = -1;
     R(3) = R(3) + 228;
-    BL(0x80795570u, fn_80006AF0);
+    BL(0x80795570u, hle_fn_80006AF0);
     { uint32_t a_ = R(30); R(0) = a_ + 0x74u; ctx->xer_ca = R(0) < a_; }
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -4751,7 +4751,7 @@ static void pm_dtor(GM_CTX) {
     }
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80795598u, __dt__7dBase_cFv_8006C490);
+    BL(0x80795598u, hle___dt__7dBase_cFv);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x807955A8u, hle__Z17FreeFromGameHeap1Pv);
@@ -4837,7 +4837,7 @@ static void pm_create(GM_CTX) {
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(3) + 228;
         R(4) = PM_DATA_8C10;
-        BL(0x8079571Cu, fn_80006BE0);
+        BL(0x8079571Cu, hle_fn_80006BE0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -5012,7 +5012,7 @@ static void pm_preExecute(GM_CTX) {
         return;
     }
     R(3) = -1;
-    BL(0x807959F4u, isGameStop__8dGameComFUl_800B3B50);
+    BL(0x807959F4u, hle_isGameStop__8dGameComFUl);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 1;
         gm_set_u8(R(31) + 2690, (uint8_t)R(0));
@@ -5032,7 +5032,7 @@ static void pm_preExecute(GM_CTX) {
             R(3) = R(31) + R(0);
             R(3) = gm_u32(R(3) + 180);
             R(3) = gm_u32(R(3) + 604);
-            BL(0x80795A4Cu, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+            BL(0x80795A4Cu, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
         }
     }
     R(3) = 1;
@@ -5073,7 +5073,7 @@ static void pm_draw(GM_CTX) {
 static void pm_doDelete(GM_CTX) {
     I2_FN(0x80795AE0u);
     R(3) = R(3) + 228;
-    BL(0x80795AF4u, fn_80006BF0);
+    BL(0x80795AF4u, hle_fn_80006BF0);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) | R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -5329,7 +5329,7 @@ static void pm_checkAllCourses(GM_CTX) {
         for (;;) {
             R(3) = R(31);
             R(4) = R(30);
-            BL(0x80795F18u, fn_800B4F40);
+            BL(0x80795F18u, hle_fn_800B4F40);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 42);
             R(4) = R(3);
             if (!CR_BIT(ctx, 2)) {
@@ -5603,43 +5603,43 @@ static void pm_finalizeState_FadeInEndWait(GM_CTX) {
                     case 9:
                         R(3) = 0;
                         R(4) = -1;
-                        BL(0x80796328u, fn_800B4E80);
+                        BL(0x80796328u, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     case 10:
                         R(3) = 1;
                         R(4) = -1;
-                        BL(0x80796344u, fn_800B4E80);
+                        BL(0x80796344u, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     case 11:
                         R(3) = 2;
                         R(4) = -1;
-                        BL(0x80796360u, fn_800B4E80);
+                        BL(0x80796360u, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     case 12:
                         R(3) = 3;
                         R(4) = -1;
-                        BL(0x8079637Cu, fn_800B4E80);
+                        BL(0x8079637Cu, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     case 13:
                         R(3) = 4;
                         R(4) = -1;
-                        BL(0x80796398u, fn_800B4E80);
+                        BL(0x80796398u, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     case 14:
                         R(3) = 5;
                         R(4) = -1;
-                        BL(0x807963B4u, fn_800B4E80);
+                        BL(0x807963B4u, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     case 15:
                         R(3) = 6;
                         R(4) = -1;
-                        BL(0x807963D0u, fn_800B4E80);
+                        BL(0x807963D0u, hle_fn_800B4E80);
                         if (CMPS(R(3), 0) != 0) gm_set_u32(R(27) + 468, R(22));
                         break;
                     }
@@ -5740,7 +5740,7 @@ static void pm_initializeState_OnStageEndWait(GM_CTX) {
     gm_set_u8(R(5) + 600, (uint8_t)R(6));
     gm_set_u8(R(5) + 602, (uint8_t)R(7));
     R(3) = gm_u32(R(3) - 23384);
-    fn_8019CA00(ctx, base); return;
+    hle_fn_8019CA00(ctx, base); return;
 }
 
 /* 0x80796560: dModelPlayManager_c::executeState_OnStageEndWait (its StateID's, sinit) */
@@ -5784,7 +5784,7 @@ static void pm_initializeState_KeyWait(GM_CTX) {
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 180);
     R(3) = gm_u32(R(3) + 604);
-    BL(0x80796614u, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+    BL(0x80796614u, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
     R(0) = 1;
     gm_set_u8(R(31) + 2689, (uint8_t)R(0));
 }
@@ -5911,7 +5911,7 @@ static void pm_executeState_KeyWait(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x80796828u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x80796828u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(30) + PM_STATE);
         R(3) = R(30) + PM_STATE;
@@ -5948,7 +5948,7 @@ static void pm_initializeState_SuccessionKeyWait(GM_CTX) {
     R(3) = R(3) + R(0);
     R(3) = gm_u32(R(3) + 180);
     R(3) = gm_u32(R(3) + 604);
-    BL(0x807968E4u, SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib_800B44D0);
+    BL(0x807968E4u, hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib);
     R(0) = 1;
     gm_set_u8(R(31) + 2689, (uint8_t)R(0));
 }
@@ -6208,7 +6208,7 @@ static void pm_executeState_ConfirmationSelect(GM_CTX) {
         return;
     }
     R(3) = 0;
-    BL(0x80796CE4u, _Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei_800B53A0);
+    BL(0x80796CE4u, hle__Z47CheckIfMenuShouldBeCancelledForSpecifiedWiimotei);
     if (CMPS(R(3), 0) != 0) {
         R(5) = gm_u32(R(31) + 224);
         R(0) = 1;

@@ -132,7 +132,7 @@ static void sm_create(GM_CTX, gptr heap) {
     I2_FN(0x800E0180u);
     R(3) = heap; BL(0x800E0194u, hle_fn_8016E4F0);   /* (mHeap: the current heap, the old one back) */
     NV_R(31, R(3));
-    R(3) = SM_SIZE; R(4) = 32; BL(0x800E01A4u, fn_802B9230);   /* (operator new, aligned) */
+    R(3) = SM_SIZE; R(4) = 32; BL(0x800E01A4u, hle_fn_802B9230);   /* (operator new, aligned) */
     if (CMPS(R(3), 0) != 0) { ctx->lr = 0x800E01B0u; sm_ctor(GM_PASS, R(3)); }
     R(3) = R(31); BL(0x800E01B8u, hle_fn_8016E4F0);
 }
@@ -161,7 +161,7 @@ static void mj_dtor(GM_CTX, gptr self, int32_t del) {
     I2_FN(0x800E0290u);
     int none = CMPS(self, 0) == 0;
     NV_R(31, self);
-    if (!none && CMPS(del, 0) > 0) BL(0x800E02B8u, __dl__FPv_802B9280);
+    if (!none && CMPS(del, 0) > 0) BL(0x800E02B8u, hle___dl__FPv);
     R(3) = R(31);
 }
 
@@ -203,7 +203,7 @@ static uint32_t sm_isNandBusy(GM_CTX) {
 static void sm_calcHeaderCRC(GM_CTX, gptr self) {
     I2_FN(0x800E0470u);
     R(4) = MH_CRC_LEN; NV_R(31, self);
-    R(3) = self + SM_HEADER + MH_CRC_FROM; BL(0x800E0490u, fn_8015F130);   /* (sCrc: the CRC-32) */
+    R(3) = self + SM_HEADER + MH_CRC_FROM; BL(0x800E0490u, hle_fn_8015F130);   /* (sCrc: the CRC-32) */
     gm_set_u32(R(31) + SM_HEADER_CRC, R(3));
 }
 static void sm_calcCRC(GM_CTX, gptr self) {
@@ -212,10 +212,10 @@ static void sm_calcCRC(GM_CTX, gptr self) {
     ctx->lr = 0x800E04D0u; sm_calcHeaderCRC(GM_PASS, self);
     for (NV_R(31, 0);;) {
         NV_R(30, SAVE_GAME(0x800E04E0u, R(29), (uint32_t)(int8_t)R(31)));
-        R(4) = MJ_CRC; BL(0x800E04ECu, fn_8015F130);
+        R(4) = MJ_CRC; BL(0x800E04ECu, hle_fn_8015F130);
         gm_set_u32(R(30) + MJ_CRC, R(3));
         NV_R(30, TEMP_GAME(0x800E04FCu, R(29), (uint32_t)(int8_t)R(31)));
-        R(4) = MJ_CRC; BL(0x800E0508u, fn_8015F130);
+        R(4) = MJ_CRC; BL(0x800E0508u, hle_fn_8015F130);
         NV_R(31, R(31) + 1); gm_set_u32(R(30) + MJ_CRC, R(3));
         if (CMPS(R(31), SLOTS) >= 0) break;
         GM_LOOP();
@@ -340,7 +340,7 @@ static void sm_prepareSave(GM_CTX, gptr self) {
     gptr sp = gm_frame_sp;
     R(4) = (uint32_t)-1; SAVE_GAME(0x800E16ACu, self, R(4));
     NV_R(30, gm_u32(INFO_P)); NV_R(31, R(3));
-    BL(0x800E16B8u, fn_800B5400);
+    BL(0x800E16B8u, hle_fn_800B5400);
     R(4) = gm_u32(PY_SCORE); R(3) = R(31); BL(0x800E16C4u, hle_fn_800CE100);
     NV_R(25, PY_TYPE); NV_R(26, PY_MODE); NV_R(27, PY_REST); NV_R(28, PY_CREATE_ITEM); NV_R(29, PY_COIN);
     for (NV_R(23, 0);;) {                       /* (player i plays character mPlayerType[i]) */

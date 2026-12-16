@@ -1,9 +1,7 @@
-# SDL2.dll
+# SDL2
 
-The controllers' library (docs/CONTROLLERS.md): SDL 2.32.10, 64-bit Windows, unmodified, from the
-official release `SDL2-devel-2.32.10-mingw.tar.gz` (`x86_64-w64-mingw32/bin/SDL2.dll`) at
-https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10. zlib licence: LICENSE.txt.
-
-build.py copies both files next to nsmbw.exe. The game loads the DLL when it starts
-(runtime/rt_pads.c); nothing is linked against it. To update: replace the DLL and the licence with
-those of a newer SDL 2 release.
+Controllers (docs/CONTROLLERS.md) use SDL 2's official, unmodified 64-bit `SDL2.dll`. It is not in
+this repository: `tools/fetch_sdl.py` (run by build.py) downloads it from SDL's release page, checks
+its SHA-256 and puts it in `out/sdl/`; build.py copies it beside nsmbw.exe together with the licence
+here (zlib; `SDL2-LICENSE.txt`). The game loads it when it starts; nothing is linked against it, and
+without it the game runs without controllers.

@@ -136,7 +136,6 @@ E(fn_8016E740) { gptr h = A(0); if (h) GM_RET(GM_CALLR(ctx->lr, V(h, 28), 1, h))
 E(fn_8016E760) { GM_RET(adjust_frm_heap(GM_PASS, A(0))); }                                     /* ::adjustFrmHeap */
 E(fn_8016E7D0) { GM_RET(heap_cost(A(0), A(1), 128)); }                                         /* ::frmHeapCost */
 E(fn_8016E7F0) { GM_RET(create_unit_heap(GM_PASS, A(0), A(1), A(2), A(3), A(4), A(5))); }       /* ::createUntHeap */
-E(fn_8016E8E0) { GM_RET(GM_CALLR(ctx->lr, F_UNIT_SIZE, 3, A(0), A(1), A(2))); }                           /* ::untHeapCost */
 E(fn_8016E8F0) { GM_RET(create_named_heap(GM_PASS, A(0), A(1), A(2))); }                       /* ::createHeap */
 E(fn_8016E970) { gm_set_u32(SAVED_HEAP, gm_u32(CURRENT_HEAP)); }                                /* ::saveCurrentHeap */
 E(fn_8016E980) {                                                                               /* ::restoreCurrentHeap */
@@ -151,7 +150,6 @@ E(fn_8016E9B0) {                                                                
     if (h) gm_set_u32(SAVED_HEAP, GM_CALLR(0x8016E9D4u, F_BECOME_CURRENT, 1, h));         /* (setCurrentHeap) */
     GM_RET(h);
 }
-E(fn_8016E9F0) { GM_LR_KEEP; GM_RET(create_game_heap(GM_PASS, A(0), A(1), A(2))); }             /* ::createGameHeap */
 E(fn_8016EAA0) { GM_LR_KEEP; GM_RET(create_game_heap(GM_PASS, 1, A(0), A(1))); }                /* ::createGameHeap1 (a tail call) */
 E(fn_8016EAB0) { GM_LR_KEEP; GM_RET(create_game_heap(GM_PASS, 2, A(0), A(1))); }                /* ::createGameHeap2 */
 E(fn_8016EAC0) { GM_LR_KEEP; GM_RET(create_heap_to(GM_PASS, 0x8016EAC0u, 0x8016EAD8u, A(0), A(1), ARCHIVE_NAME, ARCHIVE_HEAP)); }   /* FNADDR ::createArchiveHeap */

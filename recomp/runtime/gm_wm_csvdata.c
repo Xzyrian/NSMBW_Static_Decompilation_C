@@ -169,7 +169,7 @@ static void cv_dtor(GM_CTX) {
             if (more) { GM_LOOP(); continue; }
             break;
         }
-        if (CMPS(R(28), 0) > 0) { R(3) = R(27); BL(0x800F357Cu, __dl__FPv_802B9280); }
+        if (CMPS(R(28), 0) > 0) { R(3) = R(27); BL(0x800F357Cu, hle___dl__FPv); }
     }
     R(11) = sp + 32; R(3) = R(27);
 }
@@ -880,7 +880,7 @@ static void cv_GetSubRouteIdx(GM_CTX) {
 static void cv_initRouteStruct(GM_CTX) {
     I2_FN(0x800F59E0u);
     R(0) = LSL2(R(4)); NV_R(29, R(4)); NV_R(28, R(3)); R(3) = R(0) + R(4);
-    BL(0x800F5A10u, __nwa__FUl_802B9250);
+    BL(0x800F5A10u, hle___nwa__FUl);
     gm_set_u32(R(28) + RT_CHILD, R(3)); NV_R(30, 0); NV_R(31, 0);
     while (CMPS(R(30), R(29)) < 0) {
         GM_LOOP();

@@ -112,12 +112,6 @@ static void snd_emy(GM_CTX, gptr self, uint32_t se, gptr tmp) {
     GM_CALL(F_CVT_SND_POS, 2, tmp, self + 0xAC);
     GM_CALL(F_SND_EMY, 4, obj, se, tmp, 0);
 }
-/* a collision's position as a mVec2_c at v2 (if v2) and a mVec3_c at v3, z = 5500 */
-static void coll_pos(GM_CTX, gptr cc, gptr v2, gptr v3) {
-    double x = LF(cc + 0x90), y = LF(cc + 0x94);
-    if (v2) { SF(v2, x); SF(v2 + 4, y); }
-    SF(v3, x); SF(v3 + 4, y); SF(v3 + 8, R2F(28064));
-}
 static uint32_t short_combo(GM_CTX, gptr self) { return gm_u32(self + 0x510) == 2; }
 
 /* mDeathInfo = (sDeathInfoData) { ... }: the literal is built in a stack temporary t from its
@@ -143,173 +137,6 @@ enum { K_STAR, K_CANNON, K_SLIP, K_WIRENET, K_LARGE, K_SPIN, K_HIPATTK, K_YOSHI_
        K_SHELL, K_FIRE, K_QUAKE, K_SMOKE, K_FUMI, K_YOSHI_FUMI, K_OTHER, K_SPIN_FUMI, K_ICE_BREAK,
        K_ICE_VANISH };
 
-/* ================================================================== hitCallback_* */
-/* Star / Cannon / Slip: the hit effect at the collision, the combo sound and score, fall */
-static uint32_t hit_combo(GM_CTX, gptr self, gptr cc1, gptr cc2, int kind) {
-    static const uint32_t fn[] = { 0x8009F840u, 0x8009F9D0u, 0x8009FB50u };   /* FNADDR */
-    FN(fn[kind]);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = trg_dir(GM_PASS, self, pl) & 0xFF;
-    uint32_t plr = plr_no(GM_PASS, pl);
-    coll_pos(GM_PASS, cc1, f + 8, f + 16);
-    GM_CALL(F_HITDAMAGE, 2, self, f + 16);
-    uint32_t cnt;
-    if (kind == 0) {
-        uint32_t sh = short_combo(GM_PASS, self);
-        uint32_t n = (uint32_t)(int32_t)(int8_t)vcall1(GM_PASS, pl, 0x3E8);
-        GM_CALL(F_SLIDE_SE, 3, pl, n, sh);
-        cnt = GM_CALL(F_STAR_CNT, 1, pl);
-    } else if (kind == 1) {
-        uint32_t sh = short_combo(GM_PASS, self);
-        GM_CALL(F_SLIDE_SE, 3, pl, (uint32_t)(int32_t)gm_s8(pl + 0x1082), sh);
-        cnt = GM_CALL(F_COMBO_CNT, 1, pl);
-    } else {
-        vcall2(GM_PASS, self, 0x160, pl);                                 /* setDeathSound_Slip */
-        cnt = GM_CALL(F_COMBO_CNT, 1, pl);
-    }
-    uint32_t score = GM_CALL(F_COMBO_SCORE, 2, self + 0x510, cnt);
-    death_info(GM_PASS, self, f + 32, kind, DI_XS | DI_SCORE | DI_DIR | DI_PLR, fall_x(GM_PASS, dir), 0, 0, score, dir, plr);
-    return 1;
-}
-/* WireNet: knocked off a fence */
-static uint32_t hit_wirenet(GM_CTX, gptr self, gptr cc2) {
-    FN(0x8009FCE0);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = trg_dir(GM_PASS, self, pl) & 0xFF;
-    uint32_t plr = plr_no(GM_PASS, pl);
-    snd_emy(GM_PASS, self, 379, f + 8);                                   /* SE_EMY_DOWN */
-    double xs = frsp(R2F(28060) * fall_x(GM_PASS, dir));
-    for (int i = 0; i < 8; i++) gm_set_u32(f + 16 + 4 * i, gm_u32(DEATH_TABLE + 32 * K_WIRENET + 4 * i));
-    SF(f + 16, xs);
-    uint32_t score = GM_CALLR(0x8009FDC8u, F_DAMAGE_SCORE, 1, self + 0x510);
-    death_info(GM_PASS, self, f + 16, K_WIRENET, DI_XS | DI_SCORE | DI_DIR | DI_PLR, xs, 0, 0, score, dir, plr);
-    return 1;
-}
-/* int -> double through the stack, as the code converts (the magic 0x4330... double) */
-static double i2d(GM_CTX, gptr tmp, int32_t v) {
-    gm_set_u32(tmp, 0x43300000u); gm_set_u32(tmp + 4, (uint32_t)v ^ 0x80000000u);
-    return frsp(((double)v + 4503601774854144.0) - 4503601774854144.0);
-}
-/* Large: hit by a big thing - thrown along with the player's speed */
-static uint32_t hit_large(GM_CTX, gptr self, gptr cc2) {
-    FN(0x8009FE40);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = trg_dir(GM_PASS, self, pl) & 0xFF;
-    gptr pn = vcall1(GM_PASS, pl, 0x6C);
-    double d = frsp(LF(pl + 0xE8) - LF(self + 0xE8));
-    double xs = i2d(GM_PASS, f + 40, gm_s8(EN_MUKI + dir));
-    uint32_t plr = gm_u8(pn);
-    xs = frsp(xs + d);
-    if (xs > R2F(28056)) xs = R2F(28056);
-    else if (xs < R2F(28052)) xs = R2F(28052);
-    for (int i = 0; i < 8; i++) gm_set_u32(f + 8 + 4 * i, gm_u32(DEATH_TABLE + 32 * K_LARGE + 4 * i));
-    SF(f + 8, xs);
-    uint32_t score = GM_CALLR(0x8009FF48u, F_DAMAGE_SCORE, 1, self + 0x510);
-    death_info(GM_PASS, self, f + 8, K_LARGE, DI_XS | DI_SCORE | DI_DIR | DI_PLR, xs, 0, 0, score, dir, plr);
-    return 1;
-}
-/* Spin / HipAttk: the hard / soft hit effect at the player, the stomp combo score */
-static uint32_t hit_stomp(GM_CTX, gptr self, gptr cc2, int hip) {
-    FN(hip ? 0x800A0150u : 0x8009FFD0u);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = trg_dir(GM_PASS, self, pl) & 0xFF;
-    uint32_t plr = plr_no(GM_PASS, pl);
-    vcall1(GM_PASS, self, hip ? 0x158 : 0x164);                          /* setDeathSound_HipAttk / _Spin */
-    double x = LF(pl + 0xAC), y = LF(pl + 0xB0);
-    SF(f + 16, x); SF(f + 20, y); SF(f + 24, R2F(28064)); SF(f + 8, x); SF(f + 12, y);
-    vcall2(GM_PASS, self, 0x20C, f + 16);                                 /* hipatkEffect */
-    uint32_t cnt = GM_CALL(F_FUMI_CNT, 1, pl);
-    uint32_t score = GM_CALL(F_COMBO_SCORE, 2, self + 0x510, cnt);
-    death_info(GM_PASS, self, f + 32, hip ? K_HIPATTK : K_SPIN, DI_XS | DI_SCORE | DI_DIR | DI_PLR,
-               fall_x(GM_PASS, dir), 0, 0, score, dir, plr);
-    return 1;
-}
-/* YoshiHipAttk: the score now, then the Yoshi-stomp death */
-static uint32_t hit_yoshi_hipattk(GM_CTX, gptr self, gptr cc2) {
-    FN(0x800A02D0);
-    gptr pl = gm_u32(cc2 + 4);
-    trg_dir(GM_PASS, self, pl);                                           /* (unused) */
-    uint32_t plr = plr_no(GM_PASS, pl);
-    uint32_t cnt = GM_CALLR(0x800A032Cu, F_FUMI_CNT, 1, pl);
-    int32_t score = (int32_t)GM_CALLR(0x800A0338u, F_COMBO_SCORE, 2, self + 0x510, cnt);
-    if (score >= 0 && plr < 4u) {
-        ctx->f[1].d = ctx->ps1[1] = R2F(25592); ctx->f[2].d = ctx->ps1[2] = R2F(25588);
-        GM_CALLR(0x800A0364u, F_SCORE_SET, 4, gm_u32(SCORE_MNG), self, (uint32_t)score, plr);
-    }
-    snd_emy(GM_PASS, self, 404, f + 8);                                   /* SE_EMY_YOSHI_HPDP */
-    GM_CALLR(0x800A0394u, F_YOSHI_FUMI, 2, self, pl);
-    return 1;
-}
-/* YoshiBullet: a coin pops out */
-static uint32_t hit_yoshi_bullet(GM_CTX, gptr self, gptr cc1, gptr cc2) {
-    FN(0x800A03C0);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = trg_dir(GM_PASS, self, pl) & 0xFF;
-    uint32_t plr = plr_no(GM_PASS, pl);
-    vcall1(GM_PASS, self, 0x15C);                                         /* setDeathSound_Fire */
-    coll_pos(GM_PASS, cc1, 0, f + 20);
-    GM_CALLR(0x800A0458u, F_HITDAMAGE, 2, self, f + 20);
-    GM_CALLR(0x800A0464u, F_CENTER_POS, 2, f + 8, self);
-    GM_CALLR(0x800A047Cu, F_UP_COIN, 5, gm_u32(ACTOR_MNG), f + 8, dir, 1, 0);
-    double xs = fall_x(GM_PASS, dir);
-    for (int i = 0; i < 8; i++) gm_set_u32(f + 32 + 4 * i, gm_u32(DEATH_TABLE + 32 * K_YOSHI_BULLET + 4 * i));
-    SF(f + 32, xs);
-    uint32_t score = GM_CALLR(0x800A04DCu, F_DAMAGE_SCORE, 1, self + 0x510);
-    death_info(GM_PASS, self, f + 32, K_YOSHI_BULLET, DI_XS | DI_SCORE | DI_DIR | DI_PLR, xs, 0, 0, score, dir, plr);
-    return 1;
-}
-/* the player's own combo counter (Yoshi fire, shells): sound, then count up to 8 */
-static uint32_t multiplier_score(GM_CTX, gptr self, gptr pl) {
-    GM_CALL(F_SLIDE_SE, 3, pl, gm_u32(pl + 0x134), short_combo(GM_PASS, self));
-    int32_t n = (int32_t)gm_u32(pl + 0x134) + 1;
-    gm_set_u32(pl + 0x134, (uint32_t)n);
-    if (n >= 8) gm_set_u32(pl + 0x134, 8);
-    return GM_CALL(F_COMBO_SCORE, 2, self + 0x510, gm_u32(pl + 0x134));
-}
-/* YoshiFire: direction from the fire's speed, a coin, the player's combo */
-static uint32_t hit_yoshi_fire(GM_CTX, gptr self, gptr cc1, gptr cc2) {
-    FN(0x800A0550);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = !(LF(pl + 0xE8) >= R2F(28040));
-    GM_CALLR(0x800A059Cu, F_CENTER_POS, 2, f + 28, self);
-    GM_CALLR(0x800A05B4u, F_UP_COIN, 5, gm_u32(ACTOR_MNG), f + 28, dir, 1, 0);
-    uint32_t plr = plr_no(GM_PASS, pl);
-    coll_pos(GM_PASS, cc1, f + 8, f + 16);
-    GM_CALLR(0x800A05F8u, F_HITDAMAGE, 2, self, f + 16);
-    uint32_t score = multiplier_score(GM_PASS, self, pl);
-    death_info(GM_PASS, self, f + 40, K_YOSHI_FIRE, DI_XS | DI_SCORE | DI_DIR | DI_PLR, fall_x(GM_PASS, dir), 0, 0, score, dir, plr);
-    return 1;
-}
-/* Shell: a player's shell counts the combo; anything else just the down sound */
-static uint32_t hit_shell(GM_CTX, gptr self, gptr cc1, gptr cc2) {
-    FN(0x800A0700);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = trg_dir(GM_PASS, self, pl) & 0xFF;
-    uint32_t plr = plr_no(GM_PASS, pl);
-    coll_pos(GM_PASS, cc1, f + 16, f + 24);
-    GM_CALLR(0x800A0784u, F_HITDAMAGE, 2, self, f + 24);
-    uint32_t score = 0xFFFFFFFFu;
-    if (plr <= 3) score = multiplier_score(GM_PASS, self, pl);
-    else snd_emy(GM_PASS, self, 379, f + 8);
-    death_info(GM_PASS, self, f + 40, K_SHELL, DI_XS | DI_SCORE | DI_DIR | DI_PLR, fall_x(GM_PASS, dir), 0, 0, score, dir, plr);
-    return 1;
-}
-/* Fire: direction from the fireball's speed, a coin */
-static uint32_t hit_fire(GM_CTX, gptr self, gptr cc2) {
-    FN(0x800A08D0);
-    gptr pl = gm_u32(cc2 + 4);
-    uint32_t dir = !(LF(pl + 0xE8) >= R2F(28040));
-    uint32_t plr = plr_no(GM_PASS, pl);
-    vcall1(GM_PASS, self, 0x15C);                                         /* setDeathSound_Fire */
-    GM_CALLR(0x800A0948u, F_CENTER_POS, 2, f + 8, self);
-    GM_CALLR(0x800A0960u, F_UP_COIN, 5, gm_u32(ACTOR_MNG), f + 8, dir, 1, 0);
-    double xs = fall_x(GM_PASS, dir);
-    for (int i = 0; i < 8; i++) gm_set_u32(f + 24 + 4 * i, gm_u32(DEATH_TABLE + 32 * K_FIRE + 4 * i));
-    SF(f + 24, xs);
-    uint32_t score = GM_CALLR(0x800A09C0u, F_DAMAGE_SCORE, 1, self + 0x510);
-    death_info(GM_PASS, self, f + 24, K_FIRE, DI_XS | DI_SCORE | DI_DIR | DI_PLR, xs, 0, 0, score, dir, plr);
-    return 1;
-}
 /* the players carrying this enemy let go (the first one found) */
 static void cancel_carry(GM_CTX, gptr self) {
     int n = 4;
@@ -333,37 +160,6 @@ static uint32_t hit_ice(GM_CTX, gptr self, gptr cc2) {
     return 1;
 }
 
-/* ================================================================== setDeadMode, setDeathInfo_* */
-/* setDeadMode(actor, i): killed by something that isn't a collision (1: in smoke) */
-static void set_dead_mode(GM_CTX, gptr self, gptr actor, uint32_t i) {
-    FN(0x800A0B30);
-    if (gm_u8(self + 0x432) || gm_u8(self + 0x390)) return;
-    gptr mgr = self + 0x394;
-    gptr id = vcall0(GM_PASS, mgr, 0x28, 1, 0);                           /* getStateID */
-    if (vcall0(GM_PASS, id, 0x14, 2, STATE_ICE) && gm_u32(self + 0x49C) != 0) return;
-    vcall1(GM_PASS, self, 0x98);                                          /* removeCc */
-    if (i == 1) { GM_CALLR(0x800A0BE8u, F_SMOKE, 2, self, actor); return; }
-    GM_CALLR(0x800A0BFCu, F_SPIN_FUMI, 3, self, actor, 0);
-    GM_CALLR(0x800A0C08u, F_CENTER_POS, 2, f + 16, self);
-    SF(f + 16, frsp(LF(f + 16) + LF(ctx->r[2] - 28032 + 4 * gm_u8(self + 0x430))));   /* cs_effect_offset_x */
-    GM_CALLR(0x800A0C30u, F_HITDAMAGE, 2, self, f + 16);
-    snd_emy(GM_PASS, self, 379, f + 8);
-}
-/* setDeathInfo_Quake(i): a POW block / quake - up, no sideways speed, the quake combo */
-static void death_quake(GM_CTX, gptr self, uint32_t i) {
-    FN(0x800A0C70);
-    double ys = R2F(28024);
-    SF(f + 12, frsp(LF(self + 0xB0) + LF(self + 0xD4)));
-    SF(f + 8, cen_x(GM_PASS, self));
-    SF(f + 16, R2F(28064));
-    if (i == 0) { GM_CALLR(0x800A0CC8u, F_VS_HIT_EFF, 1, f + 8); ys = R2F(28024); }
-    else if (i == 1) { GM_CALLR(0x800A0CE0u, F_VS_HIT_EFF, 1, f + 8); ys = R2F(28020); }
-    gptr em = gm_u32(ENEMY_MNG);
-    GM_CALLR(0x800A0CF4u, F_BREAKDOWN_SE, 3, em, gm_u32(em + 340), self + 0xAC);
-    GM_CALLR(0x800A0D00u, F_QUAKE_COMBO, 2, gm_u32(ENEMY_MNG), 0);
-    uint32_t score = GM_CALLR(0x800A0D10u, F_QUAKE_SCORE, 2, self + 0x510, gm_u32(gm_u32(ENEMY_MNG) + 340));
-    death_info(GM_PASS, self, f + 24, K_QUAKE, DI_YS | DI_SCORE | DI_DIR, 0, ys, 0, score, gm_u8(self + 0x348), 0);
-}
 /* setDeathInfo_Smoke(actor) / _Other(actor): vanish (the player from the actor, if any) */
 static void death_smoke_other(GM_CTX, gptr self, gptr actor, int other) {
     FN(other ? 0x800A10B0u : 0x800A0DC0u);
@@ -377,15 +173,6 @@ static void death_fumi(GM_CTX, gptr self, gptr actor, gptr speed, uint32_t state
     uint32_t dir = trg_dir(GM_PASS, self, actor);
     uint32_t plr = plr_no(GM_PASS, actor);
     death_info(GM_PASS, self, f + 8, K_FUMI, DI_XS | DI_YS | DI_STATE | DI_DIR | DI_PLR, LF(speed), LF(speed + 4), state, 0, dir, plr);
-}
-/* setDeathInfo_YoshiFumi(actor) / _SpinFumi(actor, _) */
-static void death_dir_plr(GM_CTX, gptr self, gptr actor, int spin) {
-    FN(spin ? 0x800A1190u : 0x800A0FB0u);
-    uint32_t dir = trg_dir(GM_PASS, self, actor);
-    if (spin) dir &= 0xFF;
-    uint32_t plr = plr_no(GM_PASS, actor);
-    if (spin) death_info(GM_PASS, self, f + 8, K_SPIN_FUMI, DI_XS | DI_DIR | DI_PLR, fall_x(GM_PASS, dir), 0, 0, 0, dir, plr);
-    else death_info(GM_PASS, self, f + 8, K_YOSHI_FUMI, DI_DIR | DI_PLR, 0, 0, 0, 0, dir, plr);
 }
 /* setDeathInfo_IceBreak / _IceVanish: the ice is gone; break: fall, vanish: a coin */
 static void death_ice(GM_CTX, gptr self, int vanish) {
@@ -434,43 +221,6 @@ static void die_fall_begin(GM_CTX, gptr self, int fall) {
     death_score(GM_PASS, self);
     SF(self + 0xB4, gm_u8(self + 0x391) == 1 ? R2F(28012) : R2F(28008));
 }
-/* an angle step slowed in liquids (smc_WATER_ROLL_DEC_RATE), through the stack as the code does */
-static int32_t water_roll(GM_CTX, gptr self, gptr f, int32_t d) {
-    if (!gm_u8(self + 0x45D)) return d;
-    double x = i2d(GM_PASS, f + 8, d);
-    uint64_t b = fctiw_bits(frsp(x * R2F(28348)), 1);
-    st64(base, f + 16, b);
-    return (int32_t)gm_u32(f + 20);
-}
-static void die_move(GM_CTX, gptr self) {
-    GM_CALL(F_CALC_SPEED_Y, 1, self);
-    GM_CALL(F_POS_MOVE, 1, self);
-    ctx->f[1].d = ctx->ps1[1] = R2F(28004);
-    GM_CALL(F_WATER_CHECK, 2, self, self + 0xAC);
-}
-static void die_fumi_execute(GM_CTX, gptr self) {
-    FN(0x800A1600);
-    int32_t d = water_roll(GM_PASS, self, f, 768);
-    gm_set_u16(self + 0x100, (uint16_t)(gm_s16(self + 0x100) + d));
-    die_move(GM_PASS, self);
-}
-static void die_fall_execute(GM_CTX, gptr self) {
-    FN(0x800A1830);
-    uint32_t idir = gm_u8(self + 0x459);
-    int16_t spin = gm_s16(ctx->r[2] - 28000 + 2 * idir);                 /* cs_spin_speed */
-    int32_t dx, dy;
-    if (gm_u8(self + 0x348) == idir) { dx = 3072; dy = (int16_t)-spin; }
-    else { dx = -3072; dy = spin; }
-    dx = water_roll(GM_PASS, self, f, dx);
-    gm_set_u16(self + 0x100, (uint16_t)(gm_s16(self + 0x100) + dx));
-    gm_set_u16(self + 0x102, (uint16_t)(gm_s16(self + 0x102) + dy));
-    die_move(GM_PASS, self);
-}
-static void die_bigfall_execute(GM_CTX, gptr self) {
-    FN(0x800A1930);
-    gm_set_u16(self + 0x100, (uint16_t)(gm_s16(self + 0x100) + 3072));
-    die_move(GM_PASS, self);
-}
 /* initializeState_DieSmoke / _DieYoshiFumi: an effect at the centre, no more collisions */
 static void die_effect_begin(GM_CTX, gptr self, int yoshi) {
     FN(yoshi ? 0x800A1AC0u : 0x800A1980u);
@@ -486,28 +236,6 @@ static void die_ice_vanish_begin(GM_CTX, gptr self) {
 
 /* ================================================================== death sounds */
 static void sound_fire(GM_CTX, gptr self) { FN(0x800A1BB0); snd_emy(GM_PASS, self, 379, f + 8); }
-/* HipAttk / Spin: hard or soft */
-static void sound_hpdp(GM_CTX, gptr self, uint32_t addr) {
-    FN(addr);
-    if (gm_u32(self + 0x4FC) & 2) snd_emy(GM_PASS, self, 396, f + 16);   /* SE_EMY_DOWN_HPDP_H */
-    else snd_emy(GM_PASS, self, 395, f + 8);                              /* SE_EMY_DOWN_HPDP_S */
-}
-/* Slip: the combo sound for the player's slide count, the clap from 8 */
-static void sound_slip(GM_CTX, gptr self, gptr pl) {
-    FN(0x800A1C80);
-    if (!gm_s8(SLIP_SE_INIT)) {
-        static const uint32_t t[9] = { 380, 381, 382, 383, 384, 385, 386, 386, 386 };
-        for (int i = 0; i < 9; i++) gm_set_u32(SLIP_SE_TABLE + 4 * i, t[i]);
-        gm_set_u8(SLIP_SE_INIT, 1);
-    }
-    uint32_t n = (uint32_t)(int32_t)gm_s8(pl + 0x1082);
-    if (n >= 9) n = 8;
-    if (vcall2(GM_PASS, self, 0x248, n)) GM_CALLR(0x800A1D30u, F_CLAP_SE, 1, gm_u32(MULTI_MNG));
-    GM_CALLR(0x800A1D3Cu, F_CENTER_POS, 2, f + 16, self);
-    gptr obj = gm_u32(SND_OBJ_EMY);
-    GM_CALLR(0x800A1D4Cu, F_CVT_SND_POS, 2, f + 8, f + 16);
-    GM_CALLR(0x800A1D6Cu, F_SND_EMY, 4, obj, gm_u32(SLIP_SE_TABLE + 4 * n), f + 8, 0);
-}
 
 /* ================================================================== d_enemy_state.cpp */
 /* changeState(id): out of the Ice sub-state first */
@@ -544,145 +272,54 @@ static void ice_execute(GM_CTX, gptr self) {
         else if (mode == 3) vcall1(GM_PASS, self, 0x14C);
     }
 }
-/* createIceActor: one block of ice the enemy's size, mode 0 */
-static uint32_t create_ice_actor(GM_CTX, gptr self) {
-    FN(0x800A8060);
-    double one = R2F(27776), zero = R2F(27772);
-    for (int o = 24; o <= 76; o += 4) gm_set_u32(f + o, 0);
-    gm_set_u32(f + 20, 0);
-    double z = LF(self + 0xB4), y = LF(self + 0xB0), x = LF(self + 0xAC);
-    SF(f + 24, x); SF(f + 28, y); SF(f + 32, z);
-    SF(f + 8, one); SF(f + 12, one); SF(f + 16, one);
-    SF(f + 36, one); SF(f + 40, one); SF(f + 44, one);
-    for (int o = 48; o <= 76; o += 4) SF(f + o, zero);
-    uint32_t r = GM_CALLR(0x800A8118u, F_ICE_CREATE, 3, self + 0x484, f + 20, 1);
-    GM_CALLR(0x800A8134u, F_DESTROY_ARR, 4, f + 20, F_ICE_INFO_DT, 60, 1);
-    return r;
-}
-static void eat_in_execute(GM_CTX, gptr self) {
-    FN(0x800A81E0);
-    if (gm_u8(self + 0x36C) == 2) { vcall2(GM_PASS, self, 0xD4, STATE_EATNOW); return; }   /* EAT_STATE_EATEN: changeState */
-    gptr a = GM_CALLR(0x800A8224u, F_SEARCH, 1, gm_u32(self + 0x368));
-    if (a) vcall2(GM_PASS, self, 0xAC, a);                                /* calcEatInScale */
-}
 
 /* ================================================================== dEnCombo_c (the score of a combo) */
 #define COMBO_DAMAGE  0x802F0508u        /* the plain score, by combo type */
 #define COMBO_REGULAR 0x802F0514u        /* by count: 100, 200, ... 1-up */
 #define COMBO_SHORT   0x802F0538u
-/* calcPlFumiCnt / calcPlComboCnt(player): count up (capped at 8 by the player) and read it */
-static int32_t combo_count(GM_CTX, gptr pl, int slide) {
-    FN(slide ? 0x8009F690u : 0x8009F5F0u);
-    GM_CALL(slide ? 0x80058260u : 0x800581B0u, 2, pl, 8);
-    return gm_s8(pl + (slide ? 0x1082 : 0x1080));
-}
-static int32_t combo_star_count(GM_CTX, gptr pl) {
-    FN(0x8009F630);
-    vcall2(GM_PASS, pl, 0x3EC, 8);                                        /* the star count, up */
-    return (int8_t)vcall1(GM_PASS, pl, 0x3E8);
-}
-static uint32_t combo_score(GM_CTX, gptr combo, int32_t n) {
-    if (n < 0) return 0xFFFFFFFFu;
-    if ((uint32_t)n >= 9) n = 8;
-    int32_t type = (int32_t)gm_u32(combo);
-    if (type == 1) return gm_u32(COMBO_REGULAR + 4 * n);
-    if (type == 2) return gm_u32(COMBO_SHORT + 4 * n);
-    return 0xFFFFFFFFu;
-}
-/* (combo, actor, score, player): give the score, by combo type */
-static void combo_score_set(GM_CTX, gptr combo, gptr actor, int32_t score, uint32_t plr) {
-    if (score < 0) return;
-    int32_t type = (int32_t)gm_u32(combo);
-    if (type != 1 && type != 2) return;
-    ctx->f[1].d = ctx->ps1[1] = R2F(25592); ctx->f[2].d = ctx->ps1[2] = R2F(25588);
-    GM_CALL(type == 1 ? F_SCORE_SET : 0x800E22F0u, 4, gm_u32(SCORE_MNG), actor, (uint32_t)score, plr);
-}
 
 /* ================================================================== hle entry points
    On in hle_funcs.txt: the 19 (+ getDamageScore) the test runs reach (frozen enemies breaking / vanishing, smoke,
-   changeState, the state calls) and the 26 with empty bodies. (The sFStateVirtualID_c<dEn_c> copies are in gm_state_ids.c.) Written but off (no test reaches
-   them yet - most need a power-up or Yoshi; enable after a run that does):
-   collisionCat3_StarPower, collisionCat11_PipeCannon, collisionCat5_Mario,
-   collisionCatA_PenguinMario, collisionCat8_FencePunch, _vf108, collisionCatD_Drill,
-   collisionCat7_GroundPound, collisionCat7_GroundPoundYoshi, collisionCat13_Hammer,
-   collisionCat14_YoshiFire, collisionCat9_RollingObject, collisionCat1_Fireball_E_Explosion,
-   fn_800A0B30, OriginalPowBlockActivated, fn_800A0FB0, _vf140, killByDieFall, dieFumi_Begin,
-   dieFumi_Execute, dieFall_Execute, dieBigFall_Begin, dieBigFall_End, dieBigFall_Execute,
-   dieYoshiFumi_Begin, dieYoshiFumi_Execute, dieOther_Begin, playEnemyDownSound1,
-   playHpdpSound1, playEnemyDownComboSound, playHpdpSound2,
-   CreateIceActors, _vf238, eatIn_Execute; and of dEnCombo_c all but
-   getDamageScore (the stomp code in gm_d_enemy.c works the combo out itself). */
+   changeState, the state calls) and the 26 with empty bodies. (The sFStateVirtualID_c<dEn_c> copies are in gm_state_ids.c.) The rest of
+   the death unit and dEnCombo_c (the hit callbacks, the death setters and states, the sounds) are
+   in gm_d_enemy_core.c (stage 6 dol-enemy-core). */
 #define A(i) GM_ARG(i)
-GM_HLE(collisionCat3_StarPower__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_combo(GM_PASS, A(0), A(1), A(2), 0)); }   /* ::hitCallback_Star */
-GM_HLE(collisionCat11_PipeCannon__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_combo(GM_PASS, A(0), A(1), A(2), 1)); }  /* ::hitCallback_Cannon */
-GM_HLE(collisionCat5_Mario__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_combo(GM_PASS, A(0), A(1), A(2), 2)); }        /* ::hitCallback_Slip */
-GM_HLE(collisionCatA_PenguinMario__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(GM_CALL(VT(A(0), 0x104), 3, A(0), A(1), A(2))); }   /* ::hitCallback_PenguinSlide */
 GM_HLE(_vf120__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(0); }                                     /* ::hitCallback_Screw */
-GM_HLE(collisionCat8_FencePunch__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_wirenet(GM_PASS, A(0), A(2))); }          /* ::hitCallback_WireNet */
-GM_HLE(_vf108__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_large(GM_PASS, A(0), A(2))); }                              /* ::hitCallback_Large */
 GM_HLE(_vf110__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(0); }                                     /* ::hitCallback_Rolling */
-GM_HLE(collisionCatD_Drill__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_stomp(GM_PASS, A(0), A(2), 0)); }              /* ::hitCallback_Spin */
-GM_HLE(collisionCat7_GroundPound__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_stomp(GM_PASS, A(0), A(2), 1)); }        /* ::hitCallback_HipAttk */
-GM_HLE(collisionCat7_GroundPoundYoshi__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_yoshi_hipattk(GM_PASS, A(0), A(2))); }   /* ::hitCallback_YoshiHipAttk */
-GM_HLE(collisionCat13_Hammer__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_yoshi_bullet(GM_PASS, A(0), A(1), A(2))); }  /* ::hitCallback_YoshiBullet */
-GM_HLE(collisionCat14_YoshiFire__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_yoshi_fire(GM_PASS, A(0), A(1), A(2))); } /* ::hitCallback_YoshiFire */
-GM_HLE(collisionCat9_RollingObject__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_shell(GM_PASS, A(0), A(1), A(2))); }   /* ::hitCallback_Shell */
-GM_HLE(collisionCat1_Fireball_E_Explosion__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_fire(GM_PASS, A(0), A(2))); }   /* ::hitCallback_Fire */
 GM_HLE(collisionCat2_IceBall_15_YoshiIce__5dEn_cFP13ActivePhysicsP13ActivePhysics) { GM_RET(hit_ice(GM_PASS, A(0), A(2))); }     /* ::hitCallback_Ice */
-GM_HLE(fn_800A0B30) { set_dead_mode(GM_PASS, A(0), A(1), A(2)); }                                          /* ::setDeadMode */
-GM_HLE(OriginalPowBlockActivated) { death_quake(GM_PASS, A(0), A(1)); }                                    /* ::setDeathInfo_Quake */
 GM_HLE(fn_800A0DC0) { death_smoke_other(GM_PASS, A(0), A(1), 0); }                                         /* ::setDeathInfo_Smoke */
 GM_HLE(killWithSpecifiedState__5dEn_cFP13dStageActor_cP7Point2dP12dStateBase_cUi) { death_fumi(GM_PASS, A(0), A(1), A(2), A(3)); }   /* ::setDeathInfo_Fumi */
-GM_HLE(fn_800A0FB0) { death_dir_plr(GM_PASS, A(0), A(1), 0); }                                             /* ::setDeathInfo_YoshiFumi */
-GM_HLE(_vf140__5dEn_cFP13dStageActor_c) { death_smoke_other(GM_PASS, A(0), A(1), 1); }                     /* ::setDeathInfo_Other */
-GM_HLE(killByDieFall__5dEn_cFP13dStageActor_c) { death_dir_plr(GM_PASS, A(0), A(1), 1); }                  /* ::setDeathInfo_SpinFumi */
 GM_HLE(_vf148__5dEn_cFv) { death_ice(GM_PASS, A(0), 0); }                                                  /* ::setDeathInfo_IceBreak */
 GM_HLE(_vf14C__5dEn_cFv) { death_ice(GM_PASS, A(0), 1); }                                                  /* ::setDeathInfo_IceVanish */
-GM_HLE(dieFumi_Begin__5dEn_cFv) { die_fall_begin(GM_PASS, A(0), 0); }                                      /* ::initializeState_DieFumi */
 GM_HLE(fn_800A15F0) { }                                                                                    /* ::finalizeState_DieFumi */
-GM_HLE(dieFumi_Execute__5dEn_cFv) { die_fumi_execute(GM_PASS, A(0)); }                                     /* ::executeState_DieFumi */
 GM_HLE(dieFall_Begin__5dEn_cFv) { die_fall_begin(GM_PASS, A(0), 1); }                                      /* ::initializeState_DieFall */
 GM_HLE(dieFumi_End__5dEn_cFv) { }                                                                          /* ::finalizeState_DieFall (misnamed) */
-GM_HLE(dieFall_Execute__5dEn_cFv) { die_fall_execute(GM_PASS, A(0)); }                                     /* ::executeState_DieFall */
-GM_HLE(dieBigFall_Begin__5dEn_cFv) { GM_CALL(VT(A(0), 0x178), 1, A(0)); }                                  /* ::initializeState_DieBigFall */
-GM_HLE(dieBigFall_End__5dEn_cFv) { GM_CALL(VT(A(0), 0x180), 1, A(0)); }                                    /* ::finalizeState_DieBigFall */
-GM_HLE(dieBigFall_Execute__5dEn_cFv) { die_bigfall_execute(GM_PASS, A(0)); }                               /* ::executeState_DieBigFall */
 GM_HLE(dieSmoke_Begin__5dEn_cFv) { die_effect_begin(GM_PASS, A(0), 0); }                                   /* ::initializeState_DieSmoke */
 GM_HLE(dieSmoke_End__5dEn_cFv) { }
 GM_HLE(dieSmoke_Execute__5dEn_cFv) { GM_CALL(F_DELETE_ACTOR, 2, A(0), 1); }
 GM_HLE(dieIceVanish_Begin__5dEn_cFv) { die_ice_vanish_begin(GM_PASS, A(0)); }                              /* ::initializeState_DieIceVanish */
 GM_HLE(dieIceVanish_End__5dEn_cFv) { }
 GM_HLE(dieIceVanish_Execute__5dEn_cFv) { GM_CALL(F_DELETE_ACTOR, 2, A(0), 1); }
-GM_HLE(dieYoshiFumi_Begin__5dEn_cFv) { die_effect_begin(GM_PASS, A(0), 1); }                               /* ::initializeState_DieYoshiFumi */
 GM_HLE(dieYoshiFumi_End__5dEn_cFv) { }
-GM_HLE(dieYoshiFumi_Execute__5dEn_cFv) { GM_CALL(F_DELETE_ACTOR, 2, A(0), 1); }
 GM_HLE(dieGoal_Begin__5dEn_cFv) { }                                                                        /* ::*State_DieGoal: nothing */
 GM_HLE(dieGoal_End__5dEn_cFv) { }
 GM_HLE(dieGoal_Execute__5dEn_cFv) { }
-GM_HLE(dieOther_Begin__5dEn_cFv) { GM_CALL(F_DELETE_ACTOR, 2, A(0), 1); }                                  /* ::initializeState_DieOther */
 GM_HLE(dieOther_End__5dEn_cFv) { }
 GM_HLE(dieOther_Execute__5dEn_cFv) { }
-GM_HLE(playEnemyDownSound1__5dEn_cFv) { sound_fire(GM_PASS, A(0)); }                                       /* ::setDeathSound_Fire */
-GM_HLE(playHpdpSound1__5dEn_cFv) { sound_hpdp(GM_PASS, A(0), 0x800A1C00u); }                               /* FNADDR ::setDeathSound_HipAttk */
-GM_HLE(playEnemyDownComboSound__5dEn_cFPv) { sound_slip(GM_PASS, A(0), A(1)); }                            /* ::setDeathSound_Slip */
-GM_HLE(playHpdpSound2__5dEn_cFv) { sound_hpdp(GM_PASS, A(0), 0x800A1D90u); }                               /* FNADDR ::setDeathSound_Spin */
 GM_HLE(_vf168__5dEn_cFv) { }                                                                               /* ::setDeathSound_Rolling */
 /* d_enemy_state.cpp */
 GM_HLE(doStateChange__5dEn_cFP12dStateBase_c) { change_state(GM_PASS, A(0), A(1)); }                       /* ::changeState */
 GM_HLE(ice_Begin__5dEn_cFv) { ice_begin(GM_PASS, A(0)); }                                                  /* ::initializeState_Ice */
 GM_HLE(ice_End__5dEn_cFv) { gm_set_u32(A(0) + 0x490, 0); }                                                 /* ::finalizeState_Ice */
 GM_HLE(ice_Execute__5dEn_cFv) { ice_execute(GM_PASS, A(0)); }                                              /* ::executeState_Ice */
-GM_HLE(CreateIceActors__5dEn_cFv) { GM_RET(create_ice_actor(GM_PASS, A(0))); }                             /* ::createIceActor */
 GM_HLE(_vf230__5dEn_cFv) { }                                                                               /* ::setIceAnm */
 GM_HLE(_vf234__5dEn_cFv) { }                                                                               /* ::returnAnm_Ice */
 GM_HLE(fn_800A8170) { GM_RET(GM_CALL(F_ICE_REMOVE, 1, A(0) + 0x484)); }                                    /* ::killIce */
-GM_HLE(_vf238__5dEn_cFv) { GM_RET(vcall0(GM_PASS, A(0) + 0x394, 0x34, 1, 0)); }                            /* ::returnState_Ice */
 GM_HLE(hitSpin_Begin__5dEn_cFv) { }                                                                        /* ::*State_HitSpin, _EatIn, _EatNow, _EatOut */
 GM_HLE(hitSpin_End__5dEn_cFv) { }
 GM_HLE(hitSpin_Execute__5dEn_cFv) { }
 GM_HLE(eatIn_Begin__5dEn_cFv) { }
 GM_HLE(eatIn_End__5dEn_cFv) { }
-GM_HLE(eatIn_Execute__5dEn_cFv) { eat_in_execute(GM_PASS, A(0)); }
 GM_HLE(eatNow_Begin__5dEn_cFv) { }
 GM_HLE(eatNow_End__5dEn_cFv) { }
 GM_HLE(eatNow_Execute__5dEn_cFv) { }
@@ -690,10 +327,4 @@ GM_HLE(eatOut_Begin__5dEn_cFv) { }
 GM_HLE(eatOut_End__5dEn_cFv) { }
 GM_HLE(eatOut_Execute__5dEn_cFv) { }
 /* dEnCombo_c */
-GM_HLE(calcPlFumiCnt__10dEnCombo_cFP8dActor_c) { GM_RET((uint32_t)combo_count(GM_PASS, A(0), 0)); }
-GM_HLE(calcPlStarCnt__10dEnCombo_cFP8dActor_c) { GM_RET((uint32_t)combo_star_count(GM_PASS, A(0))); }
-GM_HLE(calcPlComboCnt__10dEnCombo_cFP8dActor_c) { GM_RET((uint32_t)combo_count(GM_PASS, A(0), 1)); }
 GM_HLE(getDamageScore__10dEnCombo_cCFv) { GM_RET(gm_u32(COMBO_DAMAGE + 4 * gm_u32(A(0)))); }
-GM_HLE(getQuakeScore__10dEnCombo_cCFi) { GM_RET((int32_t)A(1) > 8 ? 8 : A(1)); }
-GM_HLE(getComboScore__10dEnCombo_cFi) { GM_RET(combo_score(GM_PASS, A(0), (int32_t)A(1))); }
-GM_HLE(fn_8009F770) { combo_score_set(GM_PASS, A(0), A(1), (int32_t)A(2), A(3)); }                          /* ::setComboScore? (combo, actor, score, player) */

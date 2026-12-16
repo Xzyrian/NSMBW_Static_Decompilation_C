@@ -62,19 +62,7 @@ static void cf_set_status(GM_CTX) {
     R(4) = 1; R(0) = 0;
     gm_set_u32(R(3) + 4, 1); gm_set_u8(R(3) + 19, 0);
 }
-/* fadeIn / fadeOut: from opaque / hidden to fading (cntlzw: status == want) */
-static void cf_fade(GM_CTX, uint32_t want, uint32_t to) {
-    if (want) { R(4) = gm_u32(R(3) + 4); R(0) = R(4) - want; }
-    else R(0) = gm_u32(R(3) + 4);
-    R(0) = cntlzw(R(0));
-    R(5) = R(0) >> 5;
-    CR0(ctx, R(5));
-    if (!CR_BIT(ctx, 2)) {
-        R(4) = to; R(0) = 0;
-        gm_set_u32(R(3) + 4, to); gm_set_u16(R(3) + 12, 0);
-    }
-    R(3) = R(5);
-}
+/* (fadeIn / fadeOut / setFrame: written here but never listed - register-exact natives in gm_egg_core.c now) */
 /* calc(): the alpha for the status; true when a fade ends with its signal bit */
 static void cf_calc(GM_CTX) {
     R(0) = gm_u32(R(3) + 4);
@@ -226,14 +214,11 @@ out:
 #define E(name, len) GM_HLE(name)
 #endif
 E(fn_802BB030, 36) { cf_ctor(GM_PASS); }                                           /* EGG::ColorFader::ColorFader */
-GM_HLE(fn_802BB0E0) { gm_set_u16(R(3) + 10, (uint16_t)R(4)); }                      /* ::setFrame */
 E(fn_802BB0F0, 36) {                                                               /* ::setColor (not alpha) */
     R(0) = gm_u8(R(4)); gm_set_u8(R(3) + 16, (uint8_t)R(0));
     R(0) = gm_u8(R(4) + 1); gm_set_u8(R(3) + 17, (uint8_t)R(0));
     R(0) = gm_u8(R(4) + 2); gm_set_u8(R(3) + 18, (uint8_t)R(0));
 }
 E(fn_802BB110, 36) { cf_set_status(GM_PASS); }                                     /* ::setStatus */
-GM_HLE(fn_802BB150) { cf_fade(GM_PASS, 0, 2); }                                     /* ::fadeIn */
-GM_HLE(fn_802BB180) { cf_fade(GM_PASS, 1, 3); }                                     /* ::fadeOut */
 E(fn_802BB1B0, 36) { cf_calc(GM_PASS); }                                           /* ::calc */
 E(fn_802BB2A0, 36) { cf_draw(GM_PASS); }                                           /* ::draw */

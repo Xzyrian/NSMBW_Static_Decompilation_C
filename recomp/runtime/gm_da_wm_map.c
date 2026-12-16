@@ -81,7 +81,7 @@ static void ma_ctor(GM_CTX) {
     R(3) = R(31) + 392;
     R(4) = R(4) + 17968;
     gm_set_u32(R(31) + AC_VTABLE, R(4));
-    BL(0x808DE68Cu, __ct__16dHeapAllocator_cFv_80069020);
+    BL(0x808DE68Cu, hle___ct__16dHeapAllocator_cFv);
     R(0) = 0;
     gm_set_u32(R(31) + 420, R(0));
     R(3) = R(31) + 424;
@@ -115,7 +115,7 @@ static void ma_dtor(GM_CTX) {
         BL(0x808DE728u, hle___dt__Q23m3d5mdl_cFv);
         R(3) = R(30) + 392;
         R(4) = -1;
-        BL(0x808DE734u, __dt__16dHeapAllocator_cFv_80069060);
+        BL(0x808DE734u, hle___dt__16dHeapAllocator_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 344;
             R(4) = -1;
@@ -215,7 +215,7 @@ static void ma_createModel(GM_CTX) {
     R(3) = R(3) + 392;
     R(5) = gm_u32(D_80377C48);
     R(4) = -1;
-    BL(0x808DE904u, createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl_800690C0);
+    BL(0x808DE904u, hle_createFrmHeap__16dHeapAllocator_cFUlPQ23EGG4HeapPCcUl);
     R(3) = 0x80430000u;
     R(5) = 0x80980000u;
     R(3) = gm_u32(R(3) - 24520);
@@ -239,7 +239,7 @@ static void ma_createModel(GM_CTX) {
     R(3) = R(30) + 424;
     BL(0x808DE95Cu, hle_fn_800F2A20);
     R(3) = R(30) + 392;
-    BL(0x808DE964u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
+    BL(0x808DE964u, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
 
 /* 0x808DE980: (this, model): the model's matrix from the position and angle, its scale, calcWorld (by use) */
@@ -398,7 +398,7 @@ static void mp_ctor(GM_CTX) {
     R(3) = R(31) + 388;
     R(4) = R(4) + 18744;
     gm_set_u32(R(31) + AC_VTABLE, R(4));
-    BL(0x808DEBFCu, __ct__16dHeapAllocator_cFv_80069020);
+    BL(0x808DEBFCu, hle___ct__16dHeapAllocator_cFv);
     R(4) = 0x808E0000u;
     R(5) = 0x800F0000u;
     R(3) = R(31) + 416;
@@ -509,7 +509,7 @@ static void mp_mapAnm_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808DEE14u, __dl__FPv_802B9280);
+            BL(0x808DEE14u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -522,7 +522,7 @@ static void mp_mapModelPart_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808DEE58u, __dl__FPv_802B9280);
+            BL(0x808DEE58u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -571,7 +571,7 @@ static void mp_point_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808DEF28u, __dl__FPv_802B9280);
+            BL(0x808DEF28u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -592,7 +592,7 @@ static void mp_connect_dtor(GM_CTX) {
         BL(0x808DEF7Cu, __destroy_arr_802DCA98);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808DEF8Cu, __dl__FPv_802B9280);
+            BL(0x808DEF8Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -630,7 +630,7 @@ static void mp_dtor(GM_CTX) {
         BL(0x808DF030u, __destroy_arr_802DCA98);
         R(3) = R(30) + 388;
         R(4) = -1;
-        BL(0x808DF03Cu, __dt__16dHeapAllocator_cFv_80069060);
+        BL(0x808DF03Cu, hle___dt__16dHeapAllocator_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 344;
             R(4) = -1;
@@ -792,7 +792,7 @@ static void mp_create(GM_CTX) {
     gm_set_u32(sp + 8, R(0));
     R(4) = sp + 8;
     R(5) = 0;
-    BL(0x808DF2C4u, fn_800F2390);
+    BL(0x808DF2C4u, hle_fn_800F2390);
     R(4) = R(29) + 0x70000u;
     gm_set_u32(R(4) - 15296, R(3));
     R(3) = R(29) + 388;
@@ -883,7 +883,7 @@ static void mp_draw(GM_CTX) {
     R(4) = R(3) + 0x70000u;
     NV_R(31, R(3));
     R(3) = gm_u32(R(4) - 15296);
-    BL(0x808DF450u, fn_800F2470);
+    BL(0x808DF450u, hle_fn_800F2470);
     R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
@@ -1664,7 +1664,7 @@ static void mp_createEnemies(GM_CTX) {
                     int skip_13 = 0;
                     if (CR_BIT(ctx, 0)) {
                         R(3) = R(22);
-                        BL(0x808DFF98u, rndInt__8dGameComFUl_800B2EE0);
+                        BL(0x808DFF98u, hle_rndInt__8dGameComFUl);
                         cr_cmp_u(ctx, 0, R(31), 0x292u);
                         NV_R(21, R(3));
                         if (CR_BIT(ctx, 2)) {
@@ -1698,7 +1698,7 @@ static void mp_createEnemies(GM_CTX) {
                         }
                         if (!skip_13) {
                             R(3) = R(22);
-                            BL(0x808E0010u, rndInt__8dGameComFUl_800B2EE0);
+                            BL(0x808E0010u, hle_rndInt__8dGameComFUl);
                             cr_cmp_u(ctx, 0, R(31), 0x292u);
                             NV_R(21, R(3));
                             if (CR_BIT(ctx, 2)) {
@@ -1839,7 +1839,7 @@ static void mp_enemyStartNode(GM_CTX) {
         R(0) = rotl32(R(31), 1) & 0x1u;
         R(0) = R(0) + R(31);
         { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x1u) != 0; R(3) = (v_ >> 1); }
-        BL(0x808E0228u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x808E0228u, hle_rndInt__8dGameComFUl);
         R(0) = gm_u32(sp + 12);
         R(3) = R(0) + R(3);
         R(0) = divwu(R(3), R(31));
@@ -1865,7 +1865,7 @@ static void mp_randomPoint(GM_CTX) {
         R(0) = ((int32_t)R(0) * (int32_t)R(28));
         R(3) = R(29) + R(0);
         R(3) = gm_u32(R(3) + 13216);
-        BL(0x808E02A4u, rndInt__8dGameComFUl_800B2EE0);
+        BL(0x808E02A4u, hle_rndInt__8dGameComFUl);
         R(0) = gm_u32(R(29) + MP_CUR_IDX);
         NV_R(26, R(3));
         R(4) = R(26);
@@ -5109,7 +5109,7 @@ static void mp_clipNodes(GM_CTX) {
                 R(6) = 1;
                 R(3) = R(25) + R(0);
                 R(3) = R(3) + 424;
-                BL(0x808E3334u, fn_800DFF30);
+                BL(0x808E3334u, hle_fn_800DFF30);
                 skip_31 = 1;
             }
         }
@@ -5123,7 +5123,7 @@ static void mp_clipNodes(GM_CTX) {
                 R(6) = 1;
                 R(3) = R(25) + R(0);
                 R(3) = R(3) + 424;
-                BL(0x808E3364u, fn_800DFF30);
+                BL(0x808E3364u, hle_fn_800DFF30);
             }
         }
         NV_R(26, R(26) + 1);

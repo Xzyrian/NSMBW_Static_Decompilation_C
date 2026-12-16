@@ -6,6 +6,347 @@ without re-deriving it.
 
 ---
 
+## 2026-12-16 - Claude: stage 6 - nineteen rows merged: 16 of the main program's, the leftovers, and the libraries' EGG, g3d, snd, lyt/ef, ut/math
+
+The first merge after the A/B runner (tools/ab_local) went live. 17 branch tips (dol-yoshi carried
+dol-course-flow and dol-bg-collision), 5,597 more natives: by functions the game is now 86.8% native (73.9% before), the main program
+68.4% (37.3%), the RELs 99.8%.
+
+- **Verified on the user's PC first:** every tip but the five that finished before the runner existed
+  (dol-boot, dol-layout-1/2, dol-player-parts, leftovers - their own sessions ran the strict A/B) has
+  an `identical` job on the user's PC - qs, goal, d, roy, tower at full length against every native,
+  plus the rows' own hook runs (Yoshi, ice, fire, the pause menu, time-up, spawns, dark and ghost
+  courses). Two early `differs` (dol-en-base-1's spawn, dol-enemy-core's encore) were the runs'
+  set-up; the re-runs of exactly those were identical at the same commits.
+- **Two transliterations gone:** gm_pf_family.c (dol-player-parts, dol-yoshi and dol-lib took all of
+  its functions) and gm_bs_bases.c (leftovers) are removed with their build-list entries.
+- **Calls across rows:** with this many rows merged at once, about 1,750 calls in 18 files named
+  a function by its recompiled symbol (`name_ADDR`, or a plain `fn_XXXXXXXX`) that another row now
+  lists - those symbols no longer exist, so each now goes through its `hle_` entry (operator delete
+  alone in most files). Found by compiling every file with `-fsyntax-only` and rewriting only the
+  names the compiler reported. gm_d_player.c's weak fallbacks (`PB_DECL`) are deliberate and left
+  alone. Both sides' `hle_` fixes kept where two rows fixed the same lines (gm_obj_02/14/17.c,
+  gm_scenes_a.c, gm_fukidashi.c, gm_wm_se.c, gm_d_player_base.c); gm_prologues.py takes every row's
+  ranges.
+- **Two rows wrote the same function:** fn_802399B0 (lib-g3d and lib-ut-math) and fn_80260800 /
+  fn_802608D0 (lib-g3d and lib-snd). The copies in gm_nw4r_g3d_core.c are removed; the ones kept
+  are in the rows whose hle_funcs.txt sections list them (ut-math's range, snd's heaps).
+- **runtime/gm_prologue.c must be regenerated after a merge:** the merged tree's copy was one
+  row's (15,362 functions); `python3 tools/gm_prologues.py` gives 17,911. Without the other 2,549
+  every new native whose frame it replays (`I2_FN` / `GM_FN`) had none, and the game stopped at
+  boot (dFontMng_c::create and dWiiStrap_c::createLayout calling dGameCom's language functions).
+- **Build lists:** gm_bs_bases.c had been put back in build.py / build_linux_clang.sh by the merge
+  of the lists; taken out.
+- **The recompiler:** lib-lyt-ef / lib-ut-math let a listed name hold characters C can't (a
+  template's `<...>`) by making it an identifier; every other name, so the generated code, is
+  unchanged. dol-yoshi renamed one such symbol in config/symbols.txt.
+- **Not merged:** `feature/input` (SDL2 controllers, rebinding, tilt) - its own commit says "WIP,
+  untested", and it adds a prebuilt SDL2.dll.
+- `tools/gm_check_frames.py` and `tools/check_jumptables.py` clean on the merged tree - the workers
+  ran them this time.
+
+Verified on the merged tree (Linux, strict A/B, every name after fn_80105FB0 - 27,561 - run as
+the original's code on one side): the tower climb identical over all 9,000 fields, Roy's castle
+over 9,983 (the run was stopped there); both native runs also identical to the previous merge's
+native runs over the same fields. The full five-run job goes to the user's PC on the pushed
+commit.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - the leftovers - MD_CAMERA, DTEST, WM_TEST, WM_TEST2 (leftovers)
+
+dMdCamera_c (the opening movie's camera), daDTest_c and daWmTest_c (test actors no course or map
+places; WM_TEST and WM_TEST2 are one class) are native: 28 functions in gm_leftovers.c,
+structured, register-exact. gm_bs_bases.c, d_basesNP's transliteration, is empty and removed.
+Strict A/B identical on quicksave / 1-1 / no input / goal and the DTEST and WM_TEST spawn runs.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - dScBoot_c, dReset / dDvdErr_c / dRomFontMgr_c, dHbm::Manage_c (dol-boot)
+
+The boot scene dScBoot_c (BOOT: the strap screen, the controller information, the save file checks, creation
+and error windows - its 24 states, fBase_c virtuals, state manager copies and static init), dReset::Manage_c
+(soft reset / power off), dDvdErr_c (the disc error screen), dRomFontMgr_c (the ROM font loader),
+dHbm::Manage_c (the HOME Menu's driver), m3d::anmChr_c's unit and the unit after it (by use), dWmActor_c's rest
+and dfukidashiInfo_c's static init (DOL 0x800F1920-0x800F2AF0, 0x80106DD0-0x8010AF40, 0x801573B0,
+0x8015B930-0x8015F130) are native: 308 functions in gm_d_boot.c, structured (no gotos), register-exact; the 88 of
+gm_pf_family.c moved there and 220 more. Strict A/B identical on quicksave / 1-1 / no input / goal / HOME menu
+and on a boot with no save file.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - - the DOL's 2D: d2d's rest, m3d::proc_c, dCourseSelectGuide_c, TileRenderer, dSmallScore_c's rest (`gm_d_layout_1.c`)
+
+DOL 0x80006780-0x80015D60, 300 functions native (all that were recompiled only there): d_2d.cpp's
+resource side (the layout archives' load / free, nsmbw::ArcResourceAccessor, d2d::drawBtween), the
+GX drawing helpers after it (MakeScene, the immediate-mode draws and their texture-object set-ups),
+m3d::proc_c and its users, the world map's course select guide dCourseSelectGuide_c whole (its 8
+state machines' 96 state functions, CourseNumberSet's course names, the collection coins, the rest
+counts, the controller check), TileRenderer and its list, and dSmallScore_c's rest (the colours,
+MakeStart, UpMove, DispWait, CreateSmallScore). Written by converting the recompiled bodies with a
+script, structured (no gotos) and named from the symbol map and NSMBW-Decomp (127 functions);
+tools/gm_prologues.py covers 0x80006780-0x80015D60 now.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 300>`; register-exact verify): s_stock_quicksave,
+s_stock_1-1, d_no_input and the goal recipe identical (29,209 / 30,406 / 27,618 / 27,030 fields);
+149 of the 300 reached; register verify of 99 on the four inputs: only the second run's differences
+(state already advanced, polls, allocations); self-test dollayout1 86 x 300, 0 different.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - - the warnings, the wipes' loaders, dSmallScoreManager_c, WII_STRAP and CURSOR decompiled (`gm_d_layout_2.c`)
+
+DOL 0x80015D60-0x8001CBB0 and 0x8010C020-0x8010F860 (row dol-layout-2): the 319 functions that were
+recompiled only, all native, register-exact and structured. None moved (the rest of the ranges was
+native already: gm_d_wipe.c, gm_d_smallscore.c, the state-ID templates).
+
+- **runtime/gm_d_layout_2.c** (new): dWarningManager_c (WARNING_MANAGER, 2,964 bytes: the check of
+each player's controller style, the low-battery check, the save-error and player-error windows,
+AllWarningEnd, its 8 states) and the five windows it holds - dWarningOther_c, dWarningNunchuk_c,
+dWarningYoKo_c, dWarningBattery_c (the players' batteries) and dWarningErrorInfo_c (the error
+window: yes / no, the player buttons, 11 states) - each a layout and a state machine, with their
+state wrappers' parts and static inits; the wipes' constructors, destructors and layout loaders
+(dWipeCircle_c's CenterPosSet, dWipeDokan_c's MuKiDecision); dSmallScoreManager_c (create,
+doDelete, the score creators, the goal score, the static sizes); dWiiStrap_c (WII_STRAP) and
+CURSOR (an m2d::Simple_c with eight cursor layouts). The states are named from the game's own
+StateID strings; NSMBW-Decomp's names where it has them; otherwise "(by use)".
+- **RT_TEST_WARN**=`frame:kind[:a[:b]][;...]` (new, a directed test: the PC raises no warning by
+itself): the battery check, setError, a player error, a controller style, the manager's
+Nunchuk / sideways / other openers and AllWarningEnd, at those frames, from the manager's
+execute, in the native and the PowerPC runs alike. Inert without the variable.
+- **RT_GM_SELFTEST=layout2** (new): 64 functions x 300 rounds.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<the 319>`; register verify; self-test):
+s_stock_quicksave (35,025 fields), s_stock_1-1 (32,407), d_no_input (31,706), the goal recipe
+(28,579) and two RT_TEST_WARN recipes (24,370, 22,172): identical. Reach 61 / 319 on the stock
+inputs, 183 with RT_TEST_WARN, 199 with the self-test. Register verify: 0 differences on
+s_stock_quicksave; on the warning recipes only the second run's (poll counts, f0, the animation-end
+tests the first run already passed). HANDOFF_dol-layout-2.md has the details.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - dol-player-parts - the player's parts, native (377 functions)
+
+`runtime/gm_d_player_parts.c`: the player's models (dPyMdlMng_c, dPyMdlBase_c, dPlayerMdl_c,
+dMarioMdl_c: animations, textures, the star's colours, the joints' callbacks), input
+(dAcPyKey_c), the HIO tables, poles and vines (dPc_c, dPole_ctr_c), effects (dPyEffectMng_c),
+the propeller, PauseManager_c, the light masks of the dark areas, dPosGoAndComeExeFrm_c (the
+lifts' back and forth), the P switches' timers, dQuake_c (quakes and rumble), dPlayerOrchestra_c
+and daPlyIce_c. 164 moved out of gm_pf_family.c, 213 were recompiled only. Register-exact,
+structured (no gotos). Directed test `RT_TEST_PLPARTS` (power-ups, ice, star, quakes, P
+switches). Verified: strict A/B identical over 13 runs (167,062 fields: the stock inputs, the
+goal, dark areas, a vine, a pole, ladders, lifts, Yoshi, the pause menu); register verify of 290
+with a PowerPC-against-itself control that gives the same report; self-test plparts 123 x 300, 0
+different. HANDOFF_dol-player-parts.md.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - - the course flow (`gm_d_course_flow.c`)
+
+What runs a course around the actors, 312 functions native: dGameCom (the random numbers, the
+requests to the stage's layouts and messages, the small scores, the soft lights, the language), the
+chain chomps' chain link, dNext_c's scene change, dReplayPlay_c (the title's demos, the hint
+movies), dScoreMng_c, the B-spline and the outline path, dStageTimer_c (the course timer),
+dFlagMgr_c (the events), dGoalManager_c and Pausewindow_c. 10 moved out of gm_pf_family.c, 2
+switched-off ones out of gm_d_next.c. Converted by a script that structures the recompiled bodies
+(no gotos) and names them by data flow; tested offline against the PowerPC bodies on 1.2 million
+calls over invented memory before any game run.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<all 312>`; register-exact verify): the stock inputs, the goal and 8 directed runs
+identical; 185 of 312 reached; self-test `RT_GM_SELFTEST=courseflow` 12,600 calls, 0
+different. New: `RT_TEST_TIME=<seconds>` starts the course timer low.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - - collision and the rest of the background (`gm_d_bg_collision.c`)
+
+302 functions native: dBc_c, every actor's collision with the background (the foot, head and wall
+sensors against tiles and collision objects, slopes, pipes, vines, poles, nets, water, and the
+static queries), the tilemaps' drawing and tile changes, m3d::capture_c and the background
+renderers, the stage camera, the rest of dCc_c's shape tests, dRail_c but its lookup, the objects
+with a StandOnTopCollider, BG_GM. 9 moved out of gm_pf_family.c; 11 natives written earlier but
+never switched on (gm_d_cc.c, gm_d_rail.c) replaced. Tested offline against the PowerPC bodies on 1.7
+million calls over invented memory before any game run.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<all 302>`; register-exact verify): the stock inputs, the goal and 7 directed runs
+identical; 199 of 302 reached; self-test `RT_GM_SELFTEST=bgcollision` 9,600 calls, 0 different.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - - Yoshi, the fireballs and the iceballs (`gm_d_yoshi.c`)
+
+338 functions native: daYoshi_c whole (the player's virtuals for him, the states without a rider,
+the flutter jump, the tongue's state machine, the fruits and the egg), daFireBall_Base_c,
+daFireBall_Player_c and daIceBall_c. 153 moved out of the transliteration gm_pf_family.c, which loses
+7,086 lines. Tested offline against the PowerPC bodies on 1.35 million calls over invented memory
+before any game run.
+
+**Verified** (strict A/B against `RT_GM_VERIFY=orig:<all 338>`; register-exact verify): the stock inputs, the goal and 9 directed runs
+identical; 215 of 338 reached; self-test `RT_GM_SELFTEST=yoshi` 14,700 calls, 0 different. New:
+`RT_TEST_POWERUP=<0-6>` starts player 1 with that power-up.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - the actor core (dol-actor-core)
+
+The actor core of the main program (DOL 0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920) is native: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, the rest of dActor_c / dStageActor_c, dActorGroupIdMng_c, dActorMng_c, dActorState_c / dActorMultiState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c, dCdFile_c / dCd_c, dCyuukan_c, dDvd / dDvdLoader_c and d_dylink: 311 functions in gm_actor_core.c, structured, named from the symbol map and NSMBW-Decomp. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the W3 tower / two dark courses and a ghost house.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - - the rest of dEn_c, dEnBoss_c, dEnemyCarry_c, dEnCombo_c, dEnemyMng_c decompiled (`gm_d_enemy_core.c`)
+
+The enemy base classes' functions that were not native yet: 270 in 0x80094E80-0x8009ACA0, 0x8009E670-0x800A2870 and 0x800A70B0-0x800A8710 (dEn_c's hit callbacks, death setters, death states and sounds, its stomp / spin / Yoshi scores and jumps; dEnBoss_c whole but its 8 older natives; dEnBoyoMng_c, dEnemyCarry_c, dEnCombo_c, dEnemyMng_c, the ice and eat states). 79 of them had written-but-off bodies in gm_d_enemy*.c, replaced.
+
+- **runtime/gm_d_enemy_core.c** (new): register-exact, structured; names from NSMBW-Decomp's headers where it has them, else by address.
+- **RT_TEST_ENCORE**=`frame:period` (new, a directed test): the next of 63 cases on the first live enemy every period frames, through the entry points, in the native and the PowerPC runs alike. Inert without the variable.
+- **RT_GM_SELFTEST=encore**: the 83 leaves on random contents.
+- Verified: strict A/B identical on 7 inputs (quicksave, 1-1, no input, the goal, Roy's castle, 6-6 with fire, the directed test); self-test 24,900 calls 0 different; reach 124 / 270 (195 with the self-test).
+
+---
+
+## 2026-12-16 - Claude: stage 6 - dol-en-base-1
+
+- **Stage 6: dol-en-base-1 - the enemy base classes in the main program (1/3) native (366
+functions).** `runtime/gm_en_base_1.c`: 0x8001CBB0-0x800281BF - daBossDemo_c (the boss rooms'
+start / end demos), daBullet_c (the Bullet Bill / cannon-ball base: eaten, spat, reflected, the
+hit reactions), the dEn_c helpers and the giant skewer base (by use), daEnBlockMain_c (the
+hittable blocks' up / down moves), daEnBrosBase_c (the Bros: throwing, the deaths, ice),
+daEnCarry_c and the balloon-coin base (by use), with the units' static initialisers. All
+recompiled only before. Register-exact, structured (no gotos); the virtuals named from the
+vtables (NSMBW-Decomp's slot order, reference only), the rest by use. Verified: local A/B
+identical on qs, goal, d, roy, tower and a boss room (the whole stage-6 list), spawned Bros /
+Bullet Bill / balloon / cannon ball; register verify, only second-run artifacts;
+self-test enbase1 140 x 300, 0 different. HANDOFF_dol-en-base-1.md.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - EAD's libraries (dol-lib)
+
+What was not native yet of EAD's libraries in the main program (DOL 0x8015F130-0x80171400) is
+native: sLib / cLib (c_dylink's REL loader, c_math, c_m3d), the framework's leftovers (fBase_c,
+fManager_c, the archive loader), m2d, m3d's animation binders and capture, mAllocator_c,
+mColorFader_c, mDvd (the DVD commands and archive loaders), mEf (the effects), mMtx, mPad, mVideo
+and mVec - 263 functions in gm_ead_lib.c, structured, named from the symbol map and NSMBW-Decomp's
+slices; fn_8015F3B0 / fn_8015F410 moved from gm_pf_family.c, 40 older written-but-off natives of the
+range removed in favour of these. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the World 3 tower.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - the game's sound (dol-sound)
+
+The game's sound layer (DOL 0x80194950-0x8019F0B0) is native: the sound system's setup,
+SndAudioMgr (the 3D sound positions and flags, the BGM), NMSndObjectBase and the sound objects
+(SndObjctPly, SndObjctEmy, SndObjctCmnEmy, SndObjctCmnMap), SndSceneMgr and Snd2DCalc - 240
+functions in gm_snd.c, structured, named from the symbol map. Strict A/B identical on quicksave /
+1-1 / no input / goal.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - the main program's systems (dol-sys, `gm_d_sys.c`)
+
+dFader_c / dFontMng_c, dGameKey_c / dGraph_c, the rest of LytBase_c's unit and main(), dMaskMng,
+dMdActor, the rest of dMessage_c and the save block, dPad, dRc_c and the ride colliders,
+dRemoconMng_c (the Wii Remotes' connection and extensions), the rest of dRes_c / dResMng_c and
+dSaveMng_c, dSys_c, TagProcessor_c and Util::FrameCounter_c are native: 412 functions in
+gm_d_sys.c, structured (no gotos, each flow graph checked against the PowerPC one), named from
+the symbol map, register-exact. The 13 older written-but-off natives of the same functions
+(gm_d_res.c, gm_d_lytbuild.c, gm_d_message.c, gm_d_util.c) removed; 58 files call the hle_
+entries. Strict A/B identical on quicksave / 1-1 / goal / no input.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - EGG (lib-egg)
+
+EGG's functions that were not native yet (0x802B7380-0x802DC69C, the library's range) are native: the heaps' remaining methods and operator new / delete, the DVD file loading, ExpHeap / FrmHeap / UnitHeap / AssertHeap, ConfigurationData, AsyncDisplay, Video, XfbManager, GraphicsFifo, CoreController / CoreControllerMgr, the cameras and projections, DrawGX, FogManager, Frustum, the light manager and light textures, ModelEx, Screen, TextureBuffer, MsgRes and EGG::Effect with its recursive emitter setters: 402 functions in gm_egg_core.c, structured, named from the symbol map and by class. EGG::ColorFader's setFrame / fadeIn / fadeOut, written but never listed, are register-exact natives now. MSL's tanf and EGG::Math<float>::sqrt stay recompiled. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the W3 tower / two dark courses and a ghost house; 32 of the 402 are reached by the inputs, 116 leaves by the self-test.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - nw4r g3d's remaining functions native (lib-g3d)
+
+The 270 functions of g3d
+(0x80239930-0x80260950) that were still recompiled only are register-exact natives in
+gm_nw4r_g3d_core.c: the resource lookups and display-list writers, the animation objects (Vis,
+MatClr, TexPat, TexSrt, Chr), G3DState, the camera, the scene objects (ScnObj, ScnRoot,
+ScnMdlSimple, ScnMdl) and ScnProc's unit with the light / fog wrappers; with the older natives the
+whole of g3d's 738 functions is native. Strict A/B identical (quick save, Roy, 6-6); 16 of the 270
+reached by the inputs, 99 leaves self-tested.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - lib-lyt-ef: nw4r ef and lyt, the rest native
+
+(gm_nw4r_lyt_ef.c, 144 functions). The functions of nw4r ef (0x802856F0-0x802AB4EF: Effect, EffectSystem, Emitter, the animation curves, Particle, the emitter forms, the draw strategies) and nw4r lyt (0x802AB4F0-0x802B737F: Pane, Layout, TextBox, the animations, the resource accessors) that were recompiled only are register-exact natives. 143 were converted by script and the stripe drawer fn_802A47C0 (a table on the stack) by hand. tools/recomp.py takes listed names with `<w>`. Strict A/B identical (quicksave in the session; on the user's PC identical on qs / goal / d / roy / tower), register verify 0 real differences, self-test lytef 41 x 300. Only 6 of the 144 are reached by any input: the rest look unused by the shipped game.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - nw4r snd (lib-snd)
+
+nw4r snd's functions that were not native yet (0x802605D0-0x802856F0, the sound engine's range: 849 functions, 432 already native in gm_nw4r_g3d.c) are native: the AX manager and voices, the aux effects, BasicSound and the sounds, the players and the MML sequence tracks, the sound archive with its files and loader, the sound heap and instance pools, the 3D sound, the sound / task threads, the stream player, the voice manager and the filters - 417 functions in gm_nw4r_snd_core.c, structured, named from the symbol map and by address. Four leaves that make their frame late start with GM_FRAME. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the W3 tower / two dark courses and a ghost house; 139 of the 417 are reached by the inputs, 54 leaves by the self-test.
+
+---
+
+## 2026-12-16 - Claude: stage 6 - , lib-ut-math: nw4r ut and math
+
+(runtime/gm_nw4r_ut_math.c, 160 functions): the rest of ut (0x80228DD0-0x802331A0: the character stream readers, TagProcessorBase<char / wchar_t>, the file streams - DVD, locked DVD, NAND -, LockedCache, the fonts, CharWriter, TextWriterBase<char / wchar_t> with the printf variants) and math (0x80237A60-0x80239E30: FExp / FLog, the geometry tests) as register-exact natives; db between them skipped (STOCK.md stage 7). The printf variants' dynamic stack buffers (alloca) and two late frames handled. Strict A/B identical (lib-ut-math-2), self-test 65 x 300, register verify only second-run artifacts. HANDOFF_lib-ut-math.md.
+
+---
+
+## 2026-12-16 - Claude: tools/ab_local - a window per job, jobs side by side, cancel
+
+After the first day of use (seven agents' jobs, about 33 minutes each, one after another): the
+queue only grew, a job left most of the PC idle while its slowest run finished, and a single job
+couldn't be stopped - and closing the runner left its game runs going.
+
+- **A window per job.** The runner's window is now a dispatcher: it starts each job in a console
+  window of its own (titled with the job), up to 3 at once (`--jobs`). Closing a job's window
+  cancels that job: the window puts itself in a Windows job object that ends its members when it
+  closes, so its game runs and build end with it; the result says `cancelled`, and it is not run
+  again. Closing the dispatcher stops new jobs starting; running windows finish theirs.
+- **Shared game runs.** The `--parallel` places (half the PC's threads, at most 10) are shared by
+  every job window (files made with O_EXCL; a dead holder's place is taken back), so one job's last
+  slow run overlaps the next job's start. Builds take turns (one clone).
+- **`ab_runner.py cancel <id>`** ends a running job's window or takes a queued one out - for an
+  agent that pushed a fix while its job ran. `status` lists each running job's progress.
+- A job window that fails reports `error` with its traceback, not `cancelled`; a run folder still
+  in use by an older runner's game run is left alone, the run goes beside it.
+
+Checked on Linux: three jobs, two at a time on three shared runs; one cancelled with the command
+(its slot went to the other job at once), one ended as closing its window would (all its game
+runs ended, `cancelled`, the third job started); the third identical; no slot or game run left.
+
+---
+
+## 2026-12-15 - Claude: tools/ab_local - the A/B tests on the user's PC
+
+The strict A/B takes an hour and more on the agents' 2-core sessions, most of it spent waiting
+(and every check while waiting costs the agent its whole context again). `tools/ab_local/
+ab_runner.py`, left running on the user's PC (`start_ab_runner.bat`), takes jobs from
+`_stage6_coordination/ab_queue/jobs/`: it builds the job's branch in a clone of its own
+(`..\nsmbw_ab_work`), runs the pairs side by side (half the PC's threads, at most 10), and writes
+`ab_queue/results/<id>.txt` / `.json` - per run the fields, the differences (isolated ones
+told apart from persistent ones), the first differing field, and the log's end for a run that
+ended early. Presets for the coordinator's usual inputs (qs, s1, d, goal, roy, tower) with the
+field each stops at; custom runs with hooks (`env`, `exclude`); baselines per PC (`record` /
+`compare`). Only main_working and the stage6/ fix/ feature/ branches are built; job switches are
+limited to RT_ / NSMBW_ ones that don't name a file. tools/ab_local/README.md has the job format.
+
+Two switches in the game for it:
+- `RT_DET_STOP=<n>` (rt_det.c): the run ends after field n is hashed - a test is the same length
+  however fast the PC is, so results and baselines line up.
+- `RT_HIDDEN=1` (Windows; rt_plat_win.c, rt_core.c, rt_discord.c, `plat_hidden()` in rt.h): no
+  window shown, no crash or fatal-error dialog, no sound device, no Wii Remote scanning, pairing
+  or switching off at exit, no keyboard, no Discord status - test runs side by side don't take
+  the user's screen, speakers or remotes.
+
+Checked on Linux: a job with the tower pair (9,000 fields, all 22,026 natives listed: identical,
+10.5 min on 2 cores) and a no-input run recorded as a baseline; the queue (`submit`, `serve`,
+`wait`, `status`) and a baseline comparison; refused jobs (a ref outside the allowed branches, a
+switch naming a folder); the clone, a commit pinned on a branch and one not on it (refused). The
+no-input run with the new switches is identical to abb_d2 (3,000 fields). The Windows compile of
+rt_plat_win.c, rt_core.c and rt_discord.c clean; the first run on Windows is the user's.
+
+---
+
 ## 2026-12-15 - Claude: fix - every course drew the overworld's tileset (animated_tiles_hd, fix/light-textures)
 
 The user found every non-overworld tileset missing or replaced by the overworld's (OpenGL,

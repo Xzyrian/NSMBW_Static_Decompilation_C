@@ -107,7 +107,6 @@ E(fn_8016DAE0) {                                                                
 }
 /* mFaderBase_c */
 E(fn_8016DC00) { GM_RET(base_ctor(GM_PASS, A(0), A(1), A(2))); }                               /* ::mFaderBase_c(colour, status) */
-E(fn_8016DCA0) { GM_RET(base_dtor(GM_PASS, A(0), (int32_t)A(1))); }                            /* ::~mFaderBase_c */
 E(fn_8016DCE0) { gm_set_u16(A(0) + 10, (uint16_t)A(1)); }                                      /* ::setFrame */
 E(fn_8016DCF0) { gptr c = A(1); gm_set_u8(A(0) + 16, gm_u8(c)); gm_set_u8(A(0) + 17, gm_u8(c + 1)); gm_set_u8(A(0) + 18, gm_u8(c + 2)); }   /* ::setColor */
 E(fn_8016DD10) { GM_RET(gm_u32(A(0) + 4)); }                                                   /* ::getStatus */
@@ -130,16 +129,6 @@ E(fn_8016AB90) {                                                                
     NCALL(0x8016ABA8u, base_ctor(GM_PASS, self, A(1), A(2)));
     gm_set_u32(self, VT_COLOR_FADER);
     gm_set_u8(self + 20, (uint8_t)GM_CALLR(0x8016ABB8u, F_ASPECT, 0));
-    GM_RET(self);
-}
-E(fn_8016ABE0) {                                                                               /* ::~mColorFader_c */
-    GM_LR_KEEP; FN(0x8016ABE0); GM_NV_KEEP;
-    gptr self = A(0); int32_t flags = (int32_t)A(1);
-    NV_R(31, flags); NV_R(30, self);
-    if (self) {
-        NCALL(0x8016AC0Cu, base_dtor(GM_PASS, self, 0));
-        if (flags > 0) GM_CALLR(0x8016AC1Cu, F_DELETE, 1, self);
-    }
     GM_RET(self);
 }
 E(fn_8016AC40) {                                                                               /* ::setStatus */

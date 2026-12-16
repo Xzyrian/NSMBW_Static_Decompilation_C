@@ -1,5 +1,8 @@
 # A/B test inputs (instance 1's set, 2026-11-15)
 
+> Running these on the user's PC instead of in a session: tools/ab_local (`ab_runner.py`; presets
+> `qs`, `s1`, `d`, `goal`, `roy`, `tower` stop at a fixed field with `RT_DET_STOP`).
+
 > **On stock (0.1.85+, the 8-player module removed):** the menus changed (Singleplayer goes
 > through the character select), so the inputs below that play a level (a, c, e, hm, wm and the
 > x_mixed set) reach the world map and stay there. b and d (the title, the attract demos) still

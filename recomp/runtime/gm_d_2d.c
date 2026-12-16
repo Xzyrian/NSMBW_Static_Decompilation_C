@@ -250,7 +250,6 @@ static void ra_get_font(GM_CTX) {
 E(RenderAllLayouts__Fv, 4) { GM_TAIL(F_M2D_DRAW, 0); }                              /* d2d::draw */
 E(fn_800067B0, 4)  { R(3) = 129; GM_TAIL(F_M2D_BEFORE, 0); }                        /* d2d::drawBefore */
 E(fn_800067C0, 4)  { R(3) = 128; GM_TAIL(F_M2D_AFTER, 0); }                         /* d2d::drawAfter */
-GM_HLE(fn_800067D0)  { GM_TAIL(F_M2D_BETWEEN, 0); }                                   /* d2d::drawBtween */
 E(fn_80006A20, 4)  { R(3) = R(3) + 12; R(12) = gm_u32(R(3)); R(6) = 0;              /* ResAccMult_c::getResource */
                      R(12) = gm_u32(R(12) + 12); ctx->ctr = R(12); GM_TAIL(R(12), 0); }
 E(fn_80006A40, 8)  { R(0) = R(3) + 12; gm_set_u32(R(3) + 4, R(0)); }                /* ResAccMult_c::creater */

@@ -101,7 +101,6 @@ static uint32_t ha_create(GM_CTX, gptr self, uint32_t size, gptr parent, gptr na
 E(fn_8016A460) { GM_RET(0); }                                                                  /* AllocatorAllocForDummyHeap */
 E(fn_8016A470) { }                                                                             /* AllocatorFreeForDummyHeap */
 E(fn_8016A480) { GM_RET(dummy_ctor(GM_PASS, A(0))); }                                          /* ::mAllocatorDummyHeap_c */
-E(fn_8016A4D0) { GM_RET(plain_dtor(GM_PASS, 0x8016A4D0u, F_HEAP_DT, A(0), (int32_t)A(1))); }  /* FNADDR ::~ */
 E(fn_8016A530) { GM_RET(0); }                                                                  /* ::getHeapKind */
 E(fn_8016A540) {                                                                               /* ::initAllocator(allocator, align) */
     gptr a = A(1);
@@ -122,7 +121,6 @@ E(fn_8016A5D0) { GM_RET(gm_u32(DUMMY_HEAP)); }                                  
 E(__ct__12mAllocator_cFv) { GM_RET(alloc_ctor(GM_PASS, A(0))); }
 E(__dt__12mAllocator_cFv) { GM_RET(plain_dtor(GM_PASS, 0x8016A630u, F_EGG_ALLOCATOR_DT, A(0), (int32_t)A(1))); }   /* FNADDR */
 E(setup__12mAllocator_cFPvi) { GM_RET(alloc_attach(GM_PASS, A(0), A(1), A(2))); }             /* ::attach */
-E(fn_8016A6E0) { GM_RET(GM_CALLR(ctx->lr, F_EGG_ALLOC, 2, A(0), A(1))); }                                 /* ::alloc */
 E(fn_8016A6F0) { GM_RET(GM_CALLR(ctx->lr, F_EGG_FREE, 2, A(0), A(1))); }                                  /* ::free */
 E(fn_8016A700) {                                                                               /* ::init(heap) */
     GM_LR_KEEP; FN(0x8016A700);

@@ -172,7 +172,7 @@ static void dm_dtor(GM_CTX, gptr self, int32_t del) {
     if (!none) {
         int free = CMPS(del, 0) > 0;
         R(0) = 0; gm_set_u32(DM_P, 0);
-        if (free) BL(0x8005B410u, __dl__FPv_802B9280);
+        if (free) BL(0x8005B410u, hle___dl__FPv);
     }
     R(3) = R(31);
 }
@@ -302,7 +302,7 @@ static void dm_stopBgmGoalDemo(GM_CTX, gptr self) {
     if (CMPS(R(0), 0) != 0) return;
     R(0) = 1; gm_set_u8(self + DM_BGM_STOPPED, 1);
     R(4) = 1; R(3) = gm_u32(SND_SCENE_MGR_P);
-    fn_8019be60__11SndSceneMgrFi_8019BD20(ctx, base);   /* (a tail call) */
+    hle_fn_8019be60__11SndSceneMgrFi(ctx, base);   /* (a tail call) */
 }
 /* getPoleBelowPlayer(player): the one before it on the list, -1 */
 static uint32_t dm_getPoleBelowPlayer(GM_CTX, gptr self, uint32_t plr) {
@@ -401,7 +401,7 @@ static void dm_goalStart(GM_CTX, gptr self) {
         if (p) {
             BL(0x8005BBACu, hle_fn_800510F0);
             R(5) = gm_u8(R(23) + PL_LINE); R(3) = R(23) + PL_POS; R(4) = ground; R(6) = 1; R(7) = (uint32_t)-1;
-            BL(0x8005BBC4u, checkGround__5dBc_cFPC7mVec3_cPfUcUcSc_800757B0);
+            BL(0x8005BBC4u, hle_checkGround__5dBc_cFPC7mVec3_cPfUcUcSc);
             R(0) = gm_u8(R(23) + PL_LAYER);
             if (CMPU(R(0), 2) == 0) {
                 ctx->f[1].d = ctx->ps1[1] = ldfs(base, ground); ctx->f[0].d = ctx->ps1[0] = ldfs(base, F_GOAL_DROP_L);
@@ -503,7 +503,7 @@ static void dm_goalWalk(GM_CTX, gptr self) {
             R(0) = gm_u8(self + DM_FW_ON);
             int fw = CMPS(R(0), 0) != 0;
             R(3) = gm_u32(SND_SCENE_MGR_P); R(4) = fw ? 1 : 0;
-            BL(fw ? 0x8005BE84u : 0x8005BE94u, fn_8019C1E0);   /* (the goal's music ending, with fireworks or not) */
+            BL(fw ? 0x8005BE84u : 0x8005BE94u, hle_fn_8019C1E0);   /* (the goal's music ending, with fireworks or not) */
             R(3) = gm_u32(R(31) + DM_FRAMES); R(0) = R(3) + 1; gm_set_u32(R(31) + DM_FRAMES, R(0));
         }
     }
@@ -638,21 +638,21 @@ static void dm_shootFirework(GM_CTX, gptr self) {
         R(5) = sp + 24; R(4) = 0; R(6) = 0; R(7) = 0;
         BL(0x8005C36Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         NV_R(31, gm_u32(SND_MAP_P)); R(3) = sp + 16; R(4) = sp + 24;
-        BL(0x8005C37Cu, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+        BL(0x8005C37Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
         R(3) = R(31); R(5) = sp + 16; R(4) = SE_FIREWORK_BIG; R(6) = 0;
-        BL(0x8005C390u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x8005C390u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         return;
     }
-    R(3) = 6; BL(0x8005C39Cu, rndInt__8dGameComFUl_800B2EE0);
+    R(3) = 6; BL(0x8005C39Cu, hle_rndInt__8dGameComFUl);
     R(0) = gm_u8(R(30) + DM_FW_COLOR); R(8) = FW_COLORS; R(5) = sp + 24; R(4) = 0;
     R(3) = R(0) + R(3); R(6) = 0; R(3) += 1; R(7) = 0;
     R(0) = (R(3) << 2) & 0xC; R(3) &= 3; gm_set_u8(R(30) + DM_FW_COLOR, (uint8_t)R(3));
     R(3) = gm_u32(R(8) + R(0));
     BL(0x8005C3D0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     NV_R(31, gm_u32(SND_MAP_P)); R(3) = sp + 8; R(4) = sp + 24;
-    BL(0x8005C3E0u, cvtSndObjctPos__6dAudioFRC7mVec3_c_8006A4B0);
+    BL(0x8005C3E0u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(31); R(5) = sp + 8; R(4) = SE_FIREWORK; R(6) = 0;
-    BL(0x8005C3F4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x8005C3F4u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 /* the course clear's scenes: the world map, (a castle / the 3-4 ghost house... first time: the
    cutscene) */
@@ -1129,7 +1129,7 @@ static void dm_setCourseInList(GM_CTX, gptr self) {
             }
         }
         if (take) {
-            NV_R(24, R(24) + 1); R(3) = R(24); BL(0x8005D398u, rndInt__8dGameComFUl_800B2EE0);   /* (0 .. how many so far - 1) */
+            NV_R(24, R(24) + 1); R(3) = R(24); BL(0x8005D398u, hle_rndInt__8dGameComFUl);   /* (0 .. how many so far - 1) */
             dm_insert_move(GM_PASS, "daPyDemoMng_c::setCourseInList", rest, 3, 4, 9, 5, 5, 6);
             R(0) = R(3) << 2; gm_set_u32(R(21) + R(0), R(23));
         }

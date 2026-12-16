@@ -115,7 +115,7 @@ void rt_fatal(const char *fmt, ...) {
     fflush(stderr);
 #ifdef _WIN32
     { char m[512]; va_list a2; va_start(a2, fmt); vsnprintf(m, sizeof m, fmt, a2); va_end(a2);
-      MessageBoxA(NULL, m, "nsmbw: fatal error", MB_OK | MB_ICONERROR); }
+      if (!plat_hidden()) MessageBoxA(NULL, m, "nsmbw: fatal error", MB_OK | MB_ICONERROR); }
 #endif
     exit(1);
 }

@@ -166,12 +166,12 @@ static void wl_kinokoCourseNo(GM_CTX) {
     I2_FN(0x800F9730u);
     gptr sp = gm_frame_sp;
     R(4) = R(3); R(3) = gm_u32(WM_MAP_P); R(5) = 0; BL(0x800F9754u, hle_fn_80100530); gm_set_u32(sp + 8, R(3));
-    R(3) = sp + 8; BL(0x800F9760u, fn_800DFD20);
+    R(3) = sp + 8; BL(0x800F9760u, hle_fn_800DFD20);
     NV_R(28, R(3)); NV_R(25, 25); NV_R(24, 0); NV_R(29, 0x80320000u); NV_R(30, 31); NV_R(31, 0);
     for (;;) {
         if (CMPS(R(24), R(28)) >= 0) break;
         GM_LOOP();
-        R(4) = R(24); R(3) = sp + 8; BL(0x800F9788u, fn_800DFDD0);
+        R(4) = R(24); R(3) = sp + 8; BL(0x800F9788u, hle_fn_800DFDD0);
         NV_R(23, OFS_PTR(R(3), 8));
         NV_R(27, KINOKO_NAMES); NV_R(22, 0);
         for (;;) {
@@ -1511,7 +1511,7 @@ static void wl_rndPick(GM_CTX) {
         BL(0x800FCCE0u, hle_fn_800FCE60);
         R(0) = R(28) & 0xFFu; NV_R(29, R(3)); NV_R(31, R(30) + R(0));
         for (;;) {
-            R(3) = R(29); BL(0x800FCCF4u, rndInt__8dGameComFUl_800B2EE0);
+            R(3) = R(29); BL(0x800FCCF4u, hle_rndInt__8dGameComFUl);
             R(4) = R(3); R(3) = R(28); BL(0x800FCD00u, hle_fn_800FCF30);
             R(0) = gm_u8(R(31) + INFO_RND_PREV);
             int again = CMPS(R(3), R(0)) == 0;
