@@ -1295,7 +1295,7 @@ static void pb_execute(GM_CTX) {
     for (;;) {
         R(4) = R(31);
         R(3) = R(28) + PL_SND_OBJ;
-        BL(0x80046C6Cu, GetPlayingSoundCount__Q34nw4r3snd10SoundActorCFi_80275560);
+        BL(0x80046C6Cu, hle_GetPlayingSoundCount__Q34nw4r3snd10SoundActorCFi);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 1)) {
             NV_R(31, R(31) + 1);
@@ -1346,7 +1346,7 @@ static void pb_execute(GM_CTX) {
                                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                                 !CR_BIT(ctx, 2))) {
                             R(4) = 0;
-                            BL(0x80046D1Cu, SetVolume__Q44nw4r3snd6detail10BasicSoundFfi_80267420);
+                            BL(0x80046D1Cu, hle_SetVolume__Q44nw4r3snd6detail10BasicSoundFfi);
                         }
                     } else {
                         R(3) = gm_u32(R(30) + 3680);
@@ -1354,7 +1354,7 @@ static void pb_execute(GM_CTX) {
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             R(4) = 0;
-                            BL(0x80046CDCu, SetVolume__Q44nw4r3snd6detail10BasicSoundFfi_80267420);
+                            BL(0x80046CDCu, hle_SetVolume__Q44nw4r3snd6detail10BasicSoundFfi);
                         }
                     }
                     R(0) = R(29) & 0x8u;
@@ -1370,7 +1370,7 @@ static void pb_execute(GM_CTX) {
                             R(4) = gm_u32(R(4) + 156);
                         }
                         R(5) = sp + 32;
-                        BL(0x80046D4Cu, ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo_80275780);
+                        BL(0x80046D4Cu, hle_ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo);
                         R(4) = gm_u32(R(28) + (PL_SND_OBJ + 104));
                         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
                         if (!CR_BIT(ctx, 0)) {
@@ -1378,7 +1378,7 @@ static void pb_execute(GM_CTX) {
                             R(4) = gm_u32(sp + 44);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (!CR_BIT(ctx, 2)) {
-                                BL(0x80046D88u, SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi_80267390);
+                                BL(0x80046D88u, hle_SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi);
                             }
                         } else {
                             R(3) = gm_u32(R(30) + 3680);
@@ -1386,7 +1386,7 @@ static void pb_execute(GM_CTX) {
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             R(4) = R(0) + R(4);
                             if (!CR_BIT(ctx, 2)) {
-                                BL(0x80046D70u, SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi_80267390);
+                                BL(0x80046D70u, hle_SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi);
                             }
                         }
                     }
@@ -1397,7 +1397,7 @@ static void pb_execute(GM_CTX) {
                              LFS(1, R(28) + (PL_SND_OBJ + 112)),
                              cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                              CR_BIT(ctx, 2)))) {
-                        BL(0x80046DA4u, SetPan__Q44nw4r3snd6detail10BasicSoundFf_802674C0);
+                        BL(0x80046DA4u, hle_SetPan__Q44nw4r3snd6detail10BasicSoundFf);
                     }
                 }
                 NV_R(30, R(30) + 8);
@@ -1429,7 +1429,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
     for (;;) {
         R(3) = R(28);
         R(4) = R(31);
-        BL(0x80046E40u, GetPlayingSoundCount__Q34nw4r3snd10SoundActorCFi_80275560);
+        BL(0x80046E40u, hle_GetPlayingSoundCount__Q34nw4r3snd10SoundActorCFi);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 1)) {
             NV_R(31, R(31) + 1);
@@ -1480,7 +1480,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                                 !CR_BIT(ctx, 2))) {
                             R(4) = 0;
-                            BL(0x80046EF0u, SetVolume__Q44nw4r3snd6detail10BasicSoundFfi_80267420);
+                            BL(0x80046EF0u, hle_SetVolume__Q44nw4r3snd6detail10BasicSoundFfi);
                         }
                     } else {
                         R(3) = gm_u32(R(30) + 116);
@@ -1488,7 +1488,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (!CR_BIT(ctx, 2)) {
                             R(4) = 0;
-                            BL(0x80046EB0u, SetVolume__Q44nw4r3snd6detail10BasicSoundFfi_80267420);
+                            BL(0x80046EB0u, hle_SetVolume__Q44nw4r3snd6detail10BasicSoundFfi);
                         }
                     }
                     R(0) = R(29) & 0x8u;
@@ -1504,7 +1504,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                             R(4) = gm_u32(R(4) + 156);
                         }
                         R(5) = sp + 8;
-                        BL(0x80046F20u, ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo_80275780);
+                        BL(0x80046F20u, hle_ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo);
                         R(4) = gm_u32(R(28) + 104);
                         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
                         if (!CR_BIT(ctx, 0)) {
@@ -1512,7 +1512,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                             R(4) = gm_u32(sp + 20);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             if (!CR_BIT(ctx, 2)) {
-                                BL(0x80046F5Cu, SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi_80267390);
+                                BL(0x80046F5Cu, hle_SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi);
                             }
                         } else {
                             R(3) = gm_u32(R(30) + 116);
@@ -1520,7 +1520,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                             R(4) = R(0) + R(4);
                             if (!CR_BIT(ctx, 2)) {
-                                BL(0x80046F44u, SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi_80267390);
+                                BL(0x80046F44u, hle_SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi);
                             }
                         }
                     }
@@ -1531,7 +1531,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                              LFS(1, R(28) + 112),
                              cr_cmp_s(ctx, 0, (int32_t)R(3), 0),
                              CR_BIT(ctx, 2)))) {
-                        BL(0x80046F78u, SetPan__Q44nw4r3snd6detail10BasicSoundFf_802674C0);
+                        BL(0x80046F78u, hle_SetPan__Q44nw4r3snd6detail10BasicSoundFf);
                     }
                 }
                 NV_R(30, R(30) + 8);

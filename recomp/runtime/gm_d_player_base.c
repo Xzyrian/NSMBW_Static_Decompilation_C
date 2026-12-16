@@ -921,7 +921,7 @@ static void pb_soundHandlePrm_dt(GM_CTX, gptr h, uint32_t del) {
     CMPS(h, 0);
     NV_R(31, del); NV_R(30, h);
     if (h) {
-        BL(0x800464BCu, DetachSound__Q34nw4r3snd11SoundHandleFv_8027A200);
+        BL(0x800464BCu, hle_DetachSound__Q34nw4r3snd11SoundHandleFv);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800464CCu, hle___dl__FPv); }
     }
     R(3) = R(30);

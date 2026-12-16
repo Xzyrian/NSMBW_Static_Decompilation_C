@@ -11752,7 +11752,7 @@ static void mv_soundHandleDtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (!CR_BIT(ctx, 2)) {
-            BL(0x8092259Cu, DetachSound__Q34nw4r3snd11SoundHandleFv_8027A200);
+            BL(0x8092259Cu, hle_DetachSound__Q34nw4r3snd11SoundHandleFv);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);

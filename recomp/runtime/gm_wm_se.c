@@ -394,7 +394,7 @@ static void se_init(GM_CTX, gptr self) {
 static void se_snd_calc(GM_CTX, gptr sp, int o, int c, int fl, uint32_t info, uint32_t ra) {
     const gptr obj = R(o);
     for (;;) {                                  /* (only when one is playing) */
-        R(3) = obj; R(4) = R(c); BL(ra, GetPlayingSoundCount__Q34nw4r3snd10SoundActorCFi_80275560);
+        R(3) = obj; R(4) = R(c); BL(ra, hle_GetPlayingSoundCount__Q34nw4r3snd10SoundActorCFi);
         if (CMPS(R(3), 0) > 0) break;
         NV_R(c, R(c) + 1);
         if (CMPS(R(c), 4) < 0) { GM_LOOP(); continue; }
@@ -422,7 +422,7 @@ static void se_snd_calc(GM_CTX, gptr sp, int o, int c, int fl, uint32_t info, ui
             }
             if (vol) {
                 R(3) = gm_u32(R(27) + SO_HANDLE); LF(1, obj + SO_VOLUME);
-                if (CMPS(R(3), 0) != 0) { R(4) = 0; BL(ra + ra_vol, SetVolume__Q44nw4r3snd6detail10BasicSoundFfi_80267420); }
+                if (CMPS(R(3), 0) != 0) { R(4) = 0; BL(ra + ra_vol, hle_SetVolume__Q44nw4r3snd6detail10BasicSoundFfi); }
             }
             R(0) = R(fl) & 8; CR0(ctx, R(0));
             if (R(0) != 0) {
@@ -431,22 +431,22 @@ static void se_snd_calc(GM_CTX, gptr sp, int o, int c, int fl, uint32_t info, ui
                 R(3) = gm_u32(R(3) + SND_ARCHIVE);
                 R(4) = z ? 0xFFFFFFFFu : gm_u32(R(4) + SND_ID);
                 R(5) = sp + info;
-                BL(ra + 0xE0, ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo_80275780);
+                BL(ra + 0xE0, hle_ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo);
                 R(4) = gm_u32(obj + SO_PRIO);
                 if (CMPS(R(4), 0) < 0) {
                     R(3) = gm_u32(R(27) + SO_HANDLE); R(0) = gm_u32(sp + info + 12);
                     const int z2 = CMPS(R(3), 0) == 0;
                     R(4) = R(0) + R(4);
-                    if (!z2) BL(ra + 0x104, SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi_80267390);
+                    if (!z2) BL(ra + 0x104, hle_SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi);
                 } else {
                     R(3) = gm_u32(R(27) + SO_HANDLE); R(4) = gm_u32(sp + info + 12);
-                    if (CMPS(R(3), 0) != 0) BL(ra + 0x11C, SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi_80267390);
+                    if (CMPS(R(3), 0) != 0) BL(ra + 0x11C, hle_SetPlayerPriority__Q44nw4r3snd6detail10BasicSoundFi);
                 }
             }
             R(0) = R(fl) & 2; CR0(ctx, R(0));
             if (R(0) != 0) {
                 R(3) = gm_u32(R(27) + SO_HANDLE); LF(1, obj + SO_PAN);
-                if (CMPS(R(3), 0) != 0) BL(ra + 0x138, SetPan__Q44nw4r3snd6detail10BasicSoundFf_802674C0);
+                if (CMPS(R(3), 0) != 0) BL(ra + 0x138, hle_SetPan__Q44nw4r3snd6detail10BasicSoundFf);
             }
         }
         NV_R(27, R(27) + 8); NV_R(c, R(c) + 1);
