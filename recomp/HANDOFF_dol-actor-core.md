@@ -2,7 +2,7 @@
 
 Branch `stage6/dol-actor-core`, from main_working 3ea28fb, with main_working 90ea254 (tools/ab_local) merged in.
 
-**STATUS:** done but for the strict A/B on the user's PC: job `dol-actor-core-1` (qs, s1, goal, d, roy, tower, and three dark courses) is queued on the A/B runner; its result goes into the verification section.
+**STATUS:** done. Strict A/B on the user's PC (job dol-actor-core-1): identical on all nine runs.
 
 ## Extents
 
@@ -46,6 +46,23 @@ Names: the symbol map's; NSMBW-Decomp's (reference only) for 43 functions, where
 
 The user's orig/ + disc, the common environment, a fresh nand/ per run, build_linux_clang (zig cc).
 
+**Strict A/B on the user's PC** (the final one; `list: stage6`, every stage-6 native against the PowerPC code):
+
+```
+A/B job dol-actor-core-1 - IDENTICAL
+stage6/dol-actor-core at a27a0cb5eb34, windows, 45.2 min
+  qs       native  32000 fields | vs PowerPC (22337 natives): 32000 fields, 0 differ
+  s1       native  20000 fields | vs PowerPC (22337 natives): 20000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22337 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22337 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22337 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22337 natives): 9000 fields, 0 differ
+  dark84   native   6000 fields | vs PowerPC (22337 natives): 6000 fields, 0 differ
+  dark320  native   6000 fields | vs PowerPC (22337 natives): 6000 fields, 0 differ
+  ghost521 native   6000 fields | vs PowerPC (22337 natives): 6000 fields, 0 differ
+```
+(dark84: RT_WARP=7,3,0,0; dark320: 2,19,0,0; ghost521: 4,20,0,0; all with s_stock_1-1.txt. a27a0cb has the same gm_actor_core.c as the tip; later commits change only this file.)
+
 **Strict A/B in my session** (native vs `RT_GM_VERIFY=orig:<all 311>`), the build before the merge of 90ea254 (the same gm_actor_core.c); the runner job on the user's PC (dol-actor-core-1) is the final one:
 
 | input | fields compared | different |
@@ -82,14 +99,13 @@ The wider verify ranges of this build (the stores through every copy of r3) remo
 ## CHANGELOG entry (draft)
 
 ### Stage 6: the actor core (dol-actor-core)
-The actor core of the main program (DOL 0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920) is native: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, the rest of dActor_c / dStageActor_c, dActorGroupIdMng_c, dActorMng_c, dActorState_c / dActorMultiState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c, dCdFile_c / dCd_c, dCyuukan_c, dDvd / dDvdLoader_c and d_dylink: 311 functions in gm_actor_core.c, structured, named from the symbol map and NSMBW-Decomp. Strict A/B identical on quicksave / 1-1 / no input / goal.
+The actor core of the main program (DOL 0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920) is native: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, the rest of dActor_c / dStageActor_c, dActorGroupIdMng_c, dActorMng_c, dActorState_c / dActorMultiState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c, dCdFile_c / dCd_c, dCyuukan_c, dDvd / dDvdLoader_c and d_dylink: 311 functions in gm_actor_core.c, structured, named from the symbol map and NSMBW-Decomp. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the W3 tower / two dark courses and a ghost house.
 
 ## DECOMP.md row (draft)
 
-| the actor core (STOCK.md stage 6: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, dActor_c / dStageActor_c rest, dActorGroupIdMng_c, dActorMng_c, dActorState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c rest, dCd_c rest, dCyuukan_c, dDvd, d_dylink) | `gm_actor_core.c` | **311 on** (0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920, recompiled-only ones) | 2026-12-15: strict A/B identical on s_stock_quicksave, s_stock_1-1, d_no_input, goal; reach 158/311 (with RT_WARP 08-04, 03-20, 05-21, the W3 tower); register verify: second-run artifacts only (polls, MSR EE, state outside ranges); self-test 59 x 300 |
+| the actor core (STOCK.md stage 6: daLightBase_c, daRotObjsBase_c, daSpinChildBase_c, dActor_c / dStageActor_c rest, dActorGroupIdMng_c, dActorMng_c, dActorState_c, dHeapAllocator_c, dAttention_c, dAudio, dBase_c / dBaseActor_c rest, dCd_c rest, dCyuukan_c, dDvd, d_dylink) | `gm_actor_core.c` | **311 on** (0x800613B0-0x8006CF40, 0x8008DED0-0x8008F920, recompiled-only ones) | 2026-12-15: strict A/B (the user's PC, every stage-6 native) identical on qs, s1, goal, d, roy, tower and 3 RT_WARP courses (08-04, 03-20, 05-21); reach 158/311 (with RT_WARP 08-04, 03-20, 05-21, the W3 tower); register verify: second-run artifacts only (polls, MSR EE, state outside ranges); self-test 59 x 300 |
 
 ## Open items
 
-1. The strict A/B on the user's PC (job dol-actor-core-1) - result pending; my own runs on the earlier builds (same native code) were identical on quicksave, 1-1, no input and goal at full length (see above).
-2. daSpinChildBase_c (1/33), the unit after it (0/2), dActorCreateMng_c's four (0/4) and about half of dActor_c's rest and dActorState_c's templates are not reached: a course with the spinning platforms' children (not found among 08-04, 03-20, 05-21, the W3 tower) is still to find.
-3. The wire step touches 78 files: if other rows land first, redo it with the same regex rather than hand-merging.
+1. daSpinChildBase_c (1/33), the unit after it (0/2), dActorCreateMng_c's four (0/4) and about half of dActor_c's rest and dActorState_c's templates are not reached: a course with the spinning platforms' children (not found among 08-04, 03-20, 05-21, the W3 tower) is still to find.
+2. The wire step touches 78 files: if other rows land first, redo it with the same regex rather than hand-merging.
