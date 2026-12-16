@@ -60,7 +60,12 @@ The spawn run's difference is the job, not a native: RT_TEST_SPAWN's hook runs i
 execute entry (fn_2_1B82C0, gm_scenes_b.c), which the stage-6 list contains, so the PowerPC side
 spawned nothing. Found by bisecting the list in this session (the difference stays with this row's
 366 left out of the list; 22,026 -> 5,507 -> 1,377 -> 345 -> 86 -> 20 -> 5 -> fn_2_1B82C0).
-Rerun with `"exclude": ["fn_2_1B82C0"]`: job `dol-en-base-1-2` (RESULT_PENDING).
+Rerun with `"exclude": ["fn_2_1B82C0"]`:
+
+    A/B job dol-en-base-1-2 - IDENTICAL
+    stage6/dol-en-base-1 at 32173b464a5d, windows, 17.0 min
+      spawn    native  20000 fields | vs PowerPC (22391 natives): 20000 fields, 0 differ
+
 "spawn" = s_stock_to_course + x_mixed's play from 92 s, RT_WARP=0,0,0,0,
 RT_TEST_SPAWN=4800:112:0:96:0:bros;4810:110:0:160:0:bros;4820:111:0:224:0:bros;
 4830:113:0:-96:0:bros;4840:127:0:300:16:killer;4850:221:0:64:48:hatena_balloon;
@@ -96,7 +101,7 @@ native run.
   recompiled only before. Register-exact, structured (no gotos); the virtuals named from the
   vtables (NSMBW-Decomp's slot order, reference only), the rest by use. Verified: local A/B
   identical on qs, goal, d, roy, tower and a boss room (the whole stage-6 list), spawned Bros /
-  Bullet Bill / balloon / cannon ball (RESULT_PENDING); register verify, only second-run artifacts;
+  Bullet Bill / balloon / cannon ball; register verify, only second-run artifacts;
   self-test enbase1 140 x 300, 0 different. HANDOFF_dol-en-base-1.md.
 
 ## docs/DECOMP.md row (draft)
