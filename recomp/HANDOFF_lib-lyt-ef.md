@@ -2,7 +2,7 @@
 
 Branch `stage6/lib-lyt-ef`, from main_working a5dfcd8.
 
-**STATUS:** done, the strict A/B on the user's PC pending (job `stage6-lib-lyt-ef-1216-072924`, result below once it is in).
+**STATUS:** done. Strict A/B on the user's PC (job stage6-lib-lyt-ef-1216-072924): identical on all five runs.
 
 ## Extents
 
@@ -53,7 +53,18 @@ Converted by the lib-egg / dol-lib scripts (conv.py, genfile.py, genout.py; bran
 
 Done in my session with the user's orig/ + disc, the common environment, a fresh nand/ per run and the build_linux_clang flags (zig cc).
 
-**Strict A/B on the user's PC** (`list: stage6`, qs / goal / d / roy / tower): job `stage6-lib-lyt-ef-1216-072924` - result: *(pending)*
+**Strict A/B on the user's PC** (`list: stage6`, qs / goal / d / roy / tower): job `stage6-lib-lyt-ef-1216-072924`:
+
+```
+A/B job stage6-lib-lyt-ef-1216-072924 - IDENTICAL
+stage6/lib-lyt-ef at 8252e50455be, windows, 54.6 min
+  qs       native  32000 fields | vs PowerPC (22168 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22168 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22168 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22168 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22168 natives): 9000 fields, 0 differ
+```
+(8252e50 has the same code as the tip; later commits change only this file.)
 
 **Strict A/B in my session** (native vs `RT_GM_VERIFY=orig:@<the 144>`): s_stock_quicksave (400 s) **19,494 fields, 0 different**.
 
@@ -72,7 +83,7 @@ The other 138 were not reached by any input. They are mostly the less common ef 
 
 ## CHANGELOG entry (draft)
 
-- **lib-lyt-ef: nw4r ef and lyt, the rest native** (gm_nw4r_lyt_ef.c, 144 functions). The functions of nw4r ef (0x802856F0-0x802AB4EF: Effect, EffectSystem, Emitter, the animation curves, Particle, the emitter forms, the draw strategies) and nw4r lyt (0x802AB4F0-0x802B737F: Pane, Layout, TextBox, the animations, the resource accessors) that were recompiled only are register-exact natives. 143 were converted by script and the stripe drawer fn_802A47C0 (a table on the stack) by hand. tools/recomp.py takes listed names with `<w>`. Strict A/B identical (quicksave in the session; the PC's job: *pending*), register verify 0 real differences, self-test lytef 41 x 300. Only 6 of the 144 are reached by any input: the rest look unused by the shipped game.
+- **lib-lyt-ef: nw4r ef and lyt, the rest native** (gm_nw4r_lyt_ef.c, 144 functions). The functions of nw4r ef (0x802856F0-0x802AB4EF: Effect, EffectSystem, Emitter, the animation curves, Particle, the emitter forms, the draw strategies) and nw4r lyt (0x802AB4F0-0x802B737F: Pane, Layout, TextBox, the animations, the resource accessors) that were recompiled only are register-exact natives. 143 were converted by script and the stripe drawer fn_802A47C0 (a table on the stack) by hand. tools/recomp.py takes listed names with `<w>`. Strict A/B identical (quicksave in the session; on the user's PC identical on qs / goal / d / roy / tower), register verify 0 real differences, self-test lytef 41 x 300. Only 6 of the 144 are reached by any input: the rest look unused by the shipped game.
 
 ## docs/DECOMP.md table row
 
