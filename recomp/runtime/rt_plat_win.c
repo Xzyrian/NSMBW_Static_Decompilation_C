@@ -551,7 +551,7 @@ static void set_title(double fps); static double last_fps;
 /* the simulated keyboard (rt_input.c RT_KEY_SIM): real key messages, posted from its thread's queue */
 static void sim_messages(void) {
     uint32_t m; int down; uint64_t t;
-    while (input_sim_next(&m, &down, &t)) input_source_change(INPUT_KEYBOARD, m, down, t);
+    while (input_sim_next(&m, &down, &t)) input_source_change(INPUT_KEYS, m, down, t);
 }
 void plat_thread_urgent(void) { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST); }
 void plat_thread_sleep_us(unsigned us) { Sleep(us >= 1000 ? us / 1000 : 1); }
@@ -625,7 +625,7 @@ int plat_hidden(void) {
 uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testing) */
     static uint64_t t0; static const char *spec; static int init;
     if (!init) { init = 1; t0 = rt_now_ns(); spec = getenv("RT_AUTOPRESS"); }
-    if (!spec) return input_buttons(INPUT_KEYBOARD);
+    if (!spec) return input_buttons(INPUT_KEYS);
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; static int fr = -1; if (fr < 0) fr = getenv("RT_AUTOPRESS_FRAMES") != NULL;
       if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
@@ -637,7 +637,7 @@ uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testin
         if (t >= at && t < at + dur) b |= m;
         if (*p == ',') p++; else break;
     }
-    return plat_hidden() ? b : (b | input_buttons(INPUT_KEYBOARD));
+    return plat_hidden() ? b : (b | input_buttons(INPUT_KEYS));
 }
 
 /* idle: sleep about ns nanoseconds (a high-resolution waitable timer where Windows has one,

@@ -78,11 +78,11 @@ void bind_key_event(int vk, int down, uint64_t t) {
         bit_set(vk_swallow, vk, 0);
         for (int k = 1; k < KEYS && mask; k++) if (bit(vk_down, k) && !bit(vk_swallow, k)) mask &= ~bind_key(k);   /* (another key still holds it) */
     }
-    input_source_change(INPUT_KEYBOARD, mask, down, t);
+    input_source_change(INPUT_KEYS, mask, down, t);
 }
 void bind_keys_release(void) {                           /* the window lost the focus: nothing is held any more */
     for (int i = 0; i < KEYS / 32; i++) vk_down[i] = vk_swallow[i] = 0;
-    input_source_set(INPUT_KEYBOARD, 0);
+    input_source_set(INPUT_KEYS, 0);
 }
 
 /* ---- the Controls screen ---- */

@@ -136,9 +136,10 @@ void plat_thread_sleep_us(unsigned us);                  /* (that thread's own s
 void plat_thread_urgent(void);                           /* this thread mostly waits: let it run at once when it wakes */
 int  plat_window_focused(void);                          /* the game's window is in front (any thread) */
 /* rt_input.c: each device's buttons, decided once per video field without losing a press */
+/* (not INPUT_KEYBOARD: windows.h has a macro of that name, with another value) */
 #define INPUT_MAX_REMOTES 8
 #define INPUT_MAX_PADS    8
-enum { INPUT_KEYBOARD, INPUT_REMOTE0, INPUT_PAD0 = INPUT_REMOTE0 + INPUT_MAX_REMOTES,   /* the keyboard, the Wii Remotes connected, the controllers */
+enum { INPUT_KEYS, INPUT_REMOTE0, INPUT_PAD0 = INPUT_REMOTE0 + INPUT_MAX_REMOTES,   /* the keyboard, the Wii Remotes connected, the controllers */
        INPUT_SOURCES = INPUT_PAD0 + INPUT_MAX_PADS };
 /* a source's buttons for a field, one word (also what an online player sends): the Wii Remote's
    core buttons, the shake, and how far the remote is tilted (signed, 6 bits, right = positive) */

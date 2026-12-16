@@ -117,7 +117,7 @@ int plat_pump(void) {
     static int wm = -1; if (wm < 0) wm = getenv("RT_KEY_SIM_WM") != NULL;   /* (pressed on pretend Wii Remote 0 instead: RT_FAKE_WM) */
     uint32_t m; int down; uint64_t t;
     input_test_stall(1); test_keys();
-    while (input_sim_next(&m, &down, &t)) { if (wm) fwm_sim(m, down, t); else input_source_change(INPUT_KEYBOARD, m, down, t); }
+    while (input_sim_next(&m, &down, &t)) { if (wm) fwm_sim(m, down, t); else input_source_change(INPUT_KEYS, m, down, t); }
     return 1;
 }
 void plat_thread_sleep_us(unsigned us) { usleep(us); }
@@ -177,12 +177,12 @@ uint32_t plat_buttons(void) {
             if (!pass) { n = k; pr = calloc((size_t)(n ? n : 1), sizeof *pr); }
         }
     }
-    if (!pr) return g_retro_test_buttons | input_buttons(INPUT_KEYBOARD);
+    if (!pr) return g_retro_test_buttons | input_buttons(INPUT_KEYS);
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
     uint32_t b = 0;
     for (int i = 0; i < n; i++) if (t >= pr[i].at && t < pr[i].until) b |= pr[i].mask;
-    return b | g_retro_test_buttons | input_buttons(INPUT_KEYBOARD);
+    return b | g_retro_test_buttons | input_buttons(INPUT_KEYS);
 }
 
 /* ------------------------------------------------------------------ OpenGL context (EGL, headless)
