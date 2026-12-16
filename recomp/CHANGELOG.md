@@ -6,6 +6,31 @@ without re-deriving it.
 
 ---
 
+## 2026-12-16 - Claude: tools/ab_local - a window per job, jobs side by side, cancel
+
+After the first day of use (seven agents' jobs, about 33 minutes each, one after another): the
+queue only grew, a job left most of the PC idle while its slowest run finished, and a single job
+couldn't be stopped - and closing the runner left its game runs going.
+
+- **A window per job.** The runner's window is now a dispatcher: it starts each job in a console
+  window of its own (titled with the job), up to 3 at once (`--jobs`). Closing a job's window
+  cancels that job: the window puts itself in a Windows job object that ends its members when it
+  closes, so its game runs and build end with it; the result says `cancelled`, and it is not run
+  again. Closing the dispatcher stops new jobs starting; running windows finish theirs.
+- **Shared game runs.** The `--parallel` places (half the PC's threads, at most 10) are shared by
+  every job window (files made with O_EXCL; a dead holder's place is taken back), so one job's last
+  slow run overlaps the next job's start. Builds take turns (one clone).
+- **`ab_runner.py cancel <id>`** ends a running job's window or takes a queued one out - for an
+  agent that pushed a fix while its job ran. `status` lists each running job's progress.
+- A job window that fails reports `error` with its traceback, not `cancelled`; a run folder still
+  in use by an older runner's game run is left alone, the run goes beside it.
+
+Checked on Linux: three jobs, two at a time on three shared runs; one cancelled with the command
+(its slot went to the other job at once), one ended as closing its window would (all its game
+runs ended, `cancelled`, the third job started); the third identical; no slot or game run left.
+
+---
+
 ## 2026-12-15 - Claude: tools/ab_local - the A/B tests on the user's PC
 
 The strict A/B takes an hour and more on the agents' 2-core sessions, most of it spent waiting

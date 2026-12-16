@@ -2,14 +2,17 @@
 """ab_runner.py - run the stage-6 A/B tests on this PC instead of in the agents' sessions.
 
 A worker (or the coordinator) drops a job file into the queue folder; `ab_runner.py serve`
-(left running on the user's PC) builds the job's branch, runs the A/B pairs side by side and
-writes a short result. See tools/ab_local/README.md for the job format.
+(left running on the user's PC) starts each job in a window of its own, which builds the job's
+branch, runs the A/B pairs side by side and writes a short result. Closing a job's window
+cancels that job (its game runs too). See tools/ab_local/README.md for the job format.
 
-    python ab_runner.py serve [--parallel N]          run jobs as they arrive (Ctrl+C to stop)
-    python ab_runner.py run JOB.json                  run one job file now (testing)
+    python ab_runner.py serve [--jobs M] [--parallel N]   start jobs as they arrive, up to M at
+                                                          once, N game runs at once between them
     python ab_runner.py submit --ref BRANCH [--runs qs,goal,d,roy,tower] [--id NAME]
+    python ab_runner.py cancel ID                     cancel a queued or running job
     python ab_runner.py wait ID [--timeout S]         print a job's result once it exists
-    python ab_runner.py status                        what the runner is doing
+    python ab_runner.py status                        the running jobs, their progress, the queue
+    python ab_runner.py run JOB.json                  run one job file now, in this window (testing)
 
 An A/B pair is the game run twice headless from the same build: once with every native, once
 with RT_GM_VERIFY=orig:@<list> (the listed natives replaced by the original PowerPC code); the
@@ -78,6 +81,85 @@ def write_json(path, obj):
     with open(tmp, 'w', encoding='utf-8') as f: json.dump(obj, f, indent=1)
     os.replace(tmp, path)
 
+# --- processes: alive, killed, and tied to their job window --------------------------------
+def pid_alive(pid):
+    if not pid: return False
+    if WIN:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, int(pid))             # (PROCESS_QUERY_LIMITED_INFORMATION)
+        if not h: return False
+        code = ctypes.c_ulong(); ok = k.GetExitCodeProcess(h, ctypes.byref(code)); k.CloseHandle(h)
+        return bool(ok) and code.value == 259                  # (STILL_ACTIVE)
+    try: os.kill(int(pid), 0); return True
+    except OSError: return False
+
+def kill_job_window(pid):
+    """end a job's window and every game run it started"""
+    if WIN:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x0001, False, int(pid))             # (PROCESS_TERMINATE: the job object
+        if h: k.TerminateProcess(h, 1); k.CloseHandle(h)        #  then ends its children)
+    else:
+        import signal
+        try: os.killpg(int(pid), signal.SIGTERM)                # (the window's own process group)
+        except OSError: pass
+
+_job_handle = []
+def tie_children_to_me():
+    """Windows: put this process in a job object that kills its members when it closes - so
+       closing a job's window (or the window being killed) ends its game runs and its build too"""
+    if not WIN: return
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.windll.kernel32
+    class IO(ctypes.Structure):
+        _fields_ = [(n, ctypes.c_ulonglong) for n in ('r', 'w', 'o', 'rb', 'wb', 'ob')]
+    class BASIC(ctypes.Structure):
+        _fields_ = [('PerProcessUserTimeLimit', ctypes.c_int64), ('PerJobUserTimeLimit', ctypes.c_int64),
+                    ('LimitFlags', wintypes.DWORD), ('MinimumWorkingSetSize', ctypes.c_size_t),
+                    ('MaximumWorkingSetSize', ctypes.c_size_t), ('ActiveProcessLimit', wintypes.DWORD),
+                    ('Affinity', ctypes.c_size_t), ('PriorityClass', wintypes.DWORD), ('SchedulingClass', wintypes.DWORD)]
+    class EXT(ctypes.Structure):
+        _fields_ = [('Basic', BASIC), ('Io', IO), ('ProcessMemoryLimit', ctypes.c_size_t), ('JobMemoryLimit', ctypes.c_size_t),
+                    ('PeakProcessMemoryUsed', ctypes.c_size_t), ('PeakJobMemoryUsed', ctypes.c_size_t)]
+    k.CreateJobObjectW.restype = wintypes.HANDLE
+    job = k.CreateJobObjectW(None, None)
+    info = EXT(); info.Basic.LimitFlags = 0x2000                 # (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE)
+    k.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info))
+    k.AssignProcessToJobObject(wintypes.HANDLE(job), k.GetCurrentProcess())
+    _job_handle.append(job)
+
+def set_title(t):
+    if WIN:
+        import ctypes; ctypes.windll.kernel32.SetConsoleTitleW(t)
+
+class Slots:
+    """N places shared by every job window (files made with O_EXCL; a dead holder's place is
+       taken back). Game runs take one of `parallel` places, builds the single "build" place."""
+    def __init__(self, folder, n):
+        self.folder, self.n = folder, n
+        os.makedirs(folder, exist_ok=True)
+    def acquire(self, wait=2.0):
+        while True:
+            for i in range(self.n):
+                p = os.path.join(self.folder, 'slot%02d' % i)
+                try:
+                    fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                    os.write(fd, str(os.getpid()).encode()); os.close(fd)
+                    return p
+                except FileExistsError:
+                    try: holder = int(open(p).read().strip() or 0)
+                    except (OSError, ValueError): holder = 0
+                    if holder and not pid_alive(holder):
+                        try: os.remove(p)
+                        except OSError: pass
+            time.sleep(wait)
+    def release(self, p):
+        try: os.remove(p)
+        except OSError: pass
+
 def inside(path, folder):
     path, folder = os.path.realpath(path), os.path.realpath(folder)
     return path == folder or path.startswith(folder + os.sep)
@@ -103,6 +185,7 @@ def link_tree(src, dst, skip_ext=()):
         for f in filenames:
             if f.lower().endswith(skip_ext): continue
             s, d = os.path.join(dirpath, f), os.path.join(dst, rel, f)
+            if os.path.exists(d): continue
             try: os.link(s, d)
             except OSError: shutil.copy2(s, d)
 
@@ -132,15 +215,19 @@ class Runner:
         self.disc = os.path.abspath(a.disc)
         self.mod = os.path.abspath(a.mod) if a.mod else ''
         self.parallel = a.parallel
-        self.binary = a.binary                                  # (testing: skip the build, use this exe)
+        self.max_jobs = getattr(a, 'jobs', 3)
+        self.binary = a.binary
+        self.status_path = os.path.join(self.queue, 'status.json')     # (a job window: status/<id>.json)                                  # (testing: skip the build, use this exe)
         self.repo_url = a.repo_url or git(['remote', 'get-url', 'origin'], ROOT, check=False) or \
             'https://github.com/Xzyrian/NSMBW-Slop-Edition.git'
         self.status = {'state': 'starting', 'since': time.time()}
         self.lock = threading.Lock()
         for d in ('src', 'bin', 'runs', 'baselines/' + PLATFORM):
             os.makedirs(os.path.join(self.work, d), exist_ok=True)
-        for d in ('jobs', 'running', 'results', 'done'):
+        for d in ('jobs', 'running', 'results', 'done', 'status'):
             os.makedirs(os.path.join(self.queue, d), exist_ok=True)
+        self.run_slots = Slots(os.path.join(self.work, 'slots', 'runs'), self.parallel)
+        self.build_slot = Slots(os.path.join(self.work, 'slots', 'build'), 1)
         for need in (os.path.join(self.data, 'orig', 'main.dol'), os.path.join(self.data, 'nand'),
                      os.path.join(self.disc, 'sys')):
             if not os.path.exists(need): raise SystemExit('missing %s (see --data / --disc)' % need)
@@ -148,7 +235,7 @@ class Runner:
     def set_status(self, **kw):
         with self.lock:
             self.status.update(kw); self.status['updated'] = time.time()
-            write_json(os.path.join(self.queue, 'status.json'), self.status)
+            write_json(self.status_path, self.status)
 
     # --- the build ---------------------------------------------------------------------
     def checkout(self, ref, sha):
@@ -194,6 +281,9 @@ class Runner:
 
     # --- one game run --------------------------------------------------------------------
     def run_one(self, exe, rdir, env_extra, fields, timeout):
+        safe_rmtree(rdir, self.work)                     # (a run cut off before: its files go first)
+        if os.path.exists(rdir):                         # (still in use - an older runner's game run:
+            rdir = rdir + '_%d' % int(time.time())       #  this run goes beside it)
         os.makedirs(rdir, exist_ok=True)
         shutil.copytree(os.path.join(self.data, 'nand'), os.path.join(rdir, 'nand'))   # (a fresh save each run)
         shutil.copy2(os.path.join(HERE, 'settings_ab.ini'), os.path.join(rdir, 'settings.ini'))
@@ -214,7 +304,7 @@ class Runner:
         lines = hash_lines(env['RT_DET_HASH'])
         reached = max(0, len(lines) - 1)
         res = {'fields': reached, 'seconds': round(time.time() - t0), 'exit': p.returncode, 'timed_out': timed_out,
-               'complete': reached >= fields}
+               'complete': reached >= fields, 'hash': env['RT_DET_HASH']}
         if not res['complete'] and not timed_out:                  # (ended early: a crash or a fatal error)
             logf = os.path.join(rdir, 'nsmbw_log.txt')
             if not os.path.exists(logf): logf = os.path.join(rdir, 'stdout.txt')
@@ -278,9 +368,18 @@ class Runner:
         ref, sha, runs = self.parse_job(job)
         result = {'id': jid, 'ref': ref, 'platform': PLATFORM, 'requester': job.get('requester', ''),
                   'started': datetime.datetime.now().isoformat(timespec='seconds'), 'runs': []}
-        self.set_status(state='building', job=jid, ref=ref)
-        exe, rc, tip = self.build(ref, sha)
+        self.set_status(state='waiting to build', job=jid, ref=ref)
+        bslot = self.build_slot.acquire()                # (one build at a time: one clone)
+        try:
+            self.set_status(state='building', job=jid, ref=ref)
+            exe, rc, tip, tasks, jdir = self.build_and_prepare(job, jid, ref, sha, runs)
+        finally:
+            self.build_slot.release(bslot)
         result['commit'] = tip
+        return self.run_tasks(job, jid, ref, runs, exe, tip, tasks, jdir, result, t0)
+
+    def build_and_prepare(self, job, jid, ref, sha, runs):
+        exe, rc, tip = self.build(ref, sha)
         jdir = os.path.join(self.work, 'runs', jid)
         safe_rmtree(jdir, self.work)
         tasks = []                                      # (run, side, env, list file)
@@ -300,13 +399,22 @@ class Runner:
                 with open(lf, 'w', encoding='utf-8') as f: f.write(','.join(names))
                 r['list_size'] = len(names)
                 tasks.append((r, 'orig', dict(env, RT_GM_VERIFY='orig:@' + lf)))
+        if self.binary is None and rc:                   # (the build's own copy: the clone moves on)
+            os.makedirs(jdir, exist_ok=True)
+        return exe, rc, tip, tasks, jdir
+
+    def run_tasks(self, job, jid, ref, runs, exe, tip, tasks, jdir, result, t0):
         done = {}
         self.set_status(state='running', job=jid, ref=ref, runs_total=len(tasks), runs_done=0)
         def go(t):
             r, side, env = t
             timeout = int(job.get('timeout_s') or max(900, r['fields'] // 6))
-            return t, self.run_one(exe, os.path.join(jdir, '%s_%s' % (r['name'], side)), env, r['fields'], timeout)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=self.parallel) as ex:
+            slot = self.run_slots.acquire()              # (shared with the other job windows)
+            try:
+                return t, self.run_one(exe, os.path.join(jdir, '%s_%s' % (r['name'], side)), env, r['fields'], timeout)
+            finally:
+                self.run_slots.release(slot)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(tasks))) as ex:
             for fut in concurrent.futures.as_completed([ex.submit(go, t) for t in tasks]):
                 (r, side, env), (res, lines) = fut.result()
                 done[(r['name'], side)] = (res, lines)
@@ -330,7 +438,7 @@ class Runner:
                 if b == 'record':
                     if not nres['complete']: out['baseline'] = 'not recorded: the run is incomplete'
                     else:
-                        shutil.copy2(os.path.join(jdir, r['name'] + '_native', 'run.hash'), bpath)
+                        shutil.copy2(nres['hash'], bpath)
                         out['baseline'] = 'recorded (%s, commit %s)' % (PLATFORM, (tip or '')[:12])
                 elif os.path.exists(bpath):
                     out['baseline_compare'] = compare(nl, hash_lines(bpath))
@@ -353,32 +461,96 @@ class Runner:
             if d != keep: safe_rmtree(os.path.join(rd, d), self.work)
 
     # --- the queue -----------------------------------------------------------------------
-    def process(self, path):
-        jid = os.path.splitext(os.path.basename(path))[0]
-        if not JOB_ID_RE.match(jid): jid = hashlib.md5(jid.encode()).hexdigest()[:12]
-        running = os.path.join(self.queue, 'running', os.path.basename(path))
-        os.replace(path, running)
-        say('job %s' % jid)
+    def finish(self, jid, res, jobfile):
+        write_json(os.path.join(self.queue, 'results', jid + '.json'), res)
+        with open(os.path.join(self.queue, 'results', jid + '.txt'), 'w', encoding='utf-8') as f: f.write(summary(res))
+        if os.path.exists(jobfile): os.replace(jobfile, os.path.join(self.queue, 'done', jid + '.json'))
+        for x in (os.path.join(self.queue, 'running', jid + '.pid'), os.path.join(self.queue, 'status', jid + '.json'),
+                  os.path.join(self.queue, 'status', jid + '.log')):
+            try: os.remove(x)
+            except OSError: pass
+
+    def work_job(self, jobfile):
+        """a job's own window: run it, write its result, close"""
+        jid = os.path.splitext(os.path.basename(jobfile))[0]
+        tie_children_to_me()
+        set_title('nsmbw A/B: %s - close this window to cancel the job' % jid)
+        self.status_path = os.path.join(self.queue, 'status', jid + '.json')
+        say('job %s (close this window to cancel it)' % jid)
         try:
-            with open(running, encoding='utf-8') as f: job = json.load(f)
+            with open(jobfile, encoding='utf-8') as f: job = json.load(f)
             res = self.run_job(job, jid)
         except Exception as e:                                       # (a bad job or a failed build)
             res = {'id': jid, 'verdict': 'error', 'error': str(e)[-4000:], 'platform': PLATFORM}
-        write_json(os.path.join(self.queue, 'results', jid + '.json'), res)
-        with open(os.path.join(self.queue, 'results', jid + '.txt'), 'w', encoding='utf-8') as f: f.write(summary(res))
-        os.replace(running, os.path.join(self.queue, 'done', os.path.basename(path)))
+        self.finish(jid, res, jobfile)
         say('job %s: %s' % (jid, res['verdict']))
-        self.set_status(state='idle', job=None, last=jid, last_verdict=res['verdict'])
+        print(summary(res), flush=True)
+        if WIN:
+            for left in range(30, 0, -5):
+                print('this window closes in %d s' % left, flush=True); time.sleep(5)
+
+    def start_window(self, jobfile):
+        jid = os.path.splitext(os.path.basename(jobfile))[0]
+        cmd = [sys.executable, os.path.abspath(__file__), 'work', jobfile] + self.passthrough
+        if WIN:
+            p = subprocess.Popen(cmd, creationflags=0x00000010)        # (CREATE_NEW_CONSOLE: a window of its own)
+        else:
+            log = open(os.path.join(self.queue, 'status', jid + '.log'), 'w')
+            p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        with open(os.path.join(self.queue, 'running', jid + '.pid'), 'w') as f: f.write(str(p.pid))
+        return p
+
+    def running_jobs(self):
+        out = {}
+        for pf in glob.glob(os.path.join(self.queue, 'running', '*.pid')):
+            jid = os.path.splitext(os.path.basename(pf))[0]
+            try: pid = int(open(pf).read().strip() or 0)
+            except (OSError, ValueError): pid = 0
+            out[jid] = pid
+        return out
 
     def serve(self):
-        say('serving %s (%d runs at once; Ctrl+C to stop)' % (self.queue, self.parallel))
-        for f in glob.glob(os.path.join(self.queue, 'running', '*.json')):   # (interrupted last time: again)
-            os.replace(f, os.path.join(self.queue, 'jobs', os.path.basename(f)))
-        self.set_status(state='idle')
+        set_title('nsmbw A/B runner - jobs start in windows of their own')
+        say('serving %s: up to %d jobs at once, %d game runs between them (Ctrl+C to stop starting jobs;'
+            ' close a job\'s window to cancel it)' % (self.queue, self.max_jobs, self.parallel))
+        children = {}
+        # a job in running/ with no live window: the PC restarted or the runner was closed - again
+        for jf in glob.glob(os.path.join(self.queue, 'running', '*.json')):
+            jid = os.path.splitext(os.path.basename(jf))[0]
+            if not pid_alive(self.running_jobs().get(jid)):
+                for x in (jf[:-5] + '.pid',):
+                    try: os.remove(x)
+                    except OSError: pass
+                os.replace(jf, os.path.join(self.queue, 'jobs', os.path.basename(jf)))
+                say('job %s was cut off: queued again' % jid)
         while True:
+            for pid, ch in list(children.items()):          # (finished windows: reaped)
+                if ch.poll() is not None: children.pop(pid)
+            live = 0
+            for jid, pid in self.running_jobs().items():
+                if pid_alive(pid): live += 1; continue
+                if pid in children: children.pop(pid).wait()
+                jf = os.path.join(self.queue, 'running', jid + '.json')
+                if not os.path.exists(os.path.join(self.queue, 'results', jid + '.txt')):
+                    self.finish(jid, {'id': jid, 'verdict': 'cancelled', 'platform': PLATFORM,
+                                      'error': 'its window was closed before it finished'}, jf)
+                    say('job %s: cancelled' % jid)
+                else:
+                    try: os.remove(os.path.join(self.queue, 'running', jid + '.pid'))
+                    except OSError: pass
             jobs = sorted(glob.glob(os.path.join(self.queue, 'jobs', '*.json')), key=os.path.getmtime)
-            if jobs: self.process(jobs[0])
-            else: time.sleep(10)
+            while jobs and live < self.max_jobs:
+                jf = jobs.pop(0); name = os.path.basename(jf)
+                jid = os.path.splitext(name)[0]
+                if not JOB_ID_RE.match(jid):
+                    os.replace(jf, os.path.join(self.queue, 'done', name)); continue
+                running = os.path.join(self.queue, 'running', name)
+                os.replace(jf, running)
+                p = self.start_window(running); children[p.pid] = p
+                say('job %s started in its own window' % jid); live += 1
+            self.set_status(state='serving', running=sorted(self.running_jobs()), max_jobs=self.max_jobs,
+                            parallel=self.parallel)
+            time.sleep(5)
 
 def summary(res):
     L = ['A/B job %s - %s' % (res.get('id'), res.get('verdict', '?').upper())]
@@ -404,14 +576,16 @@ def summary(res):
 # ----------------------------------------------------------------------------- the command line
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('cmd', choices=['serve', 'run', 'submit', 'wait', 'status'])
+    ap.add_argument('cmd', choices=['serve', 'work', 'run', 'submit', 'cancel', 'wait', 'status'])
     ap.add_argument('arg', nargs='?')
     ap.add_argument('--queue', default=os.path.join(ROOT, '_stage6_coordination', 'ab_queue'))
     ap.add_argument('--work', default=os.path.join(os.path.dirname(ROOT), 'nsmbw_ab_work'))
     ap.add_argument('--data', default=RECOMP, help='the folder with orig/ linked/ ui/ nand/ (the user\'s recomp/)')
     ap.add_argument('--disc', default=os.path.join(ROOT, 'extracted'))
     ap.add_argument('--mod', default=os.path.join(ROOT, 'game', 'mod'))
-    ap.add_argument('--parallel', type=int, default=max(1, min(10, (os.cpu_count() or 2) // 2)))
+    ap.add_argument('--parallel', type=int, default=max(1, min(10, (os.cpu_count() or 2) // 2)),
+                    help='game runs at once, between all the jobs')
+    ap.add_argument('--jobs', type=int, default=3, help='jobs at once, each in a window of its own')
     ap.add_argument('--binary', help='testing: use this game binary instead of building the job\'s branch')
     ap.add_argument('--repo-url')
     ap.add_argument('--ref'); ap.add_argument('--runs'); ap.add_argument('--id'); ap.add_argument('--requester', default='')
@@ -421,11 +595,38 @@ def main():
     if a.cmd == 'submit':
         if not a.ref: sys.exit('--ref BRANCH')
         jid = a.id or re.sub(r'[^A-Za-z0-9._-]', '-', a.ref) + '-' + datetime.datetime.now().strftime('%m%d-%H%M%S')
+        if not JOB_ID_RE.match(jid): sys.exit('--id: letters, digits, . _ - only')
+        for d in ('jobs', 'running'):
+            if os.path.exists(os.path.join(q, d, jid + '.json')): sys.exit('job %s is already %s' % (jid, 'queued' if d == 'jobs' else 'running'))
         job = {'ref': a.ref, 'requester': a.requester}
         if a.runs: job['runs'] = a.runs.split(',')
         os.makedirs(os.path.join(q, 'jobs'), exist_ok=True)
         write_json(os.path.join(q, 'jobs', jid + '.json'), job)
         print(jid); return
+    if a.cmd == 'cancel':
+        jid = a.arg or ''
+        if not JOB_ID_RE.match(jid): sys.exit('cancel ID')
+        res = {'id': jid, 'verdict': 'cancelled', 'platform': PLATFORM, 'error': 'cancelled with ab_runner.py cancel'}
+        queued = os.path.join(q, 'jobs', jid + '.json')
+        if os.path.exists(queued):
+            os.replace(queued, os.path.join(q, 'done', jid + '.json'))
+            write_json(os.path.join(q, 'results', jid + '.json'), res)
+            open(os.path.join(q, 'results', jid + '.txt'), 'w', encoding='utf-8').write(summary(res))
+            print('job %s: taken out of the queue' % jid); return
+        pf = os.path.join(q, 'running', jid + '.pid')
+        if os.path.exists(pf):
+            pid = int(open(pf).read().strip() or 0)
+            write_json(os.path.join(q, 'results', jid + '.json'), res)        # (before the window goes: the
+            open(os.path.join(q, 'results', jid + '.txt'), 'w', encoding='utf-8').write(summary(res))  # runner sees a result)
+            kill_job_window(pid)
+            jf = os.path.join(q, 'running', jid + '.json')
+            time.sleep(1)
+            if os.path.exists(jf): os.replace(jf, os.path.join(q, 'done', jid + '.json'))
+            for x in (pf, os.path.join(q, 'status', jid + '.json')):
+                try: os.remove(x)
+                except OSError: pass
+            print('job %s: cancelled (its window and game runs ended)' % jid); return
+        sys.exit('no queued or running job %s' % jid)
     if a.cmd == 'wait':
         p = os.path.join(q, 'results', (a.arg or '') + '.txt'); t0 = time.time()
         while not os.path.exists(p):
@@ -435,18 +636,42 @@ def main():
     if a.cmd == 'status':
         p = os.path.join(q, 'status.json')
         st = json.load(open(p)) if os.path.exists(p) else {'state': 'not running'}
-        if st.get('updated') and time.time() - st['updated'] > 3600 and st.get('state') == 'idle':
-            st['note'] = 'no update for an hour: the runner may be stopped'
-        st['queued'] = sorted(os.path.basename(f) for f in glob.glob(os.path.join(q, 'jobs', '*.json')))
+        if st.get('updated') and time.time() - st['updated'] > 60:
+            st['state'] = 'not running (no update for %d min: the runner window may be closed)' % ((time.time() - st['updated']) // 60)
+        jobs = []
+        for f in glob.glob(os.path.join(q, 'status', '*.json')):
+            try: j = json.load(open(f))
+            except (OSError, ValueError): continue
+            jobs.append({k: j.get(k) for k in ('job', 'ref', 'state', 'runs_done', 'runs_total')})
+        st['jobs_running'] = jobs
+        st['queued'] = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(q, 'jobs', '*.json')), key=os.path.getmtime)]
+        for k in ('since', 'updated', 'job', 'ref', 'runs_total', 'runs_done', 'last', 'last_verdict'): st.pop(k, None)
         print(json.dumps(st, indent=1)); return
     r = Runner(a)
+    r.passthrough = []
+    for k in ('queue', 'work', 'data', 'disc', 'mod', 'parallel', 'jobs', 'binary', 'repo_url'):
+        v = getattr(a, k)
+        if v not in (None, ''): r.passthrough += ['--' + k.replace('_', '-'), str(os.path.abspath(v) if k in ('queue', 'work', 'data', 'disc', 'mod', 'binary') else v)]
     if a.cmd == 'serve': r.serve()
+    elif a.cmd == 'work':
+        if not a.arg: sys.exit('work JOBFILE')
+        jf = os.path.abspath(a.arg)
+        try: r.work_job(jf)
+        except Exception as e:                       # (the window itself failed: say so, not "cancelled")
+            jid = os.path.splitext(os.path.basename(jf))[0]
+            import traceback
+            r.finish(jid, {'id': jid, 'verdict': 'error', 'platform': PLATFORM,
+                           'error': 'the job window failed: ' + traceback.format_exc()[-3000:]}, jf)
+            raise
     else:
         if not a.arg: sys.exit('run JOB.json')
         jid = os.path.splitext(os.path.basename(a.arg))[0]
+        r.status_path = os.path.join(q, 'status', jid + '.json')
         with open(a.arg, encoding='utf-8') as f: job = json.load(f)
         try: res = r.run_job(job, jid)
-        finally: r.set_status(state='idle', job=None)
+        finally:
+            try: os.remove(r.status_path)
+            except OSError: pass
         print(summary(res))
 
 if __name__ == '__main__':
