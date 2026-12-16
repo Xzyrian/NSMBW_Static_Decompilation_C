@@ -9468,7 +9468,7 @@ static void ejf_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A30500u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A30500u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
@@ -10505,7 +10505,7 @@ static void ejbf_31a40(GM_CTX) {
     STFS(R(3) + 804, 4);
     STFS(R(3) + 1896, 0);
     R(3) = R(3) + 1156;
-    BL(0x80A31AD4u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A31AD4u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(0) = gm_u32(R(30) + 1892);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(31) + 4);
@@ -10594,7 +10594,7 @@ static void ejbf_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A31C54u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A31C54u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
@@ -11078,7 +11078,7 @@ static void ejbp_32400(GM_CTX) {
     STFS(R(3) + 804, 4);
     STFS(R(3) + 1896, 0);
     R(3) = R(3) + 1156;
-    setSomething__11freezeMgr_cFUiUiUi_800B86F0(ctx, base); return;
+    hle_setSomething__11freezeMgr_cFUiUiUi(ctx, base); return;
 }
 
 /* 0x80A32480: daEnJimenBigPakkun_c::createIceActor (vtable 0x80AF2AD0 + 0x22C; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -11145,7 +11145,7 @@ static void ejbp_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A32584u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A32584u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
@@ -14885,7 +14885,7 @@ static void ejb_create(GM_CTX) {
     R(4) = 3;
     R(5) = 0;
     R(6) = 4;
-    BL(0x80A3696Cu, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A3696Cu, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(0) = gm_u32(R(30) + 2076);
     R(3) = gm_u32(R(30) + 1276);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
@@ -15550,7 +15550,7 @@ static void ejb_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A37498u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A37498u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;

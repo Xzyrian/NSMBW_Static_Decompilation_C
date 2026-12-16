@@ -4958,7 +4958,7 @@ static void lbk_vf280(GM_CTX) {
     STFS(R(30) + AC_SCALE_X, 0);
     STFS(R(30) + AC_SCALE_Y, 0);
     STFS(R(30) + AC_SCALE_Z, 0);
-    BL(0x80A5F418u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A5F418u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(4) = 0x80B20000u;
     R(3) = R(30);
@@ -5653,7 +5653,7 @@ static void mmk_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A6015Cu, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A6015Cu, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -5900,7 +5900,7 @@ static void mhc_create(GM_CTX) {
     STFS(R(29) + 1536, 1);
     STFS(R(29) + 1540, 4);
     gm_set_u8(R(29) + 877, R(31));
-    BL(0x80A60574u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A60574u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(4) = R(29);
     R(3) = R(29) + 328;
     R(5) = MHC_RO_2DA8;
@@ -7782,7 +7782,7 @@ static void mhc_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A62530u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A62530u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -9386,7 +9386,7 @@ static void mck_CreateIceActors(GM_CTX) {
     STFS(sp + 68, 0);
     STFS(sp + 72, 0);
     STFS(sp + 76, 0);
-    BL(0x80A642F4u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A642F4u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 20;
@@ -12963,7 +12963,7 @@ static void met_CreateIceActors(GM_CTX) {
     STFS(sp + 68, 0);
     STFS(sp + 72, 0);
     STFS(sp + 76, 0);
-    BL(0x80A681F4u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A681F4u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 20;

@@ -350,7 +350,7 @@ static void eg_create(GM_CTX) {
     NV_R(30, EG_BSS_4E20);
     NV_R(29, R(3));
     R(3) = R(3) + 1156;
-    BL(0x80A04274u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A04274u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(3) = R(29);
     BL(0x80A0427Cu, hle_fn_3_61740);
     R(5) = 0x80430000u;
@@ -1252,7 +1252,7 @@ static void eg_createIceActor(GM_CTX) {
             STFS(sp + 164, 0);
             STFS(sp + 168, 0);
             STFS(sp + 172, 0);
-            BL(0x80A05150u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+            BL(0x80A05150u, hle_createIce__9dIceMng_cFP8dIceInfoi);
             NV_R(31, R(3));
             R(3) = sp + 116;
             R(5) = 60;
@@ -1313,7 +1313,7 @@ static void eg_createIceActor(GM_CTX) {
     STFS(sp + 104, 0);
     STFS(sp + 108, 0);
     STFS(sp + 112, 0);
-    BL(0x80A05240u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A05240u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 56;
     R(5) = 60;

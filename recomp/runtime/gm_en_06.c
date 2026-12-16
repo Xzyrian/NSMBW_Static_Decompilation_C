@@ -573,7 +573,7 @@ static void en_create(GM_CTX) {
     gm_set_u32(R(30) + 1492, R(0));
     R(5) = 1;
     R(6) = 1;
-    BL(0x809F5C60u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x809F5C60u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(0) = gm_u32(R(30) + 1488);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(30) + AC_POS_Y);
@@ -1007,7 +1007,7 @@ static void en_createIceActor(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x809F63B8u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x809F63B8u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 44;
     R(5) = 60;
@@ -10167,7 +10167,7 @@ static void eg_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A00BFCu, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A00BFCu, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
@@ -11847,7 +11847,7 @@ static void egn_createIceActor(GM_CTX) {
     STFS(sp + 104, 0);
     STFS(sp + 108, 0);
     STFS(sp + 112, 0);
-    BL(0x80A02CA8u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A02CA8u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 56;
     R(5) = 60;

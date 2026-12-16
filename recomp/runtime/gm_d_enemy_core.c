@@ -7533,7 +7533,7 @@ static void state_createIceActor(GM_CTX) {
     STFS(sp + 68, 0);
     STFS(sp + 72, 0);
     STFS(sp + 76, 0);
-    BL(0x800A8118, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x800A8118, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(31) = R(3);
     R(3) = sp + 20;
     R(5) = 60;

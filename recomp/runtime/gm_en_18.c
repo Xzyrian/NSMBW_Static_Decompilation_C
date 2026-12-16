@@ -2694,7 +2694,7 @@ static void wpk_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80ABDD84u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80ABDD84u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -4114,7 +4114,7 @@ static void ww_create(GM_CTX) {
     STFS(R(30) + 1612, 2);
     STFS(R(30) + 1616, 1);
     STFS(R(30) + 1620, 0);
-    BL(0x80ABF8B0u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80ABF8B0u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(0) = 0;
     gm_set_u8(R(30) + 877, R(0));
     R(4) = 0x80B20000u;
@@ -4815,7 +4815,7 @@ static void ww_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80AC0520u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AC0520u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -9035,7 +9035,7 @@ static void wpp_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80AC52F4u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AC52F4u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -9392,7 +9392,7 @@ static void wtp_create(GM_CTX) {
         F(0) = frsp(F(0));
         FU(0) = FU(0) ^ 0x8000000000000000ull;
         STFS(R(30) + 244, 0);
-        BL(0x80AC5A6Cu, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+        BL(0x80AC5A6Cu, hle_setSomething__11freezeMgr_cFUiUiUi);
         R(4) = R(30);
         R(3) = R(30) + 328;
         R(5) = WTP_RO_5560;
@@ -9764,7 +9764,7 @@ static void wtp_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80AC6124u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AC6124u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;

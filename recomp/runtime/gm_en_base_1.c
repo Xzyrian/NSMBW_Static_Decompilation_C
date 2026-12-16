@@ -7446,7 +7446,7 @@ static void bros_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80024BECu, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80024BECu, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;

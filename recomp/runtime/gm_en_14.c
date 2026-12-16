@@ -7925,7 +7925,7 @@ static void pku_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A82034u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A82034u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -14204,7 +14204,7 @@ static void pk_create(GM_CTX) {
             R(4) = 2;
             R(5) = 0;
             R(6) = 5;
-            BL(0x80A88A64u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+            BL(0x80A88A64u, hle_setSomething__11freezeMgr_cFUiUiUi);
         } else {
             LFS(1, PK_RO_3CB8);
             cr_cmp_u(ctx, 0, R(9), 0x9Fu);
@@ -15442,7 +15442,7 @@ static void pk_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80A89D70u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A89D70u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -17891,7 +17891,7 @@ static void pk_executeState_Ice(GM_CTX) {
     int skip_80A8C578 = 0;
     NV_R(29, R(3));
     R(3) = R(3) + 1156;
-    BL(0x80A8C434u, manageProc__9dIceMng_cFv_800B8EE0);
+    BL(0x80A8C434u, hle_manageProc__9dIceMng_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 3);
     if (CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -17948,7 +17948,7 @@ static void pk_executeState_Ice(GM_CTX) {
                 if (CR_BIT(ctx, 2)) skip_80A8C578 = 1;
                 if (!skip_80A8C578) {
                     R(3) = R(29) + 1156;
-                    BL(0x80A8C510u, breakEffect__9dIceMng_cFv_800B8BB0);
+                    BL(0x80A8C510u, hle_breakEffect__9dIceMng_cFv);
                     R(4) = 0x80430000u;
                     R(3) = sp + 8;
                     NV_R(31, gm_u32(D_80429D60));

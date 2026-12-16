@@ -8956,7 +8956,7 @@ static void enb_create(GM_CTX) {
     STFS(R(30) + AC_SPEED_X, 1);
     STFS(R(30) + AC_SPEED_Y, 1);
     STFS(R(30) + AC_SPEED_Z, 1);
-    BL(0x809BC700u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x809BC700u, hle_setSomething__11freezeMgr_cFUiUiUi);
     LFS(2, R(30) + AC_POS_X);
     R(3) = R(30);
     LFS(1, R(30) + AC_POS_Y);
@@ -9325,7 +9325,7 @@ static void enb_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x809BCD44u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x809BCD44u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
