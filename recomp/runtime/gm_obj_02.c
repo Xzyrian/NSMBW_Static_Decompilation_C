@@ -3567,7 +3567,7 @@ static void bjc_c47e0(GM_CTX) {
     gm_set_u32(R(3) + FB_PROF_NAME, R(0));
     gm_set_u32(R(3) + 0, R(4));
     R(3) = R(3) + 12;
-    BL(0x807C4814u, fn_800E8320);
+    BL(0x807C4814u, hle_fn_800E8320);
     R(3) = R(31);
 }
 
@@ -4305,7 +4305,7 @@ static void bjc_draw(GM_CTX) {
     BL(0x807C54DCu, hle_fn_8000D5B0);
     LFS(1, R(31) + 1636);
     R(3) = R(31) + 1560;
-    BL(0x807C54E8u, fn_800E8370);
+    BL(0x807C54E8u, hle_fn_800E8370);
     gm_set_u8(sp + 12, (uint8_t)R(3));
     R(3) = R(31) + 1348;
     R(6) = sp + 8;

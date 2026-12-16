@@ -11108,7 +11108,7 @@ static void oiw_78be0(GM_CTX) {
     STFS(R(3) + 1920, 9);
     STFS(R(3) + 1924, 4);
     R(3) = R(3) + 1652;
-    BL(0x80878DB4u, fn_800B9050);
+    BL(0x80878DB4u, hle_fn_800B9050);
     R(8) = 0;
     R(7) = 3;
     R(3) = ((int32_t)R(8) * 72);
@@ -11326,7 +11326,7 @@ static void oiw_draw(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
     R(3) = R(3) + 1652;
-    BL(0x80879180u, fn_800B91D0);
+    BL(0x80879180u, hle_fn_800B91D0);
     R(0) = gm_u8(R(30) + 876);
     if (CMPU(R(0), 0x2u) != 0) {
         R(12) = gm_u32(R(30) + 1348);
@@ -11430,7 +11430,7 @@ static void oiw_postExecute(GM_CTX) {
         STFS(R(30) + 1612, 0);
         BL(0x80879338u, hle_fn_2_10BCC0);
         R(3) = R(30) + 1652;
-        BL(0x80879340u, fn_800B9120);
+        BL(0x80879340u, hle_fn_800B9120);
     }
     R(3) = R(30);
     R(4) = R(31);
@@ -14112,7 +14112,7 @@ static void oiw_dtor(GM_CTX) {
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x8087BF4Cu, fn_800B9230);
+        BL(0x8087BF4Cu, hle_fn_800B9230);
         { uint32_t a_ = R(31); R(0) = a_ + 0x28u; ctx->xer_ca = R(0) < a_; }
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {

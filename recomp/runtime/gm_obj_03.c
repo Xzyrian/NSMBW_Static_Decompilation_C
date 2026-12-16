@@ -7842,7 +7842,7 @@ static void lb_de310(GM_CTX) {
     LFS(1, R(31) + 1756);
     R(3) = sp + 8;
     R(4) = LB_BSS_792C;
-    BL(0x807DE340u, fn_800E8770);
+    BL(0x807DE340u, hle_fn_800E8770);
     R(0) = (int16_t)ld16(base, (R(31) + 1750));
     if (CMPS(R(0), 0) != 0) {
         R(12) = gm_u32(R(31) + FB_VTABLE);
@@ -9633,7 +9633,7 @@ static void lb_e0220(GM_CTX) {
     gm_set_u32(R(3) + FB_PROF_NAME, R(0));
     gm_set_u32(R(3) + 0, R(4));
     R(3) = R(3) + 12;
-    BL(0x807E0254u, fn_800E8340);
+    BL(0x807E0254u, hle_fn_800E8340);
     R(3) = R(31);
 }
 
@@ -9889,7 +9889,7 @@ static void ltb_e0a90(GM_CTX) {
     LFS(1, R(31) + 1756);
     R(3) = sp + 8;
     R(4) = LTB_BSS_7C14;
-    BL(0x807E0AC0u, fn_800E8770);
+    BL(0x807E0AC0u, hle_fn_800E8770);
     R(0) = (int16_t)ld16(base, (R(31) + 1750));
     if (CMPS(R(0), 0) != 0) {
         R(12) = gm_u32(R(31) + FB_VTABLE);

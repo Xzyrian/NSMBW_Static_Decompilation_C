@@ -2947,7 +2947,7 @@ static void kb_22e70(GM_CTX) {
     LFS(1, R(31) + 1756);
     R(3) = sp + 8;
     R(4) = KB_BSS_A23C;
-    BL(0x80822EA0u, fn_800E8770);
+    BL(0x80822EA0u, hle_fn_800E8770);
     R(0) = (int16_t)ld16(base, (R(31) + 1750));
     if (CMPS(R(0), 0) != 0) {
         R(12) = gm_u32(R(31) + FB_VTABLE);
@@ -11407,7 +11407,7 @@ static void ksfad_executeState_DemoWait(GM_CTX) {
     BL(0x8082CA00u, hle_fn_800E81E0);
     LFS(1, R(31) + 1456);
     R(3) = R(31) + 1380;
-    BL(0x8082CA0Cu, fn_800E85A0);
+    BL(0x8082CA0Cu, hle_fn_800E85A0);
     LFS(0, R(31) + 1144);
     FS(0, F(0) + F(1));
     STFS(R(31) + AC_POS_Y, 0);
@@ -12254,7 +12254,7 @@ static void ksfcd_2d980(GM_CTX) {
     BL(0x8082D9B8u, hle_fn_800E81E0);
     LFS(1, R(29) + 1544);
     R(3) = R(29) + 1468;
-    BL(0x8082D9C4u, fn_800E85A0);
+    BL(0x8082D9C4u, hle_fn_800E85A0);
     LFS(0, R(29) + 2264);
     R(3) = R(29) + 1644;
     FS(0, F(0) + F(1));
@@ -12262,7 +12262,7 @@ static void ksfcd_2d980(GM_CTX) {
     BL(0x8082D9D8u, hle_fn_800E81E0);
     LFS(1, R(29) + 1644);
     R(3) = R(29) + 1568;
-    BL(0x8082D9E4u, fn_800E8370);
+    BL(0x8082D9E4u, hle_fn_800E8370);
     st16(base, (R(29) + AC_ANGLE_X), R(3));
     R(4) = 0x80430000u;
     NV_R(31, gm_u32(R(29) + 0));
@@ -12346,7 +12346,7 @@ static void ksfcd_2db10(GM_CTX) {
     BL(0x8082DB80u, hle_fn_800E81E0);
     LFS(1, R(29) + 1792);
     R(3) = R(29) + 1668;
-    BL(0x8082DB8Cu, fn_800E85A0);
+    BL(0x8082DB8Cu, hle_fn_800E85A0);
     LFS(0, R(29) + 2260);
     R(3) = R(29) + 1816;
     LFS(2, R(29) + 1940);
@@ -12354,11 +12354,11 @@ static void ksfcd_2db10(GM_CTX) {
     LFS(30, R(29) + 1544);
     FU(1) = FU(2);
     STFS(R(29) + AC_POS_X, 0);
-    BL(0x8082DBACu, fn_800E85A0);
+    BL(0x8082DBACu, hle_fn_800E85A0);
     FU(31) = FU(1);
     R(3) = R(29) + 1468;
     FU(1) = FU(30);
-    BL(0x8082DBBCu, fn_800E85A0);
+    BL(0x8082DBBCu, hle_fn_800E85A0);
     LFS(0, R(29) + 2264);
     R(3) = R(29) + 1964;
     LFS(2, R(29) + 2088);
@@ -12366,11 +12366,11 @@ static void ksfcd_2db10(GM_CTX) {
     FU(1) = FU(2);
     FS(0, F(0) + F(31));
     STFS(R(29) + AC_POS_Y, 0);
-    BL(0x8082DBDCu, fn_800E8370);
+    BL(0x8082DBDCu, hle_fn_800E8370);
     st16(base, (R(29) + AC_ANGLE_X), R(3));
     R(3) = R(29) + 2112;
     LFS(1, R(29) + 2236);
-    BL(0x8082DBECu, fn_800E8370);
+    BL(0x8082DBECu, hle_fn_800E8370);
     R(4) = 0x80940000u;
     R(0) = R(3) + 2304;
     LFS(1, F_368);

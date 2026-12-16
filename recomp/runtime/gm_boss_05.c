@@ -328,7 +328,7 @@ static void ebl_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80B59F28u, fn_800A88A0);
+        BL(0x80B59F28u, hle_fn_800A88A0);
         R(3) = EBL_VTABLE;
         gm_set_u32(R(31) + 96, R(3));
         gm_set_u32(R(31) + 3724, R(31));
@@ -1365,7 +1365,7 @@ static void ebl_5b000(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B5B07Cu, fn_800AA620);
+    BL(0x80B5B07Cu, hle_fn_800AA620);
     NV_R(31, R(3));
     R(3) = R(30) + 1604;
     BL(0x80B5B088u, hle_isAnimationDone__Q23m3d6fanm_cFv);
@@ -1770,7 +1770,7 @@ static void ebl_5b610(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x80B5B764u, fn_800AA620);
+    BL(0x80B5B764u, hle_fn_800AA620);
     LFS(2, R(31) + 3740);
     R(3) = EBL_DATA_3EB0;
     LFS(0, R(31) + AC_POS_Y);
@@ -1909,7 +1909,7 @@ static void ebl_5b870(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B5B9CCu, fn_800AA620);
+    BL(0x80B5B9CCu, hle_fn_800AA620);
     LFS(2, R(30) + 3740);
     R(3) = EBL_DATA_3EB0;
     LFS(0, R(30) + AC_POS_Y);
@@ -2104,7 +2104,7 @@ static void ebl_5bbb0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(29);
     R(4) = (int16_t)R(0);
-    BL(0x80B5BD00u, fn_800AA620);
+    BL(0x80B5BD00u, hle_fn_800AA620);
     LFS(2, R(29) + 3740);
     R(3) = EBL_DATA_3EB0;
     LFS(0, R(29) + AC_POS_Y);
@@ -2237,7 +2237,7 @@ static void ebl_5bea0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(31);
     R(4) = (int16_t)R(0);
-    BL(0x80B5BF60u, fn_800AA620);
+    BL(0x80B5BF60u, hle_fn_800AA620);
     LFS(2, R(31) + 3740);
     R(3) = EBL_DATA_3EB0;
     LFS(0, R(31) + AC_POS_Y);
@@ -2337,7 +2337,7 @@ static void ebl_5c070(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B5C144u, fn_800AA620);
+    BL(0x80B5C144u, hle_fn_800AA620);
     LFS(1, R(31) + 220);
     cr_fcmp(ctx, 0, F(31), F(1));
     if (CR_BIT(ctx, 1)) {
@@ -2506,7 +2506,7 @@ static void ebl_5c3c0(GM_CTX) {
 static void ebl_5c460(GM_CTX) {
     I2_FN(0x80B5C460u);
     NV_R(31, R(3));
-    BL(0x80B5C478u, fn_800AC470);
+    BL(0x80B5C478u, hle_fn_800AC470);
     R(0) = 1;
     gm_set_u32(R(31) + 864, R(0));
 }
@@ -2541,7 +2541,7 @@ static void ebl_5c4b0(GM_CTX) {
         STFS(R(30) + AC_SPEED_Y, 0);
     }
     R(3) = R(30);
-    BL(0x80B5C51Cu, fn_800AA2A0);
+    BL(0x80B5C51Cu, hle_fn_800AA2A0);
     gm_set_u32(R(30) + 1892, R(3));
     R(3) = R(30);
     R(12) = gm_u32(R(30) + FB_VTABLE);
@@ -2550,7 +2550,7 @@ static void ebl_5c4b0(GM_CTX) {
     { ctx->lr = 0x80B5C534u; ppc_call_indirect(ctx, base, ctx->ctr); }
     NV_R(31, R(3));
     R(3) = R(30);
-    BL(0x80B5C540u, fn_800AA400);
+    BL(0x80B5C540u, hle_fn_800AA400);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(3) = R(30);
     R(12) = gm_u32(R(12) + 1400);
@@ -2567,7 +2567,7 @@ static void ebl_5c4b0(GM_CTX) {
                 R(4) = R(3);
             }
             R(3) = R(30);
-            BL(0x80B5C65Cu, fn_800AA6A0);
+            BL(0x80B5C65Cu, hle_fn_800AA6A0);
             R(3) = gm_u32(R(30) + 1896);
             { uint32_t a_ = R(3); R(0) = a_ + 0xFFFFFFFFu; ctx->xer_ca = R(0) < a_; }
             CR0(ctx, R(0));
@@ -2587,7 +2587,7 @@ static void ebl_5c4b0(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80B5C574u, fn_800AB650);
+    BL(0x80B5C574u, hle_fn_800AB650);
     if (CMPS(R(3), 0) == 0) {
         return;
     }
@@ -2656,7 +2656,7 @@ static void ebl_5c6b0(GM_CTX) {
 static void ebl_5c6f0(GM_CTX) {
     I2_FN(0x80B5C6F0u);
     NV_R(31, R(3));
-    BL(0x80B5C708u, fn_800AC7A0);
+    BL(0x80B5C708u, hle_fn_800AC7A0);
     R(0) = 1;
     gm_set_u32(R(31) + 864, R(0));
 }
@@ -2724,9 +2724,9 @@ static void ebl_5c740(GM_CTX) {
         R(4) = R(3);
     }
     R(3) = R(31);
-    BL(0x80B5C7D0u, fn_800AA6A0);
+    BL(0x80B5C7D0u, hle_fn_800AA6A0);
     R(3) = R(31);
-    BL(0x80B5C7D8u, fn_800AB700);
+    BL(0x80B5C7D8u, hle_fn_800AB700);
     if (CMPS(R(3), 0) == 0) {
         return;
     }
@@ -2819,7 +2819,7 @@ static void ebl_5c930(GM_CTX) {
 static void ebl_5c9d0(GM_CTX) {
     I2_FN(0x80B5C9D0u);
     NV_R(31, R(3));
-    BL(0x80B5C9E8u, fn_800AC7A0);
+    BL(0x80B5C9E8u, hle_fn_800AC7A0);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 1228);
@@ -2880,7 +2880,7 @@ static void ebl_5ca30(GM_CTX) {
         R(4) = R(3);
     }
     R(3) = R(31);
-    BL(0x80B5CAC0u, fn_800AA6A0);
+    BL(0x80B5CAC0u, hle_fn_800AA6A0);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 1300);
@@ -3266,7 +3266,7 @@ static void ebl_5d040(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80B5D188u, fn_800AA5D0);
+    BL(0x80B5D188u, hle_fn_800AA5D0);
     R(0) = 2;
     st16(base, (R(30) + 1280), R(3));
     gm_set_u32(R(30) + 864, R(0));
@@ -3469,7 +3469,7 @@ static void ebl_5d4e0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B5D55Cu, fn_800AA620);
+    BL(0x80B5D55Cu, hle_fn_800AA620);
     NV_R(31, R(3));
     R(3) = R(30) + 1604;
     BL(0x80B5D568u, hle_isAnimationDone__Q23m3d6fanm_cFv);
@@ -3651,7 +3651,7 @@ static void ebl_5d860(GM_CTX) {
     I2_FN(0x80B5D860u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80B5D880u, fn_800AD9D0);
+    BL(0x80B5D880u, hle_fn_800AD9D0);
     R(3) = R(31);
     R(4) = R(31) + AC_POS_X;
     BL(0x80B5D88Cu, hle_dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3);
@@ -3785,7 +3785,7 @@ static void ebl_5d860(GM_CTX) {
 
 /* 0x80B5DA90: a tail call to dGeomEnable (no StateID or vtable here refers to it) (by use) */
 static void ebl_thunk_5da90(GM_CTX) {
-    dGeomEnable_800ADAF0(ctx, base); return;
+    hle_dGeomEnable(ctx, base); return;
 }
 
 /* 0x80B5DAA0: not read further (by use): calls HandleXSpeed, HandleYSpeed, doSpriteMovement, checkFootEnm__5dBc_cFv, checkWall__5dBc_cFPf, checkHead__5dBc_cFUl ..; fields + 96, + 172, + 232, + 258, + 840, + 864, + 1280, + 2752 */
@@ -5299,7 +5299,7 @@ static void ebm_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80B5F608u, fn_800A88A0);
+        BL(0x80B5F608u, hle_fn_800A88A0);
         R(4) = EBM_VTABLE;
         gm_set_u32(R(31) + 96, R(4));
         R(3) = EBM_DATA_5948;
@@ -5656,7 +5656,7 @@ static void ebm_calcModel_fac0(GM_CTX) {
     R(4) = 0;
     BL(0x80B5FBDCu, hle_calcWorld__Q23m3d5mdl_cFb);
     R(3) = R(30);
-    BL(0x80B5FBE4u, fn_800AA770);
+    BL(0x80B5FBE4u, hle_fn_800AA770);
 }
 
 /* 0x80B5FC00: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans, applyRotationZ__4mMtxFPs, PSMTXConcat, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
@@ -5729,7 +5729,7 @@ static void ebm_calcModel_fc00(GM_CTX) {
     R(4) = 0;
     BL(0x80B5FD1Cu, hle_calcWorld__Q23m3d5mdl_cFb);
     R(3) = R(30);
-    BL(0x80B5FD24u, fn_800AA7B0);
+    BL(0x80B5FD24u, hle_fn_800AA7B0);
 }
 
 /* 0x80B5FD40: not read further (by use): no calls */
@@ -6504,7 +6504,7 @@ static void ebm_609f0(GM_CTX) {
 static void ebm_60a70(GM_CTX) {
     I2_FN(0x80B60A70u);
     NV_R(31, R(3));
-    BL(0x80B60A90u, fn_800AB9F0);
+    BL(0x80B60A90u, hle_fn_800AB9F0);
     R(3) = gm_u32(R(31) + 1528);
     R(4) = 0x80B70000u;
     LFS(31, F_30);
@@ -6523,19 +6523,19 @@ static void ebm_60a70(GM_CTX) {
 
 /* 0x80B60AF0: a tail call to fn_800ABB80 (no StateID or vtable here refers to it) (by use) */
 static void ebm_thunk_60af0(GM_CTX) {
-    fn_800ABB80(ctx, base); return;
+    hle_fn_800ABB80(ctx, base); return;
 }
 
 /* 0x80B60B00: a tail call to fn_800ABB90 (no StateID or vtable here refers to it) (by use) */
 static void ebm_thunk_60b00(GM_CTX) {
-    fn_800ABB90(ctx, base); return;
+    hle_fn_800ABB90(ctx, base); return;
 }
 
 /* 0x80B60B10: not read further (by use): calls fn_800ABDB0, ebm_60480; fields + 1528 */
 static void ebm_60b10(GM_CTX) {
     I2_FN(0x80B60B10u);
     NV_R(31, R(3));
-    BL(0x80B60B30u, fn_800ABDB0);
+    BL(0x80B60B30u, hle_fn_800ABDB0);
     R(3) = gm_u32(R(31) + 1528);
     R(4) = 0x80B70000u;
     LFS(31, F_24);
@@ -6554,7 +6554,7 @@ static void ebm_60b10(GM_CTX) {
 
 /* 0x80B60B90: a tail call to fn_800ABF20 (no StateID or vtable here refers to it) (by use) */
 static void ebm_thunk_60b90(GM_CTX) {
-    fn_800ABF20(ctx, base); return;
+    hle_fn_800ABF20(ctx, base); return;
 }
 
 /* 0x80B60BA0: not read further (by use): calls HandleYSpeed, doSpriteMovement, fn_800AA150, fn_800AA620, checkFootEnm__5dBc_cFv; fields + 96, + 236, + 1540 */
@@ -6577,10 +6577,10 @@ static void ebm_60ba0(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80B60BF8u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80B60C00u, fn_800AA150);
+    BL(0x80B60C00u, hle_fn_800AA150);
     R(3) = R(31);
     R(4) = 1024;
-    BL(0x80B60C0Cu, fn_800AA620);
+    BL(0x80B60C0Cu, hle_fn_800AA620);
     R(3) = R(31) + 492;
     BL(0x80B60C14u, hle_checkFootEnm__5dBc_cFv);
     R(3) = 0x80B70000u;
@@ -6884,7 +6884,7 @@ static void ebm_610d0(GM_CTX) {
     BL(0x80B61128u, hle_checkWall__5dBc_cFPf);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(30);
-        BL(0x80B61138u, fn_800AAF80);
+        BL(0x80B61138u, hle_fn_800AAF80);
         R(12) = gm_u32(R(30) + 1348);
         R(3) = R(30) + 1348;
         R(4) = 1298;
@@ -7399,7 +7399,7 @@ static void ebm_618a0(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80B619E8u, fn_800AA5D0);
+    BL(0x80B619E8u, hle_fn_800AA5D0);
     R(0) = 2;
     st16(base, (R(30) + 1280), R(3));
     gm_set_u32(R(30) + 864, R(0));
@@ -7590,7 +7590,7 @@ static void ebm_61d10(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B61D8Cu, fn_800AA620);
+    BL(0x80B61D8Cu, hle_fn_800AA620);
     NV_R(31, R(3));
     R(3) = R(30) + 1604;
     BL(0x80B61D98u, hle_isAnimationDone__Q23m3d6fanm_cFv);
@@ -8622,7 +8622,7 @@ static void ebr_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80B631C8u, fn_800A88A0);
+        BL(0x80B631C8u, hle_fn_800A88A0);
         R(4) = EBR_VTABLE;
         gm_set_u32(R(31) + 96, R(4));
         R(3) = EBR_DATA_69B8;
@@ -9550,7 +9550,7 @@ static void ebr_64110(GM_CTX) {
         { ctx->lr = 0x80B6419Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     } else {
         R(3) = R(31);
-        BL(0x80B641A8u, fn_800AB7C0);
+        BL(0x80B641A8u, hle_fn_800AB7C0);
     }
 }
 
@@ -9573,7 +9573,7 @@ static void ebr_641c0(GM_CTX) {
 static void ebr_64200(GM_CTX) {
     I2_FN(0x80B64200u);
     NV_R(31, R(3));
-    BL(0x80B64218u, fn_800ABDB0);
+    BL(0x80B64218u, hle_fn_800ABDB0);
     R(12) = gm_u32(R(31) + 1348);
     R(3) = R(31) + 1348;
     R(4) = 1115;
@@ -9585,7 +9585,7 @@ static void ebr_64200(GM_CTX) {
 
 /* 0x80B64250: a tail call to fn_800ABF20 (no StateID or vtable here refers to it) (by use) */
 static void ebr_thunk_64250(GM_CTX) {
-    fn_800ABF20(ctx, base); return;
+    hle_fn_800ABF20(ctx, base); return;
 }
 
 /* 0x80B64260: not read further (by use): calls HandleYSpeed, doSpriteMovement, fn_800AA150, fn_800AA620, checkFootEnm__5dBc_cFv; fields + 96, + 236, + 1540 */
@@ -9608,10 +9608,10 @@ static void ebr_64260(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80B642B8u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80B642C0u, fn_800AA150);
+    BL(0x80B642C0u, hle_fn_800AA150);
     R(3) = R(31);
     R(4) = 1024;
-    BL(0x80B642CCu, fn_800AA620);
+    BL(0x80B642CCu, hle_fn_800AA620);
     R(3) = R(31) + 492;
     BL(0x80B642D4u, hle_checkFootEnm__5dBc_cFv);
     R(3) = 0x80B70000u;
@@ -10273,7 +10273,7 @@ static void ebr_64e20(GM_CTX) {
     I2_FN(0x80B64E20u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80B64E40u, fn_800AD9D0);
+    BL(0x80B64E40u, hle_fn_800AD9D0);
     R(3) = R(31);
     R(4) = R(31) + AC_POS_X;
     BL(0x80B64E4Cu, hle_dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3);
@@ -10407,7 +10407,7 @@ static void ebr_64e20(GM_CTX) {
 
 /* 0x80B65050: a tail call to dGeomEnable (no StateID or vtable here refers to it) (by use) */
 static void ebr_thunk_65050(GM_CTX) {
-    dGeomEnable_800ADAF0(ctx, base); return;
+    hle_dGeomEnable(ctx, base); return;
 }
 
 /* 0x80B65060: not read further (by use): calls HandleXSpeed, HandleYSpeed, doSpriteMovement, checkFootEnm__5dBc_cFv, checkWall__5dBc_cFPf, checkHead__5dBc_cFUl ..; fields + 96, + 172, + 232, + 258, + 840, + 864, + 1280, + 2752 */
@@ -10836,7 +10836,7 @@ static void ebr_65610(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80B65740u, fn_800AA5D0);
+    BL(0x80B65740u, hle_fn_800AA5D0);
     R(0) = 2;
     st16(base, (R(30) + 1280), R(3));
     gm_set_u32(R(30) + 864, R(0));
@@ -11025,7 +11025,7 @@ static void ebr_65a40(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B65ABCu, fn_800AA620);
+    BL(0x80B65ABCu, hle_fn_800AA620);
     NV_R(31, R(3));
     R(3) = R(30) + 1604;
     BL(0x80B65AC8u, hle_isAnimationDone__Q23m3d6fanm_cFv);
@@ -12254,7 +12254,7 @@ static void ebw_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80B671FCu, fn_800A88A0);
+        BL(0x80B671FCu, hle_fn_800A88A0);
         R(4) = EBW_VTABLE;
         gm_set_u32(R(31) + 96, R(4));
         R(3) = EBW_DATA_B2E8;
@@ -12776,7 +12776,7 @@ static void ebw_67a40(GM_CTX) {
 static void ebw_67ae0(GM_CTX) {
     I2_FN(0x80B67AE0u);
     NV_R(31, R(3));
-    BL(0x80B67AF8u, fn_800A9090);
+    BL(0x80B67AF8u, hle_fn_800A9090);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -13051,7 +13051,7 @@ static void ebw_effect_7fb0(GM_CTX) {
     I2_FN(0x80B67FB0u);
     gptr sp = gm_frame_sp;
     NV_R(30, R(3));
-    BL(0x80B67FCCu, fn_800AA7F0);
+    BL(0x80B67FCCu, hle_fn_800AA7F0);
     if (CMPS(R(3), 0) != 0) {
         R(3) = gm_u32(R(30) + 2800);
         NV_R(31, gm_u32(R(3) + 60));
@@ -13089,7 +13089,7 @@ static void ebw_68060(GM_CTX) {
     I2_FN(0x80B68060u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80B68078u, fn_800A9EC0);
+    BL(0x80B68078u, hle_fn_800A9EC0);
     R(4) = EBW_DATA_7408;
     R(3) = sp + 8;
     R(5) = gm_u32(R(4) + 132);
@@ -13111,7 +13111,7 @@ static void ebw_680d0(GM_CTX) {
     I2_FN(0x80B680D0u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80B680E8u, fn_800A9F70);
+    BL(0x80B680E8u, hle_fn_800A9F70);
     R(3) = R(31);
     R(4) = 0;
     BL(0x80B680F4u, hle_fn_4_4B780);
@@ -13200,7 +13200,7 @@ static void ebw_setAnim_8240(GM_CTX) {
 
 /* 0x80B682B0: a tail call to fn_800A9FC0 (no StateID or vtable here refers to it) (by use) */
 static void ebw_thunk_682b0(GM_CTX) {
-    fn_800A9FC0(ctx, base); return;
+    hle_fn_800A9FC0(ctx, base); return;
 }
 
 /* 0x80B682C0: not read further (by use): calls fn_800AB7C0; fields + 96, + 916 */
@@ -13230,7 +13230,7 @@ static void ebw_682c0(GM_CTX) {
         { ctx->lr = 0x80B6832Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     } else {
         R(3) = R(31);
-        BL(0x80B68338u, fn_800AB7C0);
+        BL(0x80B68338u, hle_fn_800AB7C0);
     }
 }
 
@@ -13261,7 +13261,7 @@ static void ebw_setAnim_8350(GM_CTX) {
     R(4) = 0;
     BL(0x80B683C0u, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
     R(3) = R(30);
-    BL(0x80B683C8u, fn_800AB9F0);
+    BL(0x80B683C8u, hle_fn_800AB9F0);
     R(3) = gm_u32(R(30) + 1528);
     NV_R(31, 1);
     R(12) = gm_u32(R(3) + 0);
@@ -13316,7 +13316,7 @@ static void ebw_setAnim_8350(GM_CTX) {
 
 /* 0x80B684B0: a tail call to fn_800ABB80 (no StateID or vtable here refers to it) (by use) */
 static void ebw_thunk_684b0(GM_CTX) {
-    fn_800ABB80(ctx, base); return;
+    hle_fn_800ABB80(ctx, base); return;
 }
 
 /* 0x80B684C0: not read further (by use): calls fn_800ABB90, checkHead__5dBc_cFUl, checkWall__5dBc_cFPf; fields + 1708 */
@@ -13329,7 +13329,7 @@ static void ebw_684c0(GM_CTX) {
     R(3) = R(3) + 1708;
     { ctx->lr = 0x80B684E8u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80B684F0u, fn_800ABB90);
+    BL(0x80B684F0u, hle_fn_800ABB90);
     R(3) = R(31) + 492;
     R(4) = 0;
     BL(0x80B684FCu, hle_checkHead__5dBc_cFUl);
@@ -13375,12 +13375,12 @@ static void ebw_setAnim_8550(GM_CTX) {
     R(4) = 0;
     BL(0x80B685BCu, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
     R(3) = R(31);
-    BL(0x80B685C4u, fn_800ABDB0);
+    BL(0x80B685C4u, hle_fn_800ABDB0);
 }
 
 /* 0x80B685E0: a tail call to fn_800ABF20 (no StateID or vtable here refers to it) (by use) */
 static void ebw_thunk_685e0(GM_CTX) {
-    fn_800ABF20(ctx, base); return;
+    hle_fn_800ABF20(ctx, base); return;
 }
 
 /* 0x80B685F0: not read further (by use): calls fn_800ABF30, checkHead__5dBc_cFUl, checkWall__5dBc_cFPf; fields + 1708 */
@@ -13393,7 +13393,7 @@ static void ebw_685f0(GM_CTX) {
     R(3) = R(3) + 1708;
     { ctx->lr = 0x80B68618u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80B68620u, fn_800ABF30);
+    BL(0x80B68620u, hle_fn_800ABF30);
     R(3) = R(31) + 492;
     R(4) = 0;
     BL(0x80B6862Cu, hle_checkHead__5dBc_cFUl);
@@ -13414,7 +13414,7 @@ static void ebw_685f0(GM_CTX) {
 
 /* 0x80B68680: a tail call to fn_800AA370 (no StateID or vtable here refers to it) (by use) */
 static void ebw_thunk_68680(GM_CTX) {
-    fn_800AA370(ctx, base); return;
+    hle_fn_800AA370(ctx, base); return;
 }
 
 /* 0x80B68690: probably an animation bound (bind / bindAnim); calls GetResAnmTexPat__Q34nw4r3g3d7ResFileCFPCc, bindEntry__Q23m3d11anmTexPat_cFv, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi, fn_800AC7A0, fn_800AB700; fields + 1348, + 1520 (by use) */
@@ -13444,9 +13444,9 @@ static void ebw_setAnim_8690(GM_CTX) {
     R(4) = 0;
     BL(0x80B686FCu, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
     R(3) = R(31);
-    BL(0x80B68704u, fn_800AC7A0);
+    BL(0x80B68704u, hle_fn_800AC7A0);
     R(3) = R(31);
-    BL(0x80B6870Cu, fn_800AB700);
+    BL(0x80B6870Cu, hle_fn_800AB700);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + 1348);
         R(3) = R(31) + 1348;
@@ -13463,7 +13463,7 @@ static void ebw_setAnim_8690(GM_CTX) {
 static void ebw_68750(GM_CTX) {
     I2_FN(0x80B68750u);
     NV_R(31, R(3));
-    BL(0x80B68768u, fn_800AC840);
+    BL(0x80B68768u, hle_fn_800AC840);
     R(3) = EBW_DATA_7408;
     LFS(1, R(3) + 92);
     LFS(0, R(3) + 88);
@@ -13562,7 +13562,7 @@ static void ebw_687a0(GM_CTX) {
         }
     }
     R(3) = R(29);
-    BL(0x80B6892Cu, fn_800AB700);
+    BL(0x80B6892Cu, hle_fn_800AB700);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(29) + 1348);
         R(3) = R(29) + 1348;
@@ -13616,9 +13616,9 @@ static void ebw_687a0(GM_CTX) {
     }
     R(3) = R(29);
     R(4) = R(31);
-    BL(0x80B689A4u, fn_800AA6A0);
+    BL(0x80B689A4u, hle_fn_800AA6A0);
     R(3) = R(29);
-    BL(0x80B689ACu, fn_800AB700);
+    BL(0x80B689ACu, hle_fn_800AB700);
     if (CMPS(R(3), 0) == 0) {
         return;
     }
@@ -13658,7 +13658,7 @@ static void ebw_687a0(GM_CTX) {
 
 /* 0x80B68AC0: a tail call to fn_800AD4F0 (no StateID or vtable here refers to it) (by use) */
 static void ebw_thunk_68ac0(GM_CTX) {
-    fn_800AD4F0(ctx, base); return;
+    hle_fn_800AD4F0(ctx, base); return;
 }
 
 /* 0x80B68AD0: not read further (by use): calls isAnimationDone__Q23m3d6fanm_cFv, fn_800AA480, HandleYSpeed, doSpriteMovement, getDispCenterY__8dGameComFv, checkFootEnm__5dBc_cFv; fields + 96, + 176, + 236, + 258, + 260, + 916, + 1540, + 1752 */
@@ -13681,7 +13681,7 @@ static void ebw_68ad0(GM_CTX) {
         R(0) = gm_u32(R(31) + 1940);
         if (CMPS(R(0), 2) != 0) {
             R(3) = R(31);
-            BL(0x80B68B30u, fn_800AA480);
+            BL(0x80B68B30u, hle_fn_800AA480);
             R(0) = 2;
             gm_set_u32(R(31) + 1940, R(0));
         }
@@ -13823,7 +13823,7 @@ static void ebw_68ad0(GM_CTX) {
 
 /* 0x80B68D50: a tail call to fn_800AD710 (no StateID or vtable here refers to it) (by use) */
 static void ebw_thunk_68d50(GM_CTX) {
-    fn_800AD710(ctx, base); return;
+    hle_fn_800AD710(ctx, base); return;
 }
 
 /* 0x80B68D60: not read further (by use): calls dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3; fields + 260, + 288, + 1280 */
@@ -13885,7 +13885,7 @@ static void ebw_68e10(GM_CTX) {
     BL(0x80B68E60u, hle_checkWall__5dBc_cFPf);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
-        BL(0x80B68E70u, fn_800AAF80);
+        BL(0x80B68E70u, hle_fn_800AAF80);
         R(3) = gm_u8(R(31) + 840);
         LFS(0, R(31) + AC_SPEED_X);
         R(0) = 0x43300000u;
@@ -14175,7 +14175,7 @@ static void ebw_setAnim_92c0(GM_CTX) {
     R(4) = 0;
     BL(0x80B6932Cu, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
     R(3) = R(31);
-    BL(0x80B69334u, fn_800ADCE0);
+    BL(0x80B69334u, hle_fn_800ADCE0);
 }
 
 /* 0x80B69350: not read further (by use): calls fn_800ADE40 */
@@ -14185,7 +14185,7 @@ static void ebw_69350(GM_CTX) {
     LFS(0, R(4) + 88);
     STFS(R(3) + 356, 0);
     STFS(R(3) + 360, 1);
-    fn_800ADE40(ctx, base); return;
+    hle_fn_800ADE40(ctx, base); return;
 }
 
 /* 0x80B69370: not read further (by use): calls fn_800ADE50, querySomething__Q23m3d6fanm_cFv, hle_fn_800E7880; fields + 96, + 176, + 1708, + 1940 */
@@ -14199,7 +14199,7 @@ static void ebw_69370(GM_CTX) {
     R(3) = R(3) + 1708;
     { ctx->lr = 0x80B6939Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(30);
-    BL(0x80B693A4u, fn_800ADE50);
+    BL(0x80B693A4u, hle_fn_800ADE50);
     R(4) = 0x80B70000u;
     R(3) = R(30) + 1604;
     LFS(1, F_55);
@@ -15013,7 +15013,7 @@ static void ebw_6a040(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80B6A190u, fn_800AA5D0);
+    BL(0x80B6A190u, hle_fn_800AA5D0);
     R(0) = 2;
     st16(base, (R(30) + 1280), R(3));
     gm_set_u32(R(30) + 864, R(0));
@@ -15223,7 +15223,7 @@ static void ebw_6a510(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80B6A58Cu, fn_800AA620);
+    BL(0x80B6A58Cu, hle_fn_800AA620);
     NV_R(31, R(3));
     R(3) = R(30) + 1604;
     BL(0x80B6A598u, hle_isAnimationDone__Q23m3d6fanm_cFv);

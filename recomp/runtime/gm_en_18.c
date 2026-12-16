@@ -4138,7 +4138,7 @@ static void ww_create(GM_CTX) {
     STFS(R(30) + 1588, 2);
     STFS(R(30) + 1592, 1);
     STFS(R(30) + 1596, 0);
-    BL(0x80ABF910u, fn_800E8B30);
+    BL(0x80ABF910u, hle_fn_800E8B30);
     R(3) = 1;
 }
 
@@ -4368,7 +4368,7 @@ static void ww_draw(GM_CTX) {
     I2_FN(0x80ABFC90u);
     NV_R(31, R(3));
     R(3) = R(3) + 1640;
-    BL(0x80ABFCACu, fn_800E8C50);
+    BL(0x80ABFCACu, hle_fn_800E8C50);
     R(0) = gm_u8(R(31) + 876);
     cr_cmp_u(ctx, 0, R(0), 0x2u);
     if (!CR_BIT(ctx, 2)) {
@@ -4404,7 +4404,7 @@ static void ww_vf5C(GM_CTX) {
     STFS(R(31) + 1596, 0);
     BL(0x80ABFD48u, hle_fn_3_11D120);
     R(3) = R(31) + 1640;
-    BL(0x80ABFD50u, fn_800E8C00);
+    BL(0x80ABFD50u, hle_fn_800E8C00);
 }
 
 /* 0x80ABFD70: (by use) calls fn_80064AF0, PSMTXTrans, PSMTXConcat, applyRotationY, applyRotationX, applyRotationZ .. */
@@ -4663,7 +4663,7 @@ static void ww_f0200(GM_CTX) {
     gm_set_u16(R(3) + 1544, R(0));
     { uint64_t t_ = (uint64_t)(uint32_t)(R(5)) + (uint32_t)(R(4)) + ctx->xer_ca; R(28) = (uint32_t)t_; ctx->xer_ca = (uint32_t)(t_ >> 32); }
     R(3) = R(3) + 1640;
-    BL(0x80AC026Cu, fn_800E9020);
+    BL(0x80AC026Cu, hle_fn_800E9020);
     R(0) = gm_u32(R(30) + 1624);
     R(3) = sp + 10;
     LFS(0, WW_RO_535C);
@@ -4939,7 +4939,7 @@ static void ww_f0720(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1640;
-    BL(0x80AC0744u, fn_800E9020);
+    BL(0x80AC0744u, hle_fn_800E9020);
     LFS(3, R(31) + 1576);
     R(3) = 0x80AD0000u;
     LFS(0, R(31) + 1564);
@@ -5303,7 +5303,7 @@ static void ww_executeState_Walk(GM_CTX) {
             STFS(sp + 16, 2);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(29) + 1640;
-                BL(0x80AC0DD4u, fn_800E9020);
+                BL(0x80AC0DD4u, hle_fn_800E9020);
                 LFS(0, WW_RO_5388);
                 FS(0, F(0) * F(1));
                 cr_fcmp(ctx, 0, F(31), F(0));
@@ -5322,7 +5322,7 @@ static void ww_executeState_Walk(GM_CTX) {
                 }
             } else {
                 R(3) = R(29) + 1640;
-                BL(0x80AC0E1Cu, fn_800E9020);
+                BL(0x80AC0E1Cu, hle_fn_800E9020);
                 LFS(0, WW_RO_538C);
                 FS(0, F(0) * F(1));
                 cr_fcmp(ctx, 0, F(31), F(0));
@@ -5616,7 +5616,7 @@ static void ww_executeState_Attack(GM_CTX) {
         R(5) = 1152;
         BL(0x80AC12DCu, hle_SmoothRotation__FPsss);
         R(3) = R(30) + 1640;
-        BL(0x80AC12E4u, fn_800E9020);
+        BL(0x80AC12E4u, hle_fn_800E9020);
         LFS(0, WW_RO_5370);
         R(3) = R(30);
         FS(31, F(0) + F(1));
@@ -6290,7 +6290,7 @@ static void ww_dtor(GM_CTX) {
         CR0(ctx, R(31));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31);
-            BL(0x80AC1E18u, fn_800E8D30);
+            BL(0x80AC1E18u, hle_fn_800E8D30);
             { uint32_t a_ = R(31); R(0) = a_ + 0x2Cu; ctx->xer_ca = R(0) < a_; }
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
