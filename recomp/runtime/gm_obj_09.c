@@ -6771,7 +6771,7 @@ static void ldo_create(GM_CTX) {
     STFS(sp + 24, 1);
     STFS(sp + 28, 8);
     STFS(sp + 32, 0);
-    BL(0x80836950u, fn_800454C0);
+    BL(0x80836950u, hle_fn_800454C0);
     LFS(0, R(29) + AC_SCALE_X);
     R(4) = R(29);
     STFS(sp + 8, 0);
@@ -6786,11 +6786,11 @@ static void ldo_create(GM_CTX) {
     R(7) = gm_u8(R(29) + 911);
     BL(0x80836984u, hle_setup__7PhysicsFP8dActor_cPQ27Physics4InfoUcUcP7Point2d);
     R(3) = R(29);
-    BL(0x8083698Cu, fn_800454F0);
+    BL(0x8083698Cu, hle_fn_800454F0);
     R(3) = R(29) + 988;
     BL(0x80836994u, hle_entry__9dBg_ctr_cFv);
     R(3) = R(29);
-    BL(0x8083699Cu, fn_80042B40);
+    BL(0x8083699Cu, hle_fn_80042B40);
 }
 
 /* 0x808369C0: daLiftDownOn_c::execute (vtable 0x80966D90 + 0x20) */
@@ -6808,7 +6808,7 @@ static void ldo_execute(GM_CTX) {
         ctx->ctr = R(12);
         { ctx->lr = 0x80836A00u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(31);
-        BL(0x80836A08u, fn_80045450);
+        BL(0x80836A08u, hle_fn_80045450);
     }
 }
 
@@ -7230,7 +7230,7 @@ static void ldon_create(GM_CTX) {
     R(3) = R(30) + 1476;
     BL(0x80837140u, hle_addToList__13BasicColliderFv);
     R(3) = R(30);
-    BL(0x80837148u, fn_80042B40);
+    BL(0x80837148u, hle_fn_80042B40);
     NV_R(31, R(3));
     R(3) = R(30);
     BL(0x80837154u, hle_fn_2_C9570);

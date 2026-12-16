@@ -1680,7 +1680,7 @@ static void ecf_executeState_AngleMove(GM_CTX) {
     R(3) = R(31);
     BL(0x809E6744u, hle_fn_3_43720);
     R(3) = R(31);
-    BL(0x809E674Cu, fn_80036A70);
+    BL(0x809E674Cu, hle_fn_80036A70);
     if (CMPS(R(3), 0) != 0) {
         LFS(0, R(31) + 2316);
         R(3) = 0x80430000u;
@@ -2132,7 +2132,7 @@ static void ecj_executeState_Jugemthrow(GM_CTX) {
     R(3) = R(31);
     BL(0x809E7054u, hle_fn_80027A60);
     R(3) = R(31);
-    BL(0x809E705Cu, fn_80036A70);
+    BL(0x809E705Cu, hle_fn_80036A70);
     R(3) = R(31);
     BL(0x809E7064u, hle_fn_80027D70);
     R(3) = R(31) + 1332;
@@ -4252,7 +4252,7 @@ static void encw_executeState_WindMove(GM_CTX) {
     R(3) = R(3) + 1332;
     BL(0x809E99BCu, hle_release__9dBg_ctr_cFv);
     R(3) = R(31);
-    BL(0x809E99C4u, fn_80036A70);
+    BL(0x809E99C4u, hle_fn_80036A70);
     R(3) = R(31);
     BL(0x809E99CCu, hle_fn_3_46B00);
     R(3) = R(31) + 1332;
@@ -4316,7 +4316,7 @@ static void encw_executeState_PowDown(GM_CTX) {
     R(3) = R(3) + 1332;
     BL(0x809E9AF8u, hle_release__9dBg_ctr_cFv);
     R(3) = R(30);
-    BL(0x809E9B00u, fn_80036A70);
+    BL(0x809E9B00u, hle_fn_80036A70);
     if (CMPS(R(3), 0) != 0) {
         return;
     }

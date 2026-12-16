@@ -9926,7 +9926,7 @@ static void pp_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(29, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80A842C4u, fn_80037EF0);
+        BL(0x80A842C4u, hle_fn_80037EF0);
         R(4) = 0x80B00000u;
         R(3) = R(29) + 2012;
         R(4) = PP_DATA_DDEC;
@@ -11508,7 +11508,7 @@ static void pp_executeState_PataJTurn(GM_CTX) {
 static void pp_eatIn(GM_CTX) {
     I2_FN(0x80A85B60u);
     NV_R(31, R(3));
-    BL(0x80A85B78u, fn_8003A570);
+    BL(0x80A85B78u, hle_fn_8003A570);
     R(3) = R(31);
     BL(0x80A85B80u, hle_fn_3_D0650);
 }
@@ -11557,7 +11557,7 @@ static void pp_vf308(GM_CTX) {
 
 /* 0x80A85C60: vf2CC (vtable + 0x2CC) (past dEn_c's slots: the class's own) */
 static void pp_vf2CC(GM_CTX) {
-    fn_8003AA60(ctx, base); return;
+    hle_fn_8003AA60(ctx, base); return;
 }
 
 /* 0x80A85C70: dtor (vtable + 0x48) - (gm_en_enemies.c, pata_dtor_85c70: daEnPata_c destructor: the wing anim +2652 and model +2588, then the daEnNoko_c members (level effect +2264, anmTexPat_c +2168, anim +2108, model +2044, heap allocator +2012) and the base destructor fn_80038080; freed when r4 > 0) */
@@ -11612,7 +11612,7 @@ static void pp_dtor(GM_CTX) {
             BL(0x80A85D24u, hle___dt__16dHeapAllocator_cFv);
             R(3) = R(29);
             R(4) = 0;
-            BL(0x80A85D30u, fn_80038080);
+            BL(0x80A85D30u, hle_fn_80038080);
         }
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
         if (CR_BIT(ctx, 1)) {

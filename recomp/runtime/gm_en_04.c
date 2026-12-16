@@ -16940,7 +16940,7 @@ static void ec5_e2130(GM_CTX) {
         R(3) = 0;
         return;
     }
-    BL(0x809E2154u, fn_80036A70);
+    BL(0x809E2154u, hle_fn_80036A70);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;

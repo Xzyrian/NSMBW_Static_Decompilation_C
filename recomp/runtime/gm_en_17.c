@@ -11523,7 +11523,7 @@ static void tz_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80AB73F0u, fn_80037EF0);
+        BL(0x80AB73F0u, hle_fn_80037EF0);
         R(4) = 0x80300000u;
         R(3) = R(30) + 2012;
         R(4) = D_803063F8;
@@ -12107,7 +12107,7 @@ static void tz_dtor(GM_CTX) {
             BL(0x80AB7D44u, hle___dt__16dHeapAllocator_cFv);
             R(3) = R(29);
             R(4) = 0;
-            BL(0x80AB7D50u, fn_80038080);
+            BL(0x80AB7D50u, hle_fn_80038080);
         }
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
         if (CR_BIT(ctx, 1)) {
