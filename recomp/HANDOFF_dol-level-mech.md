@@ -14,10 +14,10 @@ dWmBgmSync_c's destructor and dWmMapModel_c::setStartKinokoShadow nearby, both o
 
 | extent (by use) | what | prefix | functions |
 |---|---|---|---|
-| 0x800BBD10-0x800C0E7F | the lifts' models and the mushroom platforms (the program's symbols SomethingAboutShrooms::drawWithMatrix, dGeomDisable) | lf | 96 |
-| 0x800C0E80-0x800C894F | dLineMng_c, the line lifts: its line classes (three vtables at 0x80316B98) and its 25 states (Idle, FallDown, Left45 .. Circle4x4RightDown), its static init | ln | 165 |
-| 0x800EA540-0x800EE12F | dWaterManager_c and the water (queryPosition is the program's symbol) | wa | 34 |
-| 0x800EE130-0x800F191F | the world map's music sync and map model (dWmBgmSync_c, dWmMapModel_c), by use | ws | 82 |
+| 0x800BBD10-0x800C0E7F | the lifts' models and the mushroom platforms (the program's symbols SomethingAboutShrooms::drawWithMatrix, dGeomDisable) | lf | 95 |
+| 0x800C0E80-0x800C894F | dLineMng_c, the line lifts: its line classes (three vtables at 0x80316B98) and its 25 states (Idle, FallDown, Left45 .. Circle4x4RightDown), its static init | ln | 176 |
+| 0x800EA540-0x800EE12F | dWaterManager_c and the water (queryPosition is the program's symbol) | wa | 33 |
+| 0x800EE130-0x800F191F | the world map's music sync and map model (dWmBgmSync_c, dWmMapModel_c), by use | ws | 73 |
 
 **377 functions, all native in `runtime/gm_d_level_mech.c` (new)**, register-exact; all were
 recompiled only before. 7 nw4r g3d template instances inside the extents stay in gm_nw4r_g3d.c;
