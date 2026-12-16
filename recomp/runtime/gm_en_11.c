@@ -1369,13 +1369,13 @@ static void kl_create(GM_CTX) {
         R(5) = 1;
         R(6) = 1;
         R(3) = R(3) + 1156;
-        BL(0x80A49528u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+        BL(0x80A49528u, hle_setSomething__11freezeMgr_cFUiUiUi);
     } else {
         R(4) = 0;
         R(5) = 1;
         R(6) = 1;
         R(3) = R(3) + 1156;
-        BL(0x80A49540u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+        BL(0x80A49540u, hle_setSomething__11freezeMgr_cFUiUiUi);
         R(3) = 0x80430000u;
         R(4) = gm_u32(D_80429F10);
         R(3) = gm_u16(R(4) + 328);
@@ -2517,7 +2517,7 @@ static void kl_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80A4A6A0u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A4A6A0u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -11494,7 +11494,7 @@ static void kpn_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80A53A64u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A53A64u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -14179,7 +14179,7 @@ static void kb_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A56734u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A56734u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -17780,7 +17780,7 @@ static void lkb_vf2BC(GM_CTX) {
     STFS(R(30) + 360, 1);
     STFS(R(30) + 364, 0);
     STFS(R(30) + 368, 1);
-    BL(0x80A5A7E4u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A5A7E4u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(4) = 0x80350000u;
     R(3) = R(30);
@@ -18118,7 +18118,7 @@ static void lkb_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80A5AD64u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A5AD64u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;

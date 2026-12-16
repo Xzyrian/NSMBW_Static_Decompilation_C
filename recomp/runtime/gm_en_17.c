@@ -6861,7 +6861,7 @@ static void tp_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80AB2130u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AB2130u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -7385,7 +7385,7 @@ static void tgm_create(GM_CTX) {
         R(4) = 0;
         R(5) = 1;
         R(6) = 1;
-        BL(0x80AB2BA4u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+        BL(0x80AB2BA4u, hle_setSomething__11freezeMgr_cFUiUiUi);
         LFS(1, TGM_RO_4CE8);
         R(3) = R(30);
         LFS(0, TGM_RO_4CEC);
@@ -8898,7 +8898,7 @@ static void tgm_CreateIceActors(GM_CTX) {
     STFS(sp + 152, 0);
     STFS(sp + 156, 0);
     STFS(sp + 160, 0);
-    BL(0x80AB4424u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AB4424u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(30, R(3));
     R(3) = sp + 104;
@@ -9538,7 +9538,7 @@ static void tgm_executeState_Ice(GM_CTX) {
                 R(4) = R(3);
                 R(3) = R(29);
                 R(5) = -1;
-                BL(0x80AB4EACu, fn_8011EB00);
+                BL(0x80AB4EACu, hle_fn_8011EB00);
             }
         }
     }
@@ -12951,7 +12951,7 @@ static void uz_create(GM_CTX) {
         R(6) = 5;
         STFS(R(28) + AC_SCALE_Y, 0);
         STFS(R(28) + AC_SCALE_Z, 0);
-        BL(0x80AB8E04u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+        BL(0x80AB8E04u, hle_setSomething__11freezeMgr_cFUiUiUi);
     }
     R(0) = gm_u32(R(28) + 1560);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -13481,7 +13481,7 @@ static void uz_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80AB96B4u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AB96B4u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -14771,7 +14771,7 @@ static void uz_executeState_Ice(GM_CTX) {
     int skip_80ABAC88 = 0;
     NV_R(29, R(3));
     R(3) = R(3) + 1156;
-    BL(0x80ABAB34u, manageProc__9dIceMng_cFv_800B8EE0);
+    BL(0x80ABAB34u, hle_manageProc__9dIceMng_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 3);
     if (CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -14823,7 +14823,7 @@ static void uz_executeState_Ice(GM_CTX) {
                 if (CR_BIT(ctx, 2)) skip_80ABAC88 = 1;
                 if (!skip_80ABAC88) {
                     R(3) = R(29) + 1156;
-                    BL(0x80ABABFCu, breakEffect__9dIceMng_cFv_800B8BB0);
+                    BL(0x80ABABFCu, hle_breakEffect__9dIceMng_cFv);
                     R(4) = 0x80430000u;
                     R(3) = sp + 8;
                     NV_R(31, gm_u32(D_80429D60));

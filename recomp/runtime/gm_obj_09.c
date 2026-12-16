@@ -7641,7 +7641,7 @@ static void lif_377c0(GM_CTX) {
                 R(0) = ld16(base, (R(3) + 8));
                 if (CMPU(R(0), 0x19Bu) == 0) {
                     R(4) = 0;
-                    BL(0x80837840u, fn_8011EE80);
+                    BL(0x80837840u, hle_fn_8011EE80);
                     if (CMPS(R(3), 0) != 0) {
                         NV_R(30, R(30) + 1);
                     }

@@ -5103,7 +5103,7 @@ static void lro_43fe0(GM_CTX) {
             gm_set_u32(R(30) + R(0), R(26));
             NV_R(25, R(28) + 1120);
             NV_R(31, R(31) + 1);
-            BL(0x80844054u, fn_8011F3F0);
+            BL(0x80844054u, hle_fn_8011F3F0);
             NV_R(26, R(3));
             R(3) = R(27);
             R(4) = R(26);

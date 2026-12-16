@@ -12197,7 +12197,7 @@ static void rg_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80A99910u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A99910u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;

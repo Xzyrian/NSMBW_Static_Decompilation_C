@@ -5998,7 +5998,7 @@ static void eca_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x809D65C0u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x809D65C0u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
@@ -6993,7 +6993,7 @@ static void enc_create(GM_CTX) {
     STFS(R(30) + AC_SPEED_Z, 3);
     STFS(R(30) + 808, 1);
     STFS(R(30) + 812, 2);
-    BL(0x809D78C8u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x809D78C8u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(3) = R(30);
     BL(0x809D78D0u, hle_fn_3_34FF0);
     R(0) = gm_u32(R(30) + AC_PROPERTIES);
@@ -7269,7 +7269,7 @@ static void enc_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x809D7D88u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x809D7D88u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;
@@ -9932,7 +9932,7 @@ static void ec2_createIceActor(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x809DAEE0u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x809DAEE0u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     NV_R(31, R(3));
     R(3) = sp + 32;
     R(5) = 60;

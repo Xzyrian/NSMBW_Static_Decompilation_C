@@ -1181,7 +1181,7 @@ static void stz_vf300(GM_CTX) {
     gm_set_u8(R(31) + 1988, R(0));
     R(5) = 1;
     R(6) = 4;
-    BL(0x80A9B928u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A9B928u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(0) = gm_u32(R(31) + 4);
     R(0) = rotl32(R(0), 16) & 0x1u;
     CR0(ctx, R(0));
@@ -1291,7 +1291,7 @@ static void stz_fB9B0(GM_CTX) {
     R(4) = 0;
     R(5) = 0;
     R(6) = 4;
-    BL(0x80A9BAD0u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A9BAD0u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(4) = 0x80350000u;
     R(3) = R(31);
@@ -1563,7 +1563,7 @@ static void stz_CreateIceActors(GM_CTX) {
         STFS(sp + 80, 0);
         STFS(sp + 84, 0);
         STFS(sp + 88, 0);
-        BL(0x80A9BF38u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+        BL(0x80A9BF38u, hle_createIce__9dIceMng_cFP8dIceInfoi);
         R(4) = 0x809B0000u;
         NV_R(31, R(3));
         R(3) = sp + 32;
@@ -4792,7 +4792,7 @@ static void sbe_create(GM_CTX) {
     R(4) = 0;
     R(5) = 8;
     R(6) = 4;
-    BL(0x80A9F7F8u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+    BL(0x80A9F7F8u, hle_setSomething__11freezeMgr_cFUiUiUi);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(4) = 0x80B20000u;
     R(3) = R(30);
@@ -5349,7 +5349,7 @@ static void sbe_CreateIceActors(GM_CTX) {
     STFS(sp + 80, 0);
     STFS(sp + 84, 0);
     STFS(sp + 88, 0);
-    BL(0x80AA0150u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80AA0150u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 32;
@@ -6129,7 +6129,7 @@ static void sbe_executeState_Ice(GM_CTX) {
     int skip_80AA0E78 = 0;
     NV_R(29, R(3));
     R(3) = R(3) + 1156;
-    BL(0x80AA0DD4u, manageProc__9dIceMng_cFv_800B8EE0);
+    BL(0x80AA0DD4u, hle_manageProc__9dIceMng_cFv);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 3);
     if (CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -6149,7 +6149,7 @@ static void sbe_executeState_Ice(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29) + 1156;
-                BL(0x80AA0E24u, breakEffect__9dIceMng_cFv_800B8BB0);
+                BL(0x80AA0E24u, hle_breakEffect__9dIceMng_cFv);
                 R(4) = 0x80430000u;
                 R(3) = sp + 8;
                 NV_R(31, gm_u32(D_80429D60));

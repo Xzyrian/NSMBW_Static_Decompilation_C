@@ -9336,7 +9336,7 @@ static void bkp_effect_b090(GM_CTX) {
                     }
                     if (CMPS(R(3), 0) == 0) {
                         R(3) = R(30);
-                        BL(0x807CB250u, fn_8011EBB0);
+                        BL(0x807CB250u, hle_fn_8011EBB0);
                     }
                 } else {
                     if (CMPU(R(0), 0x33u) == 0) {

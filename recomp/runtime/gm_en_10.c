@@ -6787,7 +6787,7 @@ static void knb_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80A3EC74u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A3EC74u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -8939,7 +8939,7 @@ static void kr_create(GM_CTX) {
         R(4) = 1;
         R(5) = 0;
         R(6) = 4;
-        BL(0x80A41450u, setSomething__11freezeMgr_cFUiUiUi_800B86F0);
+        BL(0x80A41450u, hle_setSomething__11freezeMgr_cFUiUiUi);
         LFS(0, KR_RO_1FC8);
         R(4) = R(29);
         STFS(R(29) + AC_SCALE_X, 0);
@@ -10092,7 +10092,7 @@ static void kr_CreateIceActors(GM_CTX) {
     STFS(sp + 92, 0);
     STFS(sp + 96, 0);
     STFS(sp + 100, 0);
-    BL(0x80A42714u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A42714u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 44;
@@ -13819,7 +13819,7 @@ static void krp_CreateIceActors(GM_CTX) {
     STFS(sp + 68, 0);
     STFS(sp + 72, 0);
     STFS(sp + 76, 0);
-    BL(0x80A469A8u, createIce__9dIceMng_cFP8dIceInfoi_800B8700);
+    BL(0x80A469A8u, hle_createIce__9dIceMng_cFP8dIceInfoi);
     R(4) = 0x809B0000u;
     NV_R(31, R(3));
     R(3) = sp + 20;
