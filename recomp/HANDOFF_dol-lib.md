@@ -2,10 +2,9 @@
 
 ## Status
 
-Branch stage6/dol-lib on main_working 90ea254 (the latest). Strict A/B: done in the session on
-the combined tree (below); the branch's own run is queued on the user's PC (job
-stage6-dol-lib-1215-201733: qs, goal, d, roy, tower, list "stage6") - its result is to be pasted
-here when it is in.
+Branch stage6/dol-lib on main_working (90ea254 when tested, a5dfcd8 merged since). Strict A/B on the user's PC: identical on qs / goal /
+d / roy / tower at full length (job stage6-dol-lib-1215-201733, below); merged main_working a5dfcd8
+(tools only) after it.
 
 ## Verification
 
@@ -26,7 +25,17 @@ build_linux_clang flags, 4-core session.
 This branch built alone: a 60 s smoke run of s_stock_1-1 is identical to the combined native run
 over its 3,228 fields.
 
-Local A/B runner (job stage6-dol-lib-1215-201733): _pending_.
+Local A/B runner (the user's PC; every stage-6 native, 22289, against the PowerPC code), job stage6-dol-lib-1215-201733:
+
+    A/B job stage6-dol-lib-1215-201733 - IDENTICAL
+    stage6/dol-lib at 33866c38c5b0, windows, 33.1 min
+      qs       native  32000 fields | vs PowerPC (22289 natives): 32000 fields, 0 differ
+      goal     native  12000 fields | vs PowerPC (22289 natives): 12000 fields, 0 differ
+      d        native  20000 fields | vs PowerPC (22289 natives): 20000 fields, 0 differ
+      roy      native  12000 fields | vs PowerPC (22289 natives): 12000 fields, 0 differ
+      tower    native   9000 fields | vs PowerPC (22289 natives): 9000 fields, 0 differ
+
+Merged main_working a5dfcd8 afterwards (tools/ab_local and CHANGELOG only - no runtime change).
 
 **Reach** (count runs, the four inputs): **125 of the 263** run.
 
@@ -106,11 +115,11 @@ fManager_c, the archive loader), m2d, m3d's animation binders and capture, mAllo
 mColorFader_c, mDvd (the DVD commands and archive loaders), mEf (the effects), mMtx, mPad, mVideo
 and mVec - 263 functions in gm_ead_lib.c, structured, named from the symbol map and NSMBW-Decomp's
 slices; fn_8015F3B0 / fn_8015F410 moved from gm_pf_family.c, 40 older written-but-off natives of the
-range removed in favour of these. Strict A/B identical on quicksave / 1-1 / no input / goal.
+range removed in favour of these. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the World 3 tower.
 
 ## DECOMP.md row (draft)
 
-| dol-lib | gm_ead_lib.c: sLib / cLib / the framework's leftovers, m2d, m3d binders, mAllocator_c, mDvd, mEf, mMtx, mPad, mVideo, mVec - DOL 0x8015F130-0x80171400 (263 functions) | strict A/B identical (4 inputs), register verify, count reach, self-test eadlib |
+| dol-lib | gm_ead_lib.c: sLib / cLib / the framework's leftovers, m2d, m3d binders, mAllocator_c, mDvd, mEf, mMtx, mPad, mVideo, mVec - DOL 0x8015F130-0x80171400 (263 functions) | strict A/B identical (qs, s1, d, goal, roy, tower), register verify, count reach, self-test eadlib |
 
 ## Open items
 
