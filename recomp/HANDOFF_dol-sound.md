@@ -2,10 +2,9 @@
 
 ## Status
 
-Branch stage6/dol-sound on main_working 90ea254 (the latest). Strict A/B: done in the session on
-the combined tree (below); the branch's own run is queued on the user's PC (job
-stage6-dol-sound-1215-201733: qs, goal, d, roy, tower, list "stage6") - its result is to be pasted
-here when it is in.
+Branch stage6/dol-sound on main_working (90ea254 when tested, a5dfcd8 merged since). Strict A/B on the user's PC: identical on qs / goal /
+d / roy / tower at full length (job stage6-dol-sound-1215-201733, below); merged main_working a5dfcd8
+(tools only) after it.
 
 ## Verification
 
@@ -26,7 +25,17 @@ build_linux_clang flags, 4-core session.
 This branch built alone: a 60 s smoke run of s_stock_1-1 is identical to the combined native run
 over its 3,296 fields.
 
-Local A/B runner (job stage6-dol-sound-1215-201733): _pending_.
+Local A/B runner (the user's PC; every stage-6 native, 22266, against the PowerPC code), job stage6-dol-sound-1215-201733:
+
+    A/B job stage6-dol-sound-1215-201733 - IDENTICAL
+    stage6/dol-sound at e4c5e3be12e5, windows, 32.9 min
+      qs       native  32000 fields | vs PowerPC (22266 natives): 32000 fields, 0 differ
+      goal     native  12000 fields | vs PowerPC (22266 natives): 12000 fields, 0 differ
+      d        native  20000 fields | vs PowerPC (22266 natives): 20000 fields, 0 differ
+      roy      native  12000 fields | vs PowerPC (22266 natives): 12000 fields, 0 differ
+      tower    native   9000 fields | vs PowerPC (22266 natives): 9000 fields, 0 differ
+
+Merged main_working a5dfcd8 afterwards (tools/ab_local and CHANGELOG only - no runtime change).
 
 **Reach** (count runs, the four inputs): **126 of the 240** run.
 
@@ -94,7 +103,7 @@ functions in gm_snd.c, structured, named from the symbol map. Strict A/B identic
 
 ## DECOMP.md row (draft)
 
-| dol-sound | gm_snd.c: SndAudioMgr, SndSceneMgr, NMSndObjectBase, SndObjctPly / SndObjctEmy / SndObjctCmn*, Snd2DCalc - DOL 0x80194950-0x8019F0B0 (240 functions) | strict A/B identical (4 inputs), register verify, count reach, self-test dolsnd |
+| dol-sound | gm_snd.c: SndAudioMgr, SndSceneMgr, NMSndObjectBase, SndObjctPly / SndObjctEmy / SndObjctCmn*, Snd2DCalc - DOL 0x80194950-0x8019F0B0 (240 functions) | strict A/B identical (qs, s1, d, goal, roy, tower), register verify, count reach, self-test dolsnd |
 
 ## Open items
 
