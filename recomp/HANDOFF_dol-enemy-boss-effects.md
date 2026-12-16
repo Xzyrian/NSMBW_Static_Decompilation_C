@@ -70,7 +70,7 @@ his life to his end). It runs in dEffActorMng_c's execute (fn_800923D0): **leave
 an `orig:` list with it**. `RT_TEST_PLPARTS`'s `star` keeps the player alive meanwhile.
 
 Places: Bowser Jr. `RT_WARP=3,37,0,2`, `5,37,0,2`, `7,37,0,2` (the 4, 6 and 8 airships, straight
-into his room); blocks `3,21,0,0` (kinds 0-2), `2,2,2,0` (3), `6,20,2,0` (6); the chain `6,1,0,0`.
+into his room); blocks `3,21,0,0` (kinds 0-2), `2,2,2,0` (3), `7,0,0,0` (4, 5), `6,20,2,0` (6); the chain `6,1,0,0`.
 
 ## Verification
 
@@ -145,6 +145,6 @@ compiles for Windows (zig cc -target x86_64-windows-gnu); no Windows binary was 
 
 - The strict A/B's result (above).
 - 59 functions not reached in the game (above).
-- The block kinds 4, 5 (volcanic rock) and 7, 8 (Kamek's block) were not spawned: the courses I
-  tried ended before the directed test.
+- The block kinds 7 and 8 (Kamek's block) were not spawned: his course ended before the directed
+  test.
 - Two players and more were not run; nor was anything looked at on a screen (the null renderer).
