@@ -10208,7 +10208,7 @@ static void lt_59fc0(GM_CTX) {
             R(5) = R(0) | 0x4u;
             STFS(sp + 28, 0);
             STFS(sp + 32, 0);
-            BL(0x8085A068u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x8085A068u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             R(4) = 0x80430000u;
             R(3) = sp + 16;
             NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));

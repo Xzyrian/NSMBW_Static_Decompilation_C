@@ -7900,7 +7900,7 @@ static void eb2_waterSplashEffect(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x809ABC50u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x809ABC50u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));

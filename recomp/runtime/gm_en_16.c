@@ -3500,12 +3500,12 @@ static void sb_setDeathInfo_Quake(GM_CTX) {
     STFS(sp + 12, 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = sp + 8;
-        BL(0x80A9E138u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+        BL(0x80A9E138u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
     } else {
         cr_cmp_s(ctx, 0, (int32_t)R(30), 1);
         if (CR_BIT(ctx, 2)) {
             R(3) = sp + 8;
-            BL(0x80A9E14Cu, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+            BL(0x80A9E14Cu, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
         }
     }
     NV_R(30, 0x80430000u);

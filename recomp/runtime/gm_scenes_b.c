@@ -639,11 +639,11 @@ static void st_drawScene(GM_CTX) {
         gm_set_u32(sp + 352, R(6));
         gm_set_u32(sp + 360, R(14));
         gm_set_u32(sp + 364, R(0));
-        BL(0x80924198u, fn_80093E50);
+        BL(0x80924198u, hle_fn_80093E50);
         R(3) = sp + 272;
         R(4) = 0;
         R(5) = 0;
-        BL(0x809241A8u, fn_80093E50);
+        BL(0x809241A8u, hle_fn_80093E50);
         R(3) = sp + 12;
         R(4) = sp + 176;
         BL(0x809241B4u, hle_SetCameraMtxDirectly__Q34nw4r3g3d6CameraFRA3_A4_Cf);
@@ -659,15 +659,15 @@ static void st_drawScene(GM_CTX) {
     BL(0x809241D8u, hle_fn_802544A0);
     R(3) = 0;
     R(4) = 6;
-    BL(0x809241E4u, RenderEffects__Fii_80093F10);
+    BL(0x809241E4u, hle_RenderEffects__Fii);
     BL(0x809241E8u, hle_SetupLYTDrawing__Fv);
     BL(0x809241ECu, hle_fn_800067B0);
     R(3) = 0;
     R(4) = 3;
-    BL(0x809241F8u, RenderEffects__Fii_80093F10);
+    BL(0x809241F8u, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 2;
-    BL(0x80924204u, RenderEffects__Fii_80093F10);
+    BL(0x80924204u, hle_RenderEffects__Fii);
     BL(0x80924208u, hle_fn_800067C0);
     BL(0x8092420Cu, hle_ClearLayoutDrawList__Fv);
     R(3) = 0;
@@ -1193,7 +1193,7 @@ static void st_ctor(GM_CTX) {
     R(4) = 0x80430000u;
     R(3) = R(31) + 3944;
     gm_set_u32(WATERENTRYMNG_P, R(29));
-    BL(0x80924B10u, fn_80092300);
+    BL(0x80924B10u, hle_fn_80092300);
     R(3) = R(31) + 3946;
     BL(0x80924B18u, hle_fn_800E74C0);
     R(3) = 0x80430000u;
@@ -2135,7 +2135,7 @@ static void st_doDelete(GM_CTX) {
     }
     R(3) = 0;
     BL(0x80925984u, hle__Z9FreeScenei);
-    BL(0x80925988u, CleanUpEffectThings__Fv_80093520);
+    BL(0x80925988u, hle_CleanUpEffectThings__Fv);
     R(3) = 0x80430000u;
     R(0) = 0;
     gm_set_u8(RESCUE_ON, (uint8_t)R(0));
@@ -2899,7 +2899,7 @@ static void st_dtor(GM_CTX) {
         BL(0x809265D4u, hle_fn_800E74D0);
         R(3) = R(30) + 3944;
         R(4) = -1;
-        BL(0x809265E0u, fn_80092310);
+        BL(0x809265E0u, hle_fn_80092310);
         { uint32_t a_ = R(30); R(3) = a_ + 0x6A4u; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -3023,10 +3023,10 @@ static void sw_WorldMapDrawFuncv(GM_CTX) {
     BL(0x809267E8u, hle_fn_800067B0);
     R(3) = 0;
     R(4) = 3;
-    BL(0x809267F4u, RenderEffects__Fii_80093F10);
+    BL(0x809267F4u, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 2;
-    BL(0x80926800u, RenderEffects__Fii_80093F10);
+    BL(0x80926800u, hle_RenderEffects__Fii);
     NV_R(31, 0x80430000u);
     R(3) = gm_u32(INFO_P);
     R(0) = gm_u8(R(3) + 916);
@@ -3079,7 +3079,7 @@ static void sw_WorldMapDrawFuncv(GM_CTX) {
             for (;;) {
                 R(4) = R(31) + 11;
                 R(3) = 0;
-                BL(0x809268D8u, RenderEffects__Fii_80093F10);
+                BL(0x809268D8u, hle_RenderEffects__Fii);
                 NV_R(31, R(31) + 1);
                 if (CMPS(R(31), 4) >= 0) break;
                 GM_LOOP();
@@ -3088,7 +3088,7 @@ static void sw_WorldMapDrawFuncv(GM_CTX) {
             for (;;) {
                 R(4) = R(31) + 7;
                 R(3) = 0;
-                BL(0x809268F4u, RenderEffects__Fii_80093F10);
+                BL(0x809268F4u, hle_RenderEffects__Fii);
                 NV_R(31, R(31) + 1);
                 if (CMPS(R(31), 4) >= 0) break;
                 GM_LOOP();
@@ -3285,7 +3285,7 @@ static void sw_StockWMInit_LoadEffects__FPv(GM_CTX) {
     R(4) = 0;
     NV_R(31, 0x80430000u);
     R(5) = gm_u32(MHEAP_ARCHIVEHEAP);
-    BL(0x80926B48u, fn_80092FD0);
+    BL(0x80926B48u, hle_fn_80092FD0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (CR_BIT(ctx, 2)) {
@@ -3295,7 +3295,7 @@ static void sw_StockWMInit_LoadEffects__FPv(GM_CTX) {
     R(5) = gm_u32(R(31) - 23476);
     R(3) = 1;
     R(4) = 0;
-    BL(0x80926B6Cu, fn_800930A0);
+    BL(0x80926B6Cu, hle_fn_800930A0);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -3303,7 +3303,7 @@ static void sw_StockWMInit_LoadEffects__FPv(GM_CTX) {
     R(5) = R(3);
     R(4) = R(30);
     R(3) = 1;
-    BL(0x80926B8Cu, fn_80093440);
+    BL(0x80926B8Cu, hle_fn_80093440);
     R(3) = 1;
 }
 
@@ -4106,13 +4106,13 @@ static void sw_doDelete(GM_CTX) {
         R(11) = sp + 64;
         return;
     }
-    BL(0x809278C0u, CleanUpEffectThings__Fv_80093520);
+    BL(0x809278C0u, hle_CleanUpEffectThings__Fv);
     R(3) = 1;
-    BL(0x809278C8u, FreeEffects__Fi_800934D0);
+    BL(0x809278C8u, hle_FreeEffects__Fi);
     R(3) = 1;
-    BL(0x809278D0u, FreeBreff__Fi_80093170);
+    BL(0x809278D0u, hle_FreeBreff__Fi);
     R(3) = 1;
-    BL(0x809278D8u, FreeBreft__Fi_800931B0);
+    BL(0x809278D8u, hle_FreeBreft__Fi);
     BL(0x809278DCu, hle_fn_800FE1C0);
     R(3) = R(31);
     R(4) = 0;
@@ -4240,7 +4240,7 @@ static void sw_doDelete(GM_CTX) {
     }
     BL(0x80927AA4u, hle_fn_80103090);
     BL(0x80927AA8u, hle_fn_80103F10);
-    BL(0x80927AACu, CleanUpEffectThings__Fv_80093520);
+    BL(0x80927AACu, hle_CleanUpEffectThings__Fv);
     R(3) = 1;
     R(11) = sp + 64;
 }

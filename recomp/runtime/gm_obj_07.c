@@ -1618,7 +1618,7 @@ static void jcfp_10330(GM_CTX) {
 static void jcfp___ct__20daJrClownForPlayer_cFv(GM_CTX) {
     I2_FN(0x80810490u);
     NV_R(30, R(3));
-    BL(0x808104ACu, fn_800A2D20);
+    BL(0x808104ACu, hle_fn_800A2D20);
     R(3) = R(30) + 3448;
     R(4) = JCFP_DATA_FEF8;
     gm_set_u32(R(30) + FB_VTABLE, R(4));
@@ -1670,7 +1670,7 @@ static void jcfp___dt__20daJrClownForPlayer_cFv(GM_CTX) {
     BL(0x80810594u, hle___dt__9dBg_ctr_cFv);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x808105A0u, fn_800A2F40);
+    BL(0x808105A0u, hle_fn_800A2F40);
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
         BL(0x808105B0u, hle__Z17FreeFromGameHeap1Pv);
@@ -1786,7 +1786,7 @@ static void jcfp_10790(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(29, JCFP_RO_7968);
     NV_R(28, R(3));
-    BL(0x808107BCu, fn_800A3430);
+    BL(0x808107BCu, hle_fn_800A3430);
     NV_R(31, R(29) + 0);
     LFS(2, R(28) + AC_POS_X);
     LFS(3, R(31) + 12);
@@ -2010,13 +2010,13 @@ static void jcfp_playSound_a70(GM_CTX) {
 
 /* 0x80810B90: a tail call to fn_800A3710 (no StateID or vtable here refers to it) (by use) */
 static void jcfp_thunk_10b90(GM_CTX) {
-    fn_800A3710(ctx, base); return;
+    hle_fn_800A3710(ctx, base); return;
 }
 
 /* 0x80810BA0: not read further (by use): calls fn_800A3D00 */
 static void jcfp_10ba0(GM_CTX) {
     I2_FN(0x80810BA0u);
-    BL(0x80810BB0u, fn_800A3D00);
+    BL(0x80810BB0u, hle_fn_800A3D00);
     R(3) = 1;
 }
 
@@ -2112,7 +2112,7 @@ static void jcfp_10d70(GM_CTX) {
         LFS(0, R(4) + 4);
         STFS(R(3) + 236, 0);
     }
-    fn_800A4150(ctx, base); return;
+    hle_fn_800A4150(ctx, base); return;
 }
 
 /* 0x80810D90: probably an animation bound (bind / bindAnim); calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, cvtSndObjctPos__6dAudioFRC7mVec3_c ..; fields + 96, + 172, + 176, + 1848, + 3402, + 3732 (by use) */
@@ -2325,7 +2325,7 @@ static void jcfp_110e0(GM_CTX) {
     STFS(sp + 68, 2);
     STFS(sp + 72, 1);
     STFS(sp + 76, 0);
-    BL(0x80811120u, fn_800A42B0);
+    BL(0x80811120u, hle_fn_800A42B0);
     LFS(0, sp + 84);
     R(3) = sp + 56;
     LFS(1, sp + 100);
@@ -3002,14 +3002,14 @@ static void jcfp_11b30(GM_CTX) {
 static void jcfp_11c10(GM_CTX) {
     I2_FN(0x80811C10u);
     NV_R(31, R(3));
-    BL(0x80811C28u, fn_800A55C0);
+    BL(0x80811C28u, hle_fn_800A55C0);
     R(0) = 0;
     st16(base, (R(31) + 3726), R(0));
 }
 
 /* 0x80811C50: a tail call to fn_800A5610 (no StateID or vtable here refers to it) (by use) */
 static void jcfp_thunk_11c50(GM_CTX) {
-    fn_800A5610(ctx, base); return;
+    hle_fn_800A5610(ctx, base); return;
 }
 
 /* 0x80811C60: not read further (by use): calls HandleXSpeed, HandleYSpeed, doSpriteMovement, fn_8015F470, checkFoot__5dBc_cFv, jcfp_11270; fields + 96, + 232, + 236, + 1348, + 1856, + 1860 */
@@ -3156,7 +3156,7 @@ static void jcfp_11e80(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80811ED4u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(30);
-    BL(0x80811EDCu, fn_800A4E90);
+    BL(0x80811EDCu, hle_fn_800A4E90);
     R(0) = gm_u8(R(30) + 3379);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     int skip_14 = 0;
@@ -3279,7 +3279,7 @@ static void jcfp_11e80(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x808120C4u, fn_800A4480);
+    BL(0x808120C4u, hle_fn_800A4480);
     R(3) = R(30) + 492;
     R(4) = 0;
     BL(0x808120D0u, hle_checkHead__5dBc_cFUl);
@@ -3305,7 +3305,7 @@ static void jcfp_11e80(GM_CTX) {
     BL(0x80812118u, hle_fn_2_A3AC0);
     R(4) = R(30);
     R(3) = sp + 16;
-    BL(0x80812124u, fn_800A42B0);
+    BL(0x80812124u, hle_fn_800A42B0);
     LFS(0, sp + 16);
     STFS(R(30) + 3676, 0);
     LFS(0, sp + 20);
@@ -3540,7 +3540,7 @@ static void jcfp_executeState_Drone(GM_CTX) {
     R(0) = R(3);
     R(3) = R(30);
     R(4) = (int16_t)R(0);
-    BL(0x80812508u, fn_800A4480);
+    BL(0x80812508u, hle_fn_800A4480);
 }
 
 /* 0x80812530: probably a sound at a position (startSound / holdSound); calls cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul; fields + 840, + 1848, + 1860 (by use) */
@@ -3628,7 +3628,7 @@ static void jcfp_125f0(GM_CTX) {
         BL(0x80812698u, hle_fn_2_A3AC0);
         R(4) = R(30);
         R(3) = sp + 16;
-        BL(0x808126A4u, fn_800A42B0);
+        BL(0x808126A4u, hle_fn_800A42B0);
         LFS(0, sp + 16);
         R(3) = R(30) + 3676;
         STFS(R(30) + 3676, 0);
@@ -3991,7 +3991,7 @@ static void jcfp_executeState_EndDemo(GM_CTX) {
         if (CMPS(R(0), 0) != 0) {
             R(4) = R(29);
             R(3) = sp + 16;
-            BL(0x80812C04u, fn_800A42B0);
+            BL(0x80812C04u, hle_fn_800A42B0);
             LFS(0, sp + 16);
             R(3) = R(29) + 3676;
             STFS(R(29) + 3676, 0);
@@ -14583,7 +14583,7 @@ static void kr_1f270(GM_CTX) {
     R(3) = gm_u32(EFFACTORMNG_P);
     STFS(sp + 12, 2);
     STFS(sp + 8, 0);
-    BL(0x8081F308u, fn_80092830);
+    BL(0x8081F308u, hle_fn_80092830);
 }
 
 /* 0x8081F320: probably an effect created; calls createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 180, + 1124, + 1136, + 1140 (by use) */
@@ -14642,10 +14642,10 @@ static void kr_1f3d0(GM_CTX) {
     R(0) = gm_u32(R(3) + 1124);
     if (CMPS(R(0), 0) == 0) {
         R(3) = sp + 8;
-        BL(0x8081F414u, fn_80094600);
+        BL(0x8081F414u, hle_fn_80094600);
     } else {
         R(3) = sp + 8;
-        BL(0x8081F420u, fn_80094630);
+        BL(0x8081F420u, hle_fn_80094630);
     }
 }
 

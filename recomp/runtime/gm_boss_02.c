@@ -934,7 +934,7 @@ static void ebcl_effect_75b0(GM_CTX) {
         R(6) = 0;
         STFS(sp + 12, 31);
         STFS(sp + 16, 0);
-        BL(0x80B27684u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+        BL(0x80B27684u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
         R(3) = 1;
     } else {
         R(3) = 0;
@@ -11036,7 +11036,7 @@ static void ebcw_327b0(GM_CTX) {
     STFS(sp + 32, 0);
     R(7) = sp + 24;
     R(6) = -1;
-    BL(0x80B32890u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x80B32890u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(0) = gm_u8(R(29) + 4020);
     R(3) = 0x80430000u;
     FU(2) = FU(31);

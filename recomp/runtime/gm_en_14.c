@@ -12632,14 +12632,14 @@ static void pol_f6EA0(GM_CTX) {
             R(3) = gm_u32(D_80429EE8);
             R(5) = 6;
             R(6) = -1;
-            BL(0x80A86F50u, fn_80092830);
+            BL(0x80A86F50u, hle_fn_80092830);
         } else {
             R(3) = 0x80430000u;
             R(4) = sp + 16;
             R(3) = gm_u32(D_80429EE8);
             R(5) = 770;
             R(6) = 0;
-            BL(0x80A86F6Cu, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+            BL(0x80A86F6Cu, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
         }
         R(4) = 0x80430000u;
         R(3) = sp + 8;

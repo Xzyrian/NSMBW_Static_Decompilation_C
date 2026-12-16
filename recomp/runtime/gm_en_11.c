@@ -3189,7 +3189,7 @@ static void kl_fB150(GM_CTX) {
                         R(4) = 0;
                         R(6) = 0;
                         R(7) = 0;
-                        BL(0x80A4B20Cu, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+                        BL(0x80A4B20Cu, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                         R(3) = R(28);
                         R(4) = R(30);
                         BL(0x80A4B218u, hle_bouncePlayerWhenJumpedOn__5dEn_cFPv);
@@ -3887,7 +3887,7 @@ static void kl_fBAD0(GM_CTX) {
     STFS(sp + 60, 0);
     STFS(sp + 64, 2);
     STFS(sp + 68, 3);
-    BL(0x80A4BC48u, fn_80094420);
+    BL(0x80A4BC48u, hle_fn_80094420);
     R(0) = gm_u32(R(31) + 2540);
     cr_cmp_u(ctx, 0, R(0), 0x1u);
     if (CR_BIT(ctx, 2)) {
@@ -8152,7 +8152,7 @@ static void kh_fFCF0(GM_CTX) {
                         if (!skip_80A50140) {
                             STFS(sp + 40, 0);
                             R(3) = sp + 40;
-                            BL(0x80A5012Cu, fn_80094490);
+                            BL(0x80A5012Cu, hle_fn_80094490);
                             R(0) = 1;
                             gm_set_u16(R(27) + 3636, R(0));
                             LFS(1, KH_RO_2594);
@@ -8312,7 +8312,7 @@ static void kh_f0170(GM_CTX) {
     R(3) = sp + 24;
     STFS(sp + 24, 1);
     STFS(sp + 32, 0);
-    BL(0x80A50324u, fn_80094490);
+    BL(0x80A50324u, hle_fn_80094490);
     R(0) = 1;
     gm_set_u16(R(31) + 3636, R(0));
     LFS(1, KH_RO_2594);
@@ -16721,7 +16721,7 @@ static void lbr_initializeState_Break(GM_CTX) {
     STFS(sp + 16, 2);
     STFS(sp + 20, 0);
     STFS(sp + 24, 3);
-    BL(0x80A59164u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+    BL(0x80A59164u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(D_80429D60));

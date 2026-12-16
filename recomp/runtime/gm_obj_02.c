@@ -780,7 +780,7 @@ static void bt_c1530(GM_CTX) {
             STFS(sp + 24, 1);
             STFS(sp + 28, 2);
             STFS(sp + 32, 0);
-            BL(0x807C18A8u, SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c_800943B0);
+            BL(0x807C18A8u, hle_SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c);
             R(0) = gm_u8(R(29) + 161);
             R(0) = R(0) | 0x2u;
             gm_set_u8(R(29) + 161, (uint8_t)R(0));
@@ -1564,7 +1564,7 @@ static void bt_c2220(GM_CTX) {
             R(7) = sp + 64;
             R(6) = -1;
             STFS(sp + 72, 0);
-            BL(0x807C22ECu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+            BL(0x807C22ECu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
             R(4) = 0x80430000u;
             R(3) = sp + 32;
             NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -1616,7 +1616,7 @@ static void bt_c2220(GM_CTX) {
                 R(5) = R(0) | 0x7u;
                 STFS(sp + 56, 0);
                 STFS(sp + 60, 0);
-                BL(0x807C23BCu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+                BL(0x807C23BCu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
                 R(4) = 0x80430000u;
                 R(3) = sp + 24;
                 NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -1655,7 +1655,7 @@ static void bt_c2220(GM_CTX) {
                     R(5) = R(0) | 0x5u;
                     STFS(sp + 44, 0);
                     STFS(sp + 48, 0);
-                    BL(0x807C245Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+                    BL(0x807C245Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
                     R(4) = 0x80430000u;
                     R(3) = sp + 16;
                     NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -9214,7 +9214,7 @@ static void bkp_effect_a1b0(GM_CTX) {
                                 R(5) = R(26);
                                 R(4) = sp + 16;
                                 R(6) = -1;
-                                BL(0x807CAFF8u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+                                BL(0x807CAFF8u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
                             }
                         }
                     }
@@ -9303,7 +9303,7 @@ static void bkp_effect_b090(GM_CTX) {
                     R(5) = 770;
                 }
                 R(6) = -1;
-                BL(0x807CB1C4u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+                BL(0x807CB1C4u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
                 if (CMPS(R(31), R(28)) < 0) {
                     R(4) = R(30);
                     R(3) = sp + 16;
@@ -17468,7 +17468,7 @@ static void kru_d33c0(GM_CTX) {
         R(5) = R(0) | 0x4u;
         STFS(sp + 40, 0);
         STFS(sp + 44, 0);
-        BL(0x807D3514u, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+        BL(0x807D3514u, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
         R(4) = R(30);
         R(3) = sp + 24;
         BL(0x807D3520u, hle_Actor_GetVec3WithValuesAdded);
@@ -17623,7 +17623,7 @@ static void kru_effect_35c0(GM_CTX) {
             R(3) = gm_u32(R(28) - 24856);
             STFS(sp + 12, 1);
             STFS(sp + 16, 28);
-            BL(0x807D37C4u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+            BL(0x807D37C4u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
             NV_R(30, R(30) + 1);
         }
     }
@@ -18837,7 +18837,7 @@ static void bib_playSound_51e0(GM_CTX) {
 /* 0x807D5380: not read further (by use): calls SetIceBallEffect__15EffectManager_cFP7mVec3_c */
 static void bib_d5380(GM_CTX) {
     R(3) = R(3) + AC_POS_X;
-    SetIceBallEffect__15EffectManager_cFP7mVec3_c_80094560(ctx, base); return;
+    hle_SetIceBallEffect__15EffectManager_cFP7mVec3_c(ctx, base); return;
 }
 
 /* 0x807D5390: not read further (by use): calls checkFoot__5dBc_cFv, check__5dRc_cFUlUlUl, checkWall__5dBc_cFPf, checkHead__5dBc_cFUl, checkWater__5dBc_cFffUcPf; fields + 172, + 176, + 628, + 911 */
@@ -18907,7 +18907,7 @@ static void bib_d5470(GM_CTX) {
     R(3) = sp + 8;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x807D54A0u, SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c_800943B0);
+    BL(0x807D54A0u, hle_SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c);
 }
 
 /* 0x807D54B0: daBrosIceball_c::setEatTongue (vtable 0x80955A78 + 0x80) */

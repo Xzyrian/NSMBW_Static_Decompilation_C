@@ -1783,7 +1783,7 @@ static void blt_waterSplashEffect(GM_CTX) {
     STFS(sp + 16, 4);
     STFS(sp + 20, 4);
     STFS(sp + 24, 4);
-    BL(0x8001E7FCu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x8001E7FCu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
     R(4) = R(30);
     R(3) = sp + 8;
@@ -7192,7 +7192,7 @@ static void bros_hitCallback_HipAttk(GM_CTX) {
     STFS(sp + 12, 1);
     R(7) = 0;
     STFS(sp + 16, 0);
-    BL(0x80024794u, createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008F9F0);
+    BL(0x80024794u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(12) = gm_u32(R(31) + 96);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 344);
@@ -9467,7 +9467,7 @@ static void bc_275f0(GM_CTX) {
     R(0) = rotl32(R(3), 16) & 0xFFu;
     if (CMPU(R(0), 3) == 0 && (R(0) = R(31) & 0x8000u, CMPS(R(0), 0) != 0)) {
         R(3) = sp + 8;
-        BL(0x80027654u, fn_800943F0);
+        BL(0x80027654u, hle_fn_800943F0);
     }
 }
 

@@ -2303,7 +2303,7 @@ static void wb_result(GM_CTX) {
                 R(3) = gm_u32(EFF_ACTOR_MNG_P);
                 R(4) = sp + 52;
                 R(6) = -1;
-                BL(0x80ACC454u, fn_80092830);
+                BL(0x80ACC454u, hle_fn_80092830);
                 R(3) = R(29) + 1332;
                 BL(0x80ACC45Cu, hle_release__9dBg_ctr_cFv);
                 R(3) = R(29);

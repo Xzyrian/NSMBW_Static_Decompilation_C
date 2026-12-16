@@ -2574,7 +2574,7 @@ static void ei_28e40(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = sp + 8;
-            BL(0x80A28EA4u, fn_800943F0);
+            BL(0x80A28EA4u, hle_fn_800943F0);
         }
     }
 }

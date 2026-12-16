@@ -5358,7 +5358,7 @@ static void fob_initializeState_Break(GM_CTX) {
     STFS(sp + 8, 0);
     STFS(sp + 12, 1);
     STFS(sp + 16, 2);
-    BL(0x807F67E4u, spawnTile__17dEffectBreakMgr_cFP7Point3dUic_800925F0);
+    BL(0x807F67E4u, hle_spawnTile__17dEffectBreakMgr_cFP7Point3dUic);
     R(3) = R(31);
     R(4) = 0;
     BL(0x807F67F0u, hle_Delete__13dStageActor_cFUc);
@@ -7702,7 +7702,7 @@ static void gr_f9280(GM_CTX) {
     STFS(sp + 8, 1);
     STFS(sp + 12, 2);
     STFS(sp + 16, 0);
-    BL(0x807F92BCu, fn_800943F0);
+    BL(0x807F92BCu, hle_fn_800943F0);
 }
 
 /* 0x807F92D0: probably an effect created; calls fn_80064A30, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, fn_80065B80, calcPlStarCnt__10dEnCombo_cFP8dActor_c, ScoreSet__11dScoreMng_cFP8dActor_cUliff; fields + 96, + 172, + 208, + 472, + 476 (by use) */
@@ -7948,7 +7948,7 @@ static void gr_f9400(GM_CTX) {
                     STFS(sp + 24, 1);
                     STFS(sp + 28, 2);
                     STFS(sp + 32, 0);
-                    BL(0x807F96A4u, SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c_800943B0);
+                    BL(0x807F96A4u, hle_SetIceBallMissshitEffect__15EffectManager_cFP7mVec3_c);
                 }
             }
         }
@@ -8739,7 +8739,7 @@ static void gr_initializeState_FallWater(GM_CTX) {
     R(5) = rotl32(R(0), 16) & 0xFFFF0000u;
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x807FA38Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x807FA38Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -8838,7 +8838,7 @@ static void gr_initializeState_FallWater2(GM_CTX) {
     R(5) = rotl32(R(0), 16) & 0xFFFF0000u;
     STFS(sp + 20, 0);
     STFS(sp + 24, 0);
-    BL(0x807FA54Cu, createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c_800929F0);
+    BL(0x807FA54Cu, hle_createWaterSplashEff__14dEffActorMng_cFR7mVec3_cUlSc7mVec3_c);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));

@@ -865,7 +865,7 @@ static void en_setDeathInfo_Quake(GM_CTX) {
     STFS(sp + 16, 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = sp + 8;
-        BL(0x809F6174u, SetVsHitEffect__15EffectManager_cFP7mVec3_c_800943D0);
+        BL(0x809F6174u, hle_SetVsHitEffect__15EffectManager_cFP7mVec3_c);
     }
     NV_R(30, 0x80430000u);
     R(5) = R(31) + AC_POS_X;

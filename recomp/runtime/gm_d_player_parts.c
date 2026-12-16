@@ -5468,7 +5468,7 @@ static void pef_create(GM_CTX) {
         R(5) = PY_EFFECT_NAMES;
         R(6) = R(3) + EF_POS;
         R(4) = gm_u32(R(5) + R(0));
-        R(8) = R(3) + EF_SCALE; R(5) = 0; R(7) = 0; R(3) = R(3) + EF_EFFECT; BL(0x800D2B7Cu, fn_8008FAE0);
+        R(8) = R(3) + EF_SCALE; R(5) = 0; R(7) = 0; R(3) = R(3) + EF_EFFECT; BL(0x800D2B7Cu, hle_fn_8008FAE0);
     } else {
         R(12) = gm_u32(R(3) + EF_EFFECT);
         R(0) = R(4) << 2;

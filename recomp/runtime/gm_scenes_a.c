@@ -1677,7 +1677,7 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
         for (;;) {
             R(4) = R(31) + 11;
             R(3) = 0;
-            BL(0x80917A18u, RenderEffects__Fii_80093F10);
+            BL(0x80917A18u, hle_RenderEffects__Fii);
             NV_R(31, R(31) + 1);
             if (CMPS(R(31), 4) >= 0) break;
             GM_LOOP();
@@ -1686,7 +1686,7 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
         for (;;) {
             R(4) = R(31) + 7;
             R(3) = 0;
-            BL(0x80917A34u, RenderEffects__Fii_80093F10);
+            BL(0x80917A34u, hle_RenderEffects__Fii);
             NV_R(31, R(31) + 1);
             if (CMPS(R(31), 4) >= 0) break;
             GM_LOOP();
@@ -1694,7 +1694,7 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
     }
     R(3) = 0;
     R(4) = 2;
-    BL(0x80917A4Cu, RenderEffects__Fii_80093F10);
+    BL(0x80917A4Cu, hle_RenderEffects__Fii);
     BL(0x80917A50u, hle_fn_800067C0);
     BL(0x80917A54u, hle_ClearLayoutDrawList__Fv);
     R(3) = 1;
@@ -3966,10 +3966,10 @@ static void mp_drawScene(GM_CTX) {
     BL(0x8091A388u, hle_ClearLayoutDrawList__Fv);
     R(3) = 0;
     R(4) = 3;
-    BL(0x8091A394u, RenderEffects__Fii_80093F10);
+    BL(0x8091A394u, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 2;
-    BL(0x8091A3A0u, RenderEffects__Fii_80093F10);
+    BL(0x8091A3A0u, hle_RenderEffects__Fii);
     R(3) = 1;
     BL(0x8091A3A8u, hle_UnlinkScene__Fi);
     R(3) = 0;
@@ -5296,10 +5296,10 @@ static void rs_drawScene(GM_CTX) {
     BL(0x8091BAECu, hle_fn_800067D0);
     R(3) = 0;
     R(4) = 3;
-    BL(0x8091BAF8u, RenderEffects__Fii_80093F10);
+    BL(0x8091BAF8u, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 2;
-    BL(0x8091BB04u, RenderEffects__Fii_80093F10);
+    BL(0x8091BB04u, hle_RenderEffects__Fii);
     R(3) = 146;
     R(4) = 255;
     BL(0x8091BB10u, hle_fn_800067D0);
@@ -6234,7 +6234,7 @@ static void w9_drawScene(GM_CTX) {
         for (;;) {
             R(4) = R(31) + 11;
             R(3) = 0;
-            BL(0x8091CC28u, RenderEffects__Fii_80093F10);
+            BL(0x8091CC28u, hle_RenderEffects__Fii);
             NV_R(31, R(31) + 1);
             if (CMPS(R(31), 4) >= 0) break;
             GM_LOOP();
@@ -6243,7 +6243,7 @@ static void w9_drawScene(GM_CTX) {
         for (;;) {
             R(4) = R(31) + 7;
             R(3) = 0;
-            BL(0x8091CC44u, RenderEffects__Fii_80093F10);
+            BL(0x8091CC44u, hle_RenderEffects__Fii);
             NV_R(31, R(31) + 1);
             if (CMPS(R(31), 4) >= 0) break;
             GM_LOOP();
@@ -6299,7 +6299,7 @@ static void w9_loadEffects(GM_CTX) {
     R(4) = 0;
     NV_R(31, 0x80430000u);
     R(5) = gm_u32(MHEAP_ARCHIVEHEAP);
-    BL(0x8091CD58u, fn_80092FD0);
+    BL(0x8091CD58u, hle_fn_80092FD0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (CR_BIT(ctx, 2)) {
@@ -6309,7 +6309,7 @@ static void w9_loadEffects(GM_CTX) {
     R(5) = gm_u32(R(31) - 23476);
     R(3) = 1;
     R(4) = 0;
-    BL(0x8091CD7Cu, fn_800930A0);
+    BL(0x8091CD7Cu, hle_fn_800930A0);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -6317,7 +6317,7 @@ static void w9_loadEffects(GM_CTX) {
     R(5) = R(3);
     R(4) = R(30);
     R(3) = 1;
-    BL(0x8091CD9Cu, fn_80093440);
+    BL(0x8091CD9Cu, hle_fn_80093440);
     R(3) = 1;
 }
 
@@ -7236,13 +7236,13 @@ static void w9_doDelete(GM_CTX) {
         R(3) = 0;
         return;
     }
-    BL(0x8091DCCCu, CleanUpEffectThings__Fv_80093520);
+    BL(0x8091DCCCu, hle_CleanUpEffectThings__Fv);
     R(3) = 1;
-    BL(0x8091DCD4u, FreeEffects__Fi_800934D0);
+    BL(0x8091DCD4u, hle_FreeEffects__Fi);
     R(3) = 1;
-    BL(0x8091DCDCu, FreeBreff__Fi_80093170);
+    BL(0x8091DCDCu, hle_FreeBreff__Fi);
     R(3) = 1;
-    BL(0x8091DCE4u, FreeBreft__Fi_800931B0);
+    BL(0x8091DCE4u, hle_FreeBreft__Fi);
     NV_R(29, 0);
     NV_R(31, 0x80990000u);
     for (;;) {
@@ -8476,15 +8476,15 @@ static void ci_freeStage(GM_CTX) {
     R(0) = gm_u32(DSCSTAGE_C_M_MINIGAME);
     if (CMPS(R(0), 0) != 0) {
         R(3) = 2;
-        BL(0x8091F2E4u, FreeEffects__Fi_800934D0);
+        BL(0x8091F2E4u, hle_FreeEffects__Fi);
         R(3) = 2;
-        BL(0x8091F2ECu, FreeBreff__Fi_80093170);
+        BL(0x8091F2ECu, hle_FreeBreff__Fi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
         }
         R(3) = 2;
-        BL(0x8091F304u, FreeBreft__Fi_800931B0);
+        BL(0x8091F304u, hle_FreeBreft__Fi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -8499,15 +8499,15 @@ static void ci_freeStage(GM_CTX) {
         GM_LOOP();
         NV_R(28, gm_u32(R(30) + 0));
         R(3) = R(28);
-        BL(0x8091F334u, FreeEffects__Fi_800934D0);
+        BL(0x8091F334u, hle_FreeEffects__Fi);
         R(3) = R(28);
-        BL(0x8091F33Cu, FreeBreff__Fi_80093170);
+        BL(0x8091F33Cu, hle_FreeBreff__Fi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
         }
         R(3) = R(28);
-        BL(0x8091F354u, FreeBreft__Fi_800931B0);
+        BL(0x8091F354u, hle_FreeBreft__Fi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -8525,15 +8525,15 @@ static void ci_freeStage(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = 0;
-        BL(0x8091F3A0u, FreeEffects__Fi_800934D0);
+        BL(0x8091F3A0u, hle_FreeEffects__Fi);
         R(3) = 0;
-        BL(0x8091F3A8u, FreeBreff__Fi_80093170);
+        BL(0x8091F3A8u, hle_FreeBreff__Fi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
         }
         R(3) = 0;
-        BL(0x8091F3C0u, FreeBreft__Fi_800931B0);
+        BL(0x8091F3C0u, hle_FreeBreft__Fi);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -9783,7 +9783,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(4) = 0;
         R(5) = gm_u32(R(30) - 23476);
         R(3) = R(26);
-        BL(0x80920414u, fn_80092FD0);
+        BL(0x80920414u, hle_fn_80092FD0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(28, R(3));
         if (CR_BIT(ctx, 2)) {
@@ -9793,7 +9793,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(5) = gm_u32(R(30) - 23476);
         R(3) = R(26);
         R(4) = 0;
-        BL(0x80920430u, fn_800930A0);
+        BL(0x80920430u, hle_fn_800930A0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         R(5) = R(3);
         if (CR_BIT(ctx, 2)) {
@@ -9802,7 +9802,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         }
         R(3) = R(26);
         R(4) = R(28);
-        BL(0x80920448u, fn_80093440);
+        BL(0x80920448u, hle_fn_80093440);
         NV_R(29, R(29) + 4);
         NV_R(27, R(27) + 1);
     }
@@ -9813,7 +9813,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(3) = 2;
         R(5) = gm_u32(MHEAP_ARCHIVEHEAP);
         R(4) = 0;
-        BL(0x80920480u, fn_80092FD0);
+        BL(0x80920480u, hle_fn_80092FD0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(29, R(3));
         if (CR_BIT(ctx, 2)) {
@@ -9823,7 +9823,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(5) = gm_u32(R(31) - 23476);
         R(3) = 2;
         R(4) = 0;
-        BL(0x8092049Cu, fn_800930A0);
+        BL(0x8092049Cu, hle_fn_800930A0);
         if (CMPS(R(3), 0) == 0) {
             R(11) = sp + 48;
             return;
@@ -9831,7 +9831,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(5) = R(3);
         R(4) = R(29);
         R(3) = 2;
-        BL(0x809204B4u, fn_80093440);
+        BL(0x809204B4u, hle_fn_80093440);
     }
     BL(0x809204B8u, hle_getEntryNum__9daPyMng_cFv);
     if (CMPS(R(3), 1) != 0) {
@@ -9839,7 +9839,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(3) = 0;
         R(5) = gm_u32(MHEAP_ARCHIVEHEAP);
         R(4) = 0;
-        BL(0x809204D4u, fn_80092FD0);
+        BL(0x809204D4u, hle_fn_80092FD0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(29, R(3));
         if (CR_BIT(ctx, 2)) {
@@ -9849,7 +9849,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(5) = gm_u32(R(31) - 23476);
         R(3) = 0;
         R(4) = 0;
-        BL(0x809204F0u, fn_800930A0);
+        BL(0x809204F0u, hle_fn_800930A0);
         if (CMPS(R(3), 0) == 0) {
             R(11) = sp + 48;
             return;
@@ -9857,7 +9857,7 @@ static void ci_executeState_effectResWaitProc(GM_CTX) {
         R(5) = R(3);
         R(4) = R(29);
         R(3) = 0;
-        BL(0x80920508u, fn_80093440);
+        BL(0x80920508u, hle_fn_80093440);
     }
     R(12) = gm_u32(R(25) + CI_STATE);
     R(3) = R(25) + CI_STATE;
@@ -10529,10 +10529,10 @@ static void go_drawScene(GM_CTX) {
     BL(0x809210B0u, hle_RenderAllLayouts__Fv);
     R(3) = 0;
     R(4) = 3;
-    BL(0x809210BCu, RenderEffects__Fii_80093F10);
+    BL(0x809210BCu, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 2;
-    BL(0x809210C8u, RenderEffects__Fii_80093F10);
+    BL(0x809210C8u, hle_RenderEffects__Fii);
 }
 
 /* 0x809210E0: whether the resident resources are in (fn_8008F620) and its layouts' profiles ready (by use) */
@@ -11496,13 +11496,13 @@ static void mv_drawScene(GM_CTX) {
     BL(0x809220D4u, hle_DrawXlu__Fv);
     R(3) = 0;
     R(4) = 1;
-    BL(0x809220E0u, RenderEffects__Fii_80093F10);
+    BL(0x809220E0u, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 0;
-    BL(0x809220ECu, RenderEffects__Fii_80093F10);
+    BL(0x809220ECu, hle_RenderEffects__Fii);
     R(3) = 0;
     R(4) = 4;
-    BL(0x809220F8u, RenderEffects__Fii_80093F10);
+    BL(0x809220F8u, hle_RenderEffects__Fii);
     BL(0x809220FCu, hle_RenderAllLayouts__Fv);
     R(3) = 0;
     BL(0x80922104u, hle_UnlinkScene__Fi);
@@ -11645,7 +11645,7 @@ static void mv_loadEffects(GM_CTX) {
     R(4) = 0;
     NV_R(31, 0x80430000u);
     R(5) = gm_u32(MHEAP_ARCHIVEHEAP);
-    BL(0x80922388u, fn_80092FD0);
+    BL(0x80922388u, hle_fn_80092FD0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (CR_BIT(ctx, 2)) {
@@ -11655,7 +11655,7 @@ static void mv_loadEffects(GM_CTX) {
     R(5) = gm_u32(R(31) - 23476);
     R(3) = 13;
     R(4) = 0;
-    BL(0x809223ACu, fn_800930A0);
+    BL(0x809223ACu, hle_fn_800930A0);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -11663,7 +11663,7 @@ static void mv_loadEffects(GM_CTX) {
     R(5) = R(3);
     R(4) = R(30);
     R(3) = 13;
-    BL(0x809223CCu, fn_80093440);
+    BL(0x809223CCu, hle_fn_80093440);
     R(3) = 1;
 }
 
@@ -12564,13 +12564,13 @@ static void mv_doDelete(GM_CTX) {
     NV_R(29, R(3));
     R(4) = gm_u32(R(4) - 23848);
     gm_set_u8(R(4) + 2960, (uint8_t)R(0));
-    BL(0x80923178u, CleanUpEffectThings__Fv_80093520);
+    BL(0x80923178u, hle_CleanUpEffectThings__Fv);
     R(3) = 13;
-    BL(0x80923180u, FreeEffects__Fi_800934D0);
+    BL(0x80923180u, hle_FreeEffects__Fi);
     R(3) = 13;
-    BL(0x80923188u, FreeBreff__Fi_80093170);
+    BL(0x80923188u, hle_FreeBreff__Fi);
     R(3) = 13;
-    BL(0x80923190u, FreeBreft__Fi_800931B0);
+    BL(0x80923190u, hle_FreeBreft__Fi);
     R(4) = 0x80430000u;
     R(3) = R(29);
     NV_R(30, gm_u32(D_8042A038));
