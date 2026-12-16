@@ -8423,11 +8423,11 @@ static void wc_draw(GM_CTX) {
         BL(0x8092C110u, hle_VIGetNextField);
         R(4) = R(3);
         R(3) = sp + 12;
-        BL(0x8092C11Cu, SetViewportJitter__Q34nw4r3g3d6CameraFUi_80253E20);
+        BL(0x8092C11Cu, hle_SetViewportJitter__Q34nw4r3g3d6CameraFUi);
         BL(0x8092C120u, hle_VIGetNextField);
         R(4) = R(3);
         R(3) = sp + 8;
-        BL(0x8092C12Cu, SetViewportJitter__Q34nw4r3g3d6CameraFUi_80253E20);
+        BL(0x8092C12Cu, hle_SetViewportJitter__Q34nw4r3g3d6CameraFUi);
     }
     R(3) = sp + 12;
     R(4) = sp + 16;

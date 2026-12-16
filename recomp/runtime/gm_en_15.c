@@ -2445,7 +2445,7 @@ static void rpc_fF1C0(GM_CTX) {
         BL(0x80A8F270u, hle_SetLightSetIdx__Q34nw4r3g3d10ResMatMiscFi);
         R(3) = sp + 24;
         R(4) = -1;
-        BL(0x80A8F27Cu, fn_8023D170);
+        BL(0x80A8F27Cu, hle_fn_8023D170);
         R(4) = R(26);
         R(3) = sp + 28;
         BL(0x80A8F288u, hle_GetResMat__Q34nw4r3g3d6ResMdlCFUl);
@@ -2460,7 +2460,7 @@ static void rpc_fF1C0(GM_CTX) {
         R(0) = gm_u32(sp + 12);
         gm_set_u32(sp + 20, R(6));
         gm_set_u32(sp + 16, R(0));
-        BL(0x80A8F2B8u, fn_8023DC10);
+        BL(0x80A8F2B8u, hle_fn_8023DC10);
         NV_R(26, R(26) + 1);
     }
     R(11) = sp + 128;
@@ -5062,7 +5062,7 @@ static void rpg_f1C80(GM_CTX) {
         BL(0x80A91D30u, hle_SetLightSetIdx__Q34nw4r3g3d10ResMatMiscFi);
         R(3) = sp + 24;
         R(4) = -1;
-        BL(0x80A91D3Cu, fn_8023D170);
+        BL(0x80A91D3Cu, hle_fn_8023D170);
         R(4) = R(26);
         R(3) = sp + 28;
         BL(0x80A91D48u, hle_GetResMat__Q34nw4r3g3d6ResMdlCFUl);
@@ -5077,7 +5077,7 @@ static void rpg_f1C80(GM_CTX) {
         R(0) = gm_u32(sp + 12);
         gm_set_u32(sp + 20, R(6));
         gm_set_u32(sp + 16, R(0));
-        BL(0x80A91D78u, fn_8023DC10);
+        BL(0x80A91D78u, hle_fn_8023DC10);
         NV_R(26, R(26) + 1);
     }
     R(11) = sp + 128;

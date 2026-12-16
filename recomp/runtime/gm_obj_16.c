@@ -2144,7 +2144,7 @@ static void rdc_mvtA868_C(GM_CTX) {
         STFS(sp + 32, 2);
         STFS(sp + 36, 1);
         STFS(sp + 40, 0);
-        BL(0x8089EB18u, fn_80241A00);
+        BL(0x8089EB18u, hle_fn_80241A00);
         R(11) = sp + 96;
         return;
     }
@@ -2166,7 +2166,7 @@ static void rdc_mvtA868_C(GM_CTX) {
         STFS(sp + 20, 2);
         STFS(sp + 24, 1);
         STFS(sp + 28, 0);
-        BL(0x8089EB6Cu, fn_80241A00);
+        BL(0x8089EB6Cu, hle_fn_80241A00);
         R(11) = sp + 96;
         return;
     }
@@ -2188,7 +2188,7 @@ static void rdc_mvtA868_C(GM_CTX) {
         STFS(sp + 8, 2);
         STFS(sp + 12, 1);
         STFS(sp + 16, 0);
-        BL(0x8089EBC0u, fn_80241A00);
+        BL(0x8089EBC0u, hle_fn_80241A00);
     }
     R(11) = sp + 96;
 }
@@ -4264,7 +4264,7 @@ static void sc_mvtAD98_C(GM_CTX) {
         STFS(sp + 8, 2);
         STFS(sp + 12, 1);
         STFS(sp + 16, 0);
-        BL(0x808A10A0u, fn_80241A00);
+        BL(0x808A10A0u, hle_fn_80241A00);
     }
 }
 

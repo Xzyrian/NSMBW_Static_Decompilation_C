@@ -3346,7 +3346,7 @@ static void lb_32580(GM_CTX) {
     if (CMPS(R(3), 0) == 0) {
         R(3) = R(31);
         R(4) = sp + 24;
-        BL(0x808325D4u, fn_802419A0);
+        BL(0x808325D4u, hle_fn_802419A0);
         R(3) = sp + 24;
         R(4) = sp + 8;
         BL(0x808325E0u, hle_fn_8016F130);

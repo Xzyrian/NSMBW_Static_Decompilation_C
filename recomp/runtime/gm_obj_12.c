@@ -7793,7 +7793,7 @@ static void mgbs_mvtF9B0_C(GM_CTX) {
         STFS(sp + 8, 1);
         STFS(sp + 12, 0);
         STFS(sp + 16, 0);
-        BL(0x808650B8u, fn_80241A00);
+        BL(0x808650B8u, hle_fn_80241A00);
     }
 }
 

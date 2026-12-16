@@ -7164,7 +7164,7 @@ static void eii_mvt1E78_C(GM_CTX) {
         STFS(sp + 8, 0);
         STFS(sp + 12, 0);
         STFS(sp + 16, 0);
-        BL(0x80A2DD80u, fn_80241A00);
+        BL(0x80A2DD80u, hle_fn_80241A00);
     }
 }
 
