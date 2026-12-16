@@ -7599,7 +7599,7 @@ static void egg_d37b0(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802D38A0: calls fn_8026DDB0, fn_8026F6E0, fn_80269040, __dl__FPv; a 16-byte frame */
+/* 0x802D38A0: calls hle_fn_8026DDB0, hle_fn_8026F6E0, hle_fn_80269040, __dl__FPv; a 16-byte frame */
 static void egg_d38a0(GM_CTX) {
     I2_FN(0x802D38A0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -7608,13 +7608,13 @@ static void egg_d38a0(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = -1;
         R(3) = R(3) + 884;
-        BL(0x802D38D0u, fn_8026DDB0);
+        BL(0x802D38D0u, hle_fn_8026DDB0);
         R(3) = R(30) + 408;
         R(4) = -1;
-        BL(0x802D38DCu, fn_8026F6E0);
+        BL(0x802D38DCu, hle_fn_8026F6E0);
         R(3) = R(30) + 12;
         R(4) = -1;
-        BL(0x802D38E8u, fn_80269040);
+        BL(0x802D38E8u, hle_fn_80269040);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802D38F8u, hle___dl__FPv);
@@ -7623,7 +7623,7 @@ static void egg_d38a0(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802D3B50: calls fn_8026F770, fn_8027A3A0, fn_8026FC50, fn_8026FD00, fn_80277CF0, fn_80277E40,
+/* 0x802D3B50: calls hle_fn_8026F770, hle_fn_8027A3A0, hle_fn_8026FC50, hle_fn_8026FD00, fn_80277CF0, fn_80277E40,
  * fn_80277AB0; a 32-byte frame */
 static void egg_d3b50(GM_CTX) {
     I2_FN(0x802D3B50u);
@@ -7638,7 +7638,7 @@ static void egg_d3b50(GM_CTX) {
         R(0) = R(3) + 408;
         gm_set_u32(R(3) + 8, R(0));
         R(3) = R(0);
-        BL(0x802D3B9Cu, fn_8026F770);
+        BL(0x802D3B9Cu, hle_fn_8026F770);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
         } else {
@@ -7649,11 +7649,11 @@ static void egg_d3b50(GM_CTX) {
             R(4) = R(31);
             R(5) = 0;
             R(6) = 0;
-            BL(0x802D3BC4u, fn_8027A3A0);
+            BL(0x802D3BC4u, hle_fn_8027A3A0);
             R(4) = R(3);
             R(5) = R(31);
             R(3) = R(27) + 408;
-            BL(0x802D3BD4u, fn_8026FC50);
+            BL(0x802D3BD4u, hle_fn_8026FC50);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = gm_u8(R(27) + 6);
                 if (CMPS(R(0), 0) != 0) {
@@ -7662,11 +7662,11 @@ static void egg_d3b50(GM_CTX) {
                     R(5) = 0;
                     R(6) = 0;
                     R(4) = R(31);
-                    BL(0x802D3C10u, fn_8027A3A0);
+                    BL(0x802D3C10u, hle_fn_8027A3A0);
                     R(4) = R(3);
                     R(5) = R(31);
                     R(3) = R(27) + 408;
-                    BL(0x802D3C20u, fn_8026FD00);
+                    BL(0x802D3C20u, hle_fn_8026FD00);
                 }
                 R(3) = gm_u32(R(27) + 1220);
                 R(4) = R(27) + 408;
@@ -7676,7 +7676,7 @@ static void egg_d3b50(GM_CTX) {
                 R(4) = R(31);
                 R(5) = 0;
                 R(6) = 0;
-                BL(0x802D3C44u, fn_8027A3A0);
+                BL(0x802D3C44u, hle_fn_8027A3A0);
                 NV_R(30, R(3));
                 R(3) = gm_u32(R(27) + 1220);
                 R(4) = R(27) + 408;
@@ -7687,7 +7687,7 @@ static void egg_d3b50(GM_CTX) {
                 NV_R(29, (int32_t)R(0) * (int32_t)R(3));
                 R(3) = R(28);
                 R(4) = R(29);
-                BL(0x802D3C70u, fn_8027A3A0);
+                BL(0x802D3C70u, hle_fn_8027A3A0);
                 R(7) = R(3);
                 R(3) = gm_u32(R(27) + 1220);
                 R(5) = R(30);
@@ -7718,7 +7718,7 @@ static void egg_d3b50(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D3CE0: calls fn_8026DE10, fn_80277CF0, fn_8027A3A0, fn_80277E40, fn_80277AB0; a 32-byte
+/* 0x802D3CE0: calls hle_fn_8026DE10, fn_80277CF0, hle_fn_8027A3A0, fn_80277E40, fn_80277AB0; a 32-byte
  * frame */
 static void egg_d3ce0(GM_CTX) {
     I2_FN(0x802D3CE0u);
@@ -7733,7 +7733,7 @@ static void egg_d3ce0(GM_CTX) {
         R(0) = R(3) + 884;
         gm_set_u32(R(3) + 8, R(0));
         R(3) = R(0);
-        BL(0x802D3D2Cu, fn_8026DE10);
+        BL(0x802D3D2Cu, hle_fn_8026DE10);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
         } else {
@@ -7747,7 +7747,7 @@ static void egg_d3ce0(GM_CTX) {
             R(4) = R(31);
             R(5) = 0;
             R(6) = 0;
-            BL(0x802D3D60u, fn_8027A3A0);
+            BL(0x802D3D60u, hle_fn_8027A3A0);
             NV_R(30, R(3));
             R(3) = gm_u32(R(27) + 1220);
             R(4) = R(27) + 884;
@@ -7758,7 +7758,7 @@ static void egg_d3ce0(GM_CTX) {
             NV_R(29, (int32_t)R(0) * (int32_t)R(3));
             R(3) = R(28);
             R(4) = R(29);
-            BL(0x802D3D8Cu, fn_8027A3A0);
+            BL(0x802D3D8Cu, hle_fn_8027A3A0);
             R(7) = R(3);
             R(3) = gm_u32(R(27) + 1220);
             R(5) = R(30);
@@ -7784,7 +7784,7 @@ static void egg_d3ce0(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D3E00: calls fn_80269220, fn_8026F930, fn_8026DE90, fn_80277BC0; a 16-byte frame */
+/* 0x802D3E00: calls hle_fn_80269220, hle_fn_8026F930, hle_fn_8026DE90, hle_fn_80277BC0; a 16-byte frame */
 static void egg_d3e00(GM_CTX) {
     I2_FN(0x802D3E00u);
     NV_R(31, R(3));
@@ -7794,20 +7794,20 @@ static void egg_d3e00(GM_CTX) {
         R(0) = R(4) - 3;
         if (CMPU(R(0), 0x1u) <= 0) {
             R(3) = R(3) + 884;
-            BL(0x802D3E64u, fn_8026DE90);
+            BL(0x802D3E64u, hle_fn_8026DE90);
         } else {
             if (CMPS(R(4), 1) == 0) {
                 R(3) = R(3) + 12;
-                BL(0x802D3E4Cu, fn_80269220);
+                BL(0x802D3E4Cu, hle_fn_80269220);
             } else {
                 if (CMPS(R(4), 2) == 0) {
                     R(3) = R(3) + 408;
-                    BL(0x802D3E58u, fn_8026F930);
+                    BL(0x802D3E58u, hle_fn_8026F930);
                 }
             }
         }
         R(3) = gm_u32(R(31) + 1220);
-        BL(0x802D3E6Cu, fn_80277BC0);
+        BL(0x802D3E6Cu, hle_fn_80277BC0);
         R(0) = 0;
         gm_set_u32(R(31) + 1228, R(0));
         gm_set_u32(R(31) + 8, R(0));
@@ -7896,7 +7896,7 @@ static void egg_d4030(GM_CTX) {
     }
 }
 
-/* 0x802D4100: calls fn_80277A90, fn_80279CE0; a 32-byte frame */
+/* 0x802D4100: calls fn_80277A90, hle_fn_80279CE0; a 32-byte frame */
 static void egg_d4100(GM_CTX) {
     I2_FN(0x802D4100u);
     NV_R(31, R(6));
@@ -7920,7 +7920,7 @@ static void egg_d4100(GM_CTX) {
                 R(4) = R(29);
                 R(5) = R(30);
                 R(6) = R(31);
-                BL(0x802D4198u, fn_80279CE0);
+                BL(0x802D4198u, hle_fn_80279CE0);
                 R(4) = (uint32_t)-(int32_t)R(3);
                 R(0) = 0;
                 R(3) = R(4) |R(3);
@@ -7937,7 +7937,7 @@ static void egg_d4100(GM_CTX) {
     }
 }
 
-/* 0x802D41F0: calls fn_80278780, fn_8027A7D0; a 16-byte frame */
+/* 0x802D41F0: calls fn_80278780, hle_fn_8027A7D0; a 16-byte frame */
 static void egg_d41f0(GM_CTX) {
     I2_FN(0x802D41F0u);
     NV_R(31, 0);
@@ -7950,7 +7950,7 @@ static void egg_d41f0(GM_CTX) {
             R(4) = R(31);
             BL(0x802D4218u, hle_fn_80278780);
             R(4) = 0;
-            BL(0x802D4220u, fn_8027A7D0);
+            BL(0x802D4220u, hle_fn_8027A7D0);
             NV_R(31, R(31) + 1);
         } else {
             return;
@@ -7958,7 +7958,7 @@ static void egg_d41f0(GM_CTX) {
     }
 }
 
-/* 0x802D4250: calls fn_80278780, fn_8027A7D0; a 32-byte frame */
+/* 0x802D4250: calls fn_80278780, hle_fn_8027A7D0; a 32-byte frame */
 static void egg_d4250(GM_CTX) {
     I2_FN(0x802D4250u);
     NV_R(31, 0);
@@ -7972,7 +7972,7 @@ static void egg_d4250(GM_CTX) {
             R(4) = R(31);
             BL(0x802D4280u, hle_fn_80278780);
             R(4) = R(30);
-            BL(0x802D4288u, fn_8027A7D0);
+            BL(0x802D4288u, hle_fn_8027A7D0);
             NV_R(31, R(31) + 1);
         } else {
             return;
@@ -8002,7 +8002,7 @@ static void egg_d4400(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x802D4440: calls fn_80275730, nw4r::snd::SoundStartable::detail_HoldSound; a 16-byte frame */
+/* 0x802D4440: calls hle_fn_80275730, nw4r::snd::SoundStartable::detail_HoldSound; a 16-byte frame */
 static void egg_d4440(GM_CTX) {
     I2_FN(0x802D4440u);
     NV_R(31, R(4));
@@ -8012,7 +8012,7 @@ static void egg_d4440(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(0);
         R(4) = R(5);
-        BL(0x802D4478u, fn_80275730);
+        BL(0x802D4478u, hle_fn_80275730);
     }
     R(7) = gm_u32(R(30) + 1220);
     R(5) = R(3);
@@ -8046,7 +8046,7 @@ static void egg_d44f0(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x802D4530: calls fn_80275730, nw4r::snd::SoundStartable::detail_PrepareSound; a 16-byte frame */
+/* 0x802D4530: calls hle_fn_80275730, nw4r::snd::SoundStartable::detail_PrepareSound; a 16-byte frame */
 static void egg_d4530(GM_CTX) {
     I2_FN(0x802D4530u);
     NV_R(31, R(4));
@@ -8056,7 +8056,7 @@ static void egg_d4530(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(0);
         R(4) = R(5);
-        BL(0x802D4568u, fn_80275730);
+        BL(0x802D4568u, hle_fn_80275730);
     }
     R(7) = gm_u32(R(30) + 1220);
     R(5) = R(3);
@@ -8090,7 +8090,7 @@ static void egg_d45e0(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x802D4620: calls fn_80275730, nw4r::snd::SoundStartable::detail_StartSound; a 16-byte frame */
+/* 0x802D4620: calls hle_fn_80275730, nw4r::snd::SoundStartable::detail_StartSound; a 16-byte frame */
 static void egg_d4620(GM_CTX) {
     I2_FN(0x802D4620u);
     NV_R(31, R(4));
@@ -8100,7 +8100,7 @@ static void egg_d4620(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(0);
         R(4) = R(5);
-        BL(0x802D4658u, fn_80275730);
+        BL(0x802D4658u, hle_fn_80275730);
     }
     R(7) = gm_u32(R(30) + 1220);
     R(5) = R(3);
@@ -8173,7 +8173,7 @@ static void egg_d4780(GM_CTX) {
     R(3) = R(29);
 }
 
-/* 0x802D4A90: calls fn_80277A90, fn_802D65D0, fn_80275150, fn_8027A3A0, fn_802751B0; a 32-byte
+/* 0x802D4A90: calls fn_80277A90, fn_802D65D0, fn_80275150, hle_fn_8027A3A0, fn_802751B0; a 32-byte
  * frame */
 static void egg_d4a90(GM_CTX) {
     I2_FN(0x802D4A90u);
@@ -8202,7 +8202,7 @@ static void egg_d4a90(GM_CTX) {
                 R(3) = R(28) + 12;
                 R(4) = R(30);
                 R(5) = 0;
-                BL(0x802D4B24u, fn_8027A3A0);
+                BL(0x802D4B24u, hle_fn_8027A3A0);
                 R(5) = R(3);
                 R(4) = R(31);
                 R(6) = R(30);
@@ -8291,8 +8291,8 @@ static void egg_d4f60(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802D50B0: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, fn_8026B640, __dl__FPv, fn_8026B900,
- * fn_8026B6D0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, fn_802612F0; virtual calls; a 32-byte frame */
+/* 0x802D50B0: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, hle_fn_8026B640, __dl__FPv, hle_fn_8026B900,
+ * hle_fn_8026B6D0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, hle_fn_802612F0; virtual calls; a 32-byte frame */
 static void egg_d50b0(GM_CTX) {
     I2_FN(0x802D50B0u);
     NV_R(26, R(3));
@@ -8320,16 +8320,16 @@ static void egg_d50b0(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(31, R(3));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x802D5140u, fn_8026B640);
+                BL(0x802D5140u, hle_fn_8026B640);
                 NV_R(31, R(3));
             }
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = R(27);
-                BL(0x802D5168u, fn_8026B900);
+                BL(0x802D5168u, hle_fn_8026B900);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(31);
-                    BL(0x802D5180u, fn_8026B6D0);
+                    BL(0x802D5180u, hle_fn_8026B6D0);
                     R(4) = gm_u32(R(26) + 12);
                     NV_R(29, R(3));
                     R(5) = 4;
@@ -8413,7 +8413,7 @@ static void egg_d50b0(GM_CTX) {
                         BL(0x802D5230u, hle_fn_80260860);
                         R(4) = gm_u32(R(26) + 8);
                         R(5) = R(31);
-                        BL(0x802D523Cu, fn_802612F0);
+                        BL(0x802D523Cu, hle_fn_802612F0);
                     }
                 } else {
                     R(3) = 0;
@@ -8432,8 +8432,8 @@ static void egg_d50b0(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D5470: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, fn_8026AB10, __dl__FPv, fn_8026ADD0,
- * fn_8026ABA0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, fn_802612F0; virtual calls; a 32-byte frame */
+/* 0x802D5470: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, hle_fn_8026AB10, __dl__FPv, hle_fn_8026ADD0,
+ * hle_fn_8026ABA0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, hle_fn_802612F0; virtual calls; a 32-byte frame */
 static void egg_d5470(GM_CTX) {
     I2_FN(0x802D5470u);
     NV_R(26, R(3));
@@ -8461,16 +8461,16 @@ static void egg_d5470(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(31, R(3));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x802D5500u, fn_8026AB10);
+                BL(0x802D5500u, hle_fn_8026AB10);
                 NV_R(31, R(3));
             }
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = R(27);
-                BL(0x802D5528u, fn_8026ADD0);
+                BL(0x802D5528u, hle_fn_8026ADD0);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(31);
-                    BL(0x802D5540u, fn_8026ABA0);
+                    BL(0x802D5540u, hle_fn_8026ABA0);
                     R(4) = gm_u32(R(26) + 12);
                     NV_R(29, R(3));
                     R(5) = 4;
@@ -8554,7 +8554,7 @@ static void egg_d5470(GM_CTX) {
                         BL(0x802D55F0u, hle_fn_80260860);
                         R(4) = gm_u32(R(26) + 8);
                         R(5) = R(31);
-                        BL(0x802D55FCu, fn_802612F0);
+                        BL(0x802D55FCu, hle_fn_802612F0);
                     }
                 } else {
                     R(3) = 0;
@@ -8573,8 +8573,8 @@ static void egg_d5470(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D5650: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, fn_8026A670, __dl__FPv, fn_8026A880,
- * fn_8026A700, __nwa__FUlPQ23EGG4Heapi, fn_80260860, fn_802612F0; virtual calls; a 32-byte frame */
+/* 0x802D5650: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, hle_fn_8026A670, __dl__FPv, hle_fn_8026A880,
+ * hle_fn_8026A700, __nwa__FUlPQ23EGG4Heapi, fn_80260860, hle_fn_802612F0; virtual calls; a 32-byte frame */
 static void egg_d5650(GM_CTX) {
     I2_FN(0x802D5650u);
     NV_R(26, R(3));
@@ -8602,16 +8602,16 @@ static void egg_d5650(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(31, R(3));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x802D56E0u, fn_8026A670);
+                BL(0x802D56E0u, hle_fn_8026A670);
                 NV_R(31, R(3));
             }
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = R(27);
-                BL(0x802D5708u, fn_8026A880);
+                BL(0x802D5708u, hle_fn_8026A880);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(31);
-                    BL(0x802D5720u, fn_8026A700);
+                    BL(0x802D5720u, hle_fn_8026A700);
                     R(4) = gm_u32(R(26) + 12);
                     NV_R(29, R(3));
                     R(5) = 4;
@@ -8695,7 +8695,7 @@ static void egg_d5650(GM_CTX) {
                         BL(0x802D57D0u, hle_fn_80260860);
                         R(4) = gm_u32(R(26) + 8);
                         R(5) = R(31);
-                        BL(0x802D57DCu, fn_802612F0);
+                        BL(0x802D57DCu, hle_fn_802612F0);
                     }
                 } else {
                     R(3) = 0;
@@ -8714,8 +8714,8 @@ static void egg_d5650(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D5830: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, fn_8026D0B0, __dl__FPv, fn_8026D3B0,
- * fn_8026D180, __nwa__FUlPQ23EGG4Heapi, fn_80260860, fn_802612F0; virtual calls; a 32-byte frame */
+/* 0x802D5830: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, hle_fn_8026D0B0, __dl__FPv, hle_fn_8026D3B0,
+ * hle_fn_8026D180, __nwa__FUlPQ23EGG4Heapi, fn_80260860, hle_fn_802612F0; virtual calls; a 32-byte frame */
 static void egg_d5830(GM_CTX) {
     I2_FN(0x802D5830u);
     NV_R(26, R(3));
@@ -8743,16 +8743,16 @@ static void egg_d5830(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(31, R(3));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x802D58C0u, fn_8026D0B0);
+                BL(0x802D58C0u, hle_fn_8026D0B0);
                 NV_R(31, R(3));
             }
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = R(27);
-                BL(0x802D58E8u, fn_8026D3B0);
+                BL(0x802D58E8u, hle_fn_8026D3B0);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(31);
-                    BL(0x802D5900u, fn_8026D180);
+                    BL(0x802D5900u, hle_fn_8026D180);
                     R(4) = gm_u32(R(26) + 12);
                     NV_R(29, R(3));
                     R(5) = 4;
@@ -8836,7 +8836,7 @@ static void egg_d5830(GM_CTX) {
                         BL(0x802D59B0u, hle_fn_80260860);
                         R(4) = gm_u32(R(26) + 8);
                         R(5) = R(31);
-                        BL(0x802D59BCu, fn_802612F0);
+                        BL(0x802D59BCu, hle_fn_802612F0);
                     }
                 } else {
                     R(3) = 0;
@@ -8855,8 +8855,8 @@ static void egg_d5830(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D5A10: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, fn_8026CAE0, __dl__FPv, fn_8026CD30,
- * fn_8026CBB0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, fn_802612F0; virtual calls; a 32-byte frame */
+/* 0x802D5A10: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, hle_fn_8026CAE0, __dl__FPv, hle_fn_8026CD30,
+ * hle_fn_8026CBB0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, hle_fn_802612F0; virtual calls; a 32-byte frame */
 static void egg_d5a10(GM_CTX) {
     I2_FN(0x802D5A10u);
     NV_R(26, R(3));
@@ -8884,16 +8884,16 @@ static void egg_d5a10(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(31, R(3));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x802D5AA0u, fn_8026CAE0);
+                BL(0x802D5AA0u, hle_fn_8026CAE0);
                 NV_R(31, R(3));
             }
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = R(27);
-                BL(0x802D5AC8u, fn_8026CD30);
+                BL(0x802D5AC8u, hle_fn_8026CD30);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(31);
-                    BL(0x802D5AE0u, fn_8026CBB0);
+                    BL(0x802D5AE0u, hle_fn_8026CBB0);
                     R(4) = gm_u32(R(26) + 12);
                     NV_R(29, R(3));
                     R(5) = 4;
@@ -8977,7 +8977,7 @@ static void egg_d5a10(GM_CTX) {
                         BL(0x802D5B90u, hle_fn_80260860);
                         R(4) = gm_u32(R(26) + 8);
                         R(5) = R(31);
-                        BL(0x802D5B9Cu, fn_802612F0);
+                        BL(0x802D5B9Cu, hle_fn_802612F0);
                     }
                 } else {
                     R(3) = 0;
@@ -8996,8 +8996,8 @@ static void egg_d5a10(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D5BF0: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, fn_8026C2F0, __dl__FPv, fn_8026C5F0,
- * fn_8026C3C0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, fn_802612F0; virtual calls; a 32-byte frame */
+/* 0x802D5BF0: calls fn_802D4DA0, __nw__FUlPQ23EGG4Heapi, hle_fn_8026C2F0, __dl__FPv, hle_fn_8026C5F0,
+ * hle_fn_8026C3C0, __nwa__FUlPQ23EGG4Heapi, fn_80260860, hle_fn_802612F0; virtual calls; a 32-byte frame */
 static void egg_d5bf0(GM_CTX) {
     I2_FN(0x802D5BF0u);
     NV_R(26, R(3));
@@ -9025,16 +9025,16 @@ static void egg_d5bf0(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             NV_R(31, R(3));
             if (!CR_BIT(ctx, 2)) {
-                BL(0x802D5C80u, fn_8026C2F0);
+                BL(0x802D5C80u, hle_fn_8026C2F0);
                 NV_R(31, R(3));
             }
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = R(27);
-                BL(0x802D5CA8u, fn_8026C5F0);
+                BL(0x802D5CA8u, hle_fn_8026C5F0);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = R(31);
-                    BL(0x802D5CC0u, fn_8026C3C0);
+                    BL(0x802D5CC0u, hle_fn_8026C3C0);
                     R(4) = gm_u32(R(26) + 12);
                     NV_R(29, R(3));
                     R(5) = 4;
@@ -9118,7 +9118,7 @@ static void egg_d5bf0(GM_CTX) {
                         BL(0x802D5D70u, hle_fn_80260860);
                         R(4) = gm_u32(R(26) + 8);
                         R(5) = R(31);
-                        BL(0x802D5D7Cu, fn_802612F0);
+                        BL(0x802D5D7Cu, hle_fn_802612F0);
                     }
                 } else {
                     R(3) = 0;
@@ -9137,13 +9137,13 @@ static void egg_d5bf0(GM_CTX) {
     R(11) = R(1) + 32;
 }
 
-/* 0x802D6180: calls fn_8027A320 */
+/* 0x802D6180: calls hle_fn_8027A320 */
 static void egg_d6180(GM_CTX) {
     R(3) = R(3) + 4;
-    fn_8027A320(ctx, base);
+    hle_fn_8027A320(ctx, base);
 }
 
-/* 0x802D62F0: calls fn_802779D0, __dl__FPv; a 16-byte frame */
+/* 0x802D62F0: calls hle_fn_802779D0, __dl__FPv; a 16-byte frame */
 static void egg_d62f0(GM_CTX) {
     I2_FN(0x802D62F0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9151,7 +9151,7 @@ static void egg_d62f0(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x802D631Cu, fn_802779D0);
+        BL(0x802D631Cu, hle_fn_802779D0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802D632Cu, hle___dl__FPv);
@@ -9160,7 +9160,7 @@ static void egg_d62f0(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802D6350: calls fn_802779D0, fn_802D7030, fn_802D38A0, fn_802D6180, fn_8027A2A0, __dl__FPv; a
+/* 0x802D6350: calls hle_fn_802779D0, fn_802D7030, fn_802D38A0, fn_802D6180, hle_fn_8027A2A0, __dl__FPv; a
  * 32-byte frame */
 static void egg_d6350(GM_CTX) {
     I2_FN(0x802D6350u);
@@ -9172,7 +9172,7 @@ static void egg_d6350(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x802D6388u, fn_802779D0);
+            BL(0x802D6388u, hle_fn_802779D0);
         }
         R(3) = R(29) + 1488;
         R(4) = 0;
@@ -9190,7 +9190,7 @@ static void egg_d6350(GM_CTX) {
             BL(0x802D63BCu, hle_fn_802D6180);
             R(3) = R(31) + 4;
             R(4) = -1;
-            BL(0x802D63C8u, fn_8027A2A0);
+            BL(0x802D63C8u, hle_fn_8027A2A0);
         }
         if (CMPS(R(30), 0) > 0) {
             R(3) = R(29);
@@ -9312,7 +9312,7 @@ static void egg_d67d0(GM_CTX) {
     BL(0x802D6838u, hle_OSRestoreInterrupts);
 }
 
-/* 0x802D6AC0: calls WPADProbe, fn_80270AD0, fn_80270B70, fn_80270310, fn_802D67D0; a 32-byte frame
+/* 0x802D6AC0: calls WPADProbe, fn_80270AD0, fn_80270B70, hle_fn_80270310, fn_802D67D0; a 32-byte frame
  * */
 static void egg_d6ac0(GM_CTX) {
     I2_FN(0x802D6AC0u);
@@ -9326,7 +9326,7 @@ static void egg_d6ac0(GM_CTX) {
             BL(0x802D6AFCu, hle_fn_80270AD0);
             R(4) = R(30);
             BL(0x802D6B04u, hle_fn_80270B70);
-            BL(0x802D6B08u, fn_80270310);
+            BL(0x802D6B08u, hle_fn_80270310);
             if (CMPS(R(3), 0) == 0) {
                 return;
             }
@@ -9958,8 +9958,8 @@ static void egg_EGG_Effect_setScale_2(GM_CTX) {
     STFS(R(3) + 52, 0);
 }
 
-/* 0x802D83D0 EGG::Effect::setPtclAnim: calls fn_802967E0, fn_802862B0, fn_802862A0, fn_802AB4C0,
- * fn_80294B20, fn_80294FD0, fn_802AB490; a 48-byte frame */
+/* 0x802D83D0 EGG::Effect::setPtclAnim: calls fn_802967E0, hle_fn_802862B0, fn_802862A0, hle_fn_802AB4C0,
+ * fn_80294B20, fn_80294FD0, hle_fn_802AB490; a 48-byte frame */
 static void egg_EGG_Effect_setPtclAnim(GM_CTX) {
     I2_FN(0x802D83D0u);
     R(0) = cntlzw(R(5));
@@ -9986,7 +9986,7 @@ static void egg_EGG_Effect_setPtclAnim(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(28) + 116;
         BL(0x802D8440u, hle_fn_802967E0);
-        BL(0x802D8444u, fn_802862B0);
+        BL(0x802D8444u, hle_fn_802862B0);
         R(0) = R(3) & 0xFFFFu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
@@ -10010,7 +10010,7 @@ static void egg_EGG_Effect_setPtclAnim(GM_CTX) {
                         R(5) = R(5) + R(0);
                         R(0) = gm_u32(R(5) + 4);
                         gm_set_u32(R(1) + 20, R(0));
-                        BL(0x802D8508u, fn_802AB4C0);
+                        BL(0x802D8508u, hle_fn_802AB4C0);
                         return;
                     } else {
                         NV_R(29, 0);
@@ -10034,7 +10034,7 @@ static void egg_EGG_Effect_setPtclAnim(GM_CTX) {
                                 R(5) = R(5) + R(0);
                                 R(0) = gm_u32(R(5) + 4);
                                 gm_set_u32(R(1) + 24, R(0));
-                                BL(0x802D84ACu, fn_802AB4C0);
+                                BL(0x802D84ACu, hle_fn_802AB4C0);
                                 NV_R(29, R(29) + 1);
                             } else {
                                 break;
@@ -10056,10 +10056,10 @@ static void egg_EGG_Effect_setPtclAnim(GM_CTX) {
         R(3) = R(1) + 8;
         R(4) = R(1) + 16;
         R(5) = R(29) & 0xFFFFu;
-        BL(0x802D8588u, fn_802AB490);
+        BL(0x802D8588u, hle_fn_802AB490);
         R(4) = R(31);
         R(3) = R(1) + 8;
-        BL(0x802D8594u, fn_802AB4C0);
+        BL(0x802D8594u, hle_fn_802AB4C0);
     } else {
         NV_R(29, 0);
         for (;;) {
@@ -10074,10 +10074,10 @@ static void egg_EGG_Effect_setPtclAnim(GM_CTX) {
                 R(3) = R(1) + 12;
                 R(4) = R(1) + 16;
                 R(5) = R(29) & 0xFFFFu;
-                BL(0x802D8544u, fn_802AB490);
+                BL(0x802D8544u, hle_fn_802AB490);
                 R(4) = R(31);
                 R(3) = R(1) + 12;
-                BL(0x802D8550u, fn_802AB4C0);
+                BL(0x802D8550u, hle_fn_802AB4C0);
                 NV_R(29, R(29) + 1);
             } else {
                 return;
@@ -10546,7 +10546,7 @@ static void egg_da3b0(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802DA600: calls fn_802DBC20, fn_80285880, __dl__FPv; a 16-byte frame */
+/* 0x802DA600: calls fn_802DBC20, hle_fn_80285880, __dl__FPv; a 16-byte frame */
 static void egg_da600(GM_CTX) {
     I2_FN(0x802DA600u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -10558,7 +10558,7 @@ static void egg_da600(GM_CTX) {
         BL(0x802DA630u, hle_fn_802DBC20);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x802DA63Cu, fn_80285880);
+        BL(0x802DA63Cu, hle_fn_80285880);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802DA64Cu, hle___dl__FPv);
@@ -10567,7 +10567,7 @@ static void egg_da600(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802DA9C0: calls fn_80287190, __dl__FPv; a 16-byte frame */
+/* 0x802DA9C0: calls hle_fn_80287190, __dl__FPv; a 16-byte frame */
 static void egg_da9c0(GM_CTX) {
     I2_FN(0x802DA9C0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -10575,7 +10575,7 @@ static void egg_da9c0(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x802DA9ECu, fn_80287190);
+        BL(0x802DA9ECu, hle_fn_80287190);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802DA9FCu, hle___dl__FPv);
@@ -10772,7 +10772,7 @@ static void egg_daf10(GM_CTX) {
     }
 }
 
-/* 0x802DB080: calls fn_802919B0, __dl__FPv; a 16-byte frame */
+/* 0x802DB080: calls hle_fn_802919B0, __dl__FPv; a 16-byte frame */
 static void egg_db080(GM_CTX) {
     I2_FN(0x802DB080u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -10780,7 +10780,7 @@ static void egg_db080(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x802DB0ACu, fn_802919B0);
+        BL(0x802DB0ACu, hle_fn_802919B0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802DB0BCu, hle___dl__FPv);
@@ -10789,7 +10789,7 @@ static void egg_db080(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802DB140: calls fn_80292B20, __dl__FPv; a 16-byte frame */
+/* 0x802DB140: calls hle_fn_80292B20, __dl__FPv; a 16-byte frame */
 static void egg_db140(GM_CTX) {
     I2_FN(0x802DB140u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -10797,7 +10797,7 @@ static void egg_db140(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x802DB16Cu, fn_80292B20);
+        BL(0x802DB16Cu, hle_fn_80292B20);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802DB17Cu, hle___dl__FPv);

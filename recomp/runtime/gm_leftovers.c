@@ -183,7 +183,7 @@ static void mc_ctor(GM_CTX) {
     I2_FN(0x809157D0u);
     NV_R(30, MC_RO);
     NV_R(29, R(3));
-    BL(0x809157F8u, __ct__7dBase_cFv_8006C420);
+    BL(0x809157F8u, hle___ct__7dBase_cFv);
     R(4) = MC_VTABLE; R(3) = R(29) + MC_SCREEN;
     gm_set_u32(R(29) + FB_VTABLE, R(4));
     BL(0x8091580Cu, hle___ct__Q23EGG6ScreenFv);
@@ -314,7 +314,7 @@ static void mc_draw(GM_CTX) {
     if (CMPS(R(0), 0) != 0) {
         BL(0x80915AA4u, hle_VIGetNextField);
         R(4) = R(3); R(3) = sp + 8;
-        BL(0x80915AB0u, SetViewportJitter__Q34nw4r3g3d6CameraFUi_80253E20);
+        BL(0x80915AB0u, hle_SetViewportJitter__Q34nw4r3g3d6CameraFUi);
     }
     R(3) = R(31); BL(0x80915AB8u, hle_fn_2_1A8800);
     R(3) = 1;
@@ -630,7 +630,7 @@ static void mc_dtor(GM_CTX) {
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(4)); NV_R(30, R(3));
     if (!none) {
-        R(4) = 0; BL(0x8091606Cu, __dt__7dBase_cFv_8006C490);
+        R(4) = 0; BL(0x8091606Cu, hle___dt__7dBase_cFv);
         lo_dtor_free(GM_PASS, 0x8091607Cu);
     }
     R(3) = R(30);
@@ -656,7 +656,7 @@ static void dt_build(GM_CTX) {
         BL(0x80932FA4u, hle___ct__13dStageActor_cFv);
         R(4) = DT_VTABLE; R(3) = R(29) + DT_ALLOCATOR;
         gm_set_u32(R(29) + FB_VTABLE, R(4));
-        BL(0x80932FB8u, __ct__16dHeapAllocator_cFv_80069020);
+        BL(0x80932FB8u, hle___ct__16dHeapAllocator_cFv);
         NV_R(30, 0);
         gm_set_u32(R(29) + DT_ALLOCATOR + 28, R(30));
         R(3) = R(29) + DT_MDL; BL(0x80932FC8u, hle___ct__Q23m3d5mdl_cFv);
@@ -800,7 +800,7 @@ static void dt_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) { R(4) = 0; BL(0x809332F8u, hle___dt__Q23m3d6fanm_cFv); }
         R(3) = R(30) + DT_MDL; R(4) = -1; BL(0x80933304u, hle___dt__Q23m3d5mdl_cFv);
-        R(3) = R(30) + DT_ALLOCATOR; R(4) = -1; BL(0x80933310u, __dt__16dHeapAllocator_cFv_80069060);
+        R(3) = R(30) + DT_ALLOCATOR; R(4) = -1; BL(0x80933310u, hle___dt__16dHeapAllocator_cFv);
         R(3) = R(30); R(4) = 0; BL(0x8093331Cu, hle___dt__13dStageActor_cFv);
         lo_dtor_free(GM_PASS, 0x8093332Cu);
     }
@@ -847,9 +847,9 @@ static void wt_build(GM_CTX, uint32_t at) {
         BL(at + 0x28, hle_fn_800F2710);
         R(4) = WT_VTABLE; R(3) = R(31) + WT_ALLOCATOR;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(at + 0x3C, __ct__16dHeapAllocator_cFv_80069020);
+        BL(at + 0x3C, hle___ct__16dHeapAllocator_cFv);
         R(3) = R(31) + WT_MDL_MNG; R(4) = 0;
-        BL(at + 0x48, __ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e_800D6CC0);
+        BL(at + 0x48, hle___ct__11dPyMdlMng_cFQ211dPyMdlMng_c11ModelType_e);
     }
     R(3) = R(31);
 }
@@ -876,7 +876,7 @@ static void wt_initModel(GM_CTX) {
     R(0) = gm_u32(R(4) + R(0));
     R(4) = 0;
     R(5) = R(0) & 0xFF;
-    BL(0x8093357Cu, create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e_800D6DF0);
+    BL(0x8093357Cu, hle_create__11dPyMdlMng_cFUcUcQ211dPyMdlMng_c11SceneType_e);
     R(3) = gm_u32(R(30) + WT_MDL);
     R(4) = WT_ANM;
     LFS(1, R(31) + WTR_ANM_RATE);
@@ -955,7 +955,7 @@ static void wt_dtor(GM_CTX) {
     NV_R(31, R(4)); NV_R(30, R(3));
     if (!none) {
         R(4) = -1; R(3) = R(3) + WT_MDL_MNG; BL(0x80933740u, hle___dt__11dPyMdlMng_cFv);
-        R(3) = R(30) + WT_ALLOCATOR; R(4) = -1; BL(0x8093374Cu, __dt__16dHeapAllocator_cFv_80069060);
+        R(3) = R(30) + WT_ALLOCATOR; R(4) = -1; BL(0x8093374Cu, hle___dt__16dHeapAllocator_cFv);
         R(3) = R(30); R(4) = 0; BL(0x80933758u, hle_fn_800F2770);
         lo_dtor_free(GM_PASS, 0x80933768u);
     }

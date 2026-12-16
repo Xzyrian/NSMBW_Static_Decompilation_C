@@ -257,7 +257,7 @@ static void elb_06790(GM_CTX) {
 }
 /* 0x800067D0 (by use) - 4 bytes; calls DrawAllLayoutsAfterXandBeforeY__Fii_80163420 */
 static void elb_067d0(GM_CTX) {
-    DrawAllLayoutsAfterXandBeforeY__Fii_80163420(ctx, base);
+    hle_DrawAllLayoutsAfterXandBeforeY__Fii(ctx, base);
 }
 /* 0x800067E0 (by use) - 108 bytes; calls LinkListImpl::__dt, ResourceAccessor::__dt, __dl__FPv_802B9280 */
 static void elb_067e0(GM_CTX) {
@@ -282,7 +282,7 @@ static void elb_067e0(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80006830u, __dl__FPv_802B9280);
+    BL(0x80006830u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80006850 (by use) - 24 bytes */
@@ -293,14 +293,14 @@ static void elb_06850(GM_CTX) {
     gm_set_u8(R(3) + 185, R(0));
     R(3) = 0;
 }
-/* 0x80006870 (by use) - 52 bytes; calls fn_80163E10 */
+/* 0x80006870 (by use) - 52 bytes; calls hle_fn_80163E10 */
 static void elb_06870(GM_CTX) {
     I2_FN(0x80006870u); gptr sp = gm_frame_sp;
     R(5) = 0;
     R(6) = (sp + 8);
     gm_set_u8(sp + 8, R(4));
     R(4) = FN_80006850;
-    BL(0x80006894u, fn_80163E10);
+    BL(0x80006894u, hle_fn_80163E10);
 }
 /* 0x800068B0 (by use) - 120 bytes; calls ArcResourceAccessor::__ct; 1 virtual call */
 static void elb_068b0(GM_CTX) {
@@ -348,7 +348,7 @@ static void elb_06930(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80006984u, __dl__FPv_802B9280);
+    BL(0x80006984u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x800069A0 (by use) - 128 bytes; calls LinkListImpl::__dt, ResourceAccessor::__dt, __dl__FPv_802B9280 */
@@ -380,7 +380,7 @@ static void elb_069a0(GM_CTX) {
         return;
     }
     R(3) = R(29);
-    BL(0x80006A00u, __dl__FPv_802B9280);
+    BL(0x80006A00u, hle___dl__FPv);
     R(3) = R(29);
 }
 /* 0x80006A50 _Z39nsmbw__ArcResourceAccessor__GetResourcePvmPKcPm - 24 bytes; calls ArcResourceAccessor::GetResource, dFontMng_c::getResFontData */
@@ -391,7 +391,7 @@ static void elb_06a50(GM_CTX) {
         return;
     }
     R(3) = R(5);
-    getResFontData__10dFontMng_cFPCc_800B12D0(ctx, base);
+    hle_getResFontData__10dFontMng_cFPCc(ctx, base);
 }
 /* 0x80006AA0 (by use) - 76 bytes; calls fn_800068B0, loader_c::__ct */
 static void elb_06aa0(GM_CTX) {
@@ -426,7 +426,7 @@ static void elb_06af0(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80006B3Cu, __dl__FPv_802B9280);
+    BL(0x80006B3Cu, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80006B60 (by use) - 120 bytes; calls loader_c::request, ResAcc_c::attachArc */
@@ -476,7 +476,7 @@ static void elb_06bf0(GM_CTX) {
         gm_set_u32(R(31) + 188, R(0));
     }
     R(3) = R(31) + 192;
-    BL(0x80006C3Cu, remove__Q24dDvd8loader_cFv_8008F2B0);
+    BL(0x80006C3Cu, hle_remove__Q24dDvd8loader_cFv);
 }
 /* 0x80006C50 (by use) - 120 bytes; calls fn_8016E500, __nw__FUlPQ23EGG4Heapi_802B9240, mAllocator_c::__ct, mAllocator_c::setup */
 static void elb_06c50(GM_CTX) {
@@ -492,7 +492,7 @@ static void elb_06c50(GM_CTX) {
     R(3) = 28;
     R(4) = R(31);
     R(5) = 4;
-    BL(0x80006C94u, __nw__FUlPQ23EGG4Heapi_802B9240);
+    BL(0x80006C94u, hle___nw__FUlPQ23EGG4Heapi);
     if (CMPS(R(3), 0) != 0) BL(0x80006CA0u, hle___ct__12mAllocator_cFv);
     gm_set_u32(D_80429BC0, R(3));
     R(4) = R(31);
@@ -558,7 +558,7 @@ static void elb_06d90(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80006DCCu, __dl__FPv_802B9280);
+    BL(0x80006DCCu, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80006DF0 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -573,7 +573,7 @@ static void elb_06df0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80006E18u, __dl__FPv_802B9280);
+    BL(0x80006E18u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x80006E30 (by use) - 108 bytes; calls DrawInfo::__dt, Layout::__dt, __dl__FPv_802B9280 */
@@ -599,7 +599,7 @@ static void elb_06e30(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80006E80u, __dl__FPv_802B9280);
+    BL(0x80006E80u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80007220 CBGetBytesAvailableForRead - 8 bytes */
@@ -8256,7 +8256,7 @@ static void proc_0f730(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x8000F788u, __dl__FPv_802B9280);
+    BL(0x8000F788u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x8000F7B0 (by use) - 80 bytes */
@@ -8291,7 +8291,7 @@ static void proc_0f800(GM_CTX) {
 static void proc_0f830(GM_CTX) {
     R(3) = D_802F8FB8;
 }
-/* 0x8000F840 (by use) - 60 bytes; calls fn_80258780 */
+/* 0x8000F840 (by use) - 60 bytes; calls hle_fn_80258780 */
 static void proc_0f840(GM_CTX) {
     I2_FN(0x8000F840u);
     NV_R(31, R(3));
@@ -8300,7 +8300,7 @@ static void proc_0f840(GM_CTX) {
         return;
     }
     R(4) = 0;
-    BL(0x8000F864u, fn_80258780);
+    BL(0x8000F864u, hle_fn_80258780);
     R(3) = R(31);
 }
 /* 0x8000F880 (by use) - 116 bytes; calls mAllocator_c::__dt, scnLeaf_c::__dt, __dl__FPv_802B9280 */
@@ -8327,7 +8327,7 @@ static void proc_0f880(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x8000F8D8u, __dl__FPv_802B9280);
+    BL(0x8000F8D8u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x8000F900 (by use) - 76 bytes; calls Math_f_::sqrt */
@@ -8346,7 +8346,7 @@ static void proc_0f900(GM_CTX) {
     FS(1, F(1) + F(0));
     BL(0x8000F93Cu, sqrt__Q23EGG7Math_f_Ff_802BE470);
 }
-/* 0x8000F950 (by use) - 580 bytes; calls fn_800E2F10, fn_8000F900, __cvt_fp2unsigned_802DCC4C */
+/* 0x8000F950 (by use) - 580 bytes; calls hle_fn_800E2F10, fn_8000F900, __cvt_fp2unsigned_802DCC4C */
 static void proc_0f950(GM_CTX) {
     I2_FN(0x8000F950u); gptr sp = gm_frame_sp;
     int skip_8000faf8 = 0;
@@ -8371,7 +8371,7 @@ static void proc_0f950(GM_CTX) {
         R(5) = R(23) + 3128;
         R(6) = 1;
         R(7) = 8;
-        BL(0x8000F9F4u, fn_800E2F10);
+        BL(0x8000F9F4u, hle_fn_800E2F10);
         LFS(1, R(25) + 0);
         NV_R(29, R(23) + 3128);
         LFS(0, R(25) + 4);
@@ -8497,7 +8497,7 @@ static void csg_0fbf0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x8000FC18u, __dl__FPv_802B9280);
+    BL(0x8000FC18u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x8000FC30 dCourseSelectGuide_c::dCourseSelectGuide_c (ctor) (NSMBW-Decomp) - 540 bytes; calls EmbedLayout_c::__ct, dStateMgr_c::__ct */
@@ -8628,7 +8628,7 @@ static void csg_0fe50(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x8000FE78u, __dl__FPv_802B9280);
+    BL(0x8000FE78u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x8000FE90 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -8643,7 +8643,7 @@ static void csg_0fe90(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x8000FEB8u, __dl__FPv_802B9280);
+    BL(0x8000FEB8u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x8000FED0 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -8658,7 +8658,7 @@ static void csg_0fed0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x8000FEF8u, __dl__FPv_802B9280);
+    BL(0x8000FEF8u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x8000FF10 (by use) - 88 bytes; calls dStateMgrBase_c::__dt, __dl__FPv_802B9280 */
@@ -8677,7 +8677,7 @@ static void csg_0ff10(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x8000FF4Cu, __dl__FPv_802B9280);
+    BL(0x8000FF4Cu, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x8000FF70 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -8692,7 +8692,7 @@ static void csg_0ff70(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x8000FF98u, __dl__FPv_802B9280);
+    BL(0x8000FF98u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x8000FFB0 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -8707,7 +8707,7 @@ static void csg_0ffb0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x8000FFD8u, __dl__FPv_802B9280);
+    BL(0x8000FFD8u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x8000FFF0 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -8722,7 +8722,7 @@ static void csg_0fff0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80010018u, __dl__FPv_802B9280);
+    BL(0x80010018u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x80010030 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
@@ -8737,7 +8737,7 @@ static void csg_10030(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80010058u, __dl__FPv_802B9280);
+    BL(0x80010058u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x80010070 (by use) - 96 bytes; calls dStateMgrBase_c::__dt, __dl__FPv_802B9280 */
@@ -8760,7 +8760,7 @@ static void csg_10070(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x800100B4u, __dl__FPv_802B9280);
+    BL(0x800100B4u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x800100D0 (by use) - 100 bytes; calls dStateMgrBase_c::__dt, __dl__FPv_802B9280 */
@@ -8785,7 +8785,7 @@ static void csg_100d0(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80010118u, __dl__FPv_802B9280);
+    BL(0x80010118u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80010140 (by use) - 324 bytes; calls dStateMgrBase_c::__dt, EmbedLayout_c::__dt, __dl__FPv_802B9280 */
@@ -8903,7 +8903,7 @@ static void csg_10140(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80010268u, __dl__FPv_802B9280);
+    BL(0x80010268u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80010290 dCourseSelectGuide_c::createLayout (NSMBW-Decomp) - 792 bytes; calls EmbedLayout_c::loadArc, EmbedLayout_c::loadAnimations, EmbedLayout_c::loadGroups, CBGetBytesAvailableForRead, EmbedLayout_c::getPanes, EmbedLayout_c::getTextBoxes, EmbedLayout_c::setLangStrings, EmbedLayout_c::getPictures ..; 3 virtual calls */
@@ -9074,7 +9074,7 @@ static void csg_10290(GM_CTX) {
     ctx->ctr = R(12);
     BCTRL(0x80010540u);
     R(3) = (sp + 8);
-    BL(0x80010548u, DispSizeScale__8dGameComFRQ34nw4r4math4VEC2_800B50F0);
+    BL(0x80010548u, hle_DispSizeScale__8dGameComFRQ34nw4r4math4VEC2);
     R(4) = gm_u32(R(31) + 920);
     R(3) = R(31);
     LFS(0, sp + 8);
@@ -9174,7 +9174,7 @@ static void csg_10690(GM_CTX) {
         NV_R(25, gm_u32(R(31) + 0));
         R(3) = R(25);
         BL(0x80010710u, hle_getPlayerIndex__9daPyMng_cF13PLAYER_TYPE_e);
-        BL(0x80010714u, PlayerEnterCheck__8dGameComFi_800B4710);
+        BL(0x80010714u, hle_PlayerEnterCheck__8dGameComFi);
         if (CMPS(R(3), 0) != 0) {
             R(0) = rotl32(R(25), 2) & 0xFFFFFFFCu;
             R(3) = gm_u32(R(30) + 900);
@@ -9259,7 +9259,7 @@ static void csg_10800(GM_CTX) {
             R(6) = 1;
             R(5) = R(25) + R(0);
             R(5) = gm_u32(R(5) + 944);
-            BL(0x80010880u, LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb_800B3B60);
+            BL(0x80010880u, hle_LayoutDispNumber__8dGameComFRCiRCiP12LytTextBox_cb);
         }
         NV_R(27, R(27) + 1);
         NV_R(29, R(29) + 4);
@@ -10845,7 +10845,7 @@ static void csg_12560(GM_CTX) {
     gm_set_u8(R(5) + 187, R(0));
     gm_set_u8(R(3) + 1093, R(4));
 }
-/* 0x800125C0 dCourseSelectGuide_c::WorldCourseNumberWrite (NSMBW-Decomp) - 216 bytes; calls dWmLib::GetCourseTypeFromCourseNo, fn_80010B50, fn_80010DD0, fn_8008F000 */
+/* 0x800125C0 dCourseSelectGuide_c::WorldCourseNumberWrite (NSMBW-Decomp) - 216 bytes; calls dWmLib::GetCourseTypeFromCourseNo, fn_80010B50, fn_80010DD0, hle_fn_8008F000 */
 static void csg_125c0(GM_CTX) {
     I2_FN(0x800125C0u); gptr sp = gm_frame_sp;
     R(11) = (sp + 32);
@@ -10883,7 +10883,7 @@ static void csg_125c0(GM_CTX) {
         R(4) = R(28);
         R(5) = R(30);
         R(6) = R(29);
-        BL(0x80012654u, fn_8008F000);
+        BL(0x80012654u, hle_fn_8008F000);
         if (CMPS(R(3), 0) == 0) {
             NV_R(28, R(28) + 1);
             if (CMPS(R(28), 2) >= 0) break;
@@ -12634,7 +12634,7 @@ static void stb_14200(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80014228u, __dl__FPv_802B9280);
+    BL(0x80014228u, hle___dl__FPv);
     R(3) = R(31);
 }
 
@@ -12651,7 +12651,7 @@ static void tile_14340(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80014368u, __dl__FPv_802B9280);
+    BL(0x80014368u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x800145B0 TileRenderer::__ct - 60 bytes */
@@ -12683,7 +12683,7 @@ static void tile_145f0(GM_CTX) {
         R(3) = R(31);
         return;
     }
-    BL(0x80014618u, __dl__FPv_802B9280);
+    BL(0x80014618u, hle___dl__FPv);
     R(3) = R(31);
 }
 /* 0x80014630 (by use) - 8 bytes */
@@ -12871,7 +12871,7 @@ static void tile_14910(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80014954u, __dl__FPv_802B9280);
+    BL(0x80014954u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80014970 (by use) - 68 bytes; calls scnLeaf_c::__ct */
@@ -12905,7 +12905,7 @@ static void tile_149c0(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80014A04u, __dl__FPv_802B9280);
+    BL(0x80014A04u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80014A20 (by use) - 8 bytes; calls fn_802D3370 */
@@ -12999,7 +12999,7 @@ static void tile_14b80(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80014BC4u, __dl__FPv_802B9280);
+    BL(0x80014BC4u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80014BE0 (by use) - 8 bytes; calls fn_80007510 */
@@ -13236,7 +13236,7 @@ static void ssc_14f80(GM_CTX) {
         return;
     }
     R(3) = R(30);
-    BL(0x80014FC8u, __dl__FPv_802B9280);
+    BL(0x80014FC8u, hle___dl__FPv);
     R(3) = R(30);
 }
 /* 0x80014FF0 dSmallScore_c::createLayout (NSMBW-Decomp) - 356 bytes; calls CBGetBytesAvailableForRead, EmbedLayout_c::getTextBoxes, dMessage_c::getMesRes, WriteBMGToTextBox__FPQ34nw4r3lyt7TextBoxPQ27dScript5Res_ciiie, EmbedLayout_c::getPanes; 1 virtual call */
@@ -13329,7 +13329,7 @@ static void ssc_151f0(GM_CTX) {
 /* 0x80015200 dSmallScore_c::setPlayer1upColor (NSMBW-Decomp) - 8 bytes; calls dGameCom::Player1upColor */
 static void ssc_15200(GM_CTX) {
     R(3) = gm_u32(R(3) + 484);
-    Player1upColor__8dGameComFP12LytTextBox_ci_800B4730(ctx, base);
+    hle_Player1upColor__8dGameComFP12LytTextBox_ci(ctx, base);
 }
 /* 0x80015210 dSmallScore_c::setPlayer1000Color (NSMBW-Decomp) - 412 bytes; 2 virtual calls */
 static void ssc_15210(GM_CTX) {

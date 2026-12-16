@@ -170,7 +170,7 @@ static void lyef_85880(GM_CTX) {
         BL(0x802858B4u, hle_fn_80285CE0);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x802858C4u, __dl__FPv_802B9280);
+            BL(0x802858C4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -369,7 +369,7 @@ static void lyef_865a0(GM_CTX) {
         }
         if (CMPS(R(29), 0) > 0) {
             R(3) = R(28);
-            BL(0x80286604u, __dl__FPv_802B9280);
+            BL(0x80286604u, hle___dl__FPv);
         }
     }
     R(3) = R(28);
@@ -653,7 +653,7 @@ static void lyef_87190(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802871B8u, __dl__FPv_802B9280);
+            BL(0x802871B8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4560,7 +4560,7 @@ static void lyef_919b0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802919D8u, __dl__FPv_802B9280);
+            BL(0x802919D8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4712,7 +4712,7 @@ static void lyef_92b20(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80292B48u, __dl__FPv_802B9280);
+            BL(0x80292B48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -5742,7 +5742,7 @@ static void lyef_9d1f0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8029D218u, __dl__FPv_802B9280);
+            BL(0x8029D218u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7030,7 +7030,7 @@ static void lyef_9f420(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8029F448u, __dl__FPv_802B9280);
+            BL(0x8029F448u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7116,7 +7116,7 @@ static void lyef_a1860(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802A1888u, __dl__FPv_802B9280);
+            BL(0x802A1888u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7131,7 +7131,7 @@ static void lyef_a2290(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802A22B8u, __dl__FPv_802B9280);
+            BL(0x802A22B8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7506,7 +7506,7 @@ static void lyef_a28c0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802A28E8u, __dl__FPv_802B9280);
+            BL(0x802A28E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7781,7 +7781,7 @@ static void lyef_a2d60(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802A2D88u, __dl__FPv_802B9280);
+            BL(0x802A2D88u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9648,7 +9648,7 @@ static void lyef_a6430(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802A6458u, __dl__FPv_802B9280);
+            BL(0x802A6458u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -10810,7 +10810,7 @@ static void lyef_ab450(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x802AB478u, __dl__FPv_802B9280);
+            BL(0x802AB478u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -11658,14 +11658,14 @@ static void lyef_ae3d0(GM_CTX) {
     NV_R(31, R(4));
     NV_R(30, R(3));
     R(3) = R(1) + 8;
-    BL(0x802AE3F4u, __ct__Q34nw4r2ut17TextWriterBase_w_Fv_80230780);
+    BL(0x802AE3F4u, hle___ct__Q34nw4r2ut17TextWriterBase_w_Fv);
     R(3) = R(30);
     R(4) = R(31);
     R(5) = R(1) + 8;
     BL(0x802AE404u, hle_GetTextDrawRect__Q34nw4r3lyt7TextBoxCFPQ34nw4r2ut17TextWriterBase_w_);
     R(3) = R(1) + 8;
     R(4) = -1;
-    BL(0x802AE410u, __dt__Q34nw4r2ut17TextWriterBase_w_Fv_802307E0);
+    BL(0x802AE410u, hle___dt__Q34nw4r2ut17TextWriterBase_w_Fv);
 }
 
 /* ================================================================== nw4r::lyt::TextBox */
@@ -11760,7 +11760,7 @@ static void lyef_nw4r_lyt_TextBox_GetTextDrawRect(GM_CTX) {
     BL(0x802AF3A8u, hle_fn_802AF4F0);
     R(3) = R(1) + 32;
     R(4) = -1;
-    BL(0x802AF3B4u, __dt__Q34nw4r2ut17TextWriterBase_w_Fv_802307E0);
+    BL(0x802AF3B4u, hle___dt__Q34nw4r2ut17TextWriterBase_w_Fv);
     LFS(3, R(29) + 12);
     R(3) = R(30);
     LFS(2, R(29) + 4);
@@ -12851,7 +12851,7 @@ static void lyef_b1cd0(GM_CTX) {
         BL(0x802B1CFCu, hle_fn_802AB680);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x802B1D0Cu, __dl__FPv_802B9280);
+            BL(0x802B1D0Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

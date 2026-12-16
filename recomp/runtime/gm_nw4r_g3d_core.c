@@ -38,7 +38,6 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define D_66666667                           0x66666667u /* (by use) */
 #define FN_80259FC0                          0x80259FC0u /* fn_80259FC0 (a function) */
 #define FN_8025A050                          0x8025A050u /* fn_8025A050 (a function) */
-#define FN_80260800                          0x80260800u /* fn_80260800 (a function) */
 #define D_802F8530                           0x802F8530u /* (.rodata) */
 #define D_802F8540                           0x802F8540u /* (.rodata) */
 #define D_802F8558                           0x802F8558u /* (.rodata) */
@@ -154,31 +153,6 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define D_I2F_SIGNED                         0x8042E538u /* the int -> double magic (0x4330000080000000) */
 
 /* ================================================================== nw4r::g3d (the resources' common helpers: ResName, the display-list writers) */
-
-/* 0x802399B0: a leaf */
-static void g3d_399b0(GM_CTX) {
-    R(6) = gm_u8(R(3) + 2);
-    R(8) = 97;
-    R(0) = gm_u8(R(3) + 3);
-    R(9) = R(4) &R(5);
-    R(7) = gm_u8(R(3) + 1);
-    R(6) = rotl32(R(6), 16) & 0xFFFF0000u;
-    R(4) = rotl32(R(0), 8) & 0xFFFFFF00u;
-    R(0) = gm_u8(R(3) + 4);
-    R(6) = (rotl32(R(7), 24) & 0xFF000000u) | (R(6) & ~0xFF000000u);
-    gm_set_u8(R(3) + 0, R(8));
-    R(6) = R(6) |R(4);
-    R(6) = R(6) |R(0);
-    R(0) = R(6) & ~R(5);
-    R(0) = R(9) |R(0);
-    gm_set_u8(R(3) + 4, R(0));
-    R(5) = rotl32(R(0), 8) & 0xFFu;
-    R(4) = rotl32(R(0), 16) & 0xFFu;
-    R(0) = rotl32(R(0), 24) & 0xFFu;
-    gm_set_u8(R(3) + 1, R(5));
-    gm_set_u8(R(3) + 2, R(4));
-    gm_set_u8(R(3) + 3, R(0));
-}
 
 /* ================================================================== nw4r::g3d::ResFile */
 
@@ -4672,7 +4646,7 @@ static void g3d_4b090(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8024B0B8u, __dl__FPv_802B9280);
+            BL(0x8024B0B8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -4839,7 +4813,7 @@ static void g3d_4d1d0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8024D1F8u, __dl__FPv_802B9280);
+            BL(0x8024D1F8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9886,7 +9860,7 @@ static void g3d_5a290(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8025A2B8u, __dl__FPv_802B9280);
+            BL(0x8025A2B8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -11758,55 +11732,9 @@ static void g3d_5fe30(GM_CTX) {
     BL(0x802605BCu, __restore_gpr_entry_802DCDA0);
 }
 
-/* 0x80260800: calls nw4r::ut::detail::LinkListImpl::__dt, __dl__FPv; a 16-byte frame */
-static void g3d_60800(GM_CTX) {
-    I2_FN(0x80260800u);
-    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
-    NV_R(31, R(4));
-    NV_R(30, R(3));
-    if (!CR_BIT(ctx, 2)) {
-        R(4) = 0;
-        BL(0x8026082Cu, hle___dt__Q44nw4r2ut6detail12LinkListImplFv);
-        if (CMPS(R(31), 0) > 0) {
-            R(3) = R(30);
-            BL(0x8026083Cu, __dl__FPv_802B9280);
-        }
-    }
-    R(3) = R(30);
-}
-
-/* 0x802608D0: calls __destroy_arr, nw4r::ut::detail::LinkListImpl::__dt, __dl__FPv; a 16-byte frame
- * */
-static void g3d_608d0(GM_CTX) {
-    I2_FN(0x802608D0u);
-    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
-    NV_R(31, R(4));
-    NV_R(30, R(3));
-    if (!CR_BIT(ctx, 2)) {
-        R(4) = GM_HA(FN_80260800);
-        R(5) = 12;
-        R(4) = FN_80260800;
-        R(6) = 3;
-        R(3) = R(3) + 180;
-        BL(0x8026090Cu, __destroy_arr_802DCA98);
-        { uint32_t a_ = R(30); R(3) = a_ + 0x8u; ctx->xer_ca = R(3) < a_; }
-        CR0(ctx, R(3));
-        if (!CR_BIT(ctx, 2)) {
-            R(4) = 0;
-            BL(0x8026091Cu, hle___dt__Q44nw4r2ut6detail12LinkListImplFv);
-        }
-        if (CMPS(R(31), 0) > 0) {
-            R(3) = R(30);
-            BL(0x8026092Cu, __dl__FPv_802B9280);
-        }
-    }
-    R(3) = R(30);
-}
-
 /* ================================================================== entry points */
 #define A(i) GM_ARG(i)
 static void g3d_selftest(GM_CTX);
-GM_HLE_INT (fn_802399B0, A(0), 5) { g3d_399b0(GM_PASS); }
 GM_HLE_INT (fn_80239EA0, A(0), 4) { g3d_39ea0(GM_PASS); }
 GM_HLE_INT (fn_8023B700, A(0), 4) { g3d_3b700(GM_PASS); }
 GM_HLE_INT (fn_8023B900, A(0), 4) { g3d_3b900(GM_PASS); }
@@ -12074,8 +12002,6 @@ GM_HLE_INT (fn_8025F630, A(0), 4) { g3d_5f630(GM_PASS); }
 GM_HLE_INT (fn_8025F690, A(0), 4) { g3d_5f690(GM_PASS); }
 GM_HLE_INT (fn_8025F6B0, A(0), 4) { g3d_5f6b0(GM_PASS); }
 GM_HLE_INT (fn_8025FE30, A(0), 4) { g3d_5fe30(GM_PASS); }
-GM_HLE_INT (fn_80260800, A(0), 4) { g3d_60800(GM_PASS); }
-GM_HLE_INT (fn_802608D0, A(0), 4) { g3d_608d0(GM_PASS); }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=g3dcore)
    The leaves that work on their arguments alone (no calls, no loops, no fixed addresses stored, no
@@ -12089,7 +12015,7 @@ GM_HLE_INT (fn_802608D0, A(0), 4) { g3d_608d0(GM_PASS); }
 #define G3D_LOWMEM           0x80000000u /* (a small number taken as a pointer lands here: compared too, and put back) */
 #define G3D_LOWMEM_LEN       0x20000
 static const gm_test_t g3d_tests[] = {
-    GM_TEST(fn_802399B0, 0, "ii"), GM_TEST(fn_8023B700, 0, "i"), GM_TEST(fn_8023CA40, 0, ""),
+    GM_TEST(fn_8023B700, 0, "i"), GM_TEST(fn_8023CA40, 0, ""),
     GM_TEST(fn_8023CD90, 0, "i"), GM_TEST(fn_8023CDC0, 0, "i"), GM_TEST(fn_8023D170, 0, "i"),
     GM_TEST(fn_8023D8B0, 0, "iii"), GM_TEST(fn_8023DC10, 0, "ii"), GM_TEST(fn_8023DC70, 0, "ii"),
     GM_TEST(fn_8023DCB0, 0, "iiiiiii"), GM_TEST(fn_8023EB00, 0, ""),
