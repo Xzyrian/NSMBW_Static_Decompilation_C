@@ -10824,9 +10824,9 @@ static void ejbf_removeCc(GM_CTX) {
 static void ejbf_finalUpdate(GM_CTX) {
     I2_FN(0x80A32010u);
     NV_R(31, R(3));
-    BL(0x80A32028u, fn_8002F3F0);
+    BL(0x80A32028u, hle_fn_8002F3F0);
     R(3) = R(31);
-    BL(0x80A32030u, fn_8002F540);
+    BL(0x80A32030u, hle_fn_8002F540);
 }
 
 /* 0x80A32050: daEnJimenBigFpakkun_c::isQuakeDamage (vtable 0x80AF27F8 + 0x150; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -11576,7 +11576,7 @@ static void enjf_32bd0(GM_CTX) {
     R(4) = ENJF_DATA_2D9C;
     gm_set_u32(R(31) + 1904, R(0));
     R(5) = 0;
-    BL(0x80A32CA4u, fn_80030140);
+    BL(0x80A32CA4u, hle_fn_80030140);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 212);
@@ -11700,7 +11700,7 @@ static void enjf_returnState_Ice(GM_CTX) {
     gm_set_u32(R(31) + 1904, R(0));
     R(4) = ENJF_DATA_2D9C;
     R(5) = 0;
-    BL(0x80A32ED4u, fn_80030140);
+    BL(0x80A32ED4u, hle_fn_80030140);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 212);
@@ -11826,14 +11826,14 @@ static void enjf_executeState_AttackReady(GM_CTX) {
             R(3) = R(30);
             R(4) = ENJF_DATA_2DAC;
             R(5) = 1;
-            BL(0x80A330F8u, fn_80030140);
+            BL(0x80A330F8u, hle_fn_80030140);
         } else {
             R(3) = 0x80AD0000u;
             LFS(1, F_0_1654);
             R(3) = R(30);
             R(4) = ENJF_DATA_2DC0;
             R(5) = 1;
-            BL(0x80A33118u, fn_80030140);
+            BL(0x80A33118u, hle_fn_80030140);
         }
         R(12) = gm_u32(R(30) + FB_VTABLE);
         R(3) = R(30);
@@ -11892,7 +11892,7 @@ static void enjf_33170(GM_CTX) {
         LFS(1, R(31) + 36);
         R(4) = ENJF_DATA_2D9C;
         R(5) = 0;
-        BL(0x80A3321Cu, fn_80030140);
+        BL(0x80A3321Cu, hle_fn_80030140);
         R(12) = gm_u32(R(30) + FB_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 212);
@@ -12276,7 +12276,7 @@ static void ejp_339d0(GM_CTX) {
     NV_R(31, EJP_RO_1688);
     NV_R(30, R(3));
     LFS(1, R(31) + 120);
-    BL(0x80A33A04u, fn_80030140);
+    BL(0x80A33A04u, hle_fn_80030140);
     R(3) = 10;
     BL(0x80A33A0Cu, hle_rndInt__8dGameComFUl);
     R(0) = R(3) + 10;
@@ -12426,7 +12426,7 @@ static void ejp_33c60(GM_CTX) {
     LFS(1, F_1_1700);
     R(4) = EJP_DATA_31CC;
     R(5) = 0;
-    fn_80030140(ctx, base); return;
+    hle_fn_80030140(ctx, base); return;
 }
 
 /* 0x80A33C80: (empty; no StateID or vtable here refers to it) (by use) */

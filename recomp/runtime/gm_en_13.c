@@ -1506,7 +1506,7 @@ static void mkr_initializeState_Born(GM_CTX) {
     R(3) = R(31);
     R(5) = 0;
     R(4) = MKR_DATA_C59C;
-    BL(0x80A6A4E4u, fn_80034260);
+    BL(0x80A6A4E4u, hle_fn_80034260);
     R(0) = gm_u32(R(31) + 4);
     LFS(0, MKR_RO_31BC);
     R(0) = rotl32(R(0), 8) & 0xFu;
@@ -1701,12 +1701,12 @@ static void mkr_vf2CC(GM_CTX) {
     LFS(1, MKR_RO_315C);
     R(5) = 0;
     NV_R(31, R(3));
-    BL(0x80A6A7CCu, fn_80034260);
+    BL(0x80A6A7CCu, hle_fn_80034260);
     R(4) = 0x80B00000u;
     R(3) = R(31);
     R(4) = MKR_DATA_C92C;
     R(5) = 0;
-    BL(0x80A6A7E0u, fn_800342F0);
+    BL(0x80A6A7E0u, hle_fn_800342F0);
 }
 
 /* 0x80A6A800: vf2E0 (vtable + 0x2E0) (past dEn_c's slots: the class's own) */
@@ -1772,7 +1772,7 @@ static void mkr_vf230(GM_CTX) {
     LFS(1, MKR_RO_3150);
     R(5) = 0;
     NV_R(31, R(3));
-    BL(0x80A6A92Cu, fn_80034260);
+    BL(0x80A6A92Cu, hle_fn_80034260);
     R(4) = 0x80AD0000u;
     R(3) = R(31) + 1412;
     LFS(1, MKR_RO_31CC);
