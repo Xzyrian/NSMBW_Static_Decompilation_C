@@ -310,6 +310,7 @@ void hle_fn_801C4B70(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; f
    the frame (the renderer shows it later); and the game waits if it is too far ahead. */
 void hle_fn_801C6150(ppc_context *ctx, uint8_t *base) {
     orig_fn_801C6150(ctx, base);
+    input_trace_copy();
     if (g_gxt_on) { extern uint64_t g_frames_presented; g_frames_presented++; gxt_frame_issued(); }
 }
 

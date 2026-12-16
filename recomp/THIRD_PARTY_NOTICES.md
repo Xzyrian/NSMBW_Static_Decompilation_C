@@ -1,5 +1,12 @@
 # Third-party code
 
+## SDL 2.32.10 (SDL2.dll)
+
+Controllers (docs/CONTROLLERS.md) use SDL 2, Copyright (C) 1997-2025 Sam Lantinga, under the zlib
+licence: the official, unmodified 64-bit `SDL2.dll`, downloaded by the build
+(`tools/fetch_sdl.py`) and shipped beside the game with its licence (`SDL2-LICENSE.txt`;
+`third_party/SDL2/` here). https://www.libsdl.org
+
 ## 8-player module (nsmbw-project, v0.6.5) - removed 2026-12-01
 
 Builds up to 0.1.81 included the 8-player module, an open-source project for the original game

@@ -94,6 +94,7 @@ void plat_init(void) {
     }
     signal(SIGSEGV, on_segv); signal(SIGBUS, on_segv); signal(SIGFPE, on_segv);
     prof_start();
+    input_trace_on(); input_sim_start();
 }
 static int frame_no;
 void plat_present(const uint32_t *rgba, int w, int h) {
@@ -109,7 +110,35 @@ void plat_present(const uint32_t *rgba, int w, int h) {
     for (int i = 0; i < w * h; i++) { uint32_t c = rgba[i]; fputc((c >> 16) & 0xFF, f); fputc((c >> 8) & 0xFF, f); fputc(c & 0xFF, f); }
     fclose(f);
 }
-int plat_pump(void) { return 1; }
+/* the simulated keyboard (rt_input.c RT_KEY_SIM): its key messages handled as Windows' are */
+static void fwm_sim(uint32_t mask, int down, uint64_t t);
+static void test_keys(void);
+int plat_pump(void) {
+    static int wm = -1; if (wm < 0) wm = getenv("RT_KEY_SIM_WM") != NULL;   /* (pressed on pretend Wii Remote 0 instead: RT_FAKE_WM) */
+    uint32_t m; int down; uint64_t t;
+    input_test_stall(1); test_keys();
+    while (input_sim_next(&m, &down, &t)) { if (wm) fwm_sim(m, down, t); else input_source_change(INPUT_KEYS, m, down, t); }
+    return 1;
+}
+void plat_thread_sleep_us(unsigned us) { usleep(us); }
+int plat_hidden(void) { return 0; }                      /* (Windows only: no window here anyway) */
+void plat_thread_urgent(void) {}
+/* RT_UNFOCUS="frame:frames" (testing): the window loses the focus then */
+int plat_window_focused(void) {
+    static long at = -2, len; if (at == -2) { const char *e = getenv("RT_UNFOCUS"); long a = -1; if (e) sscanf(e, "%ld:%ld", &a, &len); at = a; }
+    return at < 0 || (long)g_frames_presented < at || (long)g_frames_presented >= at + len;
+}
+/* RT_KEYS="frame:key hex:frames,..." (testing): keys (Windows virtual key codes) held then, through rt_bind.c */
+static void test_keys(void) {
+    static const char *spec; static int init; static uint8_t held[256];
+    if (!init) { init = 1; spec = getenv("RT_KEYS"); }
+    if (!spec) return;
+    uint8_t now[256] = {0}; long at, n; unsigned vk;
+    for (const char *p = spec; p && sscanf(p, "%ld:%x:%ld", &at, &vk, &n) == 3; p = strchr(p, ',') ? strchr(p, ',') + 1 : "")
+        if (vk < 256 && (long)g_frames_presented >= at && (long)g_frames_presented < at + n) now[vk] = 1;
+    static int was = 1; int f = plat_window_focused(); if (was && !f) bind_keys_release(); was = f;
+    for (int k = 1; k < 256; k++) if (now[k] != held[k]) { held[k] = now[k]; if (f || !now[k]) bind_key_event(k, now[k], rt_now_ns()); }
+}
 int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) { (void)x; (void)y; (void)w; (void)h; (void)cw; (void)ch; return 0; }
 void plat_gl_present_end(void) {}
 /* (woken early by another thread: the render thread's PE interrupts, rt_gxthread.c) */
@@ -149,12 +178,12 @@ uint32_t plat_buttons(void) {
             if (!pass) { n = k; pr = calloc((size_t)(n ? n : 1), sizeof *pr); }
         }
     }
-    if (!pr) return g_retro_test_buttons;
+    if (!pr) return g_retro_test_buttons | input_buttons(INPUT_KEYS);
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
     uint32_t b = 0;
     for (int i = 0; i < n; i++) if (t >= pr[i].at && t < pr[i].until) b |= pr[i].mask;
-    return b | g_retro_test_buttons;
+    return b | g_retro_test_buttons | input_buttons(INPUT_KEYS);
 }
 
 /* ------------------------------------------------------------------ OpenGL context (EGL, headless)
@@ -221,9 +250,10 @@ void plat_audio_push(const int16_t *lr, int frames) {
 #define FWM 8
 static struct { int on; uint8_t mode, cont, leds; uint8_t q[64][23]; int qn[64], nq; uint64_t last_frame; uint16_t last_btn; } fwm[FWM];
 static int fwm_n = -1;
-static void fwm_push(int i, const uint8_t *r, int n) { if (fwm[i].nq < 64) { memcpy(fwm[i].q[fwm[i].nq], r, n); fwm[i].qn[fwm[i].nq++] = n; } }
+static void fwm_push(int i, const uint8_t *r, int n) { input_source_report(INPUT_REMOTE0 + i, r, n); if (fwm[i].nq < 64) { memcpy(fwm[i].q[fwm[i].nq], r, n); fwm[i].qn[fwm[i].nq++] = n; } }
+static uint16_t fwm_held;                                       /* (pressed by the simulated keyboard: RT_KEY_SIM_WM) */
 static uint16_t fwm_buttons(int i) {
-    const char *sp = getenv("RT_FAKE_WM_SCRIPT"); if (!sp) return 0;
+    const char *sp = getenv("RT_FAKE_WM_SCRIPT"); if (!sp) return i == 0 ? fwm_held : 0;
     uint16_t b = 0; const char *p = sp;
     while (*p) {
         long who = strtol(p, (char **)&p, 10); if (*p != ':') break; p++;
@@ -234,6 +264,14 @@ static uint16_t fwm_buttons(int i) {
         if (*p == ',') p++; else break;
     }
     return b;
+}
+static void fwm_sim(uint32_t mask, int down, uint64_t t) {    /* a report per change, as a real remote sends them */
+    if (fwm_n <= 0 || !fwm[0].on) return;
+    if (down) fwm_held |= (uint16_t)mask; else fwm_held &= (uint16_t)~mask;
+    uint8_t q[6] = {0x30, fwm_held & 0x1F, (fwm_held >> 8) & 0x9F, 0x80, 0x80, 0x9A};
+    if (fwm[0].mode == 0x31) q[0] = 0x31;
+    fwm_push(0, q, q[0] == 0x31 ? 6 : 3);
+    fwm[0].last_btn = fwm_held; (void)t;
 }
 static void fwm_init(void) {
     if (fwm_n >= 0) return;
@@ -295,6 +333,7 @@ int plat_wm_read(int id, uint8_t *r, int max) {
     memmove(fwm[i].q, fwm[i].q + 1, sizeof fwm[i].q[0] * (fwm[i].nq - 1)); memmove(fwm[i].qn, fwm[i].qn + 1, sizeof fwm[i].qn[0] * (fwm[i].nq - 1)); fwm[i].nq--;
     return n;
 }
+int plat_wm_source(int id) { int i = id - 100; return i >= 0 && i < fwm_n && fwm[i].on ? INPUT_REMOTE0 + i : -1; }
 int plat_wm_pair_supported(void) { return 0; }
 void plat_wm_pair(int on) { (void)on; }
 int plat_wm_pair_state(char *msg, int n) { if (msg && n) snprintf(msg, n, "Pairing isn't available here"); return -1; }

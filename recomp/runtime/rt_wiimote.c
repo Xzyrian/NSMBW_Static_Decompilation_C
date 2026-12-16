@@ -31,6 +31,7 @@ typedef struct {
     uint8_t saved_out[0x20][23]; int saved_len[0x20];      /* state-setting output reports, replayed on attach */
     uint8_t pend[64][23]; int pend_len[64], npend;          /* its input reports waiting to go to WPAD */
     uint32_t real_btn, game_btn;
+    uint8_t last_rep[23]; int last_len; uint32_t last_rep_btn;   /* its newest data report, and the buttons WPAD got with it */
     int announced, shake_phase, shake_left, shake_n;
     uint64_t in_frame;                                      /* frame it connected */
     int inflight; uint32_t rx_next;                         /* reports handed to WPAD, not yet delivered */
@@ -48,6 +49,7 @@ static void eeprom_init(void) {
     memcpy(eeprom + 0x16, cal, 10); memcpy(eeprom + 0x20, cal, 10);
 }
 static void hid_send(wm_t *w, const uint8_t *d, int len);   /* an input report to WPAD (below) */
+static void flush_report(wm_t *w, const uint8_t *r, int n);
 static void put_buttons(uint8_t *p, uint32_t btn) { p[0] = btn & 0x1F; p[1] = (btn >> 8) & 0x9F; }
 static void send_ack(wm_t *w, uint8_t rpt, uint8_t err) {
     uint8_t r[5] = {0x22}; put_buttons(r + 1, w->game_btn); r[3] = rpt; r[4] = err; hid_send(w, r, 5);
@@ -64,18 +66,29 @@ static void send_status(wm_t *w) {
    for at least 16 reports (~160 ms) so short presses register. Returns 1 while shaking (and
    sets the accelerometer bytes). Called once per report sent. */
 static int kb_shake_accel(wm_t *w, uint32_t btn, uint8_t *ax, uint8_t *ay, uint8_t *az) {
-    if (btn & 0x10000) { if (!w->shake_phase) { w->shake_phase = 1; w->shake_n = 0; } w->shake_left = 16; }
+    if (btn & INPUT_SHAKE) { if (!w->shake_phase) { w->shake_phase = 1; w->shake_n = 0; } w->shake_left = 16; }
     else if (w->shake_phase && --w->shake_left <= 0) w->shake_phase = 0;
     if (!w->shake_phase) return 0;
     int ph = (w->shake_n++ >> 1) & 1;
     *ax = ph ? 0x10 : 0xF0; *ay = ph ? 0xF0 : 0x10; *az = ph ? 0x30 : 0xE0;
     return 1;
 }
+/* tilt (a controller's right stick, or Q / W): the remote, held sideways, turned like a steering
+   wheel - gravity (26 units of the accelerometer are 1 g) goes from its buttons' side (Z) to its
+   length (Y). The game's dGameKeyCore_c::getAccVerticalAngleX is that angle. 31 = 90 degrees. */
+#define ACC_ZERO 0x80
+static const int8_t TILT_SIN[INPUT_TILT_MAX + 1] = {0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21, 22, 23, 23, 24, 24, 25, 25, 25, 26, 26, 26, 26};
+static const int8_t TILT_COS[INPUT_TILT_MAX + 1] = {26, 26, 26, 26, 25, 25, 25, 24, 24, 23, 23, 22, 21, 21, 20, 19, 18, 17, 16, 15, 14, 13, 11, 10, 9, 8, 7, 5, 4, 3, 1, 0};
+static void tilt_accel(uint32_t btn, uint8_t *ay, uint8_t *az) {
+    int t = input_tilt(btn), n = t < 0 ? -t : t; if (n > INPUT_TILT_MAX) n = INPUT_TILT_MAX;
+    *ay = (uint8_t)(ACC_ZERO + (t < 0 ? -TILT_SIN[n] : TILT_SIN[n])); *az = (uint8_t)(ACC_ZERO + TILT_COS[n]);
+}
 static void send_data_report(wm_t *w) {
     uint32_t btn = w->game_btn;
     uint8_t r[22]; memset(r, 0, sizeof r);
     r[0] = w->report_mode; put_buttons(r + 1, btn);
-    uint8_t ax = 0x80, ay = 0x80, az = 0x9A;
+    uint8_t ax = ACC_ZERO, ay, az;
+    tilt_accel(btn, &ay, &az);
     kb_shake_accel(w, btn, &ax, &ay, &az);
     int n;
     switch (w->report_mode) {
@@ -91,8 +104,14 @@ static void send_data_report(wm_t *w) {
     default: r[0] = 0x30; n = 3; break;
     }
     hid_send(w, r, n);
+    if (btn != w->last_btn) flush_report(w, r, n);
     w->last_btn = btn;
 }
+/* The game's pad library holds the newest report back: KPADRead (fn_801ED3C0) hands out every
+   report in its buffer but the last one, which waits for another to come after it. On a Wii that is
+   5 ms; here the buttons of a field went out in one report and the next came 10 ms later, so every
+   press and release was a whole field (16.7 ms) late. A report with changed buttons is sent twice. */
+static void flush_report(wm_t *w, const uint8_t *r, int n) { if (input_early()) hid_send(w, r, n); }
 static void read_step(wm_t *w) {                             /* one 0x21 report of a pending read */
     uint8_t r[22]; memset(r, 0, sizeof r);
     r[0] = 0x21; put_buttons(r + 1, w->game_btn);
@@ -114,7 +133,7 @@ static void read_step(wm_t *w) {                             /* one 0x21 report 
 
 /* ---- a real remote passed through ---- */
 static int is_data_report(uint8_t id) { return id >= 0x30 && id <= 0x3F; }
-static int has_buttons(const uint8_t *r, int n) { return n >= 3 && ((r[0] >= 0x20 && r[0] <= 0x22) || (r[0] >= 0x30 && r[0] <= 0x37)); }
+static int has_buttons(const uint8_t *r, int n) { uint32_t b; return input_report_buttons(r, n, &b); }
 static void merge_buttons(wm_t *w, uint8_t *r, int n) {     /* the buttons the game may see (menus, keyboard) */
     if (!has_buttons(r, n)) return;
     r[1] = (r[1] & ~0x1F) | (w->game_btn & 0x1F); r[2] = (r[2] & ~0x9F) | ((w->game_btn >> 8) & 0x9F);
@@ -127,17 +146,24 @@ static void real_pump(wm_t *w) {
         if (w->npend && is_data_report(r[0]) && is_data_report(w->pend[w->npend - 1][0])) w->npend--;   /* keep only the newest data report */
         if (w->npend == 64) { memmove(w->pend, w->pend + 1, sizeof w->pend[0] * 63); memmove(w->pend_len, w->pend_len + 1, sizeof w->pend_len[0] * 63); w->npend--; }
         memcpy(w->pend[w->npend], r, n); w->pend_len[w->npend++] = n;
-        if (has_buttons(r, n)) w->real_btn = (r[1] & 0x1F) | ((uint32_t)(r[2] & 0x9F) << 8);
     }
+    w->real_btn = remotes_dev_buttons(w->dev);              /* (this field's: no press lost between two reports we never saw - rt_input.c) */
     w->game_btn = remotes_game_buttons(w->idx, w->real_btn);    /* (+ the keyboard if it's this player's; our menus) */
     while (w->npend && w->inflight <= 2) {
+        int data = is_data_report(w->pend[0][0]) && has_buttons(w->pend[0], w->pend_len[0]), changed = data && w->game_btn != w->last_rep_btn;
+        if (data) { memcpy(w->last_rep, w->pend[0], w->pend_len[0]); w->last_len = w->pend_len[0]; w->last_rep_btn = w->game_btn; }
         merge_buttons(w, w->pend[0], w->pend_len[0]);
         hid_send(w, w->pend[0], w->pend_len[0]);
+        if (changed) flush_report(w, w->pend[0], w->pend_len[0]);
         memmove(w->pend, w->pend + 1, sizeof w->pend[0] * (w->npend - 1)); memmove(w->pend_len, w->pend_len + 1, sizeof w->pend_len[0] * (w->npend - 1)); w->npend--;
+    }
+    if (w->last_len && w->game_btn != w->last_rep_btn && w->inflight <= 2) {   /* the buttons changed without a report of its own: the newest once more */
+        uint8_t l[23]; memcpy(l, w->last_rep, sizeof l); w->last_rep_btn = w->game_btn;
+        merge_buttons(w, l, w->last_len); hid_send(w, l, w->last_len); flush_report(w, l, w->last_len);
     }
 }
 static void real_attach(wm_t *w, int dev) {
-    w->dev = dev; w->rd.active = 0; w->npend = 0; w->real_btn = 0;
+    w->dev = dev; w->rd.active = 0; w->npend = 0; w->real_btn = 0; w->last_len = 0;
     uint8_t r[23]; while (remotes_read(dev, r, sizeof r) > 0) {}      /* drop what arrived before */
     static const uint8_t order[] = {0x11, 0x13, 0x1A, 0x14, 0x19, 0x12};   /* LEDs, IR, speaker, then reporting mode */
     for (size_t i = 0; i < sizeof order; i++) if (w->saved_len[order[i]]) remotes_write(dev, w->saved_out[order[i]], w->saved_len[order[i]]);
@@ -162,6 +188,7 @@ static void hid_output(wm_t *w, const uint8_t *d, int len) {     /* d[0] = repor
     }
     if (w->dev >= 0) { remotes_write(w->dev, d, len); return; }
     LOG("wm", "remote %d: HID out %02X %02X len %d", w->idx, id, d[1], len);
+    remotes_rumble(w->idx, d[1] & 1);                       /* (bit 0 of every output report: the motor) */
     switch (id) {
     case 0x10: break;                                       /* rumble */
     case 0x11: if (ack) send_ack(w, id, 0); break;

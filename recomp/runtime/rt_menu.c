@@ -450,6 +450,7 @@ void gm_sys_gamekey_read(ppc_context *ctx, uint8_t *base);
 void hle_read__10dGameKey_cFv(ppc_context *ctx, uint8_t *base) {
     uint32_t self = ctx->r[3];
     gm_sys_gamekey_read(ctx, base);                          /* (gm_d_sys.c: the native under this hook) */
+    input_trace_read();
     if (run_key && cam_held()) for (int i = 0; i < RT_PLAYERS; i++) { uint32_t c = R32(self + 4 + 4 * i); if (c && !(cam_mode == CAM_RUNIN && runin_done[i])) W32(c + 8, R32(c + 8) | 0x200); }
 }
 static void cam_freeze(void) {                             /* the list opens */
@@ -842,22 +843,68 @@ static uint32_t filter_buttons(uint32_t b) {
 /* ================================================================== drawing */
 static uint32_t with_alpha(uint32_t rgb, float a) { int v = (int)(a * 255); if (v < 0) v = 0; if (v > 255) v = 255; return (rgb & 0xFFFFFF00u) | (uint32_t)v; }
 /* ---- Controls screen (Options > Controls; or over the game: menu_controls_open) ----
-   The four player slots: each one's lights, its controller (the keyboard, a Wii Remote, or
-   none - Left/Right changes it, swapping with the slot that had that controller; rt_remotes.c
-   keeps the choice) and whether it's connected. "Pair Wii Remotes" looks for remotes whose red
-   SYNC button was pressed and pairs them with the PC for good (plat_wm_pair); a newly paired
-   remote takes the first free slot. 2 on a remote's slot forgets it (asks first). */
-enum { CR_ROWS = RT_PLAYERS, CR_PAIR = RT_PLAYERS };
+   The four player slots: each one's lights, its controller (the keyboard, the keyboard with a
+   controller, a controller, a Wii Remote, or none - Left/Right changes it, swapping with the slot
+   that had that controller; rt_remotes.c keeps the choice) and whether it's connected. "Pair Wii
+   Remotes" looks for remotes whose red SYNC button was pressed and pairs them with the PC for good
+   (plat_wm_pair); a newly paired remote takes the first free slot. 2 on a remote's slot forgets it
+   (asks first). "Change Buttons" opens the page with what each key and controller button does. */
+enum { CR_ROWS = RT_PLAYERS, CR_PAIR = RT_PLAYERS, CR_BIND, CR_LAST = CR_BIND };
 static int ctl_sel, ctl_confirm = -1, ctl_pairing;
-static void controls_reset(void) { ctl_sel = 0; ctl_confirm = -1; if (ctl_pairing) { plat_wm_pair(0); ctl_pairing = 0; } }
+static int bind_open, bind_sel, bind_col; static double bind_t0;   /* the Change Buttons page: its row, its column (BIND_KEYBOARD / BIND_PAD) */
+static void controls_reset(void) { ctl_sel = 0; ctl_confirm = -1; bind_open = 0; bind_capture(-1); if (ctl_pairing) { plat_wm_pair(0); ctl_pairing = 0; } }
+/* ---- Change Buttons (rt_bind.c) ---- */
+#define BIND_WAIT_S 5.0                                     /* how long it waits for the key or button */
+enum { BR_DEFAULTS = ACT_COUNT, BR_ROWS };
+static int bind_input(uint32_t pressed) {                   /* returns 1 when the page closes */
+    if (bind_capturing() >= 0 || bind_t0) {                 /* waiting for one */
+        int c = bind_captured();
+        if (c) bind_set(bind_col, bind_sel, bind_col == BIND_KEYBOARD ? c : c - 1);
+        if (c || now_s() - bind_t0 > BIND_WAIT_S) { bind_capture(-1); bind_t0 = 0; }
+        return 0;
+    }
+    if (pressed & NAV_UP) bind_sel = (bind_sel + BR_ROWS - 1) % BR_ROWS;
+    if (pressed & NAV_DOWN) bind_sel = (bind_sel + 1) % BR_ROWS;
+    if (pressed & (NAV_LEFT | NAV_RIGHT)) bind_col = !bind_col;
+    if (pressed & (B_2 | B_A)) {
+        if (bind_sel == BR_DEFAULTS) bind_defaults(bind_col);
+        else { bind_capture(bind_col); bind_t0 = now_s(); }
+    }
+    return (pressed & (B_1 | B_B)) != 0;
+}
+static void bind_draw(float a) {
+    const uint32_t WHITE = 0xFFFFFFFFu, GOLD = 0xFFC830FFu, GREY = 0xA0A8B8FFu;
+    float x = 40, y = 92, w = 560, rh = 20, size = 16, col[2] = {x + 170, x + 300}, colw[2] = {124, 252};
+    double pulse = 0.5 + 0.5 * sin(now_s() * 5.0);
+    gtext(x + 18, y + 8, 18, "Action", with_alpha(GOLD, a));
+    gtext(col[0], y + 8, 18, "Keyboard", with_alpha(GOLD, a));
+    gtext(col[1], y + 8, 18, "Controller", with_alpha(GOLD, a));
+    float ry = y + 34;
+    for (int i = 0; i < BR_ROWS; i++, ry += rh) {
+        if (i == BR_DEFAULTS) ry += 6;
+        gtext(x + 18, ry, size, i == BR_DEFAULTS ? "Default buttons" : bind_action_name(i), with_alpha(WHITE, a));
+        for (int c = 0; c < 2; c++) {
+            int sel = i == bind_sel && c == bind_col, waits = sel && bind_t0;
+            if (sel) ui_rect(col[c] - 6, ry - 2, colw[c], rh - 1, with_alpha(0xFFC83000u, a * (0.3f + 0.2f * (float)pulse)));
+            char t[96];
+            if (waits) snprintf(t, sizeof t, c == BIND_KEYBOARD ? "Press a key..." : "Press a button...");
+            else if (i == BR_DEFAULTS) snprintf(t, sizeof t, "Reset");
+            else bind_text(c, i, t, sizeof t);
+            float s = size; while (s > 9 && gtext_width(t, s) > colw[c] - 10) s -= 0.5f;   /* (a long list: smaller) */
+            gtext(col[c], ry + (size - s) / 2, s, t, with_alpha(waits ? GOLD : sel ? WHITE : GREY, a));
+        }
+    }
+    gtext_centered(320, 456, 20, bind_t0 ? "Press the new key or button" : bind_sel == BR_DEFAULTS ? "2: Reset   1: Back" : "2: Change   Left/Right: Keyboard / Controller   1: Back", with_alpha(WHITE, a));
+}
 /* the next (dir +1) or previous (-1) controller for slot s */
+#define CTL_CHOICES 48
 static void controls_cycle(int s, int dir) {
-    int kinds[24]; uint64_t addrs[24];
-    int n = remotes_choices(kinds, addrs, 24);
+    int kinds[CTL_CHOICES]; uint64_t addrs[CTL_CHOICES];
+    int n = remotes_choices(kinds, addrs, CTL_CHOICES);
     int kind, conn, player; uint64_t addr;
     remotes_slot_info(s, &kind, &addr, &conn, &player);
     int cur = 0;
-    for (int i = 0; i < n; i++) if (kinds[i] == kind && (kind != REMOTES_REMOTE || addrs[i] == addr)) cur = i;
+    for (int i = 0; i < n; i++) if (kinds[i] == kind && (kind == REMOTES_NONE || kind == REMOTES_ONLINE || addrs[i] == addr)) cur = i;
     for (int step = 1; step < n; step++) {
         int i = ((cur + dir * step) % n + n) % n;
         if (remotes_assign(s, kinds[i], addrs[i])) { rt_log("menu", "controls: player slot %d -> choice %d/%d", s + 1, i, n); return; }
@@ -865,20 +912,22 @@ static void controls_cycle(int s, int dir) {
 }
 /* returns 1 when the screen closes */
 static int controls_input(uint32_t pressed) {
+    if (bind_open) { if (bind_input(pressed)) bind_open = 0; return 0; }
     if (ctl_confirm >= 0) {                                 /* "Forget this Wii Remote?" */
         if (pressed & (B_2 | B_A)) { remotes_forget(ctl_confirm); ctl_confirm = -1; }
         else if (pressed & (B_1 | B_B)) ctl_confirm = -1;
         return 0;
     }
-    if (pressed & NAV_UP) ctl_sel = ctl_sel == 0 ? CR_PAIR : ctl_sel - 1;
-    if (pressed & NAV_DOWN) ctl_sel = ctl_sel == CR_PAIR ? 0 : ctl_sel + 1;
+    if (pressed & NAV_UP) ctl_sel = ctl_sel == 0 ? CR_LAST : ctl_sel - 1;
+    if (pressed & NAV_DOWN) ctl_sel = ctl_sel == CR_LAST ? 0 : ctl_sel + 1;
     if (ctl_sel < CR_ROWS && (pressed & (NAV_LEFT | NAV_RIGHT))) controls_cycle(ctl_sel, (pressed & NAV_LEFT) ? -1 : 1);
     if (pressed & (B_2 | B_A)) {
         if (ctl_sel == CR_PAIR) {
             if (!plat_wm_pair_supported()) return 0;
             ctl_pairing = !ctl_pairing; plat_wm_pair(ctl_pairing);
             rt_log("menu", "controls: pairing %s", ctl_pairing ? "on" : "off");
-        } else {
+        } else if (ctl_sel == CR_BIND) { bind_open = 1; bind_sel = 0; bind_t0 = 0; }
+        else {
             int kind, conn, player; uint64_t addr;
             remotes_slot_info(ctl_sel, &kind, &addr, &conn, &player);
             if (kind == REMOTES_REMOTE) ctl_confirm = ctl_sel;
@@ -910,6 +959,7 @@ static void controls_draw(float a) {
     float x = 40, y = 92, w = 560, h = 360;
     ui_rect(x - 3, y - 3, w + 6, h + 6, with_alpha(0xF0C03000u, a));
     ui_rect(x, y, w, h, with_alpha(0x101828D8u, a * 0.85f));
+    if (bind_open) { bind_draw(a); return; }
     gtext(x + 18, y + 8, 22, "Players", with_alpha(GOLD, a));
     float ry = y + 38, rh = 25, size = 19;
     double pulse = 0.5 + 0.5 * sin(now_s() * 5.0);
@@ -926,17 +976,20 @@ static void controls_draw(float a) {
         for (int k = 0; k < 4; k++) {
             float lx = x + 122 + k * 15, ly = ry + 6;
             ui_rect(lx, ly, 10, 8, with_alpha(0x000000FFu, a * 0.6f));
-            if (l & (1 << k)) ui_rect(lx + 1, ly + 1, 8, 6, with_alpha(kind == REMOTES_REMOTE && conn ? 0x40C8FFFFu : 0x406080FFu, a));
+            if (l & (1 << k)) ui_rect(lx + 1, ly + 1, 8, 6, with_alpha((kind == REMOTES_REMOTE || kind == REMOTES_PAD) && conn ? 0x40C8FFFFu : 0x406080FFu, a));
         }
         if (ctl_confirm == i) { gtext(x + 200, ry, size, "Forget this Wii Remote?  2: Yes   1: No", with_alpha(GOLD, a)); continue; }
         float dx = x + 206;
         if (sel) { gtext(x + 192, ry, size, "<", with_alpha(GOLD, a)); }
-        const char *dev = kind == REMOTES_KEYBOARD ? "Keyboard" : kind == REMOTES_REMOTE ? "Wii Remote" : "None";
-        gtext(dx, ry, size, dev, with_alpha(kind == REMOTES_NONE ? GREY : WHITE, a));
-        float ex = dx + gtext_width(dev, size);
+        char dev[80];
+        snprintf(dev, sizeof dev, "%s%s%s", kind == REMOTES_KEYBOARD ? "Keyboard" : kind == REMOTES_REMOTE ? "Wii Remote" : kind == REMOTES_PAD ? remotes_pad_name(addr) : "None",
+                 kind == REMOTES_KEYBOARD && addr ? " + " : "", kind == REMOTES_KEYBOARD && addr ? remotes_pad_name(addr) : "");
+        float ds = size; while (ds > 11 && gtext_width(dev, ds) > 236) ds -= 0.5f;   /* (a controller's long name: smaller) */
+        gtext(dx, ry + (size - ds) / 2, ds, dev, with_alpha(kind == REMOTES_NONE ? GREY : WHITE, a));
+        float ex = dx + gtext_width(dev, ds);
         if (kind == REMOTES_REMOTE && addr) { addr_str(addr, t); gtext(ex + 8, ry + 3, 14, t, with_alpha(GREY, a)); ex += 8 + gtext_width(t, 14); }
         if (sel) gtext(ex + 6, ry, size, ">", with_alpha(GOLD, a));
-        if (kind == REMOTES_REMOTE) {
+        if (kind == REMOTES_REMOTE || kind == REMOTES_PAD) {
             const char *st = conn ? "Connected" : "Not connected";
             gtext(x + w - 22 - gtext_width(st, 16), ry + 2, 16, st, with_alpha(conn ? GREEN : GREY, a));
         }
@@ -954,12 +1007,20 @@ static void controls_draw(float a) {
     gtext_centered(320, by + 34, 15, msg, with_alpha(ctl_pairing ? GOLD : GREY, a));
     uint64_t un[8]; int nun = remotes_unassigned(un, 8);
     if (nun) {
-        char u[120]; snprintf(u, sizeof u, "%d connected Wii Remote%s not in a player slot - choose with Left/Right", nun, nun > 1 ? "s" : "");
+        char u[120]; snprintf(u, sizeof u, "%d connected controller%s not in a player slot - choose with Left/Right", nun, nun > 1 ? "s" : "");
         gtext_centered(320, by + 54, 15, u, with_alpha(GOLD, a));
     }
-    gtext_centered(320, y + h - 22, 14, "Keyboard: arrows move, X jump (2), Z run (1), C shake, Enter +, Shift -, H Home",
-                   with_alpha(GREY, a));
-    const char *hint = ctl_confirm >= 0 ? "2: Yes   1: No" : ctl_sel == CR_PAIR ? "2: Select   1: Back" : "Left/Right: Change   2: Forget   1: Back";
+    float ky = by + 82; on = ctl_sel == CR_BIND;            /* Change Buttons */
+    ui_rect(bx - 2, ky - 2, bw + 4, 30, with_alpha(on ? 0xFFC830FFu : 0x506078FFu, a));
+    ui_rect(bx, ky, bw, 26, with_alpha(0x203048FFu, a));
+    gtext_centered(320, ky + 3, 20, "Change Buttons", with_alpha(WHITE, a));
+    for (int d = 0; d < 2; d++) {                           /* the main ones, as they are now */
+        char k[220] = "", v[48]; static const int show[] = {ACT_JUMP, ACT_RUN, ACT_SHAKE, ACT_PLUS, ACT_MINUS, ACT_HOME}; static const char *const nm[] = {"jump (2)", "run (1)", "shake", "+", "-", "HOME"};
+        for (size_t i = 0; i < sizeof show / sizeof *show; i++) { bind_text(d, show[i], v, sizeof v); size_t l = strlen(k); snprintf(k + l, sizeof k - l, "%s%s %s", i ? "   " : d ? "Controller:  " : "Keyboard:  ", v, nm[i]); }
+        float s = 14; while (s > 9 && gtext_width(k, s) > w - 24) s -= 0.5f;
+        gtext_centered(320, y + h - 42 + d * 18, s, k, with_alpha(GREY, a));
+    }
+    const char *hint = ctl_confirm >= 0 ? "2: Yes   1: No" : ctl_sel >= CR_ROWS ? "2: Select   1: Back" : "Left/Right: Change   2: Forget   1: Back";
     gtext_centered(320, 456, 20, hint, with_alpha(WHITE, a));
 }
 /* ---- Online screen (title list > Online): host a game, or join one by its address ----
@@ -1268,7 +1329,7 @@ static void profiles_draw(float a) {
         char t[96];
         int kind, conn, pl; uint64_t ad; remotes_slot_info(s, &kind, &ad, &conn, &pl);
         snprintf(t, sizeof t, "P%d", s + 1); gtext(x + 14, ry, 20, t, with_alpha(GOLD, a));
-        gtext(x + 56, ry + 3, 15, kind == REMOTES_KEYBOARD || (s == 0 && !conn) ? "Keyboard" : kind == REMOTES_ONLINE ? "Online" : "Wii Remote", with_alpha(GREY, a));
+        gtext(x + 56, ry + 3, 15, kind == REMOTES_KEYBOARD || (s == 0 && !conn) ? "Keyboard" : kind == REMOTES_ONLINE ? "Online" : kind == REMOTES_PAD ? "Controller" : "Wii Remote", with_alpha(GREY, a));
         uint32_t c = WHITE;
         if (r->st == PR_CHOOSE) {
             const char *nm = r->choice >= 0 ? prof_name(r->choice) : r->choice == CH_NEW ? "New profile" : "Guest";

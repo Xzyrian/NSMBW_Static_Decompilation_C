@@ -131,12 +131,82 @@ void plat_idle_wait(uint64_t ns);                           /* sleep up to ns (w
 int  plat_pump(void);                                    /* process window events; 0 = quit */
 uint32_t plat_buttons(void);                             /* keyboard -> Wii Remote buttons */
 int plat_hidden(void);                    /* Windows: RT_HIDDEN=1, a test run (tools/ab_local); 0 elsewhere */
+void plat_thread_start(void (*fn)(void *), void *arg);   /* a background thread */
+void plat_thread_sleep_us(unsigned us);                  /* (that thread's own sleep; plat_idle_wait is the game thread's) */
+void plat_thread_urgent(void);                           /* this thread mostly waits: let it run at once when it wakes */
+int  plat_window_focused(void);                          /* the game's window is in front (any thread) */
+/* rt_input.c: each device's buttons, decided once per video field without losing a press */
+/* (not INPUT_KEYBOARD: windows.h has a macro of that name, with another value) */
+#define INPUT_MAX_REMOTES 8
+#define INPUT_MAX_PADS    8
+enum { INPUT_KEYS, INPUT_REMOTE0, INPUT_PAD0 = INPUT_REMOTE0 + INPUT_MAX_REMOTES,   /* the keyboard, the Wii Remotes connected, the controllers */
+       INPUT_SOURCES = INPUT_PAD0 + INPUT_MAX_PADS };
+/* a source's buttons for a field, one word (also what an online player sends): the Wii Remote's
+   core buttons, the shake, and how far the remote is tilted (signed, 6 bits, right = positive) */
+#define INPUT_SHAKE      0x10000u
+#define INPUT_BUTTONS    0x1FFFFu
+#define INPUT_TILT_SHIFT 17
+#define INPUT_TILT_MASK  (0x3Fu << INPUT_TILT_SHIFT)
+#define INPUT_TILT_MAX   31
+#define INPUT_TILT_LEFT  0x20000u                        /* (inside rt_input.c / rt_bind.c: a key that tilts) */
+#define INPUT_TILT_RIGHT 0x40000u
+static inline int input_tilt(uint32_t b) { int t = (int)(b >> INPUT_TILT_SHIFT & 0x3F); return t > INPUT_TILT_MAX ? t - 64 : t; }
+static inline uint32_t input_with_tilt(uint32_t b, int t) { return (b & INPUT_BUTTONS) | ((uint32_t)t << INPUT_TILT_SHIFT & INPUT_TILT_MASK); }
+static inline uint32_t input_merge(uint32_t a, uint32_t b) { return ((a | b) & INPUT_BUTTONS) | (a & INPUT_TILT_MASK ? a : b) & INPUT_TILT_MASK; }   /* two devices of one player */
+void input_source_set(int source, uint32_t buttons);                         /* its buttons now (any thread) */
+void input_source_report(int source, const uint8_t *report, int len);        /* ... from a Wii Remote's input report */
+int  input_report_buttons(const uint8_t *report, int len, uint32_t *buttons);   /* 0: a report without buttons */
+void input_source_change(int source, uint32_t mask, int down, uint64_t t);   /* buttons that went down / up at time t */
+void input_source_reset(int source);                     /* another device is this source now */
+uint32_t input_source_down(int source);                  /* held on the device right now */
+uint32_t input_buttons(int source);                      /* its buttons for this field */
+void input_field(void);                                  /* a new video field: decide them */
+int  input_early(void);                                  /* they reach the game in that same field (not in RT_DETERMINISTIC=1 runs) */
+/* rt_bind.c: what each key and controller input does */
+enum { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_JUMP, ACT_RUN, ACT_SHAKE, ACT_A, ACT_B, ACT_PLUS, ACT_MINUS, ACT_HOME, ACT_TILT_LEFT, ACT_TILT_RIGHT, ACT_COUNT };
+enum { PAD_SOUTH, PAD_EAST, PAD_WEST, PAD_NORTH, PAD_BACK, PAD_GUIDE, PAD_START, PAD_L3, PAD_R3, PAD_L1, PAD_R1, PAD_UP, PAD_DOWN, PAD_LEFT, PAD_RIGHT,   /* (SDL's button numbers) */
+       PAD_MISC, PAD_PADDLE1, PAD_PADDLE2, PAD_PADDLE3, PAD_PADDLE4, PAD_TOUCHPAD,
+       PAD_L2, PAD_R2, PAD_LS_UP, PAD_LS_DOWN, PAD_LS_LEFT, PAD_LS_RIGHT, PAD_RS_UP, PAD_RS_DOWN, PAD_RS_LEFT, PAD_RS_RIGHT, PAD_INPUTS };
+enum { BIND_KEYBOARD, BIND_PAD };
+void bind_load(void);
+uint32_t bind_key(int vk);                               /* the buttons a key presses */
+void bind_key_event(int vk, int down, uint64_t t);       /* the platform: a key (Windows virtual key code) went down / up */
+void bind_keys_release(void);                            /* ... the window lost the focus */
+uint32_t bind_pad(uint32_t inputs);                      /* the buttons these controller inputs (bits PAD_*) press */
+uint32_t bind_pad_inputs(int action);
+int  bind_pad_captured(int input);
+const char *bind_action_name(int action);
+void bind_text(int dev, int action, char *s, size_t n);  /* what it is on */
+void bind_set(int dev, int action, int code);
+void bind_defaults(int dev);
+void bind_capture(int dev); int bind_capturing(void); int bind_captured(void);   /* the Controls screen: wait for a key / input */
+/* rt_pads.c: controllers (SDL2) */
+typedef struct { int source, id; uint64_t key; char name[48]; } pad_info;   /* id: this connection; key: the controller */
+void pads_start(void);
+int  pads_on(void);
+int  pads_list(pad_info *out, int max);
+int  pads_tilt(int source);                              /* -INPUT_TILT_MAX .. INPUT_TILT_MAX */
+void pads_set_player(int source, int player);            /* its light (0-3, -1 none) */
+void pads_rumble(int source, int on);
+const char *pads_input_name(int input);
+/* the trace (RT_INPUT_TRACE: every press from the key to the screen) and its simulated keyboard */
+int  input_trace_on(void);
+void input_trace_down(uint32_t mask, uint64_t t);        /* buttons that went down at time t (rt_now_ns), any thread */
+void input_trace_handed(uint32_t buttons);               /* what the game is given from now on */
+void input_trace_read(void);                             /* the game has read its pads */
+void input_trace_field(void);
+void input_trace_copy(void);
+void input_trace_shown(uint64_t frame);
+void input_sim_start(void);
+int  input_sim_next(uint32_t *mask, int *down, uint64_t *t);
+void input_test_stall(int where);
 /* real Wii Remotes on the PC (rt_plat_win.c: Bluetooth HID; Linux: RT_FAKE_WM for tests).
    Each connected remote has an id (good while it stays connected) and its Bluetooth address
    (0 = unknown). Reports: id byte first. */
 typedef struct { int id; uint64_t addr; } plat_wm_dev;
 int  plat_wm_list(plat_wm_dev *out, int max);              /* the remotes connected now */
 int  plat_wm_read(int id, uint8_t *r, int max);            /* next input report, 0 = none */
+int  plat_wm_source(int id);                               /* its source in rt_input.c (its buttons), -1 = gone */
 void plat_wm_write(int id, const uint8_t *r, int len);     /* output report */
 /* pairing (Options > Controls): looks for remotes in pairing mode (red SYNC button) and pairs
    them with the PC for good - the remote remembers the PC and reconnects with any button */
@@ -146,17 +216,21 @@ int  plat_wm_pair_state(char *msg, int n);                 /* 0 idle, 1 looking,
 int  plat_wm_forget(uint64_t addr);                        /* the PC forgets it (unpair); 1 = done */
 uint64_t plat_wm_pair_last(unsigned *gen);                 /* address of the remote paired last (gen counts pairings) */
 /* rt_remotes.c: the 4 player slots (the game's Wii Remote channels): keyboard, a remote, or none */
-enum { REMOTES_NONE, REMOTES_KEYBOARD, REMOTES_REMOTE, REMOTES_ONLINE };
+enum { REMOTES_NONE, REMOTES_KEYBOARD, REMOTES_REMOTE, REMOTES_ONLINE, REMOTES_PAD };
 void remotes_update(void);
 int  remotes_slot_dev(int slot);                           /* remote device in slot 0-3, -1 = none */
 int  remotes_slot_keyboard(int slot);                      /* the keyboard is this slot's */
 uint32_t remotes_game_buttons(int slot, uint32_t device);  /* slot's buttons for the game (device = its remote's) */
 int  remotes_read(int dev, uint8_t *r, int max);
+uint32_t remotes_dev_buttons(int dev);                     /* a real remote's buttons for this field */
 void remotes_write(int dev, const uint8_t *r, int len);    /* (puts the player lights into LED reports) */
 int  remotes_player_of_slot(int slot);                     /* the game's player 0-3 for it, -1 = not in yet */
 uint8_t remotes_lights_for(int player);                    /* LED pattern, bit 0 = light 1 */
 void remotes_slot_info(int slot, int *kind, uint64_t *addr, int *connected, int *player);
 int  remotes_addr_connected(uint64_t addr);
+const char *remotes_pad_name(uint64_t key);                /* a controller (its key) */
+void remotes_rumble(int slot, int on);                     /* the game rumbles an emulated remote */
+int  session_slot_local(int slot);                         /* online session: which of this PC's players is in that slot (-1: none) */
 int  remotes_unassigned(uint64_t *addrs, int max);         /* connected remotes without a slot */
 int  remotes_choices(int *kinds, uint64_t *addrs, int max);/* none, keyboard, known remotes */
 int  remotes_assign(int slot, int kind, uint64_t addr);    /* (swaps with the slot that had it) */

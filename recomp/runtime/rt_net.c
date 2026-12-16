@@ -221,8 +221,9 @@ static void drop_client(client_t *c, const char *why) {
    and in bits 23-30 the revision of the online game's rules: what goes over the network and how
    the state check is computed (builds before revisions: 0). Two builds of one version whose
    online games would differ refuse each other instead of going out of sync.
-   1: the state check from the pages that changed (rt_state.c rb_mem_hash) */
-#define NET_REV       1u
+   1: the state check from the pages that changed (rt_state.c rb_mem_hash)
+   2: a field's buttons reach the game in that field (rt_input.c input_early), and carry the tilt */
+#define NET_REV       2u
 #define NET_REV_SHIFT 23
 #define NET_REV_MASK  0xFFu
 static uint32_t version_code(const char *v) {
@@ -947,6 +948,7 @@ const char *rt_nand_root(void) {
 }
 const char *rt_session_dir(void) { static char d[1200]; if (!SS.on) return NULL; return session_dir(d, sizeof d); }
 int session_slot_active(int s) { return SS.on && s >= 0 && s < 8 && SS.map_peer[s] >= 0; }
+int session_slot_local(int s) { return SS.on && s >= 0 && s < 8 && SS.map_peer[s] == SS.me ? SS.map_local[s] : -1; }
 uint32_t session_slot_buttons(int s) { return SS.on && s >= 0 && s < 8 ? SS.cur_btn[s] : 0; }
 uint32_t session_rtc(void) { return SS.rtc; }
 void ios_state_loaded(void);

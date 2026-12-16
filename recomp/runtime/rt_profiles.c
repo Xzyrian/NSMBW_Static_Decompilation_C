@@ -158,11 +158,12 @@ int prof_edit(int i, const char *name, const char *pref) {
     snprintf(P[i].pref, sizeof P[i].pref, "%s", pref ? pref : "");
     save(); return i;
 }
-/* the controller in player slot s: its key in the file ("keyboard", "remote:ADDR"; "" none) */
+/* the controller in player slot s: its key in the file ("keyboard", "remote:ADDR", "pad:KEY"; "" none) */
 static void controller_key(int s, char *k, size_t n) {
     int kind, conn, player; uint64_t addr; remotes_slot_info(s, &kind, &addr, &conn, &player);
     if (kind == REMOTES_KEYBOARD || (s == 0 && !conn)) snprintf(k, n, "keyboard");
     else if (kind == REMOTES_REMOTE && addr) snprintf(k, n, "remote:%012llX", (unsigned long long)addr);
+    else if (kind == REMOTES_PAD) snprintf(k, n, "pad:%016llX", (unsigned long long)addr);
     else k[0] = 0;
 }
 int prof_of_controller(int s) {                  /* the profile this slot's controller was last used with (-1) */

@@ -13,7 +13,6 @@ __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 static HWND hwnd;
 static BITMAPINFO bmi;
 static const uint32_t *frame_px; static int frame_w = 640, frame_h = 456;
-static volatile uint32_t buttons;
 static int quit_requested;
 /* typed characters, for text fields (the Online screen's address) */
 static int text_q[64], text_h, text_t;
@@ -22,20 +21,6 @@ int plat_text_char(void) { return text_t != text_h ? text_q[text_t++ % 64] : 0; 
 static HDC gl_dc; static int gl_window;      /* GL renders straight into the game window */
 
 /* (guest thread fibers: rt_state.c) */
-
-/* Wii Remote buttons (core button bits as reported in HID reports) */
-enum { WIIB_LEFT = 0x0001, WIIB_RIGHT = 0x0002, WIIB_DOWN = 0x0004, WIIB_UP = 0x0008, WIIB_PLUS = 0x0010,
-       WIIB_2 = 0x0100, WIIB_1 = 0x0200, WIIB_B = 0x0400, WIIB_A = 0x0800, WIIB_MINUS = 0x1000, WIIB_HOME = 0x8000 };
-static uint32_t key_to_button(WPARAM k) {
-    /* NSMBW holds the remote sideways: d-pad up = left, 2 = jump, 1 = run */
-    switch (k) {
-    case VK_LEFT: return WIIB_UP;  case VK_RIGHT: return WIIB_DOWN; case VK_UP: return WIIB_RIGHT; case VK_DOWN: return WIIB_LEFT;
-    case 'X': return WIIB_2; case 'Z': return WIIB_1; case VK_RETURN: return WIIB_PLUS; case VK_SHIFT: return WIIB_MINUS;
-    case 'C': return 0x10000; /* shake */
-    case 'A': return WIIB_A; case 'S': return WIIB_B; case VK_HOME: case 'H': return WIIB_HOME;
-    }
-    return 0;
-}
 
 /* ---- window modes: fixed-size window (settings window_width/height, fixed_window_size) and
    borderless fullscreen (settings fullscreen; F11 or Alt+Enter toggles, Esc leaves it) ---- */
@@ -77,6 +62,71 @@ static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
     *x = (cw - pw) / 2; *y = (ch - ph) / 2; *w = pw; *h = ph;
 }
 
+/* ------------------------------------------------------------------ the keyboard
+ * Windows' raw input, on a thread of its own (highest priority, it only waits for keys): a key
+ * reaches rt_input.c the moment it goes down or up, with that time, whatever the game thread is
+ * doing. The window's own key messages (WM_KEYDOWN / WM_KEYUP, handled in plat_pump) come with the
+ * game thread's timing: a stall inside Windows' message handling (1.5 s in a user's log,
+ * 2026-12-15) held every key back. They still do F11, Esc and typed text, and take over the
+ * buttons when raw input isn't there (settings.ini raw_input = 0, or it never delivers a key).
+ * Only while the game's window is in front; losing the focus lets go of everything - the key
+ * releases go to another window then. rt_bind.c says what a key does. */
+#define RAW_USAGE_PAGE_GENERIC 1
+#define RAW_USAGE_KEYBOARD     6
+#define VK_NONE_FAKE           0xFF                  /* (raw input: part of an escaped sequence, not a key) */
+#define RAW_MISSING_KEYS       4                     /* key messages with no raw key at all: raw input doesn't work here */
+#define KEY_WAS_DOWN           (1l << 30)            /* WM_KEYDOWN lParam: an auto-repeat */
+static volatile LONG raw_on, raw_keys;               /* raw input does the buttons; keys it has delivered */
+static int msg_keys;
+int plat_window_focused(void) { return hwnd && GetForegroundWindow() == hwnd; }
+static LRESULT CALLBACK raw_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg == WM_INPUT) {
+        RAWINPUT ri; UINT n = sizeof ri;
+        if (GetRawInputData((HRAWINPUT)lp, RID_INPUT, &ri, &n, sizeof ri.header) != (UINT)-1 && ri.header.dwType == RIM_TYPEKEYBOARD && ri.data.keyboard.VKey != VK_NONE_FAKE) {
+            int vk = ri.data.keyboard.VKey, down = !(ri.data.keyboard.Flags & RI_KEY_BREAK);
+            if (!down || (plat_window_focused() && !(GetAsyncKeyState(VK_MENU) & 0x8000))) {   /* (Alt+key: a window command) */
+                InterlockedIncrement(&raw_keys);
+                if (raw_on) bind_key_event(vk, down, rt_now_ns());
+            }
+        }
+    }
+    return DefWindowProcA(h, msg, wp, lp);            /* (WM_INPUT too: it frees the report) */
+}
+static DWORD WINAPI raw_thread(LPVOID unused) {
+    (void)unused;
+    plat_thread_urgent();
+    WNDCLASSA wc = {0};
+    wc.lpfnWndProc = raw_proc; wc.hInstance = GetModuleHandleA(NULL); wc.lpszClassName = "nsmbw_input";
+    RegisterClassA(&wc);
+    HWND w = CreateWindowA("nsmbw_input", "input", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, wc.hInstance, NULL);
+    RAWINPUTDEVICE d = {RAW_USAGE_PAGE_GENERIC, RAW_USAGE_KEYBOARD, RIDEV_INPUTSINK, w};   /* (INPUTSINK: the target isn't the focused window) */
+    if (!w || !RegisterRawInputDevices(&d, 1, sizeof d)) {
+        rt_log("win", "keyboard: no raw input (error %lu) - the window's key messages instead", GetLastError());
+        return 0;
+    }
+    InterlockedExchange(&raw_on, 1);
+    rt_log("win", "keyboard: raw input on its own thread");
+    MSG m;
+    while (GetMessageA(&m, NULL, 0, 0) > 0) DispatchMessageA(&m);
+    return 0;
+}
+static void keyboard_start(void) {
+    bind_load();
+    if (plat_hidden()) return;
+    if (!rt_setting("raw_input", 1)) { rt_log("win", "keyboard: the window's key messages (raw_input = 0)"); return; }
+    CreateThread(NULL, 0, raw_thread, NULL, 0, NULL);
+}
+/* a key message of the window (the game thread) */
+static void key_message(int vk, int down, int repeat) {
+    if (raw_on) {
+        if (!down || repeat || raw_keys || ++msg_keys < RAW_MISSING_KEYS) return;
+        InterlockedExchange(&raw_on, 0);
+        rt_log("win", "keyboard: raw input delivers nothing here - the window's key messages instead");
+    }
+    if (repeat) return;
+    bind_key_event(vk, down, rt_now_ns() - (uint64_t)(GetTickCount() - (DWORD)GetMessageTime()) * 1000000ull);
+}
+
 static void wm_shutdown(void);                          /* (below: the Wii Remotes off) */
 static BOOL WINAPI console_ctrl(DWORD ev);
 static void wm_shutdown_at_exit(void);
@@ -92,8 +142,11 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_KEYDOWN:
         if (wp == VK_F11) { set_fullscreen(!fullscreen); return 0; }
         if (wp == VK_ESCAPE) { if (fullscreen) set_fullscreen(0); return 0; }   /* (Esc no longer quits) */
-        buttons |= key_to_button(wp); return 0;
-    case WM_KEYUP: buttons &= ~key_to_button(wp); return 0;
+        key_message((int)wp, 1, (lp & KEY_WAS_DOWN) != 0); return 0;
+    case WM_KEYUP: key_message((int)wp, 0, 0); return 0;
+    case WM_SYSKEYUP: key_message((int)wp, 0, 0); break;          /* (let go with Alt down) */
+    case WM_KILLFOCUS: bind_keys_release(); return 0;
+    case WM_ACTIVATEAPP: if (!wp) bind_keys_release(); break;
     case WM_ERASEBKGND: if (gl_window) return 1; break;
     case WM_PAINT: {
         PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps);
@@ -466,6 +519,8 @@ void plat_init(void) {
     bmi.bmiHeader.biSize = sizeof bmi.bmiHeader; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32; bmi.bmiHeader.biCompression = BI_RGB;
     timeBeginPeriod(1);
     prof_start();
+    input_trace_on(); input_sim_start();
+    keyboard_start();
     { const char *e = getenv("NSMBW_HANGWATCH"); if (!(e && *e == '0')) CreateThread(NULL, 0, hang_watch, NULL, 0, NULL); }
 }
 
@@ -493,8 +548,16 @@ static void wm_shutdown_at_exit(void) { wm_shutdown(); }
    renderer only posts a repaint and leaves the title to the next pump here.) */
 static volatile int title_pending;
 static void set_title(double fps); static double last_fps;
+/* the simulated keyboard (rt_input.c RT_KEY_SIM): real key messages, posted from its thread's queue */
+static void sim_messages(void) {
+    uint32_t m; int down; uint64_t t;
+    while (input_sim_next(&m, &down, &t)) input_source_change(INPUT_KEYS, m, down, t);
+}
+void plat_thread_urgent(void) { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST); }
+void plat_thread_sleep_us(unsigned us) { Sleep(us >= 1000 ? us / 1000 : 1); }
 int plat_pump(void) {
     MSG m;
+    input_test_stall(1); sim_messages();
     while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageA(&m); }
     if (title_pending) { title_pending = 0; set_title(last_fps); }
     if (quit_requested) plat_quit("window closed");
@@ -562,7 +625,7 @@ int plat_hidden(void) {
 uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testing) */
     static uint64_t t0; static const char *spec; static int init;
     if (!init) { init = 1; t0 = rt_now_ns(); spec = getenv("RT_AUTOPRESS"); }
-    if (!spec) return buttons;
+    if (!spec) return input_buttons(INPUT_KEYS);
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; static int fr = -1; if (fr < 0) fr = getenv("RT_AUTOPRESS_FRAMES") != NULL;
       if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
@@ -574,7 +637,7 @@ uint32_t plat_buttons(void) {             /* (+ RT_AUTOPRESS as on Linux: testin
         if (t >= at && t < at + dur) b |= m;
         if (*p == ',') p++; else break;
     }
-    return plat_hidden() ? b : (b | buttons);
+    return plat_hidden() ? b : (b | input_buttons(INPUT_KEYS));
 }
 
 /* idle: sleep about ns nanoseconds (a high-resolution waitable timer where Windows has one,
@@ -873,7 +936,7 @@ static BOOL (WINAPI *pSetupDiEnumDeviceInterfaces)(HDEVINFO, PSP_DEVINFO_DATA, c
 static BOOL (WINAPI *pSetupDiGetDeviceInterfaceDetailA)(HDEVINFO, PSP_DEVICE_INTERFACE_DATA, PSP_DEVICE_INTERFACE_DETAIL_DATA_A, DWORD, PDWORD, PSP_DEVINFO_DATA);
 static BOOL (WINAPI *pSetupDiDestroyDeviceInfoList)(HDEVINFO);
 
-#define WMDEV 8
+#define WMDEV INPUT_MAX_REMOTES
 #define WMQ 256
 typedef struct {
     int used, id;                    /* used: slot taken (until its threads are done) */
@@ -929,11 +992,13 @@ static DWORD WINAPI dev_reader(LPVOID a) {
             if (!GetOverlappedResult(d->h, &ov, &got, TRUE)) break;
         }
         if (got < 2) continue;
+        input_source_report(INPUT_REMOTE0 + (int)(d - WD), buf, (int)got);   /* (its buttons, the moment they come) */
         EnterCriticalSection(&wm_lock);
         if (d->in_head - d->in_tail < WMQ) { int k = d->in_head++ % WMQ; memcpy(d->in[k], buf, got > 23 ? 23 : got); d->in_n[k] = got > 23 ? 23 : (int)got; }
         LeaveCriticalSection(&wm_lock);
     }
     InterlockedExchange(&d->alive, 0); SetEvent(d->wake);
+    input_source_set(INPUT_REMOTE0 + (int)(d - WD), 0);
     CloseHandle(ov.hEvent);
     dev_release(d);
     return 0;
@@ -1056,6 +1121,14 @@ int plat_wm_read(int id, uint8_t *r, int max) {
     if (d && d->in_head != d->in_tail) { int k = d->in_tail++ % WMQ; n = d->in_n[k] < max ? d->in_n[k] : max; memcpy(r, d->in[k], n); }
     LeaveCriticalSection(&wm_lock);
     return n;
+}
+
+int plat_wm_source(int id) {
+    if (!hid_load()) return -1;
+    EnterCriticalSection(&wm_lock);
+    wmdev_t *d = dev_by_id(id); int s = d && d->alive ? INPUT_REMOTE0 + (int)(d - WD) : -1;
+    LeaveCriticalSection(&wm_lock);
+    return s;
 }
 
 /* ---- pairing (bthprops.cpl) ---- */

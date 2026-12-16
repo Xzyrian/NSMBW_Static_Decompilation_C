@@ -196,6 +196,14 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"net_rollback", 1, "online (host): 1 = rollback (your own buttons act at once, the others' are guessed and corrected), 0 = lockstep"},
     {"net_input_delay", 0, "online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8, -1 = automatic from the pings (0-3: fewer fields run again); lockstep: 0 = automatic from the pings, 1-15"},
     {"net_perf_log", 0, "online: 1 = write where each frame's time goes to online/<game>/net_perf_*.csv (tools/net_perf.py summarizes it)"},
+    /* the keyboard (rt_plat_win.c) */
+    {"raw_input", 1, "Windows: 1 = the keyboard is read on a thread of its own (no press lost or late), 0 = through the window's messages (if a key remapping tool needs it)"},
+    /* controllers (rt_pads.c, docs/CONTROLLERS.md). What keys and buttons do (Options > Controls > Change
+       Buttons) is added as key_... and pad_... when changed */
+    {"controllers", 1, "1 = Xbox, PlayStation, Switch Pro and other controllers (SDL2.dll), 0 = off"},
+    {"controller_deadzone", 45, "how far a controller's stick has to move to count as a direction, in percent (5-95)"},
+    {"controller_rumble", 1, "1 = controllers rumble when the game rumbles the Wii Remote, 0 = off"},
+    {"controller_background", 0, "1 = controllers also work while another window is in front"},
     /* volume (rt_audio.c; Options on the title screen): only what the PC plays, never the game's own state */
     {"volume_master", 100, "master volume, 0-100"},
     {"volume_music", 100, "music volume, 0-100"},
@@ -237,11 +245,13 @@ static void settings_migrate_file(const char *p) {        /* "mod_x = v" -> "x =
     if (changed && (f = fopen(p, "w"))) { fwrite(out, 1, n, f); fclose(f); rt_log("settings", "renamed the old mod_* options in settings.ini"); }
     free(out);
 }
-static char setting_keys[64][64] RT_LOCAL; static int setting_vals[64] RT_LOCAL, nsettings RT_LOCAL, settings_loaded RT_LOCAL;
+#define SETTINGS_MAX 256
+static char setting_keys[SETTINGS_MAX][64] RT_LOCAL; static int setting_vals[SETTINGS_MAX] RT_LOCAL, nsettings RT_LOCAL, settings_loaded RT_LOCAL;
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", NULL};
+                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
+    if (!strncmp(k, "key_", 4) || !strncmp(k, "pad_", 4)) return 1;   /* (what the keys and controller buttons do: rt_bind.c) */
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
 }
@@ -251,7 +261,7 @@ static void settings_take_hosts(void) {
     nsettings = n;
     char p[1300]; snprintf(p, sizeof p, "%s/settings.ini", rt_session_dir());
     FILE *f = fopen(p, "r"); char line[256];
-    while (f && fgets(line, sizeof line, f) && nsettings < 64) {
+    while (f && fgets(line, sizeof line, f) && nsettings < SETTINGS_MAX) {
         char k[64]; int v;
         if (line[0] == ';' || line[0] == '#') continue;
         if (sscanf(line, " %63[A-Za-z0-9_] = %d", k, &v) == 2 && !setting_is_local(k)) { snprintf(setting_keys[nsettings], 64, "%s", k); setting_vals[nsettings++] = v; }
@@ -275,7 +285,7 @@ int rt_setting(const char *key, int def) {
             f = fopen(p, "r");
         }
         char line[256];
-        while (f && fgets(line, sizeof line, f) && nsettings < 64) {
+        while (f && fgets(line, sizeof line, f) && nsettings < SETTINGS_MAX) {
             char k[64]; int v;
             if (line[0] == ';' || line[0] == '#' || !strncmp(line, "RT_", 3) || !strncmp(line, "NSMBW_", 6)) continue;   /* (switches: settings_env) */
             if (sscanf(line, " %63[A-Za-z0-9_] = %d", k, &v) == 2) { snprintf(setting_keys[nsettings], 64, "%s", k); setting_vals[nsettings++] = v; }
@@ -301,7 +311,7 @@ void rt_setting_set(const char *key, int val) {
     rt_setting(key, 0);
     int found = 0;
     for (int i = 0; i < nsettings; i++) if (!strcmp(setting_keys[i], key)) { setting_vals[i] = val; found = 1; }
-    if (!found && nsettings < 64) { snprintf(setting_keys[nsettings], 64, "%s", key); setting_vals[nsettings++] = val; }
+    if (!found && nsettings < SETTINGS_MAX) { snprintf(setting_keys[nsettings], 64, "%s", key); setting_vals[nsettings++] = val; }
     char p[1200]; snprintf(p, sizeof p, "%s/settings.ini", g_root);
     if (session_on() && !setting_is_local(key)) snprintf(p, sizeof p, "%s/settings.ini", rt_session_dir());   /* (the session's own copy) */
     FILE *f = fopen(p, "r"); char *out = NULL; size_t n = 0, cap = 0; int written = 0;
@@ -1250,6 +1260,7 @@ int main(int argc, char **argv) {
     plat_init();
     for (int i = 0; i < settings_env_n; i++) rt_log("settings", "%s (from settings.ini)", settings_env_seen[i]);
     update_install_pending();                      /* (an update downloaded last time: before anything opens its files) */
+    pads_start();                                  /* (after the update: it may have brought a new SDL2.dll) */
     update_begin();
     load_dol();
     if (disc_init()) rt_fatal("cannot open disc files in %s", g_disc);
