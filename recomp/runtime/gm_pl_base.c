@@ -703,7 +703,7 @@ static void pb_ctor(GM_CTX) {
     gm_set_u32(R(30) + PL_MDL_MNG, R(31));
     R(5) = gm_u32(SND_AUDIO_MGR_P);
     R(5) = gm_u32(R(5) + 1468);
-    BL(0x80046250u, __ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer_80197300);
+    BL(0x80046250u, hle___ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer);
     LFS(1, F_ONE);
     R(3) = LIS(SO_PLY_VT_BASE);
     LFS(0, F_ZERO);
@@ -856,7 +856,7 @@ static void pb_sndObj_dtor_a(GM_CTX) {
     BL(0x8004652Cu, __destroy_arr_802DCA98);
     R(3) = R(30);
     R(4) = 0;
-    BL(0x80046538u, __dt__15NMSndObjectBaseFv_80197380);
+    BL(0x80046538u, hle___dt__15NMSndObjectBaseFv);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     if (!CR_BIT(ctx, 1)) {
         R(3) = R(30);
@@ -887,7 +887,7 @@ static void pb_sndObj_dtor_b(GM_CTX) {
         BL(0x800465B4u, __destroy_arr_802DCA98);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x800465C0u, __dt__15NMSndObjectBaseFv_80197380);
+        BL(0x800465C0u, hle___dt__15NMSndObjectBaseFv);
     }
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     if (!CR_BIT(ctx, 1)) {
@@ -919,7 +919,7 @@ static void pb_sndObj_dtor_c(GM_CTX) {
         BL(0x80046638u, __destroy_arr_802DCA98);
         R(3) = R(30);
         R(4) = 0;
-        BL(0x80046644u, __dt__15NMSndObjectBaseFv_80197380);
+        BL(0x80046644u, hle___dt__15NMSndObjectBaseFv);
     }
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     if (!CR_BIT(ctx, 1)) {
@@ -1065,7 +1065,7 @@ static void pb_dtor(GM_CTX) {
         BL(0x800468A0u, __destroy_arr_802DCA98);
         R(3) = R(29);
         R(4) = 0;
-        BL(0x800468ACu, __dt__15NMSndObjectBaseFv_80197380);
+        BL(0x800468ACu, hle___dt__15NMSndObjectBaseFv);
     }
     ADDIC(29, R(30), 0xCC0u);
     CR0(ctx, R(29));
@@ -1310,7 +1310,7 @@ static void pb_execute(GM_CTX) {
         R(4) = R(28) + (PL_SND_OBJ + 100);
         R(5) = R(28) + (PL_SND_OBJ + 164);
         R(6) = 0;
-        BL(0x80046C88u, fn_8019ee20__9Snd2DCalcFRfRQ34nw4r4math4VEC2Ul_8019ECE0);
+        BL(0x80046C88u, hle_fn_8019ee20__9Snd2DCalcFRfRQ34nw4r4math4VEC2Ul);
         NV_R(30, R(28));
         NV_R(31, 0);
         for (;;) {
@@ -1327,7 +1327,7 @@ static void pb_execute(GM_CTX) {
                     } else {
                         R(4) = gm_u32(R(4) + 156);
                     }
-                    BL(0x80046CB8u, get3DCtrlFlag__11SndAudioMgrFUl_80196660);
+                    BL(0x80046CB8u, hle_get3DCtrlFlag__11SndAudioMgrFUl);
                     NV_R(29, ~(R(3) | R(3)));
                     R(0) = R(29) & 0x1u;
                     CR0(ctx, R(0));
@@ -1444,7 +1444,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
         R(4) = R(28) + 100;
         R(5) = R(28) + 164;
         R(6) = 0;
-        BL(0x80046E5Cu, fn_8019ee20__9Snd2DCalcFRfRQ34nw4r4math4VEC2Ul_8019ECE0);
+        BL(0x80046E5Cu, hle_fn_8019ee20__9Snd2DCalcFRfRQ34nw4r4math4VEC2Ul);
         NV_R(30, R(28));
         NV_R(31, 0);
         for (;;) {
@@ -1461,7 +1461,7 @@ static void pb_sndObj_calcPos(GM_CTX) {
                     } else {
                         R(4) = gm_u32(R(4) + 156);
                     }
-                    BL(0x80046E8Cu, get3DCtrlFlag__11SndAudioMgrFUl_80196660);
+                    BL(0x80046E8Cu, hle_get3DCtrlFlag__11SndAudioMgrFUl);
                     NV_R(29, ~(R(3) | R(3)));
                     R(0) = R(29) & 0x1u;
                     CR0(ctx, R(0));
@@ -1921,7 +1921,7 @@ static void pb_finalizeState_Jump(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_SND_OBJ;
-        BL(0x80047A34u, stopPlyJumpSound__11SndObjctPlyFv_8019ABB0);
+        BL(0x80047A34u, hle_stopPlyJumpSound__11SndObjctPlyFv);
     }
     R(3) = R(31);
     R(4) = STATUS_JUMP;
@@ -1978,7 +1978,7 @@ static void pb_executeState_Jump(GM_CTX) {
                 CR0(ctx, R(0)),
                 !CR_BIT(ctx, 2))) {
             R(3) = R(31) + PL_SND_OBJ;
-            BL(0x80047B20u, stopPlyJumpSound__11SndObjctPlyFv_8019ABB0);
+            BL(0x80047B20u, hle_stopPlyJumpSound__11SndObjctPlyFv);
             R(3) = R(31);
             R(4) = STATUS_A5;
             BL(0x80047B2Cu, hle_clearFlag__10daPlBase_cFi);
@@ -15535,7 +15535,7 @@ static void pb_holdPlayerVoice(GM_CTX) {
     R(4) = R(31);
     R(3) = R(30) + PL_SND_OBJ;
     R(5) = 0;
-    BL(0x800580ECu, fn_8019ABB0__11SndObjctPlyFUli_8019AA70);
+    BL(0x800580ECu, hle_fn_8019ABB0__11SndObjctPlyFUli);
 }
 
 /* 0x80058170: void daPlBase_c::setItemCompleteVoice() (the name by its place in NSMBW-Decomp's source) */
@@ -16056,7 +16056,7 @@ static void pb_sndObj_startSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x800589C8u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x800589C8u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }
@@ -16122,7 +16122,7 @@ static void pb_sndObj_startSoundVar(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = R(30);
-        BL(0x80058AB8u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80058AB8u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = gm_u32(SND_AUDIO_MGR_P);
         R(4) = R(28);
         R(3) = gm_u32(R(3) + 256);
@@ -16211,12 +16211,12 @@ static void pb_sndObj_startSoundPos(GM_CTX) {
         R(3) = gm_u32(SND_AUDIO_MGR_P);
         R(4) = R(31);
         R(5) = R(29);
-        BL(0x80058BD4u, setSoundPosition__11SndAudioMgrFPQ34nw4r3snd11SoundHandleRCQ34nw4r4math4VEC2_80196190);
+        BL(0x80058BD4u, hle_setSoundPosition__11SndAudioMgrFPQ34nw4r3snd11SoundHandleRCQ34nw4r4math4VEC2);
         R(3) = R(27);
         R(4) = R(31);
         R(5) = R(28);
         R(6) = R(30);
-        BL(0x80058BE8u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80058BE8u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         R(11) = sp + 32;
         return;
@@ -16316,7 +16316,7 @@ static void pb_sndObj_holdSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x80058D28u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80058D28u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }
@@ -16420,7 +16420,7 @@ static void pb_sndObj_holdSoundVar(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = R(31);
-        BL(0x80058E78u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80058E78u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = gm_u32(SND_AUDIO_MGR_P);
         R(4) = R(29);
         R(3) = gm_u32(R(3) + 256);
@@ -16547,12 +16547,12 @@ static void pb_sndObj_holdSoundPos(GM_CTX) {
         R(3) = gm_u32(SND_AUDIO_MGR_P);
         R(4) = R(27);
         R(5) = R(30);
-        BL(0x80058FF4u, setSoundPosition__11SndAudioMgrFPQ34nw4r3snd11SoundHandleRCQ34nw4r4math4VEC2_80196190);
+        BL(0x80058FF4u, hle_setSoundPosition__11SndAudioMgrFPQ34nw4r3snd11SoundHandleRCQ34nw4r4math4VEC2);
         R(3) = R(28);
         R(4) = R(27);
         R(5) = R(29);
         R(6) = R(31);
-        BL(0x80059008u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x80059008u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(27);
         R(11) = sp + 32;
         return;
@@ -16614,7 +16614,7 @@ static void pb_sndObj_prepareSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = R(30);
-        BL(0x800590E8u, sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl_80197400);
+        BL(0x800590E8u, hle_sendRemote__15NMSndObjectBaseFPQ34nw4r3snd11SoundHandleUlUl);
         R(3) = R(31);
         return;
     }

@@ -897,7 +897,7 @@ static void pb_startPlayerVoice(GM_CTX, gptr self) {
     BL(0x80058074u, hle_fn_80057E00);
     if (CMPS(R(3), 0) != 0) return;
     R(4) = R(31); R(3) = self + PL_SND_OBJ; R(5) = 0;
-    BL(0x8005808Cu, fn_8019AAB0__11SndObjctPlyFUli_8019A970);
+    BL(0x8005808Cu, hle_fn_8019AAB0__11SndObjctPlyFUli);
 }
 /* startFootSoundPlayer(id): with |mSpeedF| */
 static void pb_startFootSoundPlayer(GM_CTX, gptr self) {
@@ -908,7 +908,7 @@ static void pb_startFootSoundPlayer(GM_CTX, gptr self) {
     LDF(0, self + PL_SPEED_F);
     R(4) = R(31); R(3) = self + PL_SND_OBJ; R(5) = 0;
     ctx->f[0].u &= ~0x8000000000000000ull; ctx->f[1].d = frsp(F(0));
-    BL(0x80058158u, startFootSound__11SndObjctPlyFUlfUl_8019A6D0);
+    BL(0x80058158u, hle_startFootSound__11SndObjctPlyFUlfUl);
 }
 /* NMSndObject<4>::SoundHandlePrm: the constructor / destructor __construct_array runs for the
    sound object's six handles (a SoundHandle and a float 1.0f) */
@@ -1102,10 +1102,10 @@ PB_VOID(PlayPlayerSound, PB_MEM)                { pb_sound(GM_PASS, SELF, 0x8005
 PB_VOID(fn_80057F60, PB_MEM)                    { pb_sound(GM_PASS, SELF, 0x80057F60u, 0x80057F84u, SO_HOLD_SOUND, 0x80057FA8u); }
 PB_VOID(fn_80058050, PB_MEM)                    { pb_startPlayerVoice(GM_PASS, SELF); }
 PB_VOID(fn_80058110, PB_MEM)                    { pb_startFootSoundPlayer(GM_PASS, SELF); }
-PB_INT (fn_80057ED0, SELF, 0x100)               { startSound__11SndObjctPlyFUlUl_80199FB0(ctx, base); }
-PB_INT (fn_80057F50, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); startSound__11SndObjctPlyFUlsUl_8019A1F0(ctx, base); }
-PB_INT (fn_80057FC0, SELF, 0x100)               { holdSound__11SndObjctPlyFUlUl_8019A0A0(ctx, base); }
-PB_INT (fn_80058040, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); holdSound__11SndObjctPlyFUlsUl_8019A310(ctx, base); }
+PB_INT (fn_80057ED0, SELF, 0x100)               { hle_startSound__11SndObjctPlyFUlUl(ctx, base); }
+PB_INT (fn_80057F50, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); hle_startSound__11SndObjctPlyFUlsUl(ctx, base); }
+PB_INT (fn_80057FC0, SELF, 0x100)               { hle_holdSound__11SndObjctPlyFUlUl(ctx, base); }
+PB_INT (fn_80058040, SELF, 0x100)               { R(5) = (uint32_t)(int16_t)R(5); hle_holdSound__11SndObjctPlyFUlsUl(ctx, base); }
 PB_VOID(fn_80046470, SELF, 8)                   { pb_soundHandlePrm_ct(GM_PASS, SELF); }
 PB_INT (fn_80046490, SELF, 8)                   { pb_soundHandlePrm_dt(GM_PASS, SELF, A(1)); }
 

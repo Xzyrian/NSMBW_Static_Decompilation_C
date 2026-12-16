@@ -4012,7 +4012,7 @@ static void sw_create(GM_CTX) {
     BL(0x80927724u, hle_fn_80103E40);
     R(3) = 0x80430000u;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80927730u, somethingAboutSound__FPv_8019C9F0);
+    BL(0x80927730u, hle_somethingAboutSound__FPv);
     BL(0x80927734u, hle_fn_80060EF0);
     R(3) = 1;
     BL(0x8092773Cu, VIEnableDimming_801BE2F0);
@@ -5798,7 +5798,7 @@ static void ws_executeState_OnStageWait(GM_CTX) {
     R(0) = R(0) | 0x1u;
     gm_set_u8(R(4) + 187, (uint8_t)R(0));
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80929540u, fn_8019C9E0);
+    BL(0x80929540u, hle_fn_8019C9E0);
     R(3) = R(31);
     BL(0x80929548u, hle_fn_2_1BB750);
     NV_R(27, gm_u32(R(31) + 636));
@@ -6372,7 +6372,7 @@ static void ws_executeState_IslandMove(GM_CTX) {
         R(4) = 1632;
         R(3) = gm_u32(R(3) - 23416);
         R(5) = 1;
-        BL(0x80929EA4u, fn_801953A0);
+        BL(0x80929EA4u, hle_fn_801953A0);
     }
     R(4) = R(31);
     R(5) = 0;
@@ -6561,7 +6561,7 @@ static void ws_initializeState_ExitAnimeEndWait(GM_CTX) {
     R(4) = 0x80430000u;
     NV_R(31, R(3));
     R(3) = gm_u32(SNDSCENEMGR_P);
-    BL(0x8092A140u, somethingAboutSound__FPv_8019C9F0);
+    BL(0x8092A140u, hle_somethingAboutSound__FPv);
     R(3) = R(31) + WS_LAYOUT;
     R(4) = 1;
     R(5) = 0;
@@ -9973,7 +9973,7 @@ static void wc_2d630(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 6;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x8092D99Cu, fn_8019CA00);
+    BL(0x8092D99Cu, hle_fn_8019CA00);
     R(11) = sp + 128;
     R(3) = 1;
 }
@@ -11925,7 +11925,7 @@ static void cs_executeState_KeyWait(GM_CTX) {
         R(3) = 0x80430000u;
         R(4) = 1;
         R(3) = gm_u32(R(3) - 23384);
-        BL(0x8092F9B8u, fn_8019CA00);
+        BL(0x8092F9B8u, hle_fn_8019CA00);
         R(12) = gm_u32(R(30) + CS_STATE);
         R(3) = R(30) + CS_STATE;
         R(4) = R(31) + 608;
@@ -11964,7 +11964,7 @@ static void cs_executeState_KeyWait(GM_CTX) {
         R(3) = 0x80430000u;
         R(4) = 2;
         R(3) = gm_u32(R(3) - 23384);
-        BL(0x8092FA4Cu, fn_8019CA00);
+        BL(0x8092FA4Cu, hle_fn_8019CA00);
         R(3) = R(30);
         BL(0x8092FA54u, hle_fn_2_1C39D0);
         R(3) = R(30);

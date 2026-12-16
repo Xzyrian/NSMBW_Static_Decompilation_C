@@ -1044,7 +1044,7 @@ static uint32_t gd_settleTime(GM_CTX, gptr self) {
     }
     R(3) = R(5); R(4) = (uint32_t)(int16_t)R(6); BL(0x80158CB4u, hle_fn_800E3910);   /* (the timer set) */
     R(0) = gm_u32(INFO_FLAGS) & 0x40; CR0(ctx, R(0));
-    if (R(0) == 0) { R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = SE_COUNT; R(5) = 1; BL(0x80158CD0u, fn_801953A0); }
+    if (R(0) == 0) { R(3) = gm_u32(SND_AUDIO_MGR_P); R(4) = SE_COUNT; R(5) = 1; BL(0x80158CD0u, hle_fn_801953A0); }
     R(3) = R(31); R(4) = (uint32_t)-1; BL(0x80158CDCu, hle_addScore__9daPyMng_cFii);
     R(3) = 0; return R(3);
 }
@@ -1076,7 +1076,7 @@ static uint32_t gd_settleAlt(GM_CTX, gptr self) {
         if ((int32_t)R(29) < 0) NV_R(29, 0);
     }
     gm_set_u32(CREDIT_COINS, R(29)); R(4) = SE_COUNT; R(3) = gm_u32(SND_AUDIO_MGR_P); R(5) = 1;
-    BL(0x80158DECu, fn_801953A0);
+    BL(0x80158DECu, hle_fn_801953A0);
     R(3) = 0; return R(3);
 }
 static void gd_execGoalSettleUp(GM_CTX, gptr self) {

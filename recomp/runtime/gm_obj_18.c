@@ -1419,7 +1419,7 @@ static void wc_effect_cc90(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 672;
     R(6) = 0;
-    BL(0x808BCDA0u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x808BCDA0u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     NV_R(28, gm_u8(R(31) + 1700));
     NV_R(30, 0);
     NV_R(29, 0);
@@ -1698,7 +1698,7 @@ static void wc_initializeState_CannonUp(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 669;
     R(6) = 0;
-    BL(0x808BD23Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x808BD23Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x808BD250: daWarpCannon_c::finalizeState_CannonUp (its StateID's, sinit) */
@@ -1791,7 +1791,7 @@ static void wc_initializeState_BodyRoll(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 670;
     R(6) = 0;
-    BL(0x808BD3CCu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x808BD3CCu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x808BD3E0: daWarpCannon_c::finalizeState_BodyRoll (its StateID's, sinit) */
@@ -1893,7 +1893,7 @@ static void wc_initializeState_GunUp(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 671;
     R(6) = 0;
-    BL(0x808BD59Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x808BD59Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x808BD5B0: daWarpCannon_c::finalizeState_GunUp (its StateID's, sinit) */
@@ -7809,7 +7809,7 @@ static void wir_c46f0(GM_CTX) {
             R(6) = R(31);
             R(5) = sp + 8;
             R(4) = 679;
-            BL(0x808C479Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+            BL(0x808C479Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         }
         R(3) = 1;
     } else {
@@ -7837,7 +7837,7 @@ static void wir_playSound_47d0(GM_CTX) {
     R(6) = R(31);
     R(5) = sp + 8;
     R(4) = 678;
-    BL(0x808C482Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x808C482Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x808C4850: not read further (by use): calls fn_800B3980; fields + 1597 */
@@ -8133,7 +8133,7 @@ static void wir_executeState_Move(GM_CTX) {
                 R(5) = sp + 24;
                 R(4) = 757;
                 R(6) = 0;
-                BL(0x808C4C14u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                BL(0x808C4C14u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
             }
             R(3) = gm_u32(R(30) + 1568);
             R(0) = (int16_t)ld16(base, (R(30) + 1556));
@@ -8155,7 +8155,7 @@ static void wir_executeState_Move(GM_CTX) {
             R(6) = sp + 16;
             R(4) = 756;
             R(8) = 0;
-            BL(0x808C4C68u, fn_801995A0);
+            BL(0x808C4C68u, hle_fn_801995A0);
             skip_12 = 1;
         }
         if (!skip_12) {
@@ -8391,7 +8391,7 @@ static void w2p_ctor(GM_CTX) {
     R(5) = gm_u32(SND_AUDIO_MGR_P);
     R(3) = R(29);
     R(5) = gm_u32(R(5) + 1468);
-    BL(0x808C51ECu, __ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer_80197300);
+    BL(0x808C51ECu, hle___ct__15NMSndObjectBaseFQ215NMSndObjectBase8OBJ_TYPERQ34nw4r3snd18SoundArchivePlayer);
     R(4) = 0x80940000u;
     R(3) = 0x80940000u;
     LFS(1, F_1_C0E8);
@@ -8450,7 +8450,7 @@ static void w2p_stateIf1420_dtor(GM_CTX) {
             BL(0x808C5304u, __destroy_arr_802DCA98);
             R(3) = R(30);
             R(4) = 0;
-            BL(0x808C5310u, __dt__15NMSndObjectBaseFv_80197380);
+            BL(0x808C5310u, hle___dt__15NMSndObjectBaseFv);
         }
     }
     if (CMPS(R(31), 0) > 0) {
@@ -8480,7 +8480,7 @@ static void w2p_stateIf13E0_dtor(GM_CTX) {
                 BL(0x808C5388u, __destroy_arr_802DCA98);
                 R(3) = R(30);
                 R(4) = 0;
-                BL(0x808C5394u, __dt__15NMSndObjectBaseFv_80197380);
+                BL(0x808C5394u, hle___dt__15NMSndObjectBaseFv);
             }
         }
     }
@@ -8596,7 +8596,7 @@ static void w2p_dtor(GM_CTX) {
                     BL(0x808C5578u, __destroy_arr_802DCA98);
                     R(3) = R(31);
                     R(4) = 0;
-                    BL(0x808C5584u, __dt__15NMSndObjectBaseFv_80197380);
+                    BL(0x808C5584u, hle___dt__15NMSndObjectBaseFv);
                 }
             }
         }
@@ -8985,7 +8985,7 @@ static void w2p_playSound_5a60(GM_CTX) {
         R(3) = R(28) + 360;
         R(5) = sp + 16;
         R(6) = 0;
-        BL(0x808C5BC4u, startSound__11SndObjctPlyFUlRCQ34nw4r4math4VEC2Ul_8019A490);
+        BL(0x808C5BC4u, hle_startSound__11SndObjctPlyFUlRCQ34nw4r4math4VEC2Ul);
     }
     R(3) = sp + 8;
     R(4) = sp + 24;
@@ -8994,7 +8994,7 @@ static void w2p_playSound_5a60(GM_CTX) {
     R(3) = R(28) + 360;
     R(5) = sp + 8;
     R(6) = 0;
-    BL(0x808C5BE4u, startSound__11SndObjctPlyFUlRCQ34nw4r4math4VEC2Ul_8019A490);
+    BL(0x808C5BE4u, hle_startSound__11SndObjctPlyFUlRCQ34nw4r4math4VEC2Ul);
     R(11) = sp + 80;
 }
 
@@ -10362,24 +10362,24 @@ static void w2p_GetActorType(GM_CTX) {
 
 /* 0x808C70F0: a tail call to holdSound__11SndObjctPlyFUlUl (no StateID or vtable here refers to it) (by use) */
 static void w2p_thunk_c70f0(GM_CTX) {
-    holdSound__11SndObjctPlyFUlUl_8019A0A0(ctx, base); return;
+    hle_holdSound__11SndObjctPlyFUlUl(ctx, base); return;
 }
 
 /* 0x808C7100: probably a sound at a position (startSound / holdSound); calls holdSound__11SndObjctPlyFUlsUl (by use) */
 static void w2p_playSound_7100(GM_CTX) {
     R(5) = (int16_t)R(5);
-    holdSound__11SndObjctPlyFUlsUl_8019A310(ctx, base); return;
+    hle_holdSound__11SndObjctPlyFUlsUl(ctx, base); return;
 }
 
 /* 0x808C7110: a tail call to startSound__11SndObjctPlyFUlUl (no StateID or vtable here refers to it) (by use) */
 static void w2p_thunk_c7110(GM_CTX) {
-    startSound__11SndObjctPlyFUlUl_80199FB0(ctx, base); return;
+    hle_startSound__11SndObjctPlyFUlUl(ctx, base); return;
 }
 
 /* 0x808C7120: probably a sound at a position (startSound / holdSound); calls startSound__11SndObjctPlyFUlsUl (by use) */
 static void w2p_playSound_7120(GM_CTX) {
     R(5) = (int16_t)R(5);
-    startSound__11SndObjctPlyFUlsUl_8019A1F0(ctx, base); return;
+    hle_startSound__11SndObjctPlyFUlsUl(ctx, base); return;
 }
 
 /* 0x808C7130: da2DPlayer_c::yoganSplashEffect (vtable 0x809812F0 + 0xCC) */

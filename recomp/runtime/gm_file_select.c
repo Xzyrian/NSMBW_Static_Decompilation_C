@@ -8583,7 +8583,7 @@ static void fs_initializeState_NowCopyOrDeleteDispWait(GM_CTX) {
     R(4) = 1;
     gm_set_u32(R(5) + 536, R(0));
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x80785ABCu, fn_8019CA00);
+    BL(0x80785ABCu, hle_fn_8019CA00);
 }
 
 /* 0x80785AE0: dFileSelect_c::executeState_NowCopyOrDeleteDispWait (its StateID's, sinit) */
@@ -8594,7 +8594,7 @@ static void fs_executeState_NowCopyOrDeleteDispWait(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(SND_AUDIO_MGR_P);
     R(4) = 162;
-    BL(0x80785B08u, fn_801953A0);
+    BL(0x80785B08u, hle_fn_801953A0);
     R(4) = gm_u32(R(31) + 708);
     R(3) = 0x80430000u;
     R(0) = R(4) - 1;

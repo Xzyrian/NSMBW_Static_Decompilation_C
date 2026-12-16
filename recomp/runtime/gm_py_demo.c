@@ -302,7 +302,7 @@ static void dm_stopBgmGoalDemo(GM_CTX, gptr self) {
     if (CMPS(R(0), 0) != 0) return;
     R(0) = 1; gm_set_u8(self + DM_BGM_STOPPED, 1);
     R(4) = 1; R(3) = gm_u32(SND_SCENE_MGR_P);
-    fn_8019be60__11SndSceneMgrFi_8019BD20(ctx, base);   /* (a tail call) */
+    hle_fn_8019be60__11SndSceneMgrFi(ctx, base);   /* (a tail call) */
 }
 /* getPoleBelowPlayer(player): the one before it on the list, -1 */
 static uint32_t dm_getPoleBelowPlayer(GM_CTX, gptr self, uint32_t plr) {
@@ -503,7 +503,7 @@ static void dm_goalWalk(GM_CTX, gptr self) {
             R(0) = gm_u8(self + DM_FW_ON);
             int fw = CMPS(R(0), 0) != 0;
             R(3) = gm_u32(SND_SCENE_MGR_P); R(4) = fw ? 1 : 0;
-            BL(fw ? 0x8005BE84u : 0x8005BE94u, fn_8019C1E0);   /* (the goal's music ending, with fireworks or not) */
+            BL(fw ? 0x8005BE84u : 0x8005BE94u, hle_fn_8019C1E0);   /* (the goal's music ending, with fireworks or not) */
             R(3) = gm_u32(R(31) + DM_FRAMES); R(0) = R(3) + 1; gm_set_u32(R(31) + DM_FRAMES, R(0));
         }
     }
@@ -640,7 +640,7 @@ static void dm_shootFirework(GM_CTX, gptr self) {
         NV_R(31, gm_u32(SND_MAP_P)); R(3) = sp + 16; R(4) = sp + 24;
         BL(0x8005C37Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
         R(3) = R(31); R(5) = sp + 16; R(4) = SE_FIREWORK_BIG; R(6) = 0;
-        BL(0x8005C390u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x8005C390u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         return;
     }
     R(3) = 6; BL(0x8005C39Cu, hle_rndInt__8dGameComFUl);
@@ -652,7 +652,7 @@ static void dm_shootFirework(GM_CTX, gptr self) {
     NV_R(31, gm_u32(SND_MAP_P)); R(3) = sp + 8; R(4) = sp + 24;
     BL(0x8005C3E0u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(31); R(5) = sp + 8; R(4) = SE_FIREWORK; R(6) = 0;
-    BL(0x8005C3F4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x8005C3F4u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 /* the course clear's scenes: the world map, (a castle / the 3-4 ghost house... first time: the
    cutscene) */

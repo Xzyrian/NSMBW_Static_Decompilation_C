@@ -1192,7 +1192,7 @@ static void wr_initializeState_Move(GM_CTX) {
         R(5) = sp + 16;
         R(4) = 754;
         R(6) = 0;
-        BL(0x80ACB100u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x80ACB100u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     } else {
         R(4) = 0x80430000u;
         R(3) = sp + 8;
@@ -1203,7 +1203,7 @@ static void wr_initializeState_Move(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 753;
         R(6) = 0;
-        BL(0x80ACB12Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x80ACB12Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
 }
 
@@ -1376,7 +1376,7 @@ static void wr_executeState_Move(GM_CTX) {
             R(5) = sp + 8;
             R(4) = 755;
             R(6) = 0;
-            BL(0x80ACB3BCu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+            BL(0x80ACB3BCu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         }
         R(12) = gm_u32(R(31) + FB_VTABLE);
         R(4) = 0x80B20000u;
@@ -2297,7 +2297,7 @@ static void wb_result(GM_CTX) {
                 R(5) = sp + 8;
                 R(4) = 639;
                 R(7) = 0;
-                BL(0x80ACC43Cu, YetAnotherSoundPlayer_80198FC0);
+                BL(0x80ACC43Cu, hle_YetAnotherSoundPlayer);
                 R(3) = 0x80430000u;
                 R(5) = R(27);
                 R(3) = gm_u32(EFF_ACTOR_MNG_P);
@@ -2372,7 +2372,7 @@ static void wb_land(GM_CTX) {
                     R(5) = sp + 16;
                     R(4) = 640;
                     R(7) = 0;
-                    BL(0x80ACC574u, YetAnotherSoundPlayer_80198FC0);
+                    BL(0x80ACC574u, hle_YetAnotherSoundPlayer);
                 } else {
                     R(0) = gm_u32(R(31) + 1840);
                     R(3) = 0x80430000u;
@@ -2386,7 +2386,7 @@ static void wb_land(GM_CTX) {
                     R(5) = sp + 8;
                     R(4) = 638;
                     R(7) = 0;
-                    BL(0x80ACC5ACu, YetAnotherSoundPlayer_80198FC0);
+                    BL(0x80ACC5ACu, hle_YetAnotherSoundPlayer);
                 }
             }
         } else {

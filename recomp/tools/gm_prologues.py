@@ -54,7 +54,9 @@ RANGES = [(0x80228000, 0x802DC000),
           # (stage 6: dol-en-base-1, the enemy base classes 1/3 - gm_en_base_1.c)
           (0x8001CBB0, 0x800281C0),
           # (stage 6: dol-lib, EAD's libraries - gm_ead_lib.c)
-          (0x8015F130, 0x80171400)]
+          (0x8015F130, 0x80171400),
+          # (stage 6: dol-sound, the game's sound - gm_snd.c)
+          (0x80194950, 0x8019F0B0)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

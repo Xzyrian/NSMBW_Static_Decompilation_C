@@ -880,7 +880,7 @@ static void ebcl_playSound_7470(GM_CTX) {
             R(5) = sp + 8;
             R(4) = 1418;
             R(6) = 0;
-            BL(0x80B27570u, startSound__11SndObjctEmyFUlRCQ34nw4r4math4VEC2Ul_80197BF0);
+            BL(0x80B27570u, hle_startSound__11SndObjctEmyFUlRCQ34nw4r4math4VEC2Ul);
             R(0) = 1;
             gm_set_u8(R(26) + 4536, (uint8_t)R(0));
         }
@@ -2527,7 +2527,7 @@ static void ebcl_executeState_GoUpToAirship(GM_CTX) {
                 R(5) = sp + 8;
                 R(4) = 1419;
                 R(6) = 0;
-                BL(0x80B292B0u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                BL(0x80B292B0u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
                 R(3) = gm_u32(R(31) + 4520);
                 LFS(0, R(30) + 24);
                 STFS(R(3) + 176, 31);
@@ -2745,7 +2745,7 @@ static void ebcl_playSound_9520(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 1417;
     R(6) = 0;
-    BL(0x80B295BCu, startSound__11SndObjctEmyFUlRCQ34nw4r4math4VEC2Ul_80197BF0);
+    BL(0x80B295BCu, hle_startSound__11SndObjctEmyFUlRCQ34nw4r4math4VEC2Ul);
     LFS(0, R(27) + 4528);
     R(0) = 1;
     STFS(R(27) + 4524, 0);
@@ -4717,7 +4717,7 @@ static void ebcm_setAnim_b7a0(GM_CTX) {
     R(5) = sp + 16;
     R(4) = 1396;
     R(6) = 0;
-    BL(0x80B2B8FCu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x80B2B8FCu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x80B2B920: (empty; no StateID or vtable here refers to it) (by use) */
@@ -5968,7 +5968,7 @@ static void ebcm_playSound_cd90(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 1404;
     R(6) = 0;
-    BL(0x80B2CDE0u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x80B2CDE0u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(3) = gm_u32(R(30) + AC_PROPERTIES);
     R(0) = 1;
     gm_set_u32(R(30) + 864, R(0));
@@ -7691,7 +7691,7 @@ static void ebcr_2ed40(GM_CTX) {
     R(4) = 1324;
     NV_R(31, R(3));
     R(3) = R(3) + 1348;
-    BL(0x80B2ED60u, fn_80197E30);
+    BL(0x80B2ED60u, hle_fn_80197E30);
     R(3) = R(31);
     BL(0x80B2ED68u, fn_800A9EC0);
 }
@@ -7702,7 +7702,7 @@ static void ebcr_2ed80(GM_CTX) {
     R(4) = 1324;
     NV_R(31, R(3));
     R(3) = R(3) + 1348;
-    BL(0x80B2EDA0u, fn_80197E30);
+    BL(0x80B2EDA0u, hle_fn_80197E30);
     R(3) = R(31);
     BL(0x80B2EDA8u, fn_800A9F70);
 }
@@ -11059,7 +11059,7 @@ static void ebcw_327b0(GM_CTX) {
     R(6) = (int16_t)R(30);
     R(4) = 642;
     R(7) = 0;
-    BL(0x80B328E8u, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80B328E8u, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80B32910: daEnBossCastleWendy_c::execute (vtable 0x80B7ACC0 + 0x20) */

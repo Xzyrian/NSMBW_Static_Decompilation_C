@@ -1636,7 +1636,7 @@ static void ok_initializeState_Change(GM_CTX) {
     R(5) = sp + 16;
     R(4) = 1424;
     R(6) = 0;
-    BL(0x8087DF10u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x8087DF10u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(0) = 0;
     gm_set_u32(R(31) + 5652, R(0));
 }
@@ -2255,7 +2255,7 @@ static void ok_executeState_Change(GM_CTX) {
     R(5) = sp + 16;
     R(4) = 1425;
     R(6) = 0;
-    BL(0x8087E88Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x8087E88Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(12) = gm_u32(R(15) + FB_VTABLE);
     R(3) = R(15);
     R(4) = R(24) + 232;
@@ -2452,7 +2452,7 @@ static void ok_initializeState_Crash(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 1426;
     R(6) = 0;
-    BL(0x8087EB8Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x8087EB8Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x8087EBB0: daObjKameck_c::executeState_Crash (its StateID's, sinit) */
@@ -6406,7 +6406,7 @@ static void om_playSound_35b0(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 1395;
     R(6) = 0;
-    BL(0x80883604u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x80883604u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(12) = gm_u32(R(28) + 916);
     R(3) = R(28) + 916;
     R(12) = gm_u32(R(12) + 40);
@@ -6814,7 +6814,7 @@ static void om_initializeState_AttackSideWait(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 1397;
     R(6) = 0;
-    BL(0x80883C80u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x80883C80u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     R(3) = 0x80430000u;
     R(4) = 0;
     R(3) = gm_u32(R(3) - 24568);
@@ -9483,7 +9483,7 @@ static void or_initializeState_Appear(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 1331;
         R(6) = 0;
-        BL(0x80886C00u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x80886C00u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
     R(0) = 0;
     gm_set_u32(R(30) + 1688, R(0));
@@ -12352,7 +12352,7 @@ static void osp_execute(GM_CTX) {
             R(6) = sp + 32;
             R(4) = 700;
             R(7) = 0;
-            BL(0x80889C14u, fn_80199390);
+            BL(0x80889C14u, hle_fn_80199390);
             skip_46 = 1;
         }
     }
@@ -12381,7 +12381,7 @@ static void osp_execute(GM_CTX) {
             R(6) = sp + 24;
             R(4) = 701;
             R(7) = 0;
-            BL(0x80889C7Cu, fn_80199390);
+            BL(0x80889C7Cu, hle_fn_80199390);
         }
     }
     R(12) = gm_u32(R(29) + 960);
@@ -13385,7 +13385,7 @@ static void ow_executeState_Fall(GM_CTX) {
         R(6) = sp + 48;
         R(4) = 1360;
         R(7) = 0;
-        BL(0x8088AD60u, fn_80199390);
+        BL(0x8088AD60u, hle_fn_80199390);
         R(3) = R(28) + 0x20000u;
         NV_R(27, OW_DATA_6CB0);
         R(4) = gm_u32(R(3) - 23416);
@@ -13479,7 +13479,7 @@ static void ow_executeState_Fall(GM_CTX) {
         R(6) = sp + 40;
         R(4) = 1361;
         R(7) = 0;
-        BL(0x8088AED0u, fn_80199390);
+        BL(0x8088AED0u, hle_fn_80199390);
         BL(0x8088AED4u, hle_getDispCenterY__8dGameComFv);
         R(5) = R(28) + 0x20000u;
         LFS(0, R(5) - 23408);
@@ -13553,7 +13553,7 @@ static void ow_executeState_Fall(GM_CTX) {
         R(6) = sp + 32;
         R(4) = 1361;
         R(7) = 0;
-        BL(0x8088AFF4u, fn_80199390);
+        BL(0x8088AFF4u, hle_fn_80199390);
         R(4) = R(28) + 0x20000u;
         R(3) = OW_DATA_6CB0;
         R(4) = gm_u32(R(4) - 23416);
@@ -13623,7 +13623,7 @@ static void ow_executeState_Fall(GM_CTX) {
         R(6) = sp + 24;
         R(4) = 1361;
         R(7) = 0;
-        BL(0x8088B104u, fn_80199390);
+        BL(0x8088B104u, hle_fn_80199390);
         R(3) = OW_DATA_6CB0;
         LFS(1, R(3) + 76);
         LFS(0, R(3) + 72);
@@ -13651,7 +13651,7 @@ static void ow_executeState_Fall(GM_CTX) {
         R(5) = sp + 16;
         R(4) = 1362;
         R(6) = 0;
-        BL(0x8088B174u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x8088B174u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         R(3) = R(28) + 0x20000u;
         R(4) = -1;
         R(0) = 5;
@@ -13829,7 +13829,7 @@ static void ow_executeState_Rise(GM_CTX) {
         R(6) = sp + 16;
         R(4) = 1363;
         R(7) = 0;
-        BL(0x8088B4D0u, fn_80199390);
+        BL(0x8088B4D0u, hle_fn_80199390);
         R(4) = R(29) + 0x20000u;
         R(0) = gm_u32(R(4) - 23416);
         if (CMPS(R(0), R(30)) < 0) {
@@ -13986,7 +13986,7 @@ static void ow_initializeState_Drop(GM_CTX) {
     R(6) = sp + 8;
     R(4) = 1364;
     R(7) = 0;
-    BL(0x8088B78Cu, fn_80199390);
+    BL(0x8088B78Cu, hle_fn_80199390);
     R(3) = R(29) + 0x20000u;
     R(0) = -1;
     gm_set_u32(R(3) - 23416, R(0));
@@ -14020,7 +14020,7 @@ static void ow_executeState_Drop(GM_CTX) {
     R(6) = sp + 24;
     R(4) = 1364;
     R(7) = 0;
-    BL(0x8088B850u, fn_80199390);
+    BL(0x8088B850u, hle_fn_80199390);
     R(0) = gm_u32(R(31) + 12);
     if (CMPS(R(0), 3) == 0) {
         R(3) = R(30) + 0x20000u;
@@ -15204,7 +15204,7 @@ static void pt_execute(GM_CTX) {
         R(5) = sp + 16;
         R(4) = 709;
         R(6) = 0;
-        BL(0x8088CDB4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x8088CDB4u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
     gm_set_u8(R(29) + 1372, (uint8_t)R(31));
     R(3) = R(29) + 1012;

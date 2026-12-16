@@ -6929,7 +6929,7 @@ static void bn_playSound(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 614;
         R(6) = 0;
-        BL(0x807BB1E0u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x807BB1E0u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
 }
 

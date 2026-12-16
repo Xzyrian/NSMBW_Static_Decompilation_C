@@ -661,13 +661,13 @@ static void py_addRest(GM_CTX, uint32_t p, uint32_t n, uint32_t sound) {
         NV_R(30, gm_u32(SND_MAP_P)); NV_R(31, R(3));
         R(3) = sp + 24; R(4) = sp + 32; BL(0x800604E0u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(30); R(6) = R(31); R(5) = sp + 24; R(4) = SE_1UP_A;
-        BL(0x800604F4u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x800604F4u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         R(3) = gm_u32(sp + 8);
         BL(0x800604FCu, hle_getRemotePlayer__6dAudioFi);
         NV_R(31, gm_u32(SND_MAP_P)); NV_R(30, R(3));
         R(3) = sp + 16; R(4) = sp + 32; BL(0x80060510u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(31); R(6) = R(30); R(5) = sp + 16; R(4) = SE_1UP_B;
-        BL(0x80060524u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x80060524u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
     R(0) = gm_u32(sp + 8) << 2; R(5) = gm_u32(REST_MAX_P);
     R(4) = gm_u32(PY_TYPE + R(0)); R(3) = PY_REST;
@@ -776,11 +776,11 @@ static void py_incCoin(GM_CTX, uint32_t p) {
         NV_R(30, gm_u32(SND_MAP_P));
         R(3) = sp + 24; R(4) = sp + 32; BL(0x8006032Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(30); R(6) = R(27); R(5) = sp + 24; R(4) = SE_COIN_1UP_A;
-        BL(0x80060340u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x80060340u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
         NV_R(30, gm_u32(SND_MAP_P));
         R(3) = sp + 16; R(4) = sp + 32; BL(0x80060350u, hle_cvtSndObjctPos__6dAudioFRC7mVec2_c);
         R(3) = R(30); R(6) = R(27); R(5) = sp + 16; R(4) = SE_COIN_1UP_B;
-        BL(0x80060364u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+        BL(0x80060364u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
     }
     R(0) = (uint32_t)-(int32_t)R(28); NV_R(30, PY_ENTRY); R(0) = R(0) | R(28); NV_R(27, 0);
     NV_R(29, (R(0) >> 31) & 1);                 /* (the life's own jingle: not when it already played) */
@@ -817,7 +817,7 @@ static void py_setCourseInStarBGM(GM_CTX) {
     R(0) = gm_u32(PY_BGM_STATE) & 1; CR0(ctx, R(0));
     if (!R(0)) return;
     R(3) = gm_u32(SND_SCENE_MGR_P); R(4) = BGM_STAR;
-    fn_8019bd90__11SndSceneMgrFi_8019BC50(ctx, base);
+    hle_fn_8019bd90__11SndSceneMgrFi(ctx, base);
 }
 /* startStarBGM / startYoshiBGM: the music on, once (tail calls) */
 static void py_startBGM(GM_CTX, uint32_t flag, uint32_t snd) {
@@ -825,7 +825,7 @@ static void py_startBGM(GM_CTX, uint32_t flag, uint32_t snd) {
     if (R(0)) return;
     R(0) = R(3) | flag; gm_set_u32(PY_BGM_STATE, R(0));
     R(3) = gm_u32(SND_SCENE_MGR_P); R(4) = snd;
-    fn_8019bd90__11SndSceneMgrFi_8019BC50(ctx, base);
+    hle_fn_8019bd90__11SndSceneMgrFi(ctx, base);
 }
 /* stopStarBGM: off when no player's star has a second (60 frames) or more left */
 static void py_stopStarBGM(GM_CTX) {
@@ -843,7 +843,7 @@ static void py_stopStarBGM(GM_CTX) {
     }
     R(0) = gm_u32(PY_BGM_STATE); R(4) = BGM_STAR; R(3) = gm_u32(SND_SCENE_MGR_P);
     R(0) &= ~1u; gm_set_u32(PY_BGM_STATE, R(0));
-    BL(0x800607B0u, fn_8019be60__11SndSceneMgrFi_8019BD20);
+    BL(0x800607B0u, hle_fn_8019be60__11SndSceneMgrFi);
 }
 /* stopYoshiBGM: off when nobody rides a Yoshi */
 static void py_stopYoshiBGM(GM_CTX) {
@@ -861,7 +861,7 @@ static void py_stopYoshiBGM(GM_CTX) {
     }
     R(0) = gm_u32(PY_BGM_STATE); R(4) = BGM_YOSHI; R(3) = gm_u32(SND_SCENE_MGR_P);
     R(0) &= ~2u; gm_set_u32(PY_BGM_STATE, R(0));
-    BL(0x800608C4u, fn_8019be60__11SndSceneMgrFi_8019BD20);
+    BL(0x800608C4u, hle_fn_8019be60__11SndSceneMgrFi);
 }
 /* startMissBGM(player): the miss music, unless the player is the rescued Toad (rt_retro.c wraps
    this entry: an SMB1 player has its own) */
@@ -875,7 +875,7 @@ static void py_startMissBGM(GM_CTX, uint32_t p) {
     R(0) = gm_u32(R(31) + PL_MISS_BGM);
     if (CMPS(R(0), 0) == 0) return;
     R(3) = gm_u32(SND_SCENE_MGR_P);
-    BL(0x8006081Cu, fn_8019C330);
+    BL(0x8006081Cu, hle_fn_8019C330);
 }
 /* (by use: setLoneBGM: one player taking part and only one in play - the lone player's music on;
    more in play - off) */
@@ -892,14 +892,14 @@ static void py_setLoneBGM(GM_CTX) {
         if (R(0)) return;
         R(0) = R(3) | 4; gm_set_u32(PY_BGM_STATE, R(0));
         R(3) = gm_u32(SND_SCENE_MGR_P); R(4) = BGM_LONE;
-        BL(0x80060934u, fn_8019bd90__11SndSceneMgrFi_8019BC50);
+        BL(0x80060934u, hle_fn_8019bd90__11SndSceneMgrFi);
         return;
     }
     R(3) = gm_u32(PY_BGM_STATE); R(0) = R(3) & 4; CR0(ctx, R(0));
     if (!R(0)) return;
     R(0) = R(3) & ~4u; gm_set_u32(PY_BGM_STATE, R(0));
     R(3) = gm_u32(SND_SCENE_MGR_P); R(4) = BGM_LONE;
-    BL(0x80060958u, fn_8019be60__11SndSceneMgrFi_8019BD20);
+    BL(0x80060958u, hle_fn_8019be60__11SndSceneMgrFi);
 }
 
 /* ================================================================== the frame's last steps */
@@ -990,7 +990,7 @@ static uint32_t py_deleteFarYoshi(GM_CTX) {
 static void py_setHipAttackSpecialEffect(GM_CTX) {
     I2_FN(0x80060DB0u);
     gptr sp = FRAME_SP;
-    R(3) = gm_u32(SND_SCENE_MGR_P); BL(0x80060DD4u, fn_8019C4E0);
+    R(3) = gm_u32(SND_SCENE_MGR_P); BL(0x80060DD4u, hle_fn_8019C4E0);
     NV_R(28, PY_QUAKE_TIMER); NV_R(27, PY_QUAKE_EFFECT);
     NV_FL(31, ldfs(base, F_EFFECT_Z));
     NV_R(26, 0); NV_R(29, 1); NV_R(30, 0x80310000u); NV_R(31, 0x80310000u);
@@ -1068,7 +1068,7 @@ static void py_setHipAttackQuake(GM_CTX, uint32_t type, uint32_t p) {
         if (CMPU(R(0), 2) <= 0) {
             R(0) <<= 2; R(4) = QUAKE_SNDS; R(3) = gm_u32(SND_AUDIO_MGR_P); R(5) = SE_QUAKE;
             R(4) = gm_u32(QUAKE_SNDS + R(0));
-            BL(0x80060D58u, fn_80195370);
+            BL(0x80060D58u, hle_fn_80195370);
         }
         ctx->lr = 0x80060D5Cu; py_setHipAttackSpecialEffect(GM_PASS);
         return;

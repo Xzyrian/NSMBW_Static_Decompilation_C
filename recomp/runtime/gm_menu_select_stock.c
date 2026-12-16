@@ -2601,7 +2601,7 @@ static void sc_initializeState_HighScoreCheck(GM_CTX) {
         }
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 23384);
-        BL(0x807AE6A4u, fn_8019C4D0);
+        BL(0x807AE6A4u, hle_fn_8019C4D0);
     }
     R(3) = gm_u32(R(31) + 688);
     R(0) = gm_u32(R(31) + 684);
@@ -4809,7 +4809,7 @@ static void si_initializeState_WindowOpenAnimeEndWait(GM_CTX) {
     R(3) = 0x80430000u;
     R(4) = 4;
     R(3) = gm_u32(R(3) - 23384);
-    BL(0x807B0BC4u, fn_8019CA00);
+    BL(0x807B0BC4u, hle_fn_8019CA00);
 }
 
 /* 0x807B0BF0: dStockItem_c::executeState_WindowOpenAnimeEndWait (its StateID's, sinit) */

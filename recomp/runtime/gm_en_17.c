@@ -1235,7 +1235,7 @@ static void spl_fB630(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(30);
     R(4) = 745;
     R(7) = 0;
-    BL(0x80AAB6ACu, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AAB6ACu, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AAB6D0: (by use) calls fn_800B30C0, getDispCenterY, cvtSndObjctPos, fn_801995A0; 1 virtual / pointer call */
@@ -1269,7 +1269,7 @@ static void spl_fB6D0(GM_CTX) {
     R(7) = (uint32_t)(int16_t)R(29);
     R(4) = 746;
     R(8) = 0;
-    BL(0x80AAB758u, fn_801995A0);
+    BL(0x80AAB758u, hle_fn_801995A0);
 }
 
 /* 0x80AAB780: vf2D8 (vtable + 0x2D8) (past dEn_c's slots: the class's own) */
@@ -1303,7 +1303,7 @@ static void spl_vf2D8(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(30);
     R(4) = 747;
     R(7) = 0;
-    BL(0x80AAB804u, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AAB804u, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AAB820: (by use) calls fn_800B30C0, getDispCenterY, cvtSndObjctPos, fn_801995A0; 1 virtual / pointer call */
@@ -1337,7 +1337,7 @@ static void spl_fB820(GM_CTX) {
     R(7) = (uint32_t)(int16_t)R(29);
     R(4) = 748;
     R(8) = 0;
-    BL(0x80AAB8A8u, fn_801995A0);
+    BL(0x80AAB8A8u, hle_fn_801995A0);
 }
 
 /* 0x80AAB8D0: vf2DC (vtable + 0x2DC) (past dEn_c's slots: the class's own) */
@@ -1369,7 +1369,7 @@ static void spl_vf2DC(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(30);
     R(4) = 749;
     R(7) = 0;
-    BL(0x80AAB94Cu, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AAB94Cu, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AAB970: vf2CC (vtable + 0x2CC) (past dEn_c's slots: the class's own) */
@@ -1863,7 +1863,7 @@ static void spr_fC4B0(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(30);
     R(4) = 745;
     R(7) = 0;
-    BL(0x80AAC52Cu, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AAC52Cu, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AAC550: (by use) calls fn_800B30C0, getDispCenterY, cvtSndObjctPos, fn_801995A0; 1 virtual / pointer call */
@@ -1897,7 +1897,7 @@ static void spr_fC550(GM_CTX) {
     R(7) = (uint32_t)(int16_t)R(29);
     R(4) = 746;
     R(8) = 0;
-    BL(0x80AAC5D8u, fn_801995A0);
+    BL(0x80AAC5D8u, hle_fn_801995A0);
 }
 
 /* 0x80AAC600: vf2D8 (vtable + 0x2D8) (past dEn_c's slots: the class's own) */
@@ -1931,7 +1931,7 @@ static void spr_vf2D8(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(30);
     R(4) = 747;
     R(7) = 0;
-    BL(0x80AAC684u, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AAC684u, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AAC6A0: (by use) calls fn_800B30C0, getDispCenterY, cvtSndObjctPos, fn_801995A0; 1 virtual / pointer call */
@@ -1965,7 +1965,7 @@ static void spr_fC6A0(GM_CTX) {
     R(7) = (uint32_t)(int16_t)R(29);
     R(4) = 748;
     R(8) = 0;
-    BL(0x80AAC728u, fn_801995A0);
+    BL(0x80AAC728u, hle_fn_801995A0);
 }
 
 /* 0x80AAC750: vf2DC (vtable + 0x2DC) (past dEn_c's slots: the class's own) */
@@ -1997,7 +1997,7 @@ static void spr_vf2DC(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(30);
     R(4) = 749;
     R(7) = 0;
-    BL(0x80AAC7CCu, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AAC7CCu, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AAC7F0: vf2CC (vtable + 0x2CC) (past dEn_c's slots: the class's own) */
@@ -4144,7 +4144,7 @@ static void ter_hitCallback_Star(GM_CTX) {
         R(5) = sp + 16;
         R(4) = 485;
         R(6) = 0;
-        BL(0x80AAF148u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+        BL(0x80AAF148u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
     } else {
         R(4) = 0x80430000u;
         R(3) = sp + 8;
@@ -4155,7 +4155,7 @@ static void ter_hitCallback_Star(GM_CTX) {
         R(5) = sp + 8;
         R(4) = 486;
         R(6) = 0;
-        BL(0x80AAF174u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+        BL(0x80AAF174u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
     }
     R(3) = R(29);
     R(4) = 1;
@@ -5546,7 +5546,7 @@ static void ter_moveUpdate(GM_CTX) {
                     R(5) = sp + 8;
                     R(4) = 483;
                     R(6) = 0;
-                    BL(0x80AB0754u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+                    BL(0x80AB0754u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
                 }
             }
         } else {
@@ -5629,7 +5629,7 @@ static void ter_initializeState_Stop(GM_CTX) {
             R(5) = sp + 8;
             R(4) = 484;
             R(6) = 0;
-            BL(0x80AB08D0u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+            BL(0x80AB08D0u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
         }
     }
     R(3) = R(30);
@@ -7182,7 +7182,7 @@ static void tp_executeState_Jump(GM_CTX) {
             R(5) = sp + 16;
             R(4) = 475;
             R(6) = 0;
-            BL(0x80AB2694u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+            BL(0x80AB2694u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
             R(3) = gm_u32(D_80429DD0);
             R(4) = 7;
             LFS(1, R(30) + 1528);
@@ -7200,7 +7200,7 @@ static void tp_executeState_Jump(GM_CTX) {
             R(5) = sp + 8;
             R(4) = 476;
             R(6) = 0;
-            BL(0x80AB26DCu, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+            BL(0x80AB26DCu, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
             R(3) = gm_u32(D_80429DD0);
             R(4) = 6;
             LFS(1, R(30) + 1528);
@@ -9146,7 +9146,7 @@ static void tgm_f4750(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 379;
     R(6) = 0;
-    BL(0x80AB4828u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+    BL(0x80AB4828u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
     R(4) = 0x80430000u;
     R(3) = 0x43300000u;
     R(4) = D_8042C1A0;
@@ -10615,7 +10615,7 @@ static void tt_f6300(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 379;
     R(6) = 0;
-    BL(0x80AB6390u, startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul_80197F00);
+    BL(0x80AB6390u, hle_startSound__14SndObjctCmnEmyFUlRCQ34nw4r4math4VEC2Ul);
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(3) = R(30);
     R(12) = gm_u32(R(12) + 152);
@@ -10695,7 +10695,7 @@ static void tt_f6480(GM_CTX) {
     R(6) = (uint32_t)(int16_t)R(31);
     R(4) = 724;
     R(7) = 0;
-    BL(0x80AB6500u, YetAnotherSoundPlayer_80198FC0);
+    BL(0x80AB6500u, hle_YetAnotherSoundPlayer);
 }
 
 /* 0x80AB6520: (by use) calls getSakaType, getSakaDir */
@@ -10910,7 +10910,7 @@ static void tt_hitCallback_Shell(GM_CTX) {
                 R(6) = (uint32_t)(int16_t)R(31);
                 R(4) = 724;
                 R(7) = 0;
-                BL(0x80AB688Cu, YetAnotherSoundPlayer_80198FC0);
+                BL(0x80AB688Cu, hle_YetAnotherSoundPlayer);
                 R(0) = 1;
                 gm_set_u32(R(28) + 1368, R(0));
                 gm_set_u32(R(29) + 1368, R(0));
@@ -11145,7 +11145,7 @@ static void tt_executeState_Move(GM_CTX) {
             R(6) = (uint32_t)(int16_t)R(29);
             R(4) = 724;
             R(7) = 0;
-            BL(0x80AB6C54u, YetAnotherSoundPlayer_80198FC0);
+            BL(0x80AB6C54u, hle_YetAnotherSoundPlayer);
             R(0) = 1;
             gm_set_u8(R(30) + 1364, R(0));
         }
@@ -11241,7 +11241,7 @@ static void tt_executeState_Move(GM_CTX) {
         R(7) = (uint32_t)(int16_t)R(31);
         R(4) = 723;
         R(8) = 0;
-        BL(0x80AB6DACu, fn_801995A0);
+        BL(0x80AB6DACu, hle_fn_801995A0);
     }
 }
 
@@ -12362,7 +12362,7 @@ static void td_vf2AC(GM_CTX) {
     R(6) = sp + 8;
     R(4) = 656;
     R(7) = 0;
-    BL(0x80AB83A8u, fn_80199390);
+    BL(0x80AB83A8u, hle_fn_80199390);
 }
 
 /* 0x80AB83C0: vf2A8 (vtable + 0x2A8) (past dEn_c's slots: the class's own) */
@@ -12379,7 +12379,7 @@ static void td_vf2A8(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 657;
     R(6) = 0;
-    BL(0x80AB83FCu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x80AB83FCu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x80AB8410: vf2A0 (vtable + 0x2A0) (past dEn_c's slots: the class's own) */
@@ -12396,7 +12396,7 @@ static void td_vf2A0(GM_CTX) {
     R(5) = sp + 8;
     R(4) = 655;
     R(6) = 0;
-    BL(0x80AB844Cu, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+    BL(0x80AB844Cu, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
 }
 
 /* 0x80AB8460: vf280 (vtable + 0x280) (past dEn_c's slots: the class's own) */
@@ -14833,7 +14833,7 @@ static void uz_executeState_Ice(GM_CTX) {
                     R(5) = sp + 8;
                     R(4) = 620;
                     R(6) = 0;
-                    BL(0x80ABAC24u, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul_80198C30);
+                    BL(0x80ABAC24u, hle_startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul);
                     cr_cmp_s(ctx, 0, (int32_t)R(30), 1);
                     if (CR_BIT(ctx, 2)) {
                         R(12) = gm_u32(R(29) + FB_VTABLE);
