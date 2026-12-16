@@ -44,10 +44,11 @@ decompilation - local play goes back to the game's own 4 players. Decided with t
   the strip, "Settings +".
 - **Stage 4 (characters): started (0.1.85).** The 12-character roster on the game's select and
   the 4 player types; the character is the look (docs/CHARACTERS.md "On stock").
-- **Stage 6 (the game's own classes decompiled): in progress (2026-12-03 -).** On 2026-12-16
-  90.5% of the game's own code by functions is register-exact native (85.9% by bytes): the RELs
-  99.8%, the main program 77.3% (its game code rows and the libraries' EGG, g3d, snd, lyt/ef,
-  ut/math merged; the rest of the libraries are being worked on - "Stage 7" below).
+- **Stage 6 (the game's own classes decompiled): done for the game's code (2026-12-03 - 12-16).**
+  Every row is merged: the RELs are 99.8% register-exact native, the main program's game code all
+  but 24 tiny functions (1,156 bytes no input reaches); 92.3% of all the game's code by functions
+  (87.9% by bytes). EGG and NintendoWare's g3d, snd, lyt/ef and ut/math are native too. What is
+  left is the Wii's own code (SDK, C library, HOME Menu, the rest of NintendoWare): stage 7.
 - **Stages 3, 5: not started.** Until stage 3 the game saves to `wiimj2d.sav` (the game's own
   file): progress in `nsmbw-save.json` (made by the module) is not read - it is left untouched
   on disk. Until stage 5 the mod's options in settings.ini do nothing (kept,

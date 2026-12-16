@@ -5502,7 +5502,7 @@ static void wk_draw(GM_CTX) {
     for (;;) {
         if (CMPS(R(29), R(31)) >= 0) return;
         GM_LOOP();
-        R(3) = R(30); BL(0x800E8C88u, fn_800EA6D0);
+        R(3) = R(30); BL(0x800E8C88u, hle_fn_800EA6D0);
         NV_R(30, gm_u32(R(30) + WL_NEXT));
         NV_R(29, R(29) + 1);
     }
@@ -5519,7 +5519,7 @@ static void wk_calcLinks(GM_CTX) {
     for (;;) {
         if (CMPS(R(29), R(31)) >= 0) return;
         GM_LOOP();
-        R(3) = R(30); BL(0x800E8CF8u, fn_800EA6F0);
+        R(3) = R(30); BL(0x800E8CF8u, hle_fn_800EA6F0);
         NV_R(30, gm_u32(R(30) + WL_NEXT));
         NV_R(29, R(29) + 1);
     }
@@ -5599,7 +5599,7 @@ static void wk_createMdl(GM_CTX) {
     for (;;) {
         if (CMPS(R(29), R(31)) >= 0) return;
         GM_LOOP();
-        R(3) = R(30); R(4) = R(28); BL(0x800E8ED4u, fn_800EA630);
+        R(3) = R(30); R(4) = R(28); BL(0x800E8ED4u, hle_fn_800EA630);
         NV_R(30, gm_u32(R(30) + WL_NEXT));
         NV_R(29, R(29) + 1);
     }
@@ -5872,7 +5872,7 @@ static void wk_slack(GM_CTX) {
         STFV(R(25) + WL_END_B, 1, 0, 27);
         R(4) = gm_u32(R(31) + WK_OWNER);
         STFS(sp + 68, 27);
-        BL(0x800E94C4u, fn_800EA7D0);
+        BL(0x800E94C4u, hle_fn_800EA7D0);
         F(0) = frsp(F(27));
         LFS(2, sp + 60);
         LFS(1, sp + 64);
@@ -6033,7 +6033,7 @@ static void wk_follow(GM_CTX) {
         STFS(sp + 28, 3);
         STFV(sp + 8, 4, 1, 0);
         STFV(sp + 152, 4, 1, 0);
-        BL(0x800E9864u, fn_800EA7D0);
+        BL(0x800E9864u, hle_fn_800EA7D0);
         LFS(2, sp + 152);
         NV_R(28, R(28) + 1);
         LFS(1, sp + 156);
@@ -6113,7 +6113,7 @@ static void wk_straight(GM_CTX) {
         STFS(sp + 12, 2);
         STFS(sp + 16, 1);
         STFV(sp + 32, 5, 2, 1);
-        BL(0x800E9A30u, fn_800EA7D0);
+        BL(0x800E9A30u, hle_fn_800EA7D0);
         LFS(2, sp + 32);
         NV_R(29, R(29) + 1);
         LFS(1, sp + 36);
@@ -6216,7 +6216,7 @@ static void wk_trail(GM_CTX) {
         STFS(sp + 52, 3);
         STFV(sp + 32, 4, 1, 0);
         STFV(sp + 176, 4, 1, 0);
-        BL(0x800E9C80u, fn_800EA7D0);
+        BL(0x800E9C80u, hle_fn_800EA7D0);
         LFS(2, sp + 176);
         NV_R(29, R(29) + 1);
         LFS(1, sp + 180);
@@ -6309,7 +6309,7 @@ static void wk_initializeState_Collapse(GM_CTX) {
     for (;;) {
         if (CMPS(R(28), R(30)) >= 0) return;
         GM_LOOP();
-        R(3) = R(29); R(4) = R(31); BL(0x800E9EA4u, fn_800EA980);
+        R(3) = R(29); R(4) = R(31); BL(0x800E9EA4u, hle_fn_800EA980);
         NV_R(29, gm_u32(R(29) + WL_NEXT));
         NV_R(31, R(31) ^ 0x1u);
         NV_R(28, R(28) + 1);
@@ -6332,7 +6332,7 @@ static void wk_executeState_Collapse(GM_CTX) {
         R(0) = gm_u32(R(28) + WK_NUM_A);
         if (CMPS(R(29), R(0)) >= 0) break;
         GM_LOOP();
-        R(3) = R(30); BL(0x800E9F30u, fn_800EA8D0);
+        R(3) = R(30); BL(0x800E9F30u, hle_fn_800EA8D0);
         if (CMPS(R(3), 0) != 0) {
             NV_R(31, R(31) - 1);
         }

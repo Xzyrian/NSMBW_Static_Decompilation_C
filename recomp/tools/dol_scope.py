@@ -179,8 +179,9 @@ def status_of(name, sec):
     own code (rt_*.c, track A); recompiled: recompiled only"""
     if name not in sec: return 'recompiled'
     h = sec[name]
+    if '(stage 6)' in h: return 'native'           # (before the file test: a stage-6 heading may name
+                                                   #  the conversion its functions were moved from)
     if any('(' + f in h or ' ' + f in h for f in TRANSLIT_FILES): return 'translit'
-    if '(stage 6)' in h: return 'native'
     if 'state-ID templates' in h: return 'template'
     if '(instance 1)' in h or re.match(r'#\s*track B:', h): return 'older'
     return 'hooked'

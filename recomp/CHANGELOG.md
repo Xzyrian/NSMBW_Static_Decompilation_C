@@ -6,6 +6,46 @@ without re-deriving it.
 
 ---
 
+## 2026-12-16 - Claude: stage 6 - the last two main-program rows (dol-koopalings, dol-level-mech) merged: the game's own code is native
+
+687 more natives. By functions the game is now 92.3% native (90.5% before), the main program 81.5%
+(77.3%), the RELs 99.8%. Of the main program's game code (0x80006780-0x8015F12F, EAD's libraries
+and the game's sound - what stage 6 set out to do) 24 functions are left, 1,156 bytes in all:
+6 in dol-lib, 10 in dol-en-base-1, 6 in dol-en-base-2, 2 in leftovers (tiny bodies no input
+reaches). What is not native is the Wii's own code: the SDK, the C library, the HOME Menu, the rest
+of NintendoWare - stage 7 (replaced, not decompiled).
+
+- **Calls across rows:** 9 calls in gm_d_koopalings.c to dol-level-mech's functions (fn_800EA630 ...)
+  now go through `hle_`. runtime/gm_prologue.c regenerated (19,153 functions).
+- **tools/dol_scope.py:** a stage-6 section heading that names the conversion its functions were
+  moved from (gm_d_player_conv.c, gm_pf_family.c) made them count as "transliterated" - 1,044
+  natives (dAcPy_c, daPlBase_c, EAD's libraries) that were done. The stage-6 test comes first now.
+- **Verified:** dol-koopalings' job on the user's PC identical (14 runs: the stock presets and the
+  eight Koopaling fights), dol-level-mech's identical (11 runs: the presets and six courses with
+  line lifts and mushroom platforms); the previous merge's full job (5869cd4, 29,012 names) identical
+  on all six presets against the PowerPC code and the Windows baselines. On this tree:
+  gm_check_frames / check_jumptables clean; the tower's native run identical to the previous merge's over 9,000 fields. The full job goes to the user's PC.
+
+The rows' entries, as drafted:
+
+- **Stage 6: dol-koopalings - the Koopalings' base class and the chain chomps' chains, native (310
+  functions).** `runtime/gm_d_koopalings.c`: dEnTorideKokoopa_c (the fights in the towers and the
+  castles: jumps, the wand, hits, the shell, the ends, the scenes before the fight),
+  dIggyWanKusari_c and dWanKusari_c (the chains' links: loose, following, tight, let go), and the
+  curves through keys. All recompiled only before. Register-exact, structured (no gotos). Directed
+  test `RT_TEST_KOOPA` (a Koopaling's states and hits, a player without damage, the chains'
+  states). Verified: a full-memory register verify over ten runs (5,009 calls, 0 different); self-test koopa 57 x 400, 0
+  different; strict A/B: (the job's result). HANDOFF_dol-koopalings.md.
+
+- **The line lifts, the water and the lifts' models are native (stage 6, dol-level-mech).** dLineMng_c
+  (the lifts that follow lines: its 25 states), dWaterManager_c and the water, the lifts' models and
+  the mushroom platforms, and the world map's music sync / map model - 377 functions of the main
+  program in runtime/gm_d_level_mech.c, all recompiled only before - now run as structured C,
+  register-exact. Checked against the original code with the strict A/B over the stock inputs and
+  line-lift / water courses.
+
+---
+
 ## 2026-12-16 - Claude: stage 6 - four more main-program rows (ice, enemy bases 2 and 3, Bowser Jr. and the effects) and feature/input merged
 
 1,455 more natives: by functions the game is now 90.5% native (86.8% before), the main program
