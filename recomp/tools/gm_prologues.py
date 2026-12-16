@@ -55,6 +55,8 @@ RANGES = [(0x80228000, 0x802DC000),
           (0x8001CBB0, 0x800281C0),
           # (stage 6: dol-en-base-2, the enemy base classes 2/3 - gm_en_base_2.c)
           (0x800281C0, 0x80035320),
+          # (stage 6: dol-en-base-3, the enemy and object base classes 3/3 - gm_en_base_3.c)
+          (0x80035320, 0x80040920), (0x80041860, 0x80043430), (0x80044940, 0x800460D0),
           # (stage 6: dol-lib, EAD's libraries - gm_ead_lib.c)
           (0x8015F130, 0x80171400),
           # (stage 6: dol-sound, the game's sound - gm_snd.c)

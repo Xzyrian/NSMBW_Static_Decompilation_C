@@ -521,7 +521,7 @@ static void wr_ccCallback(GM_CTX) {
                     R(0) = 1;
                     gm_set_u16(R(31) + 2234, R(0));
                     R(3) = 1;
-                    BL(0x80ACA5D4u, fn_80044AC0);
+                    BL(0x80ACA5D4u, hle_fn_80044AC0);
                 }
             }
         }
@@ -1038,7 +1038,7 @@ static void wr_releaseActors(GM_CTX) {
         GM_LOOP();
     }
     R(3) = 0;
-    BL(0x80ACAE7Cu, fn_80044AC0);
+    BL(0x80ACAE7Cu, hle_fn_80044AC0);
     R(11) = sp + 32;
 }
 

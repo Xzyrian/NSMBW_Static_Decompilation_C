@@ -2408,7 +2408,7 @@ static void unit63e_63f80(GM_CTX) {
     STFS(R(3) + 1488, 1);
     STFS(R(3) + 1484, 7);
     STFS(R(3) + 1496, 7);
-    BL(0x80064020u, fn_80045A10);
+    BL(0x80064020u, hle_fn_80045A10);
 }
 
 /* 0x80064030: calls dActor_c::ActorScrOutCheck, fn_80045D00, fn_80045B10 */
@@ -2455,9 +2455,9 @@ static void unit63e_64030(GM_CTX) {
             }
         }
         R(3) = R(31);
-        BL(0x800640E8u, fn_80045D00);
+        BL(0x800640E8u, hle_fn_80045D00);
         R(3) = R(31);
-        BL(0x800640F0u, fn_80045B10);
+        BL(0x800640F0u, hle_fn_80045B10);
     } else {
         R(3) = 1;
     }

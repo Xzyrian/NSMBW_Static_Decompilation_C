@@ -8759,7 +8759,7 @@ static void enbc_executeState_Wait(GM_CTX) {
         R(0) = 47;
         st16(base, (R(31) + 1696), R(0));
         R(3) = R(31);
-        BL(0x809C85B0u, fn_80036A70);
+        BL(0x809C85B0u, hle_fn_80036A70);
         if (CMPS(R(3), 0) == 0) {
             return;
         }

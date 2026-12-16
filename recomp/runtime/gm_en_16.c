@@ -1055,7 +1055,7 @@ static void stz_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80A9B710u, fn_80037EF0);
+        BL(0x80A9B710u, hle_fn_80037EF0);
         R(4) = 0x80300000u;
         R(3) = R(30) + 2012;
         R(4) = D_803063F8;
@@ -1489,7 +1489,7 @@ static void stz_vf2E4(GM_CTX) {
     }
     if (!skip_80A9BE0C) {
         R(3) = R(28);
-        BL(0x80A9BE08u, fn_8003E530);
+        BL(0x80A9BE08u, hle_fn_8003E530);
         NV_R(29, R(3));
     }
     R(3) = R(29);
@@ -1515,7 +1515,7 @@ static void stz_CreateIceActors(GM_CTX) {
     R(0) = gm_u32(R(3) + 1916);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
     if (CR_BIT(ctx, 0)) {
-        BL(0x80A9BE78u, fn_8003E6E0);
+        BL(0x80A9BE78u, hle_fn_8003E6E0);
     } else {
         LFS(4, R(3) + AC_POS_Z);
         R(0) = 0;
@@ -1822,19 +1822,19 @@ static void stz_executeState_Sakasa_Turn(GM_CTX) {
 
 /* 0x80A9C360: vf298 (vtable + 0x298) (past dEn_c's slots: the class's own) */
 static void stz_vf298(GM_CTX) {
-    fn_8003B3E0(ctx, base); return;
+    hle_fn_8003B3E0(ctx, base); return;
 }
 
 /* 0x80A9C370: vf2A0 (vtable + 0x2A0) (past dEn_c's slots: the class's own) */
 static void stz_vf2A0(GM_CTX) {
-    fn_8003B6F0(ctx, base); return;
+    hle_fn_8003B6F0(ctx, base); return;
 }
 
 /* 0x80A9C380: vf29C (vtable + 0x29C) (past dEn_c's slots: the class's own) */
 static void stz_vf29C(GM_CTX) {
     I2_FN(0x80A9C380u);
     NV_R(30, R(3));
-    BL(0x80A9C39Cu, fn_8003B830);
+    BL(0x80A9C39Cu, hle_fn_8003B830);
     NV_R(31, 0x80AD0000u);
     LFS(0, R(30) + 244);
     LFS(1, STZ_RO_426C);
@@ -1855,7 +1855,7 @@ static void stz_vf29C(GM_CTX) {
             STFS(R(30) + AC_SPEED_X, 0);
             LFS(1, STZ_RO_426C);
             STFS(R(30) + 244, 0);
-            BL(0x80A9C3F0u, fn_8003EB50);
+            BL(0x80A9C3F0u, hle_fn_8003EB50);
             R(0) = gm_u8(R(30) + 644);
             R(4) = R(30);
             R(3) = R(30) + 492;
@@ -1903,7 +1903,7 @@ static void stz_vf2DC(GM_CTX) {
 
 /* 0x80A9C490: vf5C (vtable + 0x5C) (dEn_c's slot: _vf5C) - (gm_en_enemies.c, togezo_vcall_5c_9c490: slot +92 shared by daEnSakasaTogezo_c and daEnTogezo_c: a tail call to the DOL fn_8003DF50) */
 static void stz_vf5C(GM_CTX) {
-    fn_8003DF50(ctx, base); return;
+    hle_fn_8003DF50(ctx, base); return;
 }
 
 /* 0x80A9C4A0: hitCallback_Slip (vtable + 0x104) */
@@ -1953,7 +1953,7 @@ static void stz_dtor(GM_CTX) {
             BL(0x80A9C544u, hle___dt__16dHeapAllocator_cFv);
             R(3) = R(29);
             R(4) = 0;
-            BL(0x80A9C550u, fn_80038080);
+            BL(0x80A9C550u, hle_fn_80038080);
         }
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
         if (CR_BIT(ctx, 1)) {

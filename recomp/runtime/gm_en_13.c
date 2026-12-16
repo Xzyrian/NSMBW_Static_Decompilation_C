@@ -7229,7 +7229,7 @@ static void nnl_executeState_Move(GM_CTX) {
         R(4) = NNL_BSS_9120;
         R(3) = R(31);
         R(4) = R(4) + R(0);
-        BL(0x80A70B84u, fn_80035BB0);
+        BL(0x80A70B84u, hle_fn_80035BB0);
         R(0) = R(3) + 0x10000u;
         cr_cmp_u(ctx, 0, R(0), 0xFFFFu);
         if (CR_BIT(ctx, 2)) {
@@ -7869,7 +7869,7 @@ static void nnu_executeState_Move(GM_CTX) {
             R(4) = 0x80B20000u;
             R(3) = R(31);
             R(4) = NNU_BSS_91B0;
-            BL(0x80A717B4u, fn_80035BB0);
+            BL(0x80A717B4u, hle_fn_80035BB0);
             R(0) = R(3) + 0x10000u;
             cr_cmp_u(ctx, 0, R(0), 0xFFFFu);
             if (CR_BIT(ctx, 2)) {
@@ -7887,7 +7887,7 @@ static void nnu_executeState_Move(GM_CTX) {
         R(3) = R(31);
         R(4) = NNU_BSS_91B0;
         R(4) = NNU_BSS_91B8;
-        BL(0x80A717F4u, fn_80035BB0);
+        BL(0x80A717F4u, hle_fn_80035BB0);
         R(0) = R(3) + 0x10000u;
         cr_cmp_u(ctx, 0, R(0), 0xFFFFu);
         if (CR_BIT(ctx, 2)) {
@@ -8163,7 +8163,7 @@ static void nnu_executeState_Turn_Ed(GM_CTX) {
 
 /* 0x80A71CA0: vf28C (vtable + 0x28C) (past dEn_c's slots: the class's own) */
 static void nnu_vf28C(GM_CTX) {
-    fn_80044B80(ctx, base); return;
+    hle_fn_80044B80(ctx, base); return;
 }
 
 /* 0x80A71CB0: vf294 (vtable + 0x294) (past dEn_c's slots: the class's own) */
@@ -8188,7 +8188,7 @@ static void nnu_vf294(GM_CTX) {
 
 /* 0x80A71D00: vf290 (vtable + 0x290) (past dEn_c's slots: the class's own) */
 static void nnu_vf290(GM_CTX) {
-    fn_80044BF0(ctx, base); return;
+    hle_fn_80044BF0(ctx, base); return;
 }
 
 /* 0x80A71D10: dtor (vtable + 0x48) */
@@ -8463,7 +8463,7 @@ static void nk_build(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80A72510u, fn_80037EF0);
+        BL(0x80A72510u, hle_fn_80037EF0);
         R(4) = 0x80B00000u;
         R(3) = R(30) + 2012;
         R(4) = NK_VTABLE;
@@ -8553,7 +8553,7 @@ static void nk_create(GM_CTX) {
     R(7) = NK_DATA_DD30;
     { uint32_t ea_ = sp + 8; FU(0) = ld64(base, ea_); }
     FS(1, F(0) - F(1));
-    BL(0x80A7269Cu, fn_800381B0);
+    BL(0x80A7269Cu, hle_fn_800381B0);
     LFS(5, NK_RO_3500);
     R(3) = R(29) + 2044;
     LFS(4, NK_RO_3504);
@@ -8915,7 +8915,7 @@ static void nk_execute(GM_CTX) {
     R(3) = R(3) + 916;
     { ctx->lr = 0x80A72C48u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80A72C50u, fn_80039E50);
+    BL(0x80A72C50u, hle_fn_80039E50);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(31) + 916);
@@ -8991,7 +8991,7 @@ static void nk_draw(GM_CTX) {
     R(0) = gm_u32(R(3) + 1916);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
-        BL(0x80A72D74u, fn_800387D0);
+        BL(0x80A72D74u, hle_fn_800387D0);
     } else {
         { uint32_t ea_ = R(3) + 916; R(12) = gm_u32(ea_); R(3) = ea_; }
         R(12) = gm_u32(R(12) + 40);
@@ -9008,7 +9008,7 @@ static void nk_draw(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31);
-            BL(0x80A72DB8u, fn_800387D0);
+            BL(0x80A72DB8u, hle_fn_800387D0);
         }
         R(12) = gm_u32(R(31) + 2044);
         R(3) = R(31) + 2044;
@@ -9225,7 +9225,7 @@ static void nk_vf310(GM_CTX) {
     I2_FN(0x80A73120u);
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
-    BL(0x80A73138u, fn_80038360);
+    BL(0x80A73138u, hle_fn_80038360);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(4) = R(31);
     R(3) = sp + 40;
@@ -9718,7 +9718,7 @@ static void nk_vf2CC(GM_CTX) {
         R(3) = 0;
         return;
     }
-    fn_8003AA60(ctx, base); return;
+    hle_fn_8003AA60(ctx, base); return;
 }
 
 /* 0x80A7396C: (by use) no calls */
@@ -10197,7 +10197,7 @@ static void nk_vf2A4(GM_CTX) {
     R(0) = 1;
     gm_set_u32(R(30) + 1916, R(0));
     R(3) = R(30);
-    BL(0x80A74158u, fn_8003BB40);
+    BL(0x80A74158u, hle_fn_8003BB40);
 }
 
 /* 0x80A74170: vf2AC (vtable + 0x2AC) (past dEn_c's slots: the class's own) */
@@ -10273,12 +10273,12 @@ static void nk_vf2BC(GM_CTX) {
     NV_R(31, R(3));
     BL(0x80A742BCu, hle_fn_3_D0D50);
     R(3) = R(31);
-    BL(0x80A742C4u, fn_8003BC30);
+    BL(0x80A742C4u, hle_fn_8003BC30);
 }
 
 /* 0x80A742E0: vf2C4 (vtable + 0x2C4) (past dEn_c's slots: the class's own) */
 static void nk_vf2C4(GM_CTX) {
-    fn_8003BC70(ctx, base); return;
+    hle_fn_8003BC70(ctx, base); return;
 }
 
 /* 0x80A742F0: vf2C0 (vtable + 0x2C0) (past dEn_c's slots: the class's own) */
@@ -10291,7 +10291,7 @@ static void nk_vf2C0(GM_CTX) {
     R(3) = R(3) + 2044;
     { ctx->lr = 0x80A74318u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80A74320u, fn_8003BC80);
+    BL(0x80A74320u, hle_fn_8003BC80);
 }
 
 /* 0x80A74340: initializeState_Turn (daEnNoko_c::StateID_Turn) - (gm_en_enemies.c, noko_state_turn_init_74340: daEnNoko_c StateID_Turn initialise: flips the direction +840, speed.x and target +244 zeroed, +248 = a constant, +252 = 0) */
@@ -10488,7 +10488,7 @@ static void nk_executeState_SpitOut_Ready(GM_CTX) {
         } else {
             R(3) = R(30);
             R(4) = R(31);
-            BL(0x80A74650u, fn_8003A240);
+            BL(0x80A74650u, hle_fn_8003A240);
             R(12) = gm_u32(R(31) + FB_VTABLE);
             R(3) = R(31);
             R(12) = gm_u32(R(12) + 108);
@@ -10835,7 +10835,7 @@ static void nk_dtor(GM_CTX) {
         BL(0x80A74BF0u, hle___dt__16dHeapAllocator_cFv);
         R(3) = R(29);
         R(4) = 0;
-        BL(0x80A74BFCu, fn_80038080);
+        BL(0x80A74BFCu, hle_fn_80038080);
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(29);
@@ -13246,7 +13246,7 @@ static void ob_finalizeState_SerchRailID(GM_CTX) {
 static void ob_executeState_SerchRailID(GM_CTX) {
     I2_FN(0x80A774C0u);
     NV_R(31, R(3));
-    BL(0x80A774D8u, fn_80037060);
+    BL(0x80A774D8u, hle_fn_80037060);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(31) + FB_VTABLE);
@@ -13271,7 +13271,7 @@ static void ob_finalizeState_SerchObjPolID(GM_CTX) {
 static void ob_executeState_SerchObjPolID(GM_CTX) {
     I2_FN(0x80A77530u);
     NV_R(31, R(3));
-    BL(0x80A77548u, fn_80037110);
+    BL(0x80A77548u, hle_fn_80037110);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(31) + FB_VTABLE);

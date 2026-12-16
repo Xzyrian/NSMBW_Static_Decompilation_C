@@ -9505,7 +9505,7 @@ static void bc_276b0(GM_CTX) {
     if (CMPS(R(4), 0) != 0) {
         R(3) = 0;
     } else {
-        BL(0x800276ECu, fn_80036A70);
+        BL(0x800276ECu, hle_fn_80036A70);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
         } else {
