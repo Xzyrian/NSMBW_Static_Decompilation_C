@@ -1621,7 +1621,7 @@ static void sd_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = R(4) - 26280;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x808E5154u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x808E5154u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -1637,7 +1637,7 @@ static void sd_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = R(4) - 26280;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x808E5188u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x808E5188u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

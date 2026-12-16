@@ -259,11 +259,3 @@ WIPE_ENTRIES(W_KUPPA,  fn_8001C340, fn_8001C3C0, fn_8001C3E0, fn_8001C430, fn_80
 WIPE_ENTRIES(W_MARIO,  fn_8001C860, fn_8001C8E0, fn_8001C900, fn_8001C950, fn_8001C9F0, fn_8001CA40, fn_8001CB30, fn_8001CB70)   /* dWipeMario_c */
 
 /* mWipeFader_c (off: hle_funcs.txt) */
-GM_HLE(fn_80170D30) { gm_set_u32(A(0) + 76, A(1)); gm_set_u32(A(0) + 80, A(2)); gm_set_u32(A(0) + 84, A(3)); }   /* ::setTexture */
-GM_HLE(fn_80170D40) {                                                                               /* ::setStatus */
-    int c = cmps(ctx, (int32_t)R(4), 0);
-    if (c == 0) { R(4) = 0; R(0) = 255; gm_set_u32(R(3) + 4, 0); gm_set_u8(R(3) + 68, 255); return; }
-    if (cmps(ctx, (int32_t)R(4), 1) != 0) return;
-    R(4) = 1; R(0) = 0; gm_set_u32(R(3) + 4, 1); gm_set_u8(R(3) + 68, 0);
-}
-GM_HLE(fn_80170D80) { wf_calc(GM_PASS); }                                                           /* ::calc */

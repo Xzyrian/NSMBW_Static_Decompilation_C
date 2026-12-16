@@ -3022,7 +3022,7 @@ static void lb_31f10(GM_CTX) {
         LFS(1, R(31) + 40);
         LFS(2, R(3) + 8);
         R(3) = R(30) + 1736;
-        BL(0x80831FE0u, fn_8015F470);
+        BL(0x80831FE0u, hle_fn_8015F470);
         R(12) = gm_u32(R(30) + FB_VTABLE);
         R(3) = R(30);
         R(12) = gm_u32(R(12) + 772);
@@ -13521,7 +13521,7 @@ static void lrb_executeState_Move(GM_CTX) {
                 R(3) = R(29) + AC_SPEED_X;
                 FU(1) = FU(30);
                 F(2) = frsp(F(0));
-                BL(0x8083E240u, fn_8015F470);
+                BL(0x8083E240u, hle_fn_8015F470);
                 if (CMPS(R(3), 0) == 0) {
                     LFS(0, R(30) + 128);
                     cr_fcmp(ctx, 0, F(31), F(0));
@@ -13529,7 +13529,7 @@ static void lrb_executeState_Move(GM_CTX) {
                         FU(1) = FU(30);
                         LFS(2, R(30) + 236);
                         R(3) = R(29) + AC_SPEED_X;
-                        BL(0x8083E264u, fn_8015F470);
+                        BL(0x8083E264u, hle_fn_8015F470);
                     }
                 }
                 R(3) = R(30) + 56;

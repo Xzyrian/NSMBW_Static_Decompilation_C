@@ -2211,7 +2211,7 @@ static void gs_create(GM_CTX) {
     R(3) = sp + 8;
     BL(0x8091836Cu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x80918374u, fn_8016F430);
+    BL(0x80918374u, hle_fn_8016F430);
     BL(0x80918378u, hle_initGame__8dGameComFv);
     R(3) = R(31);
     BL(0x80918380u, hle__Z20GameSetup__LoadScenePv);
@@ -2446,7 +2446,7 @@ static void gs_initializeState_FileSelect(GM_CTX) {
     I2_FN(0x80918730u);
     NV_R(31, R(3));
     R(3) = 10;
-    BL(0x8091874Cu, _Z8WpadShiti_8016F640);
+    BL(0x8091874Cu, hle__Z8WpadShiti);
     R(4) = gm_u32(R(31) + 232);
     R(5) = 1;
     R(0) = 0;
@@ -4301,7 +4301,7 @@ static void mp_create(GM_CTX) {
     R(3) = sp + 8;
     BL(0x8091A9CCu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x8091A9D4u, fn_8016F430);
+    BL(0x8091A9D4u, hle_fn_8016F430);
     R(3) = R(31);
     BL(0x8091A9DCu, hle_fn_2_1ADA70);
     R(4) = 0x80430000u;
@@ -5627,7 +5627,7 @@ static void rs_create(GM_CTX) {
     R(3) = sp + 8;
     BL(0x8091C0FCu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x8091C104u, fn_8016F430);
+    BL(0x8091C104u, hle_fn_8016F430);
     R(3) = R(31);
     BL(0x8091C10Cu, hle_fn_2_1AED10);
     R(3) = 1;
@@ -6642,7 +6642,7 @@ static void w9_create(GM_CTX) {
     R(3) = sp + 8;
     BL(0x8091D394u, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x8091D39Cu, fn_8016F430);
+    BL(0x8091D39Cu, hle_fn_8016F430);
     R(3) = R(29);
     BL(0x8091D3A4u, hle_fn_2_1B0720);
     R(3) = 0x80430000u;
@@ -8224,7 +8224,7 @@ static void ci_ctor(GM_CTX) {
     gm_set_u32(R(6) + 36, R(5));
     gm_set_u32(R(31) + 112, R(0));
     gm_set_u32(D_8042A1B4, R(31));
-    BL(0x8091EE78u, _Z8WpadShiti_8016F640);
+    BL(0x8091EE78u, hle__Z8WpadShiti);
     R(3) = R(31);
 }
 
@@ -9335,7 +9335,7 @@ static void ci_executeState_createReplayHeapProc(GM_CTX) {
             R(4) = R(29) + 15740;
             BL(0x80920080u, hle_fn_801024A0);
             R(3) = sp + 8;
-            BL(0x80920088u, fn_8016B410);
+            BL(0x80920088u, hle_fn_8016B410);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = R(31) + R(27);
                 gm_set_u8(R(3) + 964, (uint8_t)R(30));
@@ -9355,7 +9355,7 @@ static void ci_executeState_createReplayHeapProc(GM_CTX) {
         R(7) = 0;
         BL(0x809200D4u, hle_fn_801024A0);
         R(3) = sp + 8;
-        BL(0x809200DCu, fn_8016B410);
+        BL(0x809200DCu, hle_fn_8016B410);
         R(4) = 0x80430000u;
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         R(0) = gm_u32(DINFO_C_MGAMEFLAG);

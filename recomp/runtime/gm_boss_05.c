@@ -17187,7 +17187,7 @@ static void ebw_6c740(GM_CTX) {
     R(0) = 0;
     gm_set_u8(R(3) + 737, (uint8_t)R(0));
     R(3) = 0;
-    _Z8WpadShiti_8016F640(ctx, base); return;
+    hle__Z8WpadShiti(ctx, base); return;
 }
 
 /* 0x80B6C750: not read further (by use): no calls; fields + 756, + 760 */

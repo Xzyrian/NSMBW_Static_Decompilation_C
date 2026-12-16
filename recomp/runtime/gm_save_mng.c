@@ -203,7 +203,7 @@ static uint32_t sm_isNandBusy(GM_CTX) {
 static void sm_calcHeaderCRC(GM_CTX, gptr self) {
     I2_FN(0x800E0470u);
     R(4) = MH_CRC_LEN; NV_R(31, self);
-    R(3) = self + SM_HEADER + MH_CRC_FROM; BL(0x800E0490u, fn_8015F130);   /* (sCrc: the CRC-32) */
+    R(3) = self + SM_HEADER + MH_CRC_FROM; BL(0x800E0490u, hle_fn_8015F130);   /* (sCrc: the CRC-32) */
     gm_set_u32(R(31) + SM_HEADER_CRC, R(3));
 }
 static void sm_calcCRC(GM_CTX, gptr self) {
@@ -212,10 +212,10 @@ static void sm_calcCRC(GM_CTX, gptr self) {
     ctx->lr = 0x800E04D0u; sm_calcHeaderCRC(GM_PASS, self);
     for (NV_R(31, 0);;) {
         NV_R(30, SAVE_GAME(0x800E04E0u, R(29), (uint32_t)(int8_t)R(31)));
-        R(4) = MJ_CRC; BL(0x800E04ECu, fn_8015F130);
+        R(4) = MJ_CRC; BL(0x800E04ECu, hle_fn_8015F130);
         gm_set_u32(R(30) + MJ_CRC, R(3));
         NV_R(30, TEMP_GAME(0x800E04FCu, R(29), (uint32_t)(int8_t)R(31)));
-        R(4) = MJ_CRC; BL(0x800E0508u, fn_8015F130);
+        R(4) = MJ_CRC; BL(0x800E0508u, hle_fn_8015F130);
         NV_R(31, R(31) + 1); gm_set_u32(R(30) + MJ_CRC, R(3));
         if (CMPS(R(31), SLOTS) >= 0) break;
         GM_LOOP();

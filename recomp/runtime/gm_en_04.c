@@ -9469,7 +9469,7 @@ static void ec2_executeState_SlipTurn(GM_CTX) {
             LFS(1, R(30) + 180);
             R(3) = R(31) + 1476;
             LFS(2, R(31) + 1480);
-            BL(0x809DA8C8u, fn_8015F470);
+            BL(0x809DA8C8u, hle_fn_8015F470);
             LFS(1, R(31) + 1476);
             NV_R(30, R(3));
             R(3) = R(31) + 1412;
@@ -10033,7 +10033,7 @@ static void ec2_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x809DB0E8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x809DB0E8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -10048,7 +10048,7 @@ static void ec2_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x809DB11Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x809DB11Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

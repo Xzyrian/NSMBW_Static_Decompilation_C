@@ -4355,7 +4355,7 @@ static void enh_1a910(GM_CTX) {
                 BL(0x80A1A9C4u, hle_setCurrentFrame__Q23m3d6fanm_cFf);
                 R(3) = R(31) + 1468;
                 R(4) = 0;
-                BL(0x80A1A9D0u, getEntryField28__Q23m3d11anmTexSrt_cFi_80167B80);
+                BL(0x80A1A9D0u, hle_getEntryField28__Q23m3d11anmTexSrt_cFi);
                 R(3) = R(31) + 1468;
                 R(4) = 0;
                 BL(0x80A1A9DCu, hle_setFrameForEntry__Q23m3d11anmTexSrt_cFfi);
@@ -4420,7 +4420,7 @@ static void enh_1a910(GM_CTX) {
             BL(0x80A1AAC0u, hle_setCurrentFrame__Q23m3d6fanm_cFf);
             R(3) = R(31) + 1468;
             R(4) = 0;
-            BL(0x80A1AACCu, getEntryField28__Q23m3d11anmTexSrt_cFi_80167B80);
+            BL(0x80A1AACCu, hle_getEntryField28__Q23m3d11anmTexSrt_cFi);
             R(3) = R(31) + 1468;
             R(4) = 0;
             BL(0x80A1AAD8u, hle_setFrameForEntry__Q23m3d11anmTexSrt_cFfi);
@@ -9533,7 +9533,7 @@ static void eni_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A206B8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A206B8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -11229,7 +11229,7 @@ static void eik_createModel_2610(GM_CTX) {
     gm_set_u32(sp + 12, R(31));
     R(6) = R(29) + 1316;
     R(7) = 0;
-    BL(0x80A22760u, setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi_80167C40);
+    BL(0x80A22760u, hle_setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi);
     R(3) = R(29) + 1316;
     BL(0x80A22768u, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
@@ -11982,7 +11982,7 @@ static void eik_setAnim_3460(GM_CTX) {
     R(3) = R(30) + 1468;
     R(4) = R(30) + 1348;
     R(5) = sp + 8;
-    BL(0x80A2349Cu, bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb_80167D60);
+    BL(0x80A2349Cu, hle_bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb);
     R(12) = gm_u32(R(30) + 1348);
     R(3) = R(30) + 1348;
     R(4) = R(30) + 1468;
@@ -12664,7 +12664,7 @@ static void eik_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80A24084u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x80A24084u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -13723,13 +13723,13 @@ static void ei3_255a0(GM_CTX) {
     LFS(1, R(31) + 72);
     R(3) = R(3) + 1496;
     LFS(2, R(31) + 112);
-    BL(0x80A255D0u, fn_8015F470);
+    BL(0x80A255D0u, hle_fn_8015F470);
     LFS(1, R(30) + 1504);
     R(3) = R(30) + AC_POS_Y;
     LFS(0, R(31) + 88);
     LFS(2, R(30) + 1496);
     FS(1, F(1) - F(0));
-    BL(0x80A255E8u, fn_8015F470);
+    BL(0x80A255E8u, hle_fn_8015F470);
 }
 
 /* 0x80A25600: daEnIgaPuku_c::createIceActor (vtable 0x80AF09F0 + 0x22C; the slot's name from NSMBW-Decomp's dEn_c) */
@@ -14454,7 +14454,7 @@ static void ei3_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80A26254u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x80A26254u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -14467,7 +14467,7 @@ static void ei3_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80A26284u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x80A26284u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;

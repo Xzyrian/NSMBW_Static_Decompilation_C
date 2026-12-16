@@ -494,11 +494,8 @@ GM_HLE(ObjCreate2) { GM_LR_KEEP; GM_RET(fBase_make(GM_PASS, A(0), 0, A(1), A(2))
 
 /* fBase_c's default virtuals (part 54): the steps succeed / do nothing */
 GM_HLE_INT(onCreate__7fBase_cFv, 0, 0)  { ctx->r[3] = 1; }                                          /* fBase_c::create */
-GM_HLE(fn_80161D90)           { ctx->r[3] = 1; }                                          /* ::preCreate */
 GM_HLE_INT(onDelete__7fBase_cFv, 0, 0)  { ctx->r[3] = 1; }                                          /* ::doDelete */
-GM_HLE(onExecute__7fBase_cFv) { ctx->r[3] = 1; }                                          /* ::execute */
 GM_HLE_VOID(fn_80162110, 0, 0)          { }                                                         /* ::postExecute */
 GM_HLE_INT(onDraw__7fBase_cFv, 0, 0)    { ctx->r[3] = 1; }                                          /* ::draw */
 GM_HLE_VOID(fn_80162210, 0, 0)          { }                                                         /* ::postDraw */
 GM_HLE_VOID(willBeDeleted__7fBase_cFv, 0, 0) { }                                                    /* ::deleteReady */
-GM_HLE(heapCreated__7fBase_cFv) { ctx->r[3] = 1; }                                        /* ::doDelete's heap check */

@@ -5695,13 +5695,13 @@ static void en_createModel_a0b0(GM_CTX) {
     R(5) = sp + 36;
     R(6) = R(30) + 1324;
     R(7) = 0;
-    BL(0x80A0A2F4u, setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi_80167C40);
+    BL(0x80A0A2F4u, hle_setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi);
     gm_set_u32(sp + 80, R(27));
     R(3) = R(30) + 1880;
     R(4) = R(30) + 1484;
     R(5) = sp + 80;
     R(6) = 1;
-    BL(0x80A0A30Cu, bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb_80167D60);
+    BL(0x80A0A30Cu, hle_bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb);
     NV_R(27, 0x80AD0000u);
     R(3) = R(30) + 1484;
     LFS(1, F_1_2B4);
@@ -12948,7 +12948,7 @@ static void eh_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A12BB8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A12BB8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -15202,7 +15202,7 @@ static void enh_dtor(GM_CTX) {
             R(3) = R(30);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(30) + 0, R(4));
-            BL(0x80A155F8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A155F8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30);
                 R(4) = 0;

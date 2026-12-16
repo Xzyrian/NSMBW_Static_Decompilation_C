@@ -5423,7 +5423,7 @@ static void mh_initializeState_Move(GM_CTX) {
     BL(0x808622CCu, hle_fn_8016F130);
     R(3) = R(31) + 124;
     R(4) = R(31) + AC_ANGLE_X;
-    BL(0x808622D8u, fn_8016F050);
+    BL(0x808622D8u, hle_fn_8016F050);
     R(0) = 4;
     gm_set_u32(R(31) + 1052, R(0));
     R(3) = R(31) + 328;
@@ -12865,7 +12865,7 @@ static void mgwmmo_6aad0(GM_CTX) {
                     ctx->ctr = R(12);
                     { ctx->lr = 0x8086AB50u; ppc_call_indirect(ctx, base, ctx->ctr); }
                     R(3) = R(31) + 548;
-                    BL(0x8086AB58u, copyExEffectParam__Q23mEf8effect_cFv_8016CFD0);
+                    BL(0x8086AB58u, hle_copyExEffectParam__Q23mEf8effect_cFv);
                     R(3) = R(31);
                     BL(0x8086AB60u, hle_fn_2_FD2B0);
                     R(3) = gm_u32(R(31) + 520);
@@ -13059,7 +13059,7 @@ static void mgwmmo_6ad70(GM_CTX) {
                         R(3) = R(3) + 548;
                         { ctx->lr = 0x8086AE14u; ppc_call_indirect(ctx, base, ctx->ctr); }
                         R(3) = R(31) + 548;
-                        BL(0x8086AE1Cu, copyExEffectParam__Q23mEf8effect_cFv_8016CFD0);
+                        BL(0x8086AE1Cu, hle_copyExEffectParam__Q23mEf8effect_cFv);
                     }
                 }
             }
@@ -14307,7 +14307,7 @@ static void mgwmmo_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8086C178u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8086C178u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -14328,7 +14328,7 @@ static void mgwmmo_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8086C1BCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8086C1BCu, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

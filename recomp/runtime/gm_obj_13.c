@@ -4222,7 +4222,7 @@ static void ni_71450(GM_CTX) {
     R(3) = sp + 8;
     R(4) = 0;
     R(5) = 5;
-    BL(0x808714A8u, fn_80160AD0);
+    BL(0x808714A8u, hle_fn_80160AD0);
     R(3) = 0x80940000u;
     NV_R(27, R(22) + 2948);
     LFS(31, F_42);
@@ -4885,7 +4885,7 @@ static void ni_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80871F4Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x80871F4Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
@@ -12814,7 +12814,7 @@ static void oiw_executeState_AttackReady(GM_CTX) {
                             R(3) = R(29) + AC_ANGLE_Y;
                             R(4) = (int16_t)ld16(base, (R(4) + R(5)));
                             R(5) = (int16_t)R(0);
-                            BL(0x8087AB24u, fn_8015F560);
+                            BL(0x8087AB24u, hle_fn_8015F560);
                             R(3) = R(28) & R(3);
                             skip_46 = 1;
                         }
@@ -12836,7 +12836,7 @@ static void oiw_executeState_AttackReady(GM_CTX) {
                         R(6) = rotl32(R(5), 1) & 0xFFFFFFFEu;
                         R(4) = (int16_t)ld16(base, (R(4) + R(6)));
                         R(5) = (int16_t)R(0);
-                        BL(0x8087AB70u, fn_8015F560);
+                        BL(0x8087AB70u, hle_fn_8015F560);
                         R(3) = R(28) & R(3);
                         skip_46 = 1;
                     }
@@ -12848,7 +12848,7 @@ static void oiw_executeState_AttackReady(GM_CTX) {
                         R(5) = (int16_t)R(0);
                         R(4) = (int16_t)ld16(base, (R(3) + R(4)));
                         R(3) = R(29) + AC_ANGLE_X;
-                        BL(0x8087AB98u, fn_8015F560);
+                        BL(0x8087AB98u, hle_fn_8015F560);
                         R(0) = gm_u32(R(29) + 1756);
                         NV_R(28, R(3));
                         R(4) = R(31) + 8;
@@ -13404,7 +13404,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                                 R(3) = R(30) + AC_ANGLE_X;
                                 R(4) = (int16_t)ld16(base, (R(4) + R(0)));
                                 R(5) = 200;
-                                BL(0x8087B450u, fn_8015F560);
+                                BL(0x8087B450u, hle_fn_8015F560);
                                 R(0) = gm_u32(R(30) + 1756);
                                 R(4) = R(31) + 8;
                                 R(3) = R(30) + AC_ANGLE_Y;
@@ -13412,7 +13412,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                                 { uint32_t a_ = R(0); R(0) = 0x1u - a_; ctx->xer_ca = 0x1u >= a_; }
                                 R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                                 R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                                BL(0x8087B470u, fn_8015F560);
+                                BL(0x8087B470u, hle_fn_8015F560);
                                 skip_52 = 1;
                             }
                             if (!skip_52) {
@@ -13445,7 +13445,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                                 { uint32_t a_ = R(0); R(0) = 0x1u - a_; ctx->xer_ca = 0x1u >= a_; }
                                 R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                                 R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                                BL(0x8087B4E4u, fn_8015F560);
+                                BL(0x8087B4E4u, hle_fn_8015F560);
                                 skip_52 = 1;
                             }
                             if (!skip_52) {
@@ -13479,7 +13479,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                             { uint32_t a_ = R(0); R(0) = 0x1u - a_; ctx->xer_ca = 0x1u >= a_; }
                             R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                             R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                            BL(0x8087B558u, fn_8015F560);
+                            BL(0x8087B558u, hle_fn_8015F560);
                             skip_52 = 1;
                         }
                         if (!skip_52) {
@@ -13488,7 +13488,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                             R(4) = (int16_t)ld16(base, (R(3) + R(0)));
                             R(3) = R(30) + AC_ANGLE_X;
                             R(5) = 200;
-                            BL(0x8087B574u, fn_8015F560);
+                            BL(0x8087B574u, hle_fn_8015F560);
                             R(0) = gm_u32(R(30) + 1756);
                             R(4) = R(31) + 8;
                             R(3) = R(30) + AC_ANGLE_Y;
@@ -13496,7 +13496,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                             { uint32_t a_ = R(0); R(0) = 0x1u - a_; ctx->xer_ca = 0x1u >= a_; }
                             R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                             R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                            BL(0x8087B594u, fn_8015F560);
+                            BL(0x8087B594u, hle_fn_8015F560);
                             skip_52 = 1;
                         }
                     }
@@ -13509,7 +13509,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                         R(4) = (int16_t)ld16(base, (R(3) + R(0)));
                         R(3) = R(30) + AC_ANGLE_X;
                         R(5) = -200;
-                        BL(0x8087B5BCu, fn_8015F560);
+                        BL(0x8087B5BCu, hle_fn_8015F560);
                         R(0) = gm_u32(R(30) + 1756);
                         R(4) = R(31) + 8;
                         R(3) = R(30) + AC_ANGLE_Y;
@@ -13517,7 +13517,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                         { uint32_t a_ = R(0); R(0) = 0x1u - a_; ctx->xer_ca = 0x1u >= a_; }
                         R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                         R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                        BL(0x8087B5DCu, fn_8015F560);
+                        BL(0x8087B5DCu, hle_fn_8015F560);
                         skip_52 = 1;
                     }
                     if (!skip_52) {
@@ -13563,7 +13563,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                     R(5) = -200;
                     R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                     R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                    BL(0x8087B678u, fn_8015F560);
+                    BL(0x8087B678u, hle_fn_8015F560);
                     skip_52 = 1;
                 }
             }
@@ -13591,7 +13591,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                 R(3) = R(30) + AC_ANGLE_X;
                 R(4) = (int16_t)ld16(base, (R(4) + R(0)));
                 R(5) = -200;
-                BL(0x8087B6D4u, fn_8015F560);
+                BL(0x8087B6D4u, hle_fn_8015F560);
                 R(0) = gm_u32(R(30) + 1756);
                 R(4) = R(31) + 8;
                 R(3) = R(30) + AC_ANGLE_Y;
@@ -13599,7 +13599,7 @@ static void oiw_executeState_ChangeDirection(GM_CTX) {
                 { uint32_t a_ = R(0); R(0) = 0x1u - a_; ctx->xer_ca = 0x1u >= a_; }
                 R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
                 R(4) = (int16_t)ld16(base, (R(4) + R(0)));
-                BL(0x8087B6F4u, fn_8015F560);
+                BL(0x8087B6F4u, hle_fn_8015F560);
             }
         }
     }
@@ -13711,7 +13711,7 @@ static void oiw_executeState_Grow(GM_CTX) {
     R(3) = sp + 8;
     LFS(1, R(30) + 280);
     LFS(2, R(4) + 112);
-    BL(0x8087B8D4u, fn_8015F470);
+    BL(0x8087B8D4u, hle_fn_8015F470);
     LFS(0, sp + 8);
     STFS(R(29) + AC_SCALE_X, 0);
     R(0) = (uint32_t)-(int32_t)R(3);
@@ -13982,7 +13982,7 @@ static void oiw_executeState_DieFall(GM_CTX) {
     R(3) = sp + 16;
     LFS(1, R(31) + 168);
     LFS(2, R(4) + 112);
-    BL(0x8087BB18u, fn_8015F470);
+    BL(0x8087BB18u, hle_fn_8015F470);
     R(0) = (uint32_t)-(int32_t)R(3);
     LFS(0, sp + 16);
     R(0) = R(0) | R(3);
@@ -14065,7 +14065,7 @@ static void oiw_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8087BEA8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8087BEA8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -14080,7 +14080,7 @@ static void oiw_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8087BEDCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8087BEDCu, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -14095,7 +14095,7 @@ static void oiw_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x8087BF10u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x8087BF10u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

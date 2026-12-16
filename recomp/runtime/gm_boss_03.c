@@ -8572,7 +8572,7 @@ static void en_3e1a0(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80B3E1E8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80B3E1E8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -10237,7 +10237,7 @@ static void en_3f600(GM_CTX) {
                                 BL(0x80B3FCA4u, hle_fn_8016F130);
                                 R(3) = sp + 320;
                                 R(4) = sp + 32;
-                                BL(0x80B3FCB0u, fn_8016F050);
+                                BL(0x80B3FCB0u, hle_fn_8016F050);
                                 LFS(1, R(20) + 4);
                                 R(3) = sp + 224;
                                 LFS(0, sp + 240);
@@ -10252,13 +10252,13 @@ static void en_3f600(GM_CTX) {
                                 STFS(sp + 232, 30);
                                 STFS(sp + 224, 0);
                                 st16(base, sp + 20, R(0));
-                                BL(0x80B3FCECu, fn_80170B40);
+                                BL(0x80B3FCECu, hle_fn_80170B40);
                                 R(0) = (int16_t)ld16(base, sp + 32);
                                 R(3) = sp + 224;
                                 R(4) = sp + 16;
                                 R(0) = (uint32_t)-(int32_t)R(0);
                                 st16(base, sp + 16, R(0));
-                                BL(0x80B3FD04u, fn_80170A90);
+                                BL(0x80B3FD04u, hle_fn_80170A90);
                                 R(4) = gm_u32(R(23) + 4308);
                                 R(6) = R(23) + 4296;
                                 LFS(0, sp + 224);
@@ -10359,7 +10359,7 @@ static void en_3f600(GM_CTX) {
                         BL(0x80B3FE78u, hle_fn_8016F130);
                         R(3) = sp + 272;
                         R(4) = sp + 24;
-                        BL(0x80B3FE84u, fn_8016F050);
+                        BL(0x80B3FE84u, hle_fn_8016F050);
                         LFS(1, R(20) + 4);
                         R(3) = sp + 188;
                         LFS(0, sp + 204);
@@ -10374,13 +10374,13 @@ static void en_3f600(GM_CTX) {
                         STFS(sp + 196, 30);
                         STFS(sp + 188, 0);
                         st16(base, sp + 12, R(0));
-                        BL(0x80B3FEC0u, fn_80170B40);
+                        BL(0x80B3FEC0u, hle_fn_80170B40);
                         R(0) = (int16_t)ld16(base, sp + 24);
                         R(3) = sp + 188;
                         R(4) = sp + 8;
                         R(0) = (uint32_t)-(int32_t)R(0);
                         st16(base, sp + 8, R(0));
-                        BL(0x80B3FED8u, fn_80170A90);
+                        BL(0x80B3FED8u, hle_fn_80170A90);
                         R(5) = ((int32_t)R(23) * 320);
                         R(0) = gm_u32(R(21) + 0);
                         R(3) = sp + 56;
@@ -10582,7 +10582,7 @@ static void en_3ffe0(GM_CTX) {
             }
             BL(0x80B40204u, fn_802E8608);
             F(1) = frsp(F(1));
-            BL(0x80B4020Cu, fn_80161120);
+            BL(0x80B4020Cu, hle_fn_80161120);
             R(3) = (uint32_t)-(int32_t)R(3);
             R(4) = EN_DATA_DD38;
             R(0) = R(3) + 16384;

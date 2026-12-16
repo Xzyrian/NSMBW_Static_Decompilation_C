@@ -193,19 +193,14 @@ E(applyRotationX__4mMtxFPs) { GM_LR_KEEP; rot_m(GM_PASS, 0, A(0), A(1)); }      
 E(applyRotationY__4mMtxFPs) { GM_LR_KEEP; rot_m(GM_PASS, 1, A(0), A(1)); }                     /* ::YrotM */
 E(applyRotationZ__4mMtxFPs) { GM_LR_KEEP; rot_m(GM_PASS, 2, A(0), A(1)); }                     /* ::ZrotM */
 E(applyRotationYXZ__4mMtxFPsPsPs) { GM_LR_KEEP; rot_zxy(GM_PASS, A(0), A(1), A(2), A(3)); }    /* ::ZXYrotM */
-E(applyRotationZYX__4mMtxFPsPsPs) { GM_LR_KEEP; rot_xyz(GM_PASS, A(0), A(1), A(2), A(3)); }    /* ::XYZrotM */
-E(fn_8016F050) { to_rot(GM_PASS, A(0), A(1)); }                                                 /* ::toRot */
 E(fn_8016F130) {                                                                                /* ::multVecZero */
     gptr m = A(0), o = A(1);
     double x = fl(ctx, 2, LF(m + 12)), y = fl(ctx, 1, LF(m + 28)), z = fl(ctx, 0, LF(m + 44));
     SF(o + 0, x); SF(o + 4, y); SF(o + 8, z);
 }
-E(zero__4mMtxFv) { double z = fl(ctx, 0, R2F(21336)); for (int i = 0; i < 12; i++) SF(A(0) + 4 * i, z); }   /* ::zero */
 E(fn_8016F190) { mtx_sinit(GM_PASS); }                                                          /* (mMtx_c::Identity) */
 E(fn_80170980) { vec_normalize(GM_PASS, 0x80170980u, A(0)); }   /* FNADDR */                                   /* mVec3_c::normalize (returns the length in f1) */
 E(fn_80170A00) { GM_RET(vec_normalize(GM_PASS, 0x80170A00u, A(0))); }   /* FNADDR */                           /* ::normalizeRS */
-E(fn_80170A90) { vec_rot(GM_PASS, 0, A(0), A(1)); }                                             /* ::rotX */
-E(fn_80170B40) { vec_rot(GM_PASS, 1, A(0), A(1)); }                                             /* ::rotY */
 E(fn_80170BF0) {                                                                                /* (Zero, Ex, Ey, Ez) */
     double z = fl(ctx, 1, R2F(21284)), one = fl(ctx, 0, R2F(21288));
     for (int i = 0; i < 4; i++)

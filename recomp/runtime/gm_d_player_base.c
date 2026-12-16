@@ -379,7 +379,7 @@ static void pb_demo_dokan_move_y(GM_CTX, gptr self) {
     R(3) = self + PL_POS_Y;
     FS(1, F(0) + F(2));
     ctx->f[2].u = ctx->f[3].u;
-    fn_8015F470(ctx, base);
+    hle_fn_8015F470(ctx, base);
 }
 /* initializeState_DemoGoal: initDemoGoalBase (virtual, a tail call) */
 static void pb_initializeState_DemoGoal(GM_CTX, gptr self) {
@@ -1818,7 +1818,7 @@ static void pb_demo_dokan_move_x(GM_CTX, gptr self) {
     I2_FN(0x8004F1C0u);
     ctx->f[0].u = ctx->f[1].u; ctx->f[31].u = ctx->f[2].u; ctx->f[2].u = ctx->f[0].u; NV_R(31, self);
     LDF(1, self + PL_WARP_POS_X); R(3) = self + PL_POS_X;
-    BL(0x8004F1F4u, fn_8015F470);                                          /* (sLib::chase) */
+    BL(0x8004F1F4u, hle_fn_8015F470);                                          /* (sLib::chase) */
     LDF(1, self + PL_POS_X); LDF(0, self + PL_WARP_POS_X);
     FS(0, F(1) - F(0));
     ctx->f[0].u &= ~SIGN64; ctx->f[0].d = frsp(F(0));

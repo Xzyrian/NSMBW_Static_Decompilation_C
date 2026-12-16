@@ -5255,7 +5255,7 @@ static void kl_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A4D220u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A4D220u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -5270,7 +5270,7 @@ static void kl_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A4D250u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A4D250u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -10418,7 +10418,7 @@ static void kk_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A52630u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A52630u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -11938,7 +11938,7 @@ static void kpn_f40C0(GM_CTX) {
             BL(0x80A54198u, hle_setEntryByte34__Q23m3d8anmClrFUci);
             R(3) = R(24) + 1896;
             R(4) = 0;
-            BL(0x80A541A4u, getEntryField28__Q23m3d8anmClrFv_80166360);
+            BL(0x80A541A4u, hle_getEntryField28__Q23m3d8anmClrFv);
             R(3) = R(24) + 1896;
             R(4) = 0;
             BL(0x80A541B0u, hle_setFrameForEntry__Q23m3d8anmClrFfi);
@@ -15181,7 +15181,7 @@ static void kb_dtor(GM_CTX) {
                     R(3) = R(31);
                     R(4) = D_80329958;
                     gm_set_u32(R(31) + 0, R(4));
-                    BL(0x80A5767Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                    BL(0x80A5767Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
                     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);
@@ -15197,7 +15197,7 @@ static void kb_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A576ACu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A576ACu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -17462,7 +17462,7 @@ static void lbn_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A59F34u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A59F34u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -17477,7 +17477,7 @@ static void lbn_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A59F64u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A59F64u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -17494,7 +17494,7 @@ static void lbn_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A59F9Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A59F9Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -17509,7 +17509,7 @@ static void lbn_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A59FCCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A59FCCu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -18257,7 +18257,7 @@ static void lkb_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A5B018u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A5B018u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);

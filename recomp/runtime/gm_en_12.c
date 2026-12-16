@@ -2138,7 +2138,7 @@ static void lhb_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A5C288u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A5C288u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -5196,7 +5196,7 @@ static void lbk_executeState_Appear(GM_CTX) {
         LFS(1, LBK_RO_2D44);
         R(3) = sp + 8;
         LFS(2, LBK_RO_2D48);
-        BL(0x80A5F848u, fn_8015F470);
+        BL(0x80A5F848u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(30) + 864);
@@ -5207,7 +5207,7 @@ static void lbk_executeState_Appear(GM_CTX) {
         LFS(1, LBK_RO_2D40);
         R(3) = sp + 8;
         LFS(2, LBK_RO_2D4C);
-        BL(0x80A5F870u, fn_8015F470);
+        BL(0x80A5F870u, hle_fn_8015F470);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             LFS(0, sp + 8);
@@ -5304,7 +5304,7 @@ static void lbk_dtor(GM_CTX) {
                 R(3) = R(30);
                 R(4) = D_80329958;
                 gm_set_u32(R(30) + 0, R(4));
-                BL(0x80A5F9C0u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A5F9C0u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(30);
@@ -5776,7 +5776,7 @@ static void mmk_dtor(GM_CTX) {
                     R(3) = R(31);
                     R(4) = D_80329958;
                     gm_set_u32(R(31) + 0, R(4));
-                    BL(0x80A6037Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                    BL(0x80A6037Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
                     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);
@@ -5792,7 +5792,7 @@ static void mmk_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A603ACu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A603ACu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);

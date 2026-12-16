@@ -437,7 +437,7 @@ static void st_drawScene(GM_CTX) {
     NV_R(14, R(3));
     BL(0x80923E64u, hle_GetCurrentCameraID__Fv);
     R(4) = R(14) + 112;
-    BL(0x80923E6Cu, DoSomethingCameraRelatedWithEGGScreen__FiPQ23EGG6Screen_80169220);
+    BL(0x80923E6Cu, hle_DoSomethingCameraRelatedWithEGGScreen__FiPQ23EGG6Screen);
     R(3) = 0;
     BL(0x80923E74u, hle_LinkScene__Fi);
     R(3) = 0;
@@ -788,7 +788,7 @@ static void st_243f0(GM_CTX) {
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x8092441Cu, sprintf_802E17DC);
     R(3) = sp + 8;
-    BL(0x80924424u, fn_8016B410);
+    BL(0x80924424u, hle_fn_8016B410);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31);
         BL(0x80924434u, hle_fn_80101E20);
@@ -3003,7 +3003,7 @@ static void sw_WorldMapDrawFuncv(GM_CTX) {
     R(4) = 0x80430000u;
     R(4) = gm_u32(R(4) - 23932);
     R(4) = R(4) + 524;
-    BL(0x809267A4u, DoSomethingCameraRelatedWithEGGScreen__FiPQ23EGG6Screen_80169220);
+    BL(0x809267A4u, hle_DoSomethingCameraRelatedWithEGGScreen__FiPQ23EGG6Screen);
     R(3) = 0;
     BL(0x809267ACu, hle_LinkScene__Fi);
     R(3) = 0;
@@ -9373,7 +9373,7 @@ static void wc_2cfc0(GM_CTX) {
                     R(3) = R(30) + 1552;
                     LFS(1, R(30) + 1548);
                     R(5) = R(30) + 1212;
-                    BL(0x8092D134u, fn_801610B0);
+                    BL(0x8092D134u, hle_fn_801610B0);
                     LFS(1, R(30) + 1548);
                     LFS(0, R(31) + 96);
                     R(3) = WC_DATA_EBD0;
@@ -9436,7 +9436,7 @@ static void wc_2cfc0(GM_CTX) {
     R(3) = R(30) + 1552;
     LFS(1, R(30) + 1548);
     R(5) = R(30) + 1212;
-    BL(0x8092D060u, fn_801610B0);
+    BL(0x8092D060u, hle_fn_801610B0);
     LFS(2, R(30) + 1548);
     LFS(1, R(31) + 96);
     LFS(0, R(31) + 168);
@@ -9720,7 +9720,7 @@ static void wc_2d4b0(GM_CTX) {
         R(3) = R(29) + 1552;
         R(4) = sp + 8;
         R(5) = R(29) + 1212;
-        BL(0x8092D5A0u, fn_801610B0);
+        BL(0x8092D5A0u, hle_fn_801610B0);
         LFS(1, R(29) + 1548);
         R(3) = 0x80990000u;
         LFS(0, R(31) + 96);
@@ -12283,7 +12283,7 @@ static void cs_finalizeState_CollectionCoinWait(GM_CTX) {
 /* 0x8092FF20: dCourseSelectManager_c::initializeState_CharacterChangeWait (its StateID's, sinit) */
 static void cs_initializeState_CharacterChangeWait(GM_CTX) {
     R(3) = 10;
-    _Z8WpadShiti_8016F640(ctx, base); return;
+    hle__Z8WpadShiti(ctx, base); return;
 }
 
 /* 0x8092FF30: dCourseSelectManager_c::executeState_CharacterChangeWait (its StateID's, sinit) */

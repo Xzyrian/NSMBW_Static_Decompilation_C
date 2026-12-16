@@ -638,7 +638,7 @@ static void py_executeState_SpinHipAttack(GM_CTX) {
             R(4) = DATA_802F570C;
             R(3) = R(31) + AC_MAX_FALL_SPEED;
             LFS(1, R(4) + 52);
-            BL(0x80126B74u, fn_8015F470);
+            BL(0x80126B74u, hle_fn_8015F470);
         } else {
             LFS(0, F_M3);
             STFS(R(31) + AC_MAX_FALL_SPEED, 0);
@@ -1659,7 +1659,7 @@ static void py_jumpExecAir(GM_CTX) {
             }
             LFS(1, F_0);
             R(3) = R(31) + AC_SPEED_Y;
-            BL(0x80127CD4u, fn_8015F470);
+            BL(0x80127CD4u, hle_fn_8015F470);
         }
     }
     R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -3156,7 +3156,7 @@ static void py_executeState_SpinJump(GM_CTX) {
         LFS(2, F_1);
         STFS(R(31) + AC_ACCEL_Y, 0);
         STFS(R(31) + PL_ACCEL_F, 0);
-        BL(0x80129604u, fn_8015F470);
+        BL(0x80129604u, hle_fn_8015F470);
         R(3) = R(31);
         BL(0x8012960Cu, hle_fn_80057AD0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -10550,14 +10550,14 @@ static void py_SwimAction_Penguin(GM_CTX) {
                         if (!CR_BIT(ctx, 2)) {
                             LFS(2, F_0_03);
                             R(3) = sp + 8;
-                            BL(0x801315D4u, fn_8015F470);
+                            BL(0x801315D4u, hle_fn_8015F470);
                         } else {
                             R(3) = R(30);
                             BL(0x801315B4u, hle_fn_80130040);
                             LFS(1, R(30) + 8292);
                             R(3) = sp + 8;
                             LFS(2, F_0_1);
-                            BL(0x801315C4u, fn_8015F470);
+                            BL(0x801315C4u, hle_fn_8015F470);
                         }
                         R(3) = gm_u32(R(30) + PY_MDL);
                         LFS(1, sp + 8);
@@ -10911,7 +10911,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
                 if (CR_BIT(ctx, 1)) {
                     LFS(2, F_0_1);
                     R(3) = R(31) + AC_SPEED_Y;
-                    BL(0x80131A7Cu, fn_8015F470);
+                    BL(0x80131A7Cu, hle_fn_8015F470);
                 }
             } else {
                 LFS(31, F_1);
@@ -10924,7 +10924,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
     R(3) = R(31) + AC_SPEED_Y;
     FU(1) = FU(31);
     F(2) = frsp(F(0));
-    BL(0x80131B04u, fn_8015F470);
+    BL(0x80131B04u, hle_fn_8015F470);
     R(0) = gm_u32(R(31) + PL_POWERUP);
     LFS(1, F_M4_B);
     LFS(0, F_0);
@@ -10950,7 +10950,7 @@ static void py_setWaterMoveSpeed(GM_CTX) {
                     FU(1) = FU(30);
                     LFS(2, F_0_5);
                     R(3) = R(31) + AC_SPEED_F;
-                    BL(0x80131B8Cu, fn_8015F470);
+                    BL(0x80131B8Cu, hle_fn_8015F470);
                 }
             }
         } else {
@@ -11384,11 +11384,11 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         FU(1) = FU(31);
         LFS(2, F_1);
         R(3) = R(29) + 10860;
-        BL(0x801321E8u, fn_8015F470);
+        BL(0x801321E8u, hle_fn_8015F470);
         FU(1) = FU(30);
         LFS(2, F_1);
         R(3) = R(29) + PY_CC_M1598;
-        BL(0x801321F8u, fn_8015F470);
+        BL(0x801321F8u, hle_fn_8015F470);
         return;
     } else {
         LFS(0, F_0);
@@ -21610,12 +21610,12 @@ static void py_PropelActionFly(GM_CTX) {
         R(4) = DATA_802F570C;
         LFS(1, R(4) + 44);
         LFS(2, R(4) + 48);
-        BL(0x8013C75Cu, fn_8015F470);
+        BL(0x8013C75Cu, hle_fn_8015F470);
     } else {
         LFS(1, F_3);
         R(3) = R(31) + AC_SPEED_Y;
         LFS(2, F_0_7);
-        BL(0x8013C740u, fn_8015F470);
+        BL(0x8013C740u, hle_fn_8015F470);
     }
     R(3) = gm_u32(R(31) + PY_PROPEL_M2EC);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -24536,7 +24536,7 @@ static void py_exeDemoOutDoor_MoveCenter(GM_CTX) {
         LFS(1, R(31) + PL_WARP_POS_X);
         R(3) = R(31) + AC_POS;
         LFS(2, R(31) + AC_SPEED_F);
-        BL(0x8013F6C8u, fn_8015F470);
+        BL(0x8013F6C8u, hle_fn_8015F470);
         return;
     } else {
         BL(0x8013F658u, hle_fn_8013F6E0);
@@ -24580,7 +24580,7 @@ static void py_exeDemoOutDoor_MoveInter(GM_CTX) {
     LFS(1, F_2);
     R(3) = R(27) + 10864;
     LFS(2, F_0_2);
-    BL(0x8013F784u, fn_8015F470);
+    BL(0x8013F784u, hle_fn_8015F470);
     R(3) = R(27) + 5452;
     R(4) = 255;
     R(5) = 15;
@@ -24591,7 +24591,7 @@ static void py_exeDemoOutDoor_MoveInter(GM_CTX) {
         LFS(1, R(27) + 1020);
         R(3) = R(27) + 172;
         LFS(2, F_0_4);
-        BL(0x8013F7B0u, fn_8015F470);
+        BL(0x8013F7B0u, hle_fn_8015F470);
     }
     R(0) = gm_u32(R(27) + 5212);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -24886,7 +24886,7 @@ static void py_executeState_DemoDokanCannon(GM_CTX) {
         LFS(1, R(3) + PL_WARP_POS_X);
         R(3) = R(3) + AC_POS;
         LFS(2, F_1_B);
-        BL(0x8013FC34u, fn_8015F470);
+        BL(0x8013FC34u, hle_fn_8015F470);
         LFS(2, R(31) + AC_POS);
         LFS(1, R(31) + PL_WARP_POS_X);
         LFS(0, F_0_B);
@@ -24918,7 +24918,7 @@ static void py_executeState_DemoDokanCannon(GM_CTX) {
             LFS(0, F_32);
             LFS(2, F_0_75);
             FS(1, F(1) - F(0));
-            BL(0x8013FC98u, fn_8015F470);
+            BL(0x8013FC98u, hle_fn_8015F470);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -25125,7 +25125,7 @@ static void py_executeDemoGoal_Run(GM_CTX) {
                 LFS(0, R(31) + PL_WARP_POS_X);
                 LFS(2, R(31) + AC_SPEED_F);
                 FS(1, F(1) + F(0));
-                BL(0x80140190u, fn_8015F470);
+                BL(0x80140190u, hle_fn_8015F470);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     return;
@@ -25695,7 +25695,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
             LFS(1, F_0);
             R(3) = R(31) + PY_AMI_RELATED2;
             LFS(2, F_0_008);
-            BL(0x80140940u, fn_8015F470);
+            BL(0x80140940u, hle_fn_8015F470);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 return;
@@ -29481,7 +29481,7 @@ static void py_dtor(GM_CTX) {
                 R(3) = R(29);
                 R(4) = VT_MEF_LEVELEFFECT_C;
                 gm_set_u32(R(29), R(4));
-                BL(0x80144748u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80144748u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29);
@@ -29508,7 +29508,7 @@ static void py_dtor(GM_CTX) {
                 R(3) = R(29);
                 R(4) = VT_MEF_LEVELEFFECT_C;
                 gm_set_u32(R(29), R(4));
-                BL(0x8014479Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x8014479Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29);
@@ -29524,7 +29524,7 @@ static void py_dtor(GM_CTX) {
                 R(3) = R(29);
                 R(4) = VT_MEF_LEVELEFFECT_C;
                 gm_set_u32(R(29), R(4));
-                BL(0x801447D0u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x801447D0u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(29);
@@ -29555,7 +29555,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144828u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144828u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29569,7 +29569,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144858u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144858u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29583,7 +29583,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144888u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144888u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29597,7 +29597,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801448B8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801448B8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29611,7 +29611,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801448E8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801448E8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29625,7 +29625,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144918u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144918u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29639,7 +29639,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144948u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144948u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29653,7 +29653,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144978u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144978u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29667,7 +29667,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801449A8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801449A8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29689,7 +29689,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x801449ECu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x801449ECu, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29703,7 +29703,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144A1Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144A1Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -29717,7 +29717,7 @@ static void py_dtor(GM_CTX) {
             R(3) = R(29);
             R(4) = VT_MEF_LEVELEFFECT_C;
             gm_set_u32(R(29), R(4));
-            BL(0x80144A4Cu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80144A4Cu, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
@@ -30130,7 +30130,7 @@ static void py_postExecute(GM_CTX) {
                 R(3) = R(29) + 5420;
                 LFS(2, F_3);
                 NV_R(31, 0);
-                BL(0x80145120u, fn_8015F470);
+                BL(0x80145120u, hle_fn_8015F470);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     NV_R(31, 1);
@@ -30138,7 +30138,7 @@ static void py_postExecute(GM_CTX) {
                 LFS(1, sp + 12);
                 R(3) = R(29) + 5424;
                 LFS(2, F_3);
-                BL(0x8014513Cu, fn_8015F470);
+                BL(0x8014513Cu, hle_fn_8015F470);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     NV_R(31, 1);
@@ -31417,7 +31417,7 @@ static void py_setCenterOffset(GM_CTX) {
     }
     LFS(2, F_0_1);
     R(3) = R(3) + 1004;
-    BL(0x801466BCu, fn_8015F470);
+    BL(0x801466BCu, hle_fn_8015F470);
 }
 
 /* 0x801467B0: dAcPy_c::setPowerup - Sets a new power-up: model mode, player/speed/gravity data, propeller/penguin setup, mini bg flag, sounds (moved from gm_d_player_conv.c) */
@@ -32112,7 +32112,7 @@ static void py_updateItemGetEffect(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x8014762Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = R(31) + PY_ITEM_GET_EF1;
-            BL(0x80147634u, copyExEffectParam__Q23mEf8effect_cFv_8016CFD0);
+            BL(0x80147634u, hle_copyExEffectParam__Q23mEf8effect_cFv);
             R(12) = gm_u32(R(31) + PY_ITEM_GET_EF2);
             R(3) = R(31) + PY_ITEM_GET_EF2;
             R(6) = sp + 20;

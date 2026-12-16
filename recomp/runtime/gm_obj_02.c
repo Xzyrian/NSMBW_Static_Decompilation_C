@@ -2328,7 +2328,7 @@ static void bt_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807C2FE4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807C2FE4u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -3601,7 +3601,7 @@ static void bjc_c4890(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(3) + 0, R(4));
-        BL(0x807C48C8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x807C48C8u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
@@ -3634,7 +3634,7 @@ static void bjc_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807C4958u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807C4958u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -7988,7 +7988,7 @@ static void bkp_c9dd0(GM_CTX) {
             R(3) = sp + 8;
             R(5) = R(27) + 4;
             LFS(1, R(29) - 25400);
-            BL(0x807C9E40u, fn_8016AA70);
+            BL(0x807C9E40u, hle_fn_8016AA70);
             R(0) = gm_u32(R(27) + 0);
             NV_R(27, R(27) + 8);
             R(4) = gm_u32(R(31) + 12);
@@ -15598,7 +15598,7 @@ static void bkj_d1480(GM_CTX) {
     LFS(1, F_1_6280);
     NV_R(31, R(3));
     R(3) = R(3) + 1156;
-    BL(0x807D14A8u, fn_8015F470);
+    BL(0x807D14A8u, hle_fn_8015F470);
     LFS(1, R(31) + 1156);
     R(3) = R(31) + 1096;
     R(4) = R(31) + 1100;
@@ -16231,7 +16231,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
         R(4) = BKJ_RO_6210;
         R(3) = R(31) + 1048;
         LFS(2, R(4) + 80);
-        BL(0x807D1DBCu, fn_8015F470);
+        BL(0x807D1DBCu, hle_fn_8015F470);
         R(3) = 0x80430000u;
         LFS(0, R(31) + 1048);
         R(4) = gm_u32(DBG_C_M_BG_P);
@@ -16257,7 +16257,7 @@ static void bkj_executeState_DemoAfterJrCBattle(GM_CTX) {
         R(4) = BKJ_RO_6210;
         R(3) = R(31) + 1048;
         LFS(2, R(4) + 80);
-        BL(0x807D1E18u, fn_8015F470);
+        BL(0x807D1E18u, hle_fn_8015F470);
         R(3) = 0x80430000u;
         LFS(0, R(31) + 1048);
         R(3) = gm_u32(R(3) - 25136);
@@ -17661,7 +17661,7 @@ static void kru_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x807D3888u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x807D3888u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;

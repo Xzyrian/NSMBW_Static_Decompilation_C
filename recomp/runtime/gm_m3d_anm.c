@@ -545,9 +545,6 @@ E(fn_80165780) {                                                                
     GM_CALL(V(p, 64), 2, p, idx);
 }
 /* anmVis_c */
-E(setup__Q23m3d8anmVis_cFQ34nw4r3g3d6ResMdlQ34nw4r3g3d9ResAnmVisP12mAllocator_cPUi) { GM_LR_KEEP; GM_RET(vis_create(GM_PASS, A(0), A(1), A(2), A(3), A(4))); }   /* ::create */
-E(bind__Q23m3d8anmVis_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmVisb) { GM_LR_KEEP; vis_set_anm(GM_PASS, A(0), A(1), A(2), A(3)); }   /* ::setAnm */
-E(internalBind__Q23m3d8anmVis_cFv) { VIS_FRM(A(0), A(1), A(2)); }                              /* ::setFrmCtrlDefault */
 
 /* the override classes: one block per class */
 #define OVR_ENTRIES(F, n_cc, n_ccr, n_csa, n_crl, n_cfd, n_cost, n_cr, n_dt, n_rm, n_sa, n_rl, n_play, n_play1, n_cdt, n_ctype) \
@@ -603,11 +600,6 @@ SET_MODE(setEntryByte34__Q23m3d8anmClrFUci)
 SET_MODE(setEntryByte34__Q23m3d11anmTexPat_cFUci)
 SET_MODE(setEntryByte34__Q23m3d11anmTexSrt_cFUci)
 #define GET_F(name, off) E(name) { double v = LF(CHILD(A(0), A(1)) + (off)); ctx->f[1].d = ctx->ps1[1] = v; }
-GET_F(getEntryField28__Q23m3d8anmClrFv, 40)                                                    /* ::getFrameMax */
-GET_F(fn_80166380, 44)                                                                         /* ::getFrameStart */
-GET_F(getEntryField28__Q23m3d11anmTexPat_cFv, 40)
-GET_F(getEntryField28__Q23m3d11anmTexSrt_cFi, 40)
-E(getEntryField2C__Q23m3d11anmTexSrt_cFi) { SF(CHILD(A(0), A(1)) + 44, ctx->f[1].d); }         /* anmTexSrt_c::setFrameStart */
 E(vf0C__Q23m3d8anmClr_cFv) { GM_RET(2); }                                                      /* ::getType */
 E(vf0C__Q23m3d11anmTexPat_cFv) { GM_RET(3); }
 E(vf0C__Q23m3d11anmTexSrt_cFv) { GM_RET(4); }

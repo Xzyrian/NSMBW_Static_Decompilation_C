@@ -1927,7 +1927,7 @@ static void stz_dtor(GM_CTX) {
                     R(3) = R(31);
                     R(4) = D_80329958;
                     gm_set_u32(R(31) + 0, R(4));
-                    BL(0x80A9C4FCu, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                    BL(0x80A9C4FCu, hle_cleanup__Q23mEf13levelEffect_cFv);
                     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = R(31);
@@ -4379,7 +4379,7 @@ static void sb_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80A9EF94u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80A9EF94u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -4395,7 +4395,7 @@ static void sb_dtor(GM_CTX) {
                 R(3) = R(31);
                 R(4) = D_80329958;
                 gm_set_u32(R(31) + 0, R(4));
-                BL(0x80A9EFC8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x80A9EFC8u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(31);
@@ -5761,7 +5761,7 @@ static void sbe_executeState_DamageJump(GM_CTX) {
     NV_R(28, R(3));
     LFS(1, R(3) + AC_POS_X);
     R(3) = R(29) + 172;
-    BL(0x80AA07E8u, fn_8015F470);
+    BL(0x80AA07E8u, hle_fn_8015F470);
     NV_R(31, R(3));
     R(3) = R(29);
     BL(0x80AA07F4u, hle_HandleYSpeed);
@@ -10513,7 +10513,7 @@ static void sp2_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = D_80329958;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x80AA5B10u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x80AA5B10u, hle_cleanup__Q23mEf13levelEffect_cFv);
             cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(31);
@@ -10600,7 +10600,7 @@ static void sp2_dtor(GM_CTX) {
                         R(3) = R(30);
                         R(4) = D_80329958;
                         gm_set_u32(R(30) + 0, R(4));
-                        BL(0x80AA5BF0u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                        BL(0x80AA5BF0u, hle_cleanup__Q23mEf13levelEffect_cFv);
                         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
                         if (!CR_BIT(ctx, 2)) {
                             R(3) = R(30);
@@ -12944,7 +12944,7 @@ static void snk_initializeState_Move(GM_CTX) {
     STFS(R(27) + 1980, 2);
     STFS(R(27) + 1984, 1);
     gm_set_u32(R(27) + 11060, R(0));
-    BL(0x80AA8520u, getEntryField28__Q23m3d8anmClrFv_80166360);
+    BL(0x80AA8520u, hle_getEntryField28__Q23m3d8anmClrFv);
     R(3) = R(28) ^ 0x80000000u;
     R(0) = 0x43300000u;
     gm_set_u32(sp + 20, R(3));

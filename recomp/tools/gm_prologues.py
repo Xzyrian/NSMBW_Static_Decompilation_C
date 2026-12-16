@@ -52,7 +52,9 @@ RANGES = [(0x80228000, 0x802DC000),
           # (stage 6 dol-enemy-core: dEn_c / dEnBoss_c / dEnemyCarry_c / dEnCombo_c / dEnemyMng_c - gm_d_enemy_core.c)
           (0x80094E80, 0x8009ACA0), (0x8009E670, 0x800A2870), (0x800A70B0, 0x800A8710),
           # (stage 6: dol-en-base-1, the enemy base classes 1/3 - gm_en_base_1.c)
-          (0x8001CBB0, 0x800281C0)]
+          (0x8001CBB0, 0x800281C0),
+          # (stage 6: dol-lib, EAD's libraries - gm_ead_lib.c)
+          (0x8015F130, 0x80171400)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

@@ -1885,7 +1885,7 @@ static void ebh_dtor(GM_CTX) {
                 R(3) = R(30);
                 R(4) = LEVEL_EFFECT_VT;
                 gm_set_u32(R(30) + 0, R(4));
-                BL(0x809B3B94u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+                BL(0x809B3B94u, hle_cleanup__Q23mEf13levelEffect_cFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30);
                     R(4) = 0;
@@ -5583,7 +5583,7 @@ static void ebt_dtor(GM_CTX) {
             R(3) = R(31);
             R(4) = LEVEL_EFFECT_VT;
             gm_set_u32(R(31) + 0, R(4));
-            BL(0x809B82E8u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+            BL(0x809B82E8u, hle_cleanup__Q23mEf13levelEffect_cFv);
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(31);
                 R(4) = 0;
@@ -8069,7 +8069,7 @@ static void emb_bb410(GM_CTX) {
     R(4) = R(5) - 7912;
     LFS(2, F_0_1);
     LFS(1, R(4) + 4);
-    fn_8015F470(ctx, base); return;
+    hle_fn_8015F470(ctx, base); return;
 }
 
 /* 0x809BB430: not read further (by use): calls fn_8015F470 */
@@ -8078,7 +8078,7 @@ static void emb_bb430(GM_CTX) {
     R(4) = EMB_RO_E118;
     LFS(1, R(4) + 12);
     LFS(2, R(4) + 8);
-    fn_8015F470(ctx, base); return;
+    hle_fn_8015F470(ctx, base); return;
 }
 
 /* 0x809BB450: not read further (by use): calls startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib */
@@ -9690,7 +9690,7 @@ static void enb_dtor(GM_CTX) {
         R(3) = R(31);
         R(4) = LEVEL_EFFECT_VT;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x809BD3A4u, cleanup__Q23mEf13levelEffect_cFv_8016D4B0);
+        BL(0x809BD3A4u, hle_cleanup__Q23mEf13levelEffect_cFv);
         if (CMPS(R(31), 0) != 0) {
             R(3) = R(31);
             R(4) = 0;
