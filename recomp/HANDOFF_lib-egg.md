@@ -2,7 +2,7 @@
 
 Branch `stage6/lib-egg`, from main_working a5dfcd8 (still the tip when this was written: nothing to merge).
 
-**STATUS:** done; strict A/B on the user's PC: see Verification (job lib-egg-1).
+**STATUS:** done. Strict A/B on the user's PC (job lib-egg-1): identical on all nine runs.
 
 ## Extents
 
@@ -74,8 +74,19 @@ The user's orig/ + disc, the common environment, a fresh nand/ per run, build_li
 **Strict A/B on the user's PC** (job lib-egg-1, `list: stage6` - every stage-6 native against the PowerPC code; runs qs, s1, goal, d, roy, tower and three RT_WARP courses with s_stock_1-1: dark84 = 7,3,0,0; dark320 = 2,19,0,0; ghost521 = 4,20,0,0):
 
 ```
-(pending: the result of lib-egg-1 goes here)
+A/B job lib-egg-1 - IDENTICAL
+stage6/lib-egg at 6af498182e0e, windows, 34.8 min
+  qs       native  32000 fields | vs PowerPC (22428 natives): 32000 fields, 0 differ
+  s1       native  20000 fields | vs PowerPC (22428 natives): 20000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22428 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22428 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22428 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22428 natives): 9000 fields, 0 differ
+  dark84   native   6000 fields | vs PowerPC (22428 natives): 6000 fields, 0 differ
+  dark320  native   6000 fields | vs PowerPC (22428 natives): 6000 fields, 0 differ
+  ghost521 native   6000 fields | vs PowerPC (22428 natives): 6000 fields, 0 differ
 ```
+(6af4981 has the same native code as the tip: the later commit changes only comments, the self-test's argument letters and this file.)
 
 **Strict A/B in my session** (native vs `RT_GM_VERIFY=orig:<the 402>`, same binary): s_stock_1-1 8,000 fields, 0 different; d_no_input 8,000 fields, 0 different (short runs: the full ones are the runner's).
 
@@ -102,11 +113,11 @@ Every difference is the second run's (the PowerPC version runs first on the same
 ## CHANGELOG entry (draft)
 
 ### Stage 6: EGG (lib-egg)
-EGG's functions that were not native yet (0x802B7380-0x802DC69C, the library's range) are native: the heaps' remaining methods and operator new / delete, the DVD file loading, ExpHeap / FrmHeap / UnitHeap / AssertHeap, ConfigurationData, AsyncDisplay, Video, XfbManager, GraphicsFifo, CoreController / CoreControllerMgr, the cameras and projections, DrawGX, FogManager, Frustum, the light manager and light textures, ModelEx, Screen, TextureBuffer, MsgRes and EGG::Effect with its recursive emitter setters: 402 functions in gm_egg_core.c, structured, named from the symbol map and by class. EGG::ColorFader's setFrame / fadeIn / fadeOut, written but never listed, are register-exact natives now. MSL's tanf and EGG::Math<float>::sqrt stay recompiled. Strict A/B: see HANDOFF_lib-egg.md; 32 of the 402 are reached by the inputs, 116 leaves by the self-test.
+EGG's functions that were not native yet (0x802B7380-0x802DC69C, the library's range) are native: the heaps' remaining methods and operator new / delete, the DVD file loading, ExpHeap / FrmHeap / UnitHeap / AssertHeap, ConfigurationData, AsyncDisplay, Video, XfbManager, GraphicsFifo, CoreController / CoreControllerMgr, the cameras and projections, DrawGX, FogManager, Frustum, the light manager and light textures, ModelEx, Screen, TextureBuffer, MsgRes and EGG::Effect with its recursive emitter setters: 402 functions in gm_egg_core.c, structured, named from the symbol map and by class. EGG::ColorFader's setFrame / fadeIn / fadeOut, written but never listed, are register-exact natives now. MSL's tanf and EGG::Math<float>::sqrt stay recompiled. Strict A/B identical on quicksave / 1-1 / no input / goal / Roy's castle / the W3 tower / two dark courses and a ghost house; 32 of the 402 are reached by the inputs, 116 leaves by the self-test.
 
 ## DECOMP.md row (draft)
 
-| EGG, the rest (STOCK.md stage 7: heaps / operator new and delete, DvdFile, the heaps' subclasses, ConfigurationData, AsyncDisplay, Video, XfbManager, GraphicsFifo, CoreController, cameras / projections, DrawGX, FogManager, Frustum, LightManager / LightTexture(Manager), ModelEx, Screen, TextureBuffer, MsgRes, Effect) | `gm_egg_core.c` | **402 on** (0x802B7380-0x802DC69C, the recompiled-only ones; tanf and EGG::Math<float>::sqrt stay recompiled) | 2026-12-16: strict A/B (the user's PC, every stage-6 native) on qs, s1, goal, d, roy, tower and 3 RT_WARP courses: see the handoff; reach 32/402; register verify: second-run artifacts only (polls, MSR EE, the controller read, a full message queue); self-test 116 x 300 |
+| EGG, the rest (STOCK.md stage 7: heaps / operator new and delete, DvdFile, the heaps' subclasses, ConfigurationData, AsyncDisplay, Video, XfbManager, GraphicsFifo, CoreController, cameras / projections, DrawGX, FogManager, Frustum, LightManager / LightTexture(Manager), ModelEx, Screen, TextureBuffer, MsgRes, Effect) | `gm_egg_core.c` | **402 on** (0x802B7380-0x802DC69C, the recompiled-only ones; tanf and EGG::Math<float>::sqrt stay recompiled) | 2026-12-16: strict A/B (the user's PC, every stage-6 native) identical on qs, s1, goal, d, roy, tower and 3 RT_WARP courses (08-04, 03-20, 05-21); reach 32/402; register verify: second-run artifacts only (polls, MSR EE, the controller read, a full message queue); self-test 116 x 300 |
 
 ## Open items
 
