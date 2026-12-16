@@ -62,6 +62,8 @@ one before you submit the new one, so the PC doesn't spend half an hour on a sta
      "exclude": ["fn_2_1B9E20"],         left out of the list for every run (a hook's own function)
      "baseline": "compare"               or "record": compare each native run with (or store it as)
                                          this PC's baseline of that run's name
+     "timeout_s": 7200                   optional: each run's time limit (default: native 1 s for
+                                         6 fields, PowerPC 1 s for 2 fields, at least 30 min)
     }
 
 Presets (tools/ab_inputs; the fields each run stops at):
@@ -80,6 +82,12 @@ native run, for a baseline). `env` takes `RT_` / `NSMBW_` switches (your hooks: 
 `RT_WARP`, `RT_TEST_POS`...); the ones the runner sets itself, and any that names a file or a
 folder, are refused. The usual rule holds: a hook's own function goes in `exclude`, or the
 PowerPC run skips the hook (tools/ab_inputs/README.md).
+
+**Which list:** the PowerPC side gets slower as the list grows (with every stage-6 name, 27,557
+on 2026-12-16, the job takes about 65-90 minutes, most of it d's PowerPC run). For a row's own
+check, `"list": "file:<your list>"` with just your row's names is enough and much faster - it
+runs your natives as the original's code with everything else native. The full `"stage6"` list
+is what the coordinator runs on a merge.
 
 ## Reading a result
 

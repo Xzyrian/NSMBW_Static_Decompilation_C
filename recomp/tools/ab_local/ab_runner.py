@@ -408,7 +408,10 @@ class Runner:
         self.set_status(state='running', job=jid, ref=ref, runs_total=len(tasks), runs_done=0)
         def go(t):
             r, side, env = t
-            timeout = int(job.get('timeout_s') or max(900, r['fields'] // 6))
+            # the PowerPC side slows as the list grows: at 27,557 names it does ~4 fields/s
+            # (d: 20,000 fields in ~80 min on the user's PC), so it gets 0.5 s a field
+            per = 6 if side == 'native' else 2
+            timeout = int(job.get('timeout_s') or max(1800, r['fields'] // per))
             slot = self.run_slots.acquire()              # (shared with the other job windows)
             try:
                 return t, self.run_one(exe, os.path.join(jdir, '%s_%s' % (r['name'], side)), env, r['fields'], timeout)
