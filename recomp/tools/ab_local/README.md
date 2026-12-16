@@ -9,9 +9,17 @@ faster, and writes a short result an agent reads once.
 ## For the user: starting it
 
 Double-click `start_ab_runner.bat` (or `python tools\ab_local\ab_runner.py serve`) and leave the
-window open. It runs up to half the PC's threads at once (`--parallel N` to change; max 10 by
-default). While it is idle it does nothing; Ctrl+C or closing the window stops it (a job cut off
-is run again from the start next time).
+window open. That window starts each job in **a window of its own**, titled with the job's name:
+up to 3 jobs at once (`--jobs M`), sharing up to half the PC's threads of game runs between them
+(`--parallel N`; at most 10 by default) - so one job's last slow run overlaps the next job's
+start. While nothing is queued it does nothing.
+
+- **Cancel one job:** close its window. Its game runs and its build end with it, and its result
+  says `cancelled` (it is not run again). `ab_runner.py cancel <id>` does the same from a shell,
+  and takes a queued job out of the queue.
+- **Stop the runner:** close the main window (or Ctrl+C). Running job windows finish their jobs;
+  no new ones start. A job whose window was still open when the PC restarted is queued again
+  the next time the runner starts.
 
 What it reads and writes:
 - reads your checkout (nothing is changed there): `recomp\orig`, `recomp\linked`, `recomp\ui`,
@@ -34,9 +42,10 @@ digits, `.`, `_`, `-`), or let the runner write it:
 
 (from a shell on the user's machine; `--queue` if the folder isn't at its usual place). The
 result appears as `ab_queue/results/<id>.txt` (and `.json`); `ab_runner.py wait <id>` waits up to
-170 s for it, `ab_runner.py status` says what the runner is doing and what is queued. Jobs run
-one after another, oldest first. **Push your branch before you submit**: the runner builds what
-is on GitHub, not your session's files.
+170 s for it, `ab_runner.py status` lists the running jobs with their progress and the queue
+(oldest first). **Push your branch before you submit**: the runner builds what is on GitHub,
+not your session's files. Pushed a fix while your job runs? `ab_runner.py cancel <id>` the old
+one before you submit the new one, so the PC doesn't spend half an hour on a stale build.
 
     {
      "ref": "stage6/dol-sys",            the branch (main_working, stage6/..., fix/..., feature/...)
@@ -79,7 +88,7 @@ PowerPC run skips the hook (tools/ab_inputs/README.md).
       qs       native  32000 fields | vs PowerPC (22451 natives): 32000 fields, 0 differ
       ...
 
-The verdict is `identical`, `differs` (some difference persists over consecutive fields - a real
+The verdict is `identical`, `cancelled` (its window was closed, or `ab_runner.py cancel`), `differs` (some difference persists over consecutive fields - a real
 one), `isolated differences only` (single fields that agree again at once: report them with
 their field numbers, they are not counted as a pass), `incomplete` (a run hit its time limit
 before its last field), or `error` (a bad job, a failed build - its log is in the result - or a
