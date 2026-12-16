@@ -15,6 +15,8 @@ RANGES = [(0x80228000, 0x802DC000),
           (0x800460D0, 0x8005B3A0), (0x80126510, 0x8014A6F0),
           # (instance 2: dBg_c / dBg_ctr_c / dBgParameter_c - camera and scroll)
           (0x80076800, 0x80084000),
+          # (stage 6 dol-layout-1: the DOL's 2D, gm_d_layout_1.c)
+          (0x80006780, 0x80015D60),
           # (instance 2: the stage-objects module d_basesNP, linked: gm_bs_*.c)
           (0x8076D8C0, 0x80933800),
           # (stage 6 profile: d_profileNP's game code, linked - gm_profile.c)

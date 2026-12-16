@@ -612,7 +612,7 @@ static void yn_create(GM_CTX) {
             R(0) = 143;
             gm_set_u8(R(30) + 124, R(0));
             R(3) = R(30) + 112;
-            BL(0x80768F84u, CBGetBytesAvailableForRead_80007220);
+            BL(0x80768F84u, hle_CBGetBytesAvailableForRead);
             gm_set_u32(R(30) + 580, R(3));
             R(3) = R(30) + 112;
             R(4) = YN_PIC_NAMES;

@@ -234,7 +234,7 @@ static void iw_initLayout(GM_CTX) {
         R(5) = IW_RO_4300;
         BL(0x80789A54u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + IW_LAYOUT;
-        BL(0x80789A5Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80789A5Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 520, R(3));
         R(3) = R(30) + IW_LAYOUT;
         R(4) = R(31) + 152;
@@ -538,7 +538,7 @@ static void lw_initLayout(GM_CTX) {
         R(5) = LW_RO_4310;
         BL(0x80789FE4u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + LW_LAYOUT;
-        BL(0x80789FECu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80789FECu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + LW_LAYOUT;
         R(4) = R(31) + 248;
@@ -1498,7 +1498,7 @@ static void mw_initLayout(GM_CTX) {
         R(5) = MW_RO_4328;
         BL(0x8078B164u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + MW_LAYOUT;
-        BL(0x8078B16Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x8078B16Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + MW_LAYOUT;
         R(4) = R(31) + 184;
@@ -2374,7 +2374,7 @@ static void mc_initLayout(GM_CTX) {
         R(7) = 6;
         BL(0x8078C0E0u, hle_setLangStrings__Q23m2d13EmbedLayout_cFPPCcPCiii);
         R(3) = R(30) + MC_LAYOUT;
-        BL(0x8078C0E8u, CBGetBytesAvailableForRead_80007220);
+        BL(0x8078C0E8u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + MC_LAYOUT;
         R(4) = R(31) + 824;
@@ -4142,7 +4142,7 @@ static void mg_initLayout(GM_CTX) {
         R(7) = 9;
         BL(0x8078DF00u, hle_setLangStrings__Q23m2d13EmbedLayout_cFPPCcPCiii);
         R(3) = R(30) + MG_LAYOUT;
-        BL(0x8078DF08u, CBGetBytesAvailableForRead_80007220);
+        BL(0x8078DF08u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + MG_LAYOUT;
         R(4) = R(31) + 1408;

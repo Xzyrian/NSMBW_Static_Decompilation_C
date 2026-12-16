@@ -11569,7 +11569,7 @@ static void ob_build(GM_CTX) {
         R(3) = R(31) + 1688;
         R(4) = OB_DATA_D508;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75BD0u, __ct__12TileRendererFv_800145B0);
+        BL(0x80A75BD0u, hle___ct__12TileRendererFv);
         R(4) = 0x80B00000u;
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
@@ -11600,7 +11600,7 @@ static void ob_buildHatenaB(GM_CTX) {
         R(3) = R(31) + 1688;
         R(4) = OB_DATA_D508;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75C60u, __ct__12TileRendererFv_800145B0);
+        BL(0x80A75C60u, hle___ct__12TileRendererFv);
         R(4) = 0x80B00000u;
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
@@ -11631,7 +11631,7 @@ static void ob_buildRenga(GM_CTX) {
         R(3) = R(31) + 1688;
         R(4) = OB_DATA_D508;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75CF0u, __ct__12TileRendererFv_800145B0);
+        BL(0x80A75CF0u, hle___ct__12TileRendererFv);
         R(4) = 0x80B00000u;
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
@@ -11662,7 +11662,7 @@ static void ob_buildClear(GM_CTX) {
         R(3) = R(31) + 1688;
         R(4) = OB_DATA_D508;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75D80u, __ct__12TileRendererFv_800145B0);
+        BL(0x80A75D80u, hle___ct__12TileRendererFv);
         R(4) = 0x80B00000u;
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
@@ -11693,7 +11693,7 @@ static void ob_buildHatenaLine(GM_CTX) {
         R(3) = R(31) + 1688;
         R(4) = OB_DATA_D508;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75E10u, __ct__12TileRendererFv_800145B0);
+        BL(0x80A75E10u, hle___ct__12TileRendererFv);
         R(4) = 0x80B00000u;
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
@@ -11724,7 +11724,7 @@ static void ob_buildRengaLine(GM_CTX) {
         R(3) = R(31) + 1688;
         R(4) = OB_DATA_D508;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75EA0u, __ct__12TileRendererFv_800145B0);
+        BL(0x80A75EA0u, hle___ct__12TileRendererFv);
         R(4) = 0x80B00000u;
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
@@ -12070,7 +12070,7 @@ static void ob_create(GM_CTX) {
         R(4) = 0;
         BL(0x80A76348u, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(26) + 1688;
-        BL(0x80A76350u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+        BL(0x80A76350u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
         LFS(1, OB_RO_361C);
         R(3) = OB_RO_35D8;
         LFS(0, R(26) + AC_POS_Y);
@@ -12404,10 +12404,10 @@ static void ob_execute(GM_CTX) {
         LFS(3, R(30) + AC_POS_Z);
         FS(1, F(2) - F(1));
         FU(2) = FU(0) ^ 0x8000000000000000ull;
-        BL(0x80A767D8u, setPosition__12TileRendererFfff_800146B0);
+        BL(0x80A767D8u, hle_setPosition__12TileRendererFfff);
         LFS(1, R(30) + AC_SCALE_X);
         R(3) = R(30) + 1688;
-        BL(0x80A767E4u, setVars__12TileRendererFf_800146D0);
+        BL(0x80A767E4u, hle_setVars__12TileRendererFf);
     }
     R(12) = gm_u32(R(30) + 916);
     R(3) = R(30) + 916;
@@ -12461,7 +12461,7 @@ static void ob_doDelete(GM_CTX) {
             R(4) = 0;
             BL(0x80A768C4u, hle_getTileRendererList__7dBgGm_cFi);
             R(4) = R(31) + 1688;
-            BL(0x80A768CCu, remove__Q212TileRenderer4ListFP12TileRenderer_80014860);
+            BL(0x80A768CCu, hle_remove__Q212TileRenderer4ListFP12TileRenderer);
         }
     }
     R(3) = R(31) + 1332;
@@ -12788,7 +12788,7 @@ static void ob_hitFromSide(GM_CTX) {
                 R(4) = 0;
                 BL(0x80A76DC8u, hle_getTileRendererList__7dBgGm_cFi);
                 R(4) = R(31) + 1688;
-                BL(0x80A76DD0u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+                BL(0x80A76DD0u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
                 R(3) = 0x80AD0000u;
                 R(0) = 50;
                 LFS(1, OB_RO_361C);
@@ -13392,7 +13392,7 @@ static void ob_dtor(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(28) + 1688;
             R(4) = -1;
-            BL(0x80A77700u, __dt__12TileRendererFv_800145F0);
+            BL(0x80A77700u, hle___dt__12TileRendererFv);
             cr_cmp_s(ctx, 0, (int32_t)R(28), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(28) + 1332;

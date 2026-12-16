@@ -10716,12 +10716,12 @@ static void loh_dtor(GM_CTX) {
 
 /* 0x8083B190: a tail call to fn_8000AB50 (no StateID or vtable here refers to it) (by use) */
 static void loh_thunk_3b190(GM_CTX) {
-    fn_8000AB50(ctx, base); return;
+    hle_fn_8000AB50(ctx, base); return;
 }
 
 /* 0x8083B1A0: a tail call to fn_8000AB50 (no StateID or vtable here refers to it) (by use) */
 static void loh_thunk_3b1a0(GM_CTX) {
-    fn_8000AB50(ctx, base); return;
+    hle_fn_8000AB50(ctx, base); return;
 }
 
 /* 0x8083B1B0: the unit's static init: its StateIDs (sFStateID_c, __register_global_object) */

@@ -10662,7 +10662,7 @@ static void rv_create(GM_CTX) {
         R(7) = R(30) + 1316;
         R(5) = -1;
         R(6) = 127;
-        BL(0x80A97CF4u, fn_800077A0);
+        BL(0x80A97CF4u, hle_fn_800077A0);
         R(3) = R(30) + 1316;
         BL(0x80A97CFCu, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
         R(3) = 1;
@@ -10824,12 +10824,12 @@ static void rv_doDelete(GM_CTX) {
 
 /* 0x80A97FC0: (by use) calls fn_80007860 */
 static void rv_f7FC0(GM_CTX) {
-    fn_80007860(ctx, base); return;
+    hle_fn_80007860(ctx, base); return;
 }
 
 /* 0x80A97FD0: (by use) calls fn_80007860 */
 static void rv_f7FD0(GM_CTX) {
-    fn_80007860(ctx, base); return;
+    hle_fn_80007860(ctx, base); return;
 }
 
 /* 0x80A97FE0: dtor (vtable + 0x48) */

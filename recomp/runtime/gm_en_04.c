@@ -2600,7 +2600,7 @@ static void ebc_create(GM_CTX) {
     R(7) = R(30) + 1316;
     R(5) = -1;
     R(6) = 132;
-    BL(0x809D2AA8u, fn_800099D0);
+    BL(0x809D2AA8u, hle_fn_800099D0);
     R(3) = R(30) + 1344;
     R(4) = R(31) + 72;
     BL(0x809D2AB4u, hle_GetResMdl__Q34nw4r3g3d7ResFileCFPCc);
@@ -3711,12 +3711,12 @@ static void ebc_dtor(GM_CTX) {
 
 /* 0x809D3B40: a tail call to fn_80009BD0 (no StateID or vtable here refers to it) (by use) */
 static void ebc_thunk_d3b40(GM_CTX) {
-    fn_80009BD0(ctx, base); return;
+    hle_fn_80009BD0(ctx, base); return;
 }
 
 /* 0x809D3B50: a tail call to fn_80009BD0 (no StateID or vtable here refers to it) (by use) */
 static void ebc_thunk_d3b50(GM_CTX) {
-    fn_80009BD0(ctx, base); return;
+    hle_fn_80009BD0(ctx, base); return;
 }
 
 /* 0x809D3B60: (empty; no StateID or vtable here refers to it) (by use) */
@@ -11584,7 +11584,7 @@ static void ec3_create(GM_CTX) {
         R(7) = 22;
         gm_set_u32(sp + 28, R(29));
         R(8) = -1;
-        BL(0x809DCF98u, fn_80008A70);
+        BL(0x809DCF98u, hle_fn_80008A70);
     } else {
         gm_set_u32(sp + 8, R(3));
         R(3) = R(30) + 1348;
@@ -11596,7 +11596,7 @@ static void ec3_create(GM_CTX) {
         R(7) = -1;
         gm_set_u32(sp + 16, R(29));
         R(8) = 133;
-        BL(0x809DCFC8u, fn_80008A70);
+        BL(0x809DCFC8u, hle_fn_80008A70);
     }
     R(3) = R(30) + 1316;
     BL(0x809DCFD0u, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
@@ -14229,12 +14229,12 @@ static void ec3_dtor(GM_CTX) {
 
 /* 0x809DF880: a tail call to fn_80008C50 (no StateID or vtable here refers to it) (by use) */
 static void ec3_thunk_df880(GM_CTX) {
-    fn_80008C50(ctx, base); return;
+    hle_fn_80008C50(ctx, base); return;
 }
 
 /* 0x809DF890: a tail call to fn_80008C50 (no StateID or vtable here refers to it) (by use) */
 static void ec3_thunk_df890(GM_CTX) {
-    fn_80008C50(ctx, base); return;
+    hle_fn_80008C50(ctx, base); return;
 }
 
 /* 0x809DF8A0: the profile's build (EN_CLOUDLT): new daEnCloudlt_c, its constructor inlined (the vtable 0x80AE1888) */
@@ -14464,7 +14464,7 @@ static void ec4_create(GM_CTX) {
     R(7) = -1;
     gm_set_u32(sp + 16, R(29));
     R(8) = 133;
-    BL(0x809DFC84u, fn_80009220);
+    BL(0x809DFC84u, hle_fn_80009220);
     R(3) = R(31) + 1316;
     BL(0x809DFC8Cu, adjustFrmHeap__16dHeapAllocator_cFv_800690E0);
     R(3) = 0x80430000u;
@@ -15298,12 +15298,12 @@ static void ec4_dtor(GM_CTX) {
 
 /* 0x809E09E0: a tail call to fn_80009400 (no StateID or vtable here refers to it) (by use) */
 static void ec4_thunk_e09e0(GM_CTX) {
-    fn_80009400(ctx, base); return;
+    hle_fn_80009400(ctx, base); return;
 }
 
 /* 0x809E09F0: a tail call to fn_80009400 (no StateID or vtable here refers to it) (by use) */
 static void ec4_thunk_e09f0(GM_CTX) {
-    fn_80009400(ctx, base); return;
+    hle_fn_80009400(ctx, base); return;
 }
 
 /* 0x809E0A00: the profile's build (EN_COIN): new daEnCoin_c, its constructor inlined (the vtable 0x80AE1BB4) */
@@ -15324,7 +15324,7 @@ static void ec5_build(GM_CTX) {
         R(3) = R(27) + 1688;
         R(4) = EC5_DATA_D508;
         gm_set_u32(R(27) + 96, R(4));
-        BL(0x809E0A54u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E0A54u, hle___ct__12TileRendererFv);
         R(3) = R(27) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(27) + 96, R(4));
@@ -15556,7 +15556,7 @@ static void ec5_create(GM_CTX) {
         R(4) = 0;
         BL(0x809E0DD0u, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(28) + 1688;
-        BL(0x809E0DD8u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+        BL(0x809E0DD8u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
         LFS(0, R(28) + 1772);
         R(0) = 30;
         st16(base, (R(28) + 1696), R(0));
@@ -15564,7 +15564,7 @@ static void ec5_create(GM_CTX) {
         FU(2) = FU(0) ^ 0x8000000000000000ull;
         LFS(1, R(28) + 1768);
         LFS(3, R(28) + AC_POS_Z);
-        BL(0x809E0DF8u, setPosition__12TileRendererFfff_800146B0);
+        BL(0x809E0DF8u, hle_setPosition__12TileRendererFfff);
     } else {
         R(0) = R(3) - 1;
         R(4) = 0;
@@ -15887,7 +15887,7 @@ static void ec5_create(GM_CTX) {
             R(4) = 0;
             BL(0x809E1280u, hle_getTileRendererList__7dBgGm_cFi);
             R(4) = R(28) + 1688;
-            BL(0x809E1288u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+            BL(0x809E1288u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
             LFS(0, R(28) + 1772);
             R(0) = 30;
             st16(base, (R(28) + 1696), R(0));
@@ -15895,7 +15895,7 @@ static void ec5_create(GM_CTX) {
             FU(2) = FU(0) ^ 0x8000000000000000ull;
             LFS(1, R(28) + 1768);
             LFS(3, R(28) + AC_POS_Z);
-            BL(0x809E12A8u, setPosition__12TileRendererFfff_800146B0);
+            BL(0x809E12A8u, hle_setPosition__12TileRendererFfff);
             R(0) = 0;
             gm_set_u32(R(28) + 2684, R(0));
             R(3) = R(28);
@@ -16516,7 +16516,7 @@ static void ec5_execute(GM_CTX) {
                                     FS(0, F(31) + F(0));
                                     FS(1, F(1) - F(31));
                                     FU(2) = FU(0) ^ 0x8000000000000000ull;
-                                    BL(0x809E1B28u, fn_800146A0);
+                                    BL(0x809E1B28u, hle_fn_800146A0);
                                     R(3) = R(27);
                                     BL(0x809E1B30u, hle_fn_801625D0);
                                     NV_R(27, R(3));
@@ -16593,10 +16593,10 @@ static void ec5_execute(GM_CTX) {
         LFS(3, R(30) + AC_POS_Z);
         FS(1, F(2) - F(1));
         FU(2) = FU(0) ^ 0x8000000000000000ull;
-        BL(0x809E1C28u, setPosition__12TileRendererFfff_800146B0);
+        BL(0x809E1C28u, hle_setPosition__12TileRendererFfff);
         LFS(1, R(30) + AC_SCALE_X);
         R(3) = R(30) + 1688;
-        BL(0x809E1C34u, setVars__12TileRendererFf_800146D0);
+        BL(0x809E1C34u, hle_setVars__12TileRendererFf);
         skip_77 = 1;
     }
     if (!skip_77) {
@@ -16632,7 +16632,7 @@ static void ec5_execute(GM_CTX) {
                     FS(0, F(1) + F(0));
                     FS(1, F(2) - F(1));
                     FU(2) = FU(0) ^ 0x8000000000000000ull;
-                    BL(0x809E1CACu, fn_800146A0);
+                    BL(0x809E1CACu, hle_fn_800146A0);
                     skip_77 = 1;
                 }
             }
@@ -16647,16 +16647,16 @@ static void ec5_execute(GM_CTX) {
                 LFS(1, R(31) + 88);
                 FS(1, F(2) - F(1));
                 FU(2) = FU(0) ^ 0x8000000000000000ull;
-                BL(0x809E1CDCu, fn_800146A0);
+                BL(0x809E1CDCu, hle_fn_800146A0);
                 R(0) = ld16(base, (R(30) + 1864));
                 if (CMPS(R(0), 0) != 0) {
                     LFS(1, R(31) + 84);
                     R(3) = R(30) + 1688;
-                    BL(0x809E1CF4u, setVars__12TileRendererFf_800146D0);
+                    BL(0x809E1CF4u, hle_setVars__12TileRendererFf);
                 } else {
                     LFS(1, R(31) + 100);
                     R(3) = R(30) + 1688;
-                    BL(0x809E1D04u, setVars__12TileRendererFf_800146D0);
+                    BL(0x809E1D04u, hle_setVars__12TileRendererFf);
                 }
             }
         }
@@ -16693,7 +16693,7 @@ static void ec5_execute(GM_CTX) {
                 FS(0, F(1) + F(0));
                 FS(1, F(2) - F(1));
                 FU(2) = FU(0) ^ 0x8000000000000000ull;
-                BL(0x809E1D80u, fn_800146A0);
+                BL(0x809E1D80u, hle_fn_800146A0);
                 skip_78 = 1;
             }
         }
@@ -16707,7 +16707,7 @@ static void ec5_execute(GM_CTX) {
                 FS(0, F(1) + F(0));
                 FS(1, F(2) - F(1));
                 FU(2) = FU(0) ^ 0x8000000000000000ull;
-                BL(0x809E1DB0u, fn_800146A0);
+                BL(0x809E1DB0u, hle_fn_800146A0);
                 skip_78 = 1;
             }
             if (!skip_78) {
@@ -16753,7 +16753,7 @@ static void ec5_execute(GM_CTX) {
                     LFS(1, R(31) + 132);
                     FS(1, F(2) - F(1));
                     FU(2) = FU(0) ^ 0x8000000000000000ull;
-                    BL(0x809E1E50u, fn_800146A0);
+                    BL(0x809E1E50u, hle_fn_800146A0);
                 }
             }
         }
@@ -16795,10 +16795,10 @@ static void ec5_execute(GM_CTX) {
                 LFS(3, R(30) + AC_POS_Z);
                 FS(1, F(2) - F(1));
                 FU(2) = FU(0) ^ 0x8000000000000000ull;
-                BL(0x809E1EECu, setPosition__12TileRendererFfff_800146B0);
+                BL(0x809E1EECu, hle_setPosition__12TileRendererFfff);
                 LFS(1, R(29) + 2296);
                 R(3) = R(30) + 1688;
-                BL(0x809E1EF8u, setVars__12TileRendererFf_800146D0);
+                BL(0x809E1EF8u, hle_setVars__12TileRendererFf);
             }
         }
     }
@@ -16866,7 +16866,7 @@ static void ec5_doDelete(GM_CTX) {
         R(4) = 0;
         BL(0x809E2014u, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(31) + 1688;
-        BL(0x809E201Cu, remove__Q212TileRenderer4ListFP12TileRenderer_80014860);
+        BL(0x809E201Cu, hle_remove__Q212TileRenderer4ListFP12TileRenderer);
     }
     R(3) = R(31) + 1332;
     BL(0x809E2024u, hle_release__9dBg_ctr_cFv);
@@ -18490,7 +18490,7 @@ static void ec5_executeState_IceWait(GM_CTX) {
     R(4) = 0;
     BL(0x809E3B78u, hle_getTileRendererList__7dBgGm_cFi);
     R(4) = R(30) + 1688;
-    BL(0x809E3B80u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+    BL(0x809E3B80u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
     LFS(0, R(30) + 1772);
     R(0) = 30;
     st16(base, (R(30) + 1696), R(0));
@@ -18498,7 +18498,7 @@ static void ec5_executeState_IceWait(GM_CTX) {
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     LFS(1, R(30) + 1768);
     LFS(3, R(30) + AC_POS_Z);
-    BL(0x809E3BA0u, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E3BA0u, hle_setPosition__12TileRendererFfff);
     R(0) = 0;
     gm_set_u32(R(30) + 2684, R(0));
     R(3) = R(30);
@@ -18675,7 +18675,7 @@ static void ec5_dtor(GM_CTX) {
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 1688;
             R(4) = -1;
-            BL(0x809E3E14u, __dt__12TileRendererFv_800145F0);
+            BL(0x809E3E14u, hle___dt__12TileRendererFv);
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1332;
                 R(4) = -1;

@@ -4302,7 +4302,7 @@ static void bjc_draw(GM_CTX) {
     R(4) = R(31) + 1348;
     R(5) = 0;
     R(6) = 3;
-    BL(0x807C54DCu, fn_8000D5B0);
+    BL(0x807C54DCu, hle_fn_8000D5B0);
     LFS(1, R(31) + 1636);
     R(3) = R(31) + 1560;
     BL(0x807C54E8u, fn_800E8370);

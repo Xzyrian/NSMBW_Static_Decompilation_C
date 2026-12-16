@@ -318,7 +318,7 @@ static void eca_build(GM_CTX) {
         R(3) = R(27) + 1688;
         R(4) = ECA_DATA_D508;
         gm_set_u32(R(27) + 96, R(4));
-        BL(0x809E4EB4u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E4EB4u, hle___ct__12TileRendererFv);
         R(3) = R(27) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(27) + 96, R(4));
@@ -482,7 +482,7 @@ static void eca_create(GM_CTX) {
     R(4) = 0;
     BL(0x809E5158u, hle_getTileRendererList__7dBgGm_cFi);
     R(4) = R(29) + 1688;
-    BL(0x809E5160u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+    BL(0x809E5160u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
     LFS(1, R(30) + 8);
     R(0) = 30;
     LFS(0, R(29) + AC_POS_Y);
@@ -493,7 +493,7 @@ static void eca_create(GM_CTX) {
     FS(1, F(2) - F(1));
     LFS(3, R(29) + AC_POS_Z);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E518Cu, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E518Cu, hle_setPosition__12TileRendererFfff);
     R(3) = R(29);
     BL(0x809E5194u, hle_fn_3_42720);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -579,7 +579,7 @@ static void eca_doDelete(GM_CTX) {
         R(4) = 0;
         BL(0x809E530Cu, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(31) + 1688;
-        BL(0x809E5314u, remove__Q212TileRenderer4ListFP12TileRenderer_80014860);
+        BL(0x809E5314u, hle_remove__Q212TileRenderer4ListFP12TileRenderer);
     }
     R(3) = R(31) + 1332;
     BL(0x809E531Cu, hle_release__9dBg_ctr_cFv);
@@ -645,7 +645,7 @@ static void eca_e53d0(GM_CTX) {
         LFS(1, R(31) + 8);
         FS(1, F(2) - F(1));
         FU(2) = FU(0) ^ 0x8000000000000000ull;
-        BL(0x809E5450u, fn_800146A0);
+        BL(0x809E5450u, hle_fn_800146A0);
         R(0) = ld16(base, (R(30) + 1864));
         if (CMPS(R(0), 0) != 0) {
             R(0) = (int16_t)ld16(base, (R(30) + AC_ANGLE_Z));
@@ -653,7 +653,7 @@ static void eca_e53d0(GM_CTX) {
             LFS(1, R(31) + 16);
             R(0) = (uint32_t)-(int32_t)R(0);
             R(4) = (int16_t)R(0);
-            BL(0x809E5474u, fn_800146F0);
+            BL(0x809E5474u, hle_fn_800146F0);
             return;
         }
         R(0) = (int16_t)ld16(base, (R(30) + AC_ANGLE_Z));
@@ -661,7 +661,7 @@ static void eca_e53d0(GM_CTX) {
         LFS(1, R(31) + 12);
         R(0) = (uint32_t)-(int32_t)R(0);
         R(4) = (int16_t)R(0);
-        BL(0x809E5490u, fn_800146F0);
+        BL(0x809E5490u, hle_fn_800146F0);
         return;
     }
     LFS(1, R(31) + 8);
@@ -672,13 +672,13 @@ static void eca_e53d0(GM_CTX) {
     LFS(3, R(30) + AC_POS_Z);
     FS(1, F(2) - F(1));
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E54B8u, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E54B8u, hle_setPosition__12TileRendererFfff);
     R(0) = (int16_t)ld16(base, (R(30) + AC_ANGLE_Z));
     R(3) = R(30) + 1688;
     LFS(1, R(30) + AC_SCALE_X);
     R(0) = (uint32_t)-(int32_t)R(0);
     R(4) = (int16_t)R(0);
-    BL(0x809E54D0u, fn_800146F0);
+    BL(0x809E54D0u, hle_fn_800146F0);
 }
 
 /* 0x809E54F0: not read further (by use): calls search__7fBase_cF6ActorsP7fBase_c; fields + 2804 */
@@ -1118,7 +1118,7 @@ static void eca_dtor(GM_CTX) {
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1688;
                 R(4) = -1;
-                BL(0x809E5C18u, __dt__12TileRendererFv_800145F0);
+                BL(0x809E5C18u, hle___dt__12TileRendererFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30) + 1332;
                     R(4) = -1;
@@ -1261,7 +1261,7 @@ static void ecf_build(GM_CTX) {
         R(3) = R(29) + 1688;
         R(4) = ECF_DATA_D508;
         gm_set_u32(R(29) + 96, R(4));
-        BL(0x809E6004u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E6004u, hle___ct__12TileRendererFv);
         R(3) = R(29) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(29) + 96, R(4));
@@ -1295,7 +1295,7 @@ static void ecf_build(GM_CTX) {
         gm_set_u32(R(29) + 2244, R(30));
         R(3) = R(29) + 2256;
         gm_set_u32(R(29) + 96, R(4));
-        BL(0x809E60A0u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E60A0u, hle___ct__12TileRendererFv);
         gm_set_u32(R(29) + 2292, R(30));
         gm_set_u32(R(29) + 2296, R(30));
     }
@@ -1370,7 +1370,7 @@ static void ecf_create(GM_CTX) {
     R(4) = 0;
     BL(0x809E61D4u, hle_getTileRendererList__7dBgGm_cFi);
     R(4) = R(29) + 2256;
-    BL(0x809E61DCu, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+    BL(0x809E61DCu, hle_add__Q212TileRenderer4ListFP12TileRenderer);
     LFS(1, R(31) + 20);
     R(0) = 30;
     LFS(0, R(29) + 176);
@@ -1381,7 +1381,7 @@ static void ecf_create(GM_CTX) {
     FS(1, F(2) - F(1));
     LFS(3, R(29) + 180);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E6208u, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E6208u, hle_setPosition__12TileRendererFfff);
     R(3) = R(29);
     BL(0x809E6210u, hle_fn_3_43570);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -1441,7 +1441,7 @@ static void ecf_doDelete(GM_CTX) {
         R(4) = 0;
         BL(0x809E630Cu, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(31) + 2256;
-        BL(0x809E6314u, remove__Q212TileRenderer4ListFP12TileRenderer_80014860);
+        BL(0x809E6314u, hle_remove__Q212TileRenderer4ListFP12TileRenderer);
     }
     R(3) = R(31) + 1332;
     BL(0x809E631Cu, hle_release__9dBg_ctr_cFv);
@@ -1613,13 +1613,13 @@ static void ecf_e65f0(GM_CTX) {
     FS(1, F(2) - F(1));
     R(3) = R(3) + 2256;
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E662Cu, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E662Cu, hle_setPosition__12TileRendererFfff);
     R(0) = (int16_t)ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 2256;
     LFS(1, R(31) + AC_SCALE_X);
     R(0) = (uint32_t)-(int32_t)R(0);
     R(4) = (int16_t)R(0);
-    BL(0x809E6644u, fn_800146F0);
+    BL(0x809E6644u, hle_fn_800146F0);
 }
 
 /* 0x809E6660: daEnCoinFloor_c::initializeState_FloorSearch (its StateID's, sinit) */
@@ -1731,7 +1731,7 @@ static void ecf_dtor(GM_CTX) {
     }
     R(3) = R(30) + 2256;
     R(4) = -1;
-    BL(0x809E681Cu, __dt__12TileRendererFv_800145F0);
+    BL(0x809E681Cu, hle___dt__12TileRendererFv);
     if (CMPS(R(30), 0) != 0) {
         R(3) = R(30) + 2204;
         R(4) = -1;
@@ -1763,7 +1763,7 @@ static void ecf_dtor(GM_CTX) {
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 1688;
             R(4) = -1;
-            BL(0x809E6894u, __dt__12TileRendererFv_800145F0);
+            BL(0x809E6894u, hle___dt__12TileRendererFv);
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1332;
                 R(4) = -1;
@@ -1905,7 +1905,7 @@ static void ecj_build(GM_CTX) {
         R(3) = R(29) + 1688;
         R(4) = ECJ_DATA_D508;
         gm_set_u32(R(29) + 96, R(4));
-        BL(0x809E6C74u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E6C74u, hle___ct__12TileRendererFv);
         R(3) = R(29) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(29) + 96, R(4));
@@ -2210,7 +2210,7 @@ static void ecj_dtor(GM_CTX) {
         if (CMPS(R(29), 0) != 0) {
             R(3) = R(29) + 1688;
             R(4) = -1;
-            BL(0x809E7180u, __dt__12TileRendererFv_800145F0);
+            BL(0x809E7180u, hle___dt__12TileRendererFv);
             if (CMPS(R(29), 0) != 0) {
                 R(3) = R(29) + 1332;
                 R(4) = -1;
@@ -2353,7 +2353,7 @@ static void en_build(GM_CTX) {
         R(3) = R(29) + 1688;
         R(4) = EN_DATA_D508;
         gm_set_u32(R(29) + 96, R(4));
-        BL(0x809E7564u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E7564u, hle___ct__12TileRendererFv);
         R(3) = R(29) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(29) + 96, R(4));
@@ -2687,7 +2687,7 @@ static void en_dtor(GM_CTX) {
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 1688;
             R(4) = -1;
-            BL(0x809E7AF8u, __dt__12TileRendererFv_800145F0);
+            BL(0x809E7AF8u, hle___dt__12TileRendererFv);
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1332;
                 R(4) = -1;
@@ -2779,7 +2779,7 @@ static void ecv_build(GM_CTX) {
         R(3) = R(27) + 1688;
         R(4) = ECV_DATA_D508;
         gm_set_u32(R(27) + 96, R(4));
-        BL(0x809E7E34u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E7E34u, hle___ct__12TileRendererFv);
         R(3) = R(27) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(27) + 96, R(4));
@@ -2962,7 +2962,7 @@ static void ecv_create(GM_CTX) {
     R(4) = 0;
     BL(0x809E8128u, hle_getTileRendererList__7dBgGm_cFi);
     R(4) = R(31) + 1688;
-    BL(0x809E8130u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+    BL(0x809E8130u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
     LFS(0, R(31) + 1772);
     R(0) = 30;
     st16(base, (R(31) + 1696), R(0));
@@ -2970,7 +2970,7 @@ static void ecv_create(GM_CTX) {
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     LFS(1, R(31) + 1768);
     LFS(3, R(31) + AC_POS_Z);
-    BL(0x809E8150u, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E8150u, hle_setPosition__12TileRendererFfff);
     cr_cmp_s(ctx, 0, (int32_t)R(28), 0);
     R(3) = R(31);
     if (!CR_BIT(ctx, 2)) {
@@ -3046,7 +3046,7 @@ static void ecv_execute(GM_CTX) {
     LFS(3, R(31) + AC_POS_Z);
     FS(1, F(2) - F(1));
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E82A8u, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E82A8u, hle_setPosition__12TileRendererFfff);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -3067,7 +3067,7 @@ static void ecv_doDelete(GM_CTX) {
         R(4) = 0;
         BL(0x809E82FCu, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(31) + 1688;
-        BL(0x809E8304u, remove__Q212TileRenderer4ListFP12TileRenderer_80014860);
+        BL(0x809E8304u, hle_remove__Q212TileRenderer4ListFP12TileRenderer);
     }
     R(3) = R(31) + 1332;
     BL(0x809E830Cu, hle_release__9dBg_ctr_cFv);
@@ -3268,7 +3268,7 @@ static void ecv_dtor(GM_CTX) {
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1688;
                 R(4) = -1;
-                BL(0x809E8628u, __dt__12TileRendererFv_800145F0);
+                BL(0x809E8628u, hle___dt__12TileRendererFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30) + 1332;
                     R(4) = -1;
@@ -3361,7 +3361,7 @@ static void ecw_build(GM_CTX) {
         R(3) = R(27) + 1688;
         R(4) = ECW_DATA_D508;
         gm_set_u32(R(27) + 96, R(4));
-        BL(0x809E8964u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E8964u, hle___ct__12TileRendererFv);
         R(3) = R(27) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(27) + 96, R(4));
@@ -3525,7 +3525,7 @@ static void ecw_create(GM_CTX) {
     R(4) = 0;
     BL(0x809E8C0Cu, hle_getTileRendererList__7dBgGm_cFi);
     R(4) = R(29) + 1688;
-    BL(0x809E8C14u, add__Q212TileRenderer4ListFP12TileRenderer_80014820);
+    BL(0x809E8C14u, hle_add__Q212TileRenderer4ListFP12TileRenderer);
     LFS(1, R(30) + 16);
     R(0) = 30;
     LFS(0, R(29) + AC_POS_Y);
@@ -3536,7 +3536,7 @@ static void ecw_create(GM_CTX) {
     FS(1, F(2) - F(1));
     LFS(3, R(29) + AC_POS_Z);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E8C40u, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E8C40u, hle_setPosition__12TileRendererFfff);
     R(3) = R(29);
     BL(0x809E8C48u, hle_fn_3_45FA0);
     R(12) = gm_u32(R(29) + FB_VTABLE);
@@ -3589,7 +3589,7 @@ static void ecw_doDelete(GM_CTX) {
         R(4) = 0;
         BL(0x809E8D3Cu, hle_getTileRendererList__7dBgGm_cFi);
         R(4) = R(31) + 1688;
-        BL(0x809E8D44u, remove__Q212TileRenderer4ListFP12TileRenderer_80014860);
+        BL(0x809E8D44u, hle_remove__Q212TileRenderer4ListFP12TileRenderer);
     }
     R(3) = R(31) + 1332;
     BL(0x809E8D4Cu, hle_release__9dBg_ctr_cFv);
@@ -3610,13 +3610,13 @@ static void ecw_e8d70(GM_CTX) {
     FS(1, F(2) - F(1));
     R(3) = R(3) + 1688;
     FU(2) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x809E8DACu, setPosition__12TileRendererFfff_800146B0);
+    BL(0x809E8DACu, hle_setPosition__12TileRendererFfff);
     R(0) = (int16_t)ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 1688;
     LFS(1, R(31) + AC_SCALE_X);
     R(0) = (uint32_t)-(int32_t)R(0);
     R(4) = (int16_t)R(0);
-    BL(0x809E8DC4u, fn_800146F0);
+    BL(0x809E8DC4u, hle_fn_800146F0);
 }
 
 /* 0x809E8DE0: not read further (by use): no calls; fields + 260, + 2768 */
@@ -3904,7 +3904,7 @@ static void ecw_dtor(GM_CTX) {
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1688;
                 R(4) = -1;
-                BL(0x809E9228u, __dt__12TileRendererFv_800145F0);
+                BL(0x809E9228u, hle___dt__12TileRendererFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30) + 1332;
                     R(4) = -1;
@@ -4014,7 +4014,7 @@ static void encw_build(GM_CTX) {
         R(3) = R(27) + 1688;
         R(4) = ENCW_DATA_D508;
         gm_set_u32(R(27) + 96, R(4));
-        BL(0x809E95A4u, __ct__12TileRendererFv_800145B0);
+        BL(0x809E95A4u, hle___ct__12TileRendererFv);
         R(3) = R(27) + 1868;
         R(4) = D_80302D78;
         gm_set_u32(R(27) + 96, R(4));
@@ -4506,7 +4506,7 @@ static void encw_dtor(GM_CTX) {
             if (CMPS(R(30), 0) != 0) {
                 R(3) = R(30) + 1688;
                 R(4) = -1;
-                BL(0x809E9D98u, __dt__12TileRendererFv_800145F0);
+                BL(0x809E9D98u, hle___dt__12TileRendererFv);
                 if (CMPS(R(30), 0) != 0) {
                     R(3) = R(30) + 1332;
                     R(4) = -1;

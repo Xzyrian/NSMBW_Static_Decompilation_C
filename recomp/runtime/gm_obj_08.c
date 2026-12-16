@@ -1801,12 +1801,12 @@ static void kl_executeState_MoveChild(GM_CTX) {
 
 /* 0x808219B0: a tail call to fn_8000D930 (no StateID or vtable here refers to it) (by use) */
 static void kl_thunk_219b0(GM_CTX) {
-    fn_8000D930(ctx, base); return;
+    hle_fn_8000D930(ctx, base); return;
 }
 
 /* 0x808219C0: a tail call to fn_8000D930 (no StateID or vtable here refers to it) (by use) */
 static void kl_thunk_219c0(GM_CTX) {
-    fn_8000D930(ctx, base); return;
+    hle_fn_8000D930(ctx, base); return;
 }
 
 /* 0x808219D0: daKinokoLift_c::dtor (vtable 0x80962B40 + 0x48) */
@@ -8896,7 +8896,7 @@ static void kjfcd_29d70(GM_CTX) {
     R(3) = R(30) + 1540;
     R(4) = 3;
     R(5) = 0;
-    BL(0x80829DF4u, fn_8000D660);
+    BL(0x80829DF4u, hle_fn_8000D660);
     R(0) = gm_u8(R(30) + 840);
     R(5) = 0;
     R(4) = 2;

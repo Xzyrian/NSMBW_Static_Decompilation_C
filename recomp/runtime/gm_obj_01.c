@@ -3312,22 +3312,22 @@ static void bg_m3d_scnLeaf_getType_6e50(GM_CTX) {
 
 /* 0x807B6E60: a tail call to fn_8000D000 (no StateID or vtable here refers to it) (by use) */
 static void bg_thunk_b6e60(GM_CTX) {
-    fn_8000D000(ctx, base); return;
+    hle_fn_8000D000(ctx, base); return;
 }
 
 /* 0x807B6E70: a tail call to fn_8000D000 (no StateID or vtable here refers to it) (by use) */
 static void bg_thunk_b6e70(GM_CTX) {
-    fn_8000D000(ctx, base); return;
+    hle_fn_8000D000(ctx, base); return;
 }
 
 /* 0x807B6E80: a tail call to fn_8000AFA0 (no StateID or vtable here refers to it) (by use) */
 static void bg_thunk_b6e80(GM_CTX) {
-    fn_8000AFA0(ctx, base); return;
+    hle_fn_8000AFA0(ctx, base); return;
 }
 
 /* 0x807B6E90: a tail call to fn_8000AFA0 (no StateID or vtable here refers to it) (by use) */
 static void bg_thunk_b6e90(GM_CTX) {
-    fn_8000AFA0(ctx, base); return;
+    hle_fn_8000AFA0(ctx, base); return;
 }
 
 /* 0x807B6EA0: (empty; no StateID or vtable here refers to it) (by use) */
@@ -9697,7 +9697,7 @@ static void bsh_calcModel(GM_CTX) {
             R(3) = R(31);
             R(4) = 2;
             R(5) = 0;
-            BL(0x807BE4C0u, fn_8000D660);
+            BL(0x807BE4C0u, hle_fn_8000D660);
         }
     }
     R(12) = gm_u32(R(31) + 0);

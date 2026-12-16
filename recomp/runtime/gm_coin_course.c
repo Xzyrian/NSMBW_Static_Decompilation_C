@@ -209,9 +209,9 @@ static void co_ctor(GM_CTX) {
     gm_set_u32(R(30) + FB_VTABLE, R(4));
     BL(0x80773FD0u, hle___ct__Q23m2d13EmbedLayout_cFv);
     R(3) = R(30) + 632;
-    BL(0x80773FD8u, fn_80006AA0);
+    BL(0x80773FD8u, hle_fn_80006AA0);
     R(3) = R(30) + 844;
-    BL(0x80773FE0u, fn_80006AA0);
+    BL(0x80773FE0u, hle_fn_80006AA0);
     R(3) = CO_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
     R(8) = CO_STATE_FCT_VT;
@@ -358,10 +358,10 @@ static void co_dtor(GM_CTX) {
     }
     R(3) = R(30) + 844;
     R(4) = -1;
-    BL(0x8077426Cu, fn_80006AF0);
+    BL(0x8077426Cu, hle_fn_80006AF0);
     R(3) = R(30) + 632;
     R(4) = -1;
-    BL(0x80774278u, fn_80006AF0);
+    BL(0x80774278u, hle_fn_80006AF0);
     R(3) = R(30) + CO_LAYOUT;
     R(4) = -1;
     BL(0x80774284u, hle___dt__Q23m2d13EmbedLayout_cFv);
@@ -449,7 +449,7 @@ static void co_create(GM_CTX) {
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(3) + 632;
         R(4) = CO_DATA_F828;
-        BL(0x807743E8u, fn_80006BE0);
+        BL(0x807743E8u, hle_fn_80006BE0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -466,7 +466,7 @@ static void co_create(GM_CTX) {
     if (CMPS(R(0), 0) == 0) {
         R(3) = R(31) + 844;
         R(4) = CO_DATA_F864;
-        BL(0x80774430u, fn_80006BE0);
+        BL(0x80774430u, hle_fn_80006BE0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -578,7 +578,7 @@ static void co_initLayout(GM_CTX) {
         R(5) = CO_RO_3D88;
         BL(0x80774604u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + CO_LAYOUT;
-        BL(0x8077460Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x8077460Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 1116, R(3));
         R(3) = R(30) + CO_LAYOUT;
         R(4) = R(31) + 496;
@@ -669,13 +669,13 @@ static void co_doDelete(GM_CTX) {
     I2_FN(0x80774780u);
     NV_R(31, R(3));
     R(3) = R(3) + 632;
-    BL(0x8077479Cu, fn_80006BF0);
+    BL(0x8077479Cu, hle_fn_80006BF0);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
     }
     R(3) = R(31) + 844;
-    BL(0x807747B4u, fn_80006BF0);
+    BL(0x807747B4u, hle_fn_80006BF0);
     if (CMPS(R(3), 0) == 0) {
         R(3) = 0;
         return;
@@ -2288,7 +2288,7 @@ static void cs_initLayout(GM_CTX) {
         R(3) = R(3) + 160;
         { ctx->lr = 0x80776348u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(31) + CS_LAYOUT;
-        BL(0x80776350u, CBGetBytesAvailableForRead_80007220);
+        BL(0x80776350u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(31) + 568, R(3));
         R(3) = R(31) + CS_LAYOUT;
         R(5) = R(31) + 572;
@@ -2636,7 +2636,7 @@ static void cd_initLayout(GM_CTX) {
         R(3) = R(3) + 112;
         { ctx->lr = 0x80776970u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(3) = R(30) + CD_LAYOUT;
-        BL(0x80776978u, CBGetBytesAvailableForRead_80007220);
+        BL(0x80776978u, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + CD_LAYOUT;
         R(4) = R(31) + 84;
@@ -3663,7 +3663,7 @@ static void ct_initLayout(GM_CTX) {
         R(5) = CT_RO_3ED0;
         BL(0x80777A94u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + CT_LAYOUT;
-        BL(0x80777A9Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x80777A9Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + CT_LAYOUT;
         R(4) = R(31) + 464;
@@ -5710,7 +5710,7 @@ static void cc_initLayout(GM_CTX) {
     R(5) = CC_RO_3FD8;
     BL(0x80779C74u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
     R(3) = R(30) + CC_LAYOUT;
-    BL(0x80779C7Cu, CBGetBytesAvailableForRead_80007220);
+    BL(0x80779C7Cu, hle_CBGetBytesAvailableForRead);
     gm_set_u32(R(30) + 876, R(3));
     R(3) = R(30) + CC_LAYOUT;
     R(4) = R(31) + 680;
@@ -6590,7 +6590,7 @@ static void sm_initLayout(GM_CTX) {
         R(5) = SM_RO_3FE8;
         BL(0x8077AC34u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + SM_LAYOUT;
-        BL(0x8077AC3Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x8077AC3Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + SM_LAYOUT;
         R(4) = R(31) + 552;
@@ -7684,7 +7684,7 @@ static void tu_initLayout(GM_CTX) {
         R(5) = TU_RO_4078;
         BL(0x8077BF84u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + TU_LAYOUT;
-        BL(0x8077BF8Cu, CBGetBytesAvailableForRead_80007220);
+        BL(0x8077BF8Cu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 880, R(3));
         R(3) = R(30) + TU_LAYOUT;
         R(4) = R(31) + 164;

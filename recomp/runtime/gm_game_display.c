@@ -280,7 +280,7 @@ static uint32_t gd_createLayout(GM_CTX, gptr self) {
     R(12) = gm_u32(R(12) + 20); ctx->ctr = R(12); ctx->lr = 0x8015874Cu; ppc_call_indirect(ctx, base, ctx->ctr);   /* (build) */
     R(3) = R(30) + GD_LAYOUT; R(4) = ANIM_NAMES; R(5) = 1; BL(0x8015875Cu, hle_loadAnimations__Q23m2d13EmbedLayout_cFPPCci);
     R(3) = R(30) + GD_LAYOUT; R(4) = GROUP_NAMES; R(5) = GROUP_ANIMS; R(6) = 1; BL(0x80158770u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
-    R(3) = R(30) + GD_LAYOUT; BL(0x80158778u, CBGetBytesAvailableForRead_80007220);   /* (the root pane) */
+    R(3) = R(30) + GD_LAYOUT; BL(0x80158778u, hle_CBGetBytesAvailableForRead);   /* (the root pane) */
     gm_set_u32(R(30) + GD_ROOT, R(3));
     R(3) = R(30) + GD_LAYOUT; R(4) = R(31) + 376; R(5) = R(30) + GD_PANE; R(6) = 20;
     BL(0x80158790u, hle_getPanes__Q23m2d13EmbedLayout_cCFPPCcPPQ34nw4r3lyt4Panei);

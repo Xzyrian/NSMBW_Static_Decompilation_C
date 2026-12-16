@@ -592,7 +592,7 @@ static void hr_calcModel_dc50(GM_CTX) {
     R(4) = R(28) + 116;
     R(5) = 0;
     R(6) = 2;
-    BL(0x807FDDC4u, fn_8000D500);
+    BL(0x807FDDC4u, hle_fn_8000D500);
     R(0) = gm_u8(R(28) + AC_SPEED_X);
     R(3) = R(28) + 116;
     gm_set_u8(sp + 19, (uint8_t)R(0));
@@ -6736,7 +6736,7 @@ static void jca_5210(GM_CTX) {
     R(5) = R(4);
     R(4) = 2;
     R(3) = R(3) + 1348;
-    fn_8000D660(ctx, base); return;
+    hle_fn_8000D660(ctx, base); return;
 }
 
 /* 0x80805220: not read further (by use): calls fn_8000D660 */
@@ -6744,7 +6744,7 @@ static void jca_5220(GM_CTX) {
     R(5) = R(4);
     R(4) = 3;
     R(3) = R(3) + 1348;
-    fn_8000D660(ctx, base); return;
+    hle_fn_8000D660(ctx, base); return;
 }
 
 /* 0x80805230: not read further (by use): calls calc__9dBg_ctr_cFv; fields + 3444 */

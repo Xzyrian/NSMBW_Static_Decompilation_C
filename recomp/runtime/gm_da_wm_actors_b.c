@@ -10816,7 +10816,7 @@ static void di_dtor(GM_CTX) {
         R(4) = R(4) + 32456;
         gm_set_u32(R(3) + 96, R(4));
         R(3) = gm_u32(R(3) + 448);
-        BL(0x808FB008u, fn_80014A20);
+        BL(0x808FB008u, hle_fn_80014A20);
         R(3) = R(30) + 392;
         R(4) = (uint32_t)-1;
         BL(0x808FB014u, __dt__16dHeapAllocator_cFv_80069060);
@@ -10939,21 +10939,21 @@ static void di_18da60(GM_CTX) {
     R(3) = 12;
     BL(0x808FB254u, __nw__FUl_802B9210);
     if (CMPS(R(3), 0) != 0) {
-        BL(0x808FB260u, fn_80014970);
+        BL(0x808FB260u, hle_fn_80014970);
     }
     gm_set_u32(R(30) + 448, R(3));
     R(4) = R(30) + 392;
     R(5) = (uint32_t)-1;
     R(6) = 130;
-    BL(0x808FB274u, fn_80014A30);
+    BL(0x808FB274u, hle_fn_80014A30);
     R(3) = 12;
     BL(0x808FB27Cu, __nw__FUl_802B9210);
     if (CMPS(R(3), 0) != 0) {
-        BL(0x808FB288u, fn_80014B30);
+        BL(0x808FB288u, hle_fn_80014B30);
     }
     gm_set_u32(R(30) + 452, R(3));
     R(4) = R(30) + 392;
-    BL(0x808FB294u, fn_80014BE0);
+    BL(0x808FB294u, hle_fn_80014BE0);
     R(3) = 8;
     BL(0x808FB29Cu, __nw__FUl_802B9210);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);

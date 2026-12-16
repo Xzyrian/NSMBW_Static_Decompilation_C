@@ -454,7 +454,7 @@ static void oi_initLayout(GM_CTX) {
         R(5) = OI_RO_DD40;
         BL(0x809164C4u, hle_loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii);
         R(3) = R(30) + OI_LAYOUT;
-        BL(0x809164CCu, CBGetBytesAvailableForRead_80007220);
+        BL(0x809164CCu, hle_CBGetBytesAvailableForRead);
         gm_set_u32(R(30) + 580, R(3));
         R(3) = R(30) + OI_LAYOUT;
         R(4) = R(31) + 416;
@@ -3153,7 +3153,7 @@ static void gs_GameSetup__LoadScenePv(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x809195A4u, MakeScene_80007610);
+    BL(0x809195A4u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x809195B0u, hle_fn_2_1ABD00);
@@ -4835,7 +4835,7 @@ static void mp_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x8091B254u, MakeScene_80007610);
+    BL(0x8091B254u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x8091B260u, hle_fn_2_1AD9B0);
@@ -5293,7 +5293,7 @@ static void rs_drawScene(GM_CTX) {
     BL(0x8091BAE0u, hle_DrawXlu__Fv);
     R(3) = 128;
     R(4) = 146;
-    BL(0x8091BAECu, fn_800067D0);
+    BL(0x8091BAECu, hle_fn_800067D0);
     R(3) = 0;
     R(4) = 3;
     BL(0x8091BAF8u, RenderEffects__Fii_80093F10);
@@ -5302,7 +5302,7 @@ static void rs_drawScene(GM_CTX) {
     BL(0x8091BB04u, RenderEffects__Fii_80093F10);
     R(3) = 146;
     R(4) = 255;
-    BL(0x8091BB10u, fn_800067D0);
+    BL(0x8091BB10u, hle_fn_800067D0);
     BL(0x8091BB14u, hle_ClearLayoutDrawList__Fv);
     R(3) = 1;
     BL(0x8091BB1Cu, hle_UnlinkScene__Fi);
@@ -5864,7 +5864,7 @@ static void rs_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x8091C4F4u, MakeScene_80007610);
+    BL(0x8091C4F4u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x8091C500u, hle_fn_2_1AEC50);
@@ -7363,7 +7363,7 @@ static void w9_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x8091DF04u, MakeScene_80007610);
+    BL(0x8091DF04u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 1;
     BL(0x8091DF10u, hle_fn_2_1B0660);
@@ -12646,7 +12646,7 @@ static void mv_makeScene(GM_CTX) {
     NV_R(31, R(3));
     R(3) = gm_u32(D_8042AE10);
     R(4) = 36;
-    BL(0x809232B4u, MakeScene_80007610);
+    BL(0x809232B4u, hle_MakeScene);
     R(3) = R(31);
     R(4) = 0;
     BL(0x809232C0u, hle_fn_2_1B5B40);
