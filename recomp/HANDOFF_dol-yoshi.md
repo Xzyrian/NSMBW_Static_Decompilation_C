@@ -1,7 +1,7 @@
 # HANDOFF: stage 6, dol-yoshi (daYoshi_c, the player's fireballs and iceballs)
 
 Branch `stage6/dol-yoshi`, stacked on `stage6/dol-bg-collision` and `stage6/dol-course-flow` (Yoshi and the
-balls call dBc_c and dGameCom): merge those first. From main_working c52123d, with 90ea254
+balls call dBc_c and dGameCom): merge those first. From main_working c52123d, with a5dfcd8
 merged in.
 
 ## Extents
@@ -91,10 +91,26 @@ stage area with that power-up (0 small, 1 Super, 2 Fire, 3 Mini, 4 Propeller, 5 
 No input here picks up a flower, so the balls had never run. (dol-player-parts may want the same
 hook: it is 10 lines in gm_py_mng.c's initStage, easy to keep once.)
 
-**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): job
-`dol-yoshi-stack-1`, dol-yoshi at 536bb22 (the three rows with 90ea254; only the handoffs came after):
-qs, goal, d, roy, tower, and seven runs of these rows' own. Its result is
-`_stage6_coordination/ab_queue/results/dol-yoshi-stack-1.txt`; it was still queued when this was written.
+**On the user's PC** (tools/ab_local, every stage-6 native against the PowerPC code): dol-yoshi at 536bb22,
+the three rows with 90ea254 merged. After it only the handoffs and main_working's a5dfcd8 (tools/ab_local,
+CHANGELOG) came in. yoshi, ice and timeup leave out their hook's function (fn_2_1B82C0, fn_800E3930).
+
+```
+A/B job dol-yoshi-stack-1 - IDENTICAL
+stage6/dol-yoshi at 536bb2228557, windows, 65.1 min
+  qs       native  32000 fields | vs PowerPC (22978 natives): 32000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  d        native  20000 fields | vs PowerPC (22978 natives): 20000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (22978 natives):  9000 fields, 0 differ
+  yoshi    native  13000 fields | vs PowerPC (22977 natives): 13000 fields, 0 differ
+  ice      native   8600 fields | vs PowerPC (22977 natives):  8600 fields, 0 differ
+  fire     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  c7-2     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  c1-2     native  12000 fields | vs PowerPC (22978 natives): 12000 fields, 0 differ
+  pause    native  11000 fields | vs PowerPC (22978 natives): 11000 fields, 0 differ
+  timeup   native   9000 fields | vs PowerPC (22977 natives):  9000 fields, 0 differ
+```
 
 **Reach** (`RT_GM_VERIFY=count:` on the ten runs above): **215 of the
 338** run, 237 with the self-test.
