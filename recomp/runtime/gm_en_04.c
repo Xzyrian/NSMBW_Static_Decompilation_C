@@ -1732,7 +1732,7 @@ static void enb_d1820(GM_CTX) {
     R(3) = gm_u32(R(3) - 24320);
     STFS(sp + 28, 0);
     R(8) = gm_u8(R(31) + 911);
-    BL(0x809D1874u, queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi_800EB930);
+    BL(0x809D1874u, hle_queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi);
     R(0) = (int8_t)R(3);
     if (CMPS(R(0), 1) == 0) {
         R(3) = 1;
@@ -1777,7 +1777,7 @@ static void enb_effect_18e0(GM_CTX) {
     R(6) = sp + 12;
     R(7) = sp + 8;
     R(8) = gm_u8(R(30) + 911);
-    BL(0x809D1944u, queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi_800EB930);
+    BL(0x809D1944u, hle_queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi);
     R(0) = (int8_t)R(3);
     if (CMPS(R(0), 1) == 0) {
         NV_R(31, R(31) | 0x1u);
@@ -6919,7 +6919,7 @@ static void enc_build(GM_CTX) {
         R(3) = R(31) + 1468;
         R(4) = ENC_DATA_5DC0;
         gm_set_u32(R(30) + 0, R(4));
-        BL(0x809D7790u, fn_800C0D70);
+        BL(0x809D7790u, hle_fn_800C0D70);
     }
     R(3) = R(31);
 }
@@ -7298,9 +7298,9 @@ static void enc_d7dc0(GM_CTX) {
     R(7) = rotl32(R(7), 30) & 0x1Cu;
     R(0) = R(8) + R(0);
     LFS(1, R(7) + R(0));
-    BL(0x809D7E14u, fn_800C10F0);
+    BL(0x809D7E14u, hle_fn_800C10F0);
     R(3) = R(31) + 1468;
-    BL(0x809D7E1Cu, fn_800C1580);
+    BL(0x809D7E1Cu, hle_fn_800C1580);
     R(3) = 0;
     R(0) = -1;
     gm_set_u8(R(31) + 1704, (uint8_t)R(3));
@@ -7315,10 +7315,10 @@ static void enc_d7e50(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1468;
-    BL(0x809D7E70u, fn_800C1230);
+    BL(0x809D7E70u, hle_fn_800C1230);
     R(3) = sp + 24;
     R(4) = R(31) + 1468;
-    BL(0x809D7E7Cu, fn_800C12B0);
+    BL(0x809D7E7Cu, hle_fn_800C12B0);
     R(0) = gm_u32(R(31) + 1160);
     LFS(1, sp + 24);
     LFS(0, sp + 28);

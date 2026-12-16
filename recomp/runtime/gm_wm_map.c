@@ -274,7 +274,7 @@ static void mp_routeCount(GM_CTX) {
     R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
     R(3) = R(3) + R(0);
     R(3) = R(3) + WM_MAP_MDL;
-    BL(0x8010045Cu, fn_800F0F30);
+    BL(0x8010045Cu, hle_fn_800F0F30);
     NV_R(31, 0);
     for (;;) {
         if (CMPS(R(3), 0) < 0) break;
@@ -299,7 +299,7 @@ static void mp_routeFrom(GM_CTX) {
     R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
     R(3) = R(3) + R(0);
     R(3) = R(3) + WM_MAP_MDL;
-    BL(0x801004E0u, fn_800F0F30);
+    BL(0x801004E0u, hle_fn_800F0F30);
     for (;;) {                                  /* (entered at its test) */
         if (CMPS(R(3), 0) < 0 || CMPS(R(31), 0) <= 0) return;
         GM_LOOP();
@@ -391,7 +391,7 @@ static void mp_GetNodePos(GM_CTX) {
     R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
     R(3) = R(3) + R(0);
     R(3) = R(3) + WM_MAP_MDL;
-    fn_800F0EB0(ctx, base); return;
+    hle_fn_800F0EB0(ctx, base); return;
 }
 
 /* 0x801006E0: a node's position (by use) */
@@ -400,7 +400,7 @@ static void mp_nodePos(GM_CTX) {
     R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
     R(3) = R(3) + R(0);
     R(3) = R(3) + WM_MAP_MDL;
-    fn_800F0EC0(ctx, base); return;
+    hle_fn_800F0EC0(ctx, base); return;
 }
 
 /* 0x80100700: a node's position (by use) */
@@ -409,7 +409,7 @@ static void mp_nodePos2(GM_CTX) {
     R(0) = ((int32_t)R(0) * WM_MDL_SIZE);
     R(3) = R(3) + R(0);
     R(3) = R(3) + WM_MAP_MDL;
-    fn_800F0F70(ctx, base); return;
+    hle_fn_800F0F70(ctx, base); return;
 }
 
 /* 0x80100720: daWmMap_c::GetNodeCount(kind): how many points "Fa00", "Fa01" .. (kind 0; 1: "Fb" but in world 3; 2: "Fc") the map has */

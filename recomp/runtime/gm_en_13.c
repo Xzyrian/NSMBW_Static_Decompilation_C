@@ -11574,7 +11574,7 @@ static void ob_build(GM_CTX) {
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75BE4u, fn_800C0D70);
+        BL(0x80A75BE4u, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 2068, R(0));
         gm_set_u32(R(31) + 2072, R(0));
@@ -11605,7 +11605,7 @@ static void ob_buildHatenaB(GM_CTX) {
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75C74u, fn_800C0D70);
+        BL(0x80A75C74u, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 2068, R(0));
         gm_set_u32(R(31) + 2072, R(0));
@@ -11636,7 +11636,7 @@ static void ob_buildRenga(GM_CTX) {
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75D04u, fn_800C0D70);
+        BL(0x80A75D04u, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 2068, R(0));
         gm_set_u32(R(31) + 2072, R(0));
@@ -11667,7 +11667,7 @@ static void ob_buildClear(GM_CTX) {
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75D94u, fn_800C0D70);
+        BL(0x80A75D94u, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 2068, R(0));
         gm_set_u32(R(31) + 2072, R(0));
@@ -11698,7 +11698,7 @@ static void ob_buildHatenaLine(GM_CTX) {
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75E24u, fn_800C0D70);
+        BL(0x80A75E24u, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 2068, R(0));
         gm_set_u32(R(31) + 2072, R(0));
@@ -11729,7 +11729,7 @@ static void ob_buildRengaLine(GM_CTX) {
         R(3) = R(31) + 1832;
         R(4) = OB_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80A75EB4u, fn_800C0D70);
+        BL(0x80A75EB4u, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 2068, R(0));
         gm_set_u32(R(31) + 2072, R(0));
@@ -12485,7 +12485,7 @@ static void ob_f68F0(GM_CTX) {
     STFS(sp + 16, 0);
     STFS(sp + 20, 1);
     LFS(1, OB_RO_360C);
-    BL(0x80A76944u, fn_800C10F0);
+    BL(0x80A76944u, hle_fn_800C10F0);
     LFS(1, OB_RO_3620);
     R(3) = R(30) + 1832;
     LFS(0, OB_RO_360C);
@@ -12496,7 +12496,7 @@ static void ob_f68F0(GM_CTX) {
     R(5) = 1;
     FS(0, F(2) - F(1));
     STFS(sp + 8, 0);
-    BL(0x80A76970u, fn_800C1560);
+    BL(0x80A76970u, hle_fn_800C1560);
     FU(2) = FU(31) ^ 0x8000000000000000ull;
     LFS(1, OB_RO_3620);
     LFS(0, OB_RO_3624);
@@ -12506,9 +12506,9 @@ static void ob_f68F0(GM_CTX) {
     FS(1, F(2) * F(1));
     FS(0, F(0) + F(1));
     STFS(sp + 8, 0);
-    BL(0x80A76998u, fn_800C1560);
+    BL(0x80A76998u, hle_fn_800C1560);
     R(3) = R(30) + 1832;
-    BL(0x80A769A0u, fn_800C1580);
+    BL(0x80A769A0u, hle_fn_800C1580);
 }
 
 /* 0x80A769C0: (by use) calls fn_800C1510, fn_800C1230, fn_800C12B0 */
@@ -12518,12 +12518,12 @@ static void ob_f69C0(GM_CTX) {
     NV_R(31, R(3));
     LFS(1, R(3) + 2112);
     R(3) = R(3) + 1832;
-    BL(0x80A769E0u, fn_800C1510);
+    BL(0x80A769E0u, hle_fn_800C1510);
     R(3) = R(31) + 1832;
-    BL(0x80A769E8u, fn_800C1230);
+    BL(0x80A769E8u, hle_fn_800C1230);
     R(3) = sp + 8;
     R(4) = R(31) + 1832;
-    BL(0x80A769F4u, fn_800C12B0);
+    BL(0x80A769F4u, hle_fn_800C12B0);
     LFS(0, sp + 8);
     R(3) = 0x80AD0000u;
     STFS(R(31) + AC_POS_X, 0);
@@ -14252,7 +14252,7 @@ static void op_create(GM_CTX) {
     R(3) = R(30) + 1756;
     R(4) = (uint32_t)(int8_t)R(4);
     R(5) = (uint32_t)(int8_t)R(5);
-    BL(0x80A78604u, fn_800BFC60);
+    BL(0x80A78604u, hle_fn_800BFC60);
     R(3) = 1;
 }
 
@@ -14368,7 +14368,7 @@ static void op_vf284(GM_CTX) {
 /* 0x80A787B0: (by use) referenced from 0x80AFEF14 (a callback); calls fn_800BFD80 */
 static void op_callback_87B0(GM_CTX) {
     R(3) = R(3) + 1756;
-    fn_800BFD80(ctx, base); return;
+    hle_fn_800BFD80(ctx, base); return;
 }
 
 /* 0x80A787C0: doDelete (vtable + 0x14) */

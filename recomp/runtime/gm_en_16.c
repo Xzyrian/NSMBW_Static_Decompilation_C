@@ -14002,7 +14002,7 @@ static void sc_build(GM_CTX) {
         R(3) = R(31) + 1320;
         R(4) = SC_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80AA976Cu, fn_800C0D70);
+        BL(0x80AA976Cu, hle_fn_800C0D70);
         R(3) = R(31) + 1556;
         BL(0x80AA9774u, hle___ct__16dHeapAllocator_cFv);
         R(0) = 0;
@@ -14026,7 +14026,7 @@ static void sc_buildLine(GM_CTX) {
         R(3) = R(31) + 1320;
         R(4) = SC_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80AA97DCu, fn_800C0D70);
+        BL(0x80AA97DCu, hle_fn_800C0D70);
         R(3) = R(31) + 1556;
         BL(0x80AA97E4u, hle___ct__16dHeapAllocator_cFv);
         R(0) = 0;
@@ -14050,7 +14050,7 @@ static void sc_buildVolt(GM_CTX) {
         R(3) = R(31) + 1320;
         R(4) = SC_VTABLE;
         gm_set_u32(R(31) + FB_VTABLE, R(4));
-        BL(0x80AA984Cu, fn_800C0D70);
+        BL(0x80AA984Cu, hle_fn_800C0D70);
         R(3) = R(31) + 1556;
         BL(0x80AA9854u, hle___ct__16dHeapAllocator_cFv);
         R(0) = 0;
@@ -14600,9 +14600,9 @@ static void sc_f9FD0(GM_CTX) {
     STFS(sp + 12, 1);
     LFS(1, R(3) + 1692);
     R(3) = R(3) + 1320;
-    BL(0x80AAA00Cu, fn_800C10F0);
+    BL(0x80AAA00Cu, hle_fn_800C10F0);
     R(3) = R(31) + 1320;
-    BL(0x80AAA014u, fn_800C1580);
+    BL(0x80AAA014u, hle_fn_800C1580);
 }
 
 /* 0x80AAA030: (by use) calls fn_800C1230, fn_800C12B0 */
@@ -14611,10 +14611,10 @@ static void sc_fA030(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1320;
-    BL(0x80AAA04Cu, fn_800C1230);
+    BL(0x80AAA04Cu, hle_fn_800C1230);
     R(3) = sp + 8;
     R(4) = R(31) + 1320;
-    BL(0x80AAA058u, fn_800C12B0);
+    BL(0x80AAA058u, hle_fn_800C12B0);
     LFS(0, sp + 8);
     STFS(R(31) + AC_POS_X, 0);
     LFS(0, sp + 12);

@@ -4883,7 +4883,7 @@ static void lbk_build(GM_CTX) {
         gm_set_u32(R(30) + FB_VTABLE, R(4));
         gm_set_u32(R(30) + 1836, R(31));
         gm_set_u32(R(30) + 1840, R(31));
-        BL(0x80A5F2C4u, fn_800C0D70);
+        BL(0x80A5F2C4u, hle_fn_800C0D70);
     }
     R(3) = R(30);
 }
@@ -4988,9 +4988,9 @@ static void lbk_fF450(GM_CTX) {
     R(7) = rotl32(R(7), 10) & 0x1Cu;
     R(0) = R(8) + R(0);
     LFS(1, R(7) + R(0));
-    BL(0x80A5F4A4u, fn_800C10F0);
+    BL(0x80A5F4A4u, hle_fn_800C10F0);
     R(3) = R(31) + 1844;
-    BL(0x80A5F4ACu, fn_800C1580);
+    BL(0x80A5F4ACu, hle_fn_800C1580);
 }
 
 /* 0x80A5F4C0: execute (vtable + 0x20) */
@@ -5090,10 +5090,10 @@ static void lbk_fF620(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1844;
-    BL(0x80A5F63Cu, fn_800C1230);
+    BL(0x80A5F63Cu, hle_fn_800C1230);
     R(3) = sp + 8;
     R(4) = R(31) + 1844;
-    BL(0x80A5F648u, fn_800C12B0);
+    BL(0x80A5F648u, hle_fn_800C12B0);
     LFS(1, sp + 8);
     LFS(0, sp + 12);
     STFS(R(31) + AC_POS_Y, 0);

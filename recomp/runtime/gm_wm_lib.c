@@ -869,12 +869,12 @@ static void wl_nextRoute(GM_CTX) {
     R(6) = 'm'; R(0) = 't'; NV_R(25, R(3)); NV_R(27, R(5)); gm_set_u8(sp + 36, (uint8_t)R(6)); NV_R(26, R(4));
     R(3) = sp + 38; R(5) = 9; gm_set_u8(sp + 37, (uint8_t)R(0)); BL(0x800FB4ECu, strncpy_802E19F8);
     R(0) = 'a'; NV_R(31, 0); gm_set_u8(sp + 47, (uint8_t)R(0)); R(3) = R(25); R(4) = sp + 36; gm_set_u8(sp + 48, (uint8_t)R(31));
-    BL(0x800FB508u, fn_800F11C0);
+    BL(0x800FB508u, hle_fn_800F11C0);
     if (CMPS(R(3), 0) != 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB520u, strncpy_802E19F8); R(3) = 1; R(11) = sp + 96; return; }
     gm_set_u8(R(27), (uint8_t)R(31)); NV_R(29, 0); NV_R(30, '0');
     for (;;) {
         gm_set_u8(sp + 48, (uint8_t)R(30)); R(3) = R(25); R(4) = sp + 36; gm_set_u8(sp + 49, (uint8_t)R(31));
-        BL(0x800FB548u, fn_800F11C0);
+        BL(0x800FB548u, hle_fn_800F11C0);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(26); R(4) = sp + 16; BL(0x800FB55Cu, hle_GetEndPointNameFromRouteName__6dWmLibFPCcPc);
             R(3) = R(26); R(4) = R(29); R(5) = sp + 24; BL(0x800FB56Cu, hle_fn_800FB6C0); NV_R(31, R(3));
@@ -921,10 +921,10 @@ static void wl_routeSameEnd(GM_CTX) {
     BL(0x800FB6ECu, hle_GetEndPointNameFromRouteName__6dWmLibFPCcPc);
     NV_R(31, 0);
     for (;;) {
-        wl_routes(GM_PASS, 27); BL(0x800FB7C0u, fn_800F11D0);
+        wl_routes(GM_PASS, 27); BL(0x800FB7C0u, hle_fn_800F11D0);
         if (CMPS(R(31), R(3)) >= 0) break;
         GM_LOOP();
-        R(4) = R(31); wl_routes(GM_PASS, 27); BL(0x800FB70Cu, fn_800F11E0);
+        R(4) = R(31); wl_routes(GM_PASS, 27); BL(0x800FB70Cu, hle_fn_800F11E0);
         NV_R(26, R(3)); R(4) = sp + 24; BL(0x800FB718u, hle_fn_800FB670);
         wl_lastDigit(GM_PASS, 0x800FB720u, 26);
         if (CMPS(R(4), 0) != 0) {
@@ -951,10 +951,10 @@ static void wl_routeSameStart(GM_CTX) {
     BL(0x800FB818u, hle_GetStartPointNameFromRouteName__6dWmLibFPCcPc);
     NV_R(27, 0);
     for (;;) {
-        wl_routes(GM_PASS, 30); BL(0x800FB8D4u, fn_800F11D0);
+        wl_routes(GM_PASS, 30); BL(0x800FB8D4u, hle_fn_800F11D0);
         if (CMPS(R(27), R(3)) >= 0) break;
         GM_LOOP();
-        R(4) = R(27); wl_routes(GM_PASS, 30); BL(0x800FB838u, fn_800F11E0);
+        R(4) = R(27); wl_routes(GM_PASS, 30); BL(0x800FB838u, hle_fn_800F11E0);
         NV_R(29, R(3)); R(4) = sp + 24; BL(0x800FB844u, hle_fn_800FB670);
         wl_lastDigit(GM_PASS, 0x800FB84Cu, 29);
         if (CMPS(R(4), 0) != 0) {
@@ -977,7 +977,7 @@ static void wl_findRoute(GM_CTX) {
     gm_set_u8(sp + 8, (uint8_t)R(6)); NV_R(31, gm_u32(WM_MAP_P)); gm_set_u8(sp + 9, (uint8_t)R(0));
     BL(0x800FB944u, strncpy_802E19F8);
     R(3) = R(30) + '0'; R(0) = 0; gm_set_u8(sp + 19, (uint8_t)R(29)); R(4) = sp + 8; gm_set_u8(sp + 20, (uint8_t)R(3));
-    gm_set_u8(sp + 21, 0); wl_routes(GM_PASS, 31); BL(0x800FB970u, fn_800F0170);
+    gm_set_u8(sp + 21, 0); wl_routes(GM_PASS, 31); BL(0x800FB970u, hle_fn_800F0170);
 }
 #define WM_PLAYER_P         0x8042A1A0u /* daWmPlayer_c::ms_instance */
 #define WM_PLY_NEXT         388

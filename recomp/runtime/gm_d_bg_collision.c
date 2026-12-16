@@ -8443,7 +8443,7 @@ static void bc_checkWater(GM_CTX) {
             R(5) = sp + 16;
             R(6) = sp + 12;
             R(7) = sp + 8;
-            BL(0x800753BCu, queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi_800EB930);
+            BL(0x800753BCu, hle_queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi);
             if (CMPS(R(30) = (uint32_t)(int8_t)R(3), -1) != 0) {
                 LFS(30, F_1_BC68);
                 LFS(0, sp + 12);
@@ -8456,7 +8456,7 @@ static void bc_checkWater(GM_CTX) {
                     R(6) = sp + 12;
                     R(5) = 0;
                     R(7) = 0;
-                    BL(0x80075404u, queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi_800EB930);
+                    BL(0x80075404u, hle_queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi);
                     R(0) = (uint32_t)(int8_t)R(3);
                     if (CMPS(R(30), R(0)) != 0) break;
                     GM_LOOP();
@@ -8574,7 +8574,7 @@ static void bc_75560(GM_CTX) {
         R(5) = sp + 16;
         R(6) = sp + 12;
         R(7) = sp + 8;
-        BL(0x80075610u, queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi_800EB930);
+        BL(0x80075610u, hle_queryPosition__15dWaterManager_cFP7Point2dP7Point2dPfPsi);
         if (CMPS(R(3) = (uint32_t)(int8_t)R(3), -1) != 0) {
             if (CMPU(R(0) = R(3) - 3, 2) <= 0 || CMPU(R(3), 2) <= 0) {
                 LFS(1, sp + 16);

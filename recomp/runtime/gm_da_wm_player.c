@@ -812,7 +812,7 @@ static void wp_createPath(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(30) + R(0);
     R(3) = R(3) + 416;
-    BL(0x809033CCu, fn_800F0FC0);
+    BL(0x809033CCu, hle_fn_800F0FC0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_4 = 0;
     int skip_5 = 0;

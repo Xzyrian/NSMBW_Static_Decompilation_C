@@ -71,7 +71,9 @@ RANGES = [(0x80228000, 0x802DC000),
           # (stage 6 dol-actors-ice: the ice and stage actors - gm_d_actors_ice.c)
           (0x800B8440, 0x800B9050), (0x8010F860, 0x8011A410), (0x8011B500, 0x801232B0), (0x80124C00, 0x80126510),
           # (stage 6 dol-koopalings: gm_d_koopalings.c)
-          (0x800A8710, 0x800B03E0), (0x800B9050, 0x800BAAC0), (0x800E8300, 0x800EA540)]
+          (0x800A8710, 0x800B03E0), (0x800B9050, 0x800BAAC0), (0x800E8300, 0x800EA540),
+          # (stage 6 dol-level-mech: the lifts' models, dLineMng_c, the water, the map's music sync - gm_d_level_mech.c)
+          (0x800BBD10, 0x800C8950), (0x800EA540, 0x800F1920)]
 fn_re = re.compile(r'/\* (\S+) @ ([0-9A-F]+) size 0x[0-9a-f]+ \*/\nvoid [^\n]*\{\n(.*?)\n}\n', re.S)
 stwu = re.compile(r'\{ uint32_t ea_ = ctx->r\[1\] \+ -(\d+); st32\(base, ea_, ctx->r\[1\]\); ctx->r\[1\] = ea_; \}')
 st32r1 = re.compile(r'st32\(base, \(uint32_t\)\(ctx->r\[1\] \+ (-?\d+)\), ctx->r\[(\d+)\]\);')

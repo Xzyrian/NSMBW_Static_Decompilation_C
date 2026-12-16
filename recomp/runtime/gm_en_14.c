@@ -3782,7 +3782,7 @@ static void poc_create(GM_CTX) {
         R(3) = R(29) + 1608;
         R(4) = (uint32_t)(int8_t)R(4);
         R(5) = (uint32_t)(int8_t)R(5);
-        BL(0x80A7D668u, fn_800BFC60);
+        BL(0x80A7D668u, hle_fn_800BFC60);
         R(12) = gm_u32(R(29) + FB_VTABLE);
         R(4) = 0x80B20000u;
         R(3) = R(29);
@@ -3988,7 +3988,7 @@ static void poc_executeState_Searchparent(GM_CTX) {
         R(3) = R(30) + 1608;
         R(4) = (uint32_t)(int8_t)R(4);
         R(5) = (uint32_t)(int8_t)R(5);
-        BL(0x80A7D9E8u, fn_800BFC60);
+        BL(0x80A7D9E8u, hle_fn_800BFC60);
         R(12) = gm_u32(R(30) + FB_VTABLE);
         R(4) = 0x80B20000u;
         R(3) = R(30);
@@ -4064,7 +4064,7 @@ static void poc_vf284(GM_CTX) {
 /* 0x80A7DB20: (by use) referenced from 0x80B00F10 (a callback); calls fn_800BFD80 */
 static void poc_callback_DB20(GM_CTX) {
     R(3) = R(3) + 1608;
-    fn_800BFD80(ctx, base); return;
+    hle_fn_800BFD80(ctx, base); return;
 }
 
 /* 0x80A7DB30: finalizeState_Move (daEnPairObjChild_c::StateID_Move) */

@@ -1329,7 +1329,7 @@ static void kl_createModel_1150(GM_CTX) {
     FU(2) = FU(31);
     R(3) = R(30) + 1316;
     R(4) = R(30) + 980;
-    BL(0x808211B0u, fn_800BC950);
+    BL(0x808211B0u, hle_fn_800BC950);
     R(3) = R(30) + 980;
     BL(0x808211B8u, hle_adjustFrmHeap__16dHeapAllocator_cFv);
 }
@@ -1710,7 +1710,7 @@ static void kl_execute(GM_CTX) {
     LFS(1, R(30) + 4932);
     R(3) = R(30) + 1316;
     R(4) = ld16(base, (R(30) + 4952));
-    BL(0x8082180Cu, fn_800BCA40);
+    BL(0x8082180Cu, hle_fn_800BCA40);
     R(3) = 1;
 }
 
@@ -1721,7 +1721,7 @@ static void kl_draw(GM_CTX) {
     R(5) = R(3) + 124;
     R(6) = (int16_t)ld16(base, (R(3) + 1298));
     R(3) = R(3) + 1316;
-    BL(0x80821860u, fn_800BCA60);
+    BL(0x80821860u, hle_fn_800BCA60);
     R(3) = 1;
 }
 
@@ -1735,7 +1735,7 @@ static void kl_doDelete(GM_CTX) {
     R(0) = gm_u32(R(31) + 1000);
     if (CMPU(R(0), R(3)) != 0) {
         R(3) = R(31) + 1316;
-        BL(0x808218B0u, fn_800BCB70);
+        BL(0x808218B0u, hle_fn_800BCB70);
     }
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;

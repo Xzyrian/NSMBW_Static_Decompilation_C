@@ -706,7 +706,7 @@ static void sys_b0b50(GM_CTX) {
         gm_set_u8(f + 9, R(6));
         gm_set_u8(f + 10, R(6));
         gm_set_u8(f + 11, R(0));
-        BL(0x800B0D7Cu, fn_800EDF20);
+        BL(0x800B0D7Cu, hle_fn_800EDF20);
     }
     CMPS(R(3), 0);
     gm_set_u32(D_80429F1C, R(3));
@@ -714,7 +714,7 @@ static void sys_b0b50(GM_CTX) {
         R(3) = 0;
         return;
     }
-    BL(0x800B0D94u, fn_800EDF70);
+    BL(0x800B0D94u, hle_fn_800EDF70);
     R(3) = 1;
 }
 
@@ -1871,7 +1871,7 @@ static void sys_b6460(GM_CTX) {
     NV_R(30, R(4));
     NV_R(29, R(3));
     BL(0x800B6488u, hle_fn_80007520);
-    BL(0x800B648Cu, fn_800C0AE0);
+    BL(0x800B648Cu, hle_fn_800C0AE0);
     R(3) = R(30);
     R(4) = 0x100000u;
     BL(0x800B6498u, hle_fn_80163180);

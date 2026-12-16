@@ -19172,7 +19172,7 @@ static void ebw_6e6e0(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(6) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B6E720u, fn_800F1040);
+    BL(0x80B6E720u, hle_fn_800F1040);
     R(0) = gm_u32(R(31) + 96);
     if (CMPS(R(0), 0) == 0) {
         R(3) = 0x80B90000u;
@@ -19264,13 +19264,13 @@ static void ebw_6e880(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(30) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B6E8C4u, fn_800F1040);
+    BL(0x80B6E8C4u, hle_fn_800F1040);
     R(0) = gm_u32(R(30) + 13196);
     R(4) = R(27) + 72;
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(30) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B6E8DCu, fn_800F1160);
+    BL(0x80B6E8DCu, hle_fn_800F1160);
     R(3) = 0x80B70000u;
     LFS(7, R(27) + 64);
     R(5) = R(3) + 23584;
@@ -19340,14 +19340,14 @@ static void ebw_6e880(GM_CTX) {
         R(0) = ((int32_t)R(0) * 3064);
         R(3) = R(30) + R(0);
         R(3) = R(3) + 416;
-        BL(0x80B6E9A8u, fn_800F10B0);
+        BL(0x80B6E9A8u, hle_fn_800F10B0);
         if (CMPS(R(3), 0) == 0) {
             R(0) = gm_u32(R(30) + 13196);
             R(4) = 1;
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
-            BL(0x80B6E9C8u, fn_800F10B0);
+            BL(0x80B6E9C8u, hle_fn_800F10B0);
             if (CMPS(R(3), 0) == 0) {
                 skip_20 = 1;
             }
@@ -19373,7 +19373,7 @@ static void ebw_6e880(GM_CTX) {
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
-            BL(0x80B6EA1Cu, fn_800F10B0);
+            BL(0x80B6EA1Cu, hle_fn_800F10B0);
             if (CMPS(R(3), 0) != 0) {
                 NV_R(29, 2);
                 skip_21 = 1;
@@ -19395,7 +19395,7 @@ static void ebw_6e880(GM_CTX) {
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(30) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x80B6EA70u, fn_800F10B0);
+                BL(0x80B6EA70u, hle_fn_800F10B0);
                 if (CMPS(R(3), 0) != 0) {
                     NV_R(29, 3);
                     skip_21 = 1;
@@ -19417,7 +19417,7 @@ static void ebw_6e880(GM_CTX) {
                     R(0) = ((int32_t)R(0) * 3064);
                     R(3) = R(30) + R(0);
                     R(3) = R(3) + 416;
-                    BL(0x80B6EAC4u, fn_800F10B0);
+                    BL(0x80B6EAC4u, hle_fn_800F10B0);
                     if (CMPS(R(3), 0) != 0) {
                         NV_R(29, 4);
                     }
@@ -19432,7 +19432,7 @@ static void ebw_6e880(GM_CTX) {
         R(0) = ((int32_t)R(0) * 3064);
         R(3) = R(30) + R(0);
         R(3) = R(3) + 416;
-        BL(0x80B6EAF4u, fn_800F10D0);
+        BL(0x80B6EAF4u, hle_fn_800F10D0);
         LFS(0, sp + 44);
         R(3) = R(27);
         STFS(R(27) + 36, 0);
@@ -20588,13 +20588,13 @@ static void ebw_6fcc0(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B6FD00u, fn_800F1040);
+    BL(0x80B6FD00u, hle_fn_800F1040);
     R(0) = gm_u32(R(31) + 13196);
     R(4) = sp + 92;
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B6FD18u, fn_800F1160);
+    BL(0x80B6FD18u, hle_fn_800F1160);
     LFS(0, sp + 104);
     NV_R(26, 0);
     STFS(R(28) + 0, 0);
@@ -20893,13 +20893,13 @@ static void ebw_701c0(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(30) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B70200u, fn_800F1040);
+    BL(0x80B70200u, hle_fn_800F1040);
     R(0) = gm_u32(R(30) + 13196);
     R(4) = R(27) + 72;
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(30) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B70218u, fn_800F1160);
+    BL(0x80B70218u, hle_fn_800F1160);
     R(5) = 0x80B70000u;
     LFS(6, R(27) + 60);
     R(4) = R(5) + 23608;
@@ -20961,14 +20961,14 @@ static void ebw_701c0(GM_CTX) {
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
-            BL(0x80B702F4u, fn_800F10B0);
+            BL(0x80B702F4u, hle_fn_800F10B0);
             if (CMPS(R(3), 0) == 0) {
                 R(0) = gm_u32(R(30) + 13196);
                 R(4) = 1;
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(30) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x80B70314u, fn_800F10B0);
+                BL(0x80B70314u, hle_fn_800F10B0);
                 if (CMPS(R(3), 0) == 0) {
                     skip_29 = 1;
                 }
@@ -20994,7 +20994,7 @@ static void ebw_701c0(GM_CTX) {
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(30) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x80B70368u, fn_800F10B0);
+                BL(0x80B70368u, hle_fn_800F10B0);
                 if (CMPS(R(3), 0) != 0) {
                     NV_R(29, 2);
                     skip_30 = 1;
@@ -21016,7 +21016,7 @@ static void ebw_701c0(GM_CTX) {
                     R(0) = ((int32_t)R(0) * 3064);
                     R(3) = R(30) + R(0);
                     R(3) = R(3) + 416;
-                    BL(0x80B703BCu, fn_800F10B0);
+                    BL(0x80B703BCu, hle_fn_800F10B0);
                     if (CMPS(R(3), 0) != 0) {
                         NV_R(29, 3);
                         skip_30 = 1;
@@ -21038,7 +21038,7 @@ static void ebw_701c0(GM_CTX) {
                         R(0) = ((int32_t)R(0) * 3064);
                         R(3) = R(30) + R(0);
                         R(3) = R(3) + 416;
-                        BL(0x80B70410u, fn_800F10B0);
+                        BL(0x80B70410u, hle_fn_800F10B0);
                         if (CMPS(R(3), 0) != 0) {
                             NV_R(29, 4);
                         }
@@ -21053,7 +21053,7 @@ static void ebw_701c0(GM_CTX) {
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
-            BL(0x80B70440u, fn_800F10D0);
+            BL(0x80B70440u, hle_fn_800F10D0);
             LFS(0, sp + 68);
             R(3) = R(27);
             STFS(R(27) + 36, 0);
@@ -22368,13 +22368,13 @@ static void ebw_717c0(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B71800u, fn_800F1040);
+    BL(0x80B71800u, hle_fn_800F1040);
     R(0) = gm_u32(R(31) + 13196);
     R(4) = sp + 92;
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B71818u, fn_800F1160);
+    BL(0x80B71818u, hle_fn_800F1160);
     LFS(0, sp + 104);
     NV_R(26, 0);
     STFS(R(28) + 0, 0);
@@ -22681,7 +22681,7 @@ static void ebw_71cf0(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    BL(0x80B71D24u, fn_800F1040);
+    BL(0x80B71D24u, hle_fn_800F1040);
     LFS(2, R(31) + 60);
     LFS(1, R(31) + 64);
     LFS(0, R(31) + 68);
@@ -22737,7 +22737,7 @@ static void ebw_71dd0(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    fn_800F1040(ctx, base); return;
+    hle_fn_800F1040(ctx, base); return;
 }
 
 /* 0x80B71DF0: not read further (by use): calls ebw_72710 */

@@ -6411,7 +6411,7 @@ static void mgb_build(GM_CTX) {
         R(3) = R(30) + 1528;
         R(4) = MGB_DATA_1528;
         gm_set_u32(R(31) + 0, R(4));
-        BL(0x80863970u, fn_800C0D70);
+        BL(0x80863970u, hle_fn_800C0D70);
         NV_R(31, R(30) + 1828);
         R(3) = R(31);
         BL(0x8086397Cu, hle___ct__Q23EGG6EffectFv);
@@ -7481,7 +7481,7 @@ static void mgbs_ctor(GM_CTX) {
     R(3) = R(30) + 1576;
     R(4) = MGBS_DATA_1528;
     gm_set_u32(R(31) + 0, R(4));
-    BL(0x80864B30u, fn_800C0D70);
+    BL(0x80864B30u, hle_fn_800C0D70);
     R(3) = R(30);
 }
 
@@ -7666,7 +7666,7 @@ static void mgbs_execute(GM_CTX) {
     F(1) = frsp(F(0));
     STFS(R(31) + 1420, 0);
     R(3) = R(31) + 1576;
-    BL(0x80864E64u, fn_800C1510);
+    BL(0x80864E64u, hle_fn_800C1510);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -7816,9 +7816,9 @@ static void mgbs_650d0(GM_CTX) {
     LFS(1, R(7) + 4);
     STFS(R(3) + 1420, 1);
     R(3) = R(3) + 1576;
-    BL(0x80865124u, fn_800C10F0);
+    BL(0x80865124u, hle_fn_800C10F0);
     R(3) = R(31) + 1576;
-    BL(0x8086512Cu, fn_800C1580);
+    BL(0x8086512Cu, hle_fn_800C1580);
 }
 
 /* 0x80865140: not read further (by use): calls fn_800C1230, fn_800C12B0 */
@@ -7827,10 +7827,10 @@ static void mgbs_65140(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1576;
-    BL(0x8086515Cu, fn_800C1230);
+    BL(0x8086515Cu, hle_fn_800C1230);
     R(3) = sp + 8;
     R(4) = R(31) + 1576;
-    BL(0x80865168u, fn_800C12B0);
+    BL(0x80865168u, hle_fn_800C12B0);
     LFS(1, sp + 8);
     LFS(0, sp + 12);
     STFS(R(31) + AC_POS_Y, 0);

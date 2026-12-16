@@ -292,7 +292,7 @@ static void wr_create(GM_CTX) {
     } else {
         R(4) = 0;
         R(3) = R(3) + 1412;
-        BL(0x80ACA1F0u, fn_800BBF10);
+        BL(0x80ACA1F0u, hle_fn_800BBF10);
         R(4) = R(30);
         R(3) = R(30) + 328;
         R(5) = WR_RO_58E0;
@@ -361,10 +361,10 @@ static void wr_execute(GM_CTX) {
     cr_cmp_u(ctx, 0, R(0), 0x1u);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + 1412;
-        BL(0x80ACA32Cu, fn_800BBE10);
+        BL(0x80ACA32Cu, hle_fn_800BBE10);
         R(3) = R(31) + 1412;
         R(4) = R(31) + 172;
-        BL(0x80ACA338u, fn_800BBF70);
+        BL(0x80ACA338u, hle_fn_800BBF70);
     }
     R(3) = R(31);
     R(4) = 0;
@@ -443,7 +443,7 @@ static void wr_draw(GM_CTX) {
         { ctx->lr = 0x80ACA474u; ppc_call_indirect(ctx, base, ctx->ctr); }
     } else {
         R(3) = R(3) + 1412;
-        BL(0x80ACA480u, fn_800BC010);
+        BL(0x80ACA480u, hle_fn_800BC010);
     }
     R(3) = 1;
 }
@@ -455,7 +455,7 @@ static void wr_doDelete(GM_CTX) {
     cr_cmp_u(ctx, 0, R(0), 0x1u);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(3) + 1412;
-        BL(0x80ACA4C0u, fn_800BC020);
+        BL(0x80ACA4C0u, hle_fn_800BC020);
     }
     R(3) = 1;
 }
@@ -913,7 +913,7 @@ static void wr_moveActor(GM_CTX) {
             STFS(sp + 24, 0);
             STFS(sp + 28, 1);
             STFS(sp + 32, 2);
-            BL(0x80ACAC50u, fn_800BC070);
+            BL(0x80ACAC50u, hle_fn_800BC070);
             LFS(1, R(27) + 1848);
             R(3) = R(27);
             LFS(0, sp + 12);
@@ -1066,7 +1066,7 @@ static void wr_movePlayers(GM_CTX) {
                 STFS(sp + 24, 0);
                 LFS(0, R(31) + 1892);
                 STFS(sp + 28, 0);
-                BL(0x80ACAF0Cu, fn_800BC070);
+                BL(0x80ACAF0Cu, hle_fn_800BC070);
                 LFS(1, sp + 8);
                 R(3) = R(30);
                 LFS(0, R(28) + 1848);

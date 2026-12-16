@@ -3957,7 +3957,7 @@ static void ss_create(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E7958u, fn_800F1710);
+    BL(0x808E7958u, hle_fn_800F1710);
     R(3) = R(31);
     BL(0x808E7960u, hle_fn_800FD8A0);
     if (CMPS(R(3), 0) != 0) {
@@ -4153,7 +4153,7 @@ static void ss_17a390(GM_CTX) {
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(3) + R(0);
             R(3) = R(3) + 416;
-            BL(0x808E7C1Cu, fn_800F1710);
+            BL(0x808E7C1Cu, hle_fn_800F1710);
             R(3) = 0x809A0000u;
             cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
             NV_R(29, gm_u32(D_809A0AFC));
@@ -4279,7 +4279,7 @@ static void ss_17a390(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E7DD4u, fn_800F1710);
+    BL(0x808E7DD4u, hle_fn_800F1710);
     BL(0x808E7DD8u, hle_isStartPointKinokoHouseStar__6dWmLibFv);
     if (CMPS(R(3), 0) != 0) {
         R(4) = R(31);
@@ -4754,7 +4754,7 @@ static void ss_processCutsceneCommand(GM_CTX) {
                     R(0) = ((int32_t)R(0) * 3064);
                     R(3) = R(3) + R(0);
                     R(3) = R(3) + 416;
-                    BL(0x808E8564u, fn_800F1710);
+                    BL(0x808E8564u, hle_fn_800F1710);
                     R(12) = gm_u32(R(29) + 96);
                     R(3) = R(29);
                     R(12) = gm_u32(R(12) + 104);
@@ -4792,7 +4792,7 @@ static void ss_processCutsceneCommand(GM_CTX) {
                     R(0) = ((int32_t)R(0) * 3064);
                     R(3) = R(3) + R(0);
                     R(3) = R(3) + 416;
-                    BL(0x808E85E8u, fn_800F1710);
+                    BL(0x808E85E8u, hle_fn_800F1710);
                     R(12) = gm_u32(R(29) + 96);
                     R(3) = R(29);
                     R(12) = gm_u32(R(12) + 104);

@@ -9898,7 +9898,7 @@ static void enbm_build(GM_CTX) {
         R(3) = R(31) + 1316;
         R(4) = ENBM_VTABLE;
         gm_set_u32(R(31) + 96, R(4));
-        BL(0x809BDABCu, fn_800C0D70);
+        BL(0x809BDABCu, hle_fn_800C0D70);
         R(0) = 0;
         gm_set_u32(R(31) + 1552, R(0));
     }
@@ -10056,9 +10056,9 @@ static void enbm_bdd40(GM_CTX) {
     R(7) = rotl32(R(7), 10) & 0x1Cu;
     R(0) = R(8) + R(0);
     LFS(1, R(7) + R(0));
-    BL(0x809BDD94u, fn_800C10F0);
+    BL(0x809BDD94u, hle_fn_800C10F0);
     R(3) = R(31) + 1316;
-    BL(0x809BDD9Cu, fn_800C1580);
+    BL(0x809BDD9Cu, hle_fn_800C1580);
 }
 
 /* 0x809BDDB0: not read further (by use): no calls; fields + 4, + 1556, + 1558 */
@@ -10185,10 +10185,10 @@ static void enbm_bdf60(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 1316;
-    BL(0x809BDF7Cu, fn_800C1230);
+    BL(0x809BDF7Cu, hle_fn_800C1230);
     R(3) = sp + 8;
     R(4) = R(31) + 1316;
-    BL(0x809BDF88u, fn_800C12B0);
+    BL(0x809BDF88u, hle_fn_800C12B0);
     LFS(1, sp + 8);
     LFS(0, sp + 12);
     STFS(R(31) + AC_POS_Y, 0);

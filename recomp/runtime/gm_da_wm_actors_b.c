@@ -485,7 +485,7 @@ static void sw_processCutsceneCommand(GM_CTX) {
             R(0) = (uint32_t)((int32_t)R(0) * 3064);
             R(3) = R(3) + R(0);
             R(3) = R(3) + 416;
-            BL(0x808F0068u, fn_800EEFF0);
+            BL(0x808F0068u, hle_fn_800EEFF0);
         }
         if (CMPS(R(31), 94) == 0) {
             R(3) = 0x80430000u;
@@ -494,7 +494,7 @@ static void sw_processCutsceneCommand(GM_CTX) {
             R(0) = (uint32_t)((int32_t)R(0) * 3064);
             R(3) = R(3) + R(0);
             R(3) = R(3) + 416;
-            BL(0x808F008Cu, fn_800EF230);
+            BL(0x808F008Cu, hle_fn_800EF230);
             if (CMPS(R(3), 0) != 0) {
                 R(12) = gm_u32(R(30) + 96);
                 R(3) = R(30);

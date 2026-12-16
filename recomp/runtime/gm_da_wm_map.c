@@ -718,7 +718,7 @@ static void mp_create(GM_CTX) {
         R(4) = gm_u32(R(29) + MP_WORLD);
         R(3) = R(27);
         R(5) = R(24);
-        BL(0x808DF1A4u, fn_800EE470);
+        BL(0x808DF1A4u, hle_fn_800EE470);
         R(3) = sp + 40;
         R(4) = 0;
         R(5) = 24576;
@@ -777,11 +777,11 @@ static void mp_create(GM_CTX) {
         R(4) = R(29) + 388;
         R(5) = sp + 40;
         R(7) = R(29) + 172;
-        BL(0x808DF280u, fn_800EE4D0);
+        BL(0x808DF280u, hle_fn_800EE4D0);
         R(3) = R(27);
-        BL(0x808DF288u, fn_800EFC70);
+        BL(0x808DF288u, hle_fn_800EFC70);
         R(3) = R(27);
-        BL(0x808DF290u, fn_800EFB50);
+        BL(0x808DF290u, hle_fn_800EFB50);
         NV_R(26, R(26) + 0x10000u);
         NV_R(24, R(24) + 1);
         NV_R(26, R(26) + 25880);
@@ -818,7 +818,7 @@ static void mp_create(GM_CTX) {
         R(5) = R(28) + 8;
         BL(0x808DF318u, hle_fn_800F2D40);
         R(3) = R(28);
-        BL(0x808DF320u, fn_800EE490);
+        BL(0x808DF320u, hle_fn_800EE490);
         NV_R(31, R(31) + 0x10000u);
         NV_R(27, R(27) + 16136);
         NV_R(31, R(31) + 25880);
@@ -835,9 +835,9 @@ static void mp_create(GM_CTX) {
         if (CMPS(R(21), R(0)) >= 0) break;
         GM_LOOP();
         R(3) = R(30);
-        BL(0x808DF360u, fn_800EFC70);
+        BL(0x808DF360u, hle_fn_800EFC70);
         R(3) = R(30);
-        BL(0x808DF368u, fn_800EFB50);
+        BL(0x808DF368u, hle_fn_800EFB50);
         NV_R(30, R(30) + 3064);
         NV_R(21, R(21) + 1);
     }
@@ -864,14 +864,14 @@ static void mp_execute(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808DF3F4u, fn_800EFC70);
+    BL(0x808DF3F4u, hle_fn_800EFC70);
     R(3) = R(31);
     BL(0x808DF3FCu, hle_fn_2_175A90);
     R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808DF410u, fn_800EFB50);
+    BL(0x808DF410u, hle_fn_800EFB50);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -888,7 +888,7 @@ static void mp_draw(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808DF464u, fn_800EFE10);
+    BL(0x808DF464u, hle_fn_800EFE10);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -983,7 +983,7 @@ static void mp_modeDemo(GM_CTX) {
                     gm_set_u32(R(3) - 15268, R(4));
                     R(3) = R(30) + R(0);
                     R(3) = R(3) + 416;
-                    BL(0x808DF5A4u, fn_800EF370);
+                    BL(0x808DF5A4u, hle_fn_800EF370);
                 }
             } else {
                 R(0) = 7;
@@ -1053,7 +1053,7 @@ static void mp_modeDemo(GM_CTX) {
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
-            BL(0x808DF72Cu, fn_800EF430);
+            BL(0x808DF72Cu, hle_fn_800EF430);
             if (CMPS(R(3), 0) == 0) {
                 return;
             }
@@ -2141,7 +2141,7 @@ static void mp_collectOpenings(GM_CTX) {
         R(0) = ((int32_t)R(0) * 3064);
         R(3) = R(29) + R(0);
         R(3) = R(3) + 416;
-        BL(0x808E069Cu, fn_800F0CC0);
+        BL(0x808E069Cu, hle_fn_800F0CC0);
         if (CMPS(R(3), 0) != 0) {
             R(4) = R(25);
             R(3) = R(29) + 13008;
@@ -2178,7 +2178,7 @@ static void mp_collectOpenings(GM_CTX) {
         R(0) = ((int32_t)R(0) * 3064);
         R(3) = R(29) + R(0);
         R(3) = R(3) + 416;
-        BL(0x808E072Cu, fn_800F0C10);
+        BL(0x808E072Cu, hle_fn_800F0C10);
         if (CMPS(R(3), 0) != 0) {
             R(4) = R(26);
             R(3) = R(29) + 12840;
@@ -2226,7 +2226,7 @@ static void mp_startOpenAnms(GM_CTX) {
         LFS(2, R(31) - 13760);
         R(3) = R(27) + R(0);
         R(3) = R(3) + 416;
-        BL(0x808E07FCu, fn_800F0630);
+        BL(0x808E07FCu, hle_fn_800F0630);
         NV_R(29, R(29) + 10);
         NV_R(28, R(28) + 1);
     }
@@ -2240,7 +2240,7 @@ static void mp_openAnmsDone(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E0850u, fn_800F0730);
+    BL(0x808E0850u, hle_fn_800F0730);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -2514,7 +2514,7 @@ static void mp_openDemoStep(GM_CTX) {
             R(4) = R(30) + R(0);
             R(3) = R(3) + 416;
             R(4) = R(4) + 12672;
-            BL(0x808E0C2Cu, fn_800EFE20);
+            BL(0x808E0C2Cu, hle_fn_800EFE20);
             R(12) = gm_u32(R(31) + 4);
             R(3) = R(31);
             R(4) = sp + 8;
@@ -2587,7 +2587,7 @@ static void mp_openDemoStep(GM_CTX) {
         R(3) = R(3) + 416;
         R(4) = R(30) + R(0);
         R(4) = R(4) + 12672;
-        BL(0x808E0D14u, fn_800EFE20);
+        BL(0x808E0D14u, hle_fn_800EFE20);
         R(12) = gm_u32(R(31) + 4);
         FU(1) = FU(31);
         R(3) = R(31);
@@ -2603,7 +2603,7 @@ static void mp_openDemoStep(GM_CTX) {
         R(4) = R(30) + R(0);
         R(3) = R(3) + 416;
         R(4) = R(4) + 12672;
-        BL(0x808E0D54u, fn_800F01B0);
+        BL(0x808E0D54u, hle_fn_800F01B0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -2658,7 +2658,7 @@ static void mp_openDemoStep(GM_CTX) {
         R(3) = R(3) + 416;
         R(4) = R(30) + R(0);
         R(4) = R(4) + 12672;
-        BL(0x808E0E0Cu, fn_800F0800);
+        BL(0x808E0E0Cu, hle_fn_800F0800);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -2713,7 +2713,7 @@ static void mp_openDemoStep(GM_CTX) {
         R(3) = R(3) + 416;
         R(4) = R(30) + R(0);
         R(4) = R(4) + 12672;
-        BL(0x808E0EC4u, fn_800F0AD0);
+        BL(0x808E0EC4u, hle_fn_800F0AD0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = 0;
             return;
@@ -2909,7 +2909,7 @@ static void mp_routeAnmState(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(3) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E1198u, fn_800F0D50);
+    BL(0x808E1198u, hle_fn_800F0D50);
     if (CMPS(R(3), 0) != 0) {
         NV_R(31, R(31) | 0x1u);
         R(3) = R(31);
@@ -2920,7 +2920,7 @@ static void mp_routeAnmState(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(29) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E11C0u, fn_800F0CC0);
+    BL(0x808E11C0u, hle_fn_800F0CC0);
     if (CMPS(R(3), 0) != 0) {
         NV_R(31, R(31) | 0x2u);
     }
@@ -2929,7 +2929,7 @@ static void mp_routeAnmState(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(29) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E11E4u, fn_800F0C10);
+    BL(0x808E11E4u, hle_fn_800F0C10);
     if (CMPS(R(3), 0) != 0) {
         NV_R(31, R(31) | 0x4u);
     }
@@ -2938,7 +2938,7 @@ static void mp_routeAnmState(GM_CTX) {
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(29) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E1208u, fn_800F0B60);
+    BL(0x808E1208u, hle_fn_800F0B60);
     if (CMPS(R(3), 0) != 0) {
         NV_R(31, R(31) | 0x8u);
     }
@@ -3211,7 +3211,7 @@ static void mp_setRouteAnm(GM_CTX) {
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(23) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x808E1658u, fn_800F0580);
+                BL(0x808E1658u, hle_fn_800F0580);
             }
         }
         if (!skip_19) {
@@ -3227,7 +3227,7 @@ static void mp_setRouteAnm(GM_CTX) {
                     R(3) = R(3) + 416;
                     R(5) = ctx->cr;
                     R(5) = rotl32(R(5), 3) & 0x1u;
-                    BL(0x808E168Cu, fn_800F02C0);
+                    BL(0x808E168Cu, hle_fn_800F02C0);
                 }
                 R(0) = R(31) & 0x2u;
                 CR0(ctx, R(0));
@@ -3240,7 +3240,7 @@ static void mp_setRouteAnm(GM_CTX) {
                     R(3) = R(3) + 416;
                     R(5) = ctx->cr;
                     R(5) = rotl32(R(5), 3) & 0x1u;
-                    BL(0x808E16B8u, fn_800F0440);
+                    BL(0x808E16B8u, hle_fn_800F0440);
                 }
                 R(0) = R(31) & 0x8u;
                 CR0(ctx, R(0));
@@ -3253,7 +3253,7 @@ static void mp_setRouteAnm(GM_CTX) {
                     R(3) = R(3) + 416;
                     R(5) = ctx->cr;
                     R(5) = rotl32(R(5), 3) & 0x1u;
-                    BL(0x808E16E4u, fn_800F0380);
+                    BL(0x808E16E4u, hle_fn_800F0380);
                 }
             }
         }
@@ -4483,7 +4483,7 @@ static void mp_openRouteStep(GM_CTX) {
     LFS(2, R(31) + 8);
     R(3) = R(26) + R(0);
     R(3) = R(3) + 416;
-    BL(0x808E28C8u, fn_800F0090);
+    BL(0x808E28C8u, hle_fn_800F0090);
     if (CMPS(R(3), 0) == 0) {
         R(3) = gm_u32(R(26) + MP_CUR_IDX);
         NV_R(28, 0);
@@ -4494,7 +4494,7 @@ static void mp_openRouteStep(GM_CTX) {
         R(4) = R(26) + R(0);
         R(3) = R(3) + 416;
         R(4) = R(4) + 12672;
-        BL(0x808E28F8u, fn_800F0CC0);
+        BL(0x808E28F8u, hle_fn_800F0CC0);
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(R(26) + MP_CUR_IDX);
             R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
@@ -4506,7 +4506,7 @@ static void mp_openRouteStep(GM_CTX) {
             R(4) = R(26) + R(0);
             R(3) = R(3) + 416;
             R(4) = R(4) + 12672;
-            BL(0x808E292Cu, fn_800F0630);
+            BL(0x808E292Cu, hle_fn_800F0630);
             NV_R(28, 1);
         }
         R(3) = gm_u32(R(26) + MP_CUR_IDX);
@@ -4517,7 +4517,7 @@ static void mp_openRouteStep(GM_CTX) {
         R(4) = R(26) + R(0);
         R(3) = R(3) + 416;
         R(4) = R(4) + 12672;
-        BL(0x808E2954u, fn_800F0C10);
+        BL(0x808E2954u, hle_fn_800F0C10);
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(R(26) + MP_CUR_IDX);
             R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
@@ -4529,7 +4529,7 @@ static void mp_openRouteStep(GM_CTX) {
             R(4) = R(26) + R(0);
             R(3) = R(3) + 416;
             R(4) = R(4) + 12672;
-            BL(0x808E2988u, fn_800F09E0);
+            BL(0x808E2988u, hle_fn_800F09E0);
             NV_R(28, R(28) + 1);
         }
         if (CMPS(R(28), 0) > 0) {
@@ -4553,7 +4553,7 @@ static void mp_openRouteStep(GM_CTX) {
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(26) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x808E29E0u, fn_800F0CC0);
+                BL(0x808E29E0u, hle_fn_800F0CC0);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = gm_u32(R(26) + MP_CUR_IDX);
                     R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
@@ -4565,7 +4565,7 @@ static void mp_openRouteStep(GM_CTX) {
                     R(4) = R(26) + R(0);
                     R(3) = R(3) + 416;
                     R(4) = R(4) + 12672;
-                    BL(0x808E2A14u, fn_800F0630);
+                    BL(0x808E2A14u, hle_fn_800F0630);
                 }
                 R(3) = gm_u32(R(26) + MP_CUR_IDX);
                 R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
@@ -4575,7 +4575,7 @@ static void mp_openRouteStep(GM_CTX) {
                 R(4) = R(26) + R(0);
                 R(3) = R(3) + 416;
                 R(4) = R(4) + 12672;
-                BL(0x808E2A38u, fn_800F0C10);
+                BL(0x808E2A38u, hle_fn_800F0C10);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = gm_u32(R(26) + MP_CUR_IDX);
                     R(0) = gm_u32(R(26) + MP_OPEN_A + NL_CUR);
@@ -4587,7 +4587,7 @@ static void mp_openRouteStep(GM_CTX) {
                     R(4) = R(26) + R(0);
                     R(3) = R(3) + 416;
                     R(4) = R(4) + 12672;
-                    BL(0x808E2A6Cu, fn_800F09E0);
+                    BL(0x808E2A6Cu, hle_fn_800F09E0);
                 }
                 NV_R(27, R(27) + 1);
             }
@@ -4681,7 +4681,7 @@ static void mp_nextRouteAnm(GM_CTX) {
     R(3) = R(3) + 416;
     R(4) = R(4) + R(0);
     R(4) = R(4) + 12672;
-    BL(0x808E2C10u, fn_800F0C10);
+    BL(0x808E2C10u, hle_fn_800F0C10);
     if (CMPS(R(3), 0) == 0) {
         R(3) = gm_u32(R(31) + 13196);
         R(0) = gm_u32(R(31) + 12836);
@@ -4691,7 +4691,7 @@ static void mp_nextRouteAnm(GM_CTX) {
         R(4) = R(31) + R(0);
         R(3) = R(3) + 416;
         R(4) = R(4) + 12672;
-        BL(0x808E2C3Cu, fn_800F0CC0);
+        BL(0x808E2C3Cu, hle_fn_800F0CC0);
         if (CMPS(R(3), 0) == 0) {
             R(3) = gm_u32(R(31) + 13196);
             R(0) = gm_u32(R(31) + 12836);
@@ -4701,7 +4701,7 @@ static void mp_nextRouteAnm(GM_CTX) {
             R(4) = R(31) + R(0);
             R(3) = R(3) + 416;
             R(4) = R(4) + 12672;
-            BL(0x808E2C68u, fn_800F0B60);
+            BL(0x808E2C68u, hle_fn_800F0B60);
             if (CMPS(R(3), 0) == 0) {
                 R(4) = 0x80370000u;
                 R(3) = R(4) + 32200;
@@ -4724,7 +4724,7 @@ static void mp_nextRouteAnm(GM_CTX) {
     R(4) = R(31) + R(0);
     R(3) = R(3) + 416;
     R(4) = R(4) + 12672;
-    BL(0x808E2C98u, fn_800F0EC0);
+    BL(0x808E2C98u, hle_fn_800F0EC0);
     LFS(0, sp + 16);
     LFS(1, sp + 12);
     LFS(2, sp + 8);
@@ -4746,28 +4746,28 @@ static void mp_routeAnmsDone(GM_CTX) {
     R(3) = R(3) + R(0);
     R(4) = R(31);
     R(3) = R(3) + 416;
-    BL(0x808E2D30u, fn_800F0C10);
+    BL(0x808E2D30u, hle_fn_800F0C10);
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u32(R(30) + MP_CUR_IDX);
         R(4) = R(31);
         R(0) = ((int32_t)R(0) * 3064);
         R(3) = R(30) + R(0);
         R(3) = R(3) + 416;
-        BL(0x808E2D50u, fn_800F0CC0);
+        BL(0x808E2D50u, hle_fn_800F0CC0);
         if (CMPS(R(3), 0) == 0) {
             R(0) = gm_u32(R(30) + MP_CUR_IDX);
             R(4) = R(31);
             R(0) = ((int32_t)R(0) * 3064);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 416;
-            BL(0x808E2D70u, fn_800F0B60);
+            BL(0x808E2D70u, hle_fn_800F0B60);
             if (CMPS(R(3), 0) == 0) {
                 R(0) = gm_u32(R(30) + MP_CUR_IDX);
                 R(4) = R(31);
                 R(0) = ((int32_t)R(0) * 3064);
                 R(3) = R(30) + R(0);
                 R(3) = R(3) + 416;
-                BL(0x808E2D90u, fn_800F0D50);
+                BL(0x808E2D90u, hle_fn_800F0D50);
                 if (CMPS(R(3), 0) == 0) {
                     R(3) = 0;
                     return;
