@@ -847,7 +847,7 @@ static void wp_createPath(GM_CTX) {
                 if (!skip_5) {
                     if (!skip_4) {
                         R(3) = 644;
-                        BL(0x80903400u, __nw__FUl_802B9210);
+                        BL(0x80903400u, hle___nw__FUl);
                         if (CMPS(R(3), 0) != 0) {
                             BL(0x8090340Cu, hle_fn_4_51BF0);
                         }
@@ -856,7 +856,7 @@ static void wp_createPath(GM_CTX) {
                     }
                     if (!skip_9) {
                         R(3) = 648;
-                        BL(0x8090341Cu, __nw__FUl_802B9210);
+                        BL(0x8090341Cu, hle___nw__FUl);
                         if (CMPS(R(3), 0) != 0) {
                             BL(0x80903428u, hle_fn_4_51D90);
                         }
@@ -868,7 +868,7 @@ static void wp_createPath(GM_CTX) {
                 }
                 if (!skip_9) {
                     R(3) = 648;
-                    BL(0x80903440u, __nw__FUl_802B9210);
+                    BL(0x80903440u, hle___nw__FUl);
                     if (CMPS(R(3), 0) != 0) {
                         BL(0x8090344Cu, hle_fn_4_536D0);
                     }
@@ -880,7 +880,7 @@ static void wp_createPath(GM_CTX) {
             }
             if (!skip_9) {
                 R(3) = 644;
-                BL(0x80903464u, __nw__FUl_802B9210);
+                BL(0x80903464u, hle___nw__FUl);
                 if (CMPS(R(3), 0) != 0) {
                     BL(0x80903470u, hle_fn_4_55200);
                 }
@@ -892,7 +892,7 @@ static void wp_createPath(GM_CTX) {
         }
         if (!skip_9) {
             R(3) = 648;
-            BL(0x80903488u, __nw__FUl_802B9210);
+            BL(0x80903488u, hle___nw__FUl);
             if (CMPS(R(3), 0) != 0) {
                 BL(0x80903494u, hle_fn_4_554D0);
             }
@@ -904,7 +904,7 @@ static void wp_createPath(GM_CTX) {
     }
     if (!skip_9) {
         R(3) = 644;
-        BL(0x809034ACu, __nw__FUl_802B9210);
+        BL(0x809034ACu, hle___nw__FUl);
         if (CMPS(R(3), 0) != 0) {
             BL(0x809034B8u, hle_fn_4_553A0);
         }

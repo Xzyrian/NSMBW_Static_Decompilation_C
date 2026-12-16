@@ -1003,7 +1003,7 @@ static void wc_stateIfFB50_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808BC668u, __dl__FPv_802B9280);
+            BL(0x808BC668u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7300,7 +7300,7 @@ static void wir_mvt1190_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808C3EA8u, __dl__FPv_802B9280);
+            BL(0x808C3EA8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8455,7 +8455,7 @@ static void w2p_stateIf1420_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x808C5320u, __dl__FPv_802B9280);
+        BL(0x808C5320u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -8486,7 +8486,7 @@ static void w2p_stateIf13E0_dtor(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x808C53A4u, __dl__FPv_802B9280);
+        BL(0x808C53A4u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -8498,7 +8498,7 @@ static void w2p_state_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808C53E8u, __dl__FPv_802B9280);
+            BL(0x808C53E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8511,7 +8511,7 @@ static void w2p_waterSplashEffect(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808C5428u, __dl__FPv_802B9280);
+            BL(0x808C5428u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8532,7 +8532,7 @@ static void w2p_removeCc(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808C5484u, __dl__FPv_802B9280);
+            BL(0x808C5484u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -8558,7 +8558,7 @@ static void w2p_vf68(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x808C54E8u, __dl__FPv_802B9280);
+        BL(0x808C54E8u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -8874,7 +8874,7 @@ static void w2p_c59a0(GM_CTX) {
     NV_R(29, gm_u32(R(4) + R(0)));
     gm_set_u32(R(3) + 568, R(29));
     R(3) = 12;
-    BL(0x808C59F0u, __nw__FUl_802B9210);
+    BL(0x808C59F0u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = R(31) + 96;
         R(4) = gm_u32(R(4) + R(28));

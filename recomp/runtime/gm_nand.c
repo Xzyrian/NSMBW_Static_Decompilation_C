@@ -105,7 +105,7 @@ static uint32_t nd_is(GM_CTX, uint32_t v, uint32_t what) { R(0) = cntlzw(v - wha
 static void nd_ctor(GM_CTX, gptr self) {
     gptr sp = gm_aligned_enter_gpr(GM_PASS, 0x800CEC30u, __save_gpr_entry_802DCD74);
     R(6) = R(4); R(7) = R(5); NV_R(27, self);
-    R(4) = ND_STACK; R(5) = 0; BL(0x800CEC48u, fn_802BA3B0);       /* (mOSThread: stack, priority) */
+    R(4) = ND_STACK; R(5) = 0; BL(0x800CEC48u, hle_fn_802BA3B0);       /* (mOSThread: stack, priority) */
     R(3) = ND_VTABLE; gm_set_u32(R(27), R(3));
     R(4) = ND_IF_VTABLE_BASE; gm_set_u32(R(27) + ND_IF, R(4));
     R(3) = R(27) + ND_MUTEX; BL(0x800CEC68u, OSInitMutex_801B2E20);
@@ -139,8 +139,8 @@ static void nd_dtor(GM_CTX, gptr self, int32_t del) {
     NV_R(31, (uint32_t)del); NV_R(30, self);
     if (!none) {
         R(0) = 0; gm_set_u32(ND_P, 0);
-        R(4) = 0; BL(0x800CEDE8u, fn_802BA500);   /* (mOSThread's destructor) */
-        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800CEDF8u, __dl__FPv_802B9280); }
+        R(4) = 0; BL(0x800CEDE8u, hle_fn_802BA500);   /* (mOSThread's destructor) */
+        if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x800CEDF8u, hle___dl__FPv); }
     }
     R(3) = R(30);
 }
@@ -148,7 +148,7 @@ static void nd_plain_dtor(GM_CTX, uint32_t fn, gptr self, int32_t del) {
     I2_FN(fn); /* FNADDR 0x800CED30 0x800CED70 */
     int none = CMPS(self, 0) == 0;
     NV_R(31, self);
-    if (!none && CMPS(del, 0) > 0) BL(fn + 0x28, __dl__FPv_802B9280);
+    if (!none && CMPS(del, 0) > 0) BL(fn + 0x28, hle___dl__FPv);
     R(3) = R(31);
 }
 /* create(heap): the thread on that heap, one priority above the caller's, started */
@@ -156,7 +156,7 @@ static void nd_create(GM_CTX, gptr heap) {
     I2_FN(0x800CFAB0u);
     R(3) = heap; BL(0x800CFAC8u, hle_fn_8016E4F0);   /* (mHeap: the current heap, the old one back) */
     NV_R(30, R(3));
-    R(3) = ND_SIZE; BL(0x800CFAD4u, __nw__FUl_802B9210);
+    R(3) = ND_SIZE; BL(0x800CFAD4u, hle___nw__FUl);
     int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(3));
     if (!none) {

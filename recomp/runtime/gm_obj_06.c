@@ -413,7 +413,7 @@ static void hr_stateIfD290_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x807FDAA8u, __dl__FPv_802B9280);
+            BL(0x807FDAA8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -3951,7 +3951,7 @@ static void in_1ef0(GM_CTX) {
     }
     if (CMPS(R(30), 0) > 0) {
         R(3) = R(29);
-        BL(0x80801F5Cu, __dl__FPv_802B9280);
+        BL(0x80801F5Cu, hle___dl__FPv);
     }
     NV_R(31, gm_u32(sp + 28));
     R(3) = R(29);
@@ -3968,7 +3968,7 @@ static void in_1f80(GM_CTX) {
         BL(0x80801FACu, hle___dt__13BasicColliderFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80801FBCu, __dl__FPv_802B9280);
+            BL(0x80801FBCu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -12213,7 +12213,7 @@ static void jcc_mvtF580_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8080B2E8u, __dl__FPv_802B9280);
+            BL(0x8080B2E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

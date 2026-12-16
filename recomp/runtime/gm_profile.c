@@ -397,7 +397,7 @@ static void yn_dtor_sStateMgrIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768BC8u, __dl__FPv_802B9280);
+            BL(0x80768BC8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -411,7 +411,7 @@ static void yn_dtor_sStateIDChkIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768C08u, __dl__FPv_802B9280);
+            BL(0x80768C08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -425,7 +425,7 @@ static void yn_dtor_sStateIDChk(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768C48u, __dl__FPv_802B9280);
+            BL(0x80768C48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -439,7 +439,7 @@ static void yn_dtor_sStateFctIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768C88u, __dl__FPv_802B9280);
+            BL(0x80768C88u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -453,7 +453,7 @@ static void yn_dtor_sStateIf(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768CC8u, __dl__FPv_802B9280);
+            BL(0x80768CC8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -467,7 +467,7 @@ static void yn_dtor_sFState(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768D08u, __dl__FPv_802B9280);
+            BL(0x80768D08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -481,7 +481,7 @@ static void yn_dtor_sFStateFct(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80768D48u, __dl__FPv_802B9280);
+            BL(0x80768D48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -503,7 +503,7 @@ static void yn_dtor_sStateMgr(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80768DA4u, __dl__FPv_802B9280);
+            BL(0x80768DA4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -527,7 +527,7 @@ static void yn_dtor_sFStateMgr(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80768E08u, __dl__FPv_802B9280);
+            BL(0x80768E08u, hle___dl__FPv);
         }
     }
     R(3) = R(30);

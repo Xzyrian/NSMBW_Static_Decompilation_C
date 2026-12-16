@@ -1151,7 +1151,7 @@ static void jd_f8B10(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80A38B38u, __dl__FPv_802B9280);
+            BL(0x80A38B38u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8836,7 +8836,7 @@ static void kr_callback_1250(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
         if (CR_BIT(ctx, 1)) {
-            BL(0x80A41278u, __dl__FPv_802B9280);
+            BL(0x80A41278u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

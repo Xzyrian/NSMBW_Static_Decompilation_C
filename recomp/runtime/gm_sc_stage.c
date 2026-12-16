@@ -230,7 +230,7 @@ static void sc_names_add(GM_CTX, uint32_t fn, gptr arr, gptr cnt) {
     NV_R(31, arr); NV_R(29, R(3)); R(0) = gm_u32(cnt); NV_R(30, LSL2(R(0)));
     BL(fn + 0x30, strlen_802DC69C);
     R(3) += 1; R(0) = i2_rotl(R(3), 1) & 0xFFFFFFFEu; R(3) = R(0) - R(3);
-    BL(fn + 0x40, __nwa__FUl_802B9250);
+    BL(fn + 0x40, hle___nwa__FUl);
     gm_set_u32(R(31) + R(30), R(3)); R(4) = R(29);
     BL(fn + 0x4C, strcpy_802E1938);
     R(3) = gm_u32(cnt); R(0) = R(3) + 1; gm_set_u32(cnt, R(0));
@@ -300,7 +300,7 @@ static void sc_replay_create(GM_CTX) {
     I2_FN(0x80101FF0u);
     NV_R(30, R(4));
     BL(0x8010200Cu, hle_fn_8016E4F0);           /* (the heap current, the previous back) */
-    NV_R(31, R(3)); R(3) = REPLAY_SIZE; BL(0x80102018u, __nw__FUl_802B9210);
+    NV_R(31, R(3)); R(3) = REPLAY_SIZE; BL(0x80102018u, hle___nw__FUl);
     const int none = CMPS(R(3), 0) == 0;
     R(5) = R(3);
     if (!none) { R(4) = R(30); BL(0x8010202Cu, hle_fn_800DD950); R(5) = R(3); }

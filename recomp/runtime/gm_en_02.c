@@ -374,7 +374,7 @@ static void ebh_m3d_banm_dtor(GM_CTX) {
         BL(0x809B20FCu, hle___dt__Q23m3d6fanm_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x809B210Cu, __dl__FPv_802B9280);
+            BL(0x809B210Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -511,7 +511,7 @@ static void ebh_b22f0(GM_CTX) {
         R(3) = 648;
         FS(0, F(0) - F(29));
         STFS(sp + 84, 0);
-        BL(0x809B23F0u, __nw__FUl_802B9210);
+        BL(0x809B23F0u, hle___nw__FUl);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(28, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -1106,7 +1106,7 @@ static void ebh_b2e50(GM_CTX) {
     NV_R(31, R(3));
     gm_set_u32(R(3) + 2344, R(0));
     R(3) = R(4) + 16;
-    BL(0x809B2E78u, __nwa__FUl_802B9250);
+    BL(0x809B2E78u, hle___nwa__FUl);
     R(4) = FN_EBH_NOOP_B2EB0;
     R(6) = 28;
     R(5) = FN_EBH_B2EC0;
@@ -1127,7 +1127,7 @@ static void ebh_b2ec0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809B2EE8u, __dl__FPv_802B9280);
+            BL(0x809B2EE8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9912,7 +9912,7 @@ static void enbm_bdae0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809BDB08u, __dl__FPv_802B9280);
+            BL(0x809BDB08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9925,7 +9925,7 @@ static void enbm_bdb20(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809BDB48u, __dl__FPv_802B9280);
+            BL(0x809BDB48u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9938,7 +9938,7 @@ static void enbm_bdb60(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809BDB88u, __dl__FPv_802B9280);
+            BL(0x809BDB88u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9951,7 +9951,7 @@ static void enbm_bdba0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809BDBC8u, __dl__FPv_802B9280);
+            BL(0x809BDBC8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9964,7 +9964,7 @@ static void enbm_bdbe0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x809BDC08u, __dl__FPv_802B9280);
+            BL(0x809BDC08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

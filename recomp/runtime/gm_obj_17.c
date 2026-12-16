@@ -795,7 +795,7 @@ static void tat_stateIfD240_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808ACE88u, __dl__FPv_802B9280);
+            BL(0x808ACE88u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -1998,7 +1998,7 @@ static void ti_stateIfD3F8_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808AE0D8u, __dl__FPv_802B9280);
+            BL(0x808AE0D8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

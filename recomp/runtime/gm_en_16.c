@@ -11298,7 +11298,7 @@ static void snk_f6A60(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80AA6AD8u, __dl__FPv_802B9280);
+            BL(0x80AA6AD8u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -11338,7 +11338,7 @@ static void snk_f6B00(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
         if (CR_BIT(ctx, 1)) {
             R(3) = R(30);
-            BL(0x80AA6B94u, __dl__FPv_802B9280);
+            BL(0x80AA6B94u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -12315,7 +12315,7 @@ static void snk_f7B70(GM_CTX) {
     }
     gm_set_u32(R(30) + 11040, R(25));
     R(3) = R(25) + 2;
-    BL(0x80AA7C5Cu, __nwa__FUl_802B9250);
+    BL(0x80AA7C5Cu, hle___nwa__FUl);
     gm_set_u32(R(30) + 11036, R(3));
     NV_R(24, 1);
     NV_R(29, 0x80000000u);

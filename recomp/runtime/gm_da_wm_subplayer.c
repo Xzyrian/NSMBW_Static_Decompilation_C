@@ -2875,7 +2875,7 @@ static void nt_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808EB0CCu, __dl__FPv_802B9280);
+            BL(0x808EB0CCu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -2905,7 +2905,7 @@ static void nt_dtor2(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x808EB150u, __dl__FPv_802B9280);
+        BL(0x808EB150u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -3306,13 +3306,13 @@ static void sp_doDelete(GM_CTX) {
         R(3) = gm_u32(R(29) + 652);
         R(3) = gm_u32(R(3) + R(31));
         if (CMPS(R(3), 0) != 0) {
-            BL(0x808EB7A4u, __dl__FPv_802B9280);
+            BL(0x808EB7A4u, hle___dl__FPv);
         }
         NV_R(31, R(31) + 4);
         NV_R(30, R(30) + 1);
     }
     R(3) = gm_u32(R(29) + 652);
-    BL(0x808EB7C0u, __dl__FPv_802B9280);
+    BL(0x808EB7C0u, hle___dl__FPv);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -3332,7 +3332,7 @@ static void pb_createModel(GM_CTX) {
     R(5) = gm_u32(R(5) + R(29));
     R(0) = rotl32(R(5), 2) & 0xFFFFFFFCu;
     NV_R(30, gm_u32(R(4) + R(0)));
-    BL(0x808EB830u, __nw__FUl_802B9210);
+    BL(0x808EB830u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {
         R(4) = 0x80940000u;
         R(4) = R(4) - 12800;
@@ -3347,7 +3347,7 @@ static void pb_createModel(GM_CTX) {
     R(0) = 21;
     gm_set_u32(R(28) + 656, R(0));
     R(3) = 84;
-    BL(0x808EB86Cu, __nwa__FUl_802B9250);
+    BL(0x808EB86Cu, hle___nwa__FUl);
     gm_set_u32(R(28) + 652, R(3));
     NV_R(29, 0);
     NV_R(30, 0);
@@ -3356,7 +3356,7 @@ static void pb_createModel(GM_CTX) {
         if (CMPS(R(29), R(0)) >= 0) break;
         GM_LOOP();
         R(3) = 12;
-        BL(0x808EB884u, __nw__FUl_802B9210);
+        BL(0x808EB884u, hle___nw__FUl);
         R(4) = gm_u32(R(28) + 652);
         NV_R(29, R(29) + 1);
         gm_set_u32(R(4) + R(30), R(3));
@@ -7216,7 +7216,7 @@ static void pb_newArray(GM_CTX) {
     NV_R(31, R(3));
     gm_set_u32(R(3) + 4, R(4));
     R(3) = rotl32(R(4), 3) & 0xFFFFFFF8u;
-    BL(0x808EF760u, __nwa__FUl_802B9250);
+    BL(0x808EF760u, hle___nwa__FUl);
     gm_set_u32(R(31) + 8, R(3));
     R(3) = R(31);
     R(4) = 0;
@@ -7241,7 +7241,7 @@ static void pb_newArrayHeap(GM_CTX) {
     R(4) = R(31);
     R(5) = 4;
     R(3) = rotl32(R(0), 3) & 0xFFFFFFF8u;
-    BL(0x808EF7D4u, __nwa__FUlPQ23EGG4Heapi_802B9270);
+    BL(0x808EF7D4u, hle___nwa__FUlPQ23EGG4Heapi);
     gm_set_u32(R(30) + 8, R(3));
     R(3) = R(30);
     R(4) = R(31);

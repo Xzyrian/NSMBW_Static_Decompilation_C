@@ -363,7 +363,7 @@ static void rd_9ca60(GM_CTX) {
     NV_R(31, gm_u32(R(3) + 1024));
     R(3) = ((int32_t)R(31) * 12);
     R(3) = R(3) + 16;
-    BL(0x8089CA88u, __nwa__FUl_802B9250);
+    BL(0x8089CA88u, hle___nwa__FUl);
     R(7) = R(31);
     R(6) = 12;
     R(4) = D_8016A2F0;
@@ -1626,7 +1626,7 @@ static void rdc_mvtA868_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8089E258u, __dl__FPv_802B9280);
+            BL(0x8089E258u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -3937,7 +3937,7 @@ static void sc_mvtAD98_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808A0B08u, __dl__FPv_802B9280);
+            BL(0x808A0B08u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

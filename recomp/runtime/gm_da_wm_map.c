@@ -509,7 +509,7 @@ static void mp_mapAnm_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808DEE14u, __dl__FPv_802B9280);
+            BL(0x808DEE14u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -522,7 +522,7 @@ static void mp_mapModelPart_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808DEE58u, __dl__FPv_802B9280);
+            BL(0x808DEE58u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -571,7 +571,7 @@ static void mp_point_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808DEF28u, __dl__FPv_802B9280);
+            BL(0x808DEF28u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -592,7 +592,7 @@ static void mp_connect_dtor(GM_CTX) {
         BL(0x808DEF7Cu, __destroy_arr_802DCA98);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808DEF8Cu, __dl__FPv_802B9280);
+            BL(0x808DEF8Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);

@@ -785,7 +785,7 @@ static void man_m3d_banm_dtor(GM_CTX) {
         BL(0x8085D75Cu, hle___dt__Q23m3d6banm_cFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8085D76Cu, __dl__FPv_802B9280);
+            BL(0x8085D76Cu, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -798,7 +798,7 @@ static void man_stateIfC500_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8085D7B8u, __dl__FPv_802B9280);
+            BL(0x8085D7B8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2427,7 +2427,7 @@ static void mm_5f3c0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8085F3E8u, __dl__FPv_802B9280);
+            BL(0x8085F3E8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -2798,7 +2798,7 @@ static void mam_5fab0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8085FAD8u, __dl__FPv_802B9280);
+            BL(0x8085FAD8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -7492,7 +7492,7 @@ static void mgbs_mvtF9B0_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80864B78u, __dl__FPv_802B9280);
+            BL(0x80864B78u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8752,7 +8752,7 @@ static void mggbmo_GetActorType(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x80866358u, __dl__FPv_802B9280);
+        BL(0x80866358u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -8772,7 +8772,7 @@ static void mggbmo_setEatMouth(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x808663C4u, __dl__FPv_802B9280);
+            BL(0x808663C4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -8785,7 +8785,7 @@ static void mggbmo_funsuiMoveX(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80866408u, __dl__FPv_802B9280);
+            BL(0x80866408u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -8798,7 +8798,7 @@ static void mggbmo_poisonSplashEffect(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80866448u, __dl__FPv_802B9280);
+            BL(0x80866448u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -9688,7 +9688,7 @@ static void mgk_mvt0268_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x808673C8u, __dl__FPv_802B9280);
+            BL(0x808673C8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -12335,7 +12335,7 @@ static void mgwmmo_6a2f0(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8086A318u, __dl__FPv_802B9280);
+            BL(0x8086A318u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -12361,7 +12361,7 @@ static void mgwmmo_GetActorType(GM_CTX) {
     }
     if (CMPS(R(31), 0) > 0) {
         R(3) = R(30);
-        BL(0x8086A378u, __dl__FPv_802B9280);
+        BL(0x8086A378u, hle___dl__FPv);
     }
     R(3) = R(30);
 }
@@ -12381,7 +12381,7 @@ static void mgwmmo_setEatMouth(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x8086A3E4u, __dl__FPv_802B9280);
+            BL(0x8086A3E4u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -12394,7 +12394,7 @@ static void mgwmmo_funsuiMoveX(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8086A428u, __dl__FPv_802B9280);
+            BL(0x8086A428u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
@@ -12407,7 +12407,7 @@ static void mgwmmo_poisonSplashEffect(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x8086A468u, __dl__FPv_802B9280);
+            BL(0x8086A468u, hle___dl__FPv);
         }
     }
     R(3) = R(31);

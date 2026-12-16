@@ -245,7 +245,7 @@ static void en_initializeBase(GM_CTX) {
     }
     gm_set_u8(R(31) + EN_WALK, (uint8_t)R(30));
     R(3) = R(31); BL(0x800F76B8u, hle_fn_800F81F0);
-    R(3) = BS_SIZE; BL(0x800F76C0u, __nw__FUl_802B9210);
+    R(3) = BS_SIZE; BL(0x800F76C0u, hle___nw__FUl);
     if (CMPS(R(3), 0) != 0) {                   /* dWmBgmSync_c() */
         R(4) = BS_VTABLE; R(0) = 0;
         gm_set_u32(R(3), R(4)); gm_set_u32(R(3) + BS_04, R(0)); gm_set_u32(R(3) + BS_08, R(0));

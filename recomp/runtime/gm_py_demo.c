@@ -172,7 +172,7 @@ static void dm_dtor(GM_CTX, gptr self, int32_t del) {
     if (!none) {
         int free = CMPS(del, 0) > 0;
         R(0) = 0; gm_set_u32(DM_P, 0);
-        if (free) BL(0x8005B410u, __dl__FPv_802B9280);
+        if (free) BL(0x8005B410u, hle___dl__FPv);
     }
     R(3) = R(31);
 }

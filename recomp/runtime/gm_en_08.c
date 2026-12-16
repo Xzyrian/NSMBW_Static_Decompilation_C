@@ -2984,7 +2984,7 @@ static void enh_stateIfEFF0_dtor(GM_CTX) {
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
-            BL(0x80A19280u, __dl__FPv_802B9280);
+            BL(0x80A19280u, hle___dl__FPv);
         }
     }
     R(3) = R(30);
@@ -5798,7 +5798,7 @@ static void ei_stateIfF818_dtor(GM_CTX) {
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {
         if (CMPS(R(4), 0) > 0) {
-            BL(0x80A1C2D8u, __dl__FPv_802B9280);
+            BL(0x80A1C2D8u, hle___dl__FPv);
         }
     }
     R(3) = R(31);
