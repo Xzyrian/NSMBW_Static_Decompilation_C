@@ -8487,7 +8487,7 @@ static void np_executeState_InfoOnStageAnimeEndWait(GM_CTX) {
                     R(3) = 0x80430000u;
                     R(4) = R(27);
                     R(3) = gm_u32(R(3) - 23848);
-                    BL(0x807A1458u, fn_8010E600);
+                    BL(0x807A1458u, hle_fn_8010E600);
                     R(11) = sp + 32;
                     return;
                 }

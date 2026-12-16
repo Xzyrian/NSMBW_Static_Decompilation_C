@@ -17012,7 +17012,7 @@ static void ebw_initLayout(GM_CTX) {
         R(3) = 0x80430000u;
         R(4) = 1;
         R(3) = gm_u32(R(3) - 23848);
-        BL(0x80B6C47Cu, AllWarningEnd__17dWarningManager_cFb_8010E490);
+        BL(0x80B6C47Cu, hle_AllWarningEnd__17dWarningManager_cFb);
         gm_set_u8(R(28) + 738, (uint8_t)R(29));
     } else {
         gm_set_u8(R(28) + 738, (uint8_t)R(4));
@@ -17165,7 +17165,7 @@ static void ebw_6c5d0(GM_CTX) {
                                 R(3) = 0x80430000u;
                                 R(4) = R(28);
                                 R(3) = gm_u32(R(3) - 23848);
-                                BL(0x80B6C6FCu, fn_8010E600);
+                                BL(0x80B6C6FCu, hle_fn_8010E600);
                                 R(3) = 1;
                                 return;
                             }
