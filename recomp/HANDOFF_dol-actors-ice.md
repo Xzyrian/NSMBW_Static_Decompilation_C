@@ -89,8 +89,20 @@ The user's orig/ + disc, the common environment, a fresh pristine nand/ per run;
 | the goal recipe + RT_TEST_POWERUP=6 + iceballs (580 s) | 23,459 | 0 |
 | the goal recipe + the six spawns above (580 s) | 24,499 | 0 |
 
-**Strict A/B on the user's PC** (tools/ab_local): job `dol-actors-ice-1` - qs, goal, d, roy, tower
-and the two runs above (`"list": "file:tools/ab_lists/dol-actors-ice.txt"`). Its result goes here.
+**Strict A/B on the user's PC** (tools/ab_local, `"list": "file:tools/ab_lists/dol-actors-ice.txt"`;
+`ice` / `ice31`: the goal recipe's input with the 1 button every 0.4 s from 92.2 s and
+`RT_TEST_POWERUP=6`, ice31 with `RT_WARP=2,0,0,0`; `spawn`: the goal preset with the six spawns above):
+
+    A/B job dol-actors-ice-1 - IDENTICAL
+    stage6/dol-actors-ice at f0351af46062, windows, 20.7 min
+      qs       native  32000 fields | vs PowerPC (373 natives): 32000 fields, 0 differ
+      goal     native  12000 fields | vs PowerPC (373 natives): 12000 fields, 0 differ
+      d        native  20000 fields | vs PowerPC (373 natives): 20000 fields, 0 differ
+      roy      native  12000 fields | vs PowerPC (373 natives): 12000 fields, 0 differ
+      tower    native   9000 fields | vs PowerPC (373 natives): 9000 fields, 0 differ
+      ice      native  20000 fields | vs PowerPC (373 natives): 20000 fields, 0 differ
+      ice31    native  18000 fields | vs PowerPC (373 natives): 18000 fields, 0 differ
+      spawn    native  20000 fields | vs PowerPC (373 natives): 20000 fields, 0 differ
 
 **Coverage** (`RT_GM_VERIFY=count:<373>`): s_stock_quicksave 65, the goal recipe 76, ice in 1-1 141,
 the spawns 132, ice in 3-1 68, ice in 4-1 140; **190 of 373 together**, 226 with the self-test.
