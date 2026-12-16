@@ -7980,7 +7980,7 @@ static void ebcr_thunk_2f290(GM_CTX) {
     fn_800ABF20(ctx, base); return;
 }
 
-/* 0x80B2F2A0: probably an effect created; calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 1348, + 4360 (by use) */
+/* 0x80B2F2A0: probably an effect created; calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 1348, + 4360 (by use) */
 static void ebcr_effect_f2a0(GM_CTX) {
     I2_FN(0x80B2F2A0u);
     gptr sp = gm_frame_sp;
@@ -7997,7 +7997,7 @@ static void ebcr_effect_f2a0(GM_CTX) {
     LFS(2, F_1_40DC);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2F2ECu, fn_800E7970);
+    BL(0x80B2F2ECu, hle_fn_800E7970);
     R(0) = gm_u32(R(31) + 4360);
     R(4) = EBCR_DATA_9C78;
     LFS(0, R(4) + 12);
@@ -8140,7 +8140,7 @@ static void ebcr_noop_2f550(GM_CTX) {
     return;
 }
 
-/* 0x80B2F560: probably an effect created; calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970, getCtrlPlayer__9daPyMng_cFi, fn_800B2ED0, Actor_GetVec3WithValuesAdded, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3 ..; fields + 96, + 212, + 258, + 260, + 840, + 1348, + 1940, + 4340 (by use) */
+/* 0x80B2F560: probably an effect created; calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970, getCtrlPlayer__9daPyMng_cFi, fn_800B2ED0, Actor_GetVec3WithValuesAdded, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3 ..; fields + 96, + 212, + 258, + 260, + 840, + 1348, + 1940, + 4340 (by use) */
 static void ebcr_effect_f560(GM_CTX) {
     I2_FN(0x80B2F560u);
     gptr sp = gm_frame_sp;
@@ -8157,7 +8157,7 @@ static void ebcr_effect_f560(GM_CTX) {
     LFS(2, R(31) + 12);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2F5C0u, fn_800E7970);
+    BL(0x80B2F5C0u, hle_fn_800E7970);
     R(0) = gm_u32(R(29) + 1940);
     NV_R(26, sp + 64);
     NV_R(30, 0);
@@ -8340,7 +8340,7 @@ static void ebcr_noop_2f8a0(GM_CTX) {
     return;
 }
 
-/* 0x80B2F8B0: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970, fn_800B2ED0; fields + 1280 */
+/* 0x80B2F8B0: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970, fn_800B2ED0; fields + 1280 */
 static void ebcr_2f8b0(GM_CTX) {
     I2_FN(0x80B2F8B0u);
     gptr sp = gm_frame_sp;
@@ -8357,7 +8357,7 @@ static void ebcr_2f8b0(GM_CTX) {
     LFS(2, F_1_40DC);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2F900u, fn_800E7970);
+    BL(0x80B2F900u, hle_fn_800E7970);
     R(0) = 1;
     gm_set_u8(R(30) + 4368, (uint8_t)R(0));
     R(4) = EBCR_DATA_9C78;
@@ -8415,7 +8415,7 @@ static void ebcr_noop_2fa00(GM_CTX) {
     return;
 }
 
-/* 0x80B2FA10: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970 */
+/* 0x80B2FA10: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970 */
 static void ebcr_2fa10(GM_CTX) {
     I2_FN(0x80B2FA10u);
     gptr sp = gm_frame_sp;
@@ -8432,7 +8432,7 @@ static void ebcr_2fa10(GM_CTX) {
     LFS(2, F_1_40DC);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2FA5Cu, fn_800E7970);
+    BL(0x80B2FA5Cu, hle_fn_800E7970);
     R(0) = 1;
     gm_set_u8(R(31) + 4368, (uint8_t)R(0));
 }
@@ -8463,7 +8463,7 @@ static void ebcr_noop_2faf0(GM_CTX) {
     return;
 }
 
-/* 0x80B2FB00: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970; fields + 1280, + 1348 */
+/* 0x80B2FB00: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970; fields + 1280, + 1348 */
 static void ebcr_2fb00(GM_CTX) {
     I2_FN(0x80B2FB00u);
     gptr sp = gm_frame_sp;
@@ -8480,7 +8480,7 @@ static void ebcr_2fb00(GM_CTX) {
     LFS(1, F_0_40D0);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2FB50u, fn_800E7970);
+    BL(0x80B2FB50u, hle_fn_800E7970);
     LFS(0, R(31) + 16592);
     R(3) = EBCR_DATA_9C78;
     R(0) = 1;
@@ -8549,7 +8549,7 @@ static void ebcr_noop_2fc90(GM_CTX) {
     return;
 }
 
-/* 0x80B2FCA0: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970; fields + 4336 */
+/* 0x80B2FCA0: not read further (by use): calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970; fields + 4336 */
 static void ebcr_2fca0(GM_CTX) {
     I2_FN(0x80B2FCA0u);
     gptr sp = gm_frame_sp;
@@ -8566,7 +8566,7 @@ static void ebcr_2fca0(GM_CTX) {
     LFS(1, F_0_40D0);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2FCF0u, fn_800E7970);
+    BL(0x80B2FCF0u, hle_fn_800E7970);
     LFS(0, R(31) + 16592);
     STFS(R(30) + AC_SPEED_Y, 0);
     R(3) = EBCR_DATA_9C78;
@@ -8721,7 +8721,7 @@ static void ebcr_noop_2ff80(GM_CTX) {
     return;
 }
 
-/* 0x80B2FF90: probably an effect created; calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib, fn_4_47250, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 172, + 176, + 180, + 260, + 1280, + 1348 (by use) */
+/* 0x80B2FF90: probably an effect created; calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970, startShockAll__8dQuake_cFQ28dQuake_c12TYPE_SHOCK_eiib, fn_4_47250, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 172, + 176, + 180, + 260, + 1280, + 1348 (by use) */
 static void ebcr_effect_ff90(GM_CTX) {
     I2_FN(0x80B2FF90u);
     gptr sp = gm_frame_sp;
@@ -8738,7 +8738,7 @@ static void ebcr_effect_ff90(GM_CTX) {
     LFS(1, F_0_40D0);
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B2FFE0u, fn_800E7970);
+    BL(0x80B2FFE0u, hle_fn_800E7970);
     LFS(0, R(31) + 16592);
     NV_R(31, 0);
     STFS(R(30) + AC_SPEED_Y, 0);
@@ -11077,14 +11077,14 @@ static void ebcw_execute(GM_CTX) {
         R(4) = R(29) + 1540;
         R(5) = R(31) + 20;
         R(6) = D_80377DC8;
-        BL(0x80B32980u, fn_800E78E0);
+        BL(0x80B32980u, hle_fn_800E78E0);
         LFS(31, sp + 28);
     } else {
         R(3) = sp + 12;
         R(4) = R(29) + 1752;
         R(5) = R(31) + 32;
         R(6) = D_80377DC8;
-        BL(0x80B329A0u, fn_800E78E0);
+        BL(0x80B329A0u, hle_fn_800E78E0);
         LFS(1, sp + 16);
         R(3) = EBCW_DATA_AC08;
         LFS(0, R(3) + 144);
@@ -11236,7 +11236,7 @@ static void ebcw_execute(GM_CTX) {
                     R(6) = sp + 48;
                     STFS(sp + 52, 1);
                     STFS(sp + 56, 0);
-                    BL(0x80B32BFCu, fn_800E78E0);
+                    BL(0x80B32BFCu, hle_fn_800E78E0);
                     R(3) = 0x80430000u;
                     LFS(1, sp + 36);
                     R(3) = gm_u32(R(3) - 25136);
@@ -11724,7 +11724,7 @@ static void ebcw_33410(GM_CTX) {
     STFS(R(31) + 4012, 0);
 }
 
-/* 0x80B33470: not read further (by use): calls getUpdateRate__Q23m3d6banm_cFv, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970, setCurrentFrame__Q23m3d6fanm_cFf, doSpriteMovement, fn_800AA150 ..; fields + 96, + 276, + 1540, + 4004, + 4008, + 4012, + 4020, + 4024 */
+/* 0x80B33470: not read further (by use): calls getUpdateRate__Q23m3d6banm_cFv, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970, setCurrentFrame__Q23m3d6fanm_cFf, doSpriteMovement, fn_800AA150 ..; fields + 96, + 276, + 1540, + 4004, + 4008, + 4012, + 4020, + 4024 */
 static void ebcw_33470(GM_CTX) {
     I2_FN(0x80B33470u);
     gptr sp = gm_frame_sp;
@@ -11748,7 +11748,7 @@ static void ebcw_33470(GM_CTX) {
     R(4) = R(31) + 1604;
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B334E0u, fn_800E7970);
+    BL(0x80B334E0u, hle_fn_800E7970);
     LFS(1, R(31) + 4024);
     R(3) = R(31) + 1604;
     BL(0x80B334ECu, hle_setCurrentFrame__Q23m3d6fanm_cFf);
@@ -11833,7 +11833,7 @@ static void ebcw_33600(GM_CTX) {
     STFS(R(31) + 4012, 0);
 }
 
-/* 0x80B33660: not read further (by use): calls getUpdateRate__Q23m3d6banm_cFv, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, fn_800E7970, setCurrentFrame__Q23m3d6fanm_cFf, doSpriteMovement, fn_800AA150 ..; fields + 96, + 276, + 1540, + 4004, + 4008, + 4012, + 4020, + 4024 */
+/* 0x80B33660: not read further (by use): calls getUpdateRate__Q23m3d6banm_cFv, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, hle_fn_800E7970, setCurrentFrame__Q23m3d6fanm_cFf, doSpriteMovement, fn_800AA150 ..; fields + 96, + 276, + 1540, + 4004, + 4008, + 4012, + 4020, + 4024 */
 static void ebcw_33660(GM_CTX) {
     I2_FN(0x80B33660u);
     gptr sp = gm_frame_sp;
@@ -11857,7 +11857,7 @@ static void ebcw_33660(GM_CTX) {
     R(4) = R(31) + 1604;
     R(5) = sp + 8;
     R(6) = 1;
-    BL(0x80B336D0u, fn_800E7970);
+    BL(0x80B336D0u, hle_fn_800E7970);
     LFS(1, R(31) + 4024);
     R(3) = R(31) + 1604;
     BL(0x80B336DCu, hle_setCurrentFrame__Q23m3d6fanm_cFf);

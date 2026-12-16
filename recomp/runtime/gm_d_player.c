@@ -1915,7 +1915,7 @@ static void py_setStartPropelJumpEffect(GM_CTX, gptr self) {
     if (!R(0)) return;
     LDF(0, self + AC_POS + 8); LDF(1, self + AC_POS + 4); LDF(2, self + AC_POS);
     STF(sp + 8, 2); STF(sp + 12, 1); STF(sp + 16, 0);
-    BL(0x8013D17Cu, isCaveMask__8dMaskMngFv_800CD2C0);
+    BL(0x8013D17Cu, hle_isCaveMask__8dMaskMngFv);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u8(self + AC_LAYER);
         if (CMPS(R(0), 0) == 0) {

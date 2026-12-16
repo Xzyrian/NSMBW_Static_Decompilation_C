@@ -10608,7 +10608,7 @@ static void eccb_build(GM_CTX) {
         gm_set_u32(R(30) + 1412, R(3));
         R(3) = R(30) + 1456;
         gm_set_u32(R(30) + 1452, R(31));
-        BL(0x809DBDB4u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x809DBDB4u, hle___ct__18StandOnTopColliderFv);
     }
     R(3) = R(30);
 }
@@ -10643,7 +10643,7 @@ static void eccb_create(GM_CTX) {
     STFS(R(30) + AC_SCALE_X, 0);
     STFS(R(30) + AC_SCALE_Y, 0);
     STFS(R(30) + AC_SCALE_Z, 0);
-    BL(0x809DBE54u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x809DBE54u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(0) = 0;
     gm_set_u8(R(30) + 1522, (uint8_t)R(0));
     R(3) = 0x80430000u;
@@ -10655,7 +10655,7 @@ static void eccb_create(GM_CTX) {
     R(3) = R(30) + 1456;
     gm_set_u8(R(30) + 1527, (uint8_t)R(4));
     gm_set_u32(R(30) + 1516, R(0));
-    BL(0x809DBE84u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x809DBE84u, hle_addToList__13BasicColliderFv);
     R(5) = R(31) + 24;
     R(6) = -1;
     LFS(2, R(5) + 4);
@@ -10788,7 +10788,7 @@ static void eccb_draw(GM_CTX) {
 static void eccb_doDelete(GM_CTX) {
     I2_FN(0x809DC0C0u);
     R(3) = R(3) + 1456;
-    BL(0x809DC0D4u, fn_800DAED0);
+    BL(0x809DC0D4u, hle_fn_800DAED0);
     R(3) = 1;
 }
 
@@ -11050,7 +11050,7 @@ static void eccb_executeState_DownMove(GM_CTX) {
         STFS(R(30) + AC_POS_X, 2);
         STFS(R(30) + AC_POS_Y, 1);
         STFS(R(30) + AC_POS_Z, 0);
-        BL(0x809DC530u, fn_800DAED0);
+        BL(0x809DC530u, hle_fn_800DAED0);
         LFS(1, R(31) + 44);
         R(3) = R(30) + 1412;
         R(4) = 0;
@@ -11088,7 +11088,7 @@ static void eccb_executeState_ZoomUp(GM_CTX) {
     if (wm_fge(GM_PASS, 1, 0)) {
         STFS(R(3) + 220, 0);
         R(3) = R(3) + 1456;
-        BL(0x809DC5E8u, addToList__13BasicColliderFv_800DAE80);
+        BL(0x809DC5E8u, hle_addToList__13BasicColliderFv);
         R(12) = gm_u32(R(31) + FB_VTABLE);
         R(3) = R(31);
         R(12) = gm_u32(R(12) + 212);
@@ -11112,7 +11112,7 @@ static void eccb_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x809DC664u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x809DC664u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(30) + 1412;
         R(4) = -1;

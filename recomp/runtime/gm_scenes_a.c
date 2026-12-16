@@ -816,7 +816,7 @@ static void oi_executeState_Select(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(4) + 4);
         R(4) = 8;
-        BL(0x80916AFCu, fn_800B63A0);
+        BL(0x80916AFCu, hle_fn_800B63A0);
         if (CMPS(R(3), 0) == 0) {
             skip_1 = 1;
         }
@@ -835,7 +835,7 @@ static void oi_executeState_Select(GM_CTX) {
     if (!skip_1) {
         R(3) = gm_u32(R(4) + 4);
         R(4) = 4;
-        BL(0x80916B34u, fn_800B63A0);
+        BL(0x80916B34u, hle_fn_800B63A0);
         if (CMPS(R(3), 0) != 0) {
             R(0) = 1;
             gm_set_u8(R(30) + 618, (uint8_t)R(0));
@@ -2205,7 +2205,7 @@ static void gs_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x8091835Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091835Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
@@ -2480,9 +2480,9 @@ static void gs_initializeState_FadeOut(GM_CTX) {
     R(0) = 0;
     gm_set_u8(D_8042873C, (uint8_t)R(0));
     R(3) = 0;
-    BL(0x80918940u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80918940u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 30;
-    BL(0x80918948u, startFadeOut__8dFader_cFUs_800B0A90);
+    BL(0x80918948u, hle_startFadeOut__8dFader_cFUs);
 }
 
 /* 0x809189D0: dScGameSetup_c::finalizeState_FadeOut (its StateID's, sinit) */
@@ -2503,9 +2503,9 @@ static void gs_finalizeState_FadeOut(GM_CTX) {
 static void gs_initializeState_FadeIn(GM_CTX) {
     I2_FN(0x80918A00u);
     R(3) = 0;
-    BL(0x80918A14u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80918A14u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 30;
-    BL(0x80918A1Cu, startFadeIn__8dFader_cFUs_800B0A20);
+    BL(0x80918A1Cu, hle_startFadeIn__8dFader_cFUs);
 }
 
 /* 0x80918AD0: dScGameSetup_c::finalizeState_FadeIn (its StateID's, sinit) */
@@ -2825,7 +2825,7 @@ static void gs_finalizeState_LowBatteryCheck(GM_CTX) {
         gm_set_u32(R(6) + 996, R(5));
         R(3) = 0;
         gm_set_u32(R(6) + 1000, R(5));
-        BL(0x80918FD4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x80918FD4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(3) = R(31);
         BL(0x80918FDCu, hle_fn_2_1AAD60);
         R(3) = 11;
@@ -2924,7 +2924,7 @@ static void gs_finalizeState_VoiceEndWait(GM_CTX) {
     BL(0x809191C0u, hle_getSaveGame__10dSaveMng_cFSc);
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x809191CCu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x809191CCu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = gm_u8(R(31) + 2);
     R(0) = R(0) & 0x1u;
     CR0(ctx, R(0));
@@ -4295,7 +4295,7 @@ static void mp_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x8091A9BCu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091A9BCu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
@@ -4669,7 +4669,7 @@ static void mp_executeState_ReturnTitleHitAnimrEndWait(GM_CTX) {
         R(3) = gm_u32(R(3) - 24708);
         BL(0x8091AF80u, hle_fn_800BB560);
         R(3) = 0;
-        BL(0x8091AF88u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x8091AF88u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(3) = 0x80430000u;
         R(0) = gm_u32(DINFO_C_MGAMEFLAG);
         R(0) = R(0) & 0x20u;
@@ -5621,7 +5621,7 @@ static void rs_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = 0;
-    BL(0x8091C0ECu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091C0ECu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
@@ -6636,7 +6636,7 @@ static void w9_create(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(29, R(3));
     R(3) = 0;
-    BL(0x8091D384u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091D384u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
@@ -8131,7 +8131,7 @@ static void ci_queueStage(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x8091ECB0: whether the stage's archives are in (EnsureAllArcsAreLoaded), then fn_800E52D0 (by use) */
+/* 0x8091ECB0: whether the stage's archives are in (EnsureAllArcsAreLoaded), then hle_fn_800E52D0 (by use) */
 static void ci_stageLoaded(GM_CTX) {
     I2_FN(0x8091ECB0u);
     R(3) = 0x80430000u;
@@ -8141,7 +8141,7 @@ static void ci_stageLoaded(GM_CTX) {
     if (CMPS(R(3), 0) != 0) {
         R(3) = 0;
     } else {
-        BL(0x8091ECE0u, fn_800E52D0);
+        BL(0x8091ECE0u, hle_fn_800E52D0);
         R(3) = 1;
     }
 }
@@ -8360,7 +8360,7 @@ static void ci_create(GM_CTX) {
         if (CR_BIT(ctx, 2)) {
             R(3) = 0x80430000u;
             R(3) = gm_u32(R(3) - 24536);
-            BL(0x8091F0DCu, fn_800DBEE0);
+            BL(0x8091F0DCu, hle_fn_800DBEE0);
         }
         R(3) = 0;
         BL(0x8091F0E4u, VIEnableDimming_801BE2F0);
@@ -8375,12 +8375,12 @@ static void ci_create(GM_CTX) {
     NV_R(30, 1);
     gm_set_u8(RESCUE_ON, (uint8_t)R(30));
     R(3) = gm_u32(R(3) - 24752);
-    BL(0x8091F118u, fn_800B5A60);
+    BL(0x8091F118u, hle_fn_800B5A60);
     R(3) = 0x80430000u;
     R(0) = 0;
     gm_set_u32(DSCSTAGE_C_M_MINIGAME, R(0));
     R(3) = 0;
-    BL(0x8091F12Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8091F12Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 255;
     gm_set_u32(sp + 8, R(0));
     R(3) = sp + 8;
@@ -10813,7 +10813,7 @@ static void go_create(GM_CTX) {
     gm_set_u32(sp + 8, R(0));
     BL(0x809215ACu, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x809215B4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x809215B4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(5) = 0x80430000u;
     R(3) = 1;
     R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
@@ -11593,7 +11593,7 @@ static void mv_arcsLoaded(GM_CTX) {
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
 
-/* 0x80922280: the movie's children created (fn_800CD9C0 for profiles 395 / 394, fBase_c::createChild) (by use) */
+/* 0x80922280: the movie's children created (hle_fn_800CD9C0 for profiles 395 / 394, fBase_c::createChild) (by use) */
 static void mv_createChildren(GM_CTX) {
     I2_FN(0x80922280u);
     R(5) = 0;
@@ -11602,13 +11602,13 @@ static void mv_createChildren(GM_CTX) {
     NV_R(31, R(3));
     R(3) = 395;
     R(4) = R(31);
-    BL(0x809222ACu, fn_800CD9C0);
+    BL(0x809222ACu, hle_fn_800CD9C0);
     R(4) = R(31);
     R(3) = 394;
     R(5) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x809222C4u, fn_800CD9C0);
+    BL(0x809222C4u, hle_fn_800CD9C0);
     R(4) = R(31);
     R(3) = 745;
     R(5) = 0;
@@ -11905,7 +11905,7 @@ static void mv_create(GM_CTX) {
     gm_set_u32(sp + 8, R(0));
     BL(0x80922850u, hle_fn_800E4850);
     R(3) = 0;
-    BL(0x80922858u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80922858u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = R(31);
     BL(0x80922860u, hle_fn_2_1B5AD0);
     R(3) = 1;
@@ -12345,14 +12345,14 @@ static void mv_execute(GM_CTX) {
                                             CR0(ctx, R(0));
                                             if (CR_BIT(ctx, 2)) {
                                                 R(3) = 0;
-                                                BL(0x80922E88u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                                                BL(0x80922E88u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                                                 R(3) = 4;
                                                 R(4) = 0;
                                                 R(5) = 0;
                                                 BL(0x80922E98u, hle_DoSceneChange__FUsUiUi);
                                             } else {
                                                 R(3) = 0;
-                                                BL(0x80922EA4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                                                BL(0x80922EA4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                                                 BL(0x80922EA8u, hle_fn_80102A40);
                                                 R(4) = R(3);
                                                 R(3) = 3;
@@ -12449,7 +12449,7 @@ static void mv_execute(GM_CTX) {
             R(5) = 1;
             BL(0x80922FA8u, hle_fn_800CE380);
             R(3) = 0;
-            BL(0x80922FB0u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+            BL(0x80922FB0u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
             BL(0x80922FB4u, hle_fn_80102A40);
             R(4) = R(3);
             R(3) = 3;
@@ -13172,7 +13172,7 @@ static void rc_create(GM_CTX) {
     R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
     R(0) = R(4) + 1;
     gm_set_u32(DWARNINGMANAGER_C_M_WARN, R(0));
-    BL(0x80923A8Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80923A8Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 1;
     BL(0x80923A94u, hle_fn_800E1F70);
     R(0) = 255;

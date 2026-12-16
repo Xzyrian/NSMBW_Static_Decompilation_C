@@ -2489,7 +2489,7 @@ static void jd_finalizeState_CarryUp(GM_CTX) {
     R(4) = 0;
     R(0) = R(0) & 0xFFFFFFFCu;
     gm_set_u32(R(31) + 300, R(0));
-    BL(0x80A3A090u, setRide__5dRc_cFP11dRide_ctr_c_800D98F0);
+    BL(0x80A3A090u, hle_setRide__5dRc_cFP11dRide_ctr_c);
     R(0) = 0;
     gm_set_u32(R(31) + 628, R(0));
 }
@@ -9927,7 +9927,7 @@ static void kr_f2430(GM_CTX) {
     if (CR_BIT(ctx, 0)) return;
     R(3) = 0x80430000u;
     R(3) = gm_u32(D_80429FB0);
-    OneofManySoundPlayers_800CE8C0(ctx, base); return;
+    hle_OneofManySoundPlayers(ctx, base); return;
 }
 
 /* 0x80A4244C: (by use) no calls */

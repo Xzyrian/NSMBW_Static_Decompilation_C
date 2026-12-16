@@ -8087,7 +8087,7 @@ static void sb_create(GM_CTX) {
     R(3) = R(30) + 1424;
     R(4) = 0;
     R(5) = 0;
-    BL(0x808A5550u, fn_800B80E0);
+    BL(0x808A5550u, hle_fn_800B80E0);
     R(6) = 0x80430000u;
     R(5) = 0x80430000u;
     LFS(3, R(31) + 60);
@@ -8192,7 +8192,7 @@ static void sb_execute(GM_CTX) {
     R(3) = R(31) + 1196;
     BL(0x808A5724u, hle_calc__9dBg_ctr_cFv);
     R(3) = R(31) + 1424;
-    BL(0x808A572Cu, fn_800B8110);
+    BL(0x808A572Cu, hle_fn_800B8110);
     R(3) = R(31);
     R(4) = 0;
     BL(0x808A5738u, hle_checkZoneBoundaries__13dStageActor_cFUi);
@@ -8225,7 +8225,7 @@ static void sb_doDelete(GM_CTX) {
     R(3) = R(29) + 1196;
     BL(0x808A57BCu, hle_release__9dBg_ctr_cFv);
     R(3) = R(29) + 1424;
-    BL(0x808A57C4u, fn_800B81B0);
+    BL(0x808A57C4u, hle_fn_800B81B0);
     NV_R(31, 0);
     for (;;) {
         R(3) = R(31);
@@ -9446,9 +9446,9 @@ static void sb_initializeState_Break(GM_CTX) {
     R(0) = gm_u32(R(3) + 1424);
     R(0) = R(0) & 0xFFFFFFFDu;
     { uint32_t ea_ = R(3) + 1424; st32(base, ea_, R(0)); R(3) = ea_; }
-    BL(0x808A6C6Cu, fn_800B8250);
+    BL(0x808A6C6Cu, hle_fn_800B8250);
     R(3) = R(30) + 1424;
-    BL(0x808A6C74u, fn_800B82D0);
+    BL(0x808A6C74u, hle_fn_800B82D0);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -9623,7 +9623,7 @@ static void sb_initializeState_Melt(GM_CTX) {
     STFS(R(3) + 1188, 1);
     STFS(R(3) + 1192, 2);
     { uint32_t ea_ = R(3) + 1424; st32(base, ea_, R(0)); R(3) = ea_; }
-    BL(0x808A6F80u, fn_800B8250);
+    BL(0x808A6F80u, hle_fn_800B8250);
     LFS(2, R(31) + 56);
     R(3) = R(30);
     LFS(1, R(30) + 1128);

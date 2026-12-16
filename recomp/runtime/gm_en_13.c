@@ -12866,7 +12866,7 @@ static void ob_hitFromSide(GM_CTX) {
     }
 }
 
-/* 0x80A76F00: (gm_en_enemies.c, objblock_check_item10_76f00: daEnObjBlock_c: for item +2132 = 10 asks fn_800E76A0 on the global 0x80429FD0 about the home +2076: results 2 or 3 change the item to 1 or 16 and return 1, others return 0; any other item returns 1) */
+/* 0x80A76F00: (gm_en_enemies.c, objblock_check_item10_76f00: daEnObjBlock_c: for item +2132 = 10 asks hle_fn_800E76A0 on the global 0x80429FD0 about the home +2076: results 2 or 3 change the item to 1 or 16 and return 1, others return 0; any other item returns 1) */
 static void ob_checkItem10(GM_CTX) {
     I2_FN(0x80A76F00u);
     NV_R(31, R(3));
@@ -12878,7 +12878,7 @@ static void ob_checkItem10(GM_CTX) {
         R(3) = gm_u32(D_8042A0D0);
         R(5) = 0;
         R(6) = 0;
-        BL(0x80A76F38u, fn_800E76A0);
+        BL(0x80A76F38u, hle_fn_800E76A0);
         R(0) = R(3) - 2;
         cr_cmp_u(ctx, 0, R(0), 0x1u);
         if (!CR_BIT(ctx, 1)) {
@@ -14887,7 +14887,7 @@ static void opn_build(GM_CTX) {
         gm_set_u32(R(30) + FB_VTABLE, R(4));
         BL(0x80A79160u, hle___ct__13ActivePhysicsFv);
         R(3) = R(30) + 19668;
-        BL(0x80A79168u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x80A79168u, hle___ct__18StandOnTopColliderFv);
     }
     R(3) = R(30);
 }
@@ -14953,7 +14953,7 @@ static void opn_buildR(GM_CTX) {
         gm_set_u32(R(30) + FB_VTABLE, R(4));
         BL(0x80A79290u, hle___ct__13ActivePhysicsFv);
         R(3) = R(30) + 19668;
-        BL(0x80A79298u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x80A79298u, hle___ct__18StandOnTopColliderFv);
     }
     R(3) = R(30);
 }
@@ -15347,9 +15347,9 @@ static void opn_vf298(GM_CTX) {
     FU(4) = FU(1);
     R(7) = 0;
     R(3) = R(3) + 19668;
-    BL(0x80A799C8u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x80A799C8u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(3) = R(31) + 19668;
-    BL(0x80A799D0u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x80A799D0u, hle_addToList__13BasicColliderFv);
 }
 
 /* 0x80A799F0: vf2A4 (vtable + 0x2A4) (past dEn_c's slots: the class's own) */
@@ -15433,9 +15433,9 @@ static void opn_r_vf298(GM_CTX) {
     R(4) = R(31);
     R(7) = 0;
     R(3) = R(3) + 19668;
-    BL(0x80A79B94u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x80A79B94u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(3) = R(31) + 19668;
-    BL(0x80A79B9Cu, addToList__13BasicColliderFv_800DAE80);
+    BL(0x80A79B9Cu, hle_addToList__13BasicColliderFv);
 }
 
 /* 0x80A79BB0: vf2A4 (vtable OPN_VTABLE4 + 0x2A4) (past dEn_c's slots: the class's own) (EN_OBJ_POL_NEEDLE_R's class) */
@@ -15565,9 +15565,9 @@ static void opn_lr_vf298(GM_CTX) {
     R(4) = R(30);
     FU(4) = FU(1);
     R(3) = R(3) + 19832;
-    BL(0x80A79E18u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x80A79E18u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(3) = R(30) + 19832;
-    BL(0x80A79E20u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x80A79E20u, hle_addToList__13BasicColliderFv);
     LFS(2, OPN_RO_36A4);
     FU(1) = FU(31);
     LFS(4, OPN_RO_36B0);
@@ -15578,9 +15578,9 @@ static void opn_lr_vf298(GM_CTX) {
     R(5) = 0;
     R(6) = 1;
     R(7) = 0;
-    BL(0x80A79E4Cu, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x80A79E4Cu, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(3) = R(30) + 19928;
-    BL(0x80A79E54u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x80A79E54u, hle_addToList__13BasicColliderFv);
 }
 
 /* 0x80A79E80: vf2A4 (vtable OPN_VTABLE3 + 0x2A4) (past dEn_c's slots: the class's own) (EN_OBJ_POL_NEEDLE_LR's class) */
@@ -15984,7 +15984,7 @@ static void opn_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x80A7A598u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x80A7A598u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(29) + 19504;
         R(4) = -1;
@@ -16053,7 +16053,7 @@ static void opn_r_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x80A7A698u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x80A7A698u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(29) + 19504;
         R(4) = -1;

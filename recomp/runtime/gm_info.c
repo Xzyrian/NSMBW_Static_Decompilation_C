@@ -390,7 +390,7 @@ static void if_startStaffCredit(GM_CTX, gptr self) {
     gm_set_u8(sp + 20, 0); gm_set_u8(sp + 21, LEVEL_STAFF); gm_set_u32(sp + 16, 0);
     gm_set_u8(sp + 22, 0); gm_set_u8(sp + 23, LEVEL_STAFF);
     gm_set_u8(sp + 15, 0); gm_set_u8(sp + 14, 0); gm_set_u8(sp + 13, 255);
-    BL(0x800BB8C8u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x800BB8C8u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 1; gm_set_u8(FADE_ON, 1);
     R(3) = R(31); R(4) = sp + 8;
     BL(0x800BB8DCu, hle_startGame__7dInfo_cFRCQ27dInfo_c15StartGameInfo_s);

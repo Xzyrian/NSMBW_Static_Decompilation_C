@@ -9509,7 +9509,7 @@ static void bsh_build(GM_CTX) {
         R(7) = 5;
         BL(0x807BE164u, __construct_array_802DC9A0);
         R(3) = R(31) + 1332;
-        BL(0x807BE16Cu, fn_800DB6F0);
+        BL(0x807BE16Cu, hle_fn_800DB6F0);
     }
     R(3) = R(31);
 }
@@ -9522,7 +9522,7 @@ static void bsh_colliderDtor(GM_CTX) {
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
         R(4) = 0;
-        BL(0x807BE1BCu, __dt__13BasicColliderFv_800DAE00);
+        BL(0x807BE1BCu, hle___dt__13BasicColliderFv);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x807BE1CCu, __dl__FPv_802B9280);
@@ -9828,7 +9828,7 @@ static void bsh_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x807BE6F4u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x807BE6F4u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(30) + 1012;
         R(4) = D_80169D20;

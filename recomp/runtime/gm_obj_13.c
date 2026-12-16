@@ -2141,7 +2141,7 @@ static void ni_build(GM_CTX) {
         R(3) = R(29) + 976;
         R(4) = D_803073C0;
         gm_set_u32(R(29) + 96, R(4));
-        BL(0x8086EEF4u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x8086EEF4u, hle___ct__18StandOnTopColliderFv);
         R(3) = R(29) + 1112;
         R(4) = NI_VTABLE;
         gm_set_u32(R(29) + 96, R(4));
@@ -3383,7 +3383,7 @@ static void ni_705d0(GM_CTX) {
         FU(3) = FU(1);
         FU(4) = FU(1);
         gm_set_u8(R(26) + 69, (uint8_t)R(28));
-        BL(0x8087062Cu, init__21RideableActorColliderFP13dStageActor_cffff_800DB530);
+        BL(0x8087062Cu, hle_init__21RideableActorColliderFP13dStageActor_cffff);
         gm_set_u8(R(26) + 71, (uint8_t)R(30));
         gm_set_u32(R(26) + 60, R(31));
         NV_R(26, R(26) + 92);
@@ -3444,7 +3444,7 @@ static void ni_70660(GM_CTX) {
     STFS(sp + 52, 3);
     STFS(sp + 40, 4);
     STFS(sp + 44, 3);
-    BL(0x8087074Cu, setPosition__21RideableActorColliderFP7Point2dP7Point2d_800DB590);
+    BL(0x8087074Cu, hle_setPosition__21RideableActorColliderFP7Point2dP7Point2d);
     LFS(1, sp + 56);
     NV_R(28, R(30) + 5);
     LFS(0, sp + 60);
@@ -3483,7 +3483,7 @@ static void ni_70660(GM_CTX) {
         STFS(sp + 36, 3);
         STFS(sp + 24, 2);
         STFS(sp + 28, 1);
-        BL(0x808707E4u, setPosition__21RideableActorColliderFP7Point2dP7Point2d_800DB590);
+        BL(0x808707E4u, hle_setPosition__21RideableActorColliderFP7Point2dP7Point2d);
         NV_R(30, R(30) + 1);
         LFS(3, sp + 56);
         LFS(2, sp + 60);
@@ -3505,7 +3505,7 @@ static void ni_70660(GM_CTX) {
     STFS(sp + 56, 0);
     STFS(sp + 8, 0);
     STFS(sp + 12, 2);
-    BL(0x80870834u, setPosition__21RideableActorColliderFP7Point2dP7Point2d_800DB590);
+    BL(0x80870834u, hle_setPosition__21RideableActorColliderFP7Point2dP7Point2d);
     R(11) = sp + 240;
 }
 
@@ -3516,7 +3516,7 @@ static void ni_70870(GM_CTX) {
     NV_R(30, R(3) + 3500);
     for (;;) {
         R(3) = R(31);
-        BL(0x80870894u, addToList__13BasicColliderFv_800DAE80);
+        BL(0x80870894u, hle_addToList__13BasicColliderFv);
         NV_R(31, R(31) + 92);
         if (CMPU(R(31), R(30)) >= 0) break;
         GM_LOOP();
@@ -3540,14 +3540,14 @@ static void ni_708c0(GM_CTX) {
     }
 }
 
-/* 0x80870920: not read further (by use): calls fn_800DAED0 */
+/* 0x80870920: not read further (by use): calls hle_fn_800DAED0 */
 static void ni_70920(GM_CTX) {
     I2_FN(0x80870920u);
     NV_R(31, R(3) + 2948);
     NV_R(30, R(3) + 3500);
     for (;;) {
         R(3) = R(31);
-        BL(0x80870944u, fn_800DAED0);
+        BL(0x80870944u, hle_fn_800DAED0);
         NV_R(31, R(31) + 92);
         if (CMPU(R(31), R(30)) >= 0) break;
         GM_LOOP();
@@ -4051,7 +4051,7 @@ static void ni_710d0(GM_CTX) {
         R(3) = gm_u32(R(3) - 24752);
         R(3) = R(3) + R(0);
         R(3) = gm_u32(R(3) + 4);
-        BL(0x80871184u, getAccVerticalAngleX__14dGameKeyCore_cFv_800B5C50);
+        BL(0x80871184u, hle_getAccVerticalAngleX__14dGameKeyCore_cFv);
         R(0) = rotl32(R(3), 16) & 0xFFFFu;
         R(3) = R(30) + 3588;
         R(4) = (int16_t)R(0);
@@ -4925,7 +4925,7 @@ static void ni_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x80871FF0u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x80871FF0u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(29);
         R(4) = 0;
@@ -5296,7 +5296,7 @@ static void nc_executeState_Search(GM_CTX) {
     if (CMPS(R(6), 0) == 0) {
         R(3) = 0x80430000u;
         R(3) = gm_u32(R(3) - 24656);
-        BL(0x8087278Cu, OneofManySoundPlayers_800CE8C0);
+        BL(0x8087278Cu, hle_OneofManySoundPlayers);
         LFS(0, R(31) + AC_POS_Y);
         R(3) = 0x80430000u;
         LFS(1, R(31) + AC_POS_X);

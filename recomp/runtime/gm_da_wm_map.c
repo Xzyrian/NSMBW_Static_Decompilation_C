@@ -5109,7 +5109,7 @@ static void mp_clipNodes(GM_CTX) {
                 R(6) = 1;
                 R(3) = R(25) + R(0);
                 R(3) = R(3) + 424;
-                BL(0x808E3334u, fn_800DFF30);
+                BL(0x808E3334u, hle_fn_800DFF30);
                 skip_31 = 1;
             }
         }
@@ -5123,7 +5123,7 @@ static void mp_clipNodes(GM_CTX) {
                 R(6) = 1;
                 R(3) = R(25) + R(0);
                 R(3) = R(3) + 424;
-                BL(0x808E3364u, fn_800DFF30);
+                BL(0x808E3364u, hle_fn_800DFF30);
             }
         }
         NV_R(26, R(26) + 1);

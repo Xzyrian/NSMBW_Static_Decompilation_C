@@ -3408,7 +3408,7 @@ static void enh_create(GM_CTX) {
         R(3) = gm_u32(R(3) - 24784);
         LFS(1, R(28) + 2116);
         LFS(2, R(28) + 2120);
-        BL(0x80A19A3Cu, RestoreObjectState_800B0FD0);
+        BL(0x80A19A3Cu, hle_RestoreObjectState);
         R(0) = R(3) & 0xFFFFu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
@@ -4766,7 +4766,7 @@ static void enh_executeState_PushOn(GM_CTX) {
         R(4) = gm_u8(R(4) + 4622);
         LFS(1, R(30) + 2116);
         LFS(2, R(30) + 2120);
-        BL(0x80A1B0B4u, StoreObjectState_800B1100);
+        BL(0x80A1B0B4u, hle_StoreObjectState);
     }
     R(0) = gm_u32(R(30) + 2180);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);

@@ -387,7 +387,7 @@ static void pl_rumble(GM_CTX) {
             R(0) = gm_u32(REMOCON_P);
             R(3) = R(0) + R(30);
             R(3) = gm_u32(R(3) + 4);
-            BL(0x80100FE0u, fn_800DC990);
+            BL(0x80100FE0u, hle_fn_800DC990);
         }
         NV_R(27, R(27) + 1);
         NV_R(30, R(30) + 4);

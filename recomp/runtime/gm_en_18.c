@@ -7602,7 +7602,7 @@ static void bh_create(GM_CTX) {
     R(3) = R(27);
     R(5) = gm_u8(R(28) + 4621);
     R(6) = gm_u8(R(6) + 896);
-    BL(0x80AC3830u, fn_800CE260_entry_800CE2C0);
+    BL(0x80AC3830u, hle_fn_800CE260_entry);
     R(0) = R(3) & 0xFFu;
     cr_cmp_u(ctx, 0, R(0), 0x8u);
     if (CR_BIT(ctx, 0)) {

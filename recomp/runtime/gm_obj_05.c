@@ -5830,7 +5830,7 @@ static void fre_build(GM_CTX) {
         R(3) = R(31) + 1008;
         BL(0x807F711Cu, hle_fn_8016A2F0);
         R(3) = R(31) + 1024;
-        BL(0x807F7124u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x807F7124u, hle___ct__18StandOnTopColliderFv);
     }
     R(3) = R(31);
 }
@@ -6046,11 +6046,11 @@ static void fre_create(GM_CTX) {
     LFS(5, R(31) + 32);
     R(6) = 1;
     R(7) = 0;
-    BL(0x807F7520u, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x807F7520u, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(0) = 4;
     gm_set_u32(R(30) + 1084, R(0));
     R(3) = R(30) + 1024;
-    BL(0x807F7530u, addToList__13BasicColliderFv_800DAE80);
+    BL(0x807F7530u, hle_addToList__13BasicColliderFv);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -6112,7 +6112,7 @@ static void fre_draw(GM_CTX) {
 static void fre_doDelete(GM_CTX) {
     I2_FN(0x807F7640u);
     R(3) = R(3) + 1024;
-    BL(0x807F7654u, fn_800DAED0);
+    BL(0x807F7654u, hle_fn_800DAED0);
     R(3) = 1;
 }
 
@@ -6158,7 +6158,7 @@ static void fre_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x807F7704u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x807F7704u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(30) + 1008;
         R(4) = -1;
@@ -6451,7 +6451,7 @@ static void f2_create(GM_CTX) {
     STFS(R(30) + 804, 2);
     STFS(R(30) + 792, 0);
     STFS(R(30) + 796, 0);
-    BL(0x807F7D98u, fn_800B80E0);
+    BL(0x807F7D98u, hle_fn_800B80E0);
     R(5) = FN_F2_F80F0;
     LFS(1, R(31) + 28);
     LFS(2, R(31) + 32);
@@ -6493,7 +6493,7 @@ static void f2_execute(GM_CTX) {
     R(3) = R(31) + 1120;
     BL(0x807F7E50u, hle_calc__9dBg_ctr_cFv);
     R(3) = R(31) + 1372;
-    BL(0x807F7E58u, fn_800B8110);
+    BL(0x807F7E58u, hle_fn_800B8110);
     R(3) = R(31);
     BL(0x807F7E60u, hle_fn_2_8A860);
     NV_R(31, gm_u32(sp + 12));
@@ -6513,7 +6513,7 @@ static void f2_draw(GM_CTX) {
 /* 0x807F7EB0: daFreezer_c::deleteReady (vtable 0x8095C308 + 0x38) */
 static void f2_deleteReady(GM_CTX) {
     R(3) = R(3) + 1372;
-    fn_800B81B0(ctx, base); return;
+    hle_fn_800B81B0(ctx, base); return;
 }
 
 /* 0x807F7EC0: daFreezer_c::doDelete (vtable 0x8095C308 + 0x14) */
@@ -6689,7 +6689,7 @@ static void f2_f81a0(GM_CTX) {
     R(4) = 4;
     R(0) = R(0) & 0xFFFFFFFDu;
     { uint32_t ea_ = R(3) + 1372; st32(base, ea_, R(0)); R(3) = ea_; }
-    fn_800B8250(ctx, base); return;
+    hle_fn_800B8250(ctx, base); return;
 }
 
 /* 0x807F81C0: daFreezer_c::initializeState_Wait (its StateID's, sinit) */

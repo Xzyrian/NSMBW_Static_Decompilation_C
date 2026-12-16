@@ -150,7 +150,7 @@ static void sc_startTitle(GM_CTX) {
     R(7) = 0x80370000u; R(4) = 0; R(7) = RC_START_INFO; R(0) = 255; R(6) = gm_u8(R(7) + SGI_WORLD); R(3) = 0;
     R(5) = gm_u8(R(7) + SGI_COURSE); gm_set_u8(R(7) + SGI_WORLD_2, (uint8_t)R(6)); gm_set_u8(R(7) + SGI_COURSE_2, (uint8_t)R(5));
     gm_set_u8(R(7) + SGI_6, (uint8_t)R(4)); gm_set_u8(R(7) + SGI_5, (uint8_t)R(0));
-    BL(0x8010188Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8010188Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(0) = 1; gm_set_u8(DISP_OFF, 1); R(4) = R(31); R(5) = R(31); R(3) = SC_RESTART_CRSIN;
     BL(0x801018A4u, hle_DoSceneChange__FUsUiUi);
 }
@@ -161,7 +161,7 @@ static void sc_toTitle(GM_CTX) {
     gm_set_u32(R(5) + SGI_MODE, R(6)); R(3) = 1; gm_set_u8(R(5) + SGI_REPLAY, 0); gm_set_u8(R(5) + SGI_6, 0);
     gm_set_u8(R(5) + SGI_5, (uint8_t)R(4)); gm_set_u8(R(5) + SGI_WORLD, 0); gm_set_u8(R(5) + SGI_COURSE, (uint8_t)R(0));
     gm_set_u8(R(5) + SGI_WORLD_2, 0); gm_set_u8(R(5) + SGI_COURSE_2, (uint8_t)R(0));
-    BL(0x80101908u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80101908u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 1; R(0) = 2; gm_set_u8(DISP_OFF, (uint8_t)R(3)); R(3) = SC_RESTART_CRSIN; R(4) = 0; R(5) = 0;
     gm_set_u32(FADE_KIND, R(0));
     BL(0x80101928u, hle_DoSceneChange__FUsUiUi);
@@ -375,7 +375,7 @@ static void sc_setNextScene(GM_CTX) {
     I2_FN(0x80102260u);
     gptr sp = gm_frame_sp;
     NV_R(29, R(3)); NV_R(28, R(4)); NV_R(27, R(5)); R(3) = R(6);
-    BL(0x80102288u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80102288u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(4) = gm_u32(GAME_MODE); R(0) = R(4) - 2;
     if (CMPU(R(0), 1) <= 0) {                   /* (modes 2, 3: the title's plays) */
         int setup = CMPU(R(29), SC_GAME_SETUP) == 0;
@@ -392,7 +392,7 @@ static void sc_setNextScene(GM_CTX) {
             NV_R(30, 0x80350000u); NV_R(31, 0x80350000u); NV_R(30, PY_TYPE); NV_R(28, 0); NV_R(31, PY_TABLE_90);
             for (;;) {
                 R(0) = gm_u32(R(30)); R(3) = R(29); R(5) = R(28); R(0) = LSL2(R(0)); R(4) = gm_u32(R(31) + R(0));
-                BL(0x80102318u, fn_800CE940);
+                BL(0x80102318u, hle_fn_800CE940);
                 NV_R(28, R(28) + 1); NV_R(30, R(30) + 4);
                 if (CMPS(R(28), 4) < 0) { GM_LOOP(); continue; }
                 break;
@@ -413,7 +413,7 @@ static void sc_setNextScene(GM_CTX) {
         BL(0x8010236Cu, hle_fn_800B5040);
         R(0) = gm_u32(GAME_FLAG) & FL_GAMEOVER; CR0(ctx, R(0));
         if (R(0) != 0) { R(3) = SC_GAMEOVER; R(4) = 0; R(5) = 0; BL(0x80102388u, hle_DoSceneChange__FUsUiUi); R(11) = sp + 32; return; }
-        if (CMPS(R(29), 0) != 0) { R(3) = R(29); BL(0x8010239Cu, fn_800CEB80); }
+        if (CMPS(R(29), 0) != 0) { R(3) = R(29); BL(0x8010239Cu, hle_fn_800CEB80); }
         R(3) = SC_RESULT; R(4) = 0; R(5) = 0; BL(0x801023ACu, hle_DoSceneChange__FUsUiUi);
         R(11) = sp + 32; return;
     }

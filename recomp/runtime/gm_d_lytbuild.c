@@ -561,7 +561,6 @@ E(loadGroups__Q23m2d13EmbedLayout_cFPPCcPCii, 404)   { lb_groups(GM_PASS); }    
 E(fn_800C9060, 28)  { anmres_ctor(GM_PASS); }                                      /* m2d::AnmResV2_c::AnmResV2_c */
 E(fn_800C90B0, 4)   { elem_dtor(GM_PASS, 0x800C90B0u); }                           /* (its element destructor)   FNADDR */
 E(fn_800C91B0, 40)  { anmgrp_ctor(GM_PASS); }                                      /* m2d::AnmGroup_c::AnmGroup_c */
-GM_HLE(fn_800C91F0) { elem_dtor(GM_PASS, 0x800C91F0u); }                           /* (written but off: never called by the tests)   FNADDR */
 E(fn_800C9230, 4)   { elem_dtor(GM_PASS, 0x800C9230u); }                           /* (its element destructor)   FNADDR */
 E(fn_800C9680, 4)   { lb_scissor(GM_PASS); }                                       /* ::SetScissorMask */
 E(free__Q23m2d13EmbedLayout_cFv, 404) { lb_delete(GM_PASS); }                      /* ::doDelete */

@@ -7486,7 +7486,7 @@ static void kfad_ctor(GM_CTX) {
     gm_set_u32(R(29) + 0, R(31));
     R(3) = R(28) + 1736;
     gm_set_u32(R(28) + 1728, R(30));
-    BL(0x80816E70u, fn_800E8130);
+    BL(0x80816E70u, hle_fn_800E8130);
     R(9) = R(28) + 1760;
     R(3) = D_80350068;
     R(0) = R(9) + 12;
@@ -7551,7 +7551,7 @@ static void kfad_dtor(GM_CTX) {
     }
     R(3) = R(29) + 1736;
     R(4) = -1;
-    BL(0x80816F84u, fn_800E8160);
+    BL(0x80816F84u, hle_fn_800E8160);
     { uint32_t a_ = R(29); R(3) = a_ + 0x678u; ctx->xer_ca = R(3) < a_; }
     CR0(ctx, R(3));
     if (!CR_BIT(ctx, 2)) {
@@ -7946,7 +7946,7 @@ static void kfad_doDelete(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808175E0: not read further (by use): calls fn_802BE800, fn_800E81A0; fields + 1784, + 1808, + 1856 */
+/* 0x808175E0: not read further (by use): calls fn_802BE800, hle_fn_800E81A0; fields + 1784, + 1808, + 1856 */
 static void kfad_175e0(GM_CTX) {
     I2_FN(0x808175E0u);
     gptr sp = gm_frame_sp;
@@ -7988,7 +7988,7 @@ static void kfad_175e0(GM_CTX) {
     LFS(1, R(27) + 1808);
     R(3) = R(27) + 1736;
     LFS(2, R(27) + 1856);
-    BL(0x80817684u, fn_800E81A0);
+    BL(0x80817684u, hle_fn_800E81A0);
     R(3) = R(30) + 0;
     LFS(2, R(30) + 76);
     LFS(0, R(3) + 40);
@@ -8002,7 +8002,7 @@ static void kfad_175e0(GM_CTX) {
     STFS(R(27) + AC_SPEED_X, 0);
 }
 
-/* 0x808176D0: not read further (by use): calls fn_802BE800, fn_800E81A0; fields + 1712, + 1784, + 1808, + 1856, + 2136 */
+/* 0x808176D0: not read further (by use): calls fn_802BE800, hle_fn_800E81A0; fields + 1712, + 1784, + 1808, + 1856, + 2136 */
 static void kfad_176d0(GM_CTX) {
     I2_FN(0x808176D0u);
     gptr sp = gm_frame_sp;
@@ -8057,7 +8057,7 @@ static void kfad_176d0(GM_CTX) {
     LFS(1, R(27) + 1808);
     R(3) = R(27) + 1736;
     LFS(2, R(27) + 1856);
-    BL(0x808177A8u, fn_800E81A0);
+    BL(0x808177A8u, hle_fn_800E81A0);
     R(3) = R(30) + 0;
     R(11) = sp + 32;
     LFS(0, R(3) + 28);
@@ -8660,7 +8660,7 @@ static void kfad_setAnim_7f30(GM_CTX) {
     gm_set_u32(R(31) + 864, R(0));
 }
 
-/* 0x80818220: probably an animation bound (bind / bindAnim); calls kfad_175e0, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, fn_800E81C0; fields + 258, + 1712, + 1716, + 1720, + 1724 (by use) */
+/* 0x80818220: probably an animation bound (bind / bindAnim); calls kfad_175e0, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, hle_fn_800E81C0; fields + 258, + 1712, + 1716, + 1720, + 1724 (by use) */
 static void kfad_setAnim_8220(GM_CTX) {
     I2_FN(0x80818220u);
     gptr sp = gm_frame_sp;
@@ -8730,7 +8730,7 @@ static void kfad_setAnim_8220(GM_CTX) {
     LFS(1, R(31) + 68);
     R(3) = R(30) + 1736;
     R(4) = 2;
-    BL(0x8081834Cu, fn_800E81C0);
+    BL(0x8081834Cu, hle_fn_800E81C0);
     R(3) = R(31) + 0;
     LFS(0, R(31) + 100);
     LFS(2, R(31) + 76);
@@ -8753,7 +8753,7 @@ static void kfad_noop_183a0(GM_CTX) {
     return;
 }
 
-/* 0x808183B0: not read further (by use): calls cvtSndObjctPos__6dAudioFRC7mVec2_c, fn_80198660, fn_800E81E0, fn_800E85A0, kfad_176d0, kfad_17820; fields + 0, + 96, + 172, + 232, + 864, + 1348, + 1468, + 1712 */
+/* 0x808183B0: not read further (by use): calls cvtSndObjctPos__6dAudioFRC7mVec2_c, fn_80198660, hle_fn_800E81E0, fn_800E85A0, kfad_176d0, kfad_17820; fields + 0, + 96, + 172, + 232, + 864, + 1348, + 1468, + 1712 */
 static void kfad_183b0(GM_CTX) {
     I2_FN(0x808183B0u);
     gptr sp = gm_frame_sp;
@@ -8811,7 +8811,7 @@ static void kfad_183b0(GM_CTX) {
             }
             if (!skip_32) {
                 R(3) = R(31) + 1736;
-                BL(0x8081847Cu, fn_800E81E0);
+                BL(0x8081847Cu, hle_fn_800E81E0);
                 LFS(1, R(31) + 1736);
                 R(3) = R(31) + 1760;
                 BL(0x80818488u, fn_800E85A0);
@@ -8871,7 +8871,7 @@ static void kfad_183b0(GM_CTX) {
             CR0(ctx, R(0));
             if (CR_BIT(ctx, 0)) {
                 R(3) = R(31) + 1736;
-                BL(0x8081854Cu, fn_800E81E0);
+                BL(0x8081854Cu, hle_fn_800E81E0);
                 LFS(1, R(31) + 1736);
                 R(3) = R(31) + 1760;
                 BL(0x80818558u, fn_800E85A0);
@@ -9196,7 +9196,7 @@ static void kfcd_ctor(GM_CTX) {
     gm_set_u32(R(31) + 1604, R(28));
     BL(0x80818E34u, __construct_array_802DC9A0);
     R(3) = R(31) + 1704;
-    BL(0x80818E3Cu, fn_800E8130);
+    BL(0x80818E3Cu, hle_fn_800E8130);
     R(8) = R(31) + 1728;
     gm_set_u32(R(8) + 16, R(8));
     R(0) = R(8) + 12;
@@ -9213,7 +9213,7 @@ static void kfcd_ctor(GM_CTX) {
     gm_set_u32(R(31) + 1728, R(28));
     BL(0x80818E78u, __construct_array_802DC9A0);
     R(3) = R(31) + 1924;
-    BL(0x80818E80u, fn_800E8130);
+    BL(0x80818E80u, hle_fn_800E8130);
     NV_R(24, R(31) + 1948);
     R(3) = R(24);
     BL(0x80818E8Cu, hle___ct__Q23EGG6EffectFv);
@@ -9373,7 +9373,7 @@ static void kfcd_dtor(GM_CTX) {
     }
     R(3) = R(29) + 1924;
     R(4) = -1;
-    BL(0x8081914Cu, fn_800E8160);
+    BL(0x8081914Cu, hle_fn_800E8160);
     R(3) = R(29) + 1756;
     R(4) = D_807F3230;
     R(5) = 24;
@@ -9393,7 +9393,7 @@ static void kfcd_dtor(GM_CTX) {
     }
     R(3) = R(29) + 1704;
     R(4) = -1;
-    BL(0x80819194u, fn_800E8160);
+    BL(0x80819194u, hle_fn_800E8160);
     R(3) = R(29) + 1632;
     R(4) = D_807F3230;
     R(5) = 24;
@@ -9818,7 +9818,7 @@ static void kfcd_doDelete(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808198F0: not read further (by use): calls fn_802BE800, fn_800E81A0; fields + 1628, + 1652, + 1700, + 1752, + 1776, + 1920 */
+/* 0x808198F0: not read further (by use): calls fn_802BE800, hle_fn_800E81A0; fields + 1628, + 1652, + 1700, + 1752, + 1776, + 1920 */
 static void kfcd_198f0(GM_CTX) {
     I2_FN(0x808198F0u);
     gptr sp = gm_frame_sp;
@@ -9855,7 +9855,7 @@ static void kfcd_198f0(GM_CTX) {
     LFS(1, R(27) + 1652);
     R(3) = R(27) + 1704;
     LFS(2, R(27) + 1700);
-    BL(0x80819980u, fn_800E81A0);
+    BL(0x80819980u, hle_fn_800E81A0);
     LFS(9, R(30) + 24);
     NV_R(31, R(27) + 1740);
     LFS(1, R(30) + 76);
@@ -9899,7 +9899,7 @@ static void kfcd_198f0(GM_CTX) {
     LFS(1, R(27) + 1776);
     R(3) = R(27) + 1924;
     LFS(2, R(27) + 1920);
-    BL(0x80819A24u, fn_800E81A0);
+    BL(0x80819A24u, hle_fn_800E81A0);
     R(11) = sp + 32;
 }
 
@@ -10257,7 +10257,7 @@ static void kfcd_19f50(GM_CTX) {
     BL(0x8081A07Cu, hle_fn_2_AC310);
 }
 
-/* 0x8081A0A0: probably an animation bound (bind / bindAnim); calls fn_800E81A0, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf ..; fields + 258, + 288, + 840, + 1588, + 1592, + 1596, + 1600, + 1652 (by use) */
+/* 0x8081A0A0: probably an animation bound (bind / bindAnim); calls hle_fn_800E81A0, dSprite_c__getXDirectionOfFurthestPlayerRelativeToVEC3, GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf ..; fields + 258, + 288, + 840, + 1588, + 1592, + 1596, + 1600, + 1652 (by use) */
 static void kfcd_setAnim_a0a0(GM_CTX) {
     I2_FN(0x8081A0A0u);
     gptr sp = gm_frame_sp;
@@ -10267,11 +10267,11 @@ static void kfcd_setAnim_a0a0(GM_CTX) {
     LFS(1, R(3) + 1652);
     LFS(2, R(3) + 1700);
     R(3) = R(3) + 1704;
-    BL(0x8081A0E0u, fn_800E81A0);
+    BL(0x8081A0E0u, hle_fn_800E81A0);
     LFS(1, R(29) + 1776);
     R(3) = R(29) + 1924;
     LFS(2, R(29) + 1920);
-    BL(0x8081A0F0u, fn_800E81A0);
+    BL(0x8081A0F0u, hle_fn_800E81A0);
     R(3) = 5;
     R(5) = 0x43300000u;
     R(3) = R(3) ^ 0x80000000u;
@@ -10349,11 +10349,11 @@ static void kfcd_setAnim_a0a0(GM_CTX) {
     LFS(1, R(30) + 20);
     R(3) = R(29) + 1704;
     R(4) = 2;
-    BL(0x8081A22Cu, fn_800E81C0);
+    BL(0x8081A22Cu, hle_fn_800E81C0);
     LFS(1, R(30) + 20);
     R(3) = R(29) + 1924;
     R(4) = 0;
-    BL(0x8081A23Cu, fn_800E81C0);
+    BL(0x8081A23Cu, hle_fn_800E81C0);
     LFS(1, R(29) + 1716);
     LFS(0, R(30) + 24);
     if (wm_fge(GM_PASS, 1, 0)) {
@@ -10420,7 +10420,7 @@ static void kfcd_noop_1a350(GM_CTX) {
     return;
 }
 
-/* 0x8081A360: not read further (by use): calls fn_800E81E0, fn_800E85A0, getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, PSMTXTrans_801C0BD0, PSMTXConcat_801C0540, fn_8016F130 ..; fields + 0, + 96, + 172, + 840, + 864, + 1348, + 1468, + 1588 */
+/* 0x8081A360: not read further (by use): calls hle_fn_800E81E0, fn_800E85A0, getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, PSMTXTrans_801C0BD0, PSMTXConcat_801C0540, fn_8016F130 ..; fields + 0, + 96, + 172, + 840, + 864, + 1348, + 1468, + 1588 */
 static void kfcd_1a360(GM_CTX) {
     I2_FN(0x8081A360u);
     gptr sp = gm_frame_sp;
@@ -10437,7 +10437,7 @@ static void kfcd_1a360(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x8081A3B0u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(30) + 1924;
-    BL(0x8081A3B8u, fn_800E81E0);
+    BL(0x8081A3B8u, hle_fn_800E81E0);
     R(0) = gm_u32(R(30) + 864);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
     int skip_33 = 0;
@@ -10476,7 +10476,7 @@ static void kfcd_1a360(GM_CTX) {
                     }
                     if (!skip_36) {
                         R(3) = R(30) + 1704;
-                        BL(0x8081A3FCu, fn_800E81E0);
+                        BL(0x8081A3FCu, hle_fn_800E81E0);
                         LFS(1, R(30) + 1704);
                         R(3) = R(30) + 1604;
                         BL(0x8081A408u, fn_800E85A0);
@@ -10594,7 +10594,7 @@ static void kfcd_1a360(GM_CTX) {
             }
             if (!skip_36) {
                 R(3) = R(30) + 1704;
-                BL(0x8081A59Cu, fn_800E81E0);
+                BL(0x8081A59Cu, hle_fn_800E81E0);
                 LFS(1, R(30) + 1704);
                 R(3) = R(30) + 1604;
                 BL(0x8081A5A8u, fn_800E85A0);
@@ -11964,7 +11964,7 @@ static void km_effect_bd30(GM_CTX) {
     }
 }
 
-/* 0x8081BDD0: not read further (by use): calls fn_800E78E0; fields + 220, + 224, + 228, + 1456 */
+/* 0x8081BDD0: not read further (by use): calls hle_fn_800E78E0; fields + 220, + 224, + 228, + 1456 */
 static void km_1bdd0(GM_CTX) {
     I2_FN(0x8081BDD0u);
     gptr sp = gm_frame_sp;
@@ -11973,7 +11973,7 @@ static void km_1bdd0(GM_CTX) {
     NV_R(31, R(3));
     R(3) = sp + 20;
     R(4) = R(31) + 1008;
-    BL(0x8081BE00u, fn_800E78E0);
+    BL(0x8081BE00u, hle_fn_800E78E0);
     LFS(0, R(31) + AC_SCALE_Z);
     LFS(1, R(31) + AC_SCALE_Y);
     R(3) = R(31) + 1456;
@@ -12692,7 +12692,7 @@ static void kat_build(GM_CTX) {
         R(3) = R(31) + 1008;
         BL(0x8081CF9Cu, hle___ct__Q23m3d5mdl_cFv);
         R(3) = R(31) + 1076;
-        BL(0x8081CFA4u, __ct__18StandOnTopColliderFv_800DB130);
+        BL(0x8081CFA4u, hle___ct__18StandOnTopColliderFv);
     }
     R(3) = R(31);
 }
@@ -12888,11 +12888,11 @@ static void kat_create(GM_CTX) {
     R(5) = (int16_t)ld16(base, (R(28) + AC_ANGLE_Z));
     R(6) = 1;
     R(7) = 0;
-    BL(0x8081D35Cu, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d_800DB180);
+    BL(0x8081D35Cu, hle_init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d);
     R(0) = 4;
     gm_set_u32(R(28) + 1136, R(0));
     R(3) = R(28) + 1076;
-    BL(0x8081D36Cu, addToList__13BasicColliderFv_800DAE80);
+    BL(0x8081D36Cu, hle_addToList__13BasicColliderFv);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -12961,7 +12961,7 @@ static void kat_draw(GM_CTX) {
 static void kat_doDelete(GM_CTX) {
     I2_FN(0x8081D4A0u);
     R(3) = R(3) + 1076;
-    BL(0x8081D4B4u, fn_800DAED0);
+    BL(0x8081D4B4u, hle_fn_800DAED0);
     R(3) = 1;
 }
 
@@ -13007,7 +13007,7 @@ static void kat_dtor(GM_CTX) {
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(4) = 0;
-            BL(0x8081D564u, __dt__13BasicColliderFv_800DAE00);
+            BL(0x8081D564u, hle___dt__13BasicColliderFv);
         }
         R(3) = R(30) + 1008;
         R(4) = -1;
@@ -14715,7 +14715,7 @@ static void kr_playSound_f430(GM_CTX) {
 static void kr_1f540(GM_CTX) {
     I2_FN(0x8081F540u);
     R(3) = R(3) + 732;
-    BL(0x8081F554u, getRide__5dRc_cCFv_800D9900);
+    BL(0x8081F554u, hle_getRide__5dRc_cCFv);
     if (CMPS(R(3), 0) == 0) {
         return;
     }

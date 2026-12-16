@@ -13013,7 +13013,7 @@ static void ebw_67f00(GM_CTX) {
     R(3) = (int16_t)ld16(base, (R(3) + 76));
 }
 
-/* 0x80B67F10: probably an effect created; calls fn_800E7880, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 176, + 2800 (by use) */
+/* 0x80B67F10: probably an effect created; calls hle_fn_800E7880, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 176, + 2800 (by use) */
 static void ebw_effect_7f10(GM_CTX) {
     I2_FN(0x80B67F10u);
     gptr sp = gm_frame_sp;
@@ -13026,7 +13026,7 @@ static void ebw_effect_7f10(GM_CTX) {
         R(5) = gm_u32(R(4) + 132);
         R(4) = R(31) + 1540;
         R(6) = D_80377DC8;
-        BL(0x80B67F54u, fn_800E7880);
+        BL(0x80B67F54u, hle_fn_800E7880);
         LFS(1, sp + 12);
         LFS(0, R(31) + AC_POS_Y);
         cr_fcmp(ctx, 0, F(1), F(0));
@@ -13046,7 +13046,7 @@ static void ebw_effect_7f10(GM_CTX) {
     }
 }
 
-/* 0x80B67FB0: probably an effect created; calls fn_800AA7F0, fn_800E7880, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 176, + 2800 (by use) */
+/* 0x80B67FB0: probably an effect created; calls fn_800AA7F0, hle_fn_800E7880, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 176, + 2800 (by use) */
 static void ebw_effect_7fb0(GM_CTX) {
     I2_FN(0x80B67FB0u);
     gptr sp = gm_frame_sp;
@@ -13065,7 +13065,7 @@ static void ebw_effect_7fb0(GM_CTX) {
         R(5) = gm_u32(R(4) + 132);
         R(4) = R(30) + 1540;
         R(6) = D_80377DC8;
-        BL(0x80B68010u, fn_800E7880);
+        BL(0x80B68010u, hle_fn_800E7880);
         LFS(1, sp + 12);
         LFS(0, R(30) + AC_POS_Y);
         cr_fcmp(ctx, 0, F(1), F(0));
@@ -13084,7 +13084,7 @@ static void ebw_effect_7fb0(GM_CTX) {
     }
 }
 
-/* 0x80B68060: not read further (by use): calls fn_800A9EC0, fn_800E7880; fields + 176, + 212 */
+/* 0x80B68060: not read further (by use): calls fn_800A9EC0, hle_fn_800E7880; fields + 176, + 212 */
 static void ebw_68060(GM_CTX) {
     I2_FN(0x80B68060u);
     gptr sp = gm_frame_sp;
@@ -13095,7 +13095,7 @@ static void ebw_68060(GM_CTX) {
     R(5) = gm_u32(R(4) + 132);
     R(4) = R(31) + 1540;
     R(6) = D_80377DC8;
-    BL(0x80B68098u, fn_800E7880);
+    BL(0x80B68098u, hle_fn_800E7880);
     LFS(2, sp + 12);
     LFS(1, R(31) + 212);
     LFS(0, R(31) + AC_POS_Y);
@@ -13106,7 +13106,7 @@ static void ebw_68060(GM_CTX) {
     }
 }
 
-/* 0x80B680D0: not read further (by use): calls fn_800A9F70, ebw_681d0, fn_800E7880; fields + 176, + 212 */
+/* 0x80B680D0: not read further (by use): calls fn_800A9F70, ebw_681d0, hle_fn_800E7880; fields + 176, + 212 */
 static void ebw_680d0(GM_CTX) {
     I2_FN(0x80B680D0u);
     gptr sp = gm_frame_sp;
@@ -13120,7 +13120,7 @@ static void ebw_680d0(GM_CTX) {
     R(5) = gm_u32(R(4) + 132);
     R(4) = R(31) + 1540;
     R(6) = D_80377DC8;
-    BL(0x80B68114u, fn_800E7880);
+    BL(0x80B68114u, hle_fn_800E7880);
     LFS(2, sp + 12);
     LFS(1, R(31) + 212);
     LFS(0, R(31) + AC_POS_Y);
@@ -13471,7 +13471,7 @@ static void ebw_68750(GM_CTX) {
     STFS(R(31) + 360, 1);
 }
 
-/* 0x80B687A0: not read further (by use): calls HandleYSpeed, doSpriteMovement, checkFootEnm__5dBc_cFv, fn_800E7880, querySomething__Q23m3d6fanm_cFv, getCurrentFrame__Q23m3d6banm_cFv ..; fields + 96, + 176, + 840, + 864, + 1348, + 1520, + 1540, + 1708 */
+/* 0x80B687A0: not read further (by use): calls HandleYSpeed, doSpriteMovement, checkFootEnm__5dBc_cFv, hle_fn_800E7880, querySomething__Q23m3d6fanm_cFv, getCurrentFrame__Q23m3d6banm_cFv ..; fields + 96, + 176, + 840, + 864, + 1348, + 1520, + 1540, + 1708 */
 static void ebw_687a0(GM_CTX) {
     I2_FN(0x80B687A0u);
     gptr sp = gm_frame_sp;
@@ -13502,7 +13502,7 @@ static void ebw_687a0(GM_CTX) {
     R(5) = gm_u32(R(31) + 132);
     R(4) = R(29) + 1540;
     R(6) = D_80377DC8;
-    BL(0x80B6883Cu, fn_800E7880);
+    BL(0x80B6883Cu, hle_fn_800E7880);
     LFS(2, sp + 12);
     R(3) = R(29) + 1604;
     LFS(0, R(29) + AC_POS_Y);
@@ -14188,7 +14188,7 @@ static void ebw_69350(GM_CTX) {
     fn_800ADE40(ctx, base); return;
 }
 
-/* 0x80B69370: not read further (by use): calls fn_800ADE50, querySomething__Q23m3d6fanm_cFv, fn_800E7880; fields + 96, + 176, + 1708, + 1940 */
+/* 0x80B69370: not read further (by use): calls fn_800ADE50, querySomething__Q23m3d6fanm_cFv, hle_fn_800E7880; fields + 96, + 176, + 1708, + 1940 */
 static void ebw_69370(GM_CTX) {
     I2_FN(0x80B69370u);
     gptr sp = gm_frame_sp;
@@ -14223,7 +14223,7 @@ static void ebw_69370(GM_CTX) {
             R(5) = gm_u32(R(31) + 132);
             R(4) = R(30) + 1540;
             R(6) = D_80377DC8;
-            BL(0x80B69404u, fn_800E7880);
+            BL(0x80B69404u, hle_fn_800E7880);
             LFS(2, sp + 12);
             LFS(0, R(30) + AC_POS_Y);
             LFS(1, R(31) + 88);
@@ -14369,7 +14369,7 @@ static void ebw_69630(GM_CTX) {
     }
 }
 
-/* 0x80B696A0: probably an animation bound (bind / bindAnim); calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, fn_800E78E0, querySomething__Q23m3d6fanm_cFv; fields + 96, + 1348, + 1520, + 1888, + 3708 (by use) */
+/* 0x80B696A0: probably an animation bound (bind / bindAnim); calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf, setUpdateRate__Q23m3d6banm_cFf, hle_fn_800E78E0, querySomething__Q23m3d6fanm_cFv; fields + 96, + 1348, + 1520, + 1888, + 3708 (by use) */
 static void ebw_setAnim_96a0(GM_CTX) {
     I2_FN(0x80B696A0u);
     gptr sp = gm_frame_sp;
@@ -14398,7 +14398,7 @@ static void ebw_setAnim_96a0(GM_CTX) {
     R(4) = R(30) + 1540;
     R(5) = EBW_DATA_753C;
     R(6) = D_80377DC8;
-    BL(0x80B69728u, fn_800E78E0);
+    BL(0x80B69728u, hle_fn_800E78E0);
     R(12) = gm_u32(R(30) + 3708);
     R(3) = R(30) + 3708;
     R(6) = sp + 12;

@@ -357,24 +357,6 @@ static void rs_ctor(GM_CTX) {                                               /* d
     R(0) = 0;
     gm_set_u32(R(3), 0); gm_set_u16(R(3) + 4, 0); gm_set_u32(R(3) + 8, 0);
 }
-static void rs_dtor(GM_CTX) {                                               /* dRes_c::~dRes_c (self, flags) */
-    GM_FN(0x800DEF70); GM_NV_KEEP; GM_LR_KEEP;
-    uint32_t lr = ctx->lr;
-    int c = cmps(ctx, (int32_t)R(3), 0);
-    R(31) = R(4); R(30) = R(3);
-    if (c != 0) {
-        R(3) = gm_u32(R(3));
-        if (cmps(ctx, (int32_t)R(3), 0) != 0) {
-            R(4) = 0x800DE970u;                                              /* (info_c::~info_c) */
-            GM_CALLV(0x800DEFACu, F_DESTROY_NEW_ARR, 0);
-            R(0) = 0;
-            gm_set_u32(R(30), 0); gm_set_u16(R(30) + 4, 0);
-        }
-        if (cmps(ctx, (int32_t)R(31), 0) > 0) { R(3) = R(30); GM_CALLV(0x800DEFC8u, F_OP_DELETE, 0); }
-    }
-    R(3) = R(30);
-    R(0) = lr;
-}
 static void rs_init(GM_CTX) {                                               /* dRes_c::init(count, callback) */
     GM_FN(0x800DEFF0); GM_NV_KEEP; GM_LR_KEEP;
     uint32_t lr = ctx->lr;
@@ -399,31 +381,6 @@ static void in_ctor(GM_CTX) {
     gm_set_u16(R(3) + 32, 0);
     gm_set_u32(R(3) + 36, 0); gm_set_u32(R(3) + 40, 0); gm_set_u32(R(3) + 44, 0);
     gm_set_u32(R(3) + 48, 0); gm_set_u32(R(3) + 56, 0); gm_set_u32(R(3) + 60, 0);
-}
-/* ~info_c: wait (VIWaitForRetrace) for the DVD command, then cleanup */
-static void in_dtor(GM_CTX) {
-    GM_FN(0x800DE970); GM_NV_KEEP; GM_LR_KEEP;
-    uint32_t lr = ctx->lr;
-    int c = cmps(ctx, (int32_t)R(3), 0);
-    R(31) = R(4); R(30) = R(3);
-    if (c != 0) {
-        R(3) = gm_u32(R(3) + 36);
-        R(0) = gm_u8(R(3) + 8);
-        if (cmps(ctx, (int32_t)R(0), 0) == 0) {
-            for (;;) {
-                GM_CALLV(0x800DE9A8u, F_VI_WAIT, 0);
-                R(3) = gm_u32(R(30) + 36);
-                R(0) = gm_u8(R(3) + 8);
-                if (cmps(ctx, (int32_t)R(0), 0) != 0) break;
-                GM_LOOP();
-            }
-        }
-        R(3) = R(30);
-        GM_CALLV(0x800DE9C0u, F_INFO_CLEANUP, 0);
-        if (cmps(ctx, (int32_t)R(31), 0) > 0) { R(3) = R(30); GM_CALLV(0x800DE9D0u, F_OP_DELETE, 0); }
-    }
-    R(3) = R(30);
-    R(0) = lr;
 }
 /* the DVD command's results into the info (archive, binary, mount heap, size), then destroy it */
 static void in_take_cmd(GM_CTX, uint32_t self, uint32_t ra) {
@@ -692,22 +649,6 @@ static void rm_ctor(GM_CTX) {
     R(3) = R(31);
     R(0) = lr;
 }
-static void rm_dtor(GM_CTX) {
-    GM_FN(0x800DF6E0); GM_NV_KEEP; GM_LR_KEEP;
-    uint32_t lr = ctx->lr;
-    int c = cmps(ctx, (int32_t)R(3), 0);
-    R(31) = R(4); R(30) = R(3);
-    if (c != 0) {
-        R(0) = 0;
-        gm_set_u32(R(13) - SDA_RESMNG, 0);
-        R(4) = (uint32_t)-1;
-        R(3) = R(3) + 4;
-        GM_CALLV(0x800DF718u, 0x800DEF70u, 0);                               /* mRes.~dRes_c() */
-        if (cmps(ctx, (int32_t)R(31), 0) > 0) { R(3) = R(30); GM_CALLV(0x800DF728u, F_OP_DELETE, 0); }
-    }
-    R(3) = R(30);
-    R(0) = lr;
-}
 /* resCallback_c::execute(data, folderSig, path): a g3d file is checked, initialised and bound */
 static void rm_execute(GM_CTX) {
     GM_FN(0x800DF760); GM_NV_KEEP; GM_LR_KEEP;
@@ -775,16 +716,13 @@ E(DVD_FreeFile__FPvPc, 8) { rs_delete_res(GM_PASS); }                           
 E(_Z19RetrieveFileFromArcPvPcS0_, 8) { rs_get_res2(GM_PASS); }                     /* ::getRes(name, path) */
 E(DVD_GetFile__FPvPCcPCcPUi, 8) { rs_get_res3(GM_PASS); }                         /* ::getRes(name, path, &size) */
 E(fn_800DF270, 8)  { rs_get_res4(GM_PASS); }                                       /* ::getRes(..., &size, &compression) */
-GM_HLE(fn_800DF3A0)  { R(0) = R(3); R(3) = R(4); R(4) = R(0); GM_TAIL(F_MEMCPY, 0); } /* ::copyRes(from, to, size) */
 E(fn_800DF3B0, 8)  { if (cmps(ctx, (int32_t)R(6), 0) == 0) GM_TAIL(F_COPY_RES, 0); else GM_TAIL(F_CX_UNCOMP_LZ, 0); }
 E(RetrieveFileFromArcAlt, 8) { rs_get_silently2(GM_PASS); }                        /* ::getResSilently(name, path) */
 E(fn_800DF440, 8)  { rs_get_silently3(GM_PASS); }                                  /* ::getResSilently(name, path, &size) */
 E(EnsureAllArcsAreLoaded, 8) { rs_sync_all(GM_PASS); }                             /* ::syncAllRes */
 E(fn_800DEF50, 12) { rs_ctor(GM_PASS); }                                         /* dRes_c::dRes_c */
-GM_HLE(fn_800DEF70) { rs_dtor(GM_PASS); }                                         /* dRes_c::~dRes_c */
 E(fn_800DEFF0, 12) { rs_init(GM_PASS); }                                         /* dRes_c::init */
 E(fn_800DE940, 64) { in_ctor(GM_PASS); }                                         /* info_c::info_c */
-GM_HLE(fn_800DE970) { in_dtor(GM_PASS); }                                         /* info_c::~info_c */
 E(fn_800DE9F0, 64) { in_cleanup(GM_PASS); }                                      /* info_c::cleanup */
 E(fn_800DEAD0, 64) { in_set(GM_PASS); }                                          /* info_c::set */
 E(fn_800DEBA0, 64) { in_set_res(GM_PASS); }                                      /* info_c::setRes */
@@ -792,7 +730,6 @@ E(fn_800DEDB0, 64) { in_load_res(GM_PASS); }                                    
 E(fn_800DECE0, 20) { sc_callback(GM_PASS); }                                     /* searchCallback_c::callback */
 E(fn_800DEDA0, 20) { GM_TAIL(0x800DECE0u, 0); }                                  /* ... the static one */
 E(fn_800DF680, 20) { rm_ctor(GM_PASS); }                                         /* dResMng_c::dResMng_c */
-GM_HLE(fn_800DF6E0) { rm_dtor(GM_PASS); }                                         /* dResMng_c::~dResMng_c */
 E(fn_800DF750, 4)  { }                                                           /* resCallback_c::init */
 E(fn_800DF760, 4)  { rm_execute(GM_PASS); }                                      /* resCallback_c::execute */
 E(fn_800DF7D0, 4)  { rm_set_res_list(GM_PASS); }                                 /* dResMng_c::setRes(path, names, n, heap) */

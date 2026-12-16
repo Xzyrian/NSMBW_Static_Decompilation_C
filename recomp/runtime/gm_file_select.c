@@ -5261,7 +5261,7 @@ static void eo_initializeState_PressButtonExitAnimeEndWait(GM_CTX) {
     R(5) = 0;
     BL(0x8078235Cu, hle_enableNonLoopAnim__Q23m2d13EmbedLayout_cFib);
     R(3) = 0;
-    BL(0x80782364u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80782364u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
 }
 
 /* 0x80782380: dEventOpeningTitle_c::executeState_PressButtonExitAnimeEndWait (its StateID's, sinit) */
@@ -11860,7 +11860,7 @@ static void go_finalizeState_ExitAnimeEndWait(GM_CTX) {
             R(4) = R(22);
             R(5) = R(24);
             R(6) = 0;
-            BL(0x80788FE0u, fn_800CE260_entry_800CE2C0);
+            BL(0x80788FE0u, hle_fn_800CE260_entry);
             NV_R(24, R(24) + 1);
             gm_set_u8(R(20) + 0, (uint8_t)R(3));
             cr_cmp_s(ctx, 0, (int32_t)R(24), 42);
@@ -11877,7 +11877,7 @@ static void go_finalizeState_ExitAnimeEndWait(GM_CTX) {
     R(4) = 2;
     R(5) = 3;
     R(6) = 1;
-    BL(0x80789018u, fn_800CE260_entry_800CE2C0);
+    BL(0x80789018u, hle_fn_800CE260_entry);
     R(4) = 0x80350000u;
     NV_R(30, R(4) + 20064);
     NV_R(22, gm_u32(PY_PLAYER_TYPE));

@@ -10047,7 +10047,7 @@ static void oc_executeState_YesNoWindowSelectWait(GM_CTX) {
         R(4) = 8;
         NV_R(31, gm_u32(GAMEKEY_P));
         R(3) = gm_u32(R(31) + 4);
-        BL(0x807A320Cu, fn_800B63A0);
+        BL(0x807A320Cu, hle_fn_800B63A0);
         if (CMPS(R(3), 0) != 0) {
             R(3) = gm_u32(R(30) + 172);
             R(0) = 1;
@@ -10055,7 +10055,7 @@ static void oc_executeState_YesNoWindowSelectWait(GM_CTX) {
         } else {
             R(3) = gm_u32(R(31) + 4);
             R(4) = 4;
-            BL(0x807A3230u, fn_800B63A0);
+            BL(0x807A3230u, hle_fn_800B63A0);
             if (CMPS(R(3), 0) != 0) {
                 R(3) = gm_u32(R(30) + 172);
                 R(0) = 0;
@@ -10182,7 +10182,7 @@ static void oc_executeState_ClearConfirmationSelectWait(GM_CTX) {
     R(4) = 8;
     NV_R(31, gm_u32(GAMEKEY_P));
     R(3) = gm_u32(R(31) + 4);
-    BL(0x807A33FCu, fn_800B63A0);
+    BL(0x807A33FCu, hle_fn_800B63A0);
     if (CMPS(R(3), 0) != 0) {
         R(3) = gm_u32(R(30) + 172);
         R(0) = 1;
@@ -10191,7 +10191,7 @@ static void oc_executeState_ClearConfirmationSelectWait(GM_CTX) {
     }
     R(3) = gm_u32(R(31) + 4);
     R(4) = 4;
-    BL(0x807A3420u, fn_800B63A0);
+    BL(0x807A3420u, hle_fn_800B63A0);
     if (CMPS(R(3), 0) != 0) {
         R(3) = gm_u32(R(30) + 172);
         R(0) = 0;

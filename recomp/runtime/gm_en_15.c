@@ -5743,7 +5743,7 @@ static void rr_create(GM_CTX) {
     R(4) = gm_u8(R(4) + 4622);
     LFS(1, R(28) + AC_POS_X);
     LFS(2, R(28) + AC_POS_Y);
-    BL(0x80A928C4u, RestoreObjectState_800B0FD0);
+    BL(0x80A928C4u, hle_RestoreObjectState);
     R(0) = R(3) & 0xFFFFu;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -6239,7 +6239,7 @@ static void rr_finalizeState_Wait(GM_CTX) {
     R(4) = gm_u8(R(4) + 4622);
     LFS(1, R(31) + AC_POS_X);
     LFS(2, R(31) + AC_POS_Y);
-    BL(0x80A93158u, StoreObjectState_800B1100);
+    BL(0x80A93158u, hle_StoreObjectState);
     R(0) = gm_u8(R(31) + 853);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -7105,7 +7105,7 @@ static void rc_f3EE0(GM_CTX) {
             }
             R(3) = 0x80430000u;
             R(3) = gm_u32(D_80429FB0);
-            BL(0x80A940A4u, OneofManySoundPlayers_800CE8C0);
+            BL(0x80A940A4u, hle_OneofManySoundPlayers);
             R(4) = 0x80430000u;
             R(3) = sp + 16;
             NV_R(28, gm_u32(D_80429D60));
@@ -12860,7 +12860,7 @@ static void rb_create(GM_CTX) {
     R(4) = gm_u32(D_8042A1C8);
     R(3) = gm_u32(D_80429F30);
     R(4) = gm_u8(R(4) + 4622);
-    BL(0x80A9A5E0u, RestoreObjectState_800B0FD0);
+    BL(0x80A9A5E0u, hle_RestoreObjectState);
     R(0) = R(3) & 0xFFFFu;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -13440,7 +13440,7 @@ static void rb_fAEE0(GM_CTX) {
         R(4) = gm_u32(D_8042A1C8);
         R(3) = gm_u32(D_80429F30);
         R(4) = gm_u8(R(4) + 4622);
-        BL(0x80A9AF7Cu, StoreObjectState_800B1100);
+        BL(0x80A9AF7Cu, hle_StoreObjectState);
         R(3) = R(31);
         BL(0x80A9AF84u, hle_fn_3_F7F60);
     }

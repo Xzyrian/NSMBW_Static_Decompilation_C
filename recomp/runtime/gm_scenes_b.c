@@ -1195,7 +1195,7 @@ static void st_ctor(GM_CTX) {
     gm_set_u32(WATERENTRYMNG_P, R(29));
     BL(0x80924B10u, fn_80092300);
     R(3) = R(31) + 3946;
-    BL(0x80924B18u, fn_800E74C0);
+    BL(0x80924B18u, hle_fn_800E74C0);
     R(3) = 0x80430000u;
     R(0) = R(31) + 3948;
     gm_set_u32(D_80429E18, R(0));
@@ -1242,7 +1242,7 @@ static void st_exitTo(GM_CTX) {
     R(0) = gm_u32(D_80429010);
     if (CMPS(R(0), 6) != 0) {
         R(3) = R(0);
-        BL(0x80924C00u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x80924C00u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(0) = 6;
         gm_set_u32(R(30) - 28656, R(0));
         return;
@@ -1269,23 +1269,23 @@ static void st_exitTo(GM_CTX) {
                     if (CMPU(R(5), 0x25u) != 0) {
                         if (CMPS(R(6), 4) == 0) {
                             R(3) = 1;
-                            BL(0x80924C84u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                            BL(0x80924C84u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                             return;
                         }
                         R(3) = 4;
-                        BL(0x80924C90u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                        BL(0x80924C90u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                         return;
                     }
                 }
                 R(3) = 2;
-                BL(0x80924C70u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x80924C70u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 return;
             }
         }
     }
     if (!skip_2) {
         R(3) = 1;
-        BL(0x80924C38u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x80924C38u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         return;
     }
     R(0) = gm_u8(R(3) + 4622);
@@ -1324,7 +1324,7 @@ static void st_exitTo(GM_CTX) {
             }
             if (!skip_3) {
                 R(3) = 2;
-                BL(0x80924D0Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+                BL(0x80924D0Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
                 return;
             }
         }
@@ -1333,7 +1333,7 @@ static void st_exitTo(GM_CTX) {
     R(0) = gm_u32(DSCSTAGE_C_M_MINIGAME);
     if (CMPS(R(0), 0) != 0) {
         R(3) = 4;
-        BL(0x80924D28u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x80924D28u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         return;
     }
     R(0) = gm_u8(R(31) + 4622);
@@ -1351,14 +1351,14 @@ static void st_exitTo(GM_CTX) {
     if (CMPU(R(0), 0x2u) >= 0) {
         if (CMPU(R(0), 0x6u) <= 0) {
             R(3) = 5;
-            BL(0x80924DA0u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+            BL(0x80924DA0u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
             return;
         }
     }
     if (CMPU(R(0), 0xEu) >= 0) {
         if (CMPU(R(0), 0x13u) <= 0) {
             R(3) = 5;
-            BL(0x80924DA0u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+            BL(0x80924DA0u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
             return;
         }
     }
@@ -1367,12 +1367,12 @@ static void st_exitTo(GM_CTX) {
         R(0) = gm_u8(DSCSTAGE_C_M_KOOPAJRESCA);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 3;
-            BL(0x80924DACu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+            BL(0x80924DACu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
             return;
         }
     }
     R(3) = 5;
-    BL(0x80924DA0u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x80924DA0u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
 }
 
 /* 0x80924DD0: dScStage_c::create (vtable 0x8098DC58 + 0x8) */
@@ -1490,7 +1490,7 @@ static void st_24e70(GM_CTX) {
         R(0) = gm_u32(R(31) - 24536);
         R(3) = R(0) + R(30);
         R(3) = gm_u32(R(3) + 4);
-        BL(0x80924FBCu, fn_800DC9A0);
+        BL(0x80924FBCu, hle_fn_800DC9A0);
         NV_R(29, R(29) + 1);
         NV_R(30, R(30) + 4);
         if (CMPS(R(29), 4) >= 0) break;
@@ -1942,7 +1942,7 @@ static void st_255c0(GM_CTX) {
                     R(4) = R(31);
                     R(5) = R(28);
                     R(6) = gm_u8(R(6) + 896);
-                    BL(0x809256ACu, fn_800CE260_entry_800CE2C0);
+                    BL(0x809256ACu, hle_fn_800CE260_entry);
                     R(4) = R(3) & 0xFFu;
                     R(0) = R(3);
                     if (CMPU(R(4), 0x8u) < 0) {
@@ -2259,7 +2259,7 @@ static void st_initStage(GM_CTX) {
             R(0) = gm_u32(R(27) - 24536);
             R(3) = R(0) + R(28);
             R(3) = gm_u32(R(3) + 4);
-            BL(0x80925BC0u, fn_800DC990);
+            BL(0x80925BC0u, hle_fn_800DC990);
             NV_R(29, R(29) + 1);
             NV_R(28, R(28) + 4);
             if (CMPS(R(29), 4) >= 0) break;
@@ -2273,7 +2273,7 @@ static void st_initStage(GM_CTX) {
             R(0) = gm_u32(R(27) - 24536);
             R(3) = R(0) + R(28);
             R(3) = gm_u32(R(3) + 4);
-            BL(0x80925BF0u, fn_800DC9A0);
+            BL(0x80925BF0u, hle_fn_800DC9A0);
             NV_R(29, R(29) + 1);
             NV_R(28, R(28) + 4);
             if (CMPS(R(29), 4) >= 0) break;
@@ -2364,7 +2364,7 @@ static void st_initStage(GM_CTX) {
     }
     R(4) = 0x80430000u;
     gm_set_u32(D_8042A1D0, R(3));
-    BL(0x80925D30u, fn_800B0EA0);
+    BL(0x80925D30u, hle_fn_800B0EA0);
     R(3) = 152;
     BL(0x80925D38u, __nw__FUl_802B9210);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -2466,7 +2466,7 @@ static void st_createActors(GM_CTX) {
     R(3) = gm_u32(DSCSTAGE_C_M_LOOPTYPE);
     BL(0x80925ECCu, hle_fn_80064B10);
     R(3) = gm_u32(R(31) - 24056);
-    BL(0x80925ED4u, fn_800D9B30);
+    BL(0x80925ED4u, hle_fn_800D9B30);
     R(3) = gm_u32(R(31) - 24056);
     BL(0x80925EDCu, hle_fn_80072D00);
     BL(0x80925EE0u, hle_fn_8008C480);
@@ -2488,7 +2488,7 @@ static void st_createActors(GM_CTX) {
     BL(0x80925F20u, hle__Z20CreateParentedObjectsPvic);
     gm_set_u32(R(29) + 4576, R(3));
     BL(0x80925F28u, hle_fn_8005ECB0);
-    BL(0x80925F2Cu, fn_800CD1A0);
+    BL(0x80925F2Cu, hle_fn_800CD1A0);
     R(4) = R(29);
     R(3) = 18;
     R(5) = 0;
@@ -2896,7 +2896,7 @@ static void st_dtor(GM_CTX) {
         }
         R(4) = -1;
         R(3) = R(3) + 3946;
-        BL(0x809265D4u, fn_800E74D0);
+        BL(0x809265D4u, hle_fn_800E74D0);
         R(3) = R(30) + 3944;
         R(4) = -1;
         BL(0x809265E0u, fn_80092310);
@@ -3941,7 +3941,7 @@ static void sw_create(GM_CTX) {
     R(3) = rotl32(R(7), 24) & 0xFu;
     gm_set_u8(DSCWMAP_C_M_SCENENO, (uint8_t)R(6));
     gm_set_u32(DINFO_C_MGAMEFLAG, R(0));
-    BL(0x8092761Cu, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+    BL(0x8092761Cu, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 0x80430000u;
     R(4) = 0x80430000u;
     R(3) = gm_u8(R(3) - 28603);
@@ -3990,7 +3990,7 @@ static void sw_create(GM_CTX) {
         R(0) = gm_u32(R(29) - 24536);
         R(3) = R(0) + R(28);
         R(3) = gm_u32(R(3) + 4);
-        BL(0x809276DCu, fn_800DC990);
+        BL(0x809276DCu, hle_fn_800DC990);
         NV_R(27, R(27) + 1);
         NV_R(28, R(28) + 4);
         if (CMPS(R(27), 4) >= 0) break;
@@ -6715,7 +6715,7 @@ static void ws_executeState_DecisionAnimeEndWait(GM_CTX) {
         gm_set_u32(R(3) + 668, R(0));
     } else {
         R(3) = 4;
-        BL(0x8092A3A4u, setFader__8dFader_cFQ28dFader_c12fader_type_e_800B0DB0);
+        BL(0x8092A3A4u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
         R(0) = gm_u32(R(31) + 636);
         R(4) = 0;
         R(5) = 0;
