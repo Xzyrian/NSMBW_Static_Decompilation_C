@@ -979,12 +979,14 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
 }
 uint64_t g_perf_sync_ns;                           /* sync time (counted as draws; enclosing timers leave it out) */
 uint32_t g_perf_syncs;
+static void gpu_frame_begin(void);
 static void gl_flush(void) {
     gl_batch_close();
     if (!nqb) { bvlen = 0; bilen = 0; bvcount = 0; npd = 0; pd_verts = 0; arena_reset(); return; }
     uint64_t t0 = rt_now_ns();
     run_pdraws();                                 /* the queued vertex work, on every core */
     uint64_t t1 = rt_now_ns();
+    if (g_perf_on) gpu_frame_begin();
     extern uint64_t g_perf_xform_ns; g_perf_xform_ns += t1 - t0;
     /* one upload of the vertices and one of the indices (ring buffers, orphaned when full) */
     if (gl_vbo_off + bvlen > gl_vbo_size) { glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW); gl_vbo_off = 0; }
@@ -1517,8 +1519,9 @@ static void gl_set_scale(int s) {
     rt_log("gl", "internal resolution %dx%d (%dx)", SW, SH, gl_scale);
 }
 
-/* the GPU's time for each frame (perf_log): a timer query around everything between two presents,
-   read once it is known (GPU_FRAMES later at most; not waited for) */
+/* the GPU's time for each frame (perf_log): a timer query from the frame's first draws to its
+   present (begun right after the last present it would count the GPU's idle time too), read once it
+   is known (GPU_FRAMES later at most; not waited for) */
 #define GPU_FRAMES 8
 #define GL_TIME_ELAPSED_ 0x88BFu
 #define GL_QUERY_RESULT_ 0x8866u
@@ -1530,7 +1533,7 @@ static struct {
     void (GLAPIENTRY *get)(GLuint, GLenum, GLuint *), (GLAPIENTRY *get64)(GLuint, GLenum, uint64_t *);
 } gpu;
 static void gpu_frame_begin(void) {
-    if (!g_perf_on || gpu.state < 0) return;
+    if (gpu.running || gpu.state < 0) return;
     if (!gpu.state) {
         *(void **)&gpu.gen = plat_gl_proc("glGenQueries"); *(void **)&gpu.begin = plat_gl_proc("glBeginQuery"); *(void **)&gpu.end = plat_gl_proc("glEndQuery");
         *(void **)&gpu.get = plat_gl_proc("glGetQueryObjectuiv"); *(void **)&gpu.get64 = plat_gl_proc("glGetQueryObjectui64v");
@@ -1543,7 +1546,7 @@ static void gpu_frame_begin(void) {
         uint64_t ns = 0; gpu.get64(gpu.q[gpu.r % GPU_FRAMES], GL_QUERY_RESULT_, &ns); perf_gpu(gpu.frame[gpu.r % GPU_FRAMES], ns); gpu.r++;
     }
     if (gpu.w - gpu.r >= GPU_FRAMES) return;        /* (the GPU is that far behind: this frame isn't timed) */
-    gpu.begin(GL_TIME_ELAPSED_, gpu.q[gpu.w % GPU_FRAMES]); gpu.frame[gpu.w % GPU_FRAMES] = perf_frames(PERF_RENDER) + 2; gpu.running = 1;   /* (the frame being shown isn't counted yet) */
+    gpu.begin(GL_TIME_ELAPSED_, gpu.q[gpu.w % GPU_FRAMES]); gpu.frame[gpu.w % GPU_FRAMES] = perf_frames(PERF_RENDER) + 1; gpu.running = 1;
 }
 static void gpu_frame_end(void) { if (gpu.running) { gpu.end(GL_TIME_ELAPSED_); gpu.running = 0; gpu.w++; } }
 
@@ -1563,6 +1566,5 @@ static int gl_present(int sx, int sy, int w, int h) {
     }
     gpu_frame_end();
     if (g_gxt_on) swap_waits = 1; else plat_gl_present_end();   /* (gx_render_swap) */
-    gpu_frame_begin();
     return 1;
 }
