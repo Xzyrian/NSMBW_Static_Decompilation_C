@@ -87,9 +87,9 @@ no loading ahead), RT_THREADS=1, RT_GXTHREAD=0.
 - **Online:** two copies, ~120 ms round trip with jitter, ~10 rollbacks per 600 fields: 50 state checks, 0 differ
   (34 / 0 on the final code); a forced desync caught at 3120, the game sent again, in sync after it. The client's
   own input was light; a busy two-player session was not tried.
-- **Input delay** (RT_KEY_SIM, 150 presses, the same seed, before items 3, 4): key -> game 11.0 -> 9.4 ms; the game reads
+- **Input delay** (RT_KEY_SIM, 150 presses, the same seed, final code): key -> game 11.0 -> 9.5 ms; the game reads
   its pads 0.8 ms into the field, not 2.9 (it used to wait there for item 1). From the buttons being handed over to
-  the frame being shown 17.1 -> 16.8 ms. Missed presses the same in both (6 of 134: the title and menus).
+  the frame being shown 17.1 -> 16.9 ms. Missed presses the same in both (6 of 134: the title and menus).
 - The whole Windows program compiles and links (zig, x86_64-windows-gnu). It has not been run.
 
 ## Shared files
@@ -120,6 +120,6 @@ changed (fifo_look, hw_due): both sides of an online game need the same build, a
 command to be handed to the render thread, nor for the window's swap; the vertex buffers are reused instead of
 re-created every few frames; known shaders are loaded in idle time instead of by the frame that needs them. Measured
 on Linux in six scenarios: frames over 20 ms from 1-6 % to 0.05 % or less, the game thread's CPU time -15 to -26 %,
-the render thread's -42 to -48 %, key to game 11.0 -> 9.4 ms. New: `perf_log = 1` (a line per frame, and what
+the render thread's -42 to -48 %, key to game 11.0 -> 9.5 ms. New: `perf_log = 1` (a line per frame, and what
 happened in the slow ones), tools/frame_perf.py; the profiler covers all threads and no longer samples in step
 with the game's own timers (its old top list was wrong). HANDOFF_perf.md.
