@@ -2,6 +2,7 @@
  * Partition-space layout: boot.bin @0, bi2.bin @0x440, apploader @0x2440, main.dol and
  * fst.bin at the offsets in boot.bin, and every FST file at its FST offset (<<2 on Wii). */
 #include "rt.h"
+#include "rt_perf.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 typedef struct { uint64_t off; uint32_t size; char path[512]; FILE *fp; uint8_t *volatile mem; int stream; } disc_file;
@@ -163,6 +164,6 @@ int disc_read(uint64_t off, uint32_t dst, uint32_t len) {
         done += chunk;
     }
     LOG("disc", "read %08llX +%X -> %08X", (unsigned long long)off, len, dst);
-    g_disc_ns += rt_now_ns() - t0;
+    g_disc_ns += rt_now_ns() - t0; perf_span_done(PS_FILE, t0, "disc read");
     return 0;
 }

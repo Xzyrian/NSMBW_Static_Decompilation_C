@@ -6,6 +6,25 @@ without re-deriving it.
 
 ---
 
+## 2026-12-17 - Claude: feature/perf merged - steadier, cheaper frames
+
+- **feature/perf** (HANDOFF_perf.md), as drafted:
+
+  **Steadier and cheaper frames (feature/perf).** The game no longer waits ~3 ms a frame for its own "draw done"
+  command to be handed to the render thread, nor for the window's swap; the vertex buffers are reused instead of
+  re-created every few frames; known shaders are loaded in idle time instead of by the frame that needs them. Measured
+  on Linux in six scenarios: frames over 20 ms from 1-6 % to 0.05 % or less, the game thread's CPU time -15 to -26 %,
+  the render thread's -42 to -48 %, key to game 11.0 -> 9.5 ms. New: `perf_log = 1` (a line per frame, and what
+  happened in the slow ones), tools/frame_perf.py; the profiler covers all threads and no longer samples in step
+  with the game's own timers (its old top list was wrong). HANDOFF_perf.md.
+
+  Checked: the user's PC (job perf-1, at the branch's last code commit) identical to the Windows
+  baselines on qs, s1, d, goal, roy and tower; on the merged tree, the tower's native run identical
+  to the previous build's over 9,000 fields. Not yet run on Windows with a real GPU: the user's
+  numbers (perf_log = 1) are the open item.
+
+---
+
 ## 2026-12-16 - Claude: stage 6 - the last two main-program rows (dol-koopalings, dol-level-mech) merged: the game's own code is native
 
 687 more natives. By functions the game is now 92.3% native (90.5% before), the main program 81.5%

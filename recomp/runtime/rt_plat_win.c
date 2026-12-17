@@ -1,6 +1,8 @@
 /* rt_plat_win.c - Windows platform: Win32 window (GDI blit), fibers, keyboard. */
 #include "rt.h"
 #include "rt_gx.h"
+#include "rt_perf.h"
+#include "rt_threads.h"
 #include <windows.h>
 
 /* Laptops with two GPUs (Intel/AMD integrated + NVIDIA/AMD dedicated) run programs on the weak
@@ -92,7 +94,9 @@ static LRESULT CALLBACK raw_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     return DefWindowProcA(h, msg, wp, lp);            /* (WM_INPUT too: it frees the report) */
 }
+void plat_prof_thread(const char *name);
 static DWORD WINAPI raw_thread(LPVOID unused) {
+    plat_prof_thread("keyboard");
     (void)unused;
     plat_thread_urgent();
     WNDCLASSA wc = {0};
@@ -167,8 +171,9 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 
 
 /* ------------------------------------------------------------------ sampling profiler
- * A helper thread samples the game thread ~1000x per second (suspend, read RIP, resume) and
- * counts where it is: the innermost frame inside nsmbw.exe (frames in Windows / driver DLLs are
+ * A helper thread samples the game thread, the render thread, the audio thread and the input
+ * threads (each on its own: plat_prof_thread) several hundred times a second (suspend, read RIP,
+ * resume) and counts where each is: the innermost frame inside nsmbw.exe (frames in Windows / driver DLLs are
  * unwound and counted at their caller in the exe) plus its caller. Written to nsmbw_profile.txt
  * every 20 s and at exit. On with "profile = 1" in settings.ini (or NSMBW_PROFILE=1).
  *
@@ -179,6 +184,11 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
  * for all frames and separately for SLOW frames only: the samples of each game frame (between
  * two GXCopyDisp) are held back until the frame ends and also counted in the slow table when it
  * took over PROF_SLOW_NS. Then the raw "count leaf caller in_dll" lines as before.
+ * The samples are taken at random moments. Until 0.1.108 the sampler slept 1 ms at a time, and
+ * Windows wakes everything that waits for a timer at the same tick: it looked right when the game
+ * thread had just woken too, so what runs then (the remotes, audio, the clock) counted several
+ * times over and the idle time far too little (84 % idle measured on the clock, 58 % in the profile).
+ * Each slow frame is also listed on its own, with what the game thread ran in it.
  * The sampler thread runs at time-critical priority: descheduled while the game thread is
  * suspended, it would stall the game for a scheduler slice (~15 ms) - a hitch of its own. */
 #define PROF_N 65536
@@ -186,9 +196,19 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 #define PROF_FRAME_MAX 1024                        /* samples held per frame (1 s at 1 kHz) */
 #define PROF_TOP 60                                /* functions listed per table */
 typedef struct { uint32_t leaf, caller; uint32_t ext, count; } prof_ent;
-static prof_ent prof[PROF_N], prof_slow[PROF_N]; static volatile LONG prof_lock;
-static uint64_t prof_samples, prof_lost, prof_unwind_off, prof_slow_samples, prof_slow_frames, prof_frames;
-static HANDLE prof_target; static uintptr_t img_base, img_end;
+#define PROF_THREADS_MAX 8
+#define PROF_TICK_NS 1000000ull                    /* Windows' timer tick at timeBeginPeriod(1): the random part of a pause covers it */
+#define PROF_LIST_MAX 300                          /* slow frames listed */
+#define PROF_LIST_TOP 8                            /* ... with this many functions each */
+typedef struct {                                   /* a sampled thread */
+    const char *name; HANDLE h; NT_TIB *tib;       /* (its TEB: the stack's bounds) */
+    prof_ent *all, *slow; uint64_t samples, slow_samples, lost, unwind_off;
+    prof_ent held[PROF_FRAME_MAX]; int nheld;      /* this frame's samples */
+} prof_thr;
+static prof_thr *prof_t[PROF_THREADS_MAX]; static volatile LONG prof_nt;   /* [0]: the game thread */
+static volatile LONG prof_lock;
+static uint64_t prof_slow_frames, prof_frames;
+static int prof_on; static uintptr_t img_base, img_end;
 static int in_image(DWORD64 a) { return a >= img_base && a < img_end; }
 /* clang (-march=x86_64_v3) ends its frame-pointer functions with "pop rbp; vzeroupper; ret" (or
    jmp, a tail call): 12,257 of them in 0.1.102. Windows' unwinder knows an epilogue only as pops
@@ -228,30 +248,29 @@ static int prof_at_return(DWORD64 rip, DWORD64 ib, const RUNTIME_FUNCTION *rf) {
 #define UNWIND_FRAME_REG_MASK   0x0F
 #define RUNTIME_FUNCTION_INDIRECT 1               /* UnwindData pointing to another entry, not to UNWIND_INFO */
 #define PROF_STACK_SLACK        8                  /* a read at rsp needs 8 bytes below the top */
-static NT_TIB *prof_tib;                           /* the game thread's TEB (set on that thread) */
-static int prof_on_stack(DWORD64 a) {
-    DWORD64 lo = (DWORD64)prof_tib->StackLimit, hi = (DWORD64)prof_tib->StackBase;
+static int prof_on_stack(const NT_TIB *tib, DWORD64 a) {
+    DWORD64 lo = (DWORD64)tib->StackLimit, hi = (DWORD64)tib->StackBase;
     return a >= lo && a + PROF_STACK_SLACK <= hi;
 }
-static int prof_can_unwind(const CONTEXT *c, DWORD64 ib, const RUNTIME_FUNCTION *rf) {
-    if (!prof_on_stack(c->Rsp)) return 0;
+static int prof_can_unwind(const NT_TIB *tib, const CONTEXT *c, DWORD64 ib, const RUNTIME_FUNCTION *rf) {
+    if (!prof_on_stack(tib, c->Rsp)) return 0;
     if (!rf || (rf->UnwindData & RUNTIME_FUNCTION_INDIRECT)) return 1;
     const uint8_t *ui = (const uint8_t *)(ib + rf->UnwindData);
     unsigned reg = ui[UNWIND_INFO_FRAME] & UNWIND_FRAME_REG_MASK;
     if (reg && c->Rip - (ib + rf->BeginAddress) >= ui[UNWIND_INFO_PROLOG_SIZE]) {
         const DWORD64 *gpr = &c->Rax;              /* CONTEXT: Rax Rcx Rdx Rbx Rsp Rbp Rsi Rdi R8..R15, the x64 register numbers */
-        if (!prof_on_stack(gpr[reg])) return 0;
+        if (!prof_on_stack(tib, gpr[reg])) return 0;
     }
     return 1;
 }
-static void prof_add(prof_ent *t, uint32_t leaf, uint32_t caller, uint32_t ext) {
+static int prof_add(prof_ent *t, uint32_t leaf, uint32_t caller, uint32_t ext) {     /* 0: no room */
     uint32_t h = (leaf * 2654435761u) ^ (caller * 40503u) ^ ext;
     for (int k = 0; k < 64; k++) {
         prof_ent *e = &t[(h + k) & (PROF_N - 1)];
-        if (e->count && e->leaf == leaf && e->caller == caller && e->ext == ext) { e->count++; return; }
-        if (!e->count) { e->leaf = leaf; e->caller = caller; e->ext = ext; e->count = 1; return; }
+        if (e->count && e->leaf == leaf && e->caller == caller && e->ext == ext) { e->count++; return 1; }
+        if (!e->count) { e->leaf = leaf; e->caller = caller; e->ext = ext; e->count = 1; return 1; }
     }
-    prof_lost++;
+    return 0;
 }
 /* a name for the function containing image offset rva (buf), and its start */
 typedef struct { const void *fn; const char *name; } prof_known;
@@ -308,93 +327,133 @@ static uint32_t prof_func(uint32_t rva, char *buf, size_t n) {
 }
 typedef struct { uint32_t start; uint32_t self, dll; char name[96]; } prof_fn;
 static int prof_fn_cmp(const void *a, const void *b) { const prof_fn *x = a, *y = b; return (y->self > x->self) - (y->self < x->self); }
-static void prof_table(FILE *f, const prof_ent *t, uint64_t total, const char *title) {
-    static prof_fn fns[8192]; int nf = 0;
-    for (int i = 0; i < PROF_N; i++) if (t[i].count) {
+static int prof_sum(const prof_ent *t, int n, prof_fn *fns, int max) {   /* samples -> functions, the most first */
+    int nf = 0;
+    for (int i = 0; i < n; i++) if (t[i].count) {
         char nm[96]; uint32_t st = prof_func(t[i].leaf, nm, sizeof nm);
         int j; for (j = 0; j < nf && !(fns[j].start == st && !strcmp(fns[j].name, nm)); j++) {}
-        if (j == nf) { if (nf == (int)(sizeof fns / sizeof *fns)) continue; fns[nf].start = st; fns[nf].self = fns[nf].dll = 0; snprintf(fns[nf].name, sizeof fns[nf].name, "%s", nm); nf++; }
+        if (j == nf) { if (nf == max) continue; fns[nf].start = st; fns[nf].self = fns[nf].dll = 0; snprintf(fns[nf].name, sizeof fns[nf].name, "%s", nm); nf++; }
         fns[j].self += t[i].count; if (t[i].ext) fns[j].dll += t[i].count;
     }
     qsort(fns, (size_t)nf, sizeof *fns, prof_fn_cmp);
-    fprintf(f, "#\n# %s: %llu samples\n#   share  samples (in Windows/driver calls)  function\n", title, (unsigned long long)total);
+    return nf;
+}
+static void prof_table(FILE *f, const char *thread, const prof_ent *t, uint64_t total, const char *title) {
+    static prof_fn fns[8192]; int nf = prof_sum(t, PROF_N, fns, (int)(sizeof fns / sizeof *fns));
+    fprintf(f, "#\n# %s thread, %s: %llu samples\n#   share  samples (in Windows/driver calls)  function\n", thread, title, (unsigned long long)total);
     for (int i = 0; i < nf && i < PROF_TOP; i++)
         fprintf(f, "# %6.2f%% %7u (%u)  %s\n", total ? 100.0 * fns[i].self / (double)total : 0.0, fns[i].self, fns[i].dll, fns[i].name);
 }
+static char *prof_list; static size_t prof_list_len; static int prof_listed;   /* the slow frames one by one (text) */
 static void prof_write(void) {
     char p[1200]; snprintf(p, sizeof p, "%s/nsmbw_profile.txt", g_root);
     FILE *f = fopen(p, "w"); if (!f) return;
     while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
-    fprintf(f, "# nsmbw %s profile of the game thread, ~1000 samples a second\n", rt_version());
-    fprintf(f, "# samples %llu lost %llu (callers not followed: %llu, registers off the stack) | frames %llu, slow (over %llu ms) %llu with %llu samples\n", (unsigned long long)prof_samples, (unsigned long long)prof_lost, (unsigned long long)prof_unwind_off,
-            (unsigned long long)prof_frames, (unsigned long long)(PROF_SLOW_NS / 1000000), (unsigned long long)prof_slow_frames, (unsigned long long)prof_slow_samples);
-    prof_table(f, prof, prof_samples, "all frames, by function (time in a Windows or driver call counts at the function that made it)");
-    prof_table(f, prof_slow, prof_slow_samples, "SLOW frames only, by function");
-    fprintf(f, "#\n# raw | columns: count leaf_offset caller_offset in_windows_dll\n");
-    for (int i = 0; i < PROF_N; i++) if (prof[i].count >= 2) fprintf(f, "%u %X %X %u\n", prof[i].count, prof[i].leaf, prof[i].caller, prof[i].ext);
+    int nt = (int)prof_nt;
+    fprintf(f, "# nsmbw %s profile, samples at random moments, %d threads\n", rt_version(), nt);
+    fprintf(f, "# frames %llu, slow (over %llu ms) %llu\n", (unsigned long long)prof_frames, (unsigned long long)(PROF_SLOW_NS / 1000000), (unsigned long long)prof_slow_frames);
+    for (int k = 0; k < nt; k++) { const prof_thr *t = prof_t[k];
+        fprintf(f, "# %s thread: samples %llu lost %llu (callers not followed: %llu, registers off the stack), %llu in slow frames\n", t->name,
+                (unsigned long long)t->samples, (unsigned long long)t->lost, (unsigned long long)t->unwind_off, (unsigned long long)t->slow_samples); }
+    for (int k = 0; k < nt; k++) { const prof_thr *t = prof_t[k];
+        prof_table(f, t->name, t->all, t->samples, "all frames, by function (time in a Windows or driver call counts at the function that made it)");
+        if (t->slow_samples) prof_table(f, t->name, t->slow, t->slow_samples, "SLOW frames only, by function"); }
+    if (prof_list_len) { fprintf(f, "#\n# the slow frames one by one (the first %d): the game thread's samples in each\n", PROF_LIST_MAX); fwrite(prof_list, 1, prof_list_len, f); }
+    for (int k = 0; k < nt; k++) {
+        fprintf(f, "#\n# raw, %s thread | columns: count leaf_offset caller_offset in_windows_dll\n", prof_t[k]->name);
+        for (int i = 0; i < PROF_N; i++) { const prof_ent *e = &prof_t[k]->all[i]; if (e->count >= 2) fprintf(f, "%u %X %X %u\n", e->count, e->leaf, e->caller, e->ext); } }
     InterlockedExchange(&prof_lock, 0);
     fclose(f);
+}
+static void prof_list_frame(const prof_thr *t, uint64_t frame, double ms) {
+    static prof_fn fns[PROF_FRAME_MAX]; char line[1024]; int n;
+    if (prof_listed >= PROF_LIST_MAX) return;
+    prof_listed++;
+    n = snprintf(line, sizeof line, "# frame %llu, %.1f ms, %d samples:", (unsigned long long)frame, ms, t->nheld);
+    int nf = prof_sum(t->held, t->nheld, fns, PROF_FRAME_MAX);
+    for (int i = 0; i < nf && i < PROF_LIST_TOP && n < (int)sizeof line - 120; i++) n += snprintf(line + n, sizeof line - (size_t)n, "%s %u %s", i ? "," : "", fns[i].self, fns[i].name);
+    char *g = realloc(prof_list, prof_list_len + (size_t)n + 2); if (!g) return;
+    prof_list = g; memcpy(g + prof_list_len, line, (size_t)n); prof_list_len += (size_t)n; g[prof_list_len++] = '\n';
+}
+static void prof_sample(prof_thr *t) {
+    if (SuspendThread(t->h) == (DWORD)-1) return;
+    CONTEXT c; memset(&c, 0, sizeof c); c.ContextFlags = CONTEXT_FULL;
+    if (!GetThreadContext(t->h, &c)) { ResumeThread(t->h); return; }
+    uint32_t ext = 0;
+    for (int i = 0; i < 32 && c.Rip && !in_image(c.Rip); i++) {     /* unwind out of system DLLs */
+        ext = 1;
+        DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
+        if (!prof_can_unwind(t->tib, &c, ib, rf)) { c.Rip = 0; t->unwind_off++; break; }
+        if (!rf) { c.Rip = *(DWORD64 *)c.Rsp; c.Rsp += 8; continue; }
+        void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL);
+    }
+    uint32_t leaf = in_image(c.Rip) ? (uint32_t)(c.Rip - img_base) : 0, caller = 0;
+    if (leaf) {
+        DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
+        if (!prof_can_unwind(t->tib, &c, ib, rf)) { c.Rip = 0; t->unwind_off++; }
+        else if (rf && !prof_at_return(c.Rip, ib, rf)) { void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL); }
+        else { c.Rip = *(DWORD64 *)c.Rsp; }
+        if (in_image(c.Rip)) caller = (uint32_t)(c.Rip - img_base);
+    }
+    ResumeThread(t->h);
+    while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
+    if (!prof_add(t->all, leaf, caller, ext)) t->lost++;
+    t->samples++;
+    InterlockedExchange(&prof_lock, 0);
+    if (t->nheld < PROF_FRAME_MAX) t->held[t->nheld++] = (prof_ent){leaf, caller, ext, 1};
 }
 static DWORD WINAPI prof_main(LPVOID arg) {
     (void)arg;
     timeBeginPeriod(1);
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
     uint64_t last_write = GetTickCount64();
-    static prof_ent held[PROF_FRAME_MAX]; int nheld = 0;     /* (this frame's samples) */
     uint64_t frame_seen = g_frames_presented, frame_t0 = rt_now_ns();
+    uint32_t rnd = 2463534242u;
     for (;;) {
-        Sleep(1);
+        Sleep(1);                                                /* ... until a tick, then on to a random moment before the next */
+        rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5;
+        uint64_t until = rt_now_ns() + (uint64_t)rnd * PROF_TICK_NS / 0xFFFFFFFFull;
+        while (rt_now_ns() < until) __builtin_ia32_pause();
         uint64_t fr = g_frames_presented;
+        int nt = (int)prof_nt;
         if (fr != frame_seen) {                                  /* a game frame ended: was it slow? */
-            uint64_t now = rt_now_ns();
+            uint64_t now = rt_now_ns(); int slow = now - frame_t0 > PROF_SLOW_NS * (fr - frame_seen);
             while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
-            prof_frames += fr - frame_seen;
-            if (now - frame_t0 > PROF_SLOW_NS * (fr - frame_seen)) {
-                prof_slow_frames++;
-                for (int i = 0; i < nheld; i++) { prof_add(prof_slow, held[i].leaf, held[i].caller, held[i].ext); prof_slow_samples++; }
-            }
+            prof_frames += fr - frame_seen; prof_slow_frames += (uint64_t)slow;
+            if (slow) prof_list_frame(prof_t[0], fr, (double)(now - frame_t0) / 1e6);
+            for (int k = 0; k < nt; k++) { prof_thr *t = prof_t[k];
+                for (int i = 0; slow && i < t->nheld; i++) { prof_add(t->slow, t->held[i].leaf, t->held[i].caller, t->held[i].ext); t->slow_samples++; }
+                t->nheld = 0; }
             InterlockedExchange(&prof_lock, 0);
-            nheld = 0; frame_seen = fr; frame_t0 = now;
+            frame_seen = fr; frame_t0 = now;
         }
-        if (SuspendThread(prof_target) == (DWORD)-1) continue;
-        CONTEXT c; memset(&c, 0, sizeof c); c.ContextFlags = CONTEXT_FULL;
-        if (GetThreadContext(prof_target, &c)) {
-            uint32_t ext = 0;
-            for (int i = 0; i < 32 && c.Rip && !in_image(c.Rip); i++) {     /* unwind out of system DLLs */
-                ext = 1;
-                DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
-                if (!prof_can_unwind(&c, ib, rf)) { c.Rip = 0; prof_unwind_off++; break; }
-                if (!rf) { c.Rip = *(DWORD64 *)c.Rsp; c.Rsp += 8; continue; }
-                void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL);
-            }
-            uint32_t leaf = in_image(c.Rip) ? (uint32_t)(c.Rip - img_base) : 0, caller = 0;
-            if (leaf) {
-                DWORD64 ib; RUNTIME_FUNCTION *rf = RtlLookupFunctionEntry(c.Rip, &ib, NULL);
-                if (!prof_can_unwind(&c, ib, rf)) { c.Rip = 0; prof_unwind_off++; }
-                else if (rf && !prof_at_return(c.Rip, ib, rf)) { void *hd; DWORD64 ef; RtlVirtualUnwind(UNW_FLAG_NHANDLER, ib, c.Rip, rf, &c, &hd, &ef, NULL); }
-                else { c.Rip = *(DWORD64 *)c.Rsp; }
-                if (in_image(c.Rip)) caller = (uint32_t)(c.Rip - img_base);
-            }
-            ResumeThread(prof_target);
-            while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
-            prof_add(prof, leaf, caller, ext); prof_samples++;
-            InterlockedExchange(&prof_lock, 0);
-            if (nheld < PROF_FRAME_MAX) { held[nheld].leaf = leaf; held[nheld].caller = caller; held[nheld].ext = ext; nheld++; }
-        } else ResumeThread(prof_target);
+        for (int k = 0; k < nt; k++) prof_sample(prof_t[k]);
         if (GetTickCount64() - last_write > 20000) { prof_write(); last_write = GetTickCount64(); }
     }
     return 0;
 }
+/* this thread is sampled too, under that name (no effect without the profiler) */
+void plat_prof_thread(const char *name) {
+    if (!prof_on) return;
+    prof_thr *t = calloc(1, sizeof *t); if (!t) return;
+    t->name = name; t->tib = (NT_TIB *)NtCurrentTeb();
+    t->all = calloc(PROF_N, sizeof *t->all); t->slow = calloc(PROF_N, sizeof *t->slow);
+    if (!t->all || !t->slow) return;
+    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &t->h, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    while (InterlockedExchange(&prof_lock, 1)) Sleep(0);
+    if (prof_nt < PROF_THREADS_MAX) { prof_t[prof_nt] = t; InterlockedIncrement(&prof_nt); }
+    InterlockedExchange(&prof_lock, 0);
+}
 static void prof_start(void) {
-    /* Off unless asked for: suspending the game thread 1000 times a second costs it time on
-       every sample. */
+    /* Off unless asked for: suspending the game thread several hundred times a second costs it
+       time on every sample. */
     if (!rt_env_on("NSMBW_PROFILE") && !rt_setting("profile", 0)) return;   /* env var, or "profile = 1" in settings.ini */
     rt_log("profile", "sampler on: writing %s/nsmbw_profile.txt every 20 s and at exit", g_root);
     img_base = (uintptr_t)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)img_base; IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(img_base + dos->e_lfanew);
     img_end = img_base + nt->OptionalHeader.SizeOfImage;
-    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &prof_target, 0, FALSE, DUPLICATE_SAME_ACCESS);
-    prof_tib = (NT_TIB *)NtCurrentTeb();           /* this is the thread the sampler suspends */
+    prof_on = 1;
+    plat_prof_thread("game");                      /* (the first: slow frames are its) */
     CreateThread(NULL, 0, prof_main, NULL, 0, NULL);
 }
 
@@ -482,6 +541,20 @@ static DWORD WINAPI hang_watch(LPVOID a) {
     return 0;
 }
 
+/* The game thread sleeps most of each frame and then has to run at once: above the normal priority
+   (as the render thread), so that another program's work doesn't hold it up for a time slice. And
+   Windows is told not to slow the process down or coarsen its timers to save power, which it
+   otherwise does to a window that is covered or minimized. RT_THREAD_PRIO=0: neither (to compare);
+   test runs without a window (RT_HIDDEN) leave the PC to its user. */
+static void game_thread_first(void) {
+    const char *e = getenv("RT_THREAD_PRIO");
+    if ((e && *e == '0') || rt_env_on("RT_HIDDEN")) return;
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    enum { POWER_THROTTLING = 4, EXECUTION_SPEED = 1, IGNORE_TIMER_RESOLUTION = 4 };   /* (winnt.h: ProcessPowerThrottling ...) */
+    BOOL (WINAPI *set)(HANDLE, int, void *, DWORD) = (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SetProcessInformation");
+    ULONG state[3] = {1, EXECUTION_SPEED | IGNORE_TIMER_RESOLUTION, 0};   /* version, what we decide, 0: don't */
+    if (set && !set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state)) { state[1] = EXECUTION_SPEED; set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state); }   /* (Windows 10 doesn't know the second) */
+}
 void plat_init(void) {
     char lp[1300]; snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", g_root);
     { const char *sd = rt_session_dir(); if (sd) snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", sd); }   /* (an online game: its own log) */
@@ -518,7 +591,7 @@ void plat_init(void) {
     if (rt_setting("fullscreen", 0) && !plat_hidden()) set_fullscreen(1);
     bmi.bmiHeader.biSize = sizeof bmi.bmiHeader; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32; bmi.bmiHeader.biCompression = BI_RGB;
     timeBeginPeriod(1);
-    prof_start();
+    prof_start(); perf_start(); game_thread_first();
     input_trace_on(); input_sim_start();
     keyboard_start();
     { const char *e = getenv("NSMBW_HANGWATCH"); if (!(e && *e == '0')) CreateThread(NULL, 0, hang_watch, NULL, 0, NULL); }
@@ -530,14 +603,16 @@ void plat_init(void) {
 void plat_quit(const char *why) {
     rt_log("win", "%s", why);
     net_shutdown(); wm_shutdown();
-    if (prof_target) prof_write();
+    if (prof_on) prof_write();
+    perf_finish(); plat_file_append_finish();
     ExitProcess(0);
 }
 static BOOL WINAPI console_ctrl(DWORD ev) {               /* (its own thread; the process ends when it returns) */
     if (ev != CTRL_C_EVENT && ev != CTRL_BREAK_EVENT && ev != CTRL_CLOSE_EVENT && ev != CTRL_LOGOFF_EVENT && ev != CTRL_SHUTDOWN_EVENT) return FALSE;
     rt_log("win", "closing: the console window (event %lu)", (unsigned long)ev);
     wm_shutdown();
-    if (prof_target) prof_write();
+    if (prof_on) prof_write();
+    perf_finish(); plat_file_append_finish();
     ExitProcess(0);
     return TRUE;
 }
@@ -857,7 +932,7 @@ static void audio_feed(void) {              /* audio thread */
     wo_queued = queued_blocks();
 }
 static DWORD WINAPI audio_thread(LPVOID unused) {
-    (void)unused;
+    (void)unused; plat_prof_thread("audio");
     WAVEFORMATEX f = {0};
     f.wFormatTag = WAVE_FORMAT_PCM; f.nChannels = 2; f.nSamplesPerSec = 32000; f.wBitsPerSample = 16;
     f.nBlockAlign = 4; f.nAvgBytesPerSec = 32000 * 4;
@@ -1427,6 +1502,6 @@ void plat_restart(void) {
     char cmd[MAX_PATH + 4]; snprintf(cmd, sizeof cmd, "\"%s\"", exe);
     if (CreateProcessA(exe, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
     else rt_log("win", "restart failed (%lu)", GetLastError());
-    if (prof_target) prof_write();
+    if (prof_on) prof_write();
     ExitProcess(0);
 }

@@ -17,13 +17,19 @@ static GLuint gl_fbo, gl_color, gl_depth, gl_vao, gl_vbo, gl_ibo, gl_samplers[3]
 static int gl_scale = 1;                 /* internal resolution multiplier (settings.ini render_scale) */
 #define SW (EFB_W * gl_scale)
 #define SH (EFB_H * gl_scale)
-static size_t gl_vbo_size = 32u << 20, gl_vbo_off, gl_ibo_size = 8u << 20, gl_ibo_off;
+#define GL_VBO_SIZE (32u << 20)         /* the vertex and index ring buffers (ring_write) */
+#define GL_IBO_SIZE (8u << 20)
 static uint32_t efb_rb[EFB_W * EFB_H];    /* readback staging in EFB layout (0xAARRGGBB) */
 
+static void GLAPIENTRY no_draw(GLenum m, GLsizei n, GLenum t, const void *i) { (void)m; (void)n; (void)t; (void)i; }
+static void GLAPIENTRY no_arrays(GLenum m, GLint f, GLsizei n) { (void)m; (void)f; (void)n; }
+static void GLAPIENTRY no_blit(GLint a, GLint b, GLint c, GLint d, GLint e, GLint f, GLint g, GLint h, GLbitfield m, GLenum x) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)f; (void)g; (void)h; (void)m; (void)x; }
+static void GLAPIENTRY no_clear(GLbitfield m) { (void)m; }
 static int gl_load(void) {
 #define RT_GL_LOAD(ret, name, args) name = (PFN_##name)plat_gl_proc(#name); if (!name) { rt_log("gl", "missing %s", #name); return 0; }
     RT_GL_FUNCS(RT_GL_LOAD)
 #undef RT_GL_LOAD
+    if (rt_env_on("RT_GL_NODRAW")) { glDrawElements = no_draw; glDrawArrays = no_arrays; glBlitFramebuffer = no_blit; glClear = no_clear; }   /* (testing: the render thread's own cost without a GPU to draw) */
     return 1;
 }
 
@@ -46,9 +52,12 @@ typedef struct {
 /* uniform values of one draw (compared bytewise, so always memset before filling) */
 typedef struct { GLint regs[16], kon[16], aref[2], cs[16], im[24], inddim[8], mapdim[32], lts[1]; } gluni;
 
-typedef struct { tevkey key; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts; int used; } glprog;
+/* a program on the GPU, and the uniform values it holds. Several TEV configurations often come down
+   to the same shader source (a third of them are different, as a rule): they share one */
+typedef struct { uint64_t src; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts; } glprog;
 #define NPROG 4096
-static glprog progs[NPROG];
+static struct { tevkey key; glprog *prog; } progs[NPROG];   /* configuration -> program (NULL: free) */
+static glprog *progobj[NPROG]; static int nprogobj;
 static GLuint gl_bound_prog;           /* program currently bound with glUseProgram */
 static int nprogs;
 
@@ -169,12 +178,11 @@ static void pcache_put(uint64_t h, GLuint pr) {
     for (int i = 0; i < npcache; i++) if (pcache[i].h == h) { pc_unlock(); free(e.data); return; }   /* (the other thread was first) */
     if (npcache == cappcache) { cappcache = cappcache ? cappcache * 2 : 256; pcache = realloc(pcache, sizeof *pcache * cappcache); }
     pcache[npcache++] = e;
-    FILE *f = fopen(pcache_path, "r+b");
-    if (!f) { f = fopen(pcache_path, "wb"); if (!f) { pc_unlock(); return; } fwrite("NSPCACHE", 1, 8, f); fwrite(&pcache_driver, 8, 1, f); }
-    else fseek(f, 0, SEEK_END);
-    fwrite(&e.h, 8, 1, f); fwrite(&e.fmt, 4, 1, f); fwrite(&e.len, 4, 1, f); fwrite(e.data, 1, e.len, f);
-    fclose(f);
     pc_unlock();
+    uint8_t head[16], *rec = malloc(16 + (size_t)e.len); if (!rec) return;
+    memcpy(head, "NSPCACHE", 8); memcpy(head + 8, &pcache_driver, 8);
+    memcpy(rec, &e.h, 8); memcpy(rec + 8, &e.fmt, 4); memcpy(rec + 12, &e.len, 4); memcpy(rec + 16, e.data, e.len);
+    plat_file_append(pcache_path, head, sizeof head, rec, 16 + (size_t)e.len);   /* (on a thread of its own: not in the middle of a frame) */
 }
 
 /* the fragment shader for a TEV configuration (depends on the key only: the background
@@ -333,6 +341,7 @@ static char *tev_fs_source(const tevkey *k) {
    from the cache (fast) instead of compiled on the spot (22-71 ms on an RTX 4080's driver, up to a
    second on an AMD iGPU's). Needs the binary cache (GL_ARB_get_program_binary). RT_NOPRECOMPILE=1: off. */
 #define SK_MAGIC "NSKEYS01"
+static tevkey *warm_key; static int nwarm, warm_at, warm_left, warm_seen;   /* (gx_render_warm_up: the list, where it is, how many it left for later, npcache then) */
 static char sk_path[1200]; static int sk_state;      /* 0 not loaded, 1 on, -1 off */
 static uint64_t *sk_set; static uint32_t sk_cap, sk_n;   /* hashes of the keys in the file (open addressing) */
 static uint64_t key_hash(const tevkey *k) { uint64_t h = 0xCBF29CE484222325ull; const uint8_t *p = (const uint8_t *)k; for (size_t i = 0; i < sizeof *k; i++) h = (h ^ p[i]) * 0x100000001B3ull; return h ? h : 1; }
@@ -355,10 +364,9 @@ static tevkey *sk_read(const char *path, int *n) {    /* the keys in one file (N
 static void shaderkey_record(const tevkey *k) {
     if (sk_state <= 0) return;
     if (!sk_add(key_hash(k))) return;
-    FILE *f = fopen(sk_path, "r+b");
-    if (!f) { f = fopen(sk_path, "wb"); if (!f) return; uint32_t sz = sizeof(tevkey); fwrite(SK_MAGIC, 1, 8, f); fwrite(&sz, 4, 1, f); }
-    else fseek(f, 0, SEEK_END);
-    fwrite(k, sizeof *k, 1, f); fclose(f);
+    uint8_t head[12]; uint32_t sz = sizeof(tevkey); memcpy(head, SK_MAGIC, 8); memcpy(head + 8, &sz, 4);
+    tevkey *rec = malloc(sizeof *k); if (!rec) return;
+    *rec = *k; plat_file_append(sk_path, head, sizeof head, rec, sizeof *rec);
 }
 typedef struct { tevkey *keys; uint64_t *ph; int n; void *ctx; } pc_job;
 static volatile int pc_done_n, pc_total_n;
@@ -405,6 +413,10 @@ static void shader_precompile_start(void) {
             j->keys[j->n] = ks[i]; j->ph[j->n] = ph; j->n++;
         }
     }
+    if (!rt_env_on("RT_NOPRECOMPILE") && n1 + n2) {             /* (gx_render_warm_up: all of them, the player's own first) */
+        warm_key = malloc(sizeof(tevkey) * (size_t)(n1 + n2));
+        memcpy(warm_key, k1, sizeof(tevkey) * (size_t)n1); memcpy(warm_key + n1, k2, sizeof(tevkey) * (size_t)n2); nwarm = n1 + n2;
+    }
     free(k1); free(k2);
     rt_log("gl", "shader precompile: %d known TEV configurations (%d of them shipped), %d already in shadercache.bin, %d to compile", known, n2, cached, j->n);
     if (!j->n || rt_env_on("RT_NOPRECOMPILE")) { free(j->keys); free(j->ph); free(j); return; }
@@ -414,48 +426,81 @@ static void shader_precompile_start(void) {
     plat_thread_start(pc_worker, j);
 }
 
-static glprog *gl_program(const tevkey *k) {
+static glprog *program_make(const tevkey *k, const char *src, uint64_t ph) {
+    GLuint pr = pcache_state > 0 ? pcache_get(ph) : 0;
+    if (!pr) {
+        static GLuint vs;
+        if (!vs) vs = gl_compile(GL_VERTEX_SHADER, VS);
+        GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src);
+        pr = glCreateProgram();
+        if (pcache_state > 0) p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
+        glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
+        GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
+        if (!ok) { char log[2048]; glGetProgramInfoLog(pr, sizeof log, NULL, log); rt_log("gl", "link failed: %s", log); }
+        glDeleteShader(fs);
+        if (ok && pcache_state > 0) pcache_put(ph, pr);
+    }
+    glprog *g = calloc(1, sizeof *g);
+    g->src = ph; g->prog = pr;
+    glUseProgram(pr); gl_bound_prog = pr;
+    g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
+    g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
+    g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
+    int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
+    for (int i = 0; i < nind; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
+    for (int s = 0; s < nst; s++) if (k->texen[s]) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
+    progobj[nprogobj++] = g;
+    if (nprogobj % 50 == 0) LOG("gl", "%d TEV programs", nprogobj);
+    return g;
+}
+static uint32_t program_slot(const tevkey *k) {       /* where the configuration is, or would go */
     uint32_t h = 2166136261u; const uint8_t *p = (const uint8_t *)k;
     for (size_t i = 0; i < sizeof *k; i++) h = (h ^ p[i]) * 16777619u;
-    for (int probe = 0; probe < NPROG; probe++) {
-        glprog *g = &progs[(h + probe) % NPROG];
-        if (g->used && !memcmp(&g->key, k, sizeof *k)) return g;
-        if (!g->used) {
-            if (nprogs >= NPROG - 1) return NULL;
-            shaderkey_record(k);
-            int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
-            char *src = tev_fs_source(k);
-
-            extern uint64_t g_compile_ns; uint64_t tc0 = rt_now_ns();
-            if (!pcache_state) pcache_load();
-            uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull));
-            GLuint pr = pcache_state > 0 ? pcache_get(ph) : 0;
-            if (!pr) {
-                static GLuint vs;
-                if (!vs) vs = gl_compile(GL_VERTEX_SHADER, VS);
-                GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src);
-                pr = glCreateProgram();
-                if (pcache_state > 0) p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
-                glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
-                GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
-                if (!ok) { char log[2048]; glGetProgramInfoLog(pr, sizeof log, NULL, log); rt_log("gl", "link failed: %s", log); }
-                glDeleteShader(fs);
-                if (ok && pcache_state > 0) pcache_put(ph, pr);
-            }
-            g_compile_ns += rt_now_ns() - tc0;
-            free(src);
-            g->key = *k; g->prog = pr; g->used = 1; nprogs++;
-            glUseProgram(pr); gl_bound_prog = pr;
-            g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
-            g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
-            g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
-            for (int i = 0; i < nind; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
-            for (int s = 0; s < nst; s++) if (k->texen[s]) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
-            if (nprogs % 50 == 0) LOG("gl", "%d TEV programs", nprogs);
-            return g;
-        }
+    for (h %= NPROG; progs[h].prog && memcmp(&progs[h].key, k, sizeof *k); h = (h + 1) % NPROG) {}
+    return h;
+}
+static glprog *program_add(uint32_t slot, const tevkey *k, const char *src, uint64_t ph) {
+    glprog *g = NULL;
+    for (int i = 0; i < nprogobj && !g; i++) if (progobj[i]->src == ph) g = progobj[i];
+    if (!g) g = program_make(k, src, ph);
+    progs[slot].key = *k; progs[slot].prog = g; nprogs++;
+    return g;
+}
+static glprog *gl_program(const tevkey *k) {
+    uint32_t slot = program_slot(k);
+    if (progs[slot].prog) return progs[slot].prog;
+    if (nprogs >= NPROG - 1) return NULL;
+    shaderkey_record(k);
+    uint64_t t0 = rt_now_ns();
+    if (!pcache_state) pcache_load();
+    char *src = tev_fs_source(k);
+    glprog *g = program_add(slot, k, src, fnv64(src, fnv64(VS, 0xCBF29CE484222325ull)));
+    free(src);
+    g_compile_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_SHADER, t0, "a TEV program used for the first time");
+    return g;
+}
+/* The known configurations' programs, made while the render thread has nothing else to do (it calls
+   this before it sleeps: one program a call, well under a millisecond from the cache). Until 0.1.108
+   each was loaded from the cache when a frame first drew with it - a scene's first frame needs ten
+   or twenty new ones at once. One whose binary isn't in the cache yet (the precompiler is at it) is
+   left for later. 1: there may be more to do. */
+int gx_render_warm_up(void) {
+    if (!warm_key) return 0;
+    if (warm_at == nwarm) {                                   /* through the list: again once the precompiler has added some */
+        if (!warm_left) { rt_log("gl", "shaders loaded ahead: %d programs for %d configurations", nprogobj, nprogs); free(warm_key); warm_key = NULL; return 0; }
+        if (npcache == warm_seen) return 0;
+        nwarm = warm_left; warm_at = warm_left = 0;
     }
-    return NULL;
+    if (!warm_at) warm_seen = npcache;
+    tevkey k = warm_key[warm_at++];
+    uint32_t slot = program_slot(&k);
+    if (progs[slot].prog || nprogs >= NPROG - 1) return 1;
+    uint64_t t0 = perf_now();
+    char *src = tev_fs_source(&k); uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull));
+    if (pcache_has(ph)) program_add(slot, &k, src, ph); else warm_key[warm_left++] = k;
+    free(src);
+    perf_span_done(PS_SHADER, t0, "loaded ahead");
+    return 1;
 }
 
 
@@ -648,9 +693,9 @@ static int gl_init(void) {
     glEnable(GL_DEPTH_CLAMP); glEnable(GL_SCISSOR_TEST); glFrontFace(GL_CW);
     glGenVertexArrays(1, &gl_vao); glBindVertexArray(gl_vao);
     glGenBuffers(1, &gl_vbo); glBindBuffer(GL_ARRAY_BUFFER, gl_vbo);
-    glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, GL_VBO_SIZE, NULL, GL_STREAM_DRAW);
     glGenBuffers(1, &gl_ibo); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl_ibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_size, NULL, GL_STREAM_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, GL_IBO_SIZE, NULL, GL_STREAM_DRAW);
     for (int i = 3; i <= 10; i++) glVertexAttrib4f(i, 0, 0, 1, 1);
     glEnableVertexAttribArray(0); glEnableVertexAttribArray(1); glEnableVertexAttribArray(2);
     static const GLint wrap[3] = {GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT};
@@ -920,7 +965,9 @@ static void run_pdraw(const pdraw *d) {
     xform_draw(d->P, &d->V, d->count, d->data, v);
     pack_verts(v, d->count, bvbuf + d->dst, d->stride, (int)d->ntex, d->vp);
 }
-#define PD_CHUNK_VERTS 2048                        /* vertex work per parallel task (about) */
+#define PD_CHUNK_VERTS 2048                        /* vertex work per parallel task (about 40 us) */
+#define PD_HELPERS 3                               /* ... shared with so many other cores at most: a sync has 2 to 20 such tasks, and waking a
+                                                      thread takes about as long as one (RT_THREADS=1: none) */
 static int *pd_split; static int npd_split, cappd_split;
 static void pd_task(int i, void *arg) { (void)arg; for (int k = pd_split[i]; k < pd_split[i + 1]; k++) run_pdraw(&pd[k]); }
 static void run_pdraws(void) {
@@ -932,7 +979,7 @@ static void run_pdraws(void) {
         npd_split = 0; pd_split[0] = 0; uint64_t acc = 0;
         for (int k = 0; k < npd; k++) { acc += pd[k].count + 8; if (acc >= PD_CHUNK_VERTS) { pd_split[++npd_split] = k + 1; acc = 0; } }
         if (pd_split[npd_split] != npd) pd_split[++npd_split] = npd;
-        plat_parallel_for(npd_split, pd_task, NULL);
+        plat_parallel_for_n(npd_split, PD_HELPERS, pd_task, NULL);
     }
     npd = 0; pd_verts = 0;
 }
@@ -974,27 +1021,60 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
 }
 uint64_t g_perf_sync_ns;                           /* sync time (counted as draws; enclosing timers leave it out) */
 uint32_t g_perf_syncs;
+/* The vertices and the indices go through a ring buffer each. A part of one is written again only
+   once the GPU is done with it (a fence per part; after a whole round it always is, as a rule).
+   Until 0.1.108 a full ring was given a new 32 MB buffer instead: every few frames in a busy
+   scene, for as long as the driver takes to find one (15 ms with Mesa's llvmpipe). Without
+   glFenceSync: still so. */
+#define RING_PARTS 4
+#define RING_WAIT_NS 1000000000ull                /* (a GPU that far behind is hung; go on) */
+#define GL_SYNC_GPU_COMMANDS_COMPLETE_ 0x9117u
+#define GL_SYNC_FLUSH_COMMANDS_BIT_ 1u
+typedef struct { GLenum target; size_t size, off; void *fence[RING_PARTS]; int at; } glring;   /* at: the part being written */
+static glring vring = {GL_ARRAY_BUFFER, GL_VBO_SIZE}, iring = {GL_ELEMENT_ARRAY_BUFFER, GL_IBO_SIZE};
+static struct {
+    int state;                                    /* 0: not looked, 1: on, -1: off */
+    void *(GLAPIENTRY *fence)(GLenum, GLbitfield); GLenum (GLAPIENTRY *wait)(void *, GLbitfield, uint64_t); void (GLAPIENTRY *del)(void *);
+} gsync;
+static size_t ring_write(glring *r, const void *data, size_t n) {   /* -> where it went */
+    if (!gsync.state) {
+        *(void **)&gsync.fence = plat_gl_proc("glFenceSync"); *(void **)&gsync.wait = plat_gl_proc("glClientWaitSync"); *(void **)&gsync.del = plat_gl_proc("glDeleteSync");
+        gsync.state = gsync.fence && gsync.wait && gsync.del ? 1 : -1;
+    }
+    size_t part = r->size / RING_PARTS;
+    if (r->off + n > r->size) { if (gsync.state < 0) glBufferData(r->target, r->size, NULL, GL_STREAM_DRAW); r->off = 0; r->at = -1; }
+    if (gsync.state > 0 && n) for (int last = (int)((r->off + n - 1) / part); r->at < last; ) {
+        void **f = &r->fence[++r->at];
+        if (*f) { gsync.wait(*f, GL_SYNC_FLUSH_COMMANDS_BIT_, RING_WAIT_NS); gsync.del(*f); *f = NULL; }
+    }
+    glBufferSubData(r->target, r->off, n, data);
+    return r->off;
+}
+static void ring_drawn(glring *r, size_t n) {     /* what was written last has been drawn with */
+    size_t part = r->size / RING_PARTS;
+    if (gsync.state > 0 && n) for (size_t p = r->off / part; p <= (r->off + n - 1) / part; p++) {
+        if (r->fence[p]) gsync.del(r->fence[p]);
+        r->fence[p] = gsync.fence(GL_SYNC_GPU_COMMANDS_COMPLETE_, 0);
+    }
+    r->off += (n + 255) & ~(size_t)255;
+}
+static void gpu_frame_begin(void);
 static void gl_flush(void) {
     gl_batch_close();
     if (!nqb) { bvlen = 0; bilen = 0; bvcount = 0; npd = 0; pd_verts = 0; arena_reset(); return; }
     uint64_t t0 = rt_now_ns();
     run_pdraws();                                 /* the queued vertex work, on every core */
     uint64_t t1 = rt_now_ns();
+    if (g_perf_on) gpu_frame_begin();
     extern uint64_t g_perf_xform_ns; g_perf_xform_ns += t1 - t0;
-    /* one upload of the vertices and one of the indices (ring buffers, orphaned when full) */
-    if (gl_vbo_off + bvlen > gl_vbo_size) { glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW); gl_vbo_off = 0; }
-    glBufferSubData(GL_ARRAY_BUFFER, gl_vbo_off, bvlen, bvbuf);
-    size_t ilen = bilen * 4;
-    if (gl_ibo_off + ilen > gl_ibo_size) { glBufferData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_size, NULL, GL_STREAM_DRAW); gl_ibo_off = 0; }
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_off, ilen, bibuf);
-    for (int i = 0; i < nqb; i++) gl_submit(&qb[i], gl_vbo_off, gl_ibo_off);
-    gl_vbo_off += (bvlen + 255) & ~(size_t)255;
-    gl_ibo_off += (ilen + 255) & ~(size_t)255;
+    size_t ilen = bilen * 4, voff = ring_write(&vring, bvbuf, bvlen), ioff = ring_write(&iring, bibuf, ilen);   /* one upload of each */
+    for (int i = 0; i < nqb; i++) gl_submit(&qb[i], voff, ioff);
+    ring_drawn(&vring, bvlen); ring_drawn(&iring, ilen);
     g_perf_batches += (uint32_t)nqb; g_perf_syncs++;
     nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; arena_reset();
     uint64_t t2 = rt_now_ns();
     g_perf_flush_ns += t2 - t1;
-    g_perf_sync_ns += t2 - t0;
+    g_perf_sync_ns += t2 - t0; g_render_total_ns += t2 - t0; perf_span_done(PS_SYNC, t0, NULL);
 }
 
 /* ------------------------------------------------------------------ draws */
@@ -1512,6 +1592,37 @@ static void gl_set_scale(int s) {
     rt_log("gl", "internal resolution %dx%d (%dx)", SW, SH, gl_scale);
 }
 
+/* the GPU's time for each frame (perf_log): a timer query from the frame's first draws to its
+   present (begun right after the last present it would count the GPU's idle time too), read once it
+   is known (GPU_FRAMES later at most; not waited for) */
+#define GPU_FRAMES 8
+#define GL_TIME_ELAPSED_ 0x88BFu
+#define GL_QUERY_RESULT_ 0x8866u
+#define GL_QUERY_RESULT_AVAILABLE_ 0x8867u
+static struct {
+    int state, running;                         /* 0: not looked, 1: on, -1: off */
+    GLuint q[GPU_FRAMES]; uint64_t frame[GPU_FRAMES]; uint32_t w, r;
+    void (GLAPIENTRY *gen)(GLsizei, GLuint *), (GLAPIENTRY *begin)(GLenum, GLuint), (GLAPIENTRY *end)(GLenum);
+    void (GLAPIENTRY *get)(GLuint, GLenum, GLuint *), (GLAPIENTRY *get64)(GLuint, GLenum, uint64_t *);
+} gpu;
+static void gpu_frame_begin(void) {
+    if (gpu.running || gpu.state < 0) return;
+    if (!gpu.state) {
+        *(void **)&gpu.gen = plat_gl_proc("glGenQueries"); *(void **)&gpu.begin = plat_gl_proc("glBeginQuery"); *(void **)&gpu.end = plat_gl_proc("glEndQuery");
+        *(void **)&gpu.get = plat_gl_proc("glGetQueryObjectuiv"); *(void **)&gpu.get64 = plat_gl_proc("glGetQueryObjectui64v");
+        gpu.state = gpu.gen && gpu.begin && gpu.end && gpu.get && gpu.get64 ? 1 : -1;
+        if (gpu.state < 0) return;
+        gpu.gen(GPU_FRAMES, gpu.q);
+    }
+    while (gpu.r != gpu.w) {
+        GLuint ready = 0; gpu.get(gpu.q[gpu.r % GPU_FRAMES], GL_QUERY_RESULT_AVAILABLE_, &ready); if (!ready) break;
+        uint64_t ns = 0; gpu.get64(gpu.q[gpu.r % GPU_FRAMES], GL_QUERY_RESULT_, &ns); perf_gpu(gpu.frame[gpu.r % GPU_FRAMES], ns); gpu.r++;
+    }
+    if (gpu.w - gpu.r >= GPU_FRAMES) return;        /* (the GPU is that far behind: this frame isn't timed) */
+    gpu.begin(GL_TIME_ELAPSED_, gpu.q[gpu.w % GPU_FRAMES]); gpu.frame[gpu.w % GPU_FRAMES] = perf_frames(PERF_RENDER) + 1; gpu.running = 1;
+}
+static void gpu_frame_end(void) { if (gpu.running) { gpu.end(GL_TIME_ELAPSED_); gpu.running = 0; gpu.w++; } }
+
 static int gl_present(int sx, int sy, int w, int h) {
     int px, py, pw, ph, cw, ch;
     if (!plat_gl_present_begin(&px, &py, &pw, &ph, &cw, &ch)) return 0;
@@ -1526,6 +1637,7 @@ static int gl_present(int sx, int sy, int w, int h) {
         glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
         gls.valid = 0;
     }
-    plat_gl_present_end();
+    gpu_frame_end();
+    if (g_gxt_on) swap_waits = 1; else plat_gl_present_end();   /* (gx_render_swap) */
     return 1;
 }
