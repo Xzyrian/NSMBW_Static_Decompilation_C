@@ -19,7 +19,9 @@ static void pe_update_irq(void) {}                        /* (track A: no PE int
 #define F_GXTokenInterruptHandler  0x801C5120u
 #define F_GXFinishInterruptHandler 0x801C5200u
 /* a PE interrupt: on the game thread (from the render thread: rt_gxthread.c, in hw_update) */
+static uint64_t drawdone_t0 RT_LOCAL;                     /* (perf_log: when the game asked) */
 void gx_pe_event(uint32_t e) {
+    if (e == GXE_FINISH && drawdone_t0) { perf_span_done(PS_DRAWDONE, drawdone_t0, "GXDrawDone"); drawdone_t0 = 0; }
     if (e == GXE_FINISH) { pe_regs[0x0A / 2] |= 8; rt_post_interrupt(F_GXFinishInterruptHandler, 19); }
     else { pe_regs[0x0A / 2] |= 4; rt_post_interrupt(F_GXTokenInterruptHandler, 18); }
 }
@@ -248,6 +250,7 @@ void gx_fifo_write(uint32_t v, int size) {
     if (fifo_dump) { for (int i = size - 1; i >= 0; i--) fputc((uint8_t)(v >> (8 * i)), fifo_dump); fflush(fifo_dump); }
     if (sink_linked) {                                       /* executed (batched: commands can span writes) */
         for (int i = size - 1; i >= 0; i--) fifo[fifo_len++] = (uint8_t)(v >> (8 * i));
+        if (size == 4 && v == 0x45000002u && g_perf_on) drawdone_t0 = rt_now_ns();
         if (g_gxt_on ? fifo_len >= GXT_BATCH : (fifo_len >= 32 || fifo_len >= sizeof fifo - 8)) execute_pending();
         return;
     }

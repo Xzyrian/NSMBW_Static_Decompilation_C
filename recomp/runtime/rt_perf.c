@@ -27,13 +27,14 @@
 #define PERF_AROUND_NS    20000000ull     /* the list starts this long before the slow frame */
 #define PERF_ROWS         4096            /* frames kept until they are written (over a minute) */
 #define PERF_EVENTS       4096
+#define PERF_GPU_MAX_NS   10000000000ull  /* (llvmpipe sometimes answers nonsense) */
 #define PERF_SETTLE       16              /* a frame is written once it is this many frames old (the GPU's time comes late) */
 #define PERF_WRITE_US     500000
 #define G_NOW_SCENE       0x80428732u     /* (as rt_menu.c) the game's current scene */
 
 int g_perf_on;
 uint32_t g_perf_n[PC_COUNT];              /* (the render thread counts PC_DRAWS, the game thread the others) */
-static const char *const span_name[PS_COUNT] = {"idle", "spin", "wait", "audio", "remotes", "pump", "file", "log", "sync", "copy", "present", "shader", "texture"};
+static const char *const span_name[PS_COUNT] = {"idle", "spin", "wait", "audio", "remotes", "pump", "file", "log", "drawdone", "sync", "copy", "present", "shader", "texture"};
 
 typedef struct {
     uint64_t frame, end, ns, cpu;         /* number, when it ended, how long it took, CPU time in it */
@@ -82,7 +83,7 @@ void perf_span_end(perf_span s, uint64_t t0, uint64_t wanted, const char *what) 
 }
 void perf_retrace(uint64_t late) { if (!g_perf_on) return; perf_row *c = &T[PERF_GAME].cur; c->fields++; if (late > c->late) c->late = late; }
 uint64_t perf_frames(int thread) { return T[thread].nrow; }
-void perf_gpu(uint64_t frame, uint64_t ns) { perf_row *r = &T[PERF_RENDER].row[frame % PERF_ROWS]; if (r->frame == frame) r->gpu = ns; }
+void perf_gpu(uint64_t frame, uint64_t ns) { perf_row *r = &T[PERF_RENDER].row[frame % PERF_ROWS]; if (r->frame == frame && ns < PERF_GPU_MAX_NS) r->gpu = ns; }
 void perf_frame(int thread) {
     if (!g_perf_on) return;
     perf_row *c = &T[thread].cur;

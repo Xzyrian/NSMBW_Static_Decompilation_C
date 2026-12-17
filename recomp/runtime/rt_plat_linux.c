@@ -63,7 +63,9 @@ static void prof_write(void) {
     FILE *f = fopen(p, "w"); if (!f) return;
     fprintf(f, "# samples (1 ms of CPU time each): game thread %llu, render thread %llu, others %llu | frames %llu\n# columns: count address 0 thread (tools/profile_report.py names them)\n",
             (unsigned long long)lprof_samples[0], (unsigned long long)lprof_samples[1], (unsigned long long)lprof_samples[2], (unsigned long long)g_frames_presented);
-    for (int t = 0; t < LPROF_THREADS; t++) for (int i = 0; i < LPROF_N; i++) if (lprof_cnt[t][i]) fprintf(f, "%u %lX 0 %d\n", lprof_cnt[t][i], (unsigned long)lprof_pc[t][i], t);
+    for (int t = 0; t < LPROF_THREADS; t++) for (int i = 0; i < LPROF_N; i++) if (lprof_cnt[t][i]) {
+        Dl_info d; int lib = dladdr((void *)lprof_pc[t][i], &d) && d.dli_fname && strstr(d.dli_fname, ".so");
+        fprintf(f, "%u %lX 0 %d %s%s%s\n", lprof_cnt[t][i], (unsigned long)lprof_pc[t][i], t, lib ? strrchr(d.dli_fname, '/') ? strrchr(d.dli_fname, '/') + 1 : d.dli_fname : "", lib ? ":" : "", lib && d.dli_sname ? d.dli_sname : ""); }
     fclose(f);
 }
 static void prof_term(int sig) { (void)sig; prof_write(); perf_finish(); _exit(0); }

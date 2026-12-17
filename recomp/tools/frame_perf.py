@@ -38,10 +38,10 @@ for who, k in (('game thread, frame to frame', 'g_ms'), ('shown, frame to frame'
         if any(n): line('    %5g - %s ms' % (lo, '%g' % e if e < 1e9 else '...'), n)
         lo = e
 WAITS = ('idle', 'spin', 'wait')
-for who, pre, keys in (('the game thread, per frame', 'g_', ['busy', 'cpu', 'idle', 'spin', 'wait', 'audio', 'remotes', 'pump', 'file', 'log']),
+for who, pre, keys in (('the game thread, per frame', 'g_', ['busy', 'cpu', 'idle', 'spin', 'wait', 'audio', 'remotes', 'pump', 'file', 'log', 'drawdone']),
                        ('the render thread, per frame', 'r_', ['busy', 'cpu', 'idle', 'sync', 'copy', 'present', 'shader', 'texture'])):
     print(who)
-    for k in keys: line({'busy': 'busy (awake and not waiting)', 'cpu': 'on the CPU', 'idle': 'asleep', 'spin': 'spinning up to the retrace', 'wait': 'waiting for the other thread'}.get(k, '  ' + k),
+    for k in keys: line({'busy': 'busy (awake and not waiting)', 'cpu': 'on the CPU', 'idle': 'asleep', 'spin': 'spinning up to the retrace', 'wait': 'waiting for the other thread', 'drawdone': '(asleep) from GXDrawDone to its answer'}.get(k, '  ' + k),
                         ['%.3f' % mean(d, pre + k) for d in data], 'ms')
     line('busy: 99 % under', ['%.2f' % pct(d, pre + 'busy', 0.99) for d in data], 'ms')
 print('per frame')

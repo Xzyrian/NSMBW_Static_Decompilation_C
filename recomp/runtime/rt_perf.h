@@ -9,7 +9,7 @@ enum { PERF_GAME, PERF_RENDER, PERF_THREADS };
 typedef enum {
     PS_IDLE, PS_SPIN, PS_WAIT,                          /* asleep / spinning toward the retrace / waiting for the other thread or for work */
     PS_WAITS,
-    PS_AUDIO = PS_WAITS, PS_REMOTES, PS_PUMP, PS_FILE, PS_LOG,   /* the game thread's */
+    PS_AUDIO = PS_WAITS, PS_REMOTES, PS_PUMP, PS_FILE, PS_LOG, PS_DRAWDONE,   /* the game thread's (the last: from GXDrawDone's command to its answer) */
     PS_SYNC, PS_COPY, PS_PRESENT, PS_SHADER, PS_TEXTURE,         /* the render thread's */
     PS_COUNT
 } perf_span;

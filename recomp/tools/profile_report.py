@@ -25,6 +25,7 @@ for l in open(path):
     p = l.split(); n, pc, t = int(p[0]), int(p[1], 16), int(p[3])
     i = bisect.bisect_right(addrs, pc) - 1
     name = syms[i][1] if i >= 0 and pc < addrs[-1] + 0x10000 else '(a library or the kernel)'
+    if len(p) > 4: name = '(%s)' % p[4]                   # (a library's: named by the sampler)
     count[t][name] += n; total[t] += n
 for t in sorted(count):
     us = 1000 * total[t] / frames if frames else 0
