@@ -3,6 +3,7 @@
  * interrupts, and hands draw calls and EFB copies to the renderer (rt_gxrender.c). */
 #include "rt.h"
 #include "rt_gx.h"
+#include "rt_perf.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 gx_state gx;
@@ -18,7 +19,9 @@ static void pe_update_irq(void) {}                        /* (track A: no PE int
 #define F_GXTokenInterruptHandler  0x801C5120u
 #define F_GXFinishInterruptHandler 0x801C5200u
 /* a PE interrupt: on the game thread (from the render thread: rt_gxthread.c, in hw_update) */
+static uint64_t drawdone_t0 RT_LOCAL;                     /* (perf_log: when the game asked) */
 void gx_pe_event(uint32_t e) {
+    if (e == GXE_FINISH && drawdone_t0) { perf_span_done(PS_DRAWDONE, drawdone_t0, "GXDrawDone"); drawdone_t0 = 0; }
     if (e == GXE_FINISH) { pe_regs[0x0A / 2] |= 8; rt_post_interrupt(F_GXFinishInterruptHandler, 19); }
     else { pe_regs[0x0A / 2] |= 4; rt_post_interrupt(F_GXTokenInterruptHandler, 18); }
 }
@@ -28,7 +31,15 @@ static int comp_size(int fmt) { static const int s[8] = {1, 1, 2, 2, 4, 4, 4, 4}
 static int color_size(int fmt) { static const int s[8] = {2, 3, 4, 2, 3, 4, 4, 4}; return s[fmt & 7]; }
 static int index_size(int type) { return type == 2 ? 1 : type == 3 ? 2 : 0; }
 
+static int vertex_size(int vat);
+/* (kept until a vertex format register is written: the parser asks for every draw) */
 int gx_vertex_size(int vat) {
+    extern uint32_t g_gen_cpvtx;
+    static struct { uint32_t gen; int size; } kept[8] RT_LOCAL;
+    if (!kept[vat].size || kept[vat].gen != g_gen_cpvtx) { kept[vat].size = vertex_size(vat) + 1; kept[vat].gen = g_gen_cpvtx; }
+    return kept[vat].size - 1;
+}
+static int vertex_size(int vat) {
     uint32_t lo = gx.cp_vcd_lo, hi = gx.cp_vcd_hi;
     uint32_t a = gx.cp_vat_a[vat], b = gx.cp_vat_b[vat], c = gx.cp_vat_c[vat];
     int size = 0;
@@ -112,6 +123,7 @@ static void load_xf_indexed(int which, uint32_t v) {
     for (uint32_t i = 0; i < n; i++) if (addr + i < 0x800) { gx.xf_mem[addr + i] = R32(0x80000000u | (src + 4 * i)); xf_gen_note(addr + i); }
 }
 uint32_t g_gx_state_gen;                                     /* bumped whenever render state may have changed */
+static uint64_t g_gx_draws_(void);
 static void load_bp(uint32_t v) {
     uint8_t reg = v >> 24; uint32_t val = v & 0xFFFFFF;
     if (reg == 0xFE) { gx.bp_mask = val; return; }
@@ -120,10 +132,13 @@ static void load_bp(uint32_t v) {
     gx.bp_mask = 0xFFFFFF;
     val = gx.bp[reg];
     if (val != old || reg == 0x0F || reg == 0x52 || reg == 0x64 || reg == 0x65 || (reg >= 0xE0 && reg <= 0xE7)) g_gx_state_gen++;
+    { static int tr = -1; if (tr < 0) tr = getenv("RT_PE_TRACE") ? 400 : 0;   /* testing: the order of the frame's copies, tokens and draw-dones */
+      if (tr && (reg == 0x45 || reg == 0x47 || reg == 0x48 || reg == 0x52)) { tr--; rt_log("pe", "%s %06X (draw %llu)", reg == 0x45 ? "draw done" : reg == 0x52 ? val & (1u << 14) ? "copy to the screen" : "copy to a texture" : "token", val, (unsigned long long)g_gx_draws_()); } }
     switch (reg) {
     case 0x45:                                               /* PE_DONE: draw done -> GXFinishInterruptHandler */
         gx_render_flush();
         if (g_gxt_on) gxt_event(GXE_FINISH); else gx_pe_event(GXE_FINISH);
+        gx_render_swap();                                    /* (the frame on the screen, if one waits: after the game has its answer) */
         break;
     case 0x47:                                               /* token with interrupt -> GXTokenInterruptHandler */
         pe_token = val & 0xFFFF; W16(GX_SHADOW_PE_TOKEN, pe_token);
@@ -140,6 +155,7 @@ static void load_bp(uint32_t v) {
 /* ------------------------------------------------------------------ command parser */
 static uint8_t fifo[1 << 20]; static uint32_t fifo_len;
 uint64_t g_gx_draws RT_LOCAL, g_gx_cmds RT_LOCAL;
+static uint64_t g_gx_draws_(void) { return g_gx_draws; }
 
 /* parse commands from p[0..len); returns bytes consumed (stops at an incomplete command) */
 static uint32_t parse(const uint8_t *p, uint32_t len, int depth) {
@@ -212,25 +228,62 @@ static FILE *fifo_dump RT_LOCAL; static int fifo_dump_init RT_LOCAL;
    (and whenever the game must see them executed, or goes idle); it parses them (gx_render_feed,
    rfifo: its own bytes of a command not complete yet). Without, they are parsed here at once. */
 #define GXT_BATCH 8192
+#define GX_PARSE_MIN 32                         /* without the render thread: the commands are looked at once this many bytes wait */
 static uint8_t rfifo[1 << 20] RT_LOCAL; static uint32_t rfifo_len RT_LOCAL;
+/* The game's stores to the pipe (a few hundred thousand a second) only go into the buffer until it
+   holds fifo_look bytes: a batch for the render thread; without it, GX_PARSE_MIN, or as many as the
+   command at its start needs (a draw used to be looked at again for every vertex component of it) -
+   the commands are then executed at the very same stores as if each store looked. 0: every store
+   takes the long way (a display list being recorded, RT_FIFO_DUMP). */
+static uint32_t fifo_look;
+static int fifo_dumping(void) {
+    if (!fifo_dump_init) { fifo_dump_init = 1; const char *p = getenv("RT_FIFO_DUMP"); if (p) fifo_dump = fopen(p, "wb"); }
+    return fifo_dump != NULL;
+}
+static uint32_t head_need(void) {                            /* the bytes the incomplete command at the start needs (what is known of it) */
+    if (!fifo_len) return 0;
+    uint8_t cmd = fifo[0];
+    if (cmd == 0x08) return 6;
+    if (cmd == 0x10) return fifo_len < 5 ? 5 : 5 + 4 * ((((uint32_t)fifo[1] << 8 | fifo[2]) & 0xF) + 1);
+    if (cmd == 0x40) return 9;
+    if (cmd & 0x80) return fifo_len < 3 ? 3 : 3 + (((uint32_t)fifo[1] << 8) | fifo[2]) * (uint32_t)gx_vertex_size(cmd & 7);
+    return 0;
+}
+static void fifo_look_set(void) {
+    uint32_t n = 0;
+    if (sink_linked && !fifo_dumping()) {
+        if (g_gxt_on) n = GXT_BATCH;
+        else { n = head_need(); if (n < GX_PARSE_MIN) n = GX_PARSE_MIN; if (n > sizeof fifo - 8) n = sizeof fifo - 8; }
+    }
+    fifo_look = n;
+}
+void gx_fifo_thread_changed(void) { fifo_look_set(); }       /* (rt_gxthread.c: the render thread started or stopped) */
 static void parse_buffered(uint8_t *buf, uint32_t *len) {
     uint32_t used = parse(buf, *len, 0);
     if (used) { memmove(buf, buf + used, *len - used); *len -= used; }
     if (*len > (1u << 20) - 64) rt_fatal("GX FIFO parse stalled (%u bytes pending, first %02X)", *len, buf[0]);
 }
 void gx_render_feed(const uint8_t *p, uint32_t n) {         /* render thread */
+    uint64_t t0 = rt_now_ns(), other = gx_render_untimed_ns();
     while (n) {
         uint32_t c = (uint32_t)sizeof rfifo - 64 - rfifo_len; if (c > n) c = n;
         memcpy(rfifo + rfifo_len, p, c); rfifo_len += c; p += c; n -= c;
         parse_buffered(rfifo, &rfifo_len);
     }
+    gx_render_draws_took(rt_now_ns() - t0 - (gx_render_untimed_ns() - other));
 }
 void gx_render_feed_abort(void) { rfifo_len = 0; }
 void gx_fifo_push_all(void) { if (fifo_len) { gxt_fifo(fifo, fifo_len); fifo_len = 0; } }
 static void execute_pending(void) {                          /* everything written so far: executed */
-    if (!g_gxt_on && !gxt_wanted()) { parse_buffered(fifo, &fifo_len); return; }
-    gx_fifo_push_all();
+    if (!g_gxt_on && !gxt_wanted()) parse_buffered(fifo, &fifo_len);
+    else gx_fifo_push_all();
+    fifo_look_set();
 }
+/* the game is about to wait - for GXDrawDone's answer, for the retrace: the render thread gets what
+   it has written so far. (Until 0.1.108 GXDrawDone's own command stayed in the batch here until
+   something else handed it over - as a rule the audio library's cache flushes, every 3 ms: about
+   3 ms of each frame's time, lost twice over in a frame that was short of it.) */
+void gx_fifo_going_idle(void) { gx_fifo_push_all(); gxt_kick(); }
 /* (the game thread reads or writes what the renderer holds - a save state: it is parked, and the
    bytes of a command it hasn't completed go back to the game thread's buffer, as without it) */
 void gx_quiesce(void) {
@@ -238,12 +291,26 @@ void gx_quiesce(void) {
     gxt_sync();
     if (rfifo_len) { memmove(fifo + rfifo_len, fifo, fifo_len); memcpy(fifo, rfifo, rfifo_len); fifo_len += rfifo_len; rfifo_len = 0; }
 }
+static inline void fifo_put(uint32_t v, int size) {          /* big-endian, as the Wii's bus has it */
+    uint8_t *p = fifo + fifo_len; fifo_len += (uint32_t)size;
+    if (size == 4) { v = BSWAP32(v); memcpy(p, &v, 4); }
+    else if (size == 2) { uint16_t h = BSWAP16((uint16_t)v); memcpy(p, &h, 2); }
+    else *p = (uint8_t)v;
+}
+#define GX_BP_DRAW_DONE 0x45000002u                         /* GXDrawDone's register write (after the 0x61 command byte) */
+static void fifo_write_slow(uint32_t v, int size);
 void gx_fifo_write(uint32_t v, int size) {
-    if (!fifo_dump_init) { fifo_dump_init = 1; const char *p = getenv("RT_FIFO_DUMP"); if (p) fifo_dump = fopen(p, "wb"); }
-    if (fifo_dump) { for (int i = size - 1; i >= 0; i--) fputc((uint8_t)(v >> (8 * i)), fifo_dump); fflush(fifo_dump); }
+    if (__builtin_expect(fifo_len + (uint32_t)size < fifo_look && v != GX_BP_DRAW_DONE, 1)) { fifo_put(v, size); return; }
+    fifo_write_slow(v, size);
+}
+static void fifo_write_slow(uint32_t v, int size) {
+    if (fifo_dumping()) { for (int i = size - 1; i >= 0; i--) fputc((uint8_t)(v >> (8 * i)), fifo_dump); fflush(fifo_dump); }
     if (sink_linked) {                                       /* executed (batched: commands can span writes) */
-        for (int i = size - 1; i >= 0; i--) fifo[fifo_len++] = (uint8_t)(v >> (8 * i));
-        if (g_gxt_on ? fifo_len >= GXT_BATCH : (fifo_len >= 32 || fifo_len >= sizeof fifo - 8)) execute_pending();
+        fifo_put(v, size);
+        int done = size == 4 && v == GX_BP_DRAW_DONE;        /* (or vertex data that looks like it: no harm) */
+        if (done && g_perf_on) drawdone_t0 = rt_now_ns();
+        if (g_gxt_on ? fifo_len >= GXT_BATCH || done : fifo_len >= GX_PARSE_MIN) { execute_pending(); if (done && g_gxt_on) gxt_kick(); }   /* (the game waits for its answer next) */
+        else fifo_look_set();
         return;
     }
     if (!sink_on) return;                                    /* (no CPU FIFO: the hardware drops it too) */
@@ -259,21 +326,21 @@ void hle___GXFifoInit(ppc_context *ctx, uint8_t *base) {
     W32(GX_REG_CP, GX_REG_SHADOW); W32(GX_REG_PE, GX_REG_SHADOW + 0x1000);
     W32(GX_REG_PI, GX_REG_SHADOW + 0x3000); W32(GX_REG_MEM, GX_REG_SHADOW + 0x4000);
     orig___GXFifoInit(ctx, base);
-    sink_on = sink_linked = 0;
+    sink_on = sink_linked = 0; fifo_look_set();
 }
 /* GXSetCPUFifo(fifo): the library's bookkeeping, then the commands go to that buffer */
 void hle_GXSetCPUFifo(ppc_context *ctx, uint8_t *base) {
     uint32_t f = ctx->r[3];
     if (sink_linked) execute_pending();
     orig_GXSetCPUFifo(ctx, base);
-    if (!f) { sink_on = sink_linked = 0; return; }
+    if (!f) { sink_on = sink_linked = 0; fifo_look_set(); return; }
     sink_base = R32(f + FO_BASE); sink_top = R32(f + FO_TOP); sink_wptr = R32(f + FO_WRPTR); sink_wrap = 0;
-    sink_on = 1; sink_linked = R8(GX_LINKED) != 0;
+    sink_on = 1; sink_linked = R8(GX_LINKED) != 0; fifo_look_set();
 }
 void hle_GXSetGPFifo(ppc_context *ctx, uint8_t *base) {
     if (sink_linked) execute_pending();
     orig_GXSetGPFifo(ctx, base);
-    sink_linked = sink_on && R8(GX_LINKED) != 0;
+    sink_linked = sink_on && R8(GX_LINKED) != 0; fifo_look_set();
 }
 /* fn_801C32E0 (__GXSaveFifo): bring the FIFO objects' pointers up to date. Linked: everything
    written was executed (read pointer = write pointer, nothing pending). */
@@ -304,13 +371,14 @@ void hle_GXGetGPStatus(ppc_context *ctx, uint8_t *base) {
 void hle_GXTokenInterruptHandler(ppc_context *ctx, uint8_t *base) { pe_regs[0x0A / 2] &= ~4; pe_update_irq(); orig_GXTokenInterruptHandler(ctx, base); }
 void hle_GXFinishInterruptHandler(ppc_context *ctx, uint8_t *base) { pe_regs[0x0A / 2] &= ~8; pe_update_irq(); orig_GXFinishInterruptHandler(ctx, base); }
 /* GXAbortFrame (fn_801C4B70): reset the graphics pipe - here: drop what wasn't executed */
-void hle_fn_801C4B70(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; fifo_len = 0; if (g_gxt_on) gxt_cmd(GXT_ABORT, 0, 0); }
+void hle_fn_801C4B70(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; fifo_len = 0; fifo_look_set(); if (g_gxt_on) gxt_cmd(GXT_ABORT, 0, 0); }
 /* GXCopyDisp (fn_801C6150, between GXSetDispCopyGamma and GXCopyTex: the copy to the XFB with
    bit 14 - a frame). With the render thread the game's frame count goes on here, when it issues
    the frame (the renderer shows it later); and the game waits if it is too far ahead. */
 void hle_fn_801C6150(ppc_context *ctx, uint8_t *base) {
     orig_fn_801C6150(ctx, base);
     input_trace_copy();
+    if (g_perf_on) perf_frame(PERF_GAME);
     if (g_gxt_on) { extern uint64_t g_frames_presented; g_frames_presented++; gxt_frame_issued(); }
 }
 

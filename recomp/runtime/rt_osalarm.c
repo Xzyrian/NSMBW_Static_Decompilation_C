@@ -111,6 +111,18 @@ uint32_t osalarm_due(void) {
     if (!alarm || system_time() < (int64_t)ld64g(alarm + ALARM_FIRE)) return 0;
     return F_DECREMENTER_EXCEPTION_HANDLER;
 }
+/* (the same, but the alarms of one handler may come up to late ticks late: rt_core.c's idle loop) */
+int64_t osalarm_ticks_until_lax(uint32_t handler, int64_t late) {
+    if (!g_sda || !osalarm_native()) return INT64_MAX;
+    int64_t now = system_time(), best = INT64_MAX;
+    for (uint32_t a = R32(g_sda + SDA_ALARM_HEAD); a; a = R32(a + ALARM_NEXT)) {
+        int64_t t = (int64_t)ld64g(a + ALARM_FIRE) - now;
+        if (t >= best) break;                              /* (sorted by fire time) */
+        if (R32(a + ALARM_HANDLER) == handler) t += late;
+        if (t < best) best = t;
+    }
+    return best;
+}
 /* for the idle waits: time-base ticks until the head alarm is due (INT64_MAX: none) */
 int64_t osalarm_ticks_until(void) {
     if (!g_sda || !osalarm_native()) return INT64_MAX;

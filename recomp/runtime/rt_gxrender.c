@@ -14,6 +14,8 @@
 #define XXH_INLINE_ALL
 #include "xxhash.h"
 #include "rt_gx.h"
+#include "rt_perf.h"
+#include "rt_threads.h"
 #include <math.h>
 
 #define EFB_W 640
@@ -157,6 +159,7 @@ static void decode_rows(texent *t, uint32_t by0, uint32_t by1) {
         src += (fmt == 6) ? 64 : 32;
     }
 }
+extern uint64_t g_render_total_ns;
 uint64_t g_decode_ns, g_compile_ns;                          /* slow-frame breakdown */
 static void decode_texture(texent *t) {
     uint64_t t0 = rt_now_ns();
@@ -166,7 +169,7 @@ static void decode_texture(texent *t) {
     t->ver = ++tex_ver;
     t->px = malloc((size_t)t->w * t->h * 4);
     decode_rows(t, 0, (t->h + th - 1) / th);
-    g_decode_ns += rt_now_ns() - t0;
+    g_decode_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_TEXTURE, t0, "decode");
 }
 
 /* Texture cache. GXInvalidateTexAll (BP 0x0F) doesn't throw textures away: it starts a new
@@ -546,7 +549,7 @@ typedef struct {
     int def_pn, def_tm[8];
     int nchan, ntex, ortho, dual;
     float pm[12], nm[9], proj[6];                   /* (pm / nm: when the position matrix index is the same for all) */
-    struct { int proj, form, type, row, postnorm; uint32_t post; int tm_const; float tm[12]; float post_m[12]; } tg[8];
+    struct { int proj, form, type, row, postnorm; uint32_t post; int tm_const; float tm[12]; float post_m[12]; int post_none; } tg[8];   /* (post_none: the second matrix changes nothing) */
 } xfplan;
 static inline float rcomp(const uint8_t **p, int fmt, float sc) {
     const uint8_t *q = *p;
@@ -601,6 +604,8 @@ static void xfplan_setup(xfplan *P, int vat) {
         P->tg[t].tm_const = !P->tm_vtx[t];
         if (P->tg[t].tm_const) for (int i = 0; i < 12; i++) P->tg[t].tm[i] = xf_f((uint32_t)P->def_tm[t] * 4 + (uint32_t)i);
         for (int i = 0; i < 12; i++) P->tg[t].post_m[i] = xf_f(P->tg[t].post + (uint32_t)i);
+        static const float identity[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+        P->tg[t].post_none = !P->tg[t].postnorm && !memcmp(P->tg[t].post_m, identity, sizeof identity);
     }
 }
 /* What a draw's transform reads besides its xfplan: XF memory (matrices from 0x000, normal
@@ -615,18 +620,23 @@ static const uint8_t *indexed_v(const xfview *V, int arr, const uint8_t **p, int
 }
 static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const uint8_t *data, vtx *out) {
     const uint8_t *p = data;
-    for (uint32_t n = 0; n < count; n++) {
-        rawv r;                                                 /* ---- decode (as decode_vertex) */
-        r.pnidx = P->def_pn;
+    /* what the vertices don't have stays at its default for all of them: filled in once. (Most draws
+       are the course's tiles and the 2D layouts: a position, one color, one texture coordinate.) */
+    rawv r; memset(&r, 0, sizeof r);
+    r.pnidx = P->def_pn;
+    for (int i = 0; i < 8; i++) r.tmidx[i] = P->def_tm[i];
+    for (int ci = 0; ci < 2; ci++) for (int i = 0; i < 4; i++) r.col[ci][i] = 255;
+    int tm_list[8], ntm = 0, tc_list[8], ntc = 0;               /* the matrix indices and texture coordinates they do have */
+    for (int i = 0; i < 8; i++) { if (P->tm_vtx[i]) tm_list[ntm++] = i; if (P->tt[i]) tc_list[ntc++] = i; }
+    for (uint32_t n = 0; n < count; n++) {                      /* ---- decode (as decode_vertex) */
         if (P->pn_vtx) r.pnidx = *p++ & 63;
-        for (int i = 0; i < 8; i++) { r.tmidx[i] = P->def_tm[i]; if (P->tm_vtx[i]) r.tmidx[i] = *p++ & 63; }
+        for (int i = 0; i < ntm; i++) r.tmidx[tm_list[i]] = *p++ & 63;
         r.pos[0] = r.pos[1] = r.pos[2] = 0;
         if (P->pt) {
             const uint8_t *q = P->pt == 1 ? p : indexed_v(V, 0, &p, P->pt);
             for (int i = 0; i < P->pcnt; i++) r.pos[i] = rcomp(&q, P->pfmt, P->psc);
             if (P->pt == 1) p = q;
         }
-        memset(r.nrm, 0, sizeof r.nrm); memset(r.bin, 0, sizeof r.bin); memset(r.tan, 0, sizeof r.tan);
         if (P->nt) {
             float *dst[3] = {r.nrm, r.bin, r.tan};
             if (P->nt == 1) { for (int k = 0; k < (P->nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&p, P->nfmt, P->nsc); }
@@ -634,13 +644,12 @@ static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const u
             else { const uint8_t *q = indexed_v(V, 1, &p, P->nt); for (int k = 0; k < (P->nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&q, P->nfmt, P->nsc); }
         }
         for (int ci = 0; ci < 2; ci++) {
-            if (!P->ct[ci]) { r.col[ci][0] = r.col[ci][1] = r.col[ci][2] = r.col[ci][3] = 255; continue; }
+            if (!P->ct[ci]) continue;
             if (P->ct[ci] == 1) read_color(&p, P->cfmt[ci], r.col[ci]);
             else { const uint8_t *q = indexed_v(V, 2 + ci, &p, P->ct[ci]); read_color(&q, P->cfmt[ci], r.col[ci]); }
         }
-        for (int t = 0; t < 8; t++) {
-            r.tc[t][0] = r.tc[t][1] = 0;
-            if (!P->tt[t]) continue;
+        for (int k = 0; k < ntc; k++) {
+            int t = tc_list[k];
             const uint8_t *q = P->tt[t] == 1 ? p : indexed_v(V, 4 + t, &p, P->tt[t]);
             r.tc[t][0] = rcomp(&q, P->tfmt[t], P->tsc[t]);
             if (P->tcnt[t]) r.tc[t][1] = rcomp(&q, P->tfmt[t], P->tsc[t]);
@@ -653,7 +662,8 @@ static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const u
         float in[4] = {r.pos[0], r.pos[1], r.pos[2], 1.0f}, mv[3];
         for (int k = 0; k < 3; k++) mv[k] = M[k * 4] * in[0] + M[k * 4 + 1] * in[1] + M[k * 4 + 2] * in[2] + M[k * 4 + 3] * in[3];
         float nv[3] = {0, 0, 1};
-        if (P->nchan) {
+        if (P->nchan && !P->nt) nv[2] = 0;                       /* (no normal: its transform is 0) */
+        else if (P->nchan) {
             if (P->pn_vtx) { for (int i = 0; i < 9; i++) ntmp[i] = u2fl(V->nrm[(uint32_t)r.pnidx * 3 + (uint32_t)i]); NM = ntmp; } else NM = P->nm;
             for (int i = 0; i < 3; i++) nv[i] = NM[i * 3] * r.nrm[0] + NM[i * 3 + 1] * r.nrm[1] + NM[i * 3 + 2] * r.nrm[2];
             float nl = sqrtf(nv[0] * nv[0] + nv[1] * nv[1] + nv[2] * nv[2]); if (nl > 0) { nv[0] /= nl; nv[1] /= nl; nv[2] /= nl; }
@@ -685,7 +695,7 @@ static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const u
             } else if (type == 2 || type == 3) {
                 res[0] = o->col[type - 2][0] / 255.0f; res[1] = o->col[type - 2][1] / 255.0f; res[2] = 1;
             } else { res[0] = src[0]; res[1] = src[1]; res[2] = 1; }
-            if (P->dual) {
+            if (P->dual && !P->tg[t].post_none) {
                 if (P->tg[t].postnorm) { float l = sqrtf(res[0] * res[0] + res[1] * res[1] + res[2] * res[2]); if (l > 0) { res[0] /= l; res[1] /= l; res[2] /= l; } }
                 const float *Q = P->tg[t].post_m; float in2[4] = {res[0], res[1], res[2], 1}, r2[3];
                 for (int k = 0; k < 3; k++) r2[k] = Q[k * 4] * in2[0] + Q[k * 4 + 1] * in2[1] + Q[k * 4 + 2] * in2[2] + Q[k * 4 + 3] * in2[3];
@@ -1155,12 +1165,25 @@ static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t
 /* (a renderer sync - the queued draws done, rt_gxgl.inc gl_flush - counts as draws, wherever it
    happens: the timers around it leave it out, and perf_report adds it to the draws) */
 extern uint64_t g_perf_sync_ns;
+/* A frame has several thousand draws of a fraction of a microsecond each, and reading the clock
+   around every one cost a tenth of the render thread's time. On the render thread their time is
+   taken by the batch of commands (gx_render_feed); on the game thread one draw in DRAW_TIMED is
+   timed and stands for the others. (Syncs, texture decoding and first uses of a shader are rare and
+   long: always timed, by themselves.) */
+#define DRAW_TIMED 16
+static uint64_t untimed_ns;                                  /* copies and presenting, ever */
+uint64_t gx_render_untimed_ns(void) { return untimed_ns + g_perf_sync_ns; }
+void gx_render_draws_took(uint64_t ns) { g_perf_draw_ns += ns; }
+static int swap_waits;                                       /* a frame is in the window's back buffer (gx_render_swap) */
 void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
-    uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns;
-    g_perf_drawcount++;
+    static uint32_t nth;
+    if (swap_waits) gx_render_swap();
+    g_perf_drawcount++; perf_count(PC_DRAWS);
+    if (g_gxt_on || ++nth % DRAW_TIMED) { gx_render_draw_impl(prim, vat, count, data); return; }
+    uint64_t t = rt_now_ns(), o0 = g_perf_sync_ns + g_decode_ns + g_compile_ns;
     gx_render_draw_impl(prim, vat, count, data);
-    g_perf_draw_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
-    g_render_total_ns += rt_now_ns() - t;
+    uint64_t took = rt_now_ns() - t, other = g_perf_sync_ns + g_decode_ns + g_compile_ns - o0;
+    if (took > other) { g_perf_draw_ns += (took - other) * DRAW_TIMED; g_render_total_ns += (took - other) * DRAW_TIMED; }
 }
 int g_null_render;                                           /* NSMBW_RENDERER=null: draw nothing (logic/timing tests; also labels the Windows title) */
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data) {
@@ -1272,10 +1295,33 @@ void gx_render_efb_copy(uint32_t val) {
         if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }   /* (deterministic mode only: no render thread) */
         return;
     }
+    if (swap_waits) gx_render_swap();
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
-    g_perf_copy_ns += (rt_now_ns() - t) - (g_perf_present_ns - p0) - (g_perf_sync_ns - s0);
-    g_render_total_ns += rt_now_ns() - t;
+    uint64_t took = rt_now_ns() - t - (g_perf_sync_ns - s0);
+    g_perf_copy_ns += took - (g_perf_present_ns - p0);
+    if (!(val & (1u << 14))) perf_span_done(PS_COPY, t, NULL);
+    g_render_total_ns += took; untimed_ns += took;
+}
+static void frame_shown(void) {                              /* a frame is on the screen (or where it goes without one) */
+    input_trace_shown(RFRAMES);
+    if (g_perf_on) perf_frame(PERF_RENDER);
+    if (g_gxt_on) gxt_frame_done();
+}
+/* On the render thread a frame is shown (SwapBuffers) only once the game has its answer to the
+   GXDrawDone that follows the frame's copy to the screen: the swap can be held up by the driver or
+   by Windows for a whole video field (a full queue, the desktop's own composition), and the game
+   used to wait with it - and missed the next retrace. Nothing is drawn in between, so the frame is
+   shown as early as before. */
+void gx_render_swap(void) {
+    if (!swap_waits) return;
+    swap_waits = 0;
+    uint64_t t = rt_now_ns();
+    plat_gl_present_end();
+    uint64_t took = rt_now_ns() - t;
+    perf_span_done(PS_PRESENT, t, "SwapBuffers");
+    g_perf_present_ns += took; untimed_ns += took;
+    frame_shown();
 }
 static void gx_render_efb_copy_impl(uint32_t val) {
     gx_render_flush();
@@ -1286,7 +1332,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
     int gpu_copy = gl_on && !gl_cmp && !(val & (1u << 14)) && gl_gpucopy_on();   /* EFB->texture stays on the GPU */
     int gl_shown = 0;
     if (gl_on && !gl_cmp && (val & (1u << 14))) {               /* present straight from the GPU if the platform can */
-        uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns; gl_shown = gl_present(sx, sy, w, h); if (gl_shown) g_perf_present_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
+        uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns; gl_shown = gl_present(sx, sy, w, h); perf_span_done(PS_PRESENT, t, NULL); if (gl_shown) g_perf_present_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
     }
     if (gl_on && !gl_cmp && !gl_shown && (val & (1u << 14))) gl_overlay_efb(sx, sy, w, h);   /* menus into the read-back frame */
     const uint32_t *E = gl_on && !gl_cmp && !gpu_copy && !gl_shown ? gl_read_efb(sx, sy, w, h) : efb;
@@ -1317,8 +1363,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
             present_buf[y * w + x] = 0xFF000000u | (c & 0xFFFFFF);
         }
         rframes++;
-        if (g_gxt_on) gxt_frame_done(); else g_frames_presented++;
-        input_trace_shown(RFRAMES);
+        if (!g_gxt_on) g_frames_presented++;
         {   /* slow frames: where did the time go? (frames over 18 ms are logged, at most 400) */
             extern uint64_t g_disc_ns;
             static uint64_t last, d0, c0, k0, dc0, cp0; static int logged;
@@ -1351,6 +1396,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
         st_tri_in = st_tri_clip = st_tri_zero = st_tri_cull = st_tri_sc = st_tri_ok = st_persp = st_px = st_px_z = st_px_a = st_px_w = 0;
         if (!gl_shown) { uint64_t t = rt_now_ns(); plat_present(present_buf, w, h); g_perf_present_ns += rt_now_ns() - t; }
         if (RFRAMES % 300 == 0) perf_report();
+        if (!swap_waits) frame_shown();
         frame_draws = 0;
     } else {                                                    /* to texture */
         int fmtraw = (val >> 3) & 0xF;

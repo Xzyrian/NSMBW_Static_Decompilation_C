@@ -12,6 +12,10 @@
  */
 #include "rt.h"
 #include "rt_version.h"
+#include "rt_perf.h"
+int audio_dsp_now(void);                        /* rt_audio.c */
+void gx_fifo_going_idle(void);                  /* rt_gx.c */
+int64_t osalarm_ticks_until_lax(uint32_t handler, int64_t late);   /* rt_osalarm.c */
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
@@ -101,9 +105,14 @@ void rt_funcstat_tick(void) {}
 
 /* ------------------------------------------------------------------ logging */
 void rt_log(const char *cat, const char *fmt, ...) {
-    va_list ap; va_start(ap, fmt);
-    fprintf(stderr, "[%s] ", cat); vfprintf(stderr, fmt, ap); fputc('\n', stderr);
-    va_end(ap); fflush(stderr);
+    uint64_t t0 = perf_now();
+    char line[2048]; int n = snprintf(line, sizeof line, "[%s] ", cat);   /* (one write per line: the log isn't buffered, a crash must find it complete) */
+    va_list ap, again; va_start(ap, fmt); va_copy(again, ap);
+    int m = vsnprintf(line + n, sizeof line - (size_t)n, fmt, ap);
+    if (m >= 0 && n + m + 1 < (int)sizeof line) { line[n + m] = '\n'; fwrite(line, 1, (size_t)(n + m + 1), stderr); }
+    else { fprintf(stderr, "[%s] ", cat); vfprintf(stderr, fmt, again); fputc('\n', stderr); }   /* (a very long one) */
+    va_end(again); va_end(ap); fflush(stderr);
+    perf_span_done(PS_LOG, t0, cat);
 }
 int rt_log_enabled(const char *cat) {
     static int init; static const char *f;
@@ -216,6 +225,7 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices, and the retro characters' sounds)"},
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
+    {"perf_log", 0, "1 = write where every frame's time goes to nsmbw_perf.csv, and what happened in the slow ones (over 20 ms) to nsmbw_perf_slow.txt (costs very little)"},
 };
 /* keys the 8-player options had while they were a separate mod ("mod_..."): still read, and
    rewritten to the new names the first time settings.ini is loaded */
@@ -254,7 +264,7 @@ static char setting_keys[SETTINGS_MAX][64] RT_LOCAL; static int setting_vals[SET
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "discord_presence", "profile", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
+                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "discord_presence", "profile", "perf_log", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
     if (!strncmp(k, "key_", 4) || !strncmp(k, "pad_", 4)) return 1;   /* (what the keys and controller buttons do: rt_bind.c) */
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
@@ -421,16 +431,26 @@ void ppc_set_dec(ppc_context *ctx, uint32_t v) {
 }
 
 /* ------------------------------------------------------------------ function lookup */
-/* indirect calls (C++ virtual calls, callbacks - thousands per frame) look the target up in a
-   small direct-mapped cache before the binary search over ~40,000 functions */
-static struct { uint32_t addr; ppc_func fn; } icache[1 << 14] RT_LOCAL;
+/* indirect calls (C++ virtual calls, callbacks - ~27,000 per frame) look the target up in a small
+   cache before the binary search over ~40,000 functions: two entries per place, so that two
+   functions that fall on the same one don't keep evicting each other (with one, 300 calls a frame
+   went through the search) */
+#define ICACHE_SETS (1 << 13)
+typedef struct { uint32_t addr; int32_t fn; } icent;   /* (fn: the distance from ICACHE_ORG - half the memory a pointer takes, so more of it stays in the processor's own cache; addr 0: empty) */
+#define ICACHE_ORG ((intptr_t)ppc_call_indirect)
+static icent icache[ICACHE_SETS][2] RT_LOCAL;
 static ppc_func lookup_slow(uint32_t addr);
-static inline ppc_func lookup(uint32_t addr) {
-    uint32_t i = (addr >> 2) & ((1 << 14) - 1);
-    if (icache[i].addr == addr && icache[i].fn) return icache[i].fn;
+static ppc_func lookup_miss(icent *e, uint32_t addr) {
     ppc_func f = lookup_slow(addr);
-    if (f) { icache[i].addr = addr; icache[i].fn = f; }
+    intptr_t d = (intptr_t)f - ICACHE_ORG;
+    if (f && d == (int32_t)d) { e[1] = e[0]; e[0].addr = addr; e[0].fn = (int32_t)d; }
     return f;
+}
+static inline ppc_func lookup(uint32_t addr) {
+    icent *e = icache[(addr >> 2 ^ addr >> 15) & (ICACHE_SETS - 1)];
+    if (e[0].addr == addr && addr) return (ppc_func)(ICACHE_ORG + e[0].fn);
+    if (e[1].addr == addr && addr) return (ppc_func)(ICACHE_ORG + e[1].fn);
+    return lookup_miss(e, addr);
 }
 /* native functions given a guest address (rt_register_native): for vtables and callbacks that
    guest code calls into native code through (e.g. a draw proc's drawOpa) */
@@ -777,7 +797,13 @@ static void maybe_force_resched(ppc_context *ctx, uint8_t *base) {
    thread sleeps until shortly before the next timed event. NSMBW_IDLESLEEP=0 keeps spinning. */
 uint64_t hw_next_event_ns(void), hw_next_vi_ns(void);
 void plat_idle_wait(uint64_t ns);
-uint64_t g_idle_sleep_ns RT_LOCAL;
+uint64_t g_idle_sleep_ns RT_LOCAL;                  /* (as measured, not as asked for) */
+static void idle_sleep(uint64_t ns) {
+    uint64_t t0 = rt_now_ns();
+    plat_idle_wait(ns);
+    g_idle_sleep_ns += rt_now_ns() - t0;
+    perf_count(PC_SLEEPS); if (g_perf_on) perf_span_end(PS_IDLE, t0, ns, NULL);
+}
 /* deterministic mode: keep the virtual clock near the PC's (sleep while it is ahead) */
 uint64_t g_pace_sleep_total_ns RT_LOCAL;            /* (deterministic pacing: time slept, never reset - rt_net.c's performance log) */
 static uint64_t pace_wall0 RT_LOCAL, pace_vt0 RT_LOCAL;   /* (the PC's clock: after a load, pacing starts anew) */
@@ -799,7 +825,7 @@ static void det_pace(void) {
     if (!pace_wall0 || g_vt_ns < pace_vt0) { pace_wall0 = wall; pace_vt0 = g_vt_ns; }
     uint64_t target = pace_wall0 + (g_vt_ns - pace_vt0);
     if (wall > target + PACE_CATCH_UP_NS) { pace_wall0 += wall - target; return; }   /* (far behind: don't race to catch up) */
-    if (target > wall + 300000ull) { uint64_t ns = target - wall; if (ns > 4000000ull) ns = 4000000ull; plat_idle_wait(ns); g_idle_sleep_ns += ns; g_pace_sleep_total_ns += rt_now_ns() - wall; }
+    if (target > wall + 300000ull) { uint64_t ns = target - wall; if (ns > 4000000ull) ns = 4000000ull; idle_sleep(ns); g_pace_sleep_total_ns += rt_now_ns() - wall; }
 }
 static void idle_wait(ppc_context *ctx) {
     static int on = -1;
@@ -832,8 +858,7 @@ static void idle_wait(ppc_context *ctx) {
     if (next <= now + 1000000ull) return;                   /* less than 1 ms: keep spinning */
     uint64_t ns = next - now - 400000ull;                    /* wake a bit early */
     if (ns > 4000000ull) ns = 4000000ull;
-    plat_idle_wait(ns);
-    g_idle_sleep_ns += ns;
+    idle_sleep(ns);
 }
 
 void *volatile g_poll_site RT_LOCAL; ppc_context *volatile g_poll_ctx RT_LOCAL;     /* hang reports: last poll point */
@@ -847,6 +872,7 @@ static uint64_t rt_hash64(const void *p, size_t n) { const uint8_t *b = p; uint6
 static void ppc_poll_dispatch(ppc_context *ctx, uint8_t *base);
 void ppc_poll(ppc_context *ctx, uint8_t *base) {
     g_poll_site = __builtin_return_address(0); g_poll_ctx = ctx;
+    perf_count(PC_POLLS);
     poll_stress();
     if (g_det) {
         g_vt_ns += VT_POLL_NS;
@@ -927,7 +953,7 @@ static void idle_note_lateness(uint64_t woke, uint64_t target) {
 }
 uint64_t g_idle_spin_ns;                          /* stats: idle waited out spinning */
 static void idle_spin_until(uint64_t t) {
-    uint64_t t0 = rt_emu_ns(); if (t > t0) g_idle_spin_ns += t - t0;
+    uint64_t t0 = rt_emu_ns(), p0 = perf_now(); if (t > t0) g_idle_spin_ns += t - t0;
     while (rt_emu_ns() < t && !gxt_events_waiting()) {   /* (the render thread may raise one) */
         if (g_gxt_on) { plat_yield(); continue; }        /* (and may want this core meanwhile) */
         for (int i = 0; i < 32; i++) {
@@ -936,17 +962,25 @@ static void idle_spin_until(uint64_t t) {
 #endif
         }
     }
+    perf_span_done(PS_SPIN, p0, NULL);
 }
 static int native_idle = -1;
 uint64_t g_idle_native_waits;                    /* stats */
-static uint64_t next_event_ns(void) {             /* emulated-clock ns of the next timed event */
+/* WPAD's manage alarm (WPADiManageHandler0, every 1 ms) alone woke the idle game 15 times a frame,
+   each time into a cold processor: it goes with whatever wakes the game next, at most this late
+   (a busy frame holds it up for longer). It sends what is queued for the remotes and watches for
+   lost ones; the remotes' reports - the buttons - don't come through it (rt_wiimote.c). Not in
+   deterministic mode, nor with RT_IDLE_EXACT=1. */
+#define F_WPAD_MANAGE_ALARM 0x801DF550u
+#define WPAD_MANAGE_LATE_MS 4
+static uint64_t next_event_ns(int lax) {          /* emulated-clock ns of the next timed event */
     uint64_t now = rt_emu_ns(), next = hw_next_event_ns();
     if (dec_armed) {
         int64_t dt = (int64_t)(dec_deadline - rt_tb_now());
         uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ + 1;
         if (dn < next) next = dn;
     }
-    {   int64_t dt = osalarm_ticks_until();
+    {   int64_t dt = lax ? osalarm_ticks_until_lax(F_WPAD_MANAGE_ALARM, (int64_t)(TB_HZ * WPAD_MANAGE_LATE_MS / 1000)) : osalarm_ticks_until();
         if (dt != INT64_MAX) { uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ + 1; if (dn < next) next = dn; } }
     return next;
 }
@@ -962,7 +996,10 @@ static int idle_native(ppc_context *ctx, uint8_t *base) {
             if (fire) take_exception_at(ctx, base, EXC_DECREMENTER, fire);
             else if (dec_armed && (int64_t)(rt_tb_now() - dec_deadline) >= 0) { dec_armed = 0; take_exception(ctx, base, EXC_DECREMENTER); }
             else {                                      /* nothing due: wait for the next event */
-                uint64_t next = next_event_ns();
+                if (idle_exact < 0) { const char *e = getenv("RT_IDLE_EXACT"); idle_exact = e && *e == '1'; }
+                if (!g_det && !idle_exact && audio_dsp_now()) continue;
+                if (g_gxt_on) gx_fifo_going_idle();         /* (the render thread gets all there is: rt_gx.c) */
+                uint64_t next = next_event_ns(!g_det && !idle_exact);
                 g_idle_native_waits++;
                 if (g_det) {
                     g_vt_ns = next > g_vt_ns ? next : g_vt_ns + VT_POLL_NS;
@@ -970,14 +1007,13 @@ static int idle_native(ppc_context *ctx, uint8_t *base) {
                 } else {
                     uint64_t now = rt_emu_ns(), vi = hw_next_vi_ns();
                     uint64_t vi_wake = vi > now + idle_early_ns ? vi - idle_early_ns : now;   /* (the retrace's early wake) */
-                    if (idle_exact < 0) { const char *e = getenv("RT_IDLE_EXACT"); idle_exact = e && *e == '1'; }
                     if (!idle_exact && next < vi && next < vi_wake) {   /* not the retrace: sleep through, a little late is fine */
                         uint64_t ns = next > now + IDLE_LAX_MIN_NS ? next - now : 0;
                         if (ns) { if (ns > IDLE_SLEEP_MAX_NS) ns = IDLE_SLEEP_MAX_NS;
-                                  plat_idle_wait(ns); g_idle_sleep_ns += ns; idle_note_lateness(rt_emu_ns(), now + ns); }
+                                  idle_sleep(ns); idle_note_lateness(rt_emu_ns(), now + ns); }
                     } else if (next > now + idle_early_ns + IDLE_SPIN_MIN_NS) {
                         uint64_t ns = next - now - idle_early_ns; if (ns > IDLE_SLEEP_MAX_NS) ns = IDLE_SLEEP_MAX_NS;
-                        plat_idle_wait(ns); g_idle_sleep_ns += ns;
+                        idle_sleep(ns);
                         idle_note_lateness(rt_emu_ns(), now + ns);
                     } else idle_spin_until(next);
                 }
