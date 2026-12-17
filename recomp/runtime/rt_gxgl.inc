@@ -17,7 +17,8 @@ static GLuint gl_fbo, gl_color, gl_depth, gl_vao, gl_vbo, gl_ibo, gl_samplers[3]
 static int gl_scale = 1;                 /* internal resolution multiplier (settings.ini render_scale) */
 #define SW (EFB_W * gl_scale)
 #define SH (EFB_H * gl_scale)
-static size_t gl_vbo_size = 32u << 20, gl_vbo_off, gl_ibo_size = 8u << 20, gl_ibo_off;
+#define GL_VBO_SIZE (32u << 20)         /* the vertex and index ring buffers (ring_write) */
+#define GL_IBO_SIZE (8u << 20)
 static uint32_t efb_rb[EFB_W * EFB_H];    /* readback staging in EFB layout (0xAARRGGBB) */
 
 static void GLAPIENTRY no_draw(GLenum m, GLsizei n, GLenum t, const void *i) { (void)m; (void)n; (void)t; (void)i; }
@@ -692,9 +693,9 @@ static int gl_init(void) {
     glEnable(GL_DEPTH_CLAMP); glEnable(GL_SCISSOR_TEST); glFrontFace(GL_CW);
     glGenVertexArrays(1, &gl_vao); glBindVertexArray(gl_vao);
     glGenBuffers(1, &gl_vbo); glBindBuffer(GL_ARRAY_BUFFER, gl_vbo);
-    glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, GL_VBO_SIZE, NULL, GL_STREAM_DRAW);
     glGenBuffers(1, &gl_ibo); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl_ibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_size, NULL, GL_STREAM_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, GL_IBO_SIZE, NULL, GL_STREAM_DRAW);
     for (int i = 3; i <= 10; i++) glVertexAttrib4f(i, 0, 0, 1, 1);
     glEnableVertexAttribArray(0); glEnableVertexAttribArray(1); glEnableVertexAttribArray(2);
     static const GLint wrap[3] = {GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT};
@@ -1020,6 +1021,43 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
 }
 uint64_t g_perf_sync_ns;                           /* sync time (counted as draws; enclosing timers leave it out) */
 uint32_t g_perf_syncs;
+/* The vertices and the indices go through a ring buffer each. A part of one is written again only
+   once the GPU is done with it (a fence per part; after a whole round it always is, as a rule).
+   Until 0.1.108 a full ring was given a new 32 MB buffer instead: every few frames in a busy
+   scene, for as long as the driver takes to find one (15 ms with Mesa's llvmpipe). Without
+   glFenceSync: still so. */
+#define RING_PARTS 4
+#define RING_WAIT_NS 1000000000ull                /* (a GPU that far behind is hung; go on) */
+#define GL_SYNC_GPU_COMMANDS_COMPLETE_ 0x9117u
+#define GL_SYNC_FLUSH_COMMANDS_BIT_ 1u
+typedef struct { GLenum target; size_t size, off; void *fence[RING_PARTS]; int at; } glring;   /* at: the part being written */
+static glring vring = {GL_ARRAY_BUFFER, GL_VBO_SIZE}, iring = {GL_ELEMENT_ARRAY_BUFFER, GL_IBO_SIZE};
+static struct {
+    int state;                                    /* 0: not looked, 1: on, -1: off */
+    void *(GLAPIENTRY *fence)(GLenum, GLbitfield); GLenum (GLAPIENTRY *wait)(void *, GLbitfield, uint64_t); void (GLAPIENTRY *del)(void *);
+} gsync;
+static size_t ring_write(glring *r, const void *data, size_t n) {   /* -> where it went */
+    if (!gsync.state) {
+        *(void **)&gsync.fence = plat_gl_proc("glFenceSync"); *(void **)&gsync.wait = plat_gl_proc("glClientWaitSync"); *(void **)&gsync.del = plat_gl_proc("glDeleteSync");
+        gsync.state = gsync.fence && gsync.wait && gsync.del ? 1 : -1;
+    }
+    size_t part = r->size / RING_PARTS;
+    if (r->off + n > r->size) { if (gsync.state < 0) glBufferData(r->target, r->size, NULL, GL_STREAM_DRAW); r->off = 0; r->at = -1; }
+    if (gsync.state > 0 && n) for (int last = (int)((r->off + n - 1) / part); r->at < last; ) {
+        void **f = &r->fence[++r->at];
+        if (*f) { gsync.wait(*f, GL_SYNC_FLUSH_COMMANDS_BIT_, RING_WAIT_NS); gsync.del(*f); *f = NULL; }
+    }
+    glBufferSubData(r->target, r->off, n, data);
+    return r->off;
+}
+static void ring_drawn(glring *r, size_t n) {     /* what was written last has been drawn with */
+    size_t part = r->size / RING_PARTS;
+    if (gsync.state > 0 && n) for (size_t p = r->off / part; p <= (r->off + n - 1) / part; p++) {
+        if (r->fence[p]) gsync.del(r->fence[p]);
+        r->fence[p] = gsync.fence(GL_SYNC_GPU_COMMANDS_COMPLETE_, 0);
+    }
+    r->off += (n + 255) & ~(size_t)255;
+}
 static void gpu_frame_begin(void);
 static void gl_flush(void) {
     gl_batch_close();
@@ -1029,15 +1067,9 @@ static void gl_flush(void) {
     uint64_t t1 = rt_now_ns();
     if (g_perf_on) gpu_frame_begin();
     extern uint64_t g_perf_xform_ns; g_perf_xform_ns += t1 - t0;
-    /* one upload of the vertices and one of the indices (ring buffers, orphaned when full) */
-    if (gl_vbo_off + bvlen > gl_vbo_size) { glBufferData(GL_ARRAY_BUFFER, gl_vbo_size, NULL, GL_STREAM_DRAW); gl_vbo_off = 0; }
-    glBufferSubData(GL_ARRAY_BUFFER, gl_vbo_off, bvlen, bvbuf);
-    size_t ilen = bilen * 4;
-    if (gl_ibo_off + ilen > gl_ibo_size) { glBufferData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_size, NULL, GL_STREAM_DRAW); gl_ibo_off = 0; }
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, gl_ibo_off, ilen, bibuf);
-    for (int i = 0; i < nqb; i++) gl_submit(&qb[i], gl_vbo_off, gl_ibo_off);
-    gl_vbo_off += (bvlen + 255) & ~(size_t)255;
-    gl_ibo_off += (ilen + 255) & ~(size_t)255;
+    size_t ilen = bilen * 4, voff = ring_write(&vring, bvbuf, bvlen), ioff = ring_write(&iring, bibuf, ilen);   /* one upload of each */
+    for (int i = 0; i < nqb; i++) gl_submit(&qb[i], voff, ioff);
+    ring_drawn(&vring, bvlen); ring_drawn(&iring, ilen);
     g_perf_batches += (uint32_t)nqb; g_perf_syncs++;
     nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; arena_reset();
     uint64_t t2 = rt_now_ns();
