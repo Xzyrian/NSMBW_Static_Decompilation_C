@@ -618,18 +618,23 @@ static const uint8_t *indexed_v(const xfview *V, int arr, const uint8_t **p, int
 }
 static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const uint8_t *data, vtx *out) {
     const uint8_t *p = data;
-    for (uint32_t n = 0; n < count; n++) {
-        rawv r;                                                 /* ---- decode (as decode_vertex) */
-        r.pnidx = P->def_pn;
+    /* what the vertices don't have stays at its default for all of them: filled in once. (Most draws
+       are the course's tiles and the 2D layouts: a position, one color, one texture coordinate.) */
+    rawv r; memset(&r, 0, sizeof r);
+    r.pnidx = P->def_pn;
+    for (int i = 0; i < 8; i++) r.tmidx[i] = P->def_tm[i];
+    for (int ci = 0; ci < 2; ci++) for (int i = 0; i < 4; i++) r.col[ci][i] = 255;
+    int tm_list[8], ntm = 0, tc_list[8], ntc = 0;               /* the matrix indices and texture coordinates they do have */
+    for (int i = 0; i < 8; i++) { if (P->tm_vtx[i]) tm_list[ntm++] = i; if (P->tt[i]) tc_list[ntc++] = i; }
+    for (uint32_t n = 0; n < count; n++) {                      /* ---- decode (as decode_vertex) */
         if (P->pn_vtx) r.pnidx = *p++ & 63;
-        for (int i = 0; i < 8; i++) { r.tmidx[i] = P->def_tm[i]; if (P->tm_vtx[i]) r.tmidx[i] = *p++ & 63; }
+        for (int i = 0; i < ntm; i++) r.tmidx[tm_list[i]] = *p++ & 63;
         r.pos[0] = r.pos[1] = r.pos[2] = 0;
         if (P->pt) {
             const uint8_t *q = P->pt == 1 ? p : indexed_v(V, 0, &p, P->pt);
             for (int i = 0; i < P->pcnt; i++) r.pos[i] = rcomp(&q, P->pfmt, P->psc);
             if (P->pt == 1) p = q;
         }
-        memset(r.nrm, 0, sizeof r.nrm); memset(r.bin, 0, sizeof r.bin); memset(r.tan, 0, sizeof r.tan);
         if (P->nt) {
             float *dst[3] = {r.nrm, r.bin, r.tan};
             if (P->nt == 1) { for (int k = 0; k < (P->nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&p, P->nfmt, P->nsc); }
@@ -637,13 +642,12 @@ static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const u
             else { const uint8_t *q = indexed_v(V, 1, &p, P->nt); for (int k = 0; k < (P->nbt ? 3 : 1); k++) for (int i = 0; i < 3; i++) dst[k][i] = rcomp(&q, P->nfmt, P->nsc); }
         }
         for (int ci = 0; ci < 2; ci++) {
-            if (!P->ct[ci]) { r.col[ci][0] = r.col[ci][1] = r.col[ci][2] = r.col[ci][3] = 255; continue; }
+            if (!P->ct[ci]) continue;
             if (P->ct[ci] == 1) read_color(&p, P->cfmt[ci], r.col[ci]);
             else { const uint8_t *q = indexed_v(V, 2 + ci, &p, P->ct[ci]); read_color(&q, P->cfmt[ci], r.col[ci]); }
         }
-        for (int t = 0; t < 8; t++) {
-            r.tc[t][0] = r.tc[t][1] = 0;
-            if (!P->tt[t]) continue;
+        for (int k = 0; k < ntc; k++) {
+            int t = tc_list[k];
             const uint8_t *q = P->tt[t] == 1 ? p : indexed_v(V, 4 + t, &p, P->tt[t]);
             r.tc[t][0] = rcomp(&q, P->tfmt[t], P->tsc[t]);
             if (P->tcnt[t]) r.tc[t][1] = rcomp(&q, P->tfmt[t], P->tsc[t]);
@@ -656,7 +660,8 @@ static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const u
         float in[4] = {r.pos[0], r.pos[1], r.pos[2], 1.0f}, mv[3];
         for (int k = 0; k < 3; k++) mv[k] = M[k * 4] * in[0] + M[k * 4 + 1] * in[1] + M[k * 4 + 2] * in[2] + M[k * 4 + 3] * in[3];
         float nv[3] = {0, 0, 1};
-        if (P->nchan) {
+        if (P->nchan && !P->nt) nv[2] = 0;                       /* (no normal: its transform is 0) */
+        else if (P->nchan) {
             if (P->pn_vtx) { for (int i = 0; i < 9; i++) ntmp[i] = u2fl(V->nrm[(uint32_t)r.pnidx * 3 + (uint32_t)i]); NM = ntmp; } else NM = P->nm;
             for (int i = 0; i < 3; i++) nv[i] = NM[i * 3] * r.nrm[0] + NM[i * 3 + 1] * r.nrm[1] + NM[i * 3 + 2] * r.nrm[2];
             float nl = sqrtf(nv[0] * nv[0] + nv[1] * nv[1] + nv[2] * nv[2]); if (nl > 0) { nv[0] /= nl; nv[1] /= nl; nv[2] /= nl; }
