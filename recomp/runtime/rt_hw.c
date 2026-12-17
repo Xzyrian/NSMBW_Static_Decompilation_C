@@ -14,6 +14,7 @@
  *   - anything else is unexpected: logged (RT_MMIO_STRICT=1: fatal) and reads give 0.
  *   - RT_MMIO_INVENTORY=file lists every (guest function, register) that reaches this file. */
 #include "rt.h"
+#include "rt_perf.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 /* ------------------------------------------------------------------ the field clock */
@@ -35,27 +36,32 @@ uint64_t g_vi_fields;
    deterministic session still does it at the same virtual times on every PC.) */
 #define IOS_UPDATE_NS 500000ull
 static uint64_t ios_next_ns;
+static void remotes_look(void) { uint64_t t0 = perf_now(); perf_count(PC_REMOTES); ios_update(); perf_span_done(PS_REMOTES, t0, NULL); }
 void hw_update(void) {                          /* every poll point */
     uint64_t now = rt_emu_ns();
     uint64_t f = (now - vi_t0) / VI_FIELD_NS;
     if (f != vi_field) {
         vi_field = f; g_vi_fields++;
+        perf_retrace(now - (vi_t0 + f * VI_FIELD_NS));
         input_test_stall(0); input_trace_field();   /* (testing: rt_input.c) */
+        uint64_t t0 = perf_now();
         plat_pump();                            /* (the window's messages: the key presses up to now ...) */
+        perf_span_done(PS_PUMP, t0, NULL);
         input_field();                          /* (... decide this field's buttons: rt_input.c) */
         if (g_det) det_field();                 /* (latch them; checks; online: everyone's) */
         { extern void rt_funcstat_tick(void); rt_funcstat_tick(); }
         if (input_early()) {                    /* the remotes' reports with this field's buttons, before the retrace: the */
             ios_next_ns = now + IOS_UPDATE_NS;  /* game samples its pads right after it (mPad::beginPad), and sees a report */
-            ios_update();                       /* that comes behind that a whole field later */
+            remotes_look();                     /* that comes behind that a whole field later */
         }
         vi_field_start();                       /* the retrace (rt_vi.c) */
         si_tick();                              /* GameCube controller polling (rt_si.c) */
     }
+    perf_count(PC_HW);
     audio_tick();
     if (now >= ios_next_ns || ios_next_ns - now > IOS_UPDATE_NS) {   /* (the second: a save state from another clock) */
         ios_next_ns = now + IOS_UPDATE_NS;
-        ios_update();                           /* (the remotes: rt_wiimote.c) */
+        remotes_look();                         /* (the remotes: rt_wiimote.c) */
     }
     gxt_poll_events();                          /* PE interrupts from the render thread (rt_gxthread.c) */
 }

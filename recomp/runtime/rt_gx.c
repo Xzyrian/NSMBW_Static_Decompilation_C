@@ -3,6 +3,7 @@
  * interrupts, and hands draw calls and EFB copies to the renderer (rt_gxrender.c). */
 #include "rt.h"
 #include "rt_gx.h"
+#include "rt_perf.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 gx_state gx;
@@ -311,6 +312,7 @@ void hle_fn_801C4B70(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; f
 void hle_fn_801C6150(ppc_context *ctx, uint8_t *base) {
     orig_fn_801C6150(ctx, base);
     input_trace_copy();
+    if (g_perf_on) perf_frame(PERF_GAME);
     if (g_gxt_on) { extern uint64_t g_frames_presented; g_frames_presented++; gxt_frame_issued(); }
 }
 

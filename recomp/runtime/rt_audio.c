@@ -16,6 +16,7 @@
  * The rest of the DSP library (DSPAddTask, the task list, __DSP_boot_task / __DSP_exec_task, which
  * only send mail) and the whole AX library stay recompiled. */
 #include "rt.h"
+#include "rt_perf.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 #define SDA 0x8042F680u
@@ -60,7 +61,7 @@ static void dsp_receive(uint32_t m) {
     case 1: {                                     /* its address: mix this frame */
         extern uint64_t g_perf_ax_ns; uint64_t t = rt_now_ns();
         ax_run_list(m);
-        g_perf_ax_ns += rt_now_ns() - t;
+        g_perf_ax_ns += rt_now_ns() - t; perf_span_done(PS_AUDIO, t, "mixing");
         ax_state = 2;
         dsp_mail_irq(0xDCD10002, 50000);          /* DSP_YIELD, a moment later (the DSP takes its time) */
         return;
@@ -283,11 +284,13 @@ void audio_tick(void) {
         pcm[2 * i + 1] = (int16_t)R16(0x80000000u | (ai_addr + 4 * i));
         pcm[2 * i] = (int16_t)R16(0x80000000u | (ai_addr + 4 * i + 2));
     }
+    uint64_t p0 = perf_now();
     if (!g_resim) {                                          /* (fields run again after a rollback: not heard twice) */
         if (audio_volume(VOL_MASTER) < VOL_MAX || audio_volume_split()) host_volume(pcm, frames);   /* (the PC's volume: above) */
         sfx_mix(pcm, (int)frames);                           /* (our own sounds: rt_sfx.c) */
         plat_audio_push(pcm, (int)frames);
     }
+    perf_span_done(PS_AUDIO, p0, "output");
     {   static uint64_t st_t0, st_frames, st_resets; st_frames += frames;      /* delivery rate, logged every 10 s */
         if (now > aidma_next_ns + 90000000ull) st_resets++;
         if (!st_t0) st_t0 = now;

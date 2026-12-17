@@ -14,6 +14,7 @@
 #define XXH_INLINE_ALL
 #include "xxhash.h"
 #include "rt_gx.h"
+#include "rt_perf.h"
 #include <math.h>
 
 #define EFB_W 640
@@ -166,7 +167,7 @@ static void decode_texture(texent *t) {
     t->ver = ++tex_ver;
     t->px = malloc((size_t)t->w * t->h * 4);
     decode_rows(t, 0, (t->h + th - 1) / th);
-    g_decode_ns += rt_now_ns() - t0;
+    g_decode_ns += rt_now_ns() - t0; perf_span_done(PS_TEXTURE, t0, "decode");
 }
 
 /* Texture cache. GXInvalidateTexAll (BP 0x0F) doesn't throw textures away: it starts a new
@@ -1157,7 +1158,7 @@ static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t
 extern uint64_t g_perf_sync_ns;
 void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns;
-    g_perf_drawcount++;
+    g_perf_drawcount++; perf_count(PC_DRAWS);
     gx_render_draw_impl(prim, vat, count, data);
     g_perf_draw_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
     g_render_total_ns += rt_now_ns() - t;
@@ -1275,6 +1276,7 @@ void gx_render_efb_copy(uint32_t val) {
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
     g_perf_copy_ns += (rt_now_ns() - t) - (g_perf_present_ns - p0) - (g_perf_sync_ns - s0);
+    if (!(val & (1u << 14))) perf_span_done(PS_COPY, t, NULL);
     g_render_total_ns += rt_now_ns() - t;
 }
 static void gx_render_efb_copy_impl(uint32_t val) {
@@ -1286,7 +1288,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
     int gpu_copy = gl_on && !gl_cmp && !(val & (1u << 14)) && gl_gpucopy_on();   /* EFB->texture stays on the GPU */
     int gl_shown = 0;
     if (gl_on && !gl_cmp && (val & (1u << 14))) {               /* present straight from the GPU if the platform can */
-        uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns; gl_shown = gl_present(sx, sy, w, h); if (gl_shown) g_perf_present_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
+        uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns; gl_shown = gl_present(sx, sy, w, h); perf_span_done(PS_PRESENT, t, NULL); if (gl_shown) g_perf_present_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
     }
     if (gl_on && !gl_cmp && !gl_shown && (val & (1u << 14))) gl_overlay_efb(sx, sy, w, h);   /* menus into the read-back frame */
     const uint32_t *E = gl_on && !gl_cmp && !gpu_copy && !gl_shown ? gl_read_efb(sx, sy, w, h) : efb;
@@ -1351,6 +1353,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
         st_tri_in = st_tri_clip = st_tri_zero = st_tri_cull = st_tri_sc = st_tri_ok = st_persp = st_px = st_px_z = st_px_a = st_px_w = 0;
         if (!gl_shown) { uint64_t t = rt_now_ns(); plat_present(present_buf, w, h); g_perf_present_ns += rt_now_ns() - t; }
         if (RFRAMES % 300 == 0) perf_report();
+        if (g_perf_on) perf_frame(PERF_RENDER);
         frame_draws = 0;
     } else {                                                    /* to texture */
         int fmtraw = (val >> 3) & 0xF;

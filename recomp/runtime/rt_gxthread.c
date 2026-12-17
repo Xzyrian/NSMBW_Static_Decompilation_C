@@ -20,6 +20,7 @@
  * and online play need the PE interrupts at exact points: an online game turns it off when it
  * starts, rt_det_enable), the software / null renderer, a single core. */
 #include "rt.h"
+#include "rt_perf.h"
 #ifdef _WIN32
 #include <windows.h>
 typedef SRWLOCK lock_t; typedef CONDITION_VARIABLE cond_t;
@@ -76,7 +77,7 @@ void gxt_poll_events(void) {          /* game thread (hw_update) */
 }
 
 /* ---- the ring */
-static void wake_renderer(void) { if (LDS(rsleeping)) { LOCK(&lk); BCAST(&cv_work); UNLOCK(&lk); } }
+static void wake_renderer(void) { if (LDS(rsleeping)) { perf_count(PC_WAKES); LOCK(&lk); BCAST(&cv_work); UNLOCK(&lk); } }
 static void put(uint32_t type, const void *a, uint32_t na, const void *b, uint32_t nb) {
     uint32_t n = na + nb; uint64_t need = 8 + ((n + 7u) & ~7u);
     if (LD(rd) + RING < wr + need) {                        /* full: the renderer is far behind */
@@ -84,8 +85,9 @@ static void put(uint32_t type, const void *a, uint32_t na, const void *b, uint32
         LOCK(&lk);
         while (LD(rd) + RING < wr + need) { BCAST(&cv_work); TWAIT(&cv_done, &lk, 2); }
         UNLOCK(&lk);
-        g_gxt_wait_ns += rt_now_ns() - t0;
+        g_gxt_wait_ns += rt_now_ns() - t0; perf_span_done(PS_WAIT, t0, "the ring to the render thread is full");
     }
+    perf_count(PC_PUTS);
     uint32_t hdr[2] = {type, n};
     uint64_t o = wr % RING;                                 /* (a header never wraps: 8-aligned) */
     memcpy(ring + o, hdr, 8); o = (o + 8) % RING;
@@ -110,15 +112,18 @@ int plat_gl_acquire(void);
 void plat_gl_release(void);
 static volatile int quit_done;
 static void render_main(void) {
+    perf_thread(PERF_RENDER); plat_prof_thread("render");
     plat_gl_acquire();
     for (;;) {
         uint64_t w = LDS(wr);
         if (rd == w) {                                      /* nothing to do: say so, then wait */
+            uint64_t t0 = perf_now();
             LOCK(&lk); BCAST(&cv_done);
             STS(rsleeping, 1);
             if (LDS(wr) == rd) TWAIT(&cv_work, &lk, 50);
             STS(rsleeping, 0);
             UNLOCK(&lk);
+            perf_span_done(PS_IDLE, t0, NULL);
             continue;
         }
         uint32_t hdr[2]; uint64_t o = rd % RING;
@@ -189,7 +194,7 @@ void gxt_sync(void) {
     LOCK(&lk);
     while (LDS(rd) != wr) { BCAST(&cv_work); TWAIT(&cv_done, &lk, 2); }
     UNLOCK(&lk);
-    g_gxt_wait_ns += rt_now_ns() - t0;
+    g_gxt_wait_ns += rt_now_ns() - t0; perf_span_done(PS_WAIT, t0, "gxt_sync: everything drawn");
 }
 /* back to the game thread for good (an online game starts: deterministic mode) */
 void gxt_stop(void) {
@@ -214,5 +219,5 @@ void gxt_frame_issued(void) {
     LOCK(&lk);
     while (frames_issued - LD(frames_done) > GXT_MAX_LAG) { BCAST(&cv_work); TWAIT(&cv_done, &lk, 2); }
     UNLOCK(&lk);
-    g_gxt_wait_ns += rt_now_ns() - t0;
+    g_gxt_wait_ns += rt_now_ns() - t0; perf_span_done(PS_WAIT, t0, "GXT_MAX_LAG frames ahead of the render thread");
 }

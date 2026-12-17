@@ -2,6 +2,7 @@
  * folder nand/), /dev/es, /dev/stm. The SDK's IOS client functions (IOS_Open / IOS_Ioctl / ...)
  * are native too and call them directly (track A3) - no IPC registers, no Starlet. */
 #include "rt.h"
+#include "rt_perf.h"
 #include <sys/stat.h>
 #include <dirent.h>
 #ifdef _WIN32
@@ -197,7 +198,9 @@ static int32_t fs_ioctl(uint32_t cmd, uint32_t in, uint32_t out, uint32_t out_le
     return 0;
 }
 
-static void execute(uint32_t req) {
+static void execute_(uint32_t req);
+static void execute(uint32_t req) { uint64_t t0 = perf_now(); execute_(req); perf_span_done(PS_FILE, t0, "NAND / IOS request"); }
+static void execute_(uint32_t req) {
     uint32_t cmd = R32(req); int32_t fd = (int32_t)R32(req + 8);
     int32_t res = IOS_EINVAL; int pending = 0;
     fdent *e = (fd >= 0 && fd < 32) ? &fds[fd] : NULL;

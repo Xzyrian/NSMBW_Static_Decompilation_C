@@ -20,10 +20,12 @@ static int gl_scale = 1;                 /* internal resolution multiplier (sett
 static size_t gl_vbo_size = 32u << 20, gl_vbo_off, gl_ibo_size = 8u << 20, gl_ibo_off;
 static uint32_t efb_rb[EFB_W * EFB_H];    /* readback staging in EFB layout (0xAARRGGBB) */
 
+static void GLAPIENTRY no_draw(GLenum m, GLsizei n, GLenum t, const void *i) { (void)m; (void)n; (void)t; (void)i; }
 static int gl_load(void) {
 #define RT_GL_LOAD(ret, name, args) name = (PFN_##name)plat_gl_proc(#name); if (!name) { rt_log("gl", "missing %s", #name); return 0; }
     RT_GL_FUNCS(RT_GL_LOAD)
 #undef RT_GL_LOAD
+    if (rt_env_on("RT_GL_NODRAW")) glDrawElements = no_draw;   /* (testing: the render thread's own cost without a GPU to draw) */
     return 1;
 }
 
@@ -442,7 +444,7 @@ static glprog *gl_program(const tevkey *k) {
                 glDeleteShader(fs);
                 if (ok && pcache_state > 0) pcache_put(ph, pr);
             }
-            g_compile_ns += rt_now_ns() - tc0;
+            g_compile_ns += rt_now_ns() - tc0; perf_span_done(PS_SHADER, tc0, "a TEV program used for the first time");
             free(src);
             g->key = *k; g->prog = pr; g->used = 1; nprogs++;
             glUseProgram(pr); gl_bound_prog = pr;
@@ -994,7 +996,7 @@ static void gl_flush(void) {
     nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; arena_reset();
     uint64_t t2 = rt_now_ns();
     g_perf_flush_ns += t2 - t1;
-    g_perf_sync_ns += t2 - t0;
+    g_perf_sync_ns += t2 - t0; perf_span_done(PS_SYNC, t0, NULL);
 }
 
 /* ------------------------------------------------------------------ draws */
@@ -1512,6 +1514,36 @@ static void gl_set_scale(int s) {
     rt_log("gl", "internal resolution %dx%d (%dx)", SW, SH, gl_scale);
 }
 
+/* the GPU's time for each frame (perf_log): a timer query around everything between two presents,
+   read once it is known (GPU_FRAMES later at most; not waited for) */
+#define GPU_FRAMES 8
+#define GL_TIME_ELAPSED_ 0x88BFu
+#define GL_QUERY_RESULT_ 0x8866u
+#define GL_QUERY_RESULT_AVAILABLE_ 0x8867u
+static struct {
+    int state, running;                         /* 0: not looked, 1: on, -1: off */
+    GLuint q[GPU_FRAMES]; uint64_t frame[GPU_FRAMES]; uint32_t w, r;
+    void (GLAPIENTRY *gen)(GLsizei, GLuint *), (GLAPIENTRY *begin)(GLenum, GLuint), (GLAPIENTRY *end)(GLenum);
+    void (GLAPIENTRY *get)(GLuint, GLenum, GLuint *), (GLAPIENTRY *get64)(GLuint, GLenum, uint64_t *);
+} gpu;
+static void gpu_frame_begin(void) {
+    if (!g_perf_on || gpu.state < 0) return;
+    if (!gpu.state) {
+        *(void **)&gpu.gen = plat_gl_proc("glGenQueries"); *(void **)&gpu.begin = plat_gl_proc("glBeginQuery"); *(void **)&gpu.end = plat_gl_proc("glEndQuery");
+        *(void **)&gpu.get = plat_gl_proc("glGetQueryObjectuiv"); *(void **)&gpu.get64 = plat_gl_proc("glGetQueryObjectui64v");
+        gpu.state = gpu.gen && gpu.begin && gpu.end && gpu.get && gpu.get64 ? 1 : -1;
+        if (gpu.state < 0) return;
+        gpu.gen(GPU_FRAMES, gpu.q);
+    }
+    while (gpu.r != gpu.w) {
+        GLuint ready = 0; gpu.get(gpu.q[gpu.r % GPU_FRAMES], GL_QUERY_RESULT_AVAILABLE_, &ready); if (!ready) break;
+        uint64_t ns = 0; gpu.get64(gpu.q[gpu.r % GPU_FRAMES], GL_QUERY_RESULT_, &ns); perf_gpu(gpu.frame[gpu.r % GPU_FRAMES], ns); gpu.r++;
+    }
+    if (gpu.w - gpu.r >= GPU_FRAMES) return;        /* (the GPU is that far behind: this frame isn't timed) */
+    gpu.begin(GL_TIME_ELAPSED_, gpu.q[gpu.w % GPU_FRAMES]); gpu.frame[gpu.w % GPU_FRAMES] = perf_frames(PERF_RENDER) + 2; gpu.running = 1;   /* (the frame being shown isn't counted yet) */
+}
+static void gpu_frame_end(void) { if (gpu.running) { gpu.end(GL_TIME_ELAPSED_); gpu.running = 0; gpu.w++; } }
+
 static int gl_present(int sx, int sy, int w, int h) {
     int px, py, pw, ph, cw, ch;
     if (!plat_gl_present_begin(&px, &py, &pw, &ph, &cw, &ch)) return 0;
@@ -1526,6 +1558,8 @@ static int gl_present(int sx, int sy, int w, int h) {
         glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
         gls.valid = 0;
     }
+    gpu_frame_end();
     plat_gl_present_end();
+    gpu_frame_begin();
     return 1;
 }

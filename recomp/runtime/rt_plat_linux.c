@@ -1,6 +1,7 @@
 /* rt_plat_linux.c - headless Linux platform: ucontext fibers, frames dumped as PPM files. */
 #define _GNU_SOURCE
 #include "rt.h"
+#include "rt_perf.h"
 #include <ucontext.h>
 #include <time.h>
 #include <dlfcn.h>
@@ -13,7 +14,7 @@
 
 /* (guest thread fibers: rt_state.c) */
 
-extern uint64_t g_vi_fields, g_gx_draws, g_gx_cmds;
+extern uint64_t g_vi_fields, g_gx_draws, g_gx_cmds, g_frames_presented;
 static uint64_t rt_prof_buf[1 << 20]; static volatile int prof_n;
 static void on_prof(int sig, siginfo_t *si, void *uc) {
     (void)sig; (void)si;
@@ -45,24 +46,28 @@ static void on_segv(int sig) {
 
 /* NSMBW_PROFILE=1: SIGPROF sampler (1 kHz of CPU time); leaf addresses -> nsmbw_profile.txt on exit */
 #define LPROF_N 65536
-static uintptr_t lprof_pc[LPROF_N]; static uint32_t lprof_cnt[LPROF_N]; static uint64_t lprof_samples;
+#define LPROF_THREADS 3                       /* the game thread, the render thread, all others */
+static uintptr_t lprof_pc[LPROF_THREADS][LPROF_N]; static uint32_t lprof_cnt[LPROF_THREADS][LPROF_N]; static uint64_t lprof_samples[LPROF_THREADS];
 static void prof_sig(int sig, siginfo_t *si, void *uc) {
     (void)sig; (void)si;
     uintptr_t pc = (uintptr_t)((ucontext_t *)uc)->uc_mcontext.gregs[REG_RIP];
     uint32_t h = (uint32_t)(pc * 2654435761u) & (LPROF_N - 1);
+    int t = perf_thread_id(); if (t < 0) t = LPROF_THREADS - 1;
     for (int k = 0; k < 64; k++) { uint32_t i = (h + k) & (LPROF_N - 1);
-        if (lprof_pc[i] == pc) { lprof_cnt[i]++; break; }
-        if (!lprof_pc[i]) { lprof_pc[i] = pc; lprof_cnt[i] = 1; break; } }
-    lprof_samples++;
+        if (lprof_pc[t][i] == pc) { lprof_cnt[t][i]++; break; }
+        if (!lprof_pc[t][i]) { lprof_pc[t][i] = pc; lprof_cnt[t][i] = 1; break; } }
+    lprof_samples[t]++;
 }
 static void prof_write(void) {
     char p[1200]; snprintf(p, sizeof p, "%s/nsmbw_profile.txt", g_root);
     FILE *f = fopen(p, "w"); if (!f) return;
-    fprintf(f, "# samples %llu\n", (unsigned long long)lprof_samples);
-    for (int i = 0; i < LPROF_N; i++) if (lprof_cnt[i] >= 2) fprintf(f, "%u %lX 0 0\n", lprof_cnt[i], (unsigned long)lprof_pc[i]);
+    fprintf(f, "# samples (1 ms of CPU time each): game thread %llu, render thread %llu, others %llu | frames %llu\n# columns: count address 0 thread (tools/profile_report.py names them)\n",
+            (unsigned long long)lprof_samples[0], (unsigned long long)lprof_samples[1], (unsigned long long)lprof_samples[2], (unsigned long long)g_frames_presented);
+    for (int t = 0; t < LPROF_THREADS; t++) for (int i = 0; i < LPROF_N; i++) if (lprof_cnt[t][i]) fprintf(f, "%u %lX 0 %d\n", lprof_cnt[t][i], (unsigned long)lprof_pc[t][i], t);
     fclose(f);
 }
-static void prof_term(int sig) { (void)sig; prof_write(); _exit(0); }
+static void prof_term(int sig) { (void)sig; prof_write(); perf_finish(); _exit(0); }
+void plat_prof_thread(const char *name) { (void)name; }   /* (the sampler above tells the threads apart by perf_thread) */
 static void prof_start(void) {
     const char *e = getenv("NSMBW_PROFILE");
     if (!(e && *e == '1') && !rt_setting("profile", 0)) return;   /* env var, or "profile = 1" in settings.ini */
@@ -93,7 +98,7 @@ void plat_init(void) {
         struct itimerval it = {{0, 1000}, {0, 1000}}; setitimer(ITIMER_PROF, &it, NULL);
     }
     signal(SIGSEGV, on_segv); signal(SIGBUS, on_segv); signal(SIGFPE, on_segv);
-    prof_start();
+    prof_start(); perf_start();
     input_trace_on(); input_sim_start();
 }
 static int frame_no;
@@ -139,8 +144,14 @@ static void test_keys(void) {
     static int was = 1; int f = plat_window_focused(); if (was && !f) bind_keys_release(); was = f;
     for (int k = 1; k < 256; k++) if (now[k] != held[k]) { held[k] = now[k]; if (f || !now[k]) bind_key_event(k, now[k], rt_now_ns()); }
 }
-int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) { (void)x; (void)y; (void)w; (void)h; (void)cw; (void)ch; return 0; }
-void plat_gl_present_end(void) {}
+/* RT_GL_PRESENT=1 (testing): frames are "shown" the way Windows shows them (rt_gxgl.inc gl_present)
+   in a window of no pixels, instead of read back and dumped */
+int plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch) {
+    static int on = -1; if (on < 0) on = rt_env_on("RT_GL_PRESENT");
+    *x = *y = 0; *w = *cw = 1280; *h = *ch = 960; return on;
+}
+void *plat_gl_proc(const char *name);
+void plat_gl_present_end(void) { static void (*flush)(void); if (!flush) *(void **)&flush = plat_gl_proc("glFlush"); if (flush) flush(); }
 /* (woken early by another thread: the render thread's PE interrupts, rt_gxthread.c) */
 static pthread_mutex_t idle_lk = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t idle_cv = PTHREAD_COND_INITIALIZER;
 static int idle_woken;
