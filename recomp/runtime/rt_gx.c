@@ -113,6 +113,7 @@ static void load_xf_indexed(int which, uint32_t v) {
     for (uint32_t i = 0; i < n; i++) if (addr + i < 0x800) { gx.xf_mem[addr + i] = R32(0x80000000u | (src + 4 * i)); xf_gen_note(addr + i); }
 }
 uint32_t g_gx_state_gen;                                     /* bumped whenever render state may have changed */
+static uint64_t g_gx_draws_(void);
 static void load_bp(uint32_t v) {
     uint8_t reg = v >> 24; uint32_t val = v & 0xFFFFFF;
     if (reg == 0xFE) { gx.bp_mask = val; return; }
@@ -121,6 +122,8 @@ static void load_bp(uint32_t v) {
     gx.bp_mask = 0xFFFFFF;
     val = gx.bp[reg];
     if (val != old || reg == 0x0F || reg == 0x52 || reg == 0x64 || reg == 0x65 || (reg >= 0xE0 && reg <= 0xE7)) g_gx_state_gen++;
+    { static int tr = -1; if (tr < 0) tr = getenv("RT_PE_TRACE") ? 400 : 0;   /* testing: the order of the frame's copies, tokens and draw-dones */
+      if (tr && (reg == 0x45 || reg == 0x47 || reg == 0x48 || reg == 0x52)) { tr--; rt_log("pe", "%s %06X (draw %llu)", reg == 0x45 ? "draw done" : reg == 0x52 ? val & (1u << 14) ? "copy to the screen" : "copy to a texture" : "token", val, (unsigned long long)g_gx_draws_()); } }
     switch (reg) {
     case 0x45:                                               /* PE_DONE: draw done -> GXFinishInterruptHandler */
         gx_render_flush();
@@ -141,6 +144,7 @@ static void load_bp(uint32_t v) {
 /* ------------------------------------------------------------------ command parser */
 static uint8_t fifo[1 << 20]; static uint32_t fifo_len;
 uint64_t g_gx_draws RT_LOCAL, g_gx_cmds RT_LOCAL;
+static uint64_t g_gx_draws_(void) { return g_gx_draws; }
 
 /* parse commands from p[0..len); returns bytes consumed (stops at an incomplete command) */
 static uint32_t parse(const uint8_t *p, uint32_t len, int depth) {

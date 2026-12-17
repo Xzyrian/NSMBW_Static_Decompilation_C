@@ -21,11 +21,14 @@ static size_t gl_vbo_size = 32u << 20, gl_vbo_off, gl_ibo_size = 8u << 20, gl_ib
 static uint32_t efb_rb[EFB_W * EFB_H];    /* readback staging in EFB layout (0xAARRGGBB) */
 
 static void GLAPIENTRY no_draw(GLenum m, GLsizei n, GLenum t, const void *i) { (void)m; (void)n; (void)t; (void)i; }
+static void GLAPIENTRY no_arrays(GLenum m, GLint f, GLsizei n) { (void)m; (void)f; (void)n; }
+static void GLAPIENTRY no_blit(GLint a, GLint b, GLint c, GLint d, GLint e, GLint f, GLint g, GLint h, GLbitfield m, GLenum x) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)f; (void)g; (void)h; (void)m; (void)x; }
+static void GLAPIENTRY no_clear(GLbitfield m) { (void)m; }
 static int gl_load(void) {
 #define RT_GL_LOAD(ret, name, args) name = (PFN_##name)plat_gl_proc(#name); if (!name) { rt_log("gl", "missing %s", #name); return 0; }
     RT_GL_FUNCS(RT_GL_LOAD)
 #undef RT_GL_LOAD
-    if (rt_env_on("RT_GL_NODRAW")) glDrawElements = no_draw;   /* (testing: the render thread's own cost without a GPU to draw) */
+    if (rt_env_on("RT_GL_NODRAW")) { glDrawElements = no_draw; glDrawArrays = no_arrays; glBlitFramebuffer = no_blit; glClear = no_clear; }   /* (testing: the render thread's own cost without a GPU to draw) */
     return 1;
 }
 
