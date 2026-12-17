@@ -33,6 +33,7 @@ WIN = os.name == 'nt'
 PLATFORM = 'windows' if WIN else 'linux'
 STAGE6_MARK = 'fn_80105FB0'       # names after this line of hle_funcs.txt are the stage-6 natives
 JOB_ID_RE = re.compile(r'^[A-Za-z0-9._-]{1,80}$')
+REPO_URL = 'https://github.com/Xzyrian/NSMBW_Static_Decompilation_C.git'   # (--repo-url to use another)
 REF_RE = re.compile(r'^(working|(stage6|fix|feature)/[A-Za-z0-9._/-]{1,100})$')
 SHA_RE = re.compile(r'^[0-9a-f]{7,40}$')
 ENV_KEY_RE = re.compile(r'^(RT|NSMBW)_[A-Z0-9_]{1,40}$')
@@ -217,8 +218,7 @@ class Runner:
         self.max_jobs = getattr(a, 'jobs', 3)
         self.binary = a.binary
         self.status_path = os.path.join(self.queue, 'status.json')     # (a job window: status/<id>.json)                                  # (testing: skip the build, use this exe)
-        self.repo_url = a.repo_url or git(['remote', 'get-url', 'origin'], ROOT, check=False) or \
-            'https://github.com/Xzyrian/NSMBW_Static_Decompilation_C.git'
+        self.repo_url = a.repo_url or REPO_URL
         self.status = {'state': 'starting', 'since': time.time()}
         self.lock = threading.Lock()
         for d in ('src', 'bin', 'runs', 'baselines/' + PLATFORM):
@@ -242,6 +242,7 @@ class Runner:
         if not os.path.isdir(os.path.join(src, '.git')):
             say('cloning %s (once)' % self.repo_url)
             git(['clone', '--no-checkout', self.repo_url, src], self.work)
+        git(['remote', 'set-url', 'origin', self.repo_url], src)     # (a clone made before the move fetches from the new repo)
         git(['fetch', '--force', 'origin', '+refs/heads/%s:refs/remotes/origin/%s' % (ref, ref)], src)
         tip = git(['rev-parse', 'origin/' + ref], src)
         if sha:
