@@ -432,18 +432,20 @@ void ppc_set_dec(ppc_context *ctx, uint32_t v) {
    functions that fall on the same one don't keep evicting each other (with one, 300 calls a frame
    went through the search) */
 #define ICACHE_SETS (1 << 13)
-typedef struct { uint32_t addr; ppc_func fn; } icent;
+typedef struct { uint32_t addr; int32_t fn; } icent;   /* (fn: the distance from ICACHE_ORG - half the memory a pointer takes, so more of it stays in the processor's own cache; addr 0: empty) */
+#define ICACHE_ORG ((intptr_t)ppc_call_indirect)
 static icent icache[ICACHE_SETS][2] RT_LOCAL;
 static ppc_func lookup_slow(uint32_t addr);
 static ppc_func lookup_miss(icent *e, uint32_t addr) {
     ppc_func f = lookup_slow(addr);
-    if (f) { e[1] = e[0]; e[0].addr = addr; e[0].fn = f; }
+    intptr_t d = (intptr_t)f - ICACHE_ORG;
+    if (f && d == (int32_t)d) { e[1] = e[0]; e[0].addr = addr; e[0].fn = (int32_t)d; }
     return f;
 }
 static inline ppc_func lookup(uint32_t addr) {
     icent *e = icache[(addr >> 2 ^ addr >> 15) & (ICACHE_SETS - 1)];
-    if (e[0].addr == addr && e[0].fn) return e[0].fn;
-    if (e[1].addr == addr && e[1].fn) return e[1].fn;
+    if (e[0].addr == addr && addr) return (ppc_func)(ICACHE_ORG + e[0].fn);
+    if (e[1].addr == addr && addr) return (ppc_func)(ICACHE_ORG + e[1].fn);
     return lookup_miss(e, addr);
 }
 /* native functions given a guest address (rt_register_native): for vtables and callbacks that

@@ -549,7 +549,7 @@ typedef struct {
     int def_pn, def_tm[8];
     int nchan, ntex, ortho, dual;
     float pm[12], nm[9], proj[6];                   /* (pm / nm: when the position matrix index is the same for all) */
-    struct { int proj, form, type, row, postnorm; uint32_t post; int tm_const; float tm[12]; float post_m[12]; } tg[8];
+    struct { int proj, form, type, row, postnorm; uint32_t post; int tm_const; float tm[12]; float post_m[12]; int post_none; } tg[8];   /* (post_none: the second matrix changes nothing) */
 } xfplan;
 static inline float rcomp(const uint8_t **p, int fmt, float sc) {
     const uint8_t *q = *p;
@@ -604,6 +604,8 @@ static void xfplan_setup(xfplan *P, int vat) {
         P->tg[t].tm_const = !P->tm_vtx[t];
         if (P->tg[t].tm_const) for (int i = 0; i < 12; i++) P->tg[t].tm[i] = xf_f((uint32_t)P->def_tm[t] * 4 + (uint32_t)i);
         for (int i = 0; i < 12; i++) P->tg[t].post_m[i] = xf_f(P->tg[t].post + (uint32_t)i);
+        static const float identity[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+        P->tg[t].post_none = !P->tg[t].postnorm && !memcmp(P->tg[t].post_m, identity, sizeof identity);
     }
 }
 /* What a draw's transform reads besides its xfplan: XF memory (matrices from 0x000, normal
@@ -693,7 +695,7 @@ static void xform_draw(const xfplan *P, const xfview *V, uint32_t count, const u
             } else if (type == 2 || type == 3) {
                 res[0] = o->col[type - 2][0] / 255.0f; res[1] = o->col[type - 2][1] / 255.0f; res[2] = 1;
             } else { res[0] = src[0]; res[1] = src[1]; res[2] = 1; }
-            if (P->dual) {
+            if (P->dual && !P->tg[t].post_none) {
                 if (P->tg[t].postnorm) { float l = sqrtf(res[0] * res[0] + res[1] * res[1] + res[2] * res[2]); if (l > 0) { res[0] /= l; res[1] /= l; res[2] /= l; } }
                 const float *Q = P->tg[t].post_m; float in2[4] = {res[0], res[1], res[2], 1}, r2[3];
                 for (int k = 0; k < 3; k++) r2[k] = Q[k * 4] * in2[0] + Q[k * 4 + 1] * in2[1] + Q[k * 4 + 2] * in2[2] + Q[k * 4 + 3] * in2[3];
