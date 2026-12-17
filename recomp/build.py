@@ -216,36 +216,15 @@ def current_version():
     return v if version_ok(v) else '0.0.0'
 
 
-def players_version():
-    """the version in the update server's latest.txt - what players have now ('' = not set up,
-    not reachable, or nothing published yet)"""
-    try:
-        sys.path.insert(0, os.path.join(ROOT, 'tools'))
-        import publish_update, urllib.request
-        base = publish_update.server_folder()
-        if not base: return ''
-        req = urllib.request.Request(base + 'latest.txt', headers={'User-Agent': 'nsmbw-build/1'})
-        with urllib.request.urlopen(req, timeout=SERVER_TIMEOUT_S) as r:
-            for line in r.read().decode('utf-8', 'replace').splitlines():
-                if line.startswith('version '):
-                    v = line[8:].strip()
-                    return v if version_ok(v) else ''
-    except Exception:
-        pass
-    return ''
-
-
 # ------------------------------------------------------------------ the automatic version number
 # build_windows.bat (--auto-version): a build of code that changed since the last build gets the
-# next patch number after the higher of VERSION and the players' version; a rebuild of the same
-# code keeps its number. "The code" is everything that goes into what players download: the
-# fingerprint below. out/version_stamp.txt remembers "<version> <fingerprint>" of the last choice
+# next patch number after VERSION; a rebuild of the same code keeps its number. "The code" is
+# everything that goes into the build: the fingerprint below. out/version_stamp.txt remembers "<version> <fingerprint>" of the last choice
 # (out/ is never committed). By hand: --version X (or edit VERSION), or --ask-version to be asked.
-SERVER_TIMEOUT_S = 4
 VERSION_STAMP = os.path.join(ROOT, 'out', 'version_stamp.txt')
 FINGERPRINT_DIRS = ['runtime', 'ui', 'config']             # (recursively)
 FINGERPRINT_FILES = ['tools/recomp.py', 'orig/main.dol', 'linked/manifest.json', 'shaderkeys_base.bin',
-                     'update_url.txt', 'update_key.pub', 'discord_app_id.txt', 'build.py', 'tools/fetch_sdl.py']
+                     'discord_app_id.txt', 'build.py', 'tools/fetch_sdl.py']
 
 
 def source_fingerprint():
@@ -282,31 +261,28 @@ def write_stamp(v, fp):
 
 def auto_version():
     """build_windows.bat: pick the version number of this build by itself (rules above)"""
-    cur, players = current_version(), players_version()
+    cur = current_version()
     fp = source_fingerprint()
     st_ver, st_fp = read_stamp()
-    have = ('   (players have %s)' % players) if players else ''
     if st_fp == fp and st_ver == cur:
-        say('\nVersion of this build: %s - the same code as the last build%s' % (cur, have))
+        say('\nVersion of this build: %s - the same code as the last build' % cur)
         return
-    hand_set = st_ver != cur                                  # (VERSION changed since the last automatic choice)
-    if hand_set and (not players or version_tuple(cur) > version_tuple(players)):
+    if st_ver != cur:                                         # (VERSION changed since the last automatic choice)
         v, why = cur, 'VERSION was set by hand - kept'
     else:
-        base = cur if not players or version_tuple(cur) >= version_tuple(players) else players
-        v, why = next_patch(base), 'the code changed since %s' % base
+        v, why = next_patch(cur), 'the code changed since %s' % cur
     if v != cur: set_version(v)
     write_stamp(v, fp)
-    say('\nVersion of this build: %s (automatic: %s)%s' % (v, why, have))
+    say('\nVersion of this build: %s (automatic: %s)' % (v, why))
     say('  To choose it yourself: build_windows.bat --version 0.2.0  (or --ask-version)')
 
 
 def ask_version():
     """--ask-version: the version number for this build (Enter keeps it, + the next one)"""
     if not sys.stdin.isatty(): return
-    cur, server = current_version(), players_version()
+    cur = current_version()
     nxt = next_patch(cur)
-    say('\nVersion of this build: %s%s' % (cur, ('   (players have %s)' % server) if server else ''))
+    say('\nVersion of this build: %s' % cur)
     while True:
         v = input('  Enter = keep %s,  + = %s,  or type a version: ' % (cur, nxt)).strip()
         if not v: return
@@ -323,9 +299,6 @@ def main():
     ap.add_argument('--jobs', '-j', type=int, default=0, help='parallel compiles (default: cores, limited by memory)')
     ap.add_argument('--clean', action='store_true', help='recompile everything')
     ap.add_argument('--no-deploy', action='store_true', help='only build (exe left in out/nsmbw.exe)')
-    ap.add_argument('--publish', action='store_true', help='then publish it as an update (tools/publish_update.py; raise VERSION first)')
-    ap.add_argument('--notes', default='', help='with --publish: what changed (\\n breaks a line; shown when the game asks to update)')
-    ap.add_argument('--ask-publish', action='store_true', help='after building, offer to publish when VERSION is higher than the server\'s (build_windows.bat)')
     ap.add_argument('--ask-version', action='store_true', help='before building, ask for the version number (Enter keeps it, + the next one)')
     ap.add_argument('--auto-version', action='store_true', help='before building, pick the version number by itself: the next patch number when the code changed (build_windows.bat)')
     ap.add_argument('--version', default='', help='set the version number (written to VERSION) before building')
@@ -342,11 +315,9 @@ def main():
     if a.clean and os.path.isdir(OBJ): shutil.rmtree(OBJ)
     os.makedirs(OBJ, exist_ok=True)
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
-    import version_header                                         # out/rt_version.h: VERSION, update server + key
+    import version_header                                         # out/rt_version.h: VERSION, the Discord app
     ver = version_header.write()
-    url = version_header.first_line('update_url.txt'); key = version_header.first_line('update_key.pub')
-    say('    version %s - updates %s' % (ver, 'from ' + url.split('?')[0] if url and key else
-        'OFF in this build (%s)' % ' and '.join(x for x, ok in (('no recomp\\update_url.txt', url), ('no update key: python tools/publish_update.py keygen', key)) if not ok)))
+    say('    version %s' % ver)
     rt = os.path.join(ROOT, 'runtime')
     newest_header = max(os.path.getmtime(os.path.join(rt, f)) for f in os.listdir(rt) if f.endswith(('.h', '.inc')))
     newest_header = max(newest_header, os.path.getmtime(os.path.join(ROOT, 'out', 'recomp_funcs.h')),
@@ -366,7 +337,7 @@ def main():
     objs = [os.path.join(OBJ, os.path.basename(s)[:-2] + '.c.o') for s in recomp] + [os.path.join(OBJ, f + '.o') for f in RUNTIME]
     # (only the objects of today's sources: not those of removed runtime files or of generated
     #  chunks an earlier, bigger generation had)
-    r = subprocess.run(ZCC + objs + ['runtime/nsmbw.rc', '-o', exe, '-luser32', '-lgdi32', '-lwinmm', '-lws2_32', '-lwinhttp', '-Wl,--stack,67108864',
+    r = subprocess.run(ZCC + objs + ['runtime/nsmbw.rc', '-o', exe, '-luser32', '-lgdi32', '-lwinmm', '-lws2_32', '-Wl,--stack,67108864',
                         # fixed load address, no ASLR: save states hold code addresses (rt_state.c)
                         '-Wl,--image-base,0x140000000', '-Wl,--no-dynamicbase',
                         '-g'],                        # (nsmbw.pdb beside it: the function names, below)
@@ -386,12 +357,6 @@ def main():
         if os.path.exists(syms):                             # (the names belong to this exe: deployed with it)
             write_over(syms, os.path.join(GAME, 'nsmbw.syms'))
     shutil.rmtree(tmp, ignore_errors=True)
-    if (a.publish or a.ask_publish) and not a.no_deploy:
-        if a.publish: say('\npublishing version %s...' % ver)
-        cmd = [sys.executable, 'tools/publish_update.py', 'publish', '--game', GAME] + ([] if a.publish else ['--ask'])
-        if a.notes: cmd += ['--notes', a.notes]
-        if subprocess.run(cmd, cwd=ROOT).returncode: fail('publishing failed (see above) - the build itself is fine')
-    elif a.publish: fail('--publish publishes the game folder: leave out --no-deploy')
     say('\ndone in %.0f s' % (time.time() - t0))
 
 

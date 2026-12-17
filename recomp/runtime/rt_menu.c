@@ -30,7 +30,6 @@ enum { B_LEFT = 0x0001, B_RIGHT = 0x0002, B_DOWN = 0x0004, B_UP = 0x0008, B_PLUS
 
 static int at_title(void) { return R16(G_NOW_SCENE) == SCENE_STAGE && R32(G_GAME_MODE) == MODE_TITLE; }
 static double now_s(void) { return rt_emu_ns() / 1e9; }
-static double now_wall(void) { return rt_now_ns() / 1e9; }
 
 /* ================================================================== the game's font
  * nw4r::ut::ResFont (pointer at TextBox+0xE4): +0x14 = FINF (font info, pointers relocated). */
@@ -46,15 +45,6 @@ static void font_load_obj(uint32_t font);
 static void font_load(uint32_t textbox) {
     static int tries RT_LOCAL; if (tries++ > 3) return;
     font_load_obj(R32(textbox + 0xE4));
-}
-/* the boot (update screen): the same font, before the title's text box exists */
-#define G_FONT_PRESS 0x80358848u                          /* (the font object "Press 2 to Start" uses) */
-static void font_load_boot(void) {
-    static int tries RT_LOCAL;
-    if (gf.ok || tries > 3) return;
-    uint32_t finf = R32(G_FONT_PRESS + 0x14);
-    if (!valid_ptr(finf) || !valid_ptr(R32(finf + 8))) return;
-    tries++; font_load_obj(G_FONT_PRESS);
 }
 static void font_load_obj(uint32_t font) {
     uint32_t finf = valid_ptr(font) ? R32(font + 0x14) : 0, tglp = valid_ptr(finf) ? R32(finf + 8) : 0;
@@ -138,121 +128,6 @@ static void gtext(float x, float y, float size, const char *s, uint32_t rgba) {
     }
 }
 static void gtext_centered(float cx, float y, float size, const char *s, uint32_t rgba) { gtext(cx - gtext_width(s, size) / 2, y, size, s, rgba); }
-
-/* ================================================================== the game's plain font
- * mj2d00_MessageFont (the message windows' text: no thick outline), for the update screen's
- * changelog and small text. The PC reads it from the disc folder itself - not from guest memory -
- * so it is there before the game has loaded anything, and the game never sees it. A BRFNT file is
- * the same ResFont as in memory (gf above), with file offsets where memory has pointers. Without
- * it (another disc layout) the outlined game font is used. */
-static const char *const MSG_FONT_FILES[] = {"US/EngUS", "EU/EngEU", "JP", NULL};   /* (files/<dir>/Font/...) */
-#define MSG_FONT_NAME "mj2d00_MessageFont_32_I4.brfnt"
-#define MSG_FONT_MAX_SHEETS 64
-enum { GX_I4 = 0, GX_I8 = 1, GX_IA4 = 2 };                 /* (the glyph sheets' texture formats read here) */
-static struct {
-    int ok, tried, tex, cell_w, cell_h, row, line, sheet_w, sheet_h, nsheets, height, per_row;
-    int def_left, def_glyph, def_char;
-    uint8_t *f; uint32_t len, widths, cmap; float atlas_w, atlas_h;
-} mf RT_LOCAL;                                               /* (the PC's own: a texture of the renderer) */
-static uint32_t mf8(uint32_t o) { return o < mf.len ? mf.f[o] : 0; }
-static uint32_t mf16(uint32_t o) { return (mf8(o) << 8) | mf8(o + 1); }
-static uint32_t mf32(uint32_t o) { return (mf16(o) << 16) | mf16(o + 2); }
-/* one glyph sheet (GX tiles) -> 0xAARRGGBB, white with the font's alpha / intensity */
-static void mf_sheet(uint32_t img, int fmt, uint32_t *out, int aw, int ox) {
-    int tw = 8, th = fmt == GX_I4 ? 8 : 4, bits = fmt == GX_I4 ? 4 : 8;   /* (GX tiles: 8x8 at 4 bits, 8x4 at 8) */
-    int tiles_x = (mf.sheet_w + tw - 1) / tw;
-    for (int py = 0; py < mf.sheet_h; py++) for (int px = 0; px < mf.sheet_w; px++) {
-        uint32_t tile = (uint32_t)((py / th) * tiles_x + px / tw), k = (uint32_t)((py % th) * tw + px % tw);
-        uint32_t at = img + tile * (uint32_t)(tw * th * bits / 8) + k * (uint32_t)bits / 8, b = mf8(at), a, i;
-        if (bits == 4) { i = ((k & 1) ? b & 15 : b >> 4) * 17; a = i; }
-        else if (fmt == GX_IA4) { a = (b >> 4) * 17; i = (b & 15) * 17; }
-        else a = i = b;
-        a = a * i / 255;                                   /* (the letters' fill only: no outline - the font's edge is its dark part) */
-        out[(size_t)py * aw + ox + px] = a << 24 | 0xFFFFFFu;
-    }
-}
-static void msgfont_load(void) {
-    if (mf.tried) return;
-    mf.tried = 1;
-    for (int k = 0; MSG_FONT_FILES[k] && !mf.f; k++) {
-        char path[1300]; snprintf(path, sizeof path, "%s/files/%s/Font/%s", g_disc, MSG_FONT_FILES[k], MSG_FONT_NAME);
-        FILE *fp = fopen(path, "rb"); if (!fp) continue;
-        fseek(fp, 0, SEEK_END); long n = ftell(fp); fseek(fp, 0, SEEK_SET);
-        if (n > 16 && n < (16 << 20) && (mf.f = malloc((size_t)n)) && fread(mf.f, 1, (size_t)n, fp) == (size_t)n) mf.len = (uint32_t)n;
-        else { free(mf.f); mf.f = NULL; }
-        fclose(fp);
-    }
-    if (!mf.f || memcmp(mf.f, "RFNT", 4)) { rt_log("menu", "message font: not found - the game font instead"); return; }
-    uint32_t finf = mf16(12) + 8, tglp = mf32(finf + 8);          /* (the header's size: FINF follows; +8: its data) */
-    mf.def_left = (int8_t)mf8(finf + 4); mf.def_glyph = mf8(finf + 5); mf.def_char = (int8_t)mf8(finf + 6);
-    mf.widths = mf32(finf + 0xC); mf.cmap = mf32(finf + 0x10); mf.height = mf8(finf + 0x14);
-    mf.cell_w = mf8(tglp); mf.cell_h = mf8(tglp + 1);
-    uint32_t sheet_size = mf32(tglp + 4), img = mf32(tglp + 0x14);
-    mf.nsheets = mf16(tglp + 8); int fmt = mf16(tglp + 0xA) & 0x7FFF;
-    mf.row = mf16(tglp + 0xC); mf.line = mf16(tglp + 0xE); mf.sheet_w = mf16(tglp + 0x10); mf.sheet_h = mf16(tglp + 0x12);
-    if (!mf.height) mf.height = mf.cell_h;
-    if ((fmt != GX_I4 && fmt != GX_I8 && fmt != GX_IA4) || mf.nsheets < 1 || mf.nsheets > MSG_FONT_MAX_SHEETS || !mf.sheet_w || mf.sheet_w > 1024 ||
-        !mf.sheet_h || mf.sheet_h > 1024 || !mf.row || !mf.line || img + (uint64_t)sheet_size * mf.nsheets > mf.len) {
-        rt_log("menu", "message font: unexpected glyph info (format %d, %d sheets %dx%d)", fmt, mf.nsheets, mf.sheet_w, mf.sheet_h); return; }
-    mf.per_row = 8192 / mf.sheet_w; if (mf.per_row > mf.nsheets) mf.per_row = mf.nsheets;
-    int rows = (mf.nsheets + mf.per_row - 1) / mf.per_row, aw = mf.per_row * mf.sheet_w, ah = rows * mf.sheet_h;
-    uint32_t *atlas = calloc((size_t)aw * ah, 4);
-    for (int i = 0; i < mf.nsheets; i++)
-        mf_sheet(img + (uint32_t)i * sheet_size, fmt, atlas + (size_t)(i / mf.per_row) * mf.sheet_h * aw, aw, (i % mf.per_row) * mf.sheet_w);
-    mf.tex = ui_register_texture(atlas, aw, ah);
-    free(atlas);
-    mf.atlas_w = (float)aw; mf.atlas_h = (float)ah;
-    mf.ok = mf.tex != 0;
-    rt_log("menu", "message font: %d sheets %dx%d (format %d), cells %dx%d, height %d", mf.nsheets, mf.sheet_w, mf.sheet_h, fmt, mf.cell_w, mf.cell_h, mf.height);
-}
-static int mf_glyph(uint32_t code) {
-    uint32_t m = mf.cmap;
-    for (int guard = 0; m && m < mf.len && guard < 256; guard++) {
-        uint32_t b = mf16(m), e = mf16(m + 2), method = mf16(m + 4), next = mf32(m + 8), info = m + 0xC;
-        if (code >= b && code <= e) {
-            if (method == 0) return (int)(mf16(info) + (code - b));
-            if (method == 1) { uint32_t i = mf16(info + 2 * (code - b)); return i == 0xFFFF ? -1 : (int)i; }
-            uint32_t n = mf16(info);
-            for (uint32_t k = 0; k < n; k++) if (mf16(info + 2 + 4 * k) == code) return (int)mf16(info + 4 + 4 * k);
-            return -1;
-        }
-        m = next;
-    }
-    return -1;
-}
-static void mf_width(int idx, int *left, int *glyph, int *adv) {
-    uint32_t w = mf.widths;
-    for (int guard = 0; w && w < mf.len && guard < 256; guard++) {
-        int b = (int)mf16(w), e = (int)mf16(w + 2);
-        if (idx >= b && idx <= e) { uint32_t t = w + 8 + 3 * (uint32_t)(idx - b); *left = (int8_t)mf8(t); *glyph = (int)mf8(t + 1); *adv = (int8_t)mf8(t + 2); return; }
-        w = mf32(w + 4);
-    }
-    *left = mf.def_left; *glyph = mf.def_glyph; *adv = mf.def_char;
-}
-/* the plain font when it loaded, else the game's outlined one */
-static float ptext_width(const char *s, float size) {
-    if (!mf.ok) return gtext_width(s, size);
-    float sc = size / mf.height, w = 0;
-    for (; *s; s++) { int idx = mf_glyph((uint8_t)*s), l, g, a; if (idx < 0) idx = mf_glyph('?'); mf_width(idx < 0 ? 0 : idx, &l, &g, &a); w += a * sc; }
-    return w;
-}
-static void ptext(float x, float y, float size, const char *s, uint32_t rgba) {
-    if (!mf.ok) { gtext(x, y, size, s, rgba); return; }
-    float sc = size / mf.height;
-    int per = mf.row * mf.line;
-    for (; *s; s++) {
-        int idx = mf_glyph((uint8_t)*s);
-        if (idx < 0) idx = mf_glyph('?');
-        if (idx < 0) continue;
-        int l, g, a; mf_width(idx, &l, &g, &a);
-        int sheet = idx / per, cell = idx % per;
-        float cx = (float)((cell % mf.row) * (mf.cell_w + 1) + (sheet % mf.per_row) * mf.sheet_w);
-        float cy = (float)((cell / mf.row) * (mf.cell_h + 1) + (sheet / mf.per_row) * mf.sheet_h);
-        if (*s != ' ')
-            ui_image(mf.tex, x + l * sc, y, g * sc, mf.cell_h * sc, cx / mf.atlas_w, cy / mf.atlas_h, (cx + g) / mf.atlas_w, (cy + mf.cell_h) / mf.atlas_h, rgba);
-        x += a * sc;
-    }
-}
 
 /* ================================================================== title screen state */
 enum { T_IDLE, T_PRESS_OUT, T_LIST, T_LIST_OUT, T_PRESS_IN, T_OPTIONS, T_START, T_CONTROLS, T_ONLINE, T_PROFILES };
@@ -697,7 +572,6 @@ static void start_game(int single) {
 }
 
 static uint32_t filter_buttons(uint32_t b);
-static void update_input(uint32_t pressed);
 static int controls_input(uint32_t pressed);
 static void controls_reset(void);
 static void online_enter(void);
@@ -720,7 +594,6 @@ static uint32_t filter_buttons(uint32_t b) {
     uint32_t pressed = b & ~prev_btn; prev_btn = b;
     {   int boot_kb_active(void); void boot_kb_press(void);              /* the boot's keyboard screen (rt_bootscreen.c): 2 goes on */
         if (boot_kb_active()) { if (pressed & (B_2 | B_A)) boot_kb_press(); return 0; } }
-    if (update_screen_active()) { update_input(pressed); return 0; }   /* the update screen (boot): Yes / No, skip */
     uint64_t now = rt_emu_ns();
     { static int tr = -1; if (tr < 0) tr = getenv("RT_MENUTRACE") != NULL;
       if (tr && g_frames_presented % 60 == 0) rt_log("menutrace", "scene %u mode %u title_seen %llu (frame %llu) press_ready %d tstate %d",
@@ -1384,248 +1257,8 @@ static void online_start_draw(void) {
     const char *hint = net_online_starting() ? net_status() : net_online_players() > 0 ? "2: Start the online game     1: Back" : "Waiting for players to join...";
     gtext(x + 16, y + 62, 18, hint, net_online_starting() ? GREY : WHITE);
 }
-/* ================================================================== the update screen
- * After "hold the Wii Remote sideways" the boot waits here (rt_update.c holds the title back).
- * It is that screen's own layout again (rt_bootscreen.c): the game's fader fades it back in, its
- * picture box and "2" button are hidden, and its text box is the headline - what is going on, in
- * the game's font, in the panel's top third (rt_bootscreen.c UPD_TEXT_Y). Drawn here, over it,
- * in three places that every state uses the same way, top to bottom:
- *   the content, under the headline: the spinner, the download bar, the question's details;
- *   Yes / No under that, when there is a question;
- *   the footer, where the "2" button was: a button that isn't on screen (left: 1 skips a download,
- *   2 updates after all), "Current version X" (right). Yes / No and the changelog's scrolling
- *   (Up / Down) need no hint.
- * A newer version asks "Update to version X?" - Yes (2 on Yes, the default) downloads it and
- * restarts, No (2 on No, or 1) starts the game as it is (rt_update.c remembers it). The result
- * stays up a moment; 1/B skips a download. Times are wall-clock.
- * Where things go: the layout is 608 x 456 units round the screen's middle, y up; this overlay
- * is 640 x 480 - the same scale (480 / 456) both ways, so a layout point (x, y) is
- * (320 + x * k, 240 - y * k) here. */
-#define LK (480.0f / 456.0f)
-static float lx(float x) { return 320 + x * LK; }
-static float ly(float y) { return 240 - y * LK; }
-#define UPD_CONTENT_Y   -10.0f                    /* (layout units) the content's middle: under the headline (rt_bootscreen.c UPD_TEXT_Y) */
-#define UPD_BUTTONS_Y  -112.0f                    /* Yes / No: under the content */
-#define UPD_FOOTER_X    236.0f                    /* the footer: where the "2" button was */
-#define UPD_FOOTER_Y   -140.0f                    /* (a little above the "2" button's place: inside the panel's frame) */
-#define UPD_TEXT_W      470.0f                    /* (pixels) the widest content line */
-#define UPD_FOOTER_SIZE  20.0f                    /* (the plain font: msgfont_load) */
-#define UPD_LINE_SIZE    23.0f
-#define UPD_LINE_GAP      4.0f
-/* what's new (the update list's notes): a window under the headline, scrolled with Up / Down */
-#define UPD_LOG_X        86.0f
-#define UPD_LOG_Y       146.0f
-#define UPD_LOG_W       468.0f
-#define UPD_LOG_H       150.0f
-#define UPD_LOG_PAD       9.0f
-#define UPD_LOG_SIZE     22.0f
-#define UPD_LOG_LINE     26.0f                    /* (a line's height) */
-#define UPD_LOG_BAR_W     6.0f                    /* the scroll bar, at the right */
-#define UPD_LOG_MAX_LINES 160
-#define UPD_SIZE_Y      302.0f                    /* "6.0 MB to download, ..." under the window */
-#define UPD_BTN_W       150.0f
-#define UPD_BTN_H        34.0f
-#define UPD_BTN_GAP      30.0f
-#define UPD_INPUT_WAIT_S  1.0                     /* a question takes no button this soon (the boot's 2 may still be going) */
-#define UPD_STATE_FADE_S  0.25                    /* a state's own things fade in */
-enum { UPD_SEL_YES, UPD_SEL_NO };
-static const uint32_t UPD_SOFT = 0xF0F4FF00u, UPD_BLUE = 0x46568C00u, UPD_GOLD = 0xF0B42800u, UPD_EDGE = 0x7E8CB000u,
-                      UPD_TEXT = 0xFFFFFF00u,     /* the plain font's text: white, with a shadow on the light panel */
-                      UPD_SHADOW = 0x10182800u, UPD_LOG_BG = 0xFFFFFF00u, UPD_LOG_TEXT = 0x20202000u;   /* (the changelog: dark on white) */
-#define UPD_SHADOW_OFS 1.5f
-#define UPD_SHADOW_ALPHA 0.9f
-static char upd_main[200];                                 /* the text box's line(s) (rt_bootscreen.c) */
-static int upd_sel = UPD_SEL_YES;                          /* the question's choice */
-static int upd_scroll;                                     /* what's new: the first line shown */
-static int upd_state = -1; static double upd_state_t;      /* the state shown, and since when */
-const char *menu_update_text(void) { return upd_main; }
-static void update_input(uint32_t pressed) {
-    int s = update_status(NULL, 0, NULL, NULL, NULL, NULL, 0);
-    if (s != upd_state || now_wall() - upd_state_t < UPD_INPUT_WAIT_S) return;   /* (not drawn yet, or just appeared) */
-    switch (s) {
-    case UPD_ASK:
-        if (pressed & NAV_UP) upd_scroll--;                /* (what's new; kept in range when drawn) */
-        if (pressed & NAV_DOWN) upd_scroll++;
-        if (pressed & (NAV_LEFT | NAV_RIGHT)) {
-            upd_sel = upd_sel == UPD_SEL_YES ? UPD_SEL_NO : UPD_SEL_YES;
-            rt_log("update", "update screen: %s chosen (frame %llu)", upd_sel == UPD_SEL_YES ? "Yes" : "No", (unsigned long long)g_frames_presented);
-        }
-        if (pressed & (B_2 | B_A)) update_answer(upd_sel == UPD_SEL_YES);
-        else if (pressed & (B_1 | B_B)) update_answer(0);
-        break;
-    case UPD_DECLINED: if (pressed & (B_2 | B_A)) update_answer(1); break;
-    case UPD_DOWNLOADING: if (pressed & (B_1 | B_B)) update_skip(); break;
-    default: break;
-    }
-}
-static void update_spinner(float cx, float cy, float a) {
-    double ph = now_wall() * 1.4; int n = 12;
-    for (int i = 0; i < n; i++) {
-        double ang = (double)i / n * 6.2831853, d = fmod(ph - (double)i / n + 2.0, 1.0);   /* (0 = the leading dot) */
-        float x = cx + 22.0f * (float)cos(ang), y = cy + 22.0f * (float)sin(ang), k = (float)(1.0 - d) * 0.85f + 0.15f;
-        ui_rect(x - 3.5f, y - 3.5f, 7, 7, with_alpha(UPD_BLUE, a * k));
-    }
-}
-/* white text on the light panel: a dark shadow under it (a = alpha) */
-static void update_ptext(float x, float y, float size, const char *t, float a) {
-    ptext(x + UPD_SHADOW_OFS, y + UPD_SHADOW_OFS, size, t, with_alpha(UPD_SHADOW, a * UPD_SHADOW_ALPHA));
-    ptext(x, y, size, t, with_alpha(UPD_TEXT, a));
-}
-static void update_text_fit(float y, float size, const char *t, float a) {
-    while (size > 10 && ptext_width(t, size) > UPD_TEXT_W) size -= 1;
-    update_ptext(320 - ptext_width(t, size) / 2, y, size, t, a);
-}
-/* text broken into lines of at most w pixels (at spaces; '\n' breaks too): the lines' starts and lengths */
-static int update_wrap_lines(const char *t, float size, float w, const char **start, int *len, int max) {
-    int n = 0;
-    while (*t && n < max) {
-        const char *e = t, *fit = t; char buf[512];
-        for (;;) {                                         /* (grow word by word while it fits) */
-            const char *ne = e; while (*ne == ' ') ne++;
-            while (*ne && *ne != ' ' && *ne != '\n') ne++;
-            int l = (int)(ne - t); if (l > (int)sizeof buf - 1) l = (int)sizeof buf - 1;
-            memcpy(buf, t, (size_t)l); buf[l] = 0;
-            if (fit != t && ptext_width(buf, size) > w) break;
-            fit = e = ne;
-            if (!*e || *e == '\n' || ptext_width(buf, size) > w) break;
-        }
-        if (fit == t && *t == '\n') { start[n] = t; len[n] = 0; n++; t++; continue; }   /* (an empty line) */
-        if (fit == t) fit = t + 1;                         /* (nothing at all: one letter) */
-        start[n] = t; len[n] = (int)(fit - t); n++;
-        t = fit; while (*t == ' ') t++;
-        if (*t == '\n') t++;
-    }
-    return n;
-}
-/* a text as up to two centred lines (a longer one is cut with "..."); the first line's top at y.
-   The lines drawn */
-#define UPD_WRAP_LINES 2
-static int update_text_wrap(float y, float size, const char *t, float a) {
-    const char *st[UPD_WRAP_LINES + 1]; int ln[UPD_WRAP_LINES + 1];
-    int n = update_wrap_lines(t, size, UPD_TEXT_W, st, ln, UPD_WRAP_LINES + 1);
-    for (int i = 0; i < n && i < UPD_WRAP_LINES; i++) {
-        char buf[512]; int l = ln[i] < (int)sizeof buf - 4 ? ln[i] : (int)sizeof buf - 4;
-        memcpy(buf, st[i], (size_t)l); buf[l] = 0;
-        if (i == UPD_WRAP_LINES - 1 && n > UPD_WRAP_LINES) strcat(buf, "...");
-        update_ptext(320 - ptext_width(buf, size) / 2, y + i * (size + UPD_LINE_GAP), size, buf, a);
-    }
-    return n < UPD_WRAP_LINES ? n : UPD_WRAP_LINES;
-}
-/* what's new: the notes in a window, wrapped, from line upd_scroll on, with a scroll bar when
-   they don't all fit (Up / Down: update_input) */
-static void update_log(const char *notes, float a) {
-    static const char *st[UPD_LOG_MAX_LINES]; static int ln[UPD_LOG_MAX_LINES];
-    float tw = UPD_LOG_W - 2 * UPD_LOG_PAD - UPD_LOG_BAR_W - UPD_LOG_PAD;
-    int n = update_wrap_lines(notes, UPD_LOG_SIZE, tw, st, ln, UPD_LOG_MAX_LINES);
-    int vis = (int)((UPD_LOG_H - 2 * UPD_LOG_PAD) / UPD_LOG_LINE), top_max = n > vis ? n - vis : 0;
-    if (upd_scroll > top_max) upd_scroll = top_max;
-    if (upd_scroll < 0) upd_scroll = 0;
-    ui_rect(UPD_LOG_X - 2, UPD_LOG_Y - 2, UPD_LOG_W + 4, UPD_LOG_H + 4, with_alpha(UPD_EDGE, a));
-    ui_rect(UPD_LOG_X, UPD_LOG_Y, UPD_LOG_W, UPD_LOG_H, with_alpha(UPD_LOG_BG, a * 0.95f));
-    for (int i = 0; i < vis && upd_scroll + i < n; i++) {
-        char buf[512]; int k = upd_scroll + i, l = ln[k] < (int)sizeof buf - 1 ? ln[k] : (int)sizeof buf - 1;
-        memcpy(buf, st[k], (size_t)l); buf[l] = 0;
-        ptext(UPD_LOG_X + UPD_LOG_PAD, UPD_LOG_Y + UPD_LOG_PAD + i * UPD_LOG_LINE, UPD_LOG_SIZE, buf, with_alpha(UPD_LOG_TEXT, a));
-    }
-    if (top_max) {                                         /* the scroll bar: where the lines shown are */
-        float bx = UPD_LOG_X + UPD_LOG_W - UPD_LOG_PAD - UPD_LOG_BAR_W, by = UPD_LOG_Y + UPD_LOG_PAD, bh = UPD_LOG_H - 2 * UPD_LOG_PAD;
-        float th = bh * vis / n, ty = by + (bh - th) * upd_scroll / top_max;
-        ui_rect(bx, by, UPD_LOG_BAR_W, bh, with_alpha(0xDCDCDC00u, a));
-        ui_rect(bx, ty, UPD_LOG_BAR_W, th, with_alpha(0x80808000u, a));
-    }
-}
-static void update_bar(float cy, float f, float a) {        /* the download bar, its middle at cy */
-    float w = 280, h = 20, x = 320 - w / 2, y = cy - h / 2;
-    if (f < 0) f = 0;
-    if (f > 1) f = 1;
-    ui_rect(x - 3, y - 3, w + 6, h + 6, with_alpha(UPD_EDGE, a));
-    ui_rect(x, y, w, h, with_alpha(0xFFFFFF00u, a));
-    ui_rect(x, y, w * f, h, with_alpha(UPD_GOLD, a));
-    if (f > 0.01f) ui_rect(x, y + 2, w * f, h * 0.3f, with_alpha(0xFFE49000u, a * 0.7f));   /* (shine) */
-}
-static void update_button(float cx, float cy, const char *label, int on, float a) {
-    float x = cx - UPD_BTN_W / 2, y = cy - UPD_BTN_H / 2;
-    double pulse = on ? 0.5 + 0.5 * sin(now_wall() * 5.0) : 0;
-    ui_rect(x - 3, y - 3, UPD_BTN_W + 6, UPD_BTN_H + 6, with_alpha(on ? 0xFFFFFF00u : UPD_EDGE, a));
-    ui_rect(x, y, UPD_BTN_W, UPD_BTN_H, with_alpha(on ? UPD_GOLD : UPD_BLUE, a * (on ? 0.9f + 0.1f * (float)pulse : 0.85f)));
-    float size = 26;
-    gtext_centered(cx, cy - size / 2, size, label, with_alpha(UPD_SOFT, on ? a : a * 0.8f));
-}
-static void update_screen(void) {
-    struct { double t0, t_end; } us; update_screen_times(&us.t0, &us.t_end);
-    if (!us.t0) return;                                    /* (never shown) */
-    double now = now_wall();
-    char msg[256], ver[32], line[200]; int64_t got, total; double bps;
-    int s = update_status(msg, sizeof msg, &got, &total, &bps, ver, sizeof ver);
-    if (update_screen_active()) { font_load_boot(); msgfont_load(); }
-    static double fd = -1; if (fd < 0) { const char *e = getenv("RT_UPDATE_FADE"); fd = e ? atof(e) : 0.3; if (fd <= 0) fd = 0.3; }
-    float a = (float)((now - us.t0 - fd / 2) / (fd / 2)); if (a < 0) a = 0; if (a > 1) a = 1;   /* (in: with the layout's new text, rt_bootscreen.c) */
-    float dark = 0;                                        /* out: to black, as the game goes to the title */
-    if (us.t_end) { double k = (now - us.t_end) / 0.45; if (k > 1.8) return; if (k >= 1) { ui_rect(0, 0, 640, 480, 0x000000FFu); return; } dark = (float)k; a = 1; }
-    int checking = s == UPD_IDLE || s == UPD_CHECKING || ((s == UPD_LATEST || s == UPD_NO_SERVER) && now - us.t0 < 0.7);
-    int shown = checking ? UPD_CHECKING : s;
-    if (shown != upd_state) { upd_state = shown; upd_state_t = now; }
-    float as = (float)((now - upd_state_t) / UPD_STATE_FADE_S); if (as > 1) as = 1; as *= a;   /* (this state's own things) */
-    float cy = ly(UPD_CONTENT_Y), fy = ly(UPD_FOOTER_Y);
-    const char *hint = "";                                 /* the footer's left: what the buttons do now */
-    snprintf(line, sizeof line, "Current version %s", rt_version());
-    update_ptext(lx(UPD_FOOTER_X) - ptext_width(line, UPD_FOOTER_SIZE), fy, UPD_FOOTER_SIZE, line, a);
-    switch (shown) {
-    case UPD_CHECKING:
-        snprintf(upd_main, sizeof upd_main, "Checking for updates");
-        update_spinner(320, cy, a);
-        break;
-    case UPD_ASK: {                                        /* "Update to version X?": what's new, how much, Yes / No */
-        snprintf(upd_main, sizeof upd_main, "Update to version %s?", ver);
-        const char *notes = update_notes();
-        char size[96]; snprintf(size, sizeof size, "%.1f MB to download", total / 1e6);
-        if (notes[0]) {                                    /* what's new in its window, the size under it */
-            update_log(notes, as);
-            update_text_fit(UPD_SIZE_Y, UPD_FOOTER_SIZE, size, as);
-        } else update_text_fit(cy - UPD_LINE_SIZE / 2, UPD_LINE_SIZE, size, as);
-        float by = ly(UPD_BUTTONS_Y), off = (UPD_BTN_W + UPD_BTN_GAP) / 2;
-        update_button(320 - off, by, "Yes", upd_sel == UPD_SEL_YES, as);
-        update_button(320 + off, by, "No", upd_sel == UPD_SEL_NO, as);
-        break; }
-    case UPD_DECLINED:                                     /* said No before: a moment, 2 updates after all */
-        snprintf(upd_main, sizeof upd_main, "Version %s skipped", ver);
-        snprintf(line, sizeof line, "You chose to keep version %s", rt_version());
-        update_text_fit(cy - UPD_LINE_SIZE / 2, UPD_LINE_SIZE, line, as);
-        hint = "2: Update now";
-        break;
-    case UPD_REFUSED:
-        snprintf(upd_main, sizeof upd_main, "Not updating");
-        break;
-    case UPD_DOWNLOADING: case UPD_INSTALLING: case UPD_RESTART: {
-        snprintf(upd_main, sizeof upd_main, "%s", msg);
-        update_bar(cy - 12, s == UPD_DOWNLOADING ? (total > 0 ? (float)((double)got / (double)total) : 0) : 1, a);
-        if (s == UPD_DOWNLOADING) {
-            char sp[32] = "";
-            if (bps >= 1e6) snprintf(sp, sizeof sp, "  -  %.1f MB/s", bps / 1e6); else if (bps > 1) snprintf(sp, sizeof sp, "  -  %.0f KB/s", bps / 1e3);
-            snprintf(line, sizeof line, "%.1f of %.1f MB%s", got / 1e6, total / 1e6, sp);
-            update_ptext(320 - ptext_width(line, UPD_LINE_SIZE) / 2, cy + 8, UPD_LINE_SIZE, line, a);
-            hint = "1: Skip (download it next time)";
-        }
-        break; }
-    case UPD_FAILED: {                                     /* "Update failed: why": the why in the content */
-        const char *colon = strstr(msg, ": ");
-        if (colon) {
-            size_t l = (size_t)(colon - msg); if (l > sizeof upd_main - 1) l = sizeof upd_main - 1;
-            memcpy(upd_main, msg, l); upd_main[l] = 0;
-            update_text_wrap(cy - UPD_LINE_SIZE / 2, UPD_LINE_SIZE, colon + 2, as);
-        } else snprintf(upd_main, sizeof upd_main, "%s", msg);
-        break; }
-    default:                                               /* the latest, no server, skipped: the headline says it */
-        snprintf(upd_main, sizeof upd_main, "%s", s == UPD_SKIPPED ? "Update skipped" : msg);
-        break;
-    }
-    if (hint[0]) update_ptext(lx(-UPD_FOOTER_X), fy, UPD_FOOTER_SIZE, hint, as);
-    if (dark > 0) ui_rect(0, 0, 640, 480, with_alpha(0x00000000u, dark));
-}
 void menu_draw(void) {
     void discord_frame(void); discord_frame();       /* rt_discord.c: Discord rich presence */
-    update_screen();
-    if (update_screen_active()) return;
     if (online_overlay()) online_start_draw();
     {   const char *nt = net_notice();                  /* an online game just ended: why */
         if (nt) { float w = gtext_width(nt, 18) + 40; if (w > 600) w = 600; float x = 320 - w / 2, y = 24;

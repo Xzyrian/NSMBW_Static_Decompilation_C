@@ -11,12 +11,17 @@
  * the register snapshot - the equivalent of rfi.
  */
 #include "rt.h"
+#include "rt_version.h"
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
 #include <sys/mman.h>
 #endif
+/* the version (not RT_VERSION: windows.h has that name - a resource type, 16 - and it silently
+   replaced the string; an array initialised from the macro fails to compile if that ever happens) */
+static const char game_version[] = GAME_VERSION;
+const char *rt_version(void) { return game_version; }
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 uint8_t *g_base RT_LOCAL;
@@ -26,6 +31,7 @@ volatile uint32_t ppc_poll_counter;
 uint32_t ppc_poll_foreign;          /* polls counted while ppc_poll ran other code (an interrupt, another thread): gm_verify.c */
 #ifdef PPC_TRACE
 uint32_t ppc_trace_ring[256] RT_LOCAL; uint32_t ppc_trace_pos RT_LOCAL;
+
 /* RT_FUNCSTAT="first,count": histogram of recently entered guest functions, sampled once per VI
  * field over that range of fields, printed at the end (debug aid for "what is the game doing"). */
 static uint32_t fs_key[1 << 16] RT_LOCAL, fs_cnt[1 << 16] RT_LOCAL;
@@ -208,10 +214,8 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"volume_master", 100, "master volume, 0-100"},
     {"volume_music", 100, "music volume, 0-100"},
     {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices, and the retro characters' sounds)"},
-    /* updates (rt_update.c) */
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
-    {"update_check", 1, "1 = look for a new version of the game at start (and download it), 0 = never"},
 };
 /* keys the 8-player options had while they were a separate mod ("mod_..."): still read, and
    rewritten to the new names the first time settings.ini is loaded */
@@ -250,7 +254,7 @@ static char setting_keys[SETTINGS_MAX][64] RT_LOCAL; static int setting_vals[SET
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
+                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "discord_presence", "profile", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
     if (!strncmp(k, "key_", 4) || !strncmp(k, "pad_", 4)) return 1;   /* (what the keys and controller buttons do: rt_bind.c) */
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
@@ -1259,9 +1263,7 @@ int main(int argc, char **argv) {
         if (e && *e != '0') { g_det = 1; det_t0 = g_vt_ns; rt_log("cpu", "deterministic mode: virtual clock (%llu ns per poll)", (unsigned long long)VT_POLL_NS); } }
     plat_init();
     for (int i = 0; i < settings_env_n; i++) rt_log("settings", "%s (from settings.ini)", settings_env_seen[i]);
-    update_install_pending();                      /* (an update downloaded last time: before anything opens its files) */
-    pads_start();                                  /* (after the update: it may have brought a new SDL2.dll) */
-    update_begin();
+    pads_start();
     load_dol();
     if (disc_init()) rt_fatal("cannot open disc files in %s", g_disc);
     setup_low_memory();
