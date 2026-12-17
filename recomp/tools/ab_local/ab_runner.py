@@ -21,7 +21,7 @@ per-field memory hashes (RT_DET_HASH) must be identical. Runs stop at a fixed fi
 What it touches: its work folder (a clone of the repo, the builds, the run folders), the queue
 folder, and nothing else - the user's own checkout is only read (orig/, linked/, ui/, nand/,
 game/mod, extracted/). It builds and runs code from the repo's stage6/ fix/ feature/ branches
-and main_working only, as the user would by building them.
+and working only, as the user would by building them.
 """
 import argparse, concurrent.futures, datetime, glob, hashlib, json, os, platform, re, shutil
 import subprocess, sys, threading, time
@@ -33,7 +33,7 @@ WIN = os.name == 'nt'
 PLATFORM = 'windows' if WIN else 'linux'
 STAGE6_MARK = 'fn_80105FB0'       # names after this line of hle_funcs.txt are the stage-6 natives
 JOB_ID_RE = re.compile(r'^[A-Za-z0-9._-]{1,80}$')
-REF_RE = re.compile(r'^(main_working|(stage6|fix|feature)/[A-Za-z0-9._/-]{1,100})$')
+REF_RE = re.compile(r'^(working|(stage6|fix|feature)/[A-Za-z0-9._/-]{1,100})$')
 SHA_RE = re.compile(r'^[0-9a-f]{7,40}$')
 ENV_KEY_RE = re.compile(r'^(RT|NSMBW)_[A-Z0-9_]{1,40}$')
 # set by the runner itself, or would write files where it doesn't look: not allowed in a job
@@ -218,7 +218,7 @@ class Runner:
         self.binary = a.binary
         self.status_path = os.path.join(self.queue, 'status.json')     # (a job window: status/<id>.json)                                  # (testing: skip the build, use this exe)
         self.repo_url = a.repo_url or git(['remote', 'get-url', 'origin'], ROOT, check=False) or \
-            'https://github.com/Xzyrian/NSMBW-Slop-Edition.git'
+            'https://github.com/Xzyrian/NSMBW_Static_Decompilation_C.git'
         self.status = {'state': 'starting', 'since': time.time()}
         self.lock = threading.Lock()
         for d in ('src', 'bin', 'runs', 'baselines/' + PLATFORM):
@@ -312,7 +312,7 @@ class Runner:
     # --- a job ---------------------------------------------------------------------------
     def parse_job(self, job):
         ref = job.get('ref', '')
-        if not REF_RE.match(ref): raise ValueError('ref must be main_working or stage6/ fix/ feature/<name>: %r' % ref)
+        if not REF_RE.match(ref): raise ValueError('ref must be working or stage6/ fix/ feature/<name>: %r' % ref)
         sha = job.get('sha', '')
         if sha and not SHA_RE.match(sha): raise ValueError('sha: %r' % sha)
         runs = []

@@ -26,7 +26,7 @@ What it reads and writes:
   `recomp\nand` (the stock test save), `game\mod`, `extracted\`
 - writes `..\nsmbw_ab_work\` beside the project folder (its own clone of the repo, the builds,
   the run folders of the last 12 jobs, the baselines) and `_stage6_coordination\ab_queue\`
-- builds and runs only the repo's `main_working`, `stage6/...`, `fix/...` and `feature/...`
+- builds and runs only the repo's `working`, `stage6/...`, `fix/...` and `feature/...`
   branches - the same code you'd get by building them yourself.
 
 Test runs are hidden (`RT_HIDDEN=1`): no window, no sound, no Wii Remotes (never scanned,
@@ -51,7 +51,7 @@ timers or polling: runs have no time limit and take as long as they take. The us
 the job is done; then read its result.
 
     {
-     "ref": "stage6/dol-sys",            the branch (main_working, stage6/..., fix/..., feature/...)
+     "ref": "stage6/dol-sys",            the branch (working, stage6/..., fix/..., feature/...)
      "sha": "1a2b3c4",                   optional: a commit on that branch instead of its tip
      "requester": "dol-sys",             free text, shown in the result
      "runs": ["qs", "goal", "d", "roy", "tower",

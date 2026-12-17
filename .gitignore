@@ -28,3 +28,17 @@ settings.ini
 # 8-player module (downloaded by tools/fetch_mod.py) and generated config
 recomp/mod/
 recomp/config/d_project/
+
+# Kept on the owner's disk only, never committed: other games' disassemblies, other games' data,
+# extracted art, transfer archives between sessions, notes
+SMB1Disassembly/
+SMB3Disassembly/
+SMWDisassembly/
+SM64Disassembly/
+extras/
+gfx/
+_xfer_i2/
+Claude outputs/
+users ultimate list of ultimate changes.*
+user todo simple comment.txt
+_stage6_coordination/
