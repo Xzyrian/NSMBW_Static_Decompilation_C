@@ -238,7 +238,7 @@ static int version_refused(const struct sockaddr_in *from, uint32_t build) {
     else snprintf(v, sizeof v, "older");
     if ((build & 0x80000000u) && ((build ^ mine) & ~(NET_REV_MASK << NET_REV_SHIFT)) == 0)   /* (same version, other online rules) */
         snprintf(t, sizeof t, "Different builds of version %s (online revision host %u, you %u) - both need the same build", v, NET_REV, (build >> NET_REV_SHIFT) & NET_REV_MASK);
-    else snprintf(t, sizeof t, "Different game versions (host %s, you %s) - restart both games to update", rt_version(), v);
+    else snprintf(t, sizeof t, "Different game versions (host %s, you %s) - both need the same version", rt_version(), v);
     send_to(from, NM_REJECT, (const uint8_t *)t, (int)strlen(t));
     rt_log("net", "refused a player with version %s", v);
     return 1;

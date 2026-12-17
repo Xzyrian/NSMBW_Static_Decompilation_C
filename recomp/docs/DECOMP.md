@@ -119,7 +119,7 @@ Two checks, both with the same binary:
   d-pad down = `004` (right with the remote sideways); `001` is d-pad left. Our title menu takes
   only 2 or A. Start: `100` (2) every 2 s from 8 s to 66 s (title -> Single player -> Game Select
   -> 1-1), then `70:204:300000` (right + run held) and a jump `:100:350` every 1.3 s from 71 s -
-  deaths, restarts, stomps, coins. Add ``. `RT_WARP=w,l,a,e` (0-based) swaps the first
+  deaths, restarts, stomps, coins. `RT_WARP=w,l,a,e` (0-based) swaps the first
   level started (`3,0,0,0` = 4-1). The old sequence with mask `1` never leaves the title: it only
   runs the title's demo plays (real levels with enemies - a useful second test).
 - **Stack frames:** a native function must leave the guest stack as the PowerPC code would:

@@ -89,13 +89,9 @@ void hle_Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ppc_context *ctx, uint8
 /* dScene_c::setNextScene(profile, param, force): log scene changes (and who asked) */
 void hle_DoSceneChange__FUsUiUi(ppc_context *ctx, uint8_t *base) {
     /* the boot's first request (RESTART_CRSIN = the title; asked again every frame until it
-       goes through) waits while the update screen is up (rt_update.c, rt_menu.c) */
+       goes through) waits while the keyboard screen is up (rt_bootscreen.c) */
     {   int boot_kb_hold(ppc_context *ctx, uint8_t *base);               /* (rt_bootscreen.c: "Do not hold your keyboard sideways." first) */
         if ((ctx->r[3] & 0xFFFF) == 6 && boot_kb_hold(ctx, base)) return; }
-    if ((ctx->r[3] & 0xFFFF) == 6 && update_boot_hold()) {
-        void boot_update_frame(ppc_context *ctx, uint8_t *base); boot_update_frame(ctx, base);   /* (rt_bootscreen.c: the layout back in) */
-        return;
-    }
     rt_log("scene", "next scene %u (param %08X%s) requested from %08X (%s)", ctx->r[3] & 0xFFFF, ctx->r[4], ctx->r[5] ? ", forced" : "", ctx->lr, rt_func_name(ctx->lr, NULL));
     orig_DoSceneChange__FUsUiUi(ctx, base);
 }

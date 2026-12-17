@@ -30,7 +30,6 @@ mkdir "%OUT%\start" 2>nul
 xcopy /e /i /q /y "%GAME%\nand" "%OUT%\start\nand" >nul
 for %%f in (settings.ini wiimotes.ini profiles.json) do if exist "%GAME%\%%f" copy /y "%GAME%\%%f" "%OUT%\start\" >nul
 set RT_DETERMINISTIC=1
-set
 set "RT_REC=%OUT%\input.rec"
 set "RT_DET_HASH=%OUT%\check.hash"
 set RT_DET_HASH_EVERY=60

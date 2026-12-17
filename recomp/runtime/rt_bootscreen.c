@@ -33,14 +33,12 @@ uint32_t gs_ui_mem_borrow(uint32_t bytes);      /* rt_gamesetup.c */
 #define PANE_MAT    0x28
 #define MAT_TEXMAP  0x40                        /* the first TexMap: image, palette, u16 w, h, ..., u32 bits (format: top 4) */
 #define TB_TEXT     0xD8                        /* nw4r::lyt::TextBox: text buffer, ..., u16 capacity (bytes) at +0xFC, length at +0xFE */
-#define UPD_TEXT_Y  118.0f                      /* the update screen's headline, in layout units (the layout's own: -87): its top third, the details under it (rt_menu.c) */
 #define BOX_INSIDE  292.0f                      /* W_yokomochi_00's inside: 300 - 2 x 4 */
 
 static const char TEXT[] = "Do not hold your\nkeyboard sideways.";
 
 static int tex_state;                           /* 0 untried, 1 ok, -1 none */
 static uint32_t tex_addr; static int tex_w, tex_h;
-static float upd_k(void);
 
 static float rdf(uint32_t a) { uint32_t u = R32(a); float f; memcpy(&f, &u, 4); return f; }
 static void wrf(uint32_t a, float f) { uint32_t u; memcpy(&u, &f, 4); W32(a, u); }
@@ -89,7 +87,7 @@ static int load_picture(void) {
 
 /* ---- the order: the console's "Hold the Wii Remote sideways." first, as it is. When it is done
  * (2 pressed: the boot asks for the title), the boot waits here: the picture and text change over
- * 0.3 s to the keyboard's, and 2 (or A) goes on - to the update screen or the title. Only for a
+ * 0.3 s to the keyboard's, and 2 (or A) goes on to the title. Only for a
  * keyboard player 1, and not in deterministic test runs (RT_BOOT_KEYBOARD=1 forces it).
  * Both presses of 2 click: the console's screen plays SE_SYS_BUTTON_SKIP for its 2, and this one
  * plays it too (from the boot's title request, which has a guest context), then waits a moment
@@ -101,7 +99,7 @@ static int load_picture(void) {
 #define KB_PRESS_HOLD_S      0.25               /* after the second 2: the click, then on */
 static double kb_t0, kb_t1; static int kb_done, kb_clicked;
 static float kb_k(void) {
-    static double dur = -1; if (dur < 0) { const char *e = getenv("RT_UPDATE_FADE"); dur = e ? atof(e) : 0.3; if (dur <= 0) dur = 0.3; }
+    static double dur = -1; if (dur < 0) { const char *e = getenv("RT_BOOT_FADE"); dur = e ? atof(e) : 0.3; if (dur <= 0) dur = 0.3; }
     double k = kb_t0 ? (rt_now_ns() / 1e9 - kb_t0) / dur : 0;
     return k < 0 ? 0 : k > 1 ? 1 : (float)k;
 }
@@ -130,14 +128,6 @@ void boot_layout_calc(uint32_t layout, uint32_t root) {
     (void)layout;
     uint32_t ci = cont_info(root);
     if (!ci) return;
-    {   double t0, te; update_screen_times(&t0, &te);           /* the update screen: the text higher, nearer the panel's middle */
-        if (t0) {
-            if (upd_k() < 0.5f) return;                       /* (the old text, where it was, fading out) */
-            uint32_t sh = lyt_find_pane(ci, "T_contInfo_00"), tx = lyt_find_pane(ci, "T_contInfo_01");
-            if (sh) { wrf(sh + P_TRANS, 3); wrf(sh + P_TRANS + 4, UPD_TEXT_Y - 3); }
-            if (tx) { wrf(tx + P_TRANS, 0); wrf(tx + P_TRANS + 4, UPD_TEXT_Y); }
-            return;
-        } }
     if (!kb_t0 || kb_k() < 0.5f) return;                     /* (the console's picture, as it is) */
     uint32_t pic = lyt_find_pane(ci, "P_yoko_00");
     if (!pic) return;
@@ -157,77 +147,14 @@ static void text_put(uint32_t tb, const char *s) {
     for (int i = 0; i < n; i++) W16(buf + 2 * i, (uint8_t)s[i]);
     W16(buf + 2 * n, 0); W16(tb + 0xFE, (uint16_t)n);
 }
-/* ---- the update screen (rt_update.c holds the boot's title request; rt_menu.c update_screen)
- * is this layout again, without its picture box and "2" button: the text box says what is going
- * on, in the game's font, and the spinner / download bar are drawn over the box's place. The
- * layout is normally still up when the boot asks for the title (its fade to black comes with the
- * scene change, which waits): the picture box, the "2" button and the text fade out, the update's
- * text fades in, and the panel stays. Should the fader be black, it is faded back in (from
- * hle_DoSceneChange, which has a guest context). */
-#define G_FADER     0x8042A440u                 /* dFader_c::mFader (vtable +0x10 getStatus: 0 opaque) */
-#define A_SET_FADER 0x800B0DB0u                 /* dFader_c::setFader(type) */
-#define A_FADE_IN   0x800B0A20u                 /* dFader_c::startFadeIn(frames) */
-#define TB_FONTSIZE 0xE8                        /* TextBox: font size (w, h) */
-const char *menu_update_text(void);             /* rt_menu.c */
-void boot_update_frame(ppc_context *ctx, uint8_t *base) {
-    static int faded; if (faded) return;
-    faded = 1;
-    uint32_t f = R32(G_FADER);                           /* (only if it is black: normally the layout is still up) */
-    if (!f || rt_gcall(ctx, base, R32(R32(f) + 0x10), 1, f) != 0) return;
-    rt_gcall(ctx, base, A_SET_FADER, 1, 0);
-    rt_gcall(ctx, base, A_FADE_IN, 1, 20);
-}
-/* the line(s) for the text box: as one line up to ~25 letters at its size (32, 450 units wide),
-   else two, broken at the space nearest the middle; smaller when a line is still too long */
-/* how far the change from the controller screen is: 0 -> 1 over 0.3 s. The picture box and the
-   "2" button fade out; the text fades out (to 0.5) and back in with the update's (from 0.5) */
-static float upd_k(void) {
-    double t0, te; update_screen_times(&t0, &te);
-    static double dur = -1; if (dur < 0) { const char *e = getenv("RT_UPDATE_FADE"); dur = e ? atof(e) : 0.3; if (dur <= 0) dur = 0.3; }   /* (testing: slower) */
-    double k = (rt_now_ns() / 1e9 - t0) / dur;
-    return k < 0 ? 0 : k > 1 ? 1 : (float)k;
-}
 static uint8_t text_alpha[2]; static uint32_t text_alpha_pane[2];
-static void update_text(uint32_t ci) {
-    float k = upd_k();
-    static const char *const boxes[] = {"T_contInfo_00", "T_contInfo_01"};
-    uint32_t tbs[2];
-    for (int i = 0; i < 2; i++) {
-        tbs[i] = lyt_find_pane(ci, boxes[i]);
-        if (tbs[i] && text_alpha_pane[i] != tbs[i]) { text_alpha_pane[i] = tbs[i]; text_alpha[i] = lyt_get_alpha(tbs[i]); }
-        if (tbs[i]) lyt_set_alpha(tbs[i], (uint8_t)(text_alpha[i] * (k < 0.5f ? 1 - 2 * k : 2 * k - 1)));
-    }
-    static const char *const gone[] = {"W_yokomochi_00", "P_yoko_00", "N_btn_00", "N_2btn_00", "P_2btn_00", "P_2btn_01"};   /* (a pane's alpha doesn't always reach its children) */
-    static uint32_t gone_pane[6]; static uint8_t gone_alpha[6];
-    for (int i = 0; i < 6; i++) { uint32_t p = lyt_find_pane(ci, gone[i]); if (!p) continue;
-        if (gone_pane[i] != p) { gone_pane[i] = p; gone_alpha[i] = lyt_get_alpha(p); }
-        if (i >= 2 && k >= 0.5f) { lyt_set_visible(p, 0); continue; }    /* (the button's own animation sets its alpha: gone with the old text) */
-        if (k < 1) lyt_set_alpha(p, (uint8_t)(gone_alpha[i] * (1 - k))); else lyt_set_visible(p, 0); }
-    if (k < 0.5f) return;                                     /* (the old text is still fading out) */
-    const char *m = menu_update_text();
-    if (!m[0]) return;
-    char t[220]; snprintf(t, sizeof t, "%s", m);
-    int n = (int)strlen(t), longest = n;
-    if (n > 25) {
-        int best = -1;
-        for (int i = 0; i < n; i++) if (t[i] == ' ' && (best < 0 || abs(i - n / 2) < abs(best - n / 2))) best = i;
-        if (best > 0) { t[best] = '\n'; longest = best > n - best - 1 ? best : n - best - 1; }
-    }
-    float size = 32.0f * (longest > 25 ? 25.0f / longest : 1.0f);
-    if (size < 18) size = 18;
-    for (int i = 0; i < 2; i++) {
-        uint32_t tb = tbs[i];
-        if (!tb) continue;
-        text_put(tb, t); wrf(tb + TB_FONTSIZE, size); wrf(tb + TB_FONTSIZE + 4, size);
-    }
-}
 /* before the layout draws: our picture and text */
 void boot_layout_draw(uint32_t layout, uint32_t root) {
     (void)layout;
     uint32_t ci = cont_info(root);
     if (!ci) return;
     {   static int tr = -1; if (tr < 0) tr = getenv("RT_BOOT_TRACE") != NULL; extern uint64_t g_frames_presented;
-        if (tr && g_frames_presented % 15 == 0) rt_log("boot", "f%llu contInfo drawn: alpha %u/%u root alpha %u, update screen %d", (unsigned long long)g_frames_presented, R8(ci + 0xB8), R8(ci + 0xB9), R8(root + 0xB8), update_screen_active()); }
+        if (tr && g_frames_presented % 15 == 0) rt_log("boot", "f%llu contInfo drawn: alpha %u/%u root alpha %u", (unsigned long long)g_frames_presented, R8(ci + 0xB8), R8(ci + 0xB9), R8(root + 0xB8)); }
     static int said; if (!said) { said = 1; rt_log("boot", "controller screen: player 1 is %s", keyboard_player() ? "on the keyboard - the keyboard picture" : "a Wii Remote - the console's picture"); }
     {   static int dbg = -1; if (dbg < 0) dbg = getenv("RT_BOOT_DEBUG") != NULL;
         uint32_t p = lyt_find_pane(ci, "P_yoko_00");
@@ -235,8 +162,6 @@ void boot_layout_draw(uint32_t layout, uint32_t root) {
             rt_log("boot", "P_yoko_00: scale %.2f %.2f size %.1f %.1f texmap %08X %ux%u bits %08X lod %08X %08X", rdf(p + 0x44), rdf(p + 0x48), rdf(p + 0x4C), rdf(p + 0x50), R32(tm), R16(tm + 8), R16(tm + 10), R32(tm + 0x18), R32(tm + 12), R32(tm + 16));
             for (int i = 0; i < 0x70; i += 16) rt_log("boot", " mat+%02X: %08X %08X %08X %08X", i, R32(mat + i), R32(mat + i + 4), R32(mat + i + 8), R32(mat + i + 12));
             for (int i = 0; i < 32; i += 16) rt_log("boot", " tc+%02X: %08X %08X %08X %08X", i, R32(tc + i), R32(tc + i + 4), R32(tc + i + 8), R32(tc + i + 12)); } }
-    {   double t0, te; update_screen_times(&t0, &te);           /* (from the update screen's start to the title) */
-        if (t0) { update_text(ci); return; } }
     if (!kb_t0) return;                                       /* the console's screen first, as it is */
     float k = kb_k();
     {   static const char *const boxes[] = {"T_contInfo_00", "T_contInfo_01"};   /* the text: out, then ours in */

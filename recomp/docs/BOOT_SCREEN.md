@@ -2,21 +2,22 @@
 
 After the safety screen, the boot shows **"Hold the Wii Remote sideways."** with a picture of two
 hands holding the remote. When player 1 plays on the keyboard (`remotes_slot_keyboard(0)`), that
-screen comes first as it is. Pressing 2 doesn't go on to the title yet; the same screen changes over
-0.3 s to two hands holding a keyboard sideways under a red "no" sign, with **"Do not hold your
-keyboard sideways."** in the game's own font. **Both presses click:** the console's screen plays
-`SE_SYS_BUTTON_SKIP` (133) for its 2 (the boot's own code, fn_1_380 - `RT_SELOG=1` logs it), and the
-keyboard screen's 2 plays the same sound (`boot_kb_hold`, from the boot's title request, which has a
-guest context; then 0.25 s so it is heard before the boot fades out). Two presses stay: the keyboard
-screen is its own screen after the console's, and the console's 2 is the game's own. Deterministic
-test runs skip the keyboard screen (unless `RT_BOOT_KEYBOARD=1`), so the recipes' presses don't
-change. With a Wii Remote as player 1, the boot is unchanged. Code: `runtime/rt_bootscreen.c`
+screen comes first as it is. Pressing 2 doesn't go on to the title yet; the same screen changes
+over 0.3 s to two hands holding a keyboard sideways under a red "no" sign, with **"Do not hold
+your keyboard sideways."** in the game's own font. 2 (or A) again goes on to
+the title. **Both presses click:** the console's screen plays `SE_SYS_BUTTON_SKIP` (133) for its
+2 (the boot's own code, fn_1_380 - `RT_SELOG=1` logs it), and the keyboard screen's 2 plays the same
+sound (`boot_kb_hold`, from the boot's title request, which has a guest context; then 0.25 s so
+it is heard before the boot fades out). Two presses stay: the keyboard screen is its own screen
+after the console's, and the console's 2 is the game's own. Deterministic test runs skip the
+keyboard screen (unless `RT_BOOT_KEYBOARD=1`), so the recipes' presses don't change. With a Wii Remote as player 1, the boot is unchanged. Code: `runtime/rt_bootscreen.c`
 (hooked from `rt_menu.c`'s layout hooks and input filter, and `rt_lyt.c`'s `hle_DoSceneChange`).
 
 **How the second screen gets its turn.** When the console's screen is done, the boot asks for the
-title (`DoSceneChange`, scene 6, every frame until it goes through). The boot's fade to black comes
-with the scene change, so the layout stays up. It is skipped in deterministic test runs
-(`RT_DETERMINISTIC`) unless `RT_BOOT_KEYBOARD=1`.
+title (`DoSceneChange`, scene 6, every frame until it goes through). `boot_kb_hold()` holds that
+request while the keyboard screen is up. The boot's fade
+to black comes with the scene change, so the layout stays up. It is skipped in deterministic test
+runs (`RT_DETERMINISTIC`) unless `RT_BOOT_KEYBOARD=1`.
 
 ## The layout (`RT_LYTDUMP=1`)
 
@@ -84,8 +85,11 @@ over the frame. The script only makes this one, from the user's drawing. It can 
 - `RT_BOOT_KEYBOARD=1` / `0` forces the keyboard screen on or off (normally: player 1's controller
   decides; deterministic runs: off).
 - `RT_BOOT_DEBUG=1` logs the picture pane's size, scale, texture and material.
+- `RT_BOOT_TRACE=1` logs every 15th frame whether the layout is drawn.
+- `RT_BOOT_FADE=3` makes the change to the keyboard screen take 3 s (to look at it).
 
 Verified (Linux, GL/llvmpipe):
+- The order: the console's screen, 2, then the keyboard screen (cross-fade), 2, then the title.
 - The keyboard screen fades in and out like the original, with the sign over the box's frame and
   the text in the game's font.
 - With `RT_BOOT_KEYBOARD=0` the console's screen is unchanged.
