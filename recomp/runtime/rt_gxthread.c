@@ -126,6 +126,7 @@ static void render_main(void) {
         uint64_t w = LDS(wr);
         if (rd == w) {                                      /* nothing to do: say so, then wait */
             gx_render_swap();
+            if (gx_render_warm_up()) { LOCK(&lk); BCAST(&cv_done); UNLOCK(&lk); continue; }   /* (the shaders known so far: one, then see if there is work) */
             uint64_t t0 = perf_now();
             LOCK(&lk); BCAST(&cv_done);
             STS(rsleeping, 1);

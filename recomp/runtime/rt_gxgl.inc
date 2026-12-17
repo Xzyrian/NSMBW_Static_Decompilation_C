@@ -51,9 +51,12 @@ typedef struct {
 /* uniform values of one draw (compared bytewise, so always memset before filling) */
 typedef struct { GLint regs[16], kon[16], aref[2], cs[16], im[24], inddim[8], mapdim[32], lts[1]; } gluni;
 
-typedef struct { tevkey key; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts; int used; } glprog;
+/* a program on the GPU, and the uniform values it holds. Several TEV configurations often come down
+   to the same shader source (a third of them are different, as a rule): they share one */
+typedef struct { uint64_t src; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts; } glprog;
 #define NPROG 4096
-static glprog progs[NPROG];
+static struct { tevkey key; glprog *prog; } progs[NPROG];   /* configuration -> program (NULL: free) */
+static glprog *progobj[NPROG]; static int nprogobj;
 static GLuint gl_bound_prog;           /* program currently bound with glUseProgram */
 static int nprogs;
 
@@ -337,6 +340,7 @@ static char *tev_fs_source(const tevkey *k) {
    from the cache (fast) instead of compiled on the spot (22-71 ms on an RTX 4080's driver, up to a
    second on an AMD iGPU's). Needs the binary cache (GL_ARB_get_program_binary). RT_NOPRECOMPILE=1: off. */
 #define SK_MAGIC "NSKEYS01"
+static tevkey *warm_key; static int nwarm, warm_at, warm_left, warm_seen;   /* (gx_render_warm_up: the list, where it is, how many it left for later, npcache then) */
 static char sk_path[1200]; static int sk_state;      /* 0 not loaded, 1 on, -1 off */
 static uint64_t *sk_set; static uint32_t sk_cap, sk_n;   /* hashes of the keys in the file (open addressing) */
 static uint64_t key_hash(const tevkey *k) { uint64_t h = 0xCBF29CE484222325ull; const uint8_t *p = (const uint8_t *)k; for (size_t i = 0; i < sizeof *k; i++) h = (h ^ p[i]) * 0x100000001B3ull; return h ? h : 1; }
@@ -408,6 +412,10 @@ static void shader_precompile_start(void) {
             j->keys[j->n] = ks[i]; j->ph[j->n] = ph; j->n++;
         }
     }
+    if (!rt_env_on("RT_NOPRECOMPILE") && n1 + n2) {             /* (gx_render_warm_up: all of them, the player's own first) */
+        warm_key = malloc(sizeof(tevkey) * (size_t)(n1 + n2));
+        memcpy(warm_key, k1, sizeof(tevkey) * (size_t)n1); memcpy(warm_key + n1, k2, sizeof(tevkey) * (size_t)n2); nwarm = n1 + n2;
+    }
     free(k1); free(k2);
     rt_log("gl", "shader precompile: %d known TEV configurations (%d of them shipped), %d already in shadercache.bin, %d to compile", known, n2, cached, j->n);
     if (!j->n || rt_env_on("RT_NOPRECOMPILE")) { free(j->keys); free(j->ph); free(j); return; }
@@ -417,48 +425,81 @@ static void shader_precompile_start(void) {
     plat_thread_start(pc_worker, j);
 }
 
-static glprog *gl_program(const tevkey *k) {
+static glprog *program_make(const tevkey *k, const char *src, uint64_t ph) {
+    GLuint pr = pcache_state > 0 ? pcache_get(ph) : 0;
+    if (!pr) {
+        static GLuint vs;
+        if (!vs) vs = gl_compile(GL_VERTEX_SHADER, VS);
+        GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src);
+        pr = glCreateProgram();
+        if (pcache_state > 0) p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
+        glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
+        GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
+        if (!ok) { char log[2048]; glGetProgramInfoLog(pr, sizeof log, NULL, log); rt_log("gl", "link failed: %s", log); }
+        glDeleteShader(fs);
+        if (ok && pcache_state > 0) pcache_put(ph, pr);
+    }
+    glprog *g = calloc(1, sizeof *g);
+    g->src = ph; g->prog = pr;
+    glUseProgram(pr); gl_bound_prog = pr;
+    g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
+    g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
+    g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
+    int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
+    for (int i = 0; i < nind; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
+    for (int s = 0; s < nst; s++) if (k->texen[s]) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
+    progobj[nprogobj++] = g;
+    if (nprogobj % 50 == 0) LOG("gl", "%d TEV programs", nprogobj);
+    return g;
+}
+static uint32_t program_slot(const tevkey *k) {       /* where the configuration is, or would go */
     uint32_t h = 2166136261u; const uint8_t *p = (const uint8_t *)k;
     for (size_t i = 0; i < sizeof *k; i++) h = (h ^ p[i]) * 16777619u;
-    for (int probe = 0; probe < NPROG; probe++) {
-        glprog *g = &progs[(h + probe) % NPROG];
-        if (g->used && !memcmp(&g->key, k, sizeof *k)) return g;
-        if (!g->used) {
-            if (nprogs >= NPROG - 1) return NULL;
-            shaderkey_record(k);
-            int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
-            char *src = tev_fs_source(k);
-
-            extern uint64_t g_compile_ns; uint64_t tc0 = rt_now_ns();
-            if (!pcache_state) pcache_load();
-            uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull));
-            GLuint pr = pcache_state > 0 ? pcache_get(ph) : 0;
-            if (!pr) {
-                static GLuint vs;
-                if (!vs) vs = gl_compile(GL_VERTEX_SHADER, VS);
-                GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src);
-                pr = glCreateProgram();
-                if (pcache_state > 0) p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
-                glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
-                GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
-                if (!ok) { char log[2048]; glGetProgramInfoLog(pr, sizeof log, NULL, log); rt_log("gl", "link failed: %s", log); }
-                glDeleteShader(fs);
-                if (ok && pcache_state > 0) pcache_put(ph, pr);
-            }
-            g_compile_ns += rt_now_ns() - tc0; g_render_total_ns += rt_now_ns() - tc0; perf_span_done(PS_SHADER, tc0, "a TEV program used for the first time");
-            free(src);
-            g->key = *k; g->prog = pr; g->used = 1; nprogs++;
-            glUseProgram(pr); gl_bound_prog = pr;
-            g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
-            g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
-            g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
-            for (int i = 0; i < nind; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
-            for (int s = 0; s < nst; s++) if (k->texen[s]) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
-            if (nprogs % 50 == 0) LOG("gl", "%d TEV programs", nprogs);
-            return g;
-        }
+    for (h %= NPROG; progs[h].prog && memcmp(&progs[h].key, k, sizeof *k); h = (h + 1) % NPROG) {}
+    return h;
+}
+static glprog *program_add(uint32_t slot, const tevkey *k, const char *src, uint64_t ph) {
+    glprog *g = NULL;
+    for (int i = 0; i < nprogobj && !g; i++) if (progobj[i]->src == ph) g = progobj[i];
+    if (!g) g = program_make(k, src, ph);
+    progs[slot].key = *k; progs[slot].prog = g; nprogs++;
+    return g;
+}
+static glprog *gl_program(const tevkey *k) {
+    uint32_t slot = program_slot(k);
+    if (progs[slot].prog) return progs[slot].prog;
+    if (nprogs >= NPROG - 1) return NULL;
+    shaderkey_record(k);
+    uint64_t t0 = rt_now_ns();
+    if (!pcache_state) pcache_load();
+    char *src = tev_fs_source(k);
+    glprog *g = program_add(slot, k, src, fnv64(src, fnv64(VS, 0xCBF29CE484222325ull)));
+    free(src);
+    g_compile_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_SHADER, t0, "a TEV program used for the first time");
+    return g;
+}
+/* The known configurations' programs, made while the render thread has nothing else to do (it calls
+   this before it sleeps: one program a call, well under a millisecond from the cache). Until 0.1.108
+   each was loaded from the cache when a frame first drew with it - a scene's first frame needs ten
+   or twenty new ones at once. One whose binary isn't in the cache yet (the precompiler is at it) is
+   left for later. 1: there may be more to do. */
+int gx_render_warm_up(void) {
+    if (!warm_key) return 0;
+    if (warm_at == nwarm) {                                   /* through the list: again once the precompiler has added some */
+        if (!warm_left) { rt_log("gl", "shaders loaded ahead: %d programs for %d configurations", nprogobj, nprogs); free(warm_key); warm_key = NULL; return 0; }
+        if (npcache == warm_seen) return 0;
+        nwarm = warm_left; warm_at = warm_left = 0;
     }
-    return NULL;
+    if (!warm_at) warm_seen = npcache;
+    tevkey k = warm_key[warm_at++];
+    uint32_t slot = program_slot(&k);
+    if (progs[slot].prog || nprogs >= NPROG - 1) return 1;
+    uint64_t t0 = perf_now();
+    char *src = tev_fs_source(&k); uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull));
+    if (pcache_has(ph)) program_add(slot, &k, src, ph); else warm_key[warm_left++] = k;
+    free(src);
+    perf_span_done(PS_SHADER, t0, "loaded ahead");
+    return 1;
 }
 
 
