@@ -37,8 +37,16 @@ uint64_t g_vi_fields;
 #define IOS_UPDATE_NS 500000ull
 static uint64_t ios_next_ns;
 static void remotes_look(void) { uint64_t t0 = perf_now(); perf_count(PC_REMOTES); ios_update(); perf_span_done(PS_REMOTES, t0, NULL); }
+/* Between two of these events a poll point has one clock read and one comparison to do: nothing
+   here is due before hw_due (a field, an audio block, a DSP mail, the next look at the remotes).
+   Whoever makes something due sooner sets it to 0 (hw_look). On the emulated clock: a
+   deterministic session does everything at the same poll points as if each of them looked. */
+static uint64_t hw_due;
+uint64_t audio_due_ns(void);                    /* rt_audio.c: when audio_tick has something to do (0: now) */
+void hw_look(void) { hw_due = 0; }
 void hw_update(void) {                          /* every poll point */
     uint64_t now = rt_emu_ns();
+    if (now < hw_due && hw_due - now <= VI_FIELD_NS) { gxt_poll_events(); return; }   /* (the second: a save state from another clock) */
     uint64_t f = (now - vi_t0) / VI_FIELD_NS;
     if (f != vi_field) {
         vi_field = f; g_vi_fields++;
@@ -64,6 +72,9 @@ void hw_update(void) {                          /* every poll point */
         remotes_look();                         /* (the remotes: rt_wiimote.c) */
     }
     gxt_poll_events();                          /* PE interrupts from the render thread (rt_gxthread.c) */
+    uint64_t due = vi_t0 + (vi_field + 1) * VI_FIELD_NS, a = audio_due_ns();
+    if (ios_next_ns < due) due = ios_next_ns;
+    hw_due = a < due ? a : due;
 }
 /* when the next timed event is due (field, audio block, DSP mail): the idle loop sleeps until then */
 uint64_t hw_next_vi_ns(void) { return vi_t0 + (vi_field + 1) * VI_FIELD_NS; }   /* the next retrace (rt_core.c: the only event waited for exactly) */

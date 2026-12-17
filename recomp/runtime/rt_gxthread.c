@@ -20,6 +20,7 @@
  * and online play need the PE interrupts at exact points: an online game turns it off when it
  * starts, rt_det_enable), the software / null renderer, a single core. */
 #include "rt.h"
+#include "rt_gx.h"
 #include "rt_perf.h"
 #ifdef _WIN32
 #include <windows.h>
@@ -48,6 +49,11 @@ static void TWAIT(cond_t *c, lock_t *l, int ms) {
 
 #define RING        (32u << 20)      /* bytes of records in flight, at most */
 #define GXT_MAX_LAG 2                /* frames the game may be ahead of the renderer */
+/* Waking a sleeping thread costs both sides a trip through the system (60 a frame, until 0.1.108),
+   so the render thread is woken when there is something worth it: this many bytes of commands, a
+   frame or a draw-done issued, the game thread going idle (gxt_kick). While it is awake it takes
+   whatever is there. */
+#define GXT_KICK    (32u << 10)
 enum { R_FIFO = 1, R_DIRTY, R_SCALE, R_FILTER, R_ABORT, R_QUIT };
 
 int g_gxt_on;                        /* the render thread is running (rt_gx.c, rt_gxrender.c) */
@@ -77,7 +83,8 @@ void gxt_poll_events(void) {          /* game thread (hw_update) */
 }
 
 /* ---- the ring */
-static void wake_renderer(void) { if (LDS(rsleeping)) { perf_count(PC_WAKES); LOCK(&lk); BCAST(&cv_work); UNLOCK(&lk); } }
+static uint64_t kicked;              /* (game thread) wr when the render thread was last told */
+static void wake_renderer(void) { kicked = wr; if (LDS(rsleeping)) { perf_count(PC_WAKES); LOCK(&lk); BCAST(&cv_work); UNLOCK(&lk); } }
 static void put(uint32_t type, const void *a, uint32_t na, const void *b, uint32_t nb) {
     uint32_t n = na + nb; uint64_t need = 8 + ((n + 7u) & ~7u);
     if (LD(rd) + RING < wr + need) {                        /* full: the renderer is far behind */
@@ -97,10 +104,11 @@ static void put(uint32_t type, const void *a, uint32_t na, const void *b, uint32
         while (l) { uint32_t c = (uint32_t)(RING - o); if (c > l) c = l; memcpy(ring + o, s, c); s += c; l -= c; o = (o + c) % RING; }
     }
     STS(wr, wr + need);
-    wake_renderer();
+    if (wr - kicked >= GXT_KICK) wake_renderer();
 }
+void gxt_kick(void) { if (g_gxt_on && kicked != wr) wake_renderer(); }
 void gxt_fifo(const uint8_t *p, uint32_t n) { if (n) put(R_FIFO, p, n, NULL, 0); }
-void gxt_cmd(int type, uint32_t a, uint32_t b) { uint32_t v[2] = {a, b}; put((uint32_t)type, v, 8, NULL, 0); }
+void gxt_cmd(int type, uint32_t a, uint32_t b) { uint32_t v[2] = {a, b}; put((uint32_t)type, v, 8, NULL, 0); if (type != GXT_DIRTY) gxt_kick(); }
 
 /* ---- the render thread */
 void gx_render_feed(const uint8_t *p, uint32_t n);          /* rt_gx.c */
@@ -117,6 +125,7 @@ static void render_main(void) {
     for (;;) {
         uint64_t w = LDS(wr);
         if (rd == w) {                                      /* nothing to do: say so, then wait */
+            gx_render_swap();
             uint64_t t0 = perf_now();
             LOCK(&lk); BCAST(&cv_done);
             STS(rsleeping, 1);
@@ -138,6 +147,7 @@ static void render_main(void) {
         case R_FILTER: gx_render_set_filter((int)small[0]); break;
         case R_ABORT: gx_render_feed_abort(); break;
         case R_QUIT:
+            gx_render_swap();
             plat_gl_release();
             ST(rd, rd + 8 + ((n + 7u) & ~7u));
             LOCK(&lk); quit_done = 1; BCAST(&cv_done); UNLOCK(&lk);
@@ -180,6 +190,7 @@ int gxt_wanted(void) {
     if (pthread_create(&t, &at, render_entry, NULL)) { g_gxt_on = 0; gxt_state = -1; plat_gl_acquire(); return 0; }
     pthread_detach(t);
 #endif
+    gx_fifo_thread_changed();
     rt_log("gxt", "graphics on a render thread of their own (RT_GXTHREAD=0: on the game thread)");
     return 1;
 }
@@ -205,6 +216,7 @@ void gxt_stop(void) {
     LOCK(&lk); while (!quit_done) { BCAST(&cv_work); TWAIT(&cv_done, &lk, 2); } UNLOCK(&lk);
     g_gxt_on = 0; gxt_state = -1;
     plat_gl_acquire();
+    gx_fifo_thread_changed();
     rt_log("gxt", "graphics back on the game thread");
 }
 
@@ -213,7 +225,7 @@ void gxt_frame_done(void) { uint64_t f = frames_done + 1; ST(frames_done, f); LO
 void gxt_frame_issued(void) {
     if (!g_gxt_on) return;
     frames_issued++;
-    gx_fifo_push_all();
+    gx_fifo_push_all(); gxt_kick();
     if (frames_issued - LD(frames_done) <= GXT_MAX_LAG) return;
     uint64_t t0 = rt_now_ns();
     LOCK(&lk);

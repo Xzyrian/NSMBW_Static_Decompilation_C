@@ -2,6 +2,7 @@
 #include "rt.h"
 #include "rt_gx.h"
 #include "rt_perf.h"
+#include "rt_threads.h"
 #include <windows.h>
 
 /* Laptops with two GPUs (Intel/AMD integrated + NVIDIA/AMD dedicated) run programs on the weak
@@ -540,6 +541,20 @@ static DWORD WINAPI hang_watch(LPVOID a) {
     return 0;
 }
 
+/* The game thread sleeps most of each frame and then has to run at once: above the normal priority
+   (as the render thread), so that another program's work doesn't hold it up for a time slice. And
+   Windows is told not to slow the process down or coarsen its timers to save power, which it
+   otherwise does to a window that is covered or minimized. RT_THREAD_PRIO=0: neither (to compare);
+   test runs without a window (RT_HIDDEN) leave the PC to its user. */
+static void game_thread_first(void) {
+    const char *e = getenv("RT_THREAD_PRIO");
+    if ((e && *e == '0') || rt_env_on("RT_HIDDEN")) return;
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    enum { POWER_THROTTLING = 4, EXECUTION_SPEED = 1, IGNORE_TIMER_RESOLUTION = 4 };   /* (winnt.h: ProcessPowerThrottling ...) */
+    BOOL (WINAPI *set)(HANDLE, int, void *, DWORD) = (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SetProcessInformation");
+    ULONG state[3] = {1, EXECUTION_SPEED | IGNORE_TIMER_RESOLUTION, 0};   /* version, what we decide, 0: don't */
+    if (set && !set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state)) { state[1] = EXECUTION_SPEED; set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state); }   /* (Windows 10 doesn't know the second) */
+}
 void plat_init(void) {
     char lp[1300]; snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", g_root);
     { const char *sd = rt_session_dir(); if (sd) snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", sd); }   /* (an online game: its own log) */
@@ -576,7 +591,7 @@ void plat_init(void) {
     if (rt_setting("fullscreen", 0) && !plat_hidden()) set_fullscreen(1);
     bmi.bmiHeader.biSize = sizeof bmi.bmiHeader; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32; bmi.bmiHeader.biCompression = BI_RGB;
     timeBeginPeriod(1);
-    prof_start(); perf_start();
+    prof_start(); perf_start(); game_thread_first();
     input_trace_on(); input_sim_start();
     keyboard_start();
     { const char *e = getenv("NSMBW_HANGWATCH"); if (!(e && *e == '0')) CreateThread(NULL, 0, hang_watch, NULL, 0, NULL); }
@@ -589,7 +604,7 @@ void plat_quit(const char *why) {
     rt_log("win", "%s", why);
     net_shutdown(); wm_shutdown();
     if (prof_on) prof_write();
-    perf_finish();
+    perf_finish(); plat_file_append_finish();
     ExitProcess(0);
 }
 static BOOL WINAPI console_ctrl(DWORD ev) {               /* (its own thread; the process ends when it returns) */
@@ -597,7 +612,7 @@ static BOOL WINAPI console_ctrl(DWORD ev) {               /* (its own thread; th
     rt_log("win", "closing: the console window (event %lu)", (unsigned long)ev);
     wm_shutdown();
     if (prof_on) prof_write();
-    perf_finish();
+    perf_finish(); plat_file_append_finish();
     ExitProcess(0);
     return TRUE;
 }

@@ -26,6 +26,7 @@ static uint32_t gcall(ppc_context *ctx, uint32_t fn, uint32_t a0) {
 }
 
 /* ------------------------------------------------------------------ the DSP (a model of it) */
+void hw_look(void);                             /* rt_hw.c: something is due sooner than it knew */
 static uint32_t mail_out[16]; static int nmail_out;
 static int dsp_ucode;                           /* 0 = ROM loader, 1 = AX microcode */
 static uint32_t rom_cmd; static int ax_state; static uint16_t ax_cmdlist_size;
@@ -39,7 +40,13 @@ static void dsp_irq_now(void) {
 static void dsp_mail(uint32_t m) { if (nmail_out < 16) mail_out[nmail_out++] = m; }
 static void dsp_mail_irq(uint32_t m, uint64_t delay_ns) {
     dsp_mail(m);
-    if (!delay_ns) dsp_irq_now(); else dsp_irq_at = rt_emu_ns() + delay_ns;
+    if (!delay_ns) dsp_irq_now(); else { dsp_irq_at = rt_emu_ns() + delay_ns; hw_look(); }
+}
+/* the game is idle (nothing of it runs) and only the DSP's pretended delay is left to wait for:
+   its interrupt comes now (rt_core.c; not in deterministic mode) */
+int audio_dsp_now(void) {
+    if (!dsp_irq_at) return 0;
+    dsp_irq_at = 0; dsp_irq_now(); return 1;
 }
 void ax_run_list(uint32_t list);
 static void dsp_receive(uint32_t m) {
@@ -210,8 +217,8 @@ void hle_AIInit(ppc_context *ctx, uint8_t *base) {
     ai_on = 0; ai_addr = ai_len = 0; aidma_next_ns = 0;
     W32(S(AI_INIT), 1);
 }
-void hle_AIInitDMA(ppc_context *ctx, uint8_t *base) { (void)base; ai_addr = ctx->r[3] & 0x03FFFFE0u; ai_len = ctx->r[4] & ~31u; }
-void hle_AIStartDMA(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; ai_on = 1; }
+void hle_AIInitDMA(ppc_context *ctx, uint8_t *base) { (void)base; ai_addr = ctx->r[3] & 0x03FFFFE0u; ai_len = ctx->r[4] & ~31u; hw_look(); }
+void hle_AIStartDMA(ppc_context *ctx, uint8_t *base) { (void)ctx; (void)base; ai_on = 1; hw_look(); }
 void hle___ARGetInterruptStatus(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = 0; }   /* (really AIGetDMABytesLeft) */
 void hle_fn_8019F1B0(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = ai_addr; }        /* AIGetDMAStartAddr */
 void hle_fn_8019F1D0(ppc_context *ctx, uint8_t *base) { (void)base; ctx->r[3] = ai_len; }         /* AIGetDMALength */
@@ -302,6 +309,11 @@ void audio_tick(void) {
     rt_post_callback(AI_DMA_FN, 0, 0);
 }
 /* the next timed audio event (the idle loop sleeps until then) */
+uint64_t audio_due_ns(void) {                   /* when audio_tick has something to do next (0: at once) */
+    uint64_t t = dsp_irq_at ? dsp_irq_at : UINT64_MAX;
+    if (ai_on && ai_len) { if (aidma_next_ns < t) t = aidma_next_ns; } else if (aidma_next_ns) t = 0;
+    return t;
+}
 uint64_t audio_next_event_ns(uint64_t next) {
     if (aidma_next_ns && aidma_next_ns < next) next = aidma_next_ns;
     if (dsp_irq_at && dsp_irq_at < next) next = dsp_irq_at;

@@ -15,6 +15,7 @@
 #include "xxhash.h"
 #include "rt_gx.h"
 #include "rt_perf.h"
+#include "rt_threads.h"
 #include <math.h>
 
 #define EFB_W 640
@@ -158,6 +159,7 @@ static void decode_rows(texent *t, uint32_t by0, uint32_t by1) {
         src += (fmt == 6) ? 64 : 32;
     }
 }
+extern uint64_t g_render_total_ns;
 uint64_t g_decode_ns, g_compile_ns;                          /* slow-frame breakdown */
 static void decode_texture(texent *t) {
     uint64_t t0 = rt_now_ns();
@@ -167,7 +169,7 @@ static void decode_texture(texent *t) {
     t->ver = ++tex_ver;
     t->px = malloc((size_t)t->w * t->h * 4);
     decode_rows(t, 0, (t->h + th - 1) / th);
-    g_decode_ns += rt_now_ns() - t0; perf_span_done(PS_TEXTURE, t0, "decode");
+    g_decode_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_TEXTURE, t0, "decode");
 }
 
 /* Texture cache. GXInvalidateTexAll (BP 0x0F) doesn't throw textures away: it starts a new
@@ -1156,12 +1158,25 @@ static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t
 /* (a renderer sync - the queued draws done, rt_gxgl.inc gl_flush - counts as draws, wherever it
    happens: the timers around it leave it out, and perf_report adds it to the draws) */
 extern uint64_t g_perf_sync_ns;
+/* A frame has several thousand draws of a fraction of a microsecond each, and reading the clock
+   around every one cost a tenth of the render thread's time. On the render thread their time is
+   taken by the batch of commands (gx_render_feed); on the game thread one draw in DRAW_TIMED is
+   timed and stands for the others. (Syncs, texture decoding and first uses of a shader are rare and
+   long: always timed, by themselves.) */
+#define DRAW_TIMED 16
+static uint64_t untimed_ns;                                  /* copies and presenting, ever */
+uint64_t gx_render_untimed_ns(void) { return untimed_ns + g_perf_sync_ns; }
+void gx_render_draws_took(uint64_t ns) { g_perf_draw_ns += ns; }
+static int swap_waits;                                       /* a frame is in the window's back buffer (gx_render_swap) */
 void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
-    uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns;
+    static uint32_t nth;
+    if (swap_waits) gx_render_swap();
     g_perf_drawcount++; perf_count(PC_DRAWS);
+    if (g_gxt_on || ++nth % DRAW_TIMED) { gx_render_draw_impl(prim, vat, count, data); return; }
+    uint64_t t = rt_now_ns(), o0 = g_perf_sync_ns + g_decode_ns + g_compile_ns;
     gx_render_draw_impl(prim, vat, count, data);
-    g_perf_draw_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
-    g_render_total_ns += rt_now_ns() - t;
+    uint64_t took = rt_now_ns() - t, other = g_perf_sync_ns + g_decode_ns + g_compile_ns - o0;
+    if (took > other) { g_perf_draw_ns += (took - other) * DRAW_TIMED; g_render_total_ns += (took - other) * DRAW_TIMED; }
 }
 int g_null_render;                                           /* NSMBW_RENDERER=null: draw nothing (logic/timing tests; also labels the Windows title) */
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data) {
@@ -1273,11 +1288,33 @@ void gx_render_efb_copy(uint32_t val) {
         if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }   /* (deterministic mode only: no render thread) */
         return;
     }
+    if (swap_waits) gx_render_swap();
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
-    g_perf_copy_ns += (rt_now_ns() - t) - (g_perf_present_ns - p0) - (g_perf_sync_ns - s0);
+    uint64_t took = rt_now_ns() - t - (g_perf_sync_ns - s0);
+    g_perf_copy_ns += took - (g_perf_present_ns - p0);
     if (!(val & (1u << 14))) perf_span_done(PS_COPY, t, NULL);
-    g_render_total_ns += rt_now_ns() - t;
+    g_render_total_ns += took; untimed_ns += took;
+}
+static void frame_shown(void) {                              /* a frame is on the screen (or where it goes without one) */
+    input_trace_shown(RFRAMES);
+    if (g_perf_on) perf_frame(PERF_RENDER);
+    if (g_gxt_on) gxt_frame_done();
+}
+/* On the render thread a frame is shown (SwapBuffers) only once the game has its answer to the
+   GXDrawDone that follows the frame's copy to the screen: the swap can be held up by the driver or
+   by Windows for a whole video field (a full queue, the desktop's own composition), and the game
+   used to wait with it - and missed the next retrace. Nothing is drawn in between, so the frame is
+   shown as early as before. */
+void gx_render_swap(void) {
+    if (!swap_waits) return;
+    swap_waits = 0;
+    uint64_t t = rt_now_ns();
+    plat_gl_present_end();
+    uint64_t took = rt_now_ns() - t;
+    perf_span_done(PS_PRESENT, t, "SwapBuffers");
+    g_perf_present_ns += took; untimed_ns += took;
+    frame_shown();
 }
 static void gx_render_efb_copy_impl(uint32_t val) {
     gx_render_flush();
@@ -1319,8 +1356,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
             present_buf[y * w + x] = 0xFF000000u | (c & 0xFFFFFF);
         }
         rframes++;
-        if (g_gxt_on) gxt_frame_done(); else g_frames_presented++;
-        input_trace_shown(RFRAMES);
+        if (!g_gxt_on) g_frames_presented++;
         {   /* slow frames: where did the time go? (frames over 18 ms are logged, at most 400) */
             extern uint64_t g_disc_ns;
             static uint64_t last, d0, c0, k0, dc0, cp0; static int logged;
@@ -1353,7 +1389,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
         st_tri_in = st_tri_clip = st_tri_zero = st_tri_cull = st_tri_sc = st_tri_ok = st_persp = st_px = st_px_z = st_px_a = st_px_w = 0;
         if (!gl_shown) { uint64_t t = rt_now_ns(); plat_present(present_buf, w, h); g_perf_present_ns += rt_now_ns() - t; }
         if (RFRAMES % 300 == 0) perf_report();
-        if (g_perf_on) perf_frame(PERF_RENDER);
+        if (!swap_waits) frame_shown();
         frame_draws = 0;
     } else {                                                    /* to texture */
         int fmtraw = (val >> 3) & 0xF;

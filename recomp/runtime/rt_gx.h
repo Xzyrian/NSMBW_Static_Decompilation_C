@@ -39,4 +39,10 @@ void gxt_sync(void);
 void gxt_frame_issued(void);
 void gxt_frame_done(void);
 void gx_pe_event(uint32_t e);
+void gxt_kick(void);                                        /* the render thread: look at what is in the ring now */
+void gx_fifo_thread_changed(void);                          /* (rt_gx.c) the render thread started or stopped */
+void gx_fifo_going_idle(void);                              /* (rt_gx.c) the game thread is about to wait */
+void gx_render_swap(void);                                  /* a frame copied to the window: show it (SwapBuffers) */
+uint64_t gx_render_untimed_ns(void);                        /* time counted as something else than draws (copies, presenting, syncs) */
+void gx_render_draws_took(uint64_t ns);
 void gx_mark_dirty(uint32_t addr, uint32_t len);

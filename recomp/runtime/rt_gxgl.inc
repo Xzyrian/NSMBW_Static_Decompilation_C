@@ -174,12 +174,11 @@ static void pcache_put(uint64_t h, GLuint pr) {
     for (int i = 0; i < npcache; i++) if (pcache[i].h == h) { pc_unlock(); free(e.data); return; }   /* (the other thread was first) */
     if (npcache == cappcache) { cappcache = cappcache ? cappcache * 2 : 256; pcache = realloc(pcache, sizeof *pcache * cappcache); }
     pcache[npcache++] = e;
-    FILE *f = fopen(pcache_path, "r+b");
-    if (!f) { f = fopen(pcache_path, "wb"); if (!f) { pc_unlock(); return; } fwrite("NSPCACHE", 1, 8, f); fwrite(&pcache_driver, 8, 1, f); }
-    else fseek(f, 0, SEEK_END);
-    fwrite(&e.h, 8, 1, f); fwrite(&e.fmt, 4, 1, f); fwrite(&e.len, 4, 1, f); fwrite(e.data, 1, e.len, f);
-    fclose(f);
     pc_unlock();
+    uint8_t head[16], *rec = malloc(16 + (size_t)e.len); if (!rec) return;
+    memcpy(head, "NSPCACHE", 8); memcpy(head + 8, &pcache_driver, 8);
+    memcpy(rec, &e.h, 8); memcpy(rec + 8, &e.fmt, 4); memcpy(rec + 12, &e.len, 4); memcpy(rec + 16, e.data, e.len);
+    plat_file_append(pcache_path, head, sizeof head, rec, 16 + (size_t)e.len);   /* (on a thread of its own: not in the middle of a frame) */
 }
 
 /* the fragment shader for a TEV configuration (depends on the key only: the background
@@ -360,10 +359,9 @@ static tevkey *sk_read(const char *path, int *n) {    /* the keys in one file (N
 static void shaderkey_record(const tevkey *k) {
     if (sk_state <= 0) return;
     if (!sk_add(key_hash(k))) return;
-    FILE *f = fopen(sk_path, "r+b");
-    if (!f) { f = fopen(sk_path, "wb"); if (!f) return; uint32_t sz = sizeof(tevkey); fwrite(SK_MAGIC, 1, 8, f); fwrite(&sz, 4, 1, f); }
-    else fseek(f, 0, SEEK_END);
-    fwrite(k, sizeof *k, 1, f); fclose(f);
+    uint8_t head[12]; uint32_t sz = sizeof(tevkey); memcpy(head, SK_MAGIC, 8); memcpy(head + 8, &sz, 4);
+    tevkey *rec = malloc(sizeof *k); if (!rec) return;
+    *rec = *k; plat_file_append(sk_path, head, sizeof head, rec, sizeof *rec);
 }
 typedef struct { tevkey *keys; uint64_t *ph; int n; void *ctx; } pc_job;
 static volatile int pc_done_n, pc_total_n;
@@ -447,7 +445,7 @@ static glprog *gl_program(const tevkey *k) {
                 glDeleteShader(fs);
                 if (ok && pcache_state > 0) pcache_put(ph, pr);
             }
-            g_compile_ns += rt_now_ns() - tc0; perf_span_done(PS_SHADER, tc0, "a TEV program used for the first time");
+            g_compile_ns += rt_now_ns() - tc0; g_render_total_ns += rt_now_ns() - tc0; perf_span_done(PS_SHADER, tc0, "a TEV program used for the first time");
             free(src);
             g->key = *k; g->prog = pr; g->used = 1; nprogs++;
             glUseProgram(pr); gl_bound_prog = pr;
@@ -925,7 +923,9 @@ static void run_pdraw(const pdraw *d) {
     xform_draw(d->P, &d->V, d->count, d->data, v);
     pack_verts(v, d->count, bvbuf + d->dst, d->stride, (int)d->ntex, d->vp);
 }
-#define PD_CHUNK_VERTS 2048                        /* vertex work per parallel task (about) */
+#define PD_CHUNK_VERTS 2048                        /* vertex work per parallel task (about 40 us) */
+#define PD_HELPERS 3                               /* ... shared with so many other cores at most: a sync has 2 to 20 such tasks, and waking a
+                                                      thread takes about as long as one (RT_THREADS=1: none) */
 static int *pd_split; static int npd_split, cappd_split;
 static void pd_task(int i, void *arg) { (void)arg; for (int k = pd_split[i]; k < pd_split[i + 1]; k++) run_pdraw(&pd[k]); }
 static void run_pdraws(void) {
@@ -937,7 +937,7 @@ static void run_pdraws(void) {
         npd_split = 0; pd_split[0] = 0; uint64_t acc = 0;
         for (int k = 0; k < npd; k++) { acc += pd[k].count + 8; if (acc >= PD_CHUNK_VERTS) { pd_split[++npd_split] = k + 1; acc = 0; } }
         if (pd_split[npd_split] != npd) pd_split[++npd_split] = npd;
-        plat_parallel_for(npd_split, pd_task, NULL);
+        plat_parallel_for_n(npd_split, PD_HELPERS, pd_task, NULL);
     }
     npd = 0; pd_verts = 0;
 }
@@ -999,7 +999,7 @@ static void gl_flush(void) {
     nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; arena_reset();
     uint64_t t2 = rt_now_ns();
     g_perf_flush_ns += t2 - t1;
-    g_perf_sync_ns += t2 - t0; perf_span_done(PS_SYNC, t0, NULL);
+    g_perf_sync_ns += t2 - t0; g_render_total_ns += t2 - t0; perf_span_done(PS_SYNC, t0, NULL);
 }
 
 /* ------------------------------------------------------------------ draws */
@@ -1562,7 +1562,7 @@ static int gl_present(int sx, int sy, int w, int h) {
         gls.valid = 0;
     }
     gpu_frame_end();
-    plat_gl_present_end();
+    if (g_gxt_on) swap_waits = 1; else plat_gl_present_end();   /* (gx_render_swap) */
     gpu_frame_begin();
     return 1;
 }

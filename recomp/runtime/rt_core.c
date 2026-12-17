@@ -12,6 +12,9 @@
  */
 #include "rt.h"
 #include "rt_perf.h"
+int audio_dsp_now(void);                        /* rt_audio.c */
+void gx_fifo_going_idle(void);                  /* rt_gx.c */
+int64_t osalarm_ticks_until_lax(uint32_t handler, int64_t late);   /* rt_osalarm.c */
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
@@ -97,9 +100,12 @@ void rt_funcstat_tick(void) {}
 /* ------------------------------------------------------------------ logging */
 void rt_log(const char *cat, const char *fmt, ...) {
     uint64_t t0 = perf_now();
-    va_list ap; va_start(ap, fmt);
-    fprintf(stderr, "[%s] ", cat); vfprintf(stderr, fmt, ap); fputc('\n', stderr);
-    va_end(ap); fflush(stderr);
+    char line[2048]; int n = snprintf(line, sizeof line, "[%s] ", cat);   /* (one write per line: the log isn't buffered, a crash must find it complete) */
+    va_list ap, again; va_start(ap, fmt); va_copy(again, ap);
+    int m = vsnprintf(line + n, sizeof line - (size_t)n, fmt, ap);
+    if (m >= 0 && n + m + 1 < (int)sizeof line) { line[n + m] = '\n'; fwrite(line, 1, (size_t)(n + m + 1), stderr); }
+    else { fprintf(stderr, "[%s] ", cat); vfprintf(stderr, fmt, again); fputc('\n', stderr); }   /* (a very long one) */
+    va_end(again); va_end(ap); fflush(stderr);
     perf_span_done(PS_LOG, t0, cat);
 }
 int rt_log_enabled(const char *cat) {
@@ -946,14 +952,21 @@ static void idle_spin_until(uint64_t t) {
 }
 static int native_idle = -1;
 uint64_t g_idle_native_waits;                    /* stats */
-static uint64_t next_event_ns(void) {             /* emulated-clock ns of the next timed event */
+/* WPAD's manage alarm (WPADiManageHandler0, every 1 ms) alone woke the idle game 15 times a frame,
+   each time into a cold processor: it goes with whatever wakes the game next, at most this late
+   (a busy frame holds it up for longer). It sends what is queued for the remotes and watches for
+   lost ones; the remotes' reports - the buttons - don't come through it (rt_wiimote.c). Not in
+   deterministic mode, nor with RT_IDLE_EXACT=1. */
+#define F_WPAD_MANAGE_ALARM 0x801DF550u
+#define WPAD_MANAGE_LATE_MS 4
+static uint64_t next_event_ns(int lax) {          /* emulated-clock ns of the next timed event */
     uint64_t now = rt_emu_ns(), next = hw_next_event_ns();
     if (dec_armed) {
         int64_t dt = (int64_t)(dec_deadline - rt_tb_now());
         uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ + 1;
         if (dn < next) next = dn;
     }
-    {   int64_t dt = osalarm_ticks_until();
+    {   int64_t dt = lax ? osalarm_ticks_until_lax(F_WPAD_MANAGE_ALARM, (int64_t)(TB_HZ * WPAD_MANAGE_LATE_MS / 1000)) : osalarm_ticks_until();
         if (dt != INT64_MAX) { uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ + 1; if (dn < next) next = dn; } }
     return next;
 }
@@ -969,7 +982,10 @@ static int idle_native(ppc_context *ctx, uint8_t *base) {
             if (fire) take_exception_at(ctx, base, EXC_DECREMENTER, fire);
             else if (dec_armed && (int64_t)(rt_tb_now() - dec_deadline) >= 0) { dec_armed = 0; take_exception(ctx, base, EXC_DECREMENTER); }
             else {                                      /* nothing due: wait for the next event */
-                uint64_t next = next_event_ns();
+                if (idle_exact < 0) { const char *e = getenv("RT_IDLE_EXACT"); idle_exact = e && *e == '1'; }
+                if (!g_det && !idle_exact && audio_dsp_now()) continue;
+                if (g_gxt_on) gx_fifo_going_idle();         /* (the render thread gets all there is: rt_gx.c) */
+                uint64_t next = next_event_ns(!g_det && !idle_exact);
                 g_idle_native_waits++;
                 if (g_det) {
                     g_vt_ns = next > g_vt_ns ? next : g_vt_ns + VT_POLL_NS;
@@ -977,7 +993,6 @@ static int idle_native(ppc_context *ctx, uint8_t *base) {
                 } else {
                     uint64_t now = rt_emu_ns(), vi = hw_next_vi_ns();
                     uint64_t vi_wake = vi > now + idle_early_ns ? vi - idle_early_ns : now;   /* (the retrace's early wake) */
-                    if (idle_exact < 0) { const char *e = getenv("RT_IDLE_EXACT"); idle_exact = e && *e == '1'; }
                     if (!idle_exact && next < vi && next < vi_wake) {   /* not the retrace: sleep through, a little late is fine */
                         uint64_t ns = next > now + IDLE_LAX_MIN_NS ? next - now : 0;
                         if (ns) { if (ns > IDLE_SLEEP_MAX_NS) ns = IDLE_SLEEP_MAX_NS;
