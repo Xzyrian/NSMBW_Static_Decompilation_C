@@ -69,11 +69,24 @@ out, its counts were incomplete; modules' _prolog / _epilog run only when a modu
 - Online, host + client on one machine, 30:15 ms lag each way, random buttons on the client: 7,108 common fields,
   0 differ, 122 rollbacks on the client, no OUT OF SYNC. RT_RB_TEST=1500:20:6 on roy and tower: 0 differ.
 - gm_check_frames.py, check_jumptables.py: nothing. Windows target: the runtime files with new code and three of the
-  changed callers compile; a whole Windows build was not made here.
+  changed callers compile here; the whole Windows build was made by the A/B job.
 
 ## A/B on the user's PC
 
-(to be filled in: job sdk-hot-1)
+Job sdk-hot-1, commit a6e45cc, Windows build made by the runner: **IDENTICAL**.
+
+```
+A/B job sdk-hot-1 - IDENTICAL
+feature/sdk-hot at a6e45ccde4a3, windows, 9.8 min
+  qs       native  32000 fields | vs baseline: 32000 fields, 0 differ
+  s1       native  20000 fields | vs baseline: 20000 fields, 0 differ
+  d        native  20000 fields | vs baseline: 20000 fields, 0 differ
+  goal     native  12000 fields | vs PowerPC (8 natives): 12000 fields, 0 differ | vs baseline: 12000 fields, 0 differ
+  roy      native  12000 fields | vs PowerPC (8 natives): 12000 fields, 0 differ | vs baseline: 12000 fields, 0 differ
+  tower    native   9000 fields | vs PowerPC (8 natives): 9000 fields, 0 differ | vs baseline: 9000 fields, 0 differ
+```
+
+The job compares results, not speed: the runs share the PC, so their times say nothing about the gain.
 
 ## Shared files
 
