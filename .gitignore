@@ -1,4 +1,6 @@
-# Game data (copyrighted, never commit)
+# Game data (copyrighted, never commit): your disc image goes in INSERT_ROM_HERE/ (kept empty in git)
+INSERT_ROM_HERE/*
+!INSERT_ROM_HERE/.gitkeep
 *.rvz
 *.iso
 *.wbfs

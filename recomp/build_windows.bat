@@ -2,6 +2,9 @@
 rem Get the latest code, build the game (nsmbw.exe) into ..\game, and start it.
 rem Double-click this file, or run it from a command prompt (extra options go to build.py:
 rem --clean, --jobs N; see build.py).
+rem  0. Needs your New Super Mario Bros. Wii disc image (USA, rev 2: .iso, .rvz, .wbfs ...) in the
+rem     INSERT_ROM_HERE folder at the top of the repository; the first build extracts it with
+rem     DolphinTool, which comes with Dolphin (tools\prepare_game_code.py).
 rem  1. Updates the code from GitHub (git pull, fast-forward only: local changes are never
 rem     overwritten - if it can't update, it says so and builds what is here).
 rem  2. Picks the version number by itself: the next patch number after VERSION when the code
@@ -40,6 +43,7 @@ if errorlevel 1 (
 )
 
 :deps
+if not exist "..\INSERT_ROM_HERE" mkdir "..\INSERT_ROM_HERE"
 %PY% -c "import ziglang" >nul 2>nul
 if errorlevel 1 (
   echo Installing zig ^(the C compiler, as a Python package^)...
