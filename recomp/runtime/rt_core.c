@@ -187,7 +187,7 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"texture_filter", 1, "0 = nearest (pixel perfect), 1 = bilinear, 2/3/4/5 = anisotropic 2x/4x/8x/16x"},
     {"animated_tiles_hd", 1, "OpenGL: 1 = animated tiles the game draws itself (coins, ...) at the internal resolution, 0 = at the Wii's size (blurry above render_scale 1)"},
     {"light_texture_hd", 1, "OpenGL: 1 = the lighting on 3D models is as smooth as the internal resolution allows (EGG's light textures get a normal per pixel), 0 = as the game draws it (blocky above render_scale 1)"},
-    {"aspect_4_3", 1, "1 = full-screen 4:3 gameplay (no letterbox), 0 = widescreen 16:9"},
+    {"aspect_4_3", 0, "0 = widescreen 16:9, 1 = full-screen 4:3 gameplay (no letterbox)"},
     /* gameplay options of the 8-player mod: the mod read them, and it was removed (2026-12-01).
        Kept so they carry over; nothing reads them until they come back in our own code
        (docs/STOCK.md stage 5). */

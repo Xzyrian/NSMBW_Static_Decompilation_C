@@ -475,7 +475,7 @@ static optset read_settings(void) {
     o.win = win_index_of(rt_setting("window_width", 0), rt_setting("window_height", 0));
     o.lock = rt_setting("fixed_window_size", 1);
     o.scale = rt_setting("render_scale", 2);
-    o.aspect = rt_setting("aspect_4_3", 1);
+    o.aspect = rt_setting("aspect_4_3", 0);
     o.filter = rt_setting("texture_filter", 1);
     for (int i = 0; i < VOL_COUNT; i++) o.vol[i] = audio_volume(i);   /* (rt_audio.c: settings.ini's, or what is playing) */
     return o;
