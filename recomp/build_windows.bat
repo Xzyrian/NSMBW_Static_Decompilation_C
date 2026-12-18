@@ -7,11 +7,8 @@ rem     INSERT_ROM_HERE folder at the top of the repository; the first build ext
 rem     DolphinTool, which comes with Dolphin (tools\prepare_game_code.py).
 rem  1. Updates the code from GitHub (git pull, fast-forward only: local changes are never
 rem     overwritten - if it can't update, it says so and builds what is here).
-rem  2. Picks the version number by itself: the next patch number after VERSION when the code
-rem     changed since the last build, the same number for a rebuild of the same code. By hand:
-rem     build_windows.bat --version 0.2.0, or --ask-version to be asked (Enter keeps it, + the next one).
-rem  3. Builds.
-rem  4. Offers to start the game (starts it by itself after 10 seconds).
+rem  2. Builds.
+rem  3. Offers to start the game (starts it by itself after 10 seconds).
 
 rem cmd reads a .bat while running it, so one that git pull rewrites mid-run goes wrong:
 rem run a copy from %TEMP% instead, in this folder.
@@ -53,7 +50,7 @@ if errorlevel 1 (
 %PY% -c "import PIL" >nul 2>nul || %PY% -m pip install --user pillow
 
 echo == building ==
-%PY% build.py --auto-version %*
+%PY% build.py %*
 if errorlevel 1 goto fail
 
 echo.

@@ -191,127 +191,14 @@ def default_jobs():
     return max(1, min(os.cpu_count() or 4, int(ram_gb() / 1.6)))
 
 
-def version_ok(v):
-    parts = v.split('.')
-    return 1 <= len(parts) <= 4 and all(p.isdigit() and len(p) <= 4 for p in parts)
-
-
-def set_version(v):
-    if not version_ok(v): fail('"%s" is not a version number (like 0.2.0)' % v)
-    with open(os.path.join(ROOT, 'VERSION'), 'w') as f: f.write(v + '\n')
-    say('version set to %s' % v)
-
-
-def version_tuple(v):
-    nums = [int(x) for x in v.split('.')] if version_ok(v) else [0]
-    while len(nums) < 3: nums.append(0)
-    return tuple(nums)
-
-
-def next_patch(v):
-    """0.1.102 -> 0.1.103 (a shorter number gets its patch part: 0.2 -> 0.2.1)"""
-    nums = list(version_tuple(v))
-    return '.'.join(map(str, nums[:-1] + [nums[-1] + 1]))
-
-
-def current_version():
-    p = os.path.join(ROOT, 'VERSION')
-    v = open(p).read().strip() if os.path.exists(p) else ''
-    return v if version_ok(v) else '0.0.0'
-
-
-# ------------------------------------------------------------------ the automatic version number
-# build_windows.bat (--auto-version): a build of code that changed since the last build gets the
-# next patch number after VERSION; a rebuild of the same code keeps its number. "The code" is
-# everything that goes into the build: the fingerprint below. out/version_stamp.txt remembers "<version> <fingerprint>" of the last choice
-# (out/ is never committed). By hand: --version X (or edit VERSION), or --ask-version to be asked.
-VERSION_STAMP = os.path.join(ROOT, 'out', 'version_stamp.txt')
-FINGERPRINT_DIRS = ['runtime', 'ui', 'config']             # (recursively)
-FINGERPRINT_FILES = ['tools/recomp.py', 'orig/main.dol', 'linked/manifest.json', 'shaderkeys_base.bin',
-                     'discord_app_id.txt', 'build.py', 'tools/fetch_sdl.py']
-
-
-def source_fingerprint():
-    """SHA-256 of the files the build is made from (line ends ignored: a checkout with CRLF and
-    one with LF are the same code)"""
-    files = set(FINGERPRINT_FILES)
-    if os.path.isdir(os.path.join(ROOT, 'linked')):
-        files.update('linked/' + f for f in os.listdir(os.path.join(ROOT, 'linked')) if f.endswith('NP.bin'))
-    for d in FINGERPRINT_DIRS:
-        for top, dirs, names in os.walk(os.path.join(ROOT, d)):
-            dirs[:] = [x for x in dirs if x != '__pycache__']
-            files.update(os.path.relpath(os.path.join(top, n), ROOT).replace(os.sep, '/') for n in names if not n.endswith('.pyc'))
-    h = hashlib.sha256()
-    for rel in sorted(files):
-        p = os.path.join(ROOT, rel)
-        if not os.path.isfile(p): continue
-        with open(p, 'rb') as fh: data = fh.read()
-        h.update(rel.encode('utf-8') + b'\0' + data.replace(b'\r\n', b'\n') + b'\0')
-    return h.hexdigest()
-
-
-def read_stamp():
-    try:
-        v, fp = open(VERSION_STAMP).read().split()[:2]
-        return v, fp
-    except (OSError, ValueError):
-        return '', ''
-
-
-def write_stamp(v, fp):
-    os.makedirs(os.path.dirname(VERSION_STAMP), exist_ok=True)
-    with open(VERSION_STAMP, 'w') as f: f.write('%s %s\n' % (v, fp))
-
-
-def auto_version():
-    """build_windows.bat: pick the version number of this build by itself (rules above)"""
-    cur = current_version()
-    fp = source_fingerprint()
-    st_ver, st_fp = read_stamp()
-    if st_fp == fp and st_ver == cur:
-        say('\nVersion of this build: %s - the same code as the last build' % cur)
-        return
-    if st_ver != cur:                                         # (VERSION changed since the last automatic choice)
-        v, why = cur, 'VERSION was set by hand - kept'
-    else:
-        v, why = next_patch(cur), 'the code changed since %s' % cur
-    if v != cur: set_version(v)
-    write_stamp(v, fp)
-    say('\nVersion of this build: %s (automatic: %s)' % (v, why))
-    say('  To choose it yourself: build_windows.bat --version 0.2.0  (or --ask-version)')
-
-
-def ask_version():
-    """--ask-version: the version number for this build (Enter keeps it, + the next one)"""
-    if not sys.stdin.isatty(): return
-    cur = current_version()
-    nxt = next_patch(cur)
-    say('\nVersion of this build: %s' % cur)
-    while True:
-        v = input('  Enter = keep %s,  + = %s,  or type a version: ' % (cur, nxt)).strip()
-        if not v: return
-        if v == '+': v = nxt
-        if version_ok(v): break
-        say('  "%s" is not a version number (like 0.2.0)' % v)
-    if v != cur: set_version(v)
-    write_stamp(v, source_fingerprint())
-
-
 def main():
     global newest_header
     ap = argparse.ArgumentParser(description='Build nsmbw.exe and deploy it to ../game')
     ap.add_argument('--jobs', '-j', type=int, default=0, help='parallel compiles (default: cores, limited by memory)')
     ap.add_argument('--clean', action='store_true', help='recompile everything')
     ap.add_argument('--no-deploy', action='store_true', help='only build (exe left in out/nsmbw.exe)')
-    ap.add_argument('--ask-version', action='store_true', help='before building, ask for the version number (Enter keeps it, + the next one)')
-    ap.add_argument('--auto-version', action='store_true', help='before building, pick the version number by itself: the next patch number when the code changed (build_windows.bat)')
-    ap.add_argument('--version', default='', help='set the version number (written to VERSION) before building')
     a = ap.parse_args()
     os.chdir(ROOT)
-    if a.version:                                           # (by hand wins over --ask-version / --auto-version)
-        set_version(a.version); write_stamp(a.version, source_fingerprint())   # (an automatic build of this code keeps it)
-    elif a.ask_version: ask_version()
-    elif a.auto_version: auto_version()
     if a.jobs <= 0: a.jobs = default_jobs()
     t0 = time.time()
     check_zig()
@@ -319,13 +206,12 @@ def main():
     if a.clean and os.path.isdir(OBJ): shutil.rmtree(OBJ)
     os.makedirs(OBJ, exist_ok=True)
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
-    import version_header                                         # out/rt_version.h: VERSION, the Discord app
+    import version_header                                         # out/rt_version.h: the git commit, the Discord app
     ver = version_header.write()
-    say('    version %s' % ver)
+    say('    version %s (the git commit)' % ver)
     rt = os.path.join(ROOT, 'runtime')
     newest_header = max(os.path.getmtime(os.path.join(rt, f)) for f in os.listdir(rt) if f.endswith(('.h', '.inc')))
-    newest_header = max(newest_header, os.path.getmtime(os.path.join(ROOT, 'out', 'recomp_funcs.h')),
-                        os.path.getmtime(os.path.join(ROOT, 'out', 'rt_version.h')))
+    newest_header = max(newest_header, os.path.getmtime(os.path.join(ROOT, 'out', 'recomp_funcs.h')))
     recomp = sorted('out/' + f for f in os.listdir('out') if f.startswith('recomp_') and f.endswith('.c'))
     # the game code includes out/recomp_funcs.h, which includes runtime/ppc_context.h (the PPC
     # instruction helpers): a change there has to reach every chunk, not only the runtime
@@ -333,7 +219,11 @@ def main():
     compile_all(recomp, a.jobs, '[2/4] game code', game_deps)
     rtflags = os.path.join(OBJ, '.rtflags')                 # (runtime flags changed: the runtime once more)
     if not os.path.exists(rtflags) or open(rtflags).read() != ' '.join(RT_FLAGS): newest_header = time.time()
-    compile_all(['runtime/%s.c' % f for f in RUNTIME], a.jobs, '[3/4] runtime', newest_header)
+    # (out/rt_version.h changes with every commit: only the files that include it compile again for it)
+    ver_h = os.path.getmtime(os.path.join(ROOT, 'out', 'rt_version.h'))
+    uses_ver = [f for f in RUNTIME if '"rt_version.h"' in open(os.path.join(rt, f + '.c'), encoding='utf-8', errors='replace').read()]
+    compile_all(['runtime/%s.c' % f for f in RUNTIME if f not in uses_ver], a.jobs, '[3/4] runtime', newest_header)
+    compile_all(['runtime/%s.c' % f for f in uses_ver], a.jobs, '[3/4] runtime (the version)', max(newest_header, ver_h))
     open(rtflags, 'w').write(' '.join(RT_FLAGS))
     say('    linking...')
     tmp = tempfile.mkdtemp(prefix='nsmbw_build_')
