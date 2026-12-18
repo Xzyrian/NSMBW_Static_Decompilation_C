@@ -1,6 +1,6 @@
 # Characters (more than 8, any number of players up to 8)
 
-> **2026-12-02: the roster is back, on the game's own 4 players (docs/STOCK.md stage 4 started).**
+> **2026-12-02: the roster is back, on the game's own 4 players.**
 > See "On stock" just below. The sections after it describe the 8-player module's version
 > (2026-10) and are kept as the reference for what it did.
 

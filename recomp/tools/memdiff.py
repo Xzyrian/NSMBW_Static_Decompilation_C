@@ -1,5 +1,5 @@
 # tools/memdiff.py a.mem b.mem [x.pages]: the words that differ between two RT_DET_DUMP_MEM dumps (rt_det.c),
-# leaving out what RT_DET_HASH_LIVE leaves out (the "live" lines of a .pages file). docs/DECOMP.md.
+# leaving out what RT_DET_HASH_LIVE leaves out (the "live" lines of a .pages file).
 import sys, struct
 a=open(sys.argv[1],'rb').read(); b=open(sys.argv[2],'rb').read()
 live=[]

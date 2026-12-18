@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Which recompiled functions touch Wii hardware registers directly (track A inventory,
-docs/NATIVE_ROADMAP.md). Finds `lis rX, 0xCC0x/0xCD0x/0xCD8x` and the loads/stores/addi
+"""Which recompiled functions touch Wii hardware registers directly (track A inventory).
+Finds `lis rX, 0xCC0x/0xCD0x/0xCD8x` and the loads/stores/addi
 that use rX within the next instructions, and maps the address to a hardware block.
 
     python3 tools/hw_inventory.py [--by-block] [--json out.json]

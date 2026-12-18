@@ -23,7 +23,7 @@ default 41790) on its router; others join with the host's public `IP:port`.
 - A joining PC sends HELLO with how many local players it has (its keyboard + its connected
   remotes); the host gives them free player slots (`rt_remotes.c` slot kind *online*) and
   answers WELCOME. Up to 7 joining PCs, up to 4 players each. Since the 8-player mod was removed
-  (2026-12-01, docs/STOCK.md) the host has 4 player slots, so an online game has at most 4
+  (2026-12-01) the host has 4 player slots, so an online game has at most 4
   players in all (the packets still carry 8 button words per field; slots 5-8 stay unused).
 - Every frame the client sends INPUT: the last 8 frames of buttons for each of its players
   (redundant: a lost packet costs nothing). The host plays them in order, one per frame, 2
@@ -56,7 +56,7 @@ fields, audio DMA, DSP and the RTC; `det_pace` only throttles it to real time. I
 latched once per video field (`det_field`). `det_state_hash` = XXH3 of MEM1 + MEM2 without the
 pages the renderer writes (EFB copies, including their stride). Verified: two runs with the
 same inputs are identical (null renderer, ~4000 fields, one run with random host delays
-`RT_DET_JITTER`); GL vs GL identical; null vs GL drifts (TODO.md).
+`RT_DET_JITTER`); GL vs GL identical; null vs GL drifts.
 
 ## Phase 2 - the online game: lockstep, started in place (2026-10-15)
 
@@ -379,8 +379,8 @@ Verified (2026-10-15):
 
 Not designed yet - notes to pick up later.
 
-- **Now (2026-12-01).** The 8-player module (mkwcat's nsmbw-project v0.6.5) is removed
-  (docs/STOCK.md): the game runs its own 4-player code, local and online, so online is capped
+- **Now (2026-12-01).** The 8-player module (mkwcat's nsmbw-project v0.6.5) is removed:
+  the game runs its own 4-player code, local and online, so online is capped
   at 4 until the design below. (Before: the module's 8 controllers - 4 Wii Remote channels + 4
   GameCube ports - and its arrays at 0x8185xxxx sized 8 capped online at 8.)
 - **Goal.** Online: many more than 8 players. Local (one PC): the game's unmodified 4-player

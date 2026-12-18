@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write out/rt_version.h: the game's version - the git commit it is built from (7 characters,
 e.g. ed6aebf; "unknown" outside a git checkout) - and the Discord application (discord_app_id.txt).
-Run by build.py / build_linux_clang.sh before compiling; rewrites the file only when something
+Run by build.py before compiling; rewrites the file only when something
 changed (no needless rebuilds)."""
 import os, subprocess
 
