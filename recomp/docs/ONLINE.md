@@ -312,8 +312,9 @@ they already held), and the 120-field state check hashed 96 MB (5 ms every 2 s).
   every reload. A client's state check waits for the host's published fields (its own buttons
   are final only then), and none is sent while it waits for the host's game.
 - The online rules changed (the state check): HELLO carries an online revision (bits 23-30 of its
-  build word, `NET_REV`); builds of one version with different revisions refuse each other
-  ("Different builds of version ...").
+  build word, `NET_REV`). Since 2026-12-17 the rest of the word is the low 23 bits of the git
+  commit the game is built from (its version): PCs play together only with the same commit and the
+  same revision ("Different builds (host ..., you ...)" / "Different online rules ...").
 
 Measured (each 150 s, the last 125 s counted; fields/s: real fields per second, 60 = full
 speed; "late": frames that took longer than a field, in brackets longer than two):

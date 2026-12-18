@@ -344,8 +344,8 @@ void charmdl_rebuild_2d(ppc_context *ctx, uint8_t *base, uint32_t tdp);   /* rt_
 enum { CM_MARIO, CM_LUIGI, CM_BLUE_TOAD, CM_YELLOW_TOAD, CM_TOADETTE, CM_TOADSWORTH, CM_DAISY, CM_ROSALINA, CM_GOOMBA, CM_COUNT };
 
 
-/* the version (rt_core.c; VERSION, out/rt_version.h) */
-const char *rt_version(void);              /* this build's version ("0.1.0") */
+/* the version: the git commit the build is made from (rt_core.c; out/rt_version.h, tools/version_header.py) */
+const char *rt_version(void);              /* e.g. "ed6aebf" ("unknown" outside a git checkout) */
 
 /* rollback states: one per video field, kept cheaply (rt_state.c; online play) */
 int  rb_start(void);                       /* 1 = on (from the current state) */

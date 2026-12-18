@@ -226,19 +226,24 @@ static void drop_client(client_t *c, const char *why) {
 #define NET_REV       2u
 #define NET_REV_SHIFT 23
 #define NET_REV_MASK  0xFFu
+/* the HELLO's build word: the high bit, the online rules' revision (NET_REV), and the low 23 bits of
+   the git commit the game is built from (rt_version: 7 hex digits; "unknown" outside a git checkout
+   gives 0) - two PCs play together only when both match */
+#define NET_COMMIT_MASK 0x7FFFFFu
 static uint32_t version_code(const char *v) {
-    unsigned a = 0, b = 0, c = 0; sscanf(v, "%u.%u.%u", &a, &b, &c);
-    return 0x80000000u | (NET_REV & NET_REV_MASK) << NET_REV_SHIFT | (a & 0x7F) << 16 | (b & 0xFF) << 8 | (c & 0xFF);
+    char *end; unsigned long c = strtoul(v, &end, 16);
+    if (end == v || *end) c = 0;                                       /* (not a commit: "unknown") */
+    return 0x80000000u | (NET_REV & NET_REV_MASK) << NET_REV_SHIFT | ((uint32_t)c & NET_COMMIT_MASK);
 }
 static int version_refused(const struct sockaddr_in *from, uint32_t build) {
     uint32_t mine = version_code(rt_version());
     if (build == mine) return 0;
-    char v[24], t[120];
-    if (build & 0x80000000u) snprintf(v, sizeof v, "%u.%u.%u", (build >> 16) & 0x7F, (build >> 8) & 0xFF, build & 0xFF);
-    else snprintf(v, sizeof v, "older");
-    if ((build & 0x80000000u) && ((build ^ mine) & ~(NET_REV_MASK << NET_REV_SHIFT)) == 0)   /* (same version, other online rules) */
-        snprintf(t, sizeof t, "Different builds of version %s (online revision host %u, you %u) - both need the same build", v, NET_REV, (build >> NET_REV_SHIFT) & NET_REV_MASK);
-    else snprintf(t, sizeof t, "Different game versions (host %s, you %s) - both need the same version", rt_version(), v);
+    char v[24], t[160];
+    if (build & 0x80000000u) snprintf(v, sizeof v, "...%06x", (unsigned)(build & NET_COMMIT_MASK));
+    else snprintf(v, sizeof v, "an older build");
+    if ((build & 0x80000000u) && ((build ^ mine) & ~(NET_REV_MASK << NET_REV_SHIFT)) == 0)   /* (same commit, other online rules) */
+        snprintf(t, sizeof t, "Different online rules (revision host %u, you %u) - both need the same build", NET_REV, (build >> NET_REV_SHIFT) & NET_REV_MASK);
+    else snprintf(t, sizeof t, "Different builds (host %s, you %s) - both need the same commit", rt_version(), v);
     send_to(from, NM_REJECT, (const uint8_t *)t, (int)strlen(t));
     rt_log("net", "refused a player with version %s", v);
     return 1;
