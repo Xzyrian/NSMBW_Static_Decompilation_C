@@ -394,7 +394,8 @@ void gx_mark_dirty(uint32_t addr, uint32_t len);
 /* (with the render thread: in order with the commands - the renderer gets the mark when it gets
    to the draws issued after the flush) */
 static void mark_dirty(uint32_t a, uint32_t n) { if (g_gxt_on) { gx_fifo_push_all(); gxt_cmd(GXT_DIRTY, a, n); } else gx_mark_dirty(a, n); }
-void hle_DCFlushRange(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); orig_DCFlushRange(ctx, base); }
-void hle_DCStoreRange(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); orig_DCStoreRange(ctx, base); }
-void hle_DCFlushRangeNoSync(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); orig_DCFlushRangeNoSync(ctx, base); }
-void hle_DCStoreRangeNoSync(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); orig_DCStoreRangeNoSync(ctx, base); }
+void sdk_cache_range(ppc_context *ctx, uint8_t *base);      /* rt_sdk_lib.c: what is left of the SDK's loop over the cache lines */
+void hle_DCFlushRange(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); sdk_cache_range(ctx, base); }
+void hle_DCStoreRange(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); sdk_cache_range(ctx, base); }
+void hle_DCFlushRangeNoSync(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); sdk_cache_range(ctx, base); }
+void hle_DCStoreRangeNoSync(ppc_context *ctx, uint8_t *base) { mark_dirty(ctx->r[3], ctx->r[4]); sdk_cache_range(ctx, base); }

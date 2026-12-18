@@ -2594,7 +2594,7 @@ static void hb_80111c70(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
-    BL(0x80111D0Cu, PSMTXConcat_801C0540);
+    BL(0x80111D0Cu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 12);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -2608,7 +2608,7 @@ static void hb_80111c70(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x80111D44u, PSMTXConcat_801C0540);
+    BL(0x80111D44u, hle_PSMTXConcat);
     R(3) = R(31) + 1720;
     R(4) = R(31) + 124;
     BL(0x80111D50u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -8811,7 +8811,7 @@ static void fb_80118a20(GM_CTX) {
         { uint32_t a_ = sp; R(4) = a_ + 0xA8u; ctx->xer_ca = R(4) < a_; }
         if (CMPS(R(4), 0) != 0) {
             R(3) = gm_u32(R(28) + 0);
-            BL(0x80118A8Cu, PSMTXCopy_801C0500);
+            BL(0x80118A8Cu, hle_PSMTXCopy);
         }
         R(3) = gm_u32(R(13) - 22656);
         cr_cmp_u(ctx, 0, R(27), 0x64u);
@@ -8893,7 +8893,7 @@ static void fb_80118a20(GM_CTX) {
         BL(0x80118B88u, hle_applyRotationY__4mMtxFPs);
         R(4) = gm_u32(R(28) + 0);
         R(3) = sp + 168;
-        BL(0x80118B94u, PSMTXCopy_801C0500);
+        BL(0x80118B94u, hle_PSMTXCopy);
     } else {
         if (CMPS(R(29), 0) != 0) {
             R(3) = R(31) + R(29);
@@ -8907,7 +8907,7 @@ static void fb_80118a20(GM_CTX) {
             { uint32_t a_ = sp; R(4) = a_ + 0xA8u; ctx->xer_ca = R(4) < a_; }
             if (CMPS(R(4), 0) != 0) {
                 R(3) = gm_u32(R(28) + 0);
-                BL(0x80118BD0u, PSMTXCopy_801C0500);
+                BL(0x80118BD0u, hle_PSMTXCopy);
             }
             R(0) = gm_u8(R(30) + 6);
             LFS(0, R(2) - 23580);
@@ -9001,15 +9001,15 @@ static void fb_80118a20(GM_CTX) {
             { uint32_t a_ = sp; R(4) = a_ + 0x78u; ctx->xer_ca = R(4) < a_; }
             if (CMPS(R(4), 0) != 0) {
                 R(3) = gm_u32(R(28) + 0);
-                BL(0x80118D44u, PSMTXCopy_801C0500);
+                BL(0x80118D44u, hle_PSMTXCopy);
             }
             R(3) = sp + 168;
             R(4) = sp + 120;
             R(5) = R(3);
-            BL(0x80118D54u, PSMTXConcat_801C0540);
+            BL(0x80118D54u, hle_PSMTXConcat);
             R(4) = gm_u32(R(28) + 0);
             R(3) = sp + 168;
-            BL(0x80118D60u, PSMTXCopy_801C0500);
+            BL(0x80118D60u, hle_PSMTXCopy);
         }
     }
     R(11) = sp + 256;
@@ -9596,7 +9596,7 @@ static void fb_801194a0(GM_CTX) {
         R(3) = R(30) + 1532;
         R(4) = sp + 1352;
         R(5) = R(3);
-        BL(0x80119704u, PSMTXConcat_801C0540);
+        BL(0x80119704u, hle_PSMTXConcat);
         LFS(2, R(30) + 224);
         R(3) = sp + 1304;
         LFS(1, R(30) + 220);
@@ -9605,7 +9605,7 @@ static void fb_801194a0(GM_CTX) {
         R(3) = R(30) + 1532;
         R(4) = sp + 1304;
         R(5) = R(3);
-        BL(0x80119728u, PSMTXConcat_801C0540);
+        BL(0x80119728u, hle_PSMTXConcat);
         R(3) = R(30);
         BL(0x80119730u, hle_fn_80116B10);
         ctx->f[2].u = ctx->f[1].u ^ 0x8000000000000000ull;
@@ -9616,7 +9616,7 @@ static void fb_801194a0(GM_CTX) {
         R(3) = R(30) + 1532;
         R(4) = sp + 1256;
         R(5) = R(3);
-        BL(0x80119754u, PSMTXConcat_801C0540);
+        BL(0x80119754u, hle_PSMTXConcat);
         R(3) = R(30);
         BL(0x8011975Cu, hle_fn_80116BB0);
         if (CMPS(R(3), 1) == 0) {
@@ -9628,7 +9628,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 1208;
             R(5) = R(3);
-            BL(0x80119788u, PSMTXConcat_801C0540);
+            BL(0x80119788u, hle_PSMTXConcat);
         }
         LFS(0, sp + 148);
         R(3) = sp + 1160;
@@ -9650,7 +9650,7 @@ static void fb_801194a0(GM_CTX) {
         R(3) = R(30) + 1532;
         R(4) = sp + 1160;
         R(5) = R(3);
-        BL(0x801197DCu, PSMTXConcat_801C0540);
+        BL(0x801197DCu, hle_PSMTXConcat);
         LFS(3, sp + 148);
         R(3) = sp + 1112;
         LFS(2, sp + 144);
@@ -9659,7 +9659,7 @@ static void fb_801194a0(GM_CTX) {
         R(3) = R(30) + 1532;
         R(4) = sp + 1112;
         R(5) = R(3);
-        BL(0x80119800u, PSMTXConcat_801C0540);
+        BL(0x80119800u, hle_PSMTXConcat);
         ctx->f[1].u = ctx->f[31].u;
         LFS(3, R(2) - 23580);
         ctx->f[2].u = ctx->f[30].u;
@@ -9668,7 +9668,7 @@ static void fb_801194a0(GM_CTX) {
         R(3) = R(30) + 1532;
         R(4) = sp + 1064;
         R(5) = R(3);
-        BL(0x80119824u, PSMTXConcat_801C0540);
+        BL(0x80119824u, hle_PSMTXConcat);
     } else {
         LFS(1, sp + 140);
         LFS(0, R(30) + 1516);
@@ -9699,7 +9699,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 1016;
             R(5) = R(3);
-            BL(0x801198A4u, PSMTXConcat_801C0540);
+            BL(0x801198A4u, hle_PSMTXConcat);
             R(3) = R(30);
             BL(0x801198ACu, hle_fn_80116BB0);
             if (CMPS(R(3), 1) == 0) {
@@ -9711,7 +9711,7 @@ static void fb_801194a0(GM_CTX) {
                 R(3) = R(30) + 1532;
                 R(4) = sp + 968;
                 R(5) = R(3);
-                BL(0x801198D8u, PSMTXConcat_801C0540);
+                BL(0x801198D8u, hle_PSMTXConcat);
             }
             LFS(1, R(30) + 1180);
             R(3) = sp + 920;
@@ -9723,7 +9723,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 920;
             R(5) = R(3);
-            BL(0x80119904u, PSMTXConcat_801C0540);
+            BL(0x80119904u, hle_PSMTXConcat);
             R(3) = R(30);
             BL(0x8011990Cu, hle_fn_80116B10);
             ctx->f[2].u = ctx->f[1].u;
@@ -9734,7 +9734,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 872;
             R(5) = R(3);
-            BL(0x80119930u, PSMTXConcat_801C0540);
+            BL(0x80119930u, hle_PSMTXConcat);
             LFS(2, R(30) + 224);
             R(3) = sp + 824;
             LFS(1, R(30) + 220);
@@ -9743,7 +9743,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 824;
             R(5) = R(3);
-            BL(0x80119954u, PSMTXConcat_801C0540);
+            BL(0x80119954u, hle_PSMTXConcat);
             R(3) = R(30);
             BL(0x8011995Cu, hle_fn_80116B10);
             ctx->f[2].u = ctx->f[1].u ^ 0x8000000000000000ull;
@@ -9754,7 +9754,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 776;
             R(5) = R(3);
-            BL(0x80119980u, PSMTXConcat_801C0540);
+            BL(0x80119980u, hle_PSMTXConcat);
             LFS(0, sp + 148);
             R(3) = sp + 728;
             LFS(1, sp + 144);
@@ -9775,7 +9775,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 728;
             R(5) = R(3);
-            BL(0x801199D4u, PSMTXConcat_801C0540);
+            BL(0x801199D4u, hle_PSMTXConcat);
             LFS(3, sp + 148);
             R(3) = sp + 680;
             LFS(2, sp + 144);
@@ -9787,7 +9787,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 680;
             R(5) = R(3);
-            BL(0x80119A04u, PSMTXConcat_801C0540);
+            BL(0x80119A04u, hle_PSMTXConcat);
             ctx->f[1].u = ctx->f[31].u;
             LFS(3, R(2) - 23580);
             ctx->f[2].u = ctx->f[30].u;
@@ -9796,7 +9796,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 632;
             R(5) = R(3);
-            BL(0x80119A28u, PSMTXConcat_801C0540);
+            BL(0x80119A28u, hle_PSMTXConcat);
         } else {
             STFS(sp + 44, 1);
             R(3) = R(30) + 1532;
@@ -9813,7 +9813,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 584;
             R(5) = R(3);
-            BL(0x80119A6Cu, PSMTXConcat_801C0540);
+            BL(0x80119A6Cu, hle_PSMTXConcat);
             R(3) = R(30);
             BL(0x80119A74u, hle_fn_80116BB0);
             if (CMPS(R(3), 1) == 0) {
@@ -9825,7 +9825,7 @@ static void fb_801194a0(GM_CTX) {
                 R(3) = R(30) + 1532;
                 R(4) = sp + 536;
                 R(5) = R(3);
-                BL(0x80119AA0u, PSMTXConcat_801C0540);
+                BL(0x80119AA0u, hle_PSMTXConcat);
             }
             LFS(1, R(30) + 1180);
             R(3) = sp + 488;
@@ -9837,7 +9837,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 488;
             R(5) = R(3);
-            BL(0x80119ACCu, PSMTXConcat_801C0540);
+            BL(0x80119ACCu, hle_PSMTXConcat);
             LFS(2, R(2) - 23580);
             ctx->f[1].u = ctx->f[31].u;
             R(3) = sp + 440;
@@ -9846,7 +9846,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 440;
             R(5) = R(3);
-            BL(0x80119AF0u, PSMTXConcat_801C0540);
+            BL(0x80119AF0u, hle_PSMTXConcat);
             R(3) = R(30);
             BL(0x80119AF8u, hle_fn_80116B10);
             ctx->f[2].u = ctx->f[1].u;
@@ -9857,7 +9857,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 392;
             R(5) = R(3);
-            BL(0x80119B1Cu, PSMTXConcat_801C0540);
+            BL(0x80119B1Cu, hle_PSMTXConcat);
             LFS(2, R(30) + 224);
             R(3) = sp + 344;
             LFS(1, R(30) + 220);
@@ -9866,7 +9866,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 344;
             R(5) = R(3);
-            BL(0x80119B40u, PSMTXConcat_801C0540);
+            BL(0x80119B40u, hle_PSMTXConcat);
             R(3) = R(30);
             BL(0x80119B48u, hle_fn_80116B10);
             ctx->f[2].u = ctx->f[1].u ^ 0x8000000000000000ull;
@@ -9877,7 +9877,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 296;
             R(5) = R(3);
-            BL(0x80119B6Cu, PSMTXConcat_801C0540);
+            BL(0x80119B6Cu, hle_PSMTXConcat);
             LFS(0, sp + 148);
             R(3) = sp + 248;
             LFS(1, sp + 144);
@@ -9898,7 +9898,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 248;
             R(5) = R(3);
-            BL(0x80119BC0u, PSMTXConcat_801C0540);
+            BL(0x80119BC0u, hle_PSMTXConcat);
             LFS(3, sp + 148);
             R(3) = sp + 200;
             LFS(2, sp + 144);
@@ -9910,7 +9910,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 200;
             R(5) = R(3);
-            BL(0x80119BF0u, PSMTXConcat_801C0540);
+            BL(0x80119BF0u, hle_PSMTXConcat);
             LFS(1, R(2) - 23580);
             ctx->f[2].u = ctx->f[30].u;
             R(3) = sp + 152;
@@ -9919,7 +9919,7 @@ static void fb_801194a0(GM_CTX) {
             R(3) = R(30) + 1532;
             R(4) = sp + 152;
             R(5) = R(3);
-            BL(0x80119C14u, PSMTXConcat_801C0540);
+            BL(0x80119C14u, hle_PSMTXConcat);
         }
     }
 }
@@ -10185,7 +10185,7 @@ static void fb_80119c50(GM_CTX) {
                     R(3) = sp + 144;
                     R(4) = sp + 96;
                     R(5) = R(3);
-                    BL(0x8011A078u, PSMTXConcat_801C0540);
+                    BL(0x8011A078u, hle_PSMTXConcat);
                     R(3) = gm_u32(R(26) + 0);
                     R(4) = sp + 144;
                     BL(0x8011A084u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -11010,7 +11010,7 @@ static void ic_8011be70(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x8011BF2Cu, PSMTXConcat_801C0540);
+    BL(0x8011BF2Cu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -11026,7 +11026,7 @@ static void ic_8011be70(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x8011BF6Cu, PSMTXConcat_801C0540);
+    BL(0x8011BF6Cu, hle_PSMTXConcat);
     R(3) = R(31) + 1008;
     R(4) = R(31) + 124;
     BL(0x8011BF78u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -13807,7 +13807,7 @@ static void ic_8011f1d0(GM_CTX) {
         R(3) = sp + 80;
         R(5) = R(3);
         R(4) = R(4) + 264;
-        BL(0x8011F270u, PSMTXConcat_801C0540);
+        BL(0x8011F270u, hle_PSMTXConcat);
         ctx->f[1].u = ctx->f[31].u;
         R(3) = sp + 32;
         ctx->f[2].u = ctx->f[31].u;
@@ -13816,7 +13816,7 @@ static void ic_8011f1d0(GM_CTX) {
         R(3) = sp + 80;
         R(4) = sp + 32;
         R(5) = R(3);
-        BL(0x8011F294u, PSMTXConcat_801C0540);
+        BL(0x8011F294u, hle_PSMTXConcat);
         R(3) = sp + 80;
         R(4) = sp + 20;
         BL(0x8011F2A0u, hle_fn_8016F130);

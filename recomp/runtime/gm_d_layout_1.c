@@ -955,7 +955,7 @@ static void d2d_07860(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x80007AC0u, PSMTXConcat_801C0540);
+    BL(0x80007AC0u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x80007ACCu, GXLoadPosMtxImm_801C9940);
@@ -1287,7 +1287,7 @@ static void d2d_07de0(GM_CTX) {
     R(3) = (sp + 64);
     R(4) = (sp + 112);
     R(5) = R(3);
-    BL(0x80008080u, PSMTXConcat_801C0540);
+    BL(0x80008080u, hle_PSMTXConcat);
     R(3) = (sp + 64);
     R(4) = 0;
     BL(0x8000808Cu, GXLoadPosMtxImm_801C9940);
@@ -1803,7 +1803,7 @@ static void d2d_086c0(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x80008938u, PSMTXConcat_801C0540);
+    BL(0x80008938u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x80008944u, GXLoadPosMtxImm_801C9940);
@@ -2129,7 +2129,7 @@ static void d2d_08c50(GM_CTX) {
     R(3) = (sp + 56);
     R(4) = (sp + 104);
     R(5) = R(3);
-    BL(0x80008ED0u, PSMTXConcat_801C0540);
+    BL(0x80008ED0u, hle_PSMTXConcat);
     R(3) = (sp + 56);
     R(4) = 0;
     BL(0x80008EDCu, GXLoadPosMtxImm_801C9940);
@@ -2581,7 +2581,7 @@ static void d2d_09400(GM_CTX) {
     R(3) = (sp + 56);
     R(4) = (sp + 104);
     R(5) = R(3);
-    BL(0x80009680u, PSMTXConcat_801C0540);
+    BL(0x80009680u, hle_PSMTXConcat);
     R(3) = (sp + 56);
     R(4) = 0;
     BL(0x8000968Cu, GXLoadPosMtxImm_801C9940);
@@ -3036,7 +3036,7 @@ static void d2d_09bd0(GM_CTX) {
     R(3) = (sp + 40);
     R(4) = (sp + 88);
     R(5) = R(3);
-    BL(0x80009E40u, PSMTXConcat_801C0540);
+    BL(0x80009E40u, hle_PSMTXConcat);
     R(3) = (sp + 40);
     R(4) = 0;
     BL(0x80009E4Cu, GXLoadPosMtxImm_801C9940);
@@ -3515,7 +3515,7 @@ static void d2d_0a3d0(GM_CTX) {
     R(3) = (sp + 40);
     R(4) = (sp + 88);
     R(5) = R(3);
-    BL(0x8000A668u, PSMTXConcat_801C0540);
+    BL(0x8000A668u, hle_PSMTXConcat);
     R(3) = (sp + 40);
     R(4) = 0;
     BL(0x8000A674u, GXLoadPosMtxImm_801C9940);
@@ -3924,7 +3924,7 @@ static void d2d_0ab50(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x8000AD84u, PSMTXConcat_801C0540);
+    BL(0x8000AD84u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x8000AD90u, GXLoadPosMtxImm_801C9940);
@@ -4174,7 +4174,7 @@ static void d2d_0afa0(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x8000B1E0u, PSMTXConcat_801C0540);
+    BL(0x8000B1E0u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x8000B1ECu, GXLoadPosMtxImm_801C9940);
@@ -4563,7 +4563,7 @@ static void d2d_0b530(GM_CTX) {
     R(3) = (sp + 16);
     R(4) = (sp + 64);
     R(5) = R(3);
-    BL(0x8000B850u, PSMTXConcat_801C0540);
+    BL(0x8000B850u, hle_PSMTXConcat);
     R(3) = (sp + 16);
     R(4) = 0;
     BL(0x8000B85Cu, GXLoadPosMtxImm_801C9940);
@@ -4907,7 +4907,7 @@ static void d2d_0ba70(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x8000BDCCu, PSMTXConcat_801C0540);
+    BL(0x8000BDCCu, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x8000BDD8u, GXLoadPosMtxImm_801C9940);
@@ -5259,7 +5259,7 @@ static void d2d_0c020(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x8000C378u, PSMTXConcat_801C0540);
+    BL(0x8000C378u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x8000C384u, GXLoadPosMtxImm_801C9940);
@@ -5594,7 +5594,7 @@ static void d2d_0c5c0(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x8000C8D4u, PSMTXConcat_801C0540);
+    BL(0x8000C8D4u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x8000C8E0u, GXLoadPosMtxImm_801C9940);
@@ -5895,7 +5895,7 @@ static void d2d_0ca50(GM_CTX) {
     R(3) = (sp + 24);
     R(4) = (sp + 72);
     R(5) = R(3);
-    BL(0x8000CDA8u, PSMTXConcat_801C0540);
+    BL(0x8000CDA8u, hle_PSMTXConcat);
     R(3) = (sp + 24);
     R(4) = 0;
     BL(0x8000CDB4u, GXLoadPosMtxImm_801C9940);
@@ -6659,7 +6659,7 @@ static void proc_0d930(GM_CTX) {
     R(3) = (sp + 128);
     R(4) = (sp + 176);
     R(5) = R(3);
-    BL(0x8000DB80u, PSMTXConcat_801C0540);
+    BL(0x8000DB80u, hle_PSMTXConcat);
     R(3) = (sp + 128);
     R(4) = 0;
     BL(0x8000DB8Cu, GXLoadPosMtxImm_801C9940);
@@ -7095,7 +7095,7 @@ static void proc_0e060(GM_CTX) {
     R(3) = (sp + 160);
     R(4) = (sp + 208);
     R(5) = R(3);
-    BL(0x8000E2F8u, PSMTXConcat_801C0540);
+    BL(0x8000E2F8u, hle_PSMTXConcat);
     R(3) = (sp + 160);
     R(4) = 0;
     BL(0x8000E304u, GXLoadPosMtxImm_801C9940);

@@ -7552,7 +7552,7 @@ static void ebcr_calcModel_ea30(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
-    BL(0x80B2EAD4u, PSMTXConcat_801C0540);
+    BL(0x80B2EAD4u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -7579,7 +7579,7 @@ static void ebcr_calcModel_ea30(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x80B2EB40u, PSMTXConcat_801C0540);
+    BL(0x80B2EB40u, hle_PSMTXConcat);
     R(3) = R(31) + 1540;
     R(4) = R(31) + 124;
     BL(0x80B2EB4Cu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);

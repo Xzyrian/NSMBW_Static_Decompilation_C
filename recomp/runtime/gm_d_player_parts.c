@@ -3708,7 +3708,7 @@ static void lm_beam_execute(GM_CTX) {
     LFS(2, R(28) + BL_OFS_Y);
     LFS(3, R(28) + BL_OFS_Z);
     BL(0x800CCF9Cu, PSMTXTrans_801C0BD0);
-    R(3) = sp + 144; R(4) = sp + 48; R(5) = R(3); BL(0x800CCFACu, PSMTXConcat_801C0540);
+    R(3) = sp + 144; R(4) = sp + 48; R(5) = R(3); BL(0x800CCFACu, hle_PSMTXConcat);
     NV_R(31, sp + 96);
     NV_R(29, 0);
     NV_R(30, R(31));
@@ -5925,7 +5925,7 @@ static void pm_calc(GM_CTX) {
     LFS(2, R(31) + PM_HEAD_OFS_Y);
     LFS(3, R(31) + PM_HEAD_OFS_Z);
     BL(0x800D3768u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 152; R(4) = sp + 56; R(5) = R(3); BL(0x800D3778u, PSMTXConcat_801C0540);
+    R(3) = sp + 152; R(4) = sp + 56; R(5) = R(3); BL(0x800D3778u, hle_PSMTXConcat);
     R(0) = gm_u32(R(31) + PM_MDL_NO);
     R(4) = sp + 152;
     R(0) = R(0) << 7;
@@ -5946,7 +5946,7 @@ static void pm_calc(GM_CTX) {
     FMR(3, 1);
     FNEG(2, 0);
     BL(0x800D37F8u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 104; R(4) = sp + 8; R(5) = R(3); BL(0x800D3808u, PSMTXConcat_801C0540);
+    R(3) = sp + 104; R(4) = sp + 8; R(5) = R(3); BL(0x800D3808u, hle_PSMTXConcat);
     R(3) = sp + 104; R(4) = R(31) + PM_HAT_TOP; BL(0x800D3814u, hle_fn_8016F130);
 }
 
@@ -6793,7 +6793,7 @@ static void pm_body_cb_timing_b(GM_CTX) {
     if (CMPU(R(0), 1) > 0) return;
     ADDIC(4, 1, 104);
     if (CMPS(R(4), 0) != 0) {
-        R(3) = gm_u32(R(29)); BL(0x800D4F68u, PSMTXCopy_801C0500);
+        R(3) = gm_u32(R(29)); BL(0x800D4F68u, hle_PSMTXCopy);
     }
     R(3) = sp + 104; R(4) = sp + 44; BL(0x800D4F74u, hle_fn_8016F130);
     LFS(2, F_0_PM);
@@ -6801,14 +6801,14 @@ static void pm_body_cb_timing_b(GM_CTX) {
     LFS(1, F_100);
     FMR(3, 2);
     BL(0x800D4F88u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 104; R(4) = sp + 56; R(5) = R(3); BL(0x800D4F98u, PSMTXConcat_801C0540);
+    R(3) = sp + 104; R(4) = sp + 56; R(5) = R(3); BL(0x800D4F98u, hle_PSMTXConcat);
     R(3) = sp + 104; R(4) = sp + 32; BL(0x800D4FA4u, hle_fn_8016F130);
     R(3) = sp + 44; R(4) = sp + 32; BL(0x800D4FB0u, hle_fn_80160EA0);
     R(3) = sp + 44; R(4) = sp + 32; BL(0x800D4FBCu, hle_targetAngleY__4cLibFRC7mVec3_cRC7mVec3_c);
     ADDIC(4, 1, 104);
     NV_R(31, R(3));
     if (CMPS(R(4), 0) != 0) {
-        R(3) = gm_u32(R(29)); BL(0x800D4FD0u, PSMTXCopy_801C0500);
+        R(3) = gm_u32(R(29)); BL(0x800D4FD0u, hle_PSMTXCopy);
     }
     if (CMPS(R(30), 2) == 0) {
         R(5) = gm_u32(R(28) + CB_MDL);
@@ -6835,7 +6835,7 @@ static void pm_body_cb_timing_b(GM_CTX) {
     gm_set_u16(sp + 20, (uint16_t)R(0));
     gm_set_u16(sp + 8, (uint16_t)R(0));
     BL(0x800D5034u, hle_applyRotationZ__4mMtxFPs);
-    R(4) = gm_u32(R(29)); R(3) = sp + 104; BL(0x800D5040u, PSMTXCopy_801C0500);
+    R(4) = gm_u32(R(29)); R(3) = sp + 104; BL(0x800D5040u, hle_PSMTXCopy);
 }
 
 /* 0x800D5060: (by use) (empty) */
@@ -6850,12 +6850,12 @@ static void pm_head_cb_timing_b(GM_CTX) {
     if (CMPU(R(4), 1) != 0) return;
     ADDIC(4, 1, 24);
     if (CMPS(R(4), 0) != 0) {
-        R(3) = gm_u32(R(5)); BL(0x800D50A4u, PSMTXCopy_801C0500);
+        R(3) = gm_u32(R(5)); BL(0x800D50A4u, hle_PSMTXCopy);
     }
     R(3) = gm_u32(R(30) + CB_MDL); VCALL(0x800D50B8u, R(3), 0, VT_PM_PROPEL_ANGLE);
     gm_set_u16(sp + 8, (uint16_t)R(3));
     R(3) = sp + 24; R(4) = sp + 8; BL(0x800D50C8u, hle_applyRotationY__4mMtxFPs);
-    R(4) = gm_u32(R(31)); R(3) = sp + 24; BL(0x800D50D4u, PSMTXCopy_801C0500);
+    R(4) = gm_u32(R(31)); R(3) = sp + 24; BL(0x800D50D4u, hle_PSMTXCopy);
     ADDIC(0, 1, 12);
     if (CMPS(R(0), 0) != 0) {
         R(3) = gm_u32(R(31) + 4);
@@ -7183,7 +7183,7 @@ static void mb_calcMtx(GM_CTX) {
     LFS(1, F_0_MB);
     FMR(3, 31);
     R(3) = sp + 224; BL(0x800D58ECu, PSMTXTrans_801C0BD0);
-    R(3) = sp + 320; R(4) = sp + 224; R(5) = R(3); BL(0x800D58FCu, PSMTXConcat_801C0540);
+    R(3) = sp + 320; R(4) = sp + 224; R(5) = R(3); BL(0x800D58FCu, hle_PSMTXConcat);
     R(0) = (uint32_t)(int32_t)gm_s16(R(29));
     R(3) = sp + 320;
     R(4) = sp + 12;
@@ -7195,13 +7195,13 @@ static void mb_calcMtx(GM_CTX) {
     R(3) = sp + 176;
     FMR(3, 1);
     BL(0x800D5928u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 320; R(4) = sp + 176; R(5) = R(3); BL(0x800D5938u, PSMTXConcat_801C0540);
+    R(3) = sp + 320; R(4) = sp + 176; R(5) = R(3); BL(0x800D5938u, hle_PSMTXConcat);
     LFS(1, F_0_MB);
     FMR(2, 29);
     R(3) = sp + 128;
     FMR(3, 1);
     BL(0x800D594Cu, PSMTXTrans_801C0BD0);
-    R(3) = sp + 320; R(4) = sp + 128; R(5) = R(3); BL(0x800D595Cu, PSMTXConcat_801C0540);
+    R(3) = sp + 320; R(4) = sp + 128; R(5) = R(3); BL(0x800D595Cu, hle_PSMTXConcat);
     R(0) = gm_u16(R(29) + 4);
     R(3) = sp + 320;
     gm_set_u16(sp + 8, (uint16_t)R(0));
@@ -7211,13 +7211,13 @@ static void mb_calcMtx(GM_CTX) {
     R(3) = sp + 80;
     FMR(3, 1);
     BL(0x800D5984u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 320; R(4) = sp + 80; R(5) = R(3); BL(0x800D5994u, PSMTXConcat_801C0540);
+    R(3) = sp + 320; R(4) = sp + 80; R(5) = R(3); BL(0x800D5994u, hle_PSMTXConcat);
     LFS(1, R(30));
     R(3) = sp + 32;
     LFS(2, R(30) + 4);
     LFS(3, R(30) + 8);
     BL(0x800D59A8u, PSMTXScale_801C0C60);
-    R(3) = sp + 320; R(4) = sp + 32; R(5) = R(3); BL(0x800D59B8u, PSMTXConcat_801C0540);
+    R(3) = sp + 320; R(4) = sp + 32; R(5) = R(3); BL(0x800D59B8u, hle_PSMTXConcat);
     COPYF(0, R(31) + MB_MTX, sp + 320, 12);
     LFS(0, R(28) + 8);
     LFS(1, R(28) + 4);
@@ -7261,7 +7261,7 @@ static void mb_calcMtx(GM_CTX) {
     LFS(2, sp + 24);
     LFS(3, sp + 28);
     BL(0x800D5AD4u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 272; R(4) = sp + 320; R(5) = R(3); BL(0x800D5AE4u, PSMTXConcat_801C0540);
+    R(3) = sp + 272; R(4) = sp + 320; R(5) = R(3); BL(0x800D5AE4u, hle_PSMTXConcat);
     COPYF(0, R(31) + MB_DRAW_MTX, sp + 272, 12);
 }
 
@@ -7879,7 +7879,7 @@ static void mng_calc_mtx(GM_CTX) {
     FMR(2, 1);
     FMR(3, 1);
     BL(0x800D6F00u, PSMTXScale_801C0C60);
-    R(3) = R(31); R(5) = R(31); R(4) = sp + 8; BL(0x800D6F10u, PSMTXConcat_801C0540);
+    R(3) = R(31); R(5) = R(31); R(4) = sp + 8; BL(0x800D6F10u, hle_PSMTXConcat);
     R(3) = gm_u32(R(30) + MG_MDL); R(4) = R(31); BL(0x800D6F1Cu, hle_fn_800D5680);
 }
 

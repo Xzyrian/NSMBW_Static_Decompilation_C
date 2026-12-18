@@ -1092,7 +1092,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80B1DB2Cu, PSMTXConcat_801C0540);
+    BL(0x80B1DB2Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -1106,7 +1106,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80B1DB64u, PSMTXConcat_801C0540);
+    BL(0x80B1DB64u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));

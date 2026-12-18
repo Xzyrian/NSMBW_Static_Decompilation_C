@@ -8213,7 +8213,7 @@ static void km_vf74(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x808F8364u, PSMTXConcat_801C0540);
+    BL(0x808F8364u, hle_PSMTXConcat);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);

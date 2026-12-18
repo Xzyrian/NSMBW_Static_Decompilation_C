@@ -2117,7 +2117,7 @@ static void man_5ecd0(GM_CTX) {
         NV_R(31, (int16_t)ld16(base, (R(3) + 1866)));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(5) + 0);
-            BL(0x8085ED14u, PSMTXCopy_801C0500);
+            BL(0x8085ED14u, hle_PSMTXCopy);
         }
         st16(base, sp + 8, R(31));
         R(3) = sp + 16;
@@ -2125,7 +2125,7 @@ static void man_5ecd0(GM_CTX) {
         BL(0x8085ED24u, hle_applyRotationZ__4mMtxFPs);
         R(4) = gm_u32(R(30) + 0);
         R(3) = sp + 16;
-        BL(0x8085ED30u, PSMTXCopy_801C0500);
+        BL(0x8085ED30u, hle_PSMTXCopy);
     }
 }
 
@@ -5172,7 +5172,7 @@ static void mh_calcModel_1dc0(GM_CTX) {
         R(3) = R(30) + 124;
         R(4) = sp + 88;
         R(5) = R(3);
-        BL(0x80861EA8u, PSMTXConcat_801C0540);
+        BL(0x80861EA8u, hle_PSMTXConcat);
         R(0) = ld16(base, sp + 20);
         R(3) = R(30) + 124;
         st16(base, sp + 12, R(0));
@@ -5186,7 +5186,7 @@ static void mh_calcModel_1dc0(GM_CTX) {
         R(3) = R(30) + 124;
         R(4) = sp + 40;
         R(5) = R(3);
-        BL(0x80861EE0u, PSMTXConcat_801C0540);
+        BL(0x80861EE0u, hle_PSMTXConcat);
         R(0) = ld16(base, sp + 24);
         R(3) = R(30) + 124;
         st16(base, sp + 8, R(0));
@@ -5263,7 +5263,7 @@ static void mh_eatMove(GM_CTX) {
     R(3) = sp + 144;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x80862048u, PSMTXConcat_801C0540);
+    BL(0x80862048u, hle_PSMTXConcat);
     R(3) = sp + 144;
     R(4) = sp + 32;
     BL(0x80862054u, hle_fn_8016F130);

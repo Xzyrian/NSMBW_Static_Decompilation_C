@@ -12395,7 +12395,7 @@ static void ki_168190(GM_CTX) {
     R(3) = sp + 8;
     R(4) = gm_u32(R(5) + 13564);
     R(5) = 4;
-    BL(0x808D5970u, memcpy_80004364);
+    BL(0x808D5970u, hle_memcpy);
     R(4) = gm_u32(R(31) + 4);
     R(3) = 0x80430000u;
     R(0) = 0;

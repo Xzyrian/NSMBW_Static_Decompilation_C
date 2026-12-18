@@ -2731,7 +2731,7 @@ static void ebc_execute(GM_CTX) {
                             R(3) = sp + 200;
                             R(4) = sp + 152;
                             R(5) = R(3);
-                            BL(0x809D2D54u, PSMTXConcat_801C0540);
+                            BL(0x809D2D54u, hle_PSMTXConcat);
                         } else {
                             LFS(1, R(24) + 84);
                             R(3) = sp + 104;
@@ -2741,7 +2741,7 @@ static void ebc_execute(GM_CTX) {
                             R(3) = sp + 200;
                             R(4) = sp + 104;
                             R(5) = R(3);
-                            BL(0x809D2D7Cu, PSMTXConcat_801C0540);
+                            BL(0x809D2D7Cu, hle_PSMTXConcat);
                         }
                         R(3) = sp + 200;
                         R(4) = sp + 76;
@@ -5880,7 +5880,7 @@ static void eca_calcModel_6310(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
-    BL(0x809D63D4u, PSMTXConcat_801C0540);
+    BL(0x809D63D4u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -5899,7 +5899,7 @@ static void eca_calcModel_6310(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x809D6420u, PSMTXConcat_801C0540);
+    BL(0x809D6420u, hle_PSMTXConcat);
     R(3) = R(30) + 1348;
     R(4) = R(30) + 124;
     BL(0x809D642Cu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -8106,7 +8106,7 @@ static void ec2_calcModel_8ef0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x809D8F9Cu, PSMTXConcat_801C0540);
+    BL(0x809D8F9Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -8120,7 +8120,7 @@ static void ec2_calcModel_8ef0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x809D8FD4u, PSMTXConcat_801C0540);
+    BL(0x809D8FD4u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));

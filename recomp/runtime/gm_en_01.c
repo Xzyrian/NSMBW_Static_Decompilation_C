@@ -3449,7 +3449,7 @@ static void eb_calcModel_6590(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 136;
     R(5) = R(3);
-    BL(0x809A6638u, PSMTXConcat_801C0540);
+    BL(0x809A6638u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -3464,7 +3464,7 @@ static void eb_calcModel_6590(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x809A6674u, PSMTXConcat_801C0540);
+    BL(0x809A6674u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));
@@ -3492,7 +3492,7 @@ static void eb_calcModel_6590(GM_CTX) {
     R(3) = sp + 184;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x809A66E4u, PSMTXConcat_801C0540);
+    BL(0x809A66E4u, hle_PSMTXConcat);
     LFS(2, sp + 228);
     R(3) = R(30) + 1348;
     LFS(1, sp + 212);
@@ -9721,7 +9721,7 @@ static void eb3_adaa0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
-    BL(0x809ADB4Cu, PSMTXConcat_801C0540);
+    BL(0x809ADB4Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 28);
     R(3) = R(30) + 124;
     st16(base, sp + 20, R(0));
@@ -9735,7 +9735,7 @@ static void eb3_adaa0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x809ADB84u, PSMTXConcat_801C0540);
+    BL(0x809ADB84u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 32);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -9882,7 +9882,7 @@ static void eb3_add60(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x809ADE0Cu, PSMTXConcat_801C0540);
+    BL(0x809ADE0Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -9896,7 +9896,7 @@ static void eb3_add60(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x809ADE44u, PSMTXConcat_801C0540);
+    BL(0x809ADE44u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));

@@ -13,8 +13,11 @@ static void dump(const char *path) {
     for (uint32_t i = 0; i < 0x400000; i++) if (ppc_cov[i]) fprintf(f, "%08X %u\n", 0x80000000u | (i << 4), ppc_cov[i]);
     fclose(f); rename(tmp, path);
 }
+static const char *out_path;
+__attribute__((destructor)) static void cov_end(void) { if (out_path) dump(out_path); }   /* (a run that ends by itself, RT_DET_STOP: the exact counts) */
 static void *loop(void *p) { for (;;) { sleep(5); dump((const char *)p); } return 0; }
 __attribute__((constructor)) static void cov_start(void) {
     const char *p = getenv("RT_COVERAGE_OUT"); if (!p) return;
+    out_path = p;
     pthread_t t; pthread_create(&t, 0, loop, (void *)p); pthread_detach(t);
 }

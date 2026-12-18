@@ -6003,7 +6003,7 @@ static void btk_getLookatPos(GM_CTX) {
     R(3) = sp + 64;
     R(4) = sp + 16;
     R(5) = R(3);
-    BL(0x807BA054u, PSMTXConcat_801C0540);
+    BL(0x807BA054u, hle_PSMTXConcat);
     LFS(1, sp + 92);
     LFS(0, sp + 76);
     STFS(R(30) + 0, 0);

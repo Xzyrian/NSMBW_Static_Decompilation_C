@@ -1952,7 +1952,7 @@ static void sys_b6530(GM_CTX) {
     R(3) = (f + 136);
     R(4) = (f + 88);
     R(5) = R(3);
-    BL(0x800B65ECu, PSMTXConcat_801C0540);
+    BL(0x800B65ECu, hle_PSMTXConcat);
     R(0) = gm_u16(f + 24);
     R(3) = (f + 136);
     gm_set_u16(f + 8, R(0));
@@ -1966,7 +1966,7 @@ static void sys_b6530(GM_CTX) {
     R(3) = (f + 136);
     R(4) = (f + 40);
     R(5) = R(3);
-    BL(0x800B6624u, PSMTXConcat_801C0540);
+    BL(0x800B6624u, hle_PSMTXConcat);
     R(3) = R(30) + 8;
     R(4) = (f + 136);
     BL(0x800B6630u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -2919,7 +2919,7 @@ static void sys_b76e0(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(5) + 0);
-            BL(0x800B771Cu, PSMTXCopy_801C0500);
+            BL(0x800B771Cu, hle_PSMTXCopy);
         }
         R(5) = gm_u32(R(30) + 4);
         R(3) = (f + 16);
@@ -2929,7 +2929,7 @@ static void sys_b76e0(GM_CTX) {
         BL(0x800B7734u, hle_applyRotationZ__4mMtxFPs);
         R(4) = gm_u32(R(31) + 0);
         R(3) = (f + 16);
-        BL(0x800B7740u, PSMTXCopy_801C0500);
+        BL(0x800B7740u, hle_PSMTXCopy);
     }
 }
 
@@ -3066,7 +3066,7 @@ static void sys_b7970(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(5) + 0);
-            BL(0x800B79C0u, PSMTXCopy_801C0500);
+            BL(0x800B79C0u, hle_PSMTXCopy);
         }
         R(5) = gm_u32(R(29) + 4);
         R(3) = (f + 16);
@@ -3083,7 +3083,7 @@ static void sys_b7970(GM_CTX) {
         BL(0x800B79F4u, hle_applyRotationY__4mMtxFPs);
         R(4) = gm_u32(R(30) + 0);
         R(3) = (f + 16);
-        BL(0x800B7A00u, PSMTXCopy_801C0500);
+        BL(0x800B7A00u, hle_PSMTXCopy);
     }
 }
 
@@ -8798,7 +8798,7 @@ static void sys_df3a0(GM_CTX) {
     R(0) = R(3);
     R(3) = R(4);
     R(4) = R(0);
-    memcpy_80004364(ctx, base);
+    hle_memcpy(ctx, base);
 }
 
 /* ==== 0x800DF680-0x800DF860: the unit after the archive loader (by use) ==== */
@@ -11233,7 +11233,7 @@ static void sys_e69c0(GM_CTX) {
     gm_set_u16(R(26) + 4, R(0));
     R(3) = R(26) + 6;
     R(5) = rotl32(R(30), 1) & 0xFFFFFFFEu;
-    BL(0x800E6A48u, memcpy_80004364);
+    BL(0x800E6A48u, hle_memcpy);
     R(3) = gm_u32(DINFO_C_M_INSTANCE);
     R(0) = gm_u8(R(3) + 986);
     if (CMPS(R(0), 0) == 0) {
@@ -11496,7 +11496,7 @@ static void sys_e6e00(GM_CTX) {
     R(3) = R(30) + 8;
     R(4) = R(31) + 1;
     gm_set_u16(R(30) + 4, R(0));
-    BL(0x800E6E60u, memcpy_80004364);
+    BL(0x800E6E60u, hle_memcpy);
     R(3) = R(30) + 4;
     BL(0x800E6E68u, wcslen_802E441C);
 }
@@ -11739,7 +11739,7 @@ static void sys_e71c0(GM_CTX) {
                 R(3) = R(28);
                 R(4) = R(29);
                 R(5) = R(5) + 2;
-                BL(0x800E742Cu, memcpy_80004364);
+                BL(0x800E742Cu, hle_memcpy);
                 R(0) = gm_u8(f + 8);
                 R(3) = rotl32(R(0), 31) & 0x7FFFFFFFu;
                 R(0) = R(3) + 1;
@@ -11861,7 +11861,7 @@ static void sys_e71c0(GM_CTX) {
                     R(3) = R(28);
                     R(5) = R(19);
                     R(4) = R(20) + 4;
-                    BL(0x800E740Cu, memcpy_80004364);
+                    BL(0x800E740Cu, hle_memcpy);
                     NV_R(28, R(28) + R(19));
                     NV_R(27, R(27) + 1);
                 } else {
@@ -11874,7 +11874,7 @@ static void sys_e71c0(GM_CTX) {
                     R(5) = rotl32(R(3), 1) & 0xFFFFFFFEu;
                     R(3) = R(28);
                     R(4) = R(19);
-                    BL(0x800E7280u, memcpy_80004364);
+                    BL(0x800E7280u, hle_memcpy);
                     R(3) = R(19);
                     NV_R(27, R(27) + 1);
                     BL(0x800E728Cu, wcslen_802E441C);
