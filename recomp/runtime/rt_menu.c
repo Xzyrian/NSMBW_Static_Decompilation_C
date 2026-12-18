@@ -586,10 +586,12 @@ static void options_save(void) {
 /* the list after "press 2": Singleplayer / Multiplayer / Options; Multiplayer opens a
    second layer: Local / Online */
 static int list_layer;                             /* 0 the main list, 1 Multiplayer: Local / Online */
-enum { L_SINGLE, L_MULTI, L_OPTIONS };             /* (the main list's items) */
-static const char *list0[] = {"Singleplayer", "Multiplayer", "Options"}, *list1[] = {"Local", "Online"};
-#define LIST_N (list_layer == 1 ? 2 : 3)
+enum { L_SINGLE, L_MULTI, L_OPTIONS, L_UPDATE };   /* (the main list's items; Update only when GitHub has a newer commit) */
+static const char *list0[] = {"Singleplayer", "Multiplayer", "Options", "Update"}, *list1[] = {"Local", "Online"};
+#define LIST_N (list_layer == 1 ? 2 : 3 + selfupdate_available(NULL, NULL))
 static const char *list_item(int i) { return list_layer == 1 ? list1[i] : list0[i]; }
+static int upd_ask;                                /* "Update now?" under the list (rt_selfupdate.c) */
+#define UPDATE_GOLD 0xF0C03000u
 static int online_play;                            /* the host went on from Multiplayer > Online: the start is at the character select */
 
 int gs_char_select_ready(void);
@@ -693,11 +695,17 @@ static uint32_t filter_buttons(uint32_t b) {
         return 0;
     case T_LIST:
         if (fade_t() < 0.6f) return 0;
+        if (upd_ask) {                                      /* Update: 2 yes (the game closes), 1 no */
+            if (pressed & (B_2 | B_A)) { upd_ask = 0; selfupdate_run(); }
+            else if (pressed & (B_1 | B_B)) upd_ask = 0;
+            return 0;
+        }
         if (pressed & NAV_UP) sel = (sel + LIST_N - 1) % LIST_N;
         if (pressed & NAV_DOWN) sel = (sel + 1) % LIST_N;
         if (sel >= LIST_N) sel = 0;
         if (pressed & (B_2 | B_A)) {
             if (list_layer == 0 && sel == L_MULTI) { set_state(T_PROFILES); profiles_enter(); }   /* Multiplayer: Who's playing?, then Local / Online */
+            else if (list_layer == 0 && sel == L_UPDATE) upd_ask = 1;
             else { next_action = list_layer == 1 ? (sel == 0 ? NEXT_MULTI : NEXT_ONLINE)
                                : sel == L_SINGLE ? NEXT_SINGLE : NEXT_OPTIONS; set_state(T_LIST_OUT); }
         } else if (pressed & (B_1 | B_B)) {
@@ -1305,6 +1313,8 @@ void menu_draw(void) {
     if (tstate == T_CONTROLS) { controls_draw(fade_t()); return; }
     if (tstate == T_ONLINE) { online_draw(fade_t()); return; }
     float t = fade_t();
+    if (tstate == T_IDLE && selfupdate_available(NULL, NULL))          /* (a newer commit on GitHub: rt_selfupdate.c) */
+        gtext_centered(320, 10, 16, "A newer version is on GitHub: press 2, then Update", with_alpha(UPDATE_GOLD, 0.95f));
     if (tstate == T_LIST || tstate == T_LIST_OUT) {
         float a = tstate == T_LIST ? t : 1 - t;
         float size = press_size * 0.92f, gap = size * 1.18f, y0 = press_y - gap * (LIST_N - 1) / 2 - size / 2;
@@ -1312,8 +1322,19 @@ void menu_draw(void) {
         for (int i = 0; i < LIST_N; i++) {
             int on = i == sel;
             uint32_t c = on ? 0xFFFFFF00u : 0xB4B4BC00u;
+            if (list_layer == 0 && i == L_UPDATE) c = on ? 0xFFE07000u : UPDATE_GOLD;
             float s = on ? size * (1.0f + 0.03f * (float)pulse) : size * 0.92f;
             gtext_centered(press_x, y0 + i * gap + (size - s) / 2, s, list_item(i), with_alpha(c, a));
+        }
+        if (upd_ask && tstate == T_LIST) {
+            const char *from = "", *to = ""; selfupdate_available(&from, &to);
+            char l1[96]; snprintf(l1, sizeof l1, "Update %s to %s?", from, to);
+            float w = 520, x = 320 - w / 2, y = y0 + LIST_N * gap + 6;
+            ui_rect(x - 3, y - 3, w + 6, 82, with_alpha(UPDATE_GOLD, a));
+            ui_rect(x, y, w, 76, with_alpha(0x101828F0u, a));
+            gtext_centered(320, y + 6, 20, l1, with_alpha(0xFFFFFFFFu, a));
+            gtext_centered(320, y + 30, 15, "The game closes, gets the newest code from GitHub, rebuilds and starts again.", with_alpha(0xB4B4BCFFu, a));
+            gtext_centered(320, y + 52, 17, "2: Yes   1: No", with_alpha(0xFFFFFFFFu, a));
         }
     } else if (tstate == T_OPTIONS) {
         /* below the title logo (taller since the volume rows: it starts a little higher) */

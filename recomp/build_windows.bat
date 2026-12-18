@@ -8,7 +8,9 @@ rem     DolphinTool, which comes with Dolphin (tools\prepare_game_code.py).
 rem  1. Updates the code from GitHub (git pull, fast-forward only: local changes are never
 rem     overwritten - if it can't update, it says so and builds what is here).
 rem  2. Builds.
-rem  3. Offers to start the game (starts it by itself after 10 seconds).
+rem  3. Offers to start the game (starts it by itself after 10 seconds). Started by the game's
+rem     Update (the title list, when GitHub has a newer commit: runtime\rt_selfupdate.c), it
+rem     starts the game straight away.
 
 rem cmd reads a .bat while running it, so one that git pull rewrites mid-run goes wrong:
 rem run a copy from %TEMP% instead, in this folder.
@@ -37,6 +39,7 @@ if errorlevel 1 (
   echo.
   echo Could not update ^(local changes, another branch, or offline^) - building the code that is here.
   echo.
+  if defined NSMBW_AFTER_UPDATE goto fail
 )
 
 :deps
@@ -54,8 +57,10 @@ echo == building ==
 if errorlevel 1 goto fail
 
 echo.
+if defined NSMBW_AFTER_UPDATE goto start
 choice /c YN /t 10 /d Y /m "Start the game now"
 if errorlevel 2 goto end
+:start
 if not exist ..\game\nsmbw.exe (
   echo ..\game\nsmbw.exe not found
   goto fail
@@ -72,6 +77,7 @@ goto end
 :fail
 echo.
 echo FAILED - see above
+if defined NSMBW_AFTER_UPDATE echo ^(the update didn't build: the game in ..\game is still the one you had^)
 :end
 echo.
 pause

@@ -124,6 +124,13 @@ uint32_t lyt_find_pane(uint32_t pane, const char *name);
 void lyt_set_alpha(uint32_t pane, uint8_t a); uint8_t lyt_get_alpha(uint32_t pane); void lyt_set_visible(uint32_t pane, int v);
 void plat_restart(void);                                /* start a new copy of the game and exit */
 void plat_quit(const char *why);                        /* close the game: the Wii Remotes off first (no return) */
+int plat_run_hidden(const char *cmdline, char *out, int n);   /* run a program hidden, its output in out: the exit code, -1 = didn't run (Windows) */
+int plat_launch_console(const char *cmdline, const char *dir); /* start a program in a console window of its own (Windows); 0 = started */
+void plat_env_set(const char *name, const char *value);       /* for the programs the game starts */
+/* the update from GitHub (rt_selfupdate.c) */
+void selfupdate_start(void);                                   /* at start: look for a newer commit in the background */
+int selfupdate_available(const char **from, const char **to);  /* 1 = a newer commit is on GitHub (from = this build, to = it) */
+void selfupdate_run(void);                                     /* close the game; build_windows.bat pulls, rebuilds, starts it again */
 void plat_present(const uint32_t *rgba, int w, int h);   /* show a frame */
 int  plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch);   /* GL window present: picture rect + client size */
 void plat_gl_present_end(void);                          /* swap buffers, FPS counter, events */

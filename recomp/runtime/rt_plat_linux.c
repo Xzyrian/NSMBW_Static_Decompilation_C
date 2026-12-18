@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <execinfo.h>
 #include <sys/time.h>
+#include <sys/wait.h>
 #include <ucontext.h>
 
 /* (guest thread fibers: rt_state.c) */
@@ -237,6 +238,20 @@ void *plat_gl_worker_create(void) {
 int plat_gl_worker_bind(void *h) { return h && egl_make(egl_dpy, NULL, NULL, h); }
 typedef struct { void (*fn)(void *); void *arg; } thread_start_t;
 static void *thread_tramp(void *p) { thread_start_t t = *(thread_start_t *)p; free(p); t.fn(t.arg); return NULL; }
+/* running a program (rt_selfupdate.c): hidden, its output captured; a console window: Windows only */
+int plat_run_hidden(const char *cmdline, char *out, int n) {
+    if (n > 0) out[0] = 0;
+    char cmd[2048]; snprintf(cmd, sizeof cmd, "%s 2>&1", cmdline);
+    FILE *p = popen(cmd, "r");
+    if (!p) return -1;
+    int got = 0, c;
+    while ((c = fgetc(p)) != EOF) if (got < n - 1) out[got++] = (char)c;
+    if (n > 0) out[got] = 0;
+    int st = pclose(p);
+    return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+}
+int plat_launch_console(const char *cmdline, const char *dir) { (void)cmdline; (void)dir; return -1; }
+void plat_env_set(const char *name, const char *value) { setenv(name, value, 1); }
 void plat_thread_start(void (*fn)(void *), void *arg) {     /* a detached background thread */
     thread_start_t *t = malloc(sizeof *t); t->fn = fn; t->arg = arg;
     pthread_t th; if (!pthread_create(&th, NULL, thread_tramp, t)) pthread_detach(th); else free(t);
