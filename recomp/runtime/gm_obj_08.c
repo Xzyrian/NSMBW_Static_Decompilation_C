@@ -2913,7 +2913,7 @@ static void kb_calcModel_2d60(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80822DFCu, PSMTXConcat_801C0540);
+    BL(0x80822DFCu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -9016,7 +9016,7 @@ static void kjfcd_calcModel_9ed0(GM_CTX) {
         R(3) = R(30) + 124;
         R(4) = sp + 112;
         R(5) = R(3);
-        BL(0x8082A008u, PSMTXConcat_801C0540);
+        BL(0x8082A008u, hle_PSMTXConcat);
         R(0) = ld16(base, (R(30) + AC_ANGLE_X));
         R(3) = R(30) + 124;
         st16(base, sp + 12, R(0));
@@ -9030,7 +9030,7 @@ static void kjfcd_calcModel_9ed0(GM_CTX) {
         R(3) = R(30) + 124;
         R(4) = sp + 64;
         R(5) = R(3);
-        BL(0x8082A040u, PSMTXConcat_801C0540);
+        BL(0x8082A040u, hle_PSMTXConcat);
         R(0) = ld16(base, (R(30) + AC_ANGLE_Y));
         R(3) = R(30) + 124;
         st16(base, sp + 8, R(0));
@@ -12632,7 +12632,7 @@ static void la_2e3d0(GM_CTX) {
             CR0(ctx, R(4));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = gm_u32(R(24) + 0);
-                BL(0x8082E450u, PSMTXCopy_801C0500);
+                BL(0x8082E450u, hle_PSMTXCopy);
             }
             st16(base, sp + 8, R(25));
             R(3) = sp + 16;
@@ -12640,7 +12640,7 @@ static void la_2e3d0(GM_CTX) {
             BL(0x8082E460u, hle_applyRotationZ__4mMtxFPs);
             R(4) = gm_u32(R(24) + 0);
             R(3) = sp + 16;
-            BL(0x8082E46Cu, PSMTXCopy_801C0500);
+            BL(0x8082E46Cu, hle_PSMTXCopy);
         } else {
             NV_R(29, R(29) + 4);
             R(0) = R(26);

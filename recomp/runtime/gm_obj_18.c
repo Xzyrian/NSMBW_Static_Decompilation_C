@@ -1021,7 +1021,7 @@ static void wc_bc680(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(5) + 0);
-            BL(0x808BC6B4u, PSMTXCopy_801C0500);
+            BL(0x808BC6B4u, hle_PSMTXCopy);
         }
         R(5) = gm_u32(R(30) + FB_PARAM);
         R(3) = sp + 112;
@@ -1039,10 +1039,10 @@ static void wc_bc680(GM_CTX) {
         R(3) = sp + 112;
         R(4) = sp + 16;
         R(5) = R(3);
-        BL(0x808BC6F8u, PSMTXConcat_801C0540);
+        BL(0x808BC6F8u, hle_PSMTXConcat);
         R(4) = gm_u32(R(31) + 0);
         R(3) = sp + 112;
-        BL(0x808BC704u, PSMTXCopy_801C0500);
+        BL(0x808BC704u, hle_PSMTXCopy);
         return;
     }
     if (CMPU(R(4), 0x2u) == 0) {
@@ -1050,7 +1050,7 @@ static void wc_bc680(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(5) + 0);
-            BL(0x808BC720u, PSMTXCopy_801C0500);
+            BL(0x808BC720u, hle_PSMTXCopy);
         }
         R(5) = gm_u32(R(30) + FB_PARAM);
         R(3) = sp + 64;
@@ -1060,7 +1060,7 @@ static void wc_bc680(GM_CTX) {
         BL(0x808BC738u, hle_applyRotationZ__4mMtxFPs);
         R(4) = gm_u32(R(31) + 0);
         R(3) = sp + 64;
-        BL(0x808BC744u, PSMTXCopy_801C0500);
+        BL(0x808BC744u, hle_PSMTXCopy);
     }
 }
 
@@ -3931,7 +3931,7 @@ static void wa_calcModel_fdc0(GM_CTX) {
     R(3) = R(29) + 124;
     R(4) = sp + 144;
     R(5) = R(3);
-    BL(0x808BFE6Cu, PSMTXConcat_801C0540);
+    BL(0x808BFE6Cu, hle_PSMTXConcat);
     R(0) = gm_u32(R(29) + 1192);
     if (CMPS(R(0), 0) == 0) {
         LFS(1, R(30) + 72);
@@ -3970,7 +3970,7 @@ static void wa_calcModel_fdc0(GM_CTX) {
     R(3) = R(29) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
-    BL(0x808BFF08u, PSMTXConcat_801C0540);
+    BL(0x808BFF08u, hle_PSMTXConcat);
     LFS(0, R(29) + 1160);
     R(3) = R(29) + 124;
     R(4) = sp + 16;
@@ -4011,7 +4011,7 @@ static void wa_calcModel_fdc0(GM_CTX) {
     R(3) = R(29) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x808BFFACu, PSMTXConcat_801C0540);
+    BL(0x808BFFACu, hle_PSMTXConcat);
     LFS(0, R(29) + 1164);
     R(3) = R(29) + 124;
     R(4) = sp + 8;

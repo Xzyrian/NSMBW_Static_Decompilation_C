@@ -9586,7 +9586,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 200;
     R(5) = R(3);
-    BL(0x809C9568u, PSMTXConcat_801C0540);
+    BL(0x809C9568u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -9600,7 +9600,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 152;
     R(5) = R(3);
-    BL(0x809C95A0u, PSMTXConcat_801C0540);
+    BL(0x809C95A0u, hle_PSMTXConcat);
     LFS(1, R(31) + 212);
     R(3) = sp + 104;
     LFS(2, R(31) + 224);
@@ -9609,7 +9609,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
-    BL(0x809C95C4u, PSMTXConcat_801C0540);
+    BL(0x809C95C4u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));
@@ -9623,7 +9623,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x809C95FCu, PSMTXConcat_801C0540);
+    BL(0x809C95FCu, hle_PSMTXConcat);
     R(3) = R(30) + 1352;
     R(4) = R(30) + 124;
     BL(0x809C9608u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);

@@ -549,7 +549,7 @@ static void fja_calcModel_1280(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 72;
     R(5) = R(3);
-    BL(0x807F1328u, PSMTXConcat_801C0540);
+    BL(0x807F1328u, hle_PSMTXConcat);
     R(0) = ld16(base, (R(31) + AC_ANGLE_X));
     R(3) = R(31) + 124;
     st16(base, sp + 12, R(0));
@@ -574,7 +574,7 @@ static void fja_calcModel_1280(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 24;
     R(5) = R(3);
-    BL(0x807F138Cu, PSMTXConcat_801C0540);
+    BL(0x807F138Cu, hle_PSMTXConcat);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 124;
     st16(base, sp + 8, R(0));
@@ -1541,7 +1541,7 @@ static void fjc_calcModel_24d0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 72;
     R(5) = R(3);
-    BL(0x807F253Cu, PSMTXConcat_801C0540);
+    BL(0x807F253Cu, hle_PSMTXConcat);
     R(0) = ld16(base, (R(30) + AC_ANGLE_X));
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -1555,7 +1555,7 @@ static void fjc_calcModel_24d0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 24;
     R(5) = R(3);
-    BL(0x807F2574u, PSMTXConcat_801C0540);
+    BL(0x807F2574u, hle_PSMTXConcat);
     R(0) = ld16(base, (R(30) + AC_ANGLE_Z));
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));
@@ -11275,7 +11275,7 @@ static void ha_calcModel_cea0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
-    BL(0x807FCF4Cu, PSMTXConcat_801C0540);
+    BL(0x807FCF4Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -11294,7 +11294,7 @@ static void ha_calcModel_cea0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x807FCF98u, PSMTXConcat_801C0540);
+    BL(0x807FCF98u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 28);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));

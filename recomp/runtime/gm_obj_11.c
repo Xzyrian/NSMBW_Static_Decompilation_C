@@ -6227,7 +6227,7 @@ static void lb_555e0(GM_CTX) {
             R(3) = sp + 24;
             R(5) = R(3);
             R(4) = R(4) + 264;
-            BL(0x8085565Cu, PSMTXConcat_801C0540);
+            BL(0x8085565Cu, hle_PSMTXConcat);
             R(3) = sp + 24;
             R(4) = R(30) + AC_POS_X;
             BL(0x80855668u, hle_fn_8016F130);

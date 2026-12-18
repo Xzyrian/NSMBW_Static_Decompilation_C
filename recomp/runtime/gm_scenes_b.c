@@ -500,7 +500,7 @@ static void st_drawScene(GM_CTX) {
             R(3) = sp + 224;
             R(4) = sp + 64;
             R(5) = R(3);
-            BL(0x80923F6Cu, PSMTXConcat_801C0540);
+            BL(0x80923F6Cu, hle_PSMTXConcat);
         } else {
             R(3) = 0x80940000u;
             R(4) = gm_u32(R(14) - 25136);
@@ -513,7 +513,7 @@ static void st_drawScene(GM_CTX) {
             R(3) = sp + 224;
             R(4) = sp + 16;
             R(5) = R(3);
-            BL(0x80923FA0u, PSMTXConcat_801C0540);
+            BL(0x80923FA0u, hle_PSMTXConcat);
         }
         R(4) = 0x80430000u;
         R(3) = 0x80430000u;

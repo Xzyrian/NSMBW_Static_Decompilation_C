@@ -9693,7 +9693,7 @@ static void kfcd_calcModel_95e0(GM_CTX) {
     R(3) = sp + 88;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x808196B4u, PSMTXConcat_801C0540);
+    BL(0x808196B4u, hle_PSMTXConcat);
     R(3) = sp + 88;
     R(4) = sp + 28;
     BL(0x808196C0u, hle_fn_8016F130);
@@ -10393,7 +10393,7 @@ static void kfcd_setAnim_a0a0(GM_CTX) {
     R(3) = sp + 88;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x8081A2E0u, PSMTXConcat_801C0540);
+    BL(0x8081A2E0u, hle_PSMTXConcat);
     R(3) = sp + 88;
     R(4) = sp + 24;
     BL(0x8081A2ECu, hle_fn_8016F130);
@@ -10565,7 +10565,7 @@ static void kfcd_1a360(GM_CTX) {
                         R(3) = sp + 96;
                         R(4) = sp + 48;
                         R(5) = R(3);
-                        BL(0x8081A534u, PSMTXConcat_801C0540);
+                        BL(0x8081A534u, hle_PSMTXConcat);
                         R(3) = sp + 96;
                         R(4) = sp + 32;
                         BL(0x8081A540u, hle_fn_8016F130);

@@ -1704,7 +1704,7 @@ static void nsnd_AxVoice_SetADPCM(GM_CTX) {
             R(4) = R(30);
             R(3) = R(1) + 8;
             R(5) = 32;
-            BL(0x80262EFCu, memcpy_80004364);
+            BL(0x80262EFCu, hle_memcpy);
             R(5) = gm_u16(R(30) + 32);
             R(4) = gm_u16(R(30) + 34);
             R(3) = gm_u16(R(30) + 36);
@@ -1747,7 +1747,7 @@ static void nsnd_AxVoice_SetADPCM(GM_CTX) {
             R(3) = R(4) + 166;
             R(4) = R(1) + 8;
             R(5) = 40;
-            BL(0x80262FA0u, memcpy_80004364);
+            BL(0x80262FA0u, hle_memcpy);
             R(0) = gm_u32(R(29) + 4);
             R(3) = R(30);
             R(0) = R(0) | 0x8000u;
@@ -1793,7 +1793,7 @@ static void nsnd_63110(GM_CTX) {
             R(3) = R(4) + 220;
             R(4) = R(1) + 8;
             R(5) = 6;
-            BL(0x802631B0u, memcpy_80004364);
+            BL(0x802631B0u, hle_memcpy);
             R(0) = gm_u32(R(29) + 4);
             R(3) = R(30);
             R(0) = R(0) | 0x40000u;
@@ -2313,7 +2313,7 @@ static void nsnd_638a0(GM_CTX) {
                 R(3) = R(4) + 206;
                 R(4) = R(1) + 8;
                 R(5) = 14;
-                BL(0x802639A0u, memcpy_80004364);
+                BL(0x802639A0u, hle_memcpy);
                 R(0) = gm_u32(R(31) + 4);
                 R(3) = R(29);
                 R(0) = R(0) & 0xFFFDFFFFu;
@@ -2419,7 +2419,7 @@ static void nsnd_63b90(GM_CTX) {
                     R(3) = R(4) + 226;
                     R(4) = R(1) + 16;
                     R(5) = 8;
-                    BL(0x80263CE4u, memcpy_80004364);
+                    BL(0x80263CE4u, hle_memcpy);
                     R(0) = gm_u32(R(31) + 4);
                     R(3) = R(29);
                     R(0) = R(0) | 0x80000u;
@@ -2460,7 +2460,7 @@ static void nsnd_63b90(GM_CTX) {
                 R(3) = R(4) + 226;
                 R(4) = R(1) + 24;
                 R(5) = 8;
-                BL(0x80263C10u, memcpy_80004364);
+                BL(0x80263C10u, hle_memcpy);
                 R(0) = gm_u32(R(31) + 4);
                 R(3) = R(29);
                 R(0) = R(0) | 0x80000u;
@@ -2542,7 +2542,7 @@ static void nsnd_63d20(GM_CTX) {
                     R(3) = R(4) + 234;
                     R(4) = R(1) + 20;
                     R(5) = 20;
-                    BL(0x80263F0Cu, memcpy_80004364);
+                    BL(0x80263F0Cu, hle_memcpy);
                     R(0) = gm_u32(R(31) + 4);
                     R(3) = R(29);
                     R(0) = R(0) | 0x200000u;
@@ -2591,7 +2591,7 @@ static void nsnd_63d20(GM_CTX) {
                 R(3) = R(4) + 234;
                 R(4) = R(1) + 40;
                 R(5) = 20;
-                BL(0x80263DDCu, memcpy_80004364);
+                BL(0x80263DDCu, hle_memcpy);
                 R(0) = gm_u32(R(31) + 4);
                 R(3) = R(29);
                 R(0) = R(0) | 0x200000u;
@@ -2651,7 +2651,7 @@ static void nsnd_63f50(GM_CTX) {
                     R(3) = R(4) + 316;
                     R(4) = R(1) + 20;
                     R(5) = 20;
-                    BL(0x802640A8u, memcpy_80004364);
+                    BL(0x802640A8u, hle_memcpy);
                     R(0) = gm_u32(R(29) + 4);
                     R(3) = R(30);
                     R(0) = R(0) | 0x10000000u;
@@ -2688,7 +2688,7 @@ static void nsnd_63f50(GM_CTX) {
                 R(3) = R(4) + 316;
                 R(4) = R(1) + 40;
                 R(5) = 20;
-                BL(0x80263FC8u, memcpy_80004364);
+                BL(0x80263FC8u, hle_memcpy);
                 R(0) = gm_u32(R(29) + 4);
                 R(3) = R(30);
                 R(0) = R(0) | 0x10000000u;
@@ -3716,7 +3716,7 @@ static void nsnd_675f0(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(4) = gm_u32(R(30) + 12);
         R(5) = gm_u32(R(30) + 16);
-        BL(0x80267640u, memcpy_80004364);
+        BL(0x80267640u, hle_memcpy);
         R(0) = gm_u32(R(30) + 0);
         R(3) = gm_u32(R(30) + 0);
         R(5) = gm_u32(R(30) + 4);
@@ -5804,7 +5804,7 @@ static void nsnd_6bb60(GM_CTX) {
                 gm_set_u32(R(1) + 12, R(0));
                 R(0) = gm_u32(R(5) + 8);
                 gm_set_u32(R(1) + 16, R(0));
-                BL(0x8026BBF0u, fn_801A5C10);
+                BL(0x8026BBF0u, hle_fn_801A5C10);
             } else {
                 R(0) = gm_u32(R(5) + 0);
                 R(3) = R(1) + 24;
@@ -7504,7 +7504,7 @@ static void nsnd_6e0a0(GM_CTX) {
     R(3) = R(4);
     R(5) = R(31);
     R(4) = R(6) + R(0);
-    BL(0x8026E0E0u, memcpy_80004364);
+    BL(0x8026E0E0u, hle_memcpy);
     R(3) = R(31);
 }
 

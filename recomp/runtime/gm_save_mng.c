@@ -173,13 +173,13 @@ static void sm_setNandData(GM_CTX, gptr self) {
     gptr sp = gm_frame_sp;
     NV_R(27, self); BL(0x800E02ECu, hle_fn_800CFBB0);   /* (dNandThread_c: its file buffer) */
     NV_R(28, R(3));
-    R(3) = R(27) + SM_HEADER; R(4) = R(28); R(5) = MH_SIZE; BL(0x800E0300u, memcpy_80004364);
+    R(3) = R(27) + SM_HEADER; R(4) = R(28); R(5) = MH_SIZE; BL(0x800E0300u, hle_memcpy);
     R(3) = R(27) + SM_HEADER; BL(0x800E0308u, hle_fn_800CE6C0);
     NV_R(31, R(28) + MH_SIZE); NV_R(29, R(28) + IMG_TEMP); NV_R(30, R(27) + SM_GAME); NV_R(28, R(27) + SM_TEMP);
     for (NV_R(27, 0);;) {
-        R(3) = R(30); R(4) = R(31); R(5) = MJ_SIZE; BL(0x800E032Cu, memcpy_80004364);
+        R(3) = R(30); R(4) = R(31); R(5) = MJ_SIZE; BL(0x800E032Cu, hle_memcpy);
         R(3) = R(30); BL(0x800E0334u, hle_fn_800CE020);
-        R(3) = R(28); R(4) = R(29); R(5) = MJ_SIZE; BL(0x800E0344u, memcpy_80004364);
+        R(3) = R(28); R(4) = R(29); R(5) = MJ_SIZE; BL(0x800E0344u, hle_memcpy);
         R(3) = R(28); BL(0x800E034Cu, hle_fn_800CE020);
         NV_R(27, R(27) + 1); NV_R(30, R(30) + MJ_SIZE);
         int more = CMPS(R(27), SLOTS) < 0;
@@ -285,7 +285,7 @@ static void sm_startHeaderSave(GM_CTX, gptr self) {
     gm_set_u32(R(12) + 4, R(0)); gm_set_u32(R(12) - 4, R(31));
     gptr img = sp + 32;
     R(31) = self; BL(0x800E0C44u, hle_fn_800CFBB0);
-    R(4) = R(3); R(3) = img; R(5) = IMAGE_SIZE; BL(0x800E0C54u, memcpy_80004364);
+    R(4) = R(3); R(3) = img; R(5) = IMAGE_SIZE; BL(0x800E0C54u, hle_memcpy);
     R(0) = gm_u8(img + 6); R(3) = R(31) + SM_HEADER; R(4) = (uint32_t)(int8_t)R(0);
     BL(0x800E0C64u, hle_fn_800CE5F0);
     R(3) = R(31); ctx->lr = 0x800E0C6Cu; sm_calcHeaderCRC(GM_PASS, R(3));
@@ -302,7 +302,7 @@ static void sm_startTempSave(GM_CTX, gptr self, int fromTemp) {
     gptr sp = gm_aligned_enter_gpr(GM_PASS, 0x800E0D40u + o, __save_gpr_entry_802DCD6C);
     gptr img = sp + 32;
     NV_R(31, self); BL(0x800E0D48u + o, hle_fn_800CFBB0);
-    R(4) = R(3); R(3) = img; R(5) = IMAGE_SIZE; BL(0x800E0D58u + o, memcpy_80004364);
+    R(4) = R(3); R(3) = img; R(5) = IMAGE_SIZE; BL(0x800E0D58u + o, hle_memcpy);
     sm_image_header(GM_PASS, R(31), img, 3, 4, 5);
     R(3) = R(31);
     NV_R(25, (uint32_t)(int8_t)gm_u8(img + 6));
@@ -415,7 +415,7 @@ static void sm_loadQuickSaveData(GM_CTX, gptr self, uint32_t slot) {
     R(3) = self + SM_HEADER; BL(0x800E1964u, hle_fn_800CE5F0);
     R(4) = (uint32_t)-1; NV_R(31, TEMP_GAME(0x800E1970u, R(30), R(4)));
     R(3) = R(30); R(4) = (uint32_t)-1; SAVE_GAME(0x800E1980u, R(3), R(4));
-    R(4) = R(31); R(5) = MJ_SIZE; BL(0x800E198Cu, memcpy_80004364);
+    R(4) = R(31); R(5) = MJ_SIZE; BL(0x800E198Cu, hle_memcpy);
 }
 
 /* ================================================================== hle entry points

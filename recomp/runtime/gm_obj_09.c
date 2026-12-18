@@ -2529,7 +2529,7 @@ static void lb_31610(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x808316ACu, PSMTXConcat_801C0540);
+    BL(0x808316ACu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));

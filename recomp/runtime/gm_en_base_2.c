@@ -4564,7 +4564,7 @@ static void eb2_2d0c0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 96;
     R(5) = R(3);
-    BL(0x8002D1ACu, PSMTXConcat_801C0540);
+    BL(0x8002D1ACu, hle_PSMTXConcat);
     R(0) = (uint32_t)(int16_t)gm_u16(R(31) + 1748);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 16, R(0));
@@ -4578,7 +4578,7 @@ static void eb2_2d0c0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 48;
     R(5) = R(3);
-    BL(0x8002D1E4u, PSMTXConcat_801C0540);
+    BL(0x8002D1E4u, hle_PSMTXConcat);
     R(0) = gm_u16(R(1) + 24);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 12, R(0));
@@ -4631,7 +4631,7 @@ static void eb2_2d260(GM_CTX) {
     R(3) = R(1) + 56;
     R(4) = R(1) + 8;
     R(5) = R(3);
-    BL(0x8002D2D8u, PSMTXConcat_801C0540);
+    BL(0x8002D2D8u, hle_PSMTXConcat);
     R(3) = R(1) + 56;
     R(4) = R(31) + 1524;
     BL(0x8002D2E4u, hle_fn_8016F130);
@@ -6461,7 +6461,7 @@ static void eb2_2f3f0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 104;
     R(5) = R(3);
-    BL(0x8002F4B0u, PSMTXConcat_801C0540);
+    BL(0x8002F4B0u, hle_PSMTXConcat);
     R(0) = gm_u16(R(1) + 20);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 8, R(0));
@@ -6475,7 +6475,7 @@ static void eb2_2f3f0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 56;
     R(5) = R(3);
-    BL(0x8002F4E8u, PSMTXConcat_801C0540);
+    BL(0x8002F4E8u, hle_PSMTXConcat);
     R(3) = R(31) + 1348;
     R(4) = R(31) + 124;
     BL(0x8002F4F4u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -6638,7 +6638,7 @@ static void eb2_2f730(GM_CTX) {
     R(3) = R(1) + 248;
     R(4) = R(1) + 200;
     R(5) = R(3);
-    BL(0x8002F778u, PSMTXConcat_801C0540);
+    BL(0x8002F778u, hle_PSMTXConcat);
     R(3) = R(1) + 248;
     R(4) = R(31) + 1840;
     BL(0x8002F784u, hle_fn_8016F130);
@@ -6650,7 +6650,7 @@ static void eb2_2f730(GM_CTX) {
     R(3) = R(1) + 248;
     R(4) = R(1) + 152;
     R(5) = R(3);
-    BL(0x8002F7A8u, PSMTXConcat_801C0540);
+    BL(0x8002F7A8u, hle_PSMTXConcat);
     LFS(1, F_0_B46C);
     R(3) = R(1) + 104;
     LFS(2, F_8_B488);
@@ -6659,7 +6659,7 @@ static void eb2_2f730(GM_CTX) {
     R(3) = R(1) + 248;
     R(4) = R(1) + 104;
     R(5) = R(3);
-    BL(0x8002F7CCu, PSMTXConcat_801C0540);
+    BL(0x8002F7CCu, hle_PSMTXConcat);
     R(3) = R(1) + 248;
     R(4) = R(31) + 1852;
     BL(0x8002F7D8u, hle_fn_8016F130);
@@ -6671,7 +6671,7 @@ static void eb2_2f730(GM_CTX) {
     R(3) = R(1) + 248;
     R(4) = R(1) + 56;
     R(5) = R(3);
-    BL(0x8002F7FCu, PSMTXConcat_801C0540);
+    BL(0x8002F7FCu, hle_PSMTXConcat);
     LFS(1, F_0_B46C);
     R(3) = R(1) + 8;
     LFS(2, F_12_B490);
@@ -6680,7 +6680,7 @@ static void eb2_2f730(GM_CTX) {
     R(3) = R(1) + 248;
     R(4) = R(1) + 8;
     R(5) = R(3);
-    BL(0x8002F820u, PSMTXConcat_801C0540);
+    BL(0x8002F820u, hle_PSMTXConcat);
     R(3) = R(1) + 248;
     R(4) = R(31) + 1864;
     BL(0x8002F82Cu, hle_fn_8016F130);
@@ -8261,7 +8261,7 @@ static void eb2_315f0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 104;
     R(5) = R(3);
-    BL(0x80031690u, PSMTXConcat_801C0540);
+    BL(0x80031690u, hle_PSMTXConcat);
     R(0) = gm_u16(R(1) + 20);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 12, R(0));
@@ -8276,7 +8276,7 @@ static void eb2_315f0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 56;
     R(5) = R(3);
-    BL(0x800316CCu, PSMTXConcat_801C0540);
+    BL(0x800316CCu, hle_PSMTXConcat);
     R(0) = gm_u16(R(1) + 24);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 8, R(0));
@@ -9914,7 +9914,7 @@ static void eb2_334f0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 104;
     R(5) = R(3);
-    BL(0x80033590u, PSMTXConcat_801C0540);
+    BL(0x80033590u, hle_PSMTXConcat);
     R(0) = gm_u16(R(1) + 20);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 12, R(0));
@@ -9929,7 +9929,7 @@ static void eb2_334f0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = R(1) + 56;
     R(5) = R(3);
-    BL(0x800335CCu, PSMTXConcat_801C0540);
+    BL(0x800335CCu, hle_PSMTXConcat);
     R(0) = gm_u16(R(1) + 24);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 8, R(0));

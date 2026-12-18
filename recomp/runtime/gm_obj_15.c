@@ -3425,7 +3425,7 @@ static void pb_91af0(GM_CTX) {
         R(3) = sp + 80;
         R(5) = R(3);
         R(4) = R(4) + 264;
-        BL(0x80891B98u, PSMTXConcat_801C0540);
+        BL(0x80891B98u, hle_PSMTXConcat);
         FU(1) = FU(31);
         R(3) = sp + 32;
         FU(2) = FU(31);
@@ -3434,7 +3434,7 @@ static void pb_91af0(GM_CTX) {
         R(3) = sp + 80;
         R(4) = sp + 32;
         R(5) = R(3);
-        BL(0x80891BBCu, PSMTXConcat_801C0540);
+        BL(0x80891BBCu, hle_PSMTXConcat);
         R(3) = sp + 80;
         R(4) = sp + 20;
         BL(0x80891BC8u, hle_fn_8016F130);
@@ -5365,7 +5365,7 @@ static void pr_93d40(GM_CTX) {
             R(3) = sp + 24;
             R(5) = R(3);
             R(4) = R(4) + 264;
-            BL(0x80893DBCu, PSMTXConcat_801C0540);
+            BL(0x80893DBCu, hle_PSMTXConcat);
             R(3) = sp + 24;
             R(4) = R(30) + AC_POS_X;
             BL(0x80893DC8u, hle_fn_8016F130);
@@ -5457,7 +5457,7 @@ static void pr_93de0(GM_CTX) {
     R(3) = R(30) + 1796;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80893F38u, PSMTXConcat_801C0540);
+    BL(0x80893F38u, hle_PSMTXConcat);
 }
 
 /* 0x80893F50: a member's virtual (its vtable 0x80978850 + 0xC) (by use) */
@@ -7117,7 +7117,7 @@ static void rd_draw(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 16;
     R(5) = R(3);
-    BL(0x80895B78u, PSMTXConcat_801C0540);
+    BL(0x80895B78u, hle_PSMTXConcat);
     R(3) = R(31) + 1008;
     R(4) = R(31) + 124;
     BL(0x80895B84u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -10075,7 +10075,7 @@ static void ro_992d0(GM_CTX) {
     R(3) = sp + 160;
     R(4) = sp + 112;
     R(5) = R(3);
-    BL(0x8089939Cu, PSMTXConcat_801C0540);
+    BL(0x8089939Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 44);
     R(3) = sp + 160;
     st16(base, sp + 16, R(0));
@@ -10089,7 +10089,7 @@ static void ro_992d0(GM_CTX) {
     R(3) = sp + 160;
     R(4) = sp + 64;
     R(5) = R(3);
-    BL(0x808993D4u, PSMTXConcat_801C0540);
+    BL(0x808993D4u, hle_PSMTXConcat);
     R(3) = R(29) + 1008;
     R(4) = sp + 160;
     BL(0x808993E0u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -11941,7 +11941,7 @@ static void roc_calcModel_b670(GM_CTX) {
     R(3) = sp + 232;
     R(4) = sp + 184;
     R(5) = R(3);
-    BL(0x8089B7A0u, PSMTXConcat_801C0540);
+    BL(0x8089B7A0u, hle_PSMTXConcat);
     LFS(2, sp + 276);
     R(3) = R(30) + 1016;
     LFS(1, sp + 260);
@@ -11960,7 +11960,7 @@ static void roc_calcModel_b670(GM_CTX) {
     R(3) = sp + 232;
     R(4) = sp + 136;
     R(5) = R(3);
-    BL(0x8089B7ECu, PSMTXConcat_801C0540);
+    BL(0x8089B7ECu, hle_PSMTXConcat);
     LFS(2, sp + 276);
     R(3) = R(30) + 1016;
     LFS(1, sp + 260);
@@ -11979,7 +11979,7 @@ static void roc_calcModel_b670(GM_CTX) {
     R(3) = sp + 232;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x8089B838u, PSMTXConcat_801C0540);
+    BL(0x8089B838u, hle_PSMTXConcat);
     LFS(2, sp + 276);
     R(3) = R(30) + 1016;
     LFS(1, sp + 260);
@@ -11998,7 +11998,7 @@ static void roc_calcModel_b670(GM_CTX) {
     R(3) = sp + 232;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x8089B884u, PSMTXConcat_801C0540);
+    BL(0x8089B884u, hle_PSMTXConcat);
     LFS(2, sp + 276);
     LFS(1, sp + 260);
     LFS(0, sp + 244);

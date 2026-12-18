@@ -6266,7 +6266,7 @@ static void tm_f1460(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80AB150Cu, PSMTXConcat_801C0540);
+    BL(0x80AB150Cu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 20);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 12, R(0));
@@ -6280,7 +6280,7 @@ static void tm_f1460(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80AB1544u, PSMTXConcat_801C0540);
+    BL(0x80AB1544u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 24);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -7984,7 +7984,7 @@ static void tgm_f34C0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
-    BL(0x80AB3580u, PSMTXConcat_801C0540);
+    BL(0x80AB3580u, hle_PSMTXConcat);
     R(0) = (uint32_t)gm_s16(R(30) + 1484);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 12, R(0));
@@ -7998,7 +7998,7 @@ static void tgm_f34C0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x80AB35B8u, PSMTXConcat_801C0540);
+    BL(0x80AB35B8u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 28);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -8850,7 +8850,7 @@ static void tgm_CreateIceActors(GM_CTX) {
     R(3) = sp + 168;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x80AB4364u, PSMTXConcat_801C0540);
+    BL(0x80AB4364u, hle_PSMTXConcat);
     R(3) = sp + 168;
     R(4) = sp + 40;
     BL(0x80AB4370u, hle_fn_8016F130);

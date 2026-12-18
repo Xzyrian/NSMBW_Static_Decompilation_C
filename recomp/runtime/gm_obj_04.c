@@ -778,7 +778,7 @@ static void dc_draw(GM_CTX) {
         R(3) = sp + 176;
         R(4) = sp + 128;
         R(5) = R(3);
-        BL(0x807E41D8u, PSMTXConcat_801C0540);
+        BL(0x807E41D8u, hle_PSMTXConcat);
     } else {
         LFS(2, R(31) + 76);
         R(3) = sp + 80;
@@ -788,7 +788,7 @@ static void dc_draw(GM_CTX) {
         R(3) = sp + 176;
         R(4) = sp + 80;
         R(5) = R(3);
-        BL(0x807E4200u, PSMTXConcat_801C0540);
+        BL(0x807E4200u, hle_PSMTXConcat);
     }
     LFS(2, sp + 220);
     NV_R(31, 0);

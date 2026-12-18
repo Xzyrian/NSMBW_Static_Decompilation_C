@@ -3932,7 +3932,7 @@ static void cbk_calcModel_99b0(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 80;
     R(5) = R(3);
-    BL(0x807D9C30u, PSMTXConcat_801C0540);
+    BL(0x807D9C30u, hle_PSMTXConcat);
     R(4) = R(29) + 484;
     R(0) = ld16(base, (R(29) + 484));
     R(5) = ld16(base, (R(4) + 4));

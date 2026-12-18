@@ -8990,7 +8990,7 @@ static void pb_executeState_DemoOutDokanRoll(GM_CTX) {
         R(3) = sp + 120;
         R(4) = sp + 72;
         R(5) = R(3);
-        BL(0x8005022Cu, PSMTXConcat_801C0540);
+        BL(0x8005022Cu, hle_PSMTXConcat);
         R(3) = sp + 120;
         R(4) = R(30) + AC_POS_X;
         BL(0x80050238u, hle_fn_8016F130);

@@ -1325,7 +1325,7 @@ static void bc_lift_draw(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 8;
     R(5) = R(3);
-    BL(0x8004480Cu, PSMTXConcat_801C0540);
+    BL(0x8004480Cu, hle_PSMTXConcat);
     R(3) = R(31) + 968;
     R(4) = R(31) + 124;
     BL(0x80044818u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -14612,7 +14612,7 @@ static void bc_8A090(GM_CTX) {
     R(3) = R(31);
     R(5) = R(31);
     R(4) = sp + 24;
-    BL(0x8008A200u, PSMTXConcat_801C0540);
+    BL(0x8008A200u, hle_PSMTXConcat);
 }
 /* 0x8008A230: (by use) the projection, viewport and scissor kept */
 static void bc_gxState_save(GM_CTX) {
