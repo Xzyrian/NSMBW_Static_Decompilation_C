@@ -46,6 +46,9 @@ def check_zig():
 
 def generate():
     """tools/gen.sh in Python: regenerate out/ when an input changed"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import prepare_game_code                                  # orig/ and linked/ from the extracted disc, once
+    if not prepare_game_code.prepare(say): fail('the game\'s code is not there yet (see above)')
     inputs = ['tools/recomp.py', 'runtime/hle_funcs.txt', 'orig/main.dol', 'linked/manifest.json', 'config/symbols.txt']
     for d in sorted(os.listdir(os.path.join(ROOT, 'linked'))):
         if d.endswith('NP.bin'): inputs.append('linked/' + d)
@@ -158,8 +161,9 @@ def deploy(exe):
     if not os.path.exists(os.path.join(GAME, 'nand', 'shared2', 'sys', 'SYSCONF')):     # console settings, once
         subprocess.run([sys.executable, 'tools/make_nand.py', '--out', os.path.join(GAME, 'nand')], check=True, cwd=ROOT)
     disc = os.path.join(GAME, 'disc')
-    ext = os.path.normpath(os.path.join(ROOT, '..', 'extracted'))
-    if not os.path.exists(os.path.join(disc, 'sys', 'main.dol')) and os.path.isdir(os.path.join(ext, 'sys')):
+    import prepare_game_code
+    ext = prepare_game_code.find_disc() or ''                 # (../extracted, or NSMBW_DISC_DIR)
+    if not os.path.exists(os.path.join(disc, 'sys', 'main.dol')) and ext and os.path.normpath(ext) != os.path.normpath(disc):
         say('    copying the extracted disc into game\\disc (one time)')
         for d in ['sys', 'files']: shutil.copytree(os.path.join(ext, d), os.path.join(disc, d), dirs_exist_ok=True)
 
