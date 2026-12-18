@@ -1536,7 +1536,9 @@ void ui_image(int tex, float x, float y, float w, float h, float u0, float v0, f
 /* register a 0xAARRGGBB image for ui_image; returns its id (0 on failure) */
 int ui_register_texture(const uint32_t *argb, int w, int h) {
     if (!gl_on || ui_ntex >= 8) return 0;              /* (software renderer: no GL; the menus aren't drawn there) */
-    GLuint t; glGenTextures(1, &t); gl_unit(15); glBindTexture(GL_TEXTURE_2D, t); bound_tex[15] = t;
+    GLuint t = 0; glGenTextures(1, &t);
+    if (!t) { rt_log("gl", "ui_register_texture: no texture made (no GL context on this thread?)"); return 0; }   /* (issue #2) */
+    gl_unit(15); glBindTexture(GL_TEXTURE_2D, t); bound_tex[15] = t;
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, argb);
     glGenerateMipmap(GL_TEXTURE_2D);                    /* text is drawn smaller than the 64px glyphs */
