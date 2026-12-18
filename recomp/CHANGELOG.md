@@ -25,7 +25,8 @@ without re-deriving it.
   console window), plat_launch_console, plat_env_set.
 - Verified: the check against a local repository in three cases (behind: offered a3da27c -> 91f64fb;
   up to date: none; a commit not on the branch: none); Linux and Windows (zig) compiles; the tower's
-  native run against the previous build. The full job goes to the user's PC.
+  native run against the previous build. The user's PC: job working-861a4f5 identical (all six runs
+  against the PowerPC code and the baselines); the merge before it, working-91f64fb, identical too.
 
 ---
 
