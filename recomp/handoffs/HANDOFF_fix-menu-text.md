@@ -78,7 +78,19 @@ frames from 1230.
   x86_64-windows-gnu (zig cc); no Windows-specific code touched.
 - `python3 tools/gm_check_frames.py`: nothing; `python3 tools/check_jumptables.py`: 0.
 - A/B on the user's PC: job `fix-menu-text-1` (ref fix/menu-text, runs qs/s1/d/goal/roy/tower,
-  mode native, baseline compare). Result: PENDING - paste `ab_queue/results/fix-menu-text-1.txt` here.
+  mode native, baseline compare) - identical everywhere:
+
+      A/B job fix-menu-text-1 - IDENTICAL
+      fix/menu-text at b7c2e91ae422, windows, 8.4 min
+        qs       native  32000 fields | vs baseline: 32000 fields, 0 differ
+        s1       native  20000 fields | vs baseline: 20000 fields, 0 differ
+        d        native  20000 fields | vs baseline: 20000 fields, 0 differ
+        goal     native  12000 fields | vs baseline: 12000 fields, 0 differ
+        roy      native  12000 fields | vs baseline: 12000 fields, 0 differ
+        tower    native   9000 fields | vs baseline: 9000 fields, 0 differ
+
+  (`working` was still 2cfa991 when this was recorded: nothing to merge. This commit changes only
+  this handoff.)
 
 ## CHANGELOG entry draft
 
@@ -94,7 +106,6 @@ frames from 1230.
 
 ## Open items
 
-- The A/B result (above).
 - A look on the user's Windows build (render thread on): the title list and Options should show
   letters at boot without anything else.
 - Not changed, noticed on the way: `ui_register_texture`'s limit of 8 textures is a bare number.
