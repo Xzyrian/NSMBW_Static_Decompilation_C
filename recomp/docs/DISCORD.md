@@ -29,8 +29,9 @@ Discord shows "Playing <name>" from a Discord *application*; the game needs its 
 1. https://discord.com/developers/applications > **New Application**, name it what the profile
    should say after "Playing" (e.g. `New Super Mario Bros. Wii`).
 2. Copy the **Application ID** (General Information) into `recomp/discord_app_id.txt` (just the
-   number) and build. The build puts it in the exe (`out/rt_version.h`, `GAME_DISCORD_ID`);
-   without the file, presence is off in that build and the log says so.
+   number; the file stays on your PC - .gitignore keeps it out of the repository), or set
+   `NSMBW_DISCORD_APP_ID`, and build. The build puts it in the exe (`out/rt_version.h`,
+   `GAME_DISCORD_ID`); without it, presence is off in that build and the log says so.
 3. **Rich Presence > Art Assets**: upload `logo` (at least 512x512) and the character pictures
    under the names above. New assets can take a few minutes to show up.
 

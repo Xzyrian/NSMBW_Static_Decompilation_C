@@ -19,6 +19,9 @@ recomp/.dbg/
 __pycache__/
 *.pyc
 
+# Local to the author's PC: the Discord application's ID (docs/DISCORD.md)
+recomp/discord_app_id.txt
+
 # Runtime files written by the game
 *.log
 nsmbw_log.txt
