@@ -6,6 +6,29 @@ without re-deriving it.
 
 ---
 
+## 2026-12-18 - Claude: updates come from GitHub again - pull and rebuild instead of downloading a build
+
+- The title's list offers **Update** (gold) when the branch the game was built from has a newer
+  commit on GitHub; the title screen says so above "Press 2 to Start". Choosing it asks once
+  (2: Yes, 1: No), then closes the game and starts build_windows.bat in a window of its own: it pulls
+  (fast-forward only, as before), rebuilds, and starts the game straight away (NSMBW_AFTER_UPDATE).
+  If the pull fails (local changes, offline) the update stops there and the game in ..\game is left
+  as it was.
+- runtime/rt_selfupdate.c: at start, on a thread of its own, git fetch of the build's branch, then
+  "newer" = origin/<branch> has this build's commit (rt_version) in its history and is past it. A
+  build of a commit GitHub doesn't have (local work, another branch) never offers an update. The
+  build writes the recomp folder's path into game\source.txt so the game knows where the code is.
+- Needs git on PATH and what any build needs (Python, the disc image in INSERT_ROM_HERE). Off with
+  settings.ini update_check = 0 (a per-PC setting, not sent online), RT_UPDATE=0, in deterministic
+  runs (so the A/B runner never sees it), and outside Windows, where it only logs what it found.
+- New in rt_plat_win.c / rt_plat_linux.c: plat_run_hidden (a command's output and exit code, no
+  console window), plat_launch_console, plat_env_set.
+- Verified: the check against a local repository in three cases (behind: offered a3da27c -> 91f64fb;
+  up to date: none; a commit not on the branch: none); Linux and Windows (zig) compiles; the tower's
+  native run against the previous build. The full job goes to the user's PC.
+
+---
+
 ## 2026-12-18 - Claude: feature/sdk-hot and fix/menu-text merged - the SDK's per-frame code native; menu text fixed (#2)
 
 - **feature/sdk-hot** (handoffs/HANDOFF_sdk-hot.md): the Wii SDK's per-frame code is native where it

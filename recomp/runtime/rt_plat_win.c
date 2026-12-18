@@ -877,6 +877,42 @@ int plat_gl_worker_bind(void *h) {
     PFN_wglMakeCurrent p_make = (PFN_wglMakeCurrent)GetProcAddress(gl_lib, "wglMakeCurrent");
     return p_make && p_make(g->dc, g->ctx);
 }
+/* running a program (rt_selfupdate.c): hidden, its output captured; or in a console window of its own */
+#define RUN_TIMEOUT_MS 120000                               /* (git fetch on a slow connection) */
+int plat_run_hidden(const char *cmdline, char *out, int n) {
+    if (n > 0) out[0] = 0;
+    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+    HANDLE rd = NULL, wr = NULL;
+    if (!CreatePipe(&rd, &wr, &sa, 0)) return -1;
+    SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
+    STARTUPINFOA si; PROCESS_INFORMATION pi; memset(&si, 0, sizeof si); si.cb = sizeof si; memset(&pi, 0, sizeof pi);
+    si.dwFlags = STARTF_USESTDHANDLES; si.hStdOutput = wr; si.hStdError = wr; si.hStdInput = NULL;
+    char *cmd = _strdup(cmdline);
+    BOOL ok = cmd && CreateProcessA(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi);
+    free(cmd); CloseHandle(wr);
+    if (!ok) { CloseHandle(rd); return -1; }
+    int got = 0; char tmp[512]; DWORD k;
+    while (ReadFile(rd, tmp, sizeof tmp, &k, NULL) && k) {           /* (ends when the program closes its output) */
+        for (DWORD i = 0; i < k && got < n - 1; i++) out[got++] = tmp[i];
+    }
+    if (n > 0) out[got < n ? got : n - 1] = 0;
+    CloseHandle(rd);
+    DWORD code = (DWORD)-1;
+    if (WaitForSingleObject(pi.hProcess, RUN_TIMEOUT_MS) == WAIT_OBJECT_0) GetExitCodeProcess(pi.hProcess, &code);
+    else TerminateProcess(pi.hProcess, 1);
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    return (int)code;
+}
+void plat_env_set(const char *name, const char *value) { SetEnvironmentVariableA(name, value); }
+int plat_launch_console(const char *cmdline, const char *dir) {
+    STARTUPINFOA si; PROCESS_INFORMATION pi; memset(&si, 0, sizeof si); si.cb = sizeof si; memset(&pi, 0, sizeof pi);
+    char *cmd = _strdup(cmdline);
+    BOOL ok = cmd && CreateProcessA(NULL, cmd, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, dir, &si, &pi);
+    free(cmd);
+    if (!ok) { rt_log("win", "could not start %s (%lu)", cmdline, GetLastError()); return -1; }
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    return 0;
+}
 typedef struct { void (*fn)(void *); void *arg; } thread_start_t;
 static DWORD WINAPI thread_tramp(LPVOID p) { thread_start_t t = *(thread_start_t *)p; free(p); t.fn(t.arg); return 0; }
 void plat_thread_start(void (*fn)(void *), void *arg) {     /* a background thread at low priority */

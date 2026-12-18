@@ -224,6 +224,7 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"volume_master", 100, "master volume, 0-100"},
     {"volume_music", 100, "music volume, 0-100"},
     {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices, and the retro characters' sounds)"},
+    {"update_check", 1, "1 = look for a newer version on GitHub at start (the title list then offers Update: pull and rebuild), 0 = never"},
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
     {"perf_log", 0, "1 = write where every frame's time goes to nsmbw_perf.csv, and what happened in the slow ones (over 20 ms) to nsmbw_perf_slow.txt (costs very little)"},
@@ -265,7 +266,7 @@ static char setting_keys[SETTINGS_MAX][64] RT_LOCAL; static int setting_vals[SET
 /* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
 static int setting_is_local(const char *k) {
     static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "discord_presence", "profile", "perf_log", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
+                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", "perf_log", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
     if (!strncmp(k, "key_", 4) || !strncmp(k, "pad_", 4)) return 1;   /* (what the keys and controller buttons do: rt_bind.c) */
     for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
     return 0;
@@ -1317,6 +1318,7 @@ int main(int argc, char **argv) {
     plat_init();
     for (int i = 0; i < settings_env_n; i++) rt_log("settings", "%s (from settings.ini)", settings_env_seen[i]);
     pads_start();
+    selfupdate_start();                            /* (a newer commit on GitHub? rt_selfupdate.c, in the background) */
     load_dol();
     if (disc_init()) rt_fatal("cannot open disc files in %s", g_disc);
     setup_low_memory();
