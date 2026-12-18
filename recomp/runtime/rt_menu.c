@@ -32,36 +32,63 @@ static int at_title(void) { return R16(G_NOW_SCENE) == SCENE_STAGE && R32(G_GAME
 static double now_s(void) { return rt_emu_ns() / 1e9; }
 
 /* ================================================================== the game's font
- * nw4r::ut::ResFont (pointer at TextBox+0xE4): +0x14 = FINF (font info, pointers relocated). */
+ * nw4r::ut::ResFont: FINF (the font's info) and in it TGLP (the glyph sheets), pointers relocated
+ * once the font has loaded.
+ *
+ * The atlas is built on the thread that draws the menus (menu_draw: the render thread with
+ * rt_gxthread.c, which holds the GL context) - never on the game thread, where the GL calls of
+ * ui_register_texture do nothing (issue #2: the text was drawn as black blocks, sampled from a
+ * texture that was never made). It is built from the font object "Press 2 to Start" uses, as
+ * soon as that font has loaded - by itself: no update screen (4beee77) or title layout needed. */
+#define G_FONT_PRESS        0x80358848u           /* the font object the title's "Press 2 to Start" uses (its text box's font) */
+#define TEXTBOX_FONT        0xE4u                 /* nw4r::lyt::TextBox: its font (logged: G_FONT_PRESS on this disc) */
+#define RESFONT_FINF        0x14u                 /* ResFont: FINF pointer */
+#define FINF_DEF_LEFT       0x4u                  /* FINF: default glyph widths (left, glyph, advance) */
+#define FINF_DEF_GLYPH      0x5u
+#define FINF_DEF_CHAR       0x6u
+#define FINF_TGLP           0x8u                  /* FINF: the glyph sheets (TGLP) */
+#define FINF_CWDH           0xCu                  /* FINF: the widths (CWDH list) */
+#define FINF_CMAP           0x10u                 /* FINF: the character map (CMAP list) */
+#define FINF_HEIGHT         0x14u
+#define TGLP_CELL_W         0x0u
+#define TGLP_CELL_H         0x1u
+#define TGLP_SHEET_SIZE     0x4u
+#define TGLP_NSHEETS        0x8u
+#define TGLP_FORMAT         0xAu
+#define TGLP_FORMAT_MASK    0x7FFFu               /* (the top bit: the sheets are compressed - not on this disc) */
+#define TGLP_ROW            0xCu                  /* cells per sheet row */
+#define TGLP_LINE           0xEu                  /* cell rows per sheet */
+#define TGLP_SHEET_W        0x10u
+#define TGLP_SHEET_H        0x12u
+#define TGLP_IMAGE          0x14u
+#define FONT_MAX_SHEETS     64                    /* sanity limits of the glyph info */
+#define FONT_MAX_SHEET_DIM  1024
+#define FONT_ATLAS_MAX_W    8192                  /* the sheets side by side, wrapping at this width */
+#define FONT_TRIES          3                     /* builds attempted from a loaded font before giving up */
 static struct {
     int ok, tex;
     int cell_w, cell_h, row, line, sheet_w, sheet_h, nsheets, height;
     int def_left, def_glyph, def_char;
     uint32_t widths, cmap;
     float atlas_w, atlas_h; int per_row;
-} gf RT_LOCAL;                                    /* (its texture is the renderer's) */
+} gf RT_LOCAL;                                    /* (its texture is the renderer's: built and read on the drawing thread only) */
 static int valid_ptr(uint32_t p) { return (p >= 0x80000000u && p < 0x81900000u) || (p >= 0x90000000u && p < 0x94000000u); }
-static void font_load_obj(uint32_t font);
-static void font_load(uint32_t textbox) {
-    static int tries RT_LOCAL; if (tries++ > 3) return;
-    font_load_obj(R32(textbox + 0xE4));
-}
 static void font_load_obj(uint32_t font) {
-    uint32_t finf = valid_ptr(font) ? R32(font + 0x14) : 0, tglp = valid_ptr(finf) ? R32(finf + 8) : 0;
+    uint32_t finf = valid_ptr(font) ? R32(font + RESFONT_FINF) : 0, tglp = valid_ptr(finf) ? R32(finf + FINF_TGLP) : 0;
     rt_log("menu", "font object %08X FINF %08X TGLP %08X", font, finf, tglp);
     if (!valid_ptr(tglp)) return;
-    gf.def_left = (int8_t)R8(finf + 4); gf.def_glyph = R8(finf + 5); gf.def_char = (int8_t)R8(finf + 6);
-    gf.widths = R32(finf + 0xC); gf.cmap = R32(finf + 0x10); gf.height = R8(finf + 0x14);
-    gf.cell_w = R8(tglp); gf.cell_h = R8(tglp + 1);
-    uint32_t sheet_size = R32(tglp + 4);
-    gf.nsheets = R16(tglp + 8); int fmt = R16(tglp + 0xA) & 0x7FFF;
-    gf.row = R16(tglp + 0xC); gf.line = R16(tglp + 0xE); gf.sheet_w = R16(tglp + 0x10); gf.sheet_h = R16(tglp + 0x12);
-    uint32_t img = R32(tglp + 0x14);
+    gf.def_left = (int8_t)R8(finf + FINF_DEF_LEFT); gf.def_glyph = R8(finf + FINF_DEF_GLYPH); gf.def_char = (int8_t)R8(finf + FINF_DEF_CHAR);
+    gf.widths = R32(finf + FINF_CWDH); gf.cmap = R32(finf + FINF_CMAP); gf.height = R8(finf + FINF_HEIGHT);
+    gf.cell_w = R8(tglp + TGLP_CELL_W); gf.cell_h = R8(tglp + TGLP_CELL_H);
+    uint32_t sheet_size = R32(tglp + TGLP_SHEET_SIZE);
+    gf.nsheets = R16(tglp + TGLP_NSHEETS); int fmt = R16(tglp + TGLP_FORMAT) & TGLP_FORMAT_MASK;
+    gf.row = R16(tglp + TGLP_ROW); gf.line = R16(tglp + TGLP_LINE); gf.sheet_w = R16(tglp + TGLP_SHEET_W); gf.sheet_h = R16(tglp + TGLP_SHEET_H);
+    uint32_t img = R32(tglp + TGLP_IMAGE);
     if (!gf.height) gf.height = gf.cell_h;
-    if (!valid_ptr(img) || gf.nsheets < 1 || gf.nsheets > 64 || gf.sheet_w > 1024 || gf.sheet_h > 1024 || !gf.row || !gf.line) {
+    if (!valid_ptr(img) || gf.nsheets < 1 || gf.nsheets > FONT_MAX_SHEETS || gf.sheet_w > FONT_MAX_SHEET_DIM || gf.sheet_h > FONT_MAX_SHEET_DIM || !gf.row || !gf.line) {
         rt_log("menu", "font: unexpected glyph info (img %08X sheets %d %dx%d row %d line %d)", img, gf.nsheets, gf.sheet_w, gf.sheet_h, gf.row, gf.line); return; }
-    /* sheets side by side (wrapping at 8192 pixels) in one atlas */
-    gf.per_row = 8192 / gf.sheet_w; if (gf.per_row < 1) gf.per_row = 1; if (gf.per_row > gf.nsheets) gf.per_row = gf.nsheets;
+    /* sheets side by side (wrapping at FONT_ATLAS_MAX_W pixels) in one atlas */
+    gf.per_row = FONT_ATLAS_MAX_W / gf.sheet_w; if (gf.per_row < 1) gf.per_row = 1; if (gf.per_row > gf.nsheets) gf.per_row = gf.nsheets;
     int rows = (gf.nsheets + gf.per_row - 1) / gf.per_row, aw = gf.per_row * gf.sheet_w, ah = rows * gf.sheet_h;
     uint32_t *atlas = calloc((size_t)aw * ah, 4);
     for (int i = 0; i < gf.nsheets; i++) {
@@ -75,7 +102,16 @@ static void font_load_obj(uint32_t font) {
     free(atlas);
     gf.atlas_w = (float)aw; gf.atlas_h = (float)ah;
     gf.ok = gf.tex != 0;
-    rt_log("menu", "game font: %d sheets %dx%d (format %d), cells %dx%d, height %d", gf.nsheets, gf.sheet_w, gf.sheet_h, fmt, gf.cell_w, gf.cell_h, gf.height);
+    rt_log("menu", "game font: %d sheets %dx%d (format %d), cells %dx%d, height %d%s", gf.nsheets, gf.sheet_w, gf.sheet_h, fmt, gf.cell_w, gf.cell_h, gf.height,
+           gf.ok ? "" : " - no texture (the menus use the built-in font)");
+}
+/* the atlas, once the font has loaded (from menu_draw, every frame until it is built) */
+static void font_ensure(void) {
+    static int tries RT_LOCAL;
+    if (gf.ok || tries >= FONT_TRIES) return;
+    uint32_t finf = R32(G_FONT_PRESS + RESFONT_FINF);
+    if (!valid_ptr(finf) || !valid_ptr(R32(finf + FINF_TGLP))) return;   /* (not loaded yet) */
+    tries++; font_load_obj(G_FONT_PRESS);
 }
 static int glyph_index(uint32_t code) {
     uint32_t m = gf.cmap;
@@ -411,8 +447,7 @@ void menu_layout_hook(uint32_t layout, uint32_t root) {
         title_seen_frame = g_frames_presented;
         uint8_t a = lyt_get_alpha(press_pane);
         press_ready = (R8(press_pane + 0xBB) & 1) && a >= 128;
-        if (!gf.ok && press_ready) font_load(press_pane);
-        { static int once; if (!once++) rt_log("menu", "title layout: press %08X (alpha %u flags %02X)", press_pane, a, R8(press_pane + 0xBB)); }
+        { static int once; if (!once++) rt_log("menu", "title layout: press %08X (alpha %u flags %02X, font %08X)", press_pane, a, R8(press_pane + 0xBB), R32(press_pane + TEXTBOX_FONT)); }
         /* where "Press 2" is, in our 640x480 space (layout: 608x456, origin centre, y up) */
         float gx, gy, fs; uint32_t u;
         u = R32(press_pane + 0x90); memcpy(&gx, &u, 4); u = R32(press_pane + 0xA0); memcpy(&gy, &u, 4);
@@ -1258,6 +1293,7 @@ static void online_start_draw(void) {
     gtext(x + 16, y + 62, 18, hint, net_online_starting() ? GREY : WHITE);
 }
 void menu_draw(void) {
+    font_ensure();                                   /* (here: the thread with the GL context) */
     void discord_frame(void); discord_frame();       /* rt_discord.c: Discord rich presence */
     if (online_overlay()) online_start_draw();
     {   const char *nt = net_notice();                  /* an online game just ended: why */
