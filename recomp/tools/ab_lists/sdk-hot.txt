@@ -1,9 +1,0 @@
-# feature/sdk-hot's register-exact SDK / C library natives (rt_sdk_*.c): the strict A/B list for this row's own check (tools/ab_local, "list": "file:tools/ab_lists/sdk-hot.txt")
-DCInvalidateRange
-DCZeroRange
-memcpy
-fn_802E8620
-fn_801A5C10
-PSMTXCopy
-PSMTXConcat
-fn_801C0610

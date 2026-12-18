@@ -45,7 +45,7 @@ converted).
 | Lights | `1000` | `0100` | `0010` | `0001` |
 
 (Until 2026-12-01 the 8-player mod had players 5-8 too, on two neighbouring lights; it was
-removed - docs/STOCK.md.)
+removed.)
 
 ## How it works
 
