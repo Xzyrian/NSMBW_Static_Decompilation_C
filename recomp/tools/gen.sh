@@ -3,6 +3,7 @@
 # since the last run.
 set -e
 cd "$(dirname "$0")/.."
+python3 tools/prepare_game_code.py   # orig/ and linked/ from the extracted disc, once
 mkdir -p out
 stamp=$(cat tools/recomp.py runtime/hle_funcs.txt orig/main.dol linked/manifest.json linked/*NP.bin \
         config/symbols.txt config/d_*NP/symbols.txt 2>/dev/null | md5sum | cut -c1-32)
