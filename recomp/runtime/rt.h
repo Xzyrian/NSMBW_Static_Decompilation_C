@@ -127,10 +127,19 @@ void plat_quit(const char *why);                        /* close the game: the W
 int plat_run_hidden(const char *cmdline, char *out, int n);   /* run a program hidden, its output in out: the exit code, -1 = didn't run (Windows) */
 int plat_launch_console(const char *cmdline, const char *dir); /* start a program in a console window of its own (Windows); 0 = started */
 void plat_env_set(const char *name, const char *value);       /* for the programs the game starts */
-/* the update from GitHub (rt_selfupdate.c) */
-void selfupdate_start(void);                                   /* at start: look for a newer commit in the background */
-int selfupdate_available(const char **from, const char **to);  /* 1 = a newer commit is on GitHub (from = this build, to = it) */
-void selfupdate_run(void);                                     /* close the game; build_windows.bat pulls, rebuilds, starts it again */
+/* updates from GitHub (rt_update.c): the update screen at start; Yes = pull and rebuild */
+void update_begin(void);                   /* at start: look for a newer commit in the background */
+int  update_boot_hold(void);               /* the boot waits on the update screen (title not started yet) */
+enum { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_NO_SERVER, UPD_DOWNLOADING, UPD_INSTALLING, UPD_RESTART, UPD_FAILED, UPD_SKIPPED, UPD_OFF,
+       UPD_ASK,          /* a newer commit: the player chooses Yes (the game closes and rebuilds) or No (play this one) */
+       UPD_DECLINED,     /* the player said No to this commit before: shown a moment (2 updates after all) */
+       UPD_REFUSED };    /* No, just now: on to the title */
+int  update_status(char *msg, int cap, int64_t *got, int64_t *total, double *bytes_per_s, char *new_version, int vcap);   /* (total: the new commits) */
+void update_skip(void);
+void update_answer(int yes);               /* UPD_ASK: Yes / No; UPD_DECLINED: yes = update after all */
+const char *update_notes(void);            /* the new commits' titles, '\n' between them ("" if none) */
+int  update_screen_active(void);           /* the boot is waiting on the update screen */
+void update_screen_times(double *t0, double *t_end);   /* (wall-clock seconds: shown, finished) */
 void plat_present(const uint32_t *rgba, int w, int h);   /* show a frame */
 int  plat_gl_present_begin(int *x, int *y, int *w, int *h, int *cw, int *ch);   /* GL window present: picture rect + client size */
 void plat_gl_present_end(void);                          /* swap buffers, FPS counter, events */

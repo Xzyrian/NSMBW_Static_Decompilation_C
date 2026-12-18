@@ -877,7 +877,7 @@ int plat_gl_worker_bind(void *h) {
     PFN_wglMakeCurrent p_make = (PFN_wglMakeCurrent)GetProcAddress(gl_lib, "wglMakeCurrent");
     return p_make && p_make(g->dc, g->ctx);
 }
-/* running a program (rt_selfupdate.c): hidden, its output captured; or in a console window of its own */
+/* running a program (rt_update.c): hidden, its output captured; or in a console window of its own */
 #define RUN_TIMEOUT_MS 120000                               /* (git fetch on a slow connection) */
 int plat_run_hidden(const char *cmdline, char *out, int n) {
     if (n > 0) out[0] = 0;

@@ -9,8 +9,8 @@ rem  1. Updates the code from GitHub (git pull, fast-forward only: local changes
 rem     overwritten - if it can't update, it says so and builds what is here).
 rem  2. Builds.
 rem  3. Offers to start the game (starts it by itself after 10 seconds). Started by the game's
-rem     Update (the title list, when GitHub has a newer commit: runtime\rt_selfupdate.c), it
-rem     starts the game straight away.
+rem     update screen (Yes, when GitHub has a newer commit: runtime\rt_update.c), it starts the
+rem     game straight away.
 
 rem cmd reads a .bat while running it, so one that git pull rewrites mid-run goes wrong:
 rem run a copy from %TEMP% instead, in this folder.

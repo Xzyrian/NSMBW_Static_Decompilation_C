@@ -5,7 +5,7 @@ hands holding the remote. When player 1 plays on the keyboard (`remotes_slot_key
 screen comes first as it is. Pressing 2 doesn't go on to the title yet; the same screen changes
 over 0.3 s to two hands holding a keyboard sideways under a red "no" sign, with **"Do not hold
 your keyboard sideways."** in the game's own font. 2 (or A) again goes on to
-the title. **Both presses click:** the console's screen plays `SE_SYS_BUTTON_SKIP` (133) for its
+the title - or first to the update screen (below). **Both presses click:** the console's screen plays `SE_SYS_BUTTON_SKIP` (133) for its
 2 (the boot's own code, fn_1_380 - `RT_SELOG=1` logs it), and the keyboard screen's 2 plays the same
 sound (`boot_kb_hold`, from the boot's title request, which has a guest context; then 0.25 s so
 it is heard before the boot fades out). Two presses stay: the keyboard screen is its own screen
@@ -18,6 +18,18 @@ title (`DoSceneChange`, scene 6, every frame until it goes through). `boot_kb_ho
 request while the keyboard screen is up. The boot's fade
 to black comes with the scene change, so the layout stays up. It is skipped in deterministic test
 runs (`RT_DETERMINISTIC`) unless `RT_BOOT_KEYBOARD=1`.
+
+## The update screen
+
+When the game was built from a git checkout (`build_windows.bat`), the same panel becomes the
+update screen before the title (`update_boot_hold()` holds the title request in the same way):
+"Checking for updates", then "You have the latest version" for a moment, or "Update to
+<commit>?" with the new commits' titles in a scrolling window (Up / Down) and Yes / No. Yes
+closes the game; `build_windows.bat` opens in a window of its own, pulls the code, rebuilds and
+starts the game again. No goes on to the title and isn't asked again until there is a newer
+commit (`update_declined.txt` in the game folder). Code: `runtime/rt_update.c` (git, the states)
+and `rt_menu.c` (`update_screen`: the drawing). Off with `update_check = 0`, `RT_UPDATE=0`, in
+deterministic runs and in a build from a downloaded zip. `RT_UPDATE_FADE=3` slows its fade.
 
 ## The layout (`RT_LYTDUMP=1`)
 
