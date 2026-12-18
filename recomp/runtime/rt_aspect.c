@@ -6,10 +6,10 @@
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 extern uint64_t g_frames_presented;
 
-/* 4:3 mode: settings.ini aspect_4_3 = 1 (default), RT_AR43 overrides */
+/* 4:3 mode: settings.ini aspect_4_3 = 1 (default 0: 16:9), RT_AR43 overrides */
 static int ar43(void) {
     static int m = -1;
-    if (m < 0) { const char *e = getenv("RT_AR43"); m = e ? atoi(e) : rt_setting("aspect_4_3", 1); if (m) m = 2; }
+    if (m < 0) { const char *e = getenv("RT_AR43"); m = e ? atoi(e) : rt_setting("aspect_4_3", 0); if (m) m = 2; }
     return m;
 }
 /* 16:9 mode: the game is told the console is set to 16:9 (SYSCONF IPL.AR), so it renders its
