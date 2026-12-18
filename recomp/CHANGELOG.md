@@ -6,6 +6,29 @@ without re-deriving it.
 
 ---
 
+## 2026-12-18 - Claude: feature/sdk-hot and fix/menu-text merged - the SDK's per-frame code native; menu text fixed (#2)
+
+- **feature/sdk-hot** (handoffs/HANDOFF_sdk-hot.md): the Wii SDK's per-frame code is native where it
+  costs time. The sound effects' reverb and delay, matrix multiplication and copies, memory copies,
+  square roots and cache flushes run as PC code with results identical to the Wii's: about 60 us less
+  CPU time a frame (5 % of the game thread in a Linux test). An interrupt keeps 0.8 KB of registers
+  instead of 4.8, so online rollback states are 3 MB smaller in memory. RT_SDK_ORIG=1 brings the
+  original reverb and delay back for comparison. Save states of earlier builds do not load. Coverage:
+  958 of 2,669 SDK / C library functions are ever entered in the test runs (handoffs/sdk-hot_coverage.txt).
+  The user's PC: job sdk-hot-1 identical (native against the baselines on all six; goal, roy and
+  tower also against the PowerPC code with its 8 natives as the original's).
+- **fix/menu-text** (handoffs/HANDOFF_fix-menu-text.md): the title menus' text is letters again, not
+  black blocks (fixes #2). rt_menu.c built the game-font atlas for its own menus from the title's
+  layout - on the game thread, where the OpenGL calls do nothing when the graphics run on a render
+  thread of their own, so the menus sampled a texture that was never made. It went unnoticed while
+  the update screen (removed on 2026-12-17) built the atlas first, on the render thread. The atlas is
+  now built where the menus are drawn, from the "Press 2 to Start" font as soon as it has loaded, and
+  ui_register_texture reports failure when no texture was made. The user's PC: job fix-menu-text-1
+  identical.
+- Merged without conflicts; the prologue table needed no change. On the merged tree the tower's native run is identical to the previous build's over 9,000 fields; the full job goes to the user's PC.
+
+---
+
 ## 2026-12-17 - Claude: feature/perf merged - steadier, cheaper frames
 
 - **feature/perf** (HANDOFF_perf.md), as drafted:

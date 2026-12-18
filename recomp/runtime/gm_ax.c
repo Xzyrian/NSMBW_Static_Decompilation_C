@@ -21,9 +21,13 @@
  * (all of guest memory, every frame: identical to the recompiled code's over 17,081 frames).
  * Not with RT_GM_VERIFY: the effect's delay lines (about 20 heap buffers it reaches through its
  * struct) would have to be among the ranges it puts back between the two runs, and they can be
- * bigger than its buffer. Regenerate it rather than edit it.
+ * bigger than its buffer. Regenerate it rather than edit it - but for one line, marked "ahead":
+ * before the sample loop (L_801A3940), sdk_reverb_ahead (rt_sdk_axfx.c) does all samples but the
+ * last a block at a time, with the same results; this code does the last one, and all of them
+ * when it can't (RT_SDK_ORIG=1). Put the line back after regenerating.
  * USA rev 2 main.dol addresses. */
 #include "gm.h"
+#include "rt_sdk.h"
 
 void hle_fn_801A3880(ppc_context *ctx, uint8_t *base) {
     uint32_t r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r25, r26, r27, r28, r29, r30, r31;
@@ -84,6 +88,7 @@ L_801A3900:;
     f6_1.d = p6 = frsp(f2_1.d * f0_2.d);
     { uint32_t ea_ = (uint32_t)(r2 + -20784); f0_0.u = ld64(base, ea_); }
     r0 = r0 | 0x0u;
+    { uint32_t *out[3] = {&r3, &r5, &r6}; r31 = sdk_reverb_ahead(ctx, r4, r1, r2, out); }   /* ahead */
 L_801A3940:;
     r9 = r4 |r4;
     r10 = r4 |r4;

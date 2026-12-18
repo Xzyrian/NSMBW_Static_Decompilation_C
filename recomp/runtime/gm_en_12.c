@@ -6444,7 +6444,7 @@ static void mhc_f0E10(GM_CTX) {
         R(3) = sp + 120;
         R(4) = sp + 72;
         R(5) = R(3);
-        BL(0x80A60F04u, PSMTXConcat_801C0540);
+        BL(0x80A60F04u, hle_PSMTXConcat);
         R(3) = sp + 120;
         R(4) = sp + 60;
         BL(0x80A60F10u, hle_fn_8016F130);
@@ -6647,7 +6647,7 @@ static void mhc_f1180(GM_CTX) {
             R(3) = sp + 184;
             R(4) = sp + 136;
             R(5) = R(3);
-            BL(0x80A61264u, PSMTXConcat_801C0540);
+            BL(0x80A61264u, hle_PSMTXConcat);
         } else {
             LFS(1, MHC_RO_2DCC);
             R(3) = sp + 88;
@@ -6660,7 +6660,7 @@ static void mhc_f1180(GM_CTX) {
             R(3) = sp + 184;
             R(4) = sp + 88;
             R(5) = R(3);
-            BL(0x80A61298u, PSMTXConcat_801C0540);
+            BL(0x80A61298u, hle_PSMTXConcat);
         }
         R(3) = sp + 184;
         R(4) = sp + 72;
@@ -9610,7 +9610,7 @@ static void mck_f4600(GM_CTX) {
     R(3) = R(29) + 124;
     R(4) = sp + 112;
     R(5) = R(3);
-    BL(0x80A6471Cu, PSMTXConcat_801C0540);
+    BL(0x80A6471Cu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 16);
     R(3) = R(29) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -9633,7 +9633,7 @@ static void mck_f4600(GM_CTX) {
     R(3) = R(29) + 124;
     R(4) = sp + 64;
     R(5) = R(3);
-    BL(0x80A64778u, PSMTXConcat_801C0540);
+    BL(0x80A64778u, hle_PSMTXConcat);
     R(3) = R(29) + 1352;
     R(4) = R(29) + 124;
     BL(0x80A64784u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -12749,7 +12749,7 @@ static void met_f7DE0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
-    BL(0x80A67E74u, PSMTXConcat_801C0540);
+    BL(0x80A67E74u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 16);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -12763,7 +12763,7 @@ static void met_f7DE0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x80A67EACu, PSMTXConcat_801C0540);
+    BL(0x80A67EACu, hle_PSMTXConcat);
     R(3) = R(30) + 2044;
     R(4) = R(30) + 124;
     BL(0x80A67EB8u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);

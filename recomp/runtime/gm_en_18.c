@@ -2229,7 +2229,7 @@ static void wpk_fD540(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80ABD5ECu, PSMTXConcat_801C0540);
+    BL(0x80ABD5ECu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 20);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 12, R(0));
@@ -2243,7 +2243,7 @@ static void wpk_fD540(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80ABD624u, PSMTXConcat_801C0540);
+    BL(0x80ABD624u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 24);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -4444,7 +4444,7 @@ static void ww_fFD70(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80ABFE14u, PSMTXConcat_801C0540);
+    BL(0x80ABFE14u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -4463,7 +4463,7 @@ static void ww_fFD70(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80ABFE60u, PSMTXConcat_801C0540);
+    BL(0x80ABFE60u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 24);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -9605,7 +9605,7 @@ static void wtp_f5D80(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
-    BL(0x80AC5E2Cu, PSMTXConcat_801C0540);
+    BL(0x80AC5E2Cu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 20);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 12, R(0));
@@ -9619,7 +9619,7 @@ static void wtp_f5D80(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x80AC5E64u, PSMTXConcat_801C0540);
+    BL(0x80AC5E64u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 24);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));

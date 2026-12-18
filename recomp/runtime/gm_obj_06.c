@@ -581,7 +581,7 @@ static void hr_calcModel_dc50(GM_CTX) {
     R(3) = sp + 96;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x807FDD94u, PSMTXConcat_801C0540);
+    BL(0x807FDD94u, hle_PSMTXConcat);
     R(3) = R(28) + 116;
     R(4) = sp + 96;
     BL(0x807FDDA0u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -636,7 +636,7 @@ static void hr_fde60(GM_CTX) {
         NV_R(31, (int16_t)R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(5) + 0);
-            BL(0x807FDEA0u, PSMTXCopy_801C0500);
+            BL(0x807FDEA0u, hle_PSMTXCopy);
         }
         R(0) = R(31) + 16384;
         st16(base, sp + 8, R(0));
@@ -645,7 +645,7 @@ static void hr_fde60(GM_CTX) {
         BL(0x807FDEB4u, hle_applyRotationZ__4mMtxFPs);
         R(4) = gm_u32(R(30) + 0);
         R(3) = sp + 16;
-        BL(0x807FDEC0u, PSMTXCopy_801C0500);
+        BL(0x807FDEC0u, hle_PSMTXCopy);
     }
 }
 
@@ -5956,7 +5956,7 @@ static void ik_draw(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x8080434Cu, PSMTXConcat_801C0540);
+    BL(0x8080434Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -12551,7 +12551,7 @@ static void jcc_calcModel_b820(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 72;
     R(5) = R(3);
-    BL(0x8080B888u, PSMTXConcat_801C0540);
+    BL(0x8080B888u, hle_PSMTXConcat);
     R(0) = ld16(base, (R(30) + AC_ANGLE_Z));
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -12566,7 +12566,7 @@ static void jcc_calcModel_b820(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 24;
     R(5) = R(3);
-    BL(0x8080B8C4u, PSMTXConcat_801C0540);
+    BL(0x8080B8C4u, hle_PSMTXConcat);
     R(0) = ld16(base, (R(30) + AC_ANGLE_Y));
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));

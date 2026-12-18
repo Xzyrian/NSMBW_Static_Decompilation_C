@@ -4541,7 +4541,7 @@ static void ik_slack(GM_CTX) {
     FS(2, F(0) * F(28));
     FS(3, F(0) * F(26));
     BL(0x800B97B4u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 256; R(4) = sp + 208; R(5) = R(3); BL(0x800B97C4u, PSMTXConcat_801C0540);
+    R(3) = sp + 256; R(4) = sp + 208; R(5) = R(3); BL(0x800B97C4u, hle_PSMTXConcat);
     R(3) = sp + 256; R(4) = sp + 72; BL(0x800B97D0u, hle_fn_8016F130);
     LFS(0, sp + 104);
     NV_R(29, 0);
@@ -4597,7 +4597,7 @@ static void ik_slack(GM_CTX) {
                 FS(2, F(0) * F(25));
                 FS(3, F(0) * F(26));
                 BL(0x800B98DCu, PSMTXTrans_801C0BD0);
-                R(3) = sp + 256; R(4) = sp + 160; R(5) = R(3); BL(0x800B98ECu, PSMTXConcat_801C0540);
+                R(3) = sp + 256; R(4) = sp + 160; R(5) = R(3); BL(0x800B98ECu, hle_PSMTXConcat);
                 R(3) = sp + 256; R(4) = sp + 72; BL(0x800B98F8u, hle_fn_8016F130);
                 LFS(1, sp + 68);
                 R(3) = sp + 256;
@@ -4621,7 +4621,7 @@ static void ik_slack(GM_CTX) {
                 R(3) = sp + 112;
                 FMR(2, 1);
                 BL(0x800B9958u, PSMTXTrans_801C0BD0);
-                R(3) = sp + 256; R(4) = sp + 112; R(5) = R(3); BL(0x800B9968u, PSMTXConcat_801C0540);
+                R(3) = sp + 256; R(4) = sp + 112; R(5) = R(3); BL(0x800B9968u, hle_PSMTXConcat);
                 R(3) = sp + 256; R(4) = sp + 72; BL(0x800B9974u, hle_fn_8016F130);
                 NV_R(29, 1);
             }
@@ -5746,7 +5746,7 @@ static void wk_slack(GM_CTX) {
     FS(2, F(0) * F(28));
     FS(3, F(0) * F(26));
     BL(0x800E9258u, PSMTXTrans_801C0BD0);
-    R(3) = sp + 264; R(4) = sp + 216; R(5) = R(3); BL(0x800E9268u, PSMTXConcat_801C0540);
+    R(3) = sp + 264; R(4) = sp + 216; R(5) = R(3); BL(0x800E9268u, hle_PSMTXConcat);
     R(3) = sp + 264; R(4) = sp + 84; BL(0x800E9274u, hle_fn_8016F130);
     LFS(0, sp + 116);
     NV_R(28, 0);
@@ -5804,7 +5804,7 @@ static void wk_slack(GM_CTX) {
                 FS(2, F(0) * F(25));
                 FS(3, F(0) * F(26));
                 BL(0x800E938Cu, PSMTXTrans_801C0BD0);
-                R(3) = sp + 264; R(4) = sp + 168; R(5) = R(3); BL(0x800E939Cu, PSMTXConcat_801C0540);
+                R(3) = sp + 264; R(4) = sp + 168; R(5) = R(3); BL(0x800E939Cu, hle_PSMTXConcat);
                 R(3) = sp + 264; R(4) = sp + 84; BL(0x800E93A8u, hle_fn_8016F130);
                 LFS(1, sp + 80);
                 R(3) = sp + 264;
@@ -5828,7 +5828,7 @@ static void wk_slack(GM_CTX) {
                 R(3) = sp + 120;
                 FMR(2, 1);
                 BL(0x800E9408u, PSMTXTrans_801C0BD0);
-                R(3) = sp + 264; R(4) = sp + 120; R(5) = R(3); BL(0x800E9418u, PSMTXConcat_801C0540);
+                R(3) = sp + 264; R(4) = sp + 120; R(5) = R(3); BL(0x800E9418u, hle_PSMTXConcat);
                 R(3) = sp + 264; R(4) = sp + 84; BL(0x800E9424u, hle_fn_8016F130);
                 NV_R(28, 1);
             }

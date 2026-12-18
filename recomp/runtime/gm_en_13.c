@@ -2789,7 +2789,7 @@ static void mm_fBC50(GM_CTX) {
     R(3) = sp + 56;
     R(4) = sp + 8;
     R(5) = R(3);
-    BL(0x80A6BCA8u, PSMTXConcat_801C0540);
+    BL(0x80A6BCA8u, hle_PSMTXConcat);
     R(3) = sp + 56;
     R(4) = R(31) + 1528;
     BL(0x80A6BCB4u, hle_fn_8016F130);
@@ -5263,7 +5263,7 @@ static void ms_draw(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
-    BL(0x80A6E83Cu, PSMTXConcat_801C0540);
+    BL(0x80A6E83Cu, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 16);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -5277,7 +5277,7 @@ static void ms_draw(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
-    BL(0x80A6E874u, PSMTXConcat_801C0540);
+    BL(0x80A6E874u, hle_PSMTXConcat);
     R(3) = R(30) + 1352;
     R(4) = R(30) + 124;
     BL(0x80A6E880u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -10689,7 +10689,7 @@ static void nk_headNodeCallback(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(31) + 0);
-            BL(0x80A749D0u, PSMTXCopy_801C0500);
+            BL(0x80A749D0u, hle_PSMTXCopy);
         }
         R(5) = gm_u32(R(30) + 4);
         R(3) = sp + 16;
@@ -10699,7 +10699,7 @@ static void nk_headNodeCallback(GM_CTX) {
         BL(0x80A749E8u, hle_applyRotationX__4mMtxFPs);
         R(4) = gm_u32(R(31) + 0);
         R(3) = sp + 16;
-        BL(0x80A749F4u, PSMTXCopy_801C0500);
+        BL(0x80A749F4u, hle_PSMTXCopy);
     }
 }
 

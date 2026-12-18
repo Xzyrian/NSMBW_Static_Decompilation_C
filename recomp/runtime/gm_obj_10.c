@@ -4007,7 +4007,7 @@ static void lro_42c30(GM_CTX) {
             CR0(ctx, R(4));
             if (!CR_BIT(ctx, 2)) {
                 R(3) = gm_u32(R(5) + 0);
-                BL(0x80842C7Cu, PSMTXCopy_801C0500);
+                BL(0x80842C7Cu, hle_PSMTXCopy);
             }
             R(3) = 0x80940000u;
             LFS(2, R(31) + 44);
@@ -4018,7 +4018,7 @@ static void lro_42c30(GM_CTX) {
             R(3) = sp + 64;
             R(4) = sp + 16;
             R(5) = R(3);
-            BL(0x80842CA4u, PSMTXConcat_801C0540);
+            BL(0x80842CA4u, hle_PSMTXConcat);
             R(0) = (int16_t)ld16(base, (R(31) + 26));
             R(3) = sp + 64;
             st16(base, sp + 12, R(0));
@@ -4031,7 +4031,7 @@ static void lro_42c30(GM_CTX) {
             BL(0x80842CCCu, hle_applyRotationZ__4mMtxFPs);
             R(4) = gm_u32(R(30) + 0);
             R(3) = sp + 64;
-            BL(0x80842CD8u, PSMTXCopy_801C0500);
+            BL(0x80842CD8u, hle_PSMTXCopy);
         } else {
             R(6) = R(6) + 1;
             NV_R(31, R(31) + 88);

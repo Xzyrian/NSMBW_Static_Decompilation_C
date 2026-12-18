@@ -10460,7 +10460,7 @@ static void bg_80670(GM_CTX) {
                 R(3) = R(1) + 120;
                 R(4) = R(1) + 72;
                 R(5) = R(3);
-                BL(0x800807F4u, PSMTXConcat_801C0540);
+                BL(0x800807F4u, hle_PSMTXConcat);
                 R(3) = R(1) + 120;
                 R(4) = R(1) + 36;
                 BL(0x80080800u, hle_fn_8016F130);
@@ -12815,7 +12815,7 @@ static void bg_82be0(GM_CTX) {
     R(3) = R(24);
     R(4) = R(1) + 8;
     R(5) = R(1) + 56;
-    BL(0x80082C84u, PSMTXConcat_801C0540);
+    BL(0x80082C84u, hle_PSMTXConcat);
     R(3) = R(1) + 56;
     R(4) = 27;
     BL(0x80082C90u, GXLoadPosMtxImm_801C9940);
@@ -13103,7 +13103,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(27);
                             R(4) = R(1) + 152;
                             R(5) = R(1) + 200;
-                            BL(0x80083224u, PSMTXConcat_801C0540);
+                            BL(0x80083224u, hle_PSMTXConcat);
                             R(3) = R(29);
                             BL(0x8008322Cu, hle_fn_80014750);
                             R(3) = R(1) + 56;
@@ -13112,7 +13112,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(1) + 200;
                             R(4) = R(1) + 56;
                             R(5) = R(3);
-                            BL(0x80083248u, PSMTXConcat_801C0540);
+                            BL(0x80083248u, hle_PSMTXConcat);
                             ctx->f[1].u = ctx->f[22].u ^ 0x8000000000000000ull;
                             LFS(3, F_0_BEB4);
                             ctx->f[2].u = ctx->f[21].u ^ 0x8000000000000000ull;
@@ -13121,7 +13121,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(1) + 200;
                             R(4) = R(1) + 104;
                             R(5) = R(3);
-                            BL(0x8008326Cu, PSMTXConcat_801C0540);
+                            BL(0x8008326Cu, hle_PSMTXConcat);
                         } else {
                             ctx->f[0].u = ctx->f[27].u ^ 0x8000000000000000ull;
                             R(3) = R(1) + 152;
@@ -13132,7 +13132,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(27);
                             R(4) = R(1) + 152;
                             R(5) = R(1) + 200;
-                            BL(0x80083298u, PSMTXConcat_801C0540);
+                            BL(0x80083298u, hle_PSMTXConcat);
                         }
                         R(3) = R(1) + 200;
                         R(4) = 27;
@@ -13174,7 +13174,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(27);
                         R(4) = R(1) + 152;
                         R(5) = R(1) + 200;
-                        BL(0x80083120u, PSMTXConcat_801C0540);
+                        BL(0x80083120u, hle_PSMTXConcat);
                         R(3) = R(29);
                         BL(0x80083128u, hle_fn_80014750);
                         R(3) = R(1) + 56;
@@ -13183,7 +13183,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(1) + 200;
                         R(4) = R(1) + 56;
                         R(5) = R(3);
-                        BL(0x80083144u, PSMTXConcat_801C0540);
+                        BL(0x80083144u, hle_PSMTXConcat);
                         R(3) = R(29);
                         BL(0x8008314Cu, hle_fn_80014710);
                         FMR(2, 1);
@@ -13193,7 +13193,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(1) + 200;
                         R(4) = R(1) + 8;
                         R(5) = R(3);
-                        BL(0x8008316Cu, PSMTXConcat_801C0540);
+                        BL(0x8008316Cu, hle_PSMTXConcat);
                         ctx->f[1].u = ctx->f[30].u ^ 0x8000000000000000ull;
                         LFS(3, F_0_BEB4);
                         R(3) = R(1) + 104;
@@ -13202,7 +13202,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(1) + 200;
                         R(4) = R(1) + 104;
                         R(5) = R(3);
-                        BL(0x80083190u, PSMTXConcat_801C0540);
+                        BL(0x80083190u, hle_PSMTXConcat);
                     } else {
                         if (CMPS(R(3), 3) == 0) {
                             FMR(22, 30);
@@ -13239,7 +13239,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(27);
                             R(4) = R(1) + 152;
                             R(5) = R(1) + 200;
-                            BL(0x80083224u, PSMTXConcat_801C0540);
+                            BL(0x80083224u, hle_PSMTXConcat);
                             R(3) = R(29);
                             BL(0x8008322Cu, hle_fn_80014750);
                             R(3) = R(1) + 56;
@@ -13248,7 +13248,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(1) + 200;
                             R(4) = R(1) + 56;
                             R(5) = R(3);
-                            BL(0x80083248u, PSMTXConcat_801C0540);
+                            BL(0x80083248u, hle_PSMTXConcat);
                             ctx->f[1].u = ctx->f[22].u ^ 0x8000000000000000ull;
                             LFS(3, F_0_BEB4);
                             ctx->f[2].u = ctx->f[21].u ^ 0x8000000000000000ull;
@@ -13257,7 +13257,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(1) + 200;
                             R(4) = R(1) + 104;
                             R(5) = R(3);
-                            BL(0x8008326Cu, PSMTXConcat_801C0540);
+                            BL(0x8008326Cu, hle_PSMTXConcat);
                         } else {
                             ctx->f[0].u = ctx->f[27].u ^ 0x8000000000000000ull;
                             R(3) = R(1) + 152;
@@ -13268,7 +13268,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(27);
                             R(4) = R(1) + 152;
                             R(5) = R(1) + 200;
-                            BL(0x80083298u, PSMTXConcat_801C0540);
+                            BL(0x80083298u, hle_PSMTXConcat);
                         }
                     }
                     R(3) = R(1) + 200;
@@ -13324,7 +13324,7 @@ static void bg_82ed0(GM_CTX) {
                     R(3) = R(27);
                     R(4) = R(1) + 152;
                     R(5) = R(1) + 200;
-                    BL(0x800830A0u, PSMTXConcat_801C0540);
+                    BL(0x800830A0u, hle_PSMTXConcat);
                     R(3) = R(29);
                     BL(0x800830A8u, hle_fn_80014710);
                     FMR(2, 1);
@@ -13334,7 +13334,7 @@ static void bg_82ed0(GM_CTX) {
                     R(3) = R(1) + 200;
                     R(4) = R(1) + 8;
                     R(5) = R(3);
-                    BL(0x800830C8u, PSMTXConcat_801C0540);
+                    BL(0x800830C8u, hle_PSMTXConcat);
                     ctx->f[1].u = ctx->f[30].u ^ 0x8000000000000000ull;
                     LFS(3, F_0_BEB4);
                     ctx->f[2].u = ctx->f[31].u ^ 0x8000000000000000ull;
@@ -13343,7 +13343,7 @@ static void bg_82ed0(GM_CTX) {
                     R(3) = R(1) + 200;
                     R(4) = R(1) + 104;
                     R(5) = R(3);
-                    BL(0x800830ECu, PSMTXConcat_801C0540);
+                    BL(0x800830ECu, hle_PSMTXConcat);
                 } else {
                     if (CMPS(R(3), 2) == 0) {
                         ctx->f[1].u = ctx->f[27].u ^ 0x8000000000000000ull;
@@ -13357,7 +13357,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(27);
                         R(4) = R(1) + 152;
                         R(5) = R(1) + 200;
-                        BL(0x80083120u, PSMTXConcat_801C0540);
+                        BL(0x80083120u, hle_PSMTXConcat);
                         R(3) = R(29);
                         BL(0x80083128u, hle_fn_80014750);
                         R(3) = R(1) + 56;
@@ -13366,7 +13366,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(1) + 200;
                         R(4) = R(1) + 56;
                         R(5) = R(3);
-                        BL(0x80083144u, PSMTXConcat_801C0540);
+                        BL(0x80083144u, hle_PSMTXConcat);
                         R(3) = R(29);
                         BL(0x8008314Cu, hle_fn_80014710);
                         FMR(2, 1);
@@ -13376,7 +13376,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(1) + 200;
                         R(4) = R(1) + 8;
                         R(5) = R(3);
-                        BL(0x8008316Cu, PSMTXConcat_801C0540);
+                        BL(0x8008316Cu, hle_PSMTXConcat);
                         ctx->f[1].u = ctx->f[30].u ^ 0x8000000000000000ull;
                         LFS(3, F_0_BEB4);
                         R(3) = R(1) + 104;
@@ -13385,7 +13385,7 @@ static void bg_82ed0(GM_CTX) {
                         R(3) = R(1) + 200;
                         R(4) = R(1) + 104;
                         R(5) = R(3);
-                        BL(0x80083190u, PSMTXConcat_801C0540);
+                        BL(0x80083190u, hle_PSMTXConcat);
                     } else {
                         if (CMPS(R(3), 3) == 0) {
                             FMR(22, 30);
@@ -13422,7 +13422,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(27);
                             R(4) = R(1) + 152;
                             R(5) = R(1) + 200;
-                            BL(0x80083224u, PSMTXConcat_801C0540);
+                            BL(0x80083224u, hle_PSMTXConcat);
                             R(3) = R(29);
                             BL(0x8008322Cu, hle_fn_80014750);
                             R(3) = R(1) + 56;
@@ -13431,7 +13431,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(1) + 200;
                             R(4) = R(1) + 56;
                             R(5) = R(3);
-                            BL(0x80083248u, PSMTXConcat_801C0540);
+                            BL(0x80083248u, hle_PSMTXConcat);
                             ctx->f[1].u = ctx->f[22].u ^ 0x8000000000000000ull;
                             LFS(3, F_0_BEB4);
                             ctx->f[2].u = ctx->f[21].u ^ 0x8000000000000000ull;
@@ -13440,7 +13440,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(1) + 200;
                             R(4) = R(1) + 104;
                             R(5) = R(3);
-                            BL(0x8008326Cu, PSMTXConcat_801C0540);
+                            BL(0x8008326Cu, hle_PSMTXConcat);
                         } else {
                             ctx->f[0].u = ctx->f[27].u ^ 0x8000000000000000ull;
                             R(3) = R(1) + 152;
@@ -13451,7 +13451,7 @@ static void bg_82ed0(GM_CTX) {
                             R(3) = R(27);
                             R(4) = R(1) + 152;
                             R(5) = R(1) + 200;
-                            BL(0x80083298u, PSMTXConcat_801C0540);
+                            BL(0x80083298u, hle_PSMTXConcat);
                         }
                     }
                 }

@@ -1,0 +1,523 @@
+SDK / C library / runtime library functions the game enters (feature/sdk-hot, working 2cfa991, USA rev 2)
+
+Counted with tools/coverage (exact counts, every entry) over the A/B presets and a busy course:
+qs 32,000 fields, s1 20,000, d 20,000, roy 12,000, tower 9,000, w8-3 (the goal input with
+RT_WARP=7,2,0,255) 12,000. A number is calls per field, averaged over the run (0.0: boot or loading only).
+Range: 0x801A0000 and up, 0x80004000-0x80006780. us: CPU time per frame in the function itself, before this
+branch (sampler, deterministic runs roy + s1, Linux; under 0.1 not resolved).
+How: new = replaced here; native = already the port's own code before; gx = the graphics path (left alone);
+- = still the recompiled PowerPC code.
+
+958 functions entered of 2669; at least once a field: 327, never after loading: 557.
+
+ us/frame address   size how      qs     s1      d    roy  tower   w8-3  name
+     76.2 801A3880    524 new      10.9   10.7   10.1   10.4   10.2   10.4  fn_801A3880
+      8.6 801C0540     CC new     344.7  356.2  290.9  376.7  335.3  529.5  PSMTXConcat
+      4.9 801A5C10    278 new       5.4    5.3    5.1    5.2    5.1    5.2  fn_801A5C10
+      3.8 801C9A80     B4 gx      319.1  367.6  233.5  329.3  220.3  402.2  GXLoadTexMtxImm
+      3.6 801C0500     34 new     396.6  425.3  436.4  440.3  303.5  507.3  PSMTXCopy
+      3.0 801C7350    164 gx      231.6  241.3  153.0  214.5  167.3  275.3  GXLoadTexObjPreLoaded
+      2.9 802E1AB0    11C native  375.7  329.5  864.7  581.3  561.5  409.8  strcmp
+      2.4 801C52F0    280 gx      189.9  201.5  128.6  176.0  136.5  230.8  fn_801C52F0
+      2.4 801A2B10    310 new       5.6    5.6    5.6    5.6    5.6    5.6  fn_801A2B10
+      2.1 801AC440     2C new      60.2   62.9   78.2   66.0   53.6   91.3  DCInvalidateRange
+      2.0 802E8620    248 new      47.0   46.1   62.7   45.3   44.1   45.1  fn_802E8620
+      1.9 801C78D0    164 gx      187.5  198.8  112.3  173.2  134.4  225.4  fn_801C78D0
+      1.8 801C6FF0    104 gx      149.7  152.6   98.2  143.2  117.5  200.4  GXInitTexObjLOD
+      1.8 801C8920    22C gx       52.6   56.4   24.1   56.2   38.4   69.2  GXSetFog
+      1.8 801C0610    188 new       5.2    5.6    8.8    8.4    3.9    6.8  fn_801C0610
+      1.7 801AC470     30 new      46.7   46.6   46.4   46.6   46.4   46.5  DCFlushRange
+      1.6 8022BE60    114 native  155.7  169.6   23.8  149.1  102.4  167.3  fn_8022BE60
+      1.6 801A0E90    9BC -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A0E90
+      1.5 801B1180     24 native 2119.3 2158.1 2131.7 2219.2 1834.0 2481.9  OSRestoreInterrupts
+      1.5 801C37C0    264 gx      172.3  188.1   30.2  171.3  123.5  211.3  GXSetVtxDesc
+      1.5 801C04D0     2C -       356.9  399.8  268.2  398.2  253.3  493.2  PSMTXIdentity
+      1.3 801C8790    15C gx      161.1  162.8   86.4  156.5  126.7  174.3  GXSetTevOrder
+      1.3 8022D720    27C native   77.7   84.6   11.7   74.3   50.9   83.4  fn_8022D720
+      1.3 801C09F0     B0 -       154.5  160.1   13.4  148.1  132.3  158.5  fn_801C09F0
+      1.3 801C8640     7C gx      195.0  206.5   49.2  181.6  139.8  206.8  GXSetTevSwapModeTable
+      1.3 801D6B60    3C0 -         0.0    0.0    0.0    0.0    0.0    0.0  fn_801D6B60
+      1.2 801C5570    14C gx      183.1  172.4  357.9  210.5  268.0  404.5  GXBegin
+      1.2 801B2E60     DC -       138.2  147.4  139.9  140.8  115.0  172.2  OSLockMutex
+      1.2 801C0FD0     F8 -        54.9   51.4   48.8   52.3   47.8   51.6  fn_801C0FD0
+      1.1 801C6D90    20C gx      150.5  152.9   98.9  143.6  118.8  200.6  GXInitTexObj
+      1.1 80004360    29C new      70.6   70.1   75.7   96.5   59.3  221.1  memcpy
+      1.1 802DCC40     5C -       240.6  258.7  242.0  355.0  182.2  425.3  __cvt_fp2unsigned
+      1.0 8022D5F0    130 native   77.7   84.6   11.7   74.3   50.9   83.4  fn_8022D5F0
+      1.0 801A25C0    550 -        28.5   28.3   29.3   32.2   22.4   36.8  fn_801A25C0
+      1.0 801C9940     50 gx       67.9   69.2   32.2   63.7   60.7   79.8  GXLoadPosMtxImm
+      0.9 801C40B0    1A0 gx      172.3  188.1   30.2  171.3  123.5  211.3  GXSetVtxAttrFmt
+      0.9 801B2F40     C8 -       138.3  147.5  140.0  140.9  115.0  172.3  OSUnlockMutex
+      0.9 801C7D90     68 gx      272.5  226.5  258.9  227.6  272.4  227.5  GXSetTevIndirect
+      0.9 802DCBF0     28 -       585.3  643.1  189.6  579.3  445.1  635.2  __ptmf_scall
+      0.9 80228FF0     20 native  203.6  204.2  481.4  476.2  207.6 1173.9  fn_80228FF0
+      0.9 801DEB70    9DC -        16.7   16.7   16.7   16.7   16.7   16.7  fn_801DEB70
+      0.9 8022C600    380 native   15.6   17.7    0.7   15.5   11.0   17.2  fn_8022C600
+      0.8 801C9D90     88 gx      183.2  183.9  132.5  172.0  143.3  201.1  __GXSetMatrixIndex
+      0.8 801B5D80     F8 -        80.1   81.7   90.4   83.8   76.8   98.1  fn_801B5D80
+      0.8 802E79C0    250 -        56.3   53.1   48.8   53.6   48.6   55.6  fn_802E79C4
+      0.8 8022C1F0    108 native   77.7   84.6   11.7   74.3   50.9   83.4  fn_8022C1F0
+      0.8 8022D500     60 native   31.4   35.3    1.3   30.9   22.0   34.4  fn_8022D500
+      0.8 801AC530     2C new       0.0    0.0    0.0    0.0    0.0    0.0  DCZeroRange
+      0.7 801C47D0    244 gx      103.8  106.7   48.2  100.8   79.6  121.0  GXSetTexCoordGen2
+      0.7 801C0970     7C -       154.5  160.1   13.4  148.1  132.3  158.5  PSMTXRotRad
+      0.7 8022D9A0    150 native   31.2   35.3    1.2   30.9   22.0   34.4  fn_8022D9A0
+      0.7 801C1160     54 -        49.9   44.2   81.8   74.6   52.0  255.3  PSMTXMultVec
+      0.7 801C95E0     74 gx       62.7   72.7   49.6   62.0   40.4   70.8  GXCallDisplayList
+      0.7 802292C0     1C native  296.2  324.8   38.2  285.4  197.4  319.6  fn_802292C0
+      0.7 801C07A0     F8 -         5.8    4.3   23.1   18.6    4.7   84.2  PSMTXInverse
+      0.7 801C1470     44 -        56.5   49.5   71.2   52.7   67.1   48.7  PSVECNormalize
+      0.6 80004600     B4 -       157.9  160.0  105.8  150.8  127.0  207.8  __fill_mem
+      0.6 801C7840     90 gx      164.3  178.0   86.3  148.9  113.0  214.0  fn_801C7840
+      0.6 801B1140     14 -      1066.0 1085.4 1072.1 1115.9  923.4 1247.2  OSDisableInterrupts
+      0.6 801C74C0     54 gx      231.6  241.3  153.0  214.5  167.3  275.3  GXLoadTexObj
+      0.6 801B4EA0    22C -        43.7   43.8   43.1   43.5   43.7   43.1  SelectThread
+      0.6 801C5F40    1E4 gx       45.5   41.7   43.0   42.7   42.1   41.4  GXSetCopyFilter
+      0.6 801C83D0     58 gx      134.5  131.3   85.2  127.6  108.4  141.3  GXSetTevAlphaOp
+      0.6 801A08F0    3AC -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A08F0
+      0.6 801A1940    260 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A1940
+      0.6 801AC4D0     2C new      32.7   32.2   30.6   31.4   30.7   31.4  DCFlushRangeNoSync
+      0.5 801C3E20    1B4 gx       98.0   52.9  197.9   88.1  167.4   83.2  fn_801C3E20
+      0.5 8022BF80     C4 native   77.7   84.6   11.7   74.3   50.9   83.4  fn_8022BF80
+      0.5 8022C9C0    930 native   27.2   31.8    1.1   29.3   19.0   33.4  fn_8022C9C0
+      0.5 801C3C40     B0 gx       55.7   60.7   12.5   53.9   39.8   69.9  fn_801C3C40
+      0.5 801C8600     3C gx      158.0  161.0   82.3  154.9  124.8  173.0  GXSetTevSwapMode
+      0.5 801C8330     40 gx      134.5  131.3   85.3  127.6  108.4  141.3  GXSetTevAlphaIn
+      0.5 801C6290    158 gx       23.4   20.8   23.4   21.6   22.8   20.5  GXCopyTex
+      0.5 801C3A30    210 gx        4.4    2.4    8.7    3.4    7.6    1.9  fn_801C3A30
+      0.5 801ED3C0    72C -         4.0    4.0    4.0    4.0    4.0    4.0  fn_801ED3C0
+      0.5 801EC2F0    47C -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801EC2F0
+      0.4 8022C120     CC native  203.7  222.5   32.1  193.5  124.7  220.4  fn_8022C120
+      0.4 801C44A0    25C gx       53.8   29.3  111.3   53.9   91.5   64.2  fn_801C44A0
+      0.4 802E7900     C0 native  155.2  161.0   21.1  149.0  133.1  163.6  __kernel_sin
+      0.4 801C6AF0     A4 gx       92.3  103.7   18.4   97.7   66.1  129.9  GXSetChanCtrl
+      0.4 801C8130     48 gx      210.7  169.0  205.6  168.9  218.1  166.3  GXSetTevDirect
+      0.4 801C8370     58 gx      134.5  131.3   85.4  127.6  108.4  141.3  GXSetTevColorOp
+      0.4 801C7E00    140 gx       26.8   22.1   37.4   24.6   29.5   25.6  fn_801C7E00
+      0.4 8022BE10     44 native  155.7  169.6   23.8  149.1  102.4  167.3  fn_8022BE10
+      0.4 801C82F0     40 gx      134.5  131.3   85.4  127.6  108.4  141.3  GXSetTevColorIn
+      0.4 801AB2F0    250 native   19.2   19.2   19.2   19.2   19.2   19.2  InsertAlarm
+      0.4 801C0C10     4C -        54.6   55.8    5.3   51.3   45.3   54.5  PSMTXTransApply
+      0.4 801C0BD0     34 -        38.3   38.6   55.5   39.0   66.2   62.4  PSMTXTrans
+      0.4 801C7250      C gx      231.6  241.3  153.0  214.5  167.3  275.3  fn_801C7250
+      0.4 801C0C60     28 -        54.7   55.9   12.3   51.8   54.0   57.6  PSMTXScale
+      0.4 801ACDB0     80 native   12.3   12.3   12.4   12.4   12.4   12.4  OSSaveContext
+      0.4 801EE230    768 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801EE230
+      0.4 801C97F0     44 gx        7.9    7.1    8.3    7.2    8.3    6.9  fn_801C97F0
+      0.3 802E6130    110 native  154.5  160.1   14.7  148.5  132.4  163.1  __kernel_cos
+      0.3 801C3CF0    12C gx       55.7   60.7   12.5   53.9   39.8   69.9  __GXCalculateVLim
+      0.3 801C8500     5C gx      184.0  186.0   89.4  165.7  146.5  171.7  GXSetTevKColor
+      0.3 80229030     84 native   93.2  112.1   56.0   92.5   52.5  102.8  __dt__Q44nw4r2ut6detail12LinkListImplFv
+      0.3 802DCDB0     14 -       427.9  443.8  304.4  413.5  332.0  530.7  entry@802DCDB0
+      0.3 801C8DC0     50 gx      107.7  109.4   53.7  104.6   85.8  123.3  GXSetBlendMode
+      0.3 801AB760    22C -        19.2   19.2   19.2   19.2   19.2   19.2  DecrementerExceptionCallback
+      0.3 800046B0     30 -       157.9  160.0  105.8  150.8  127.0  207.8  memset
+      0.3 801C8430     60 gx       48.4   37.2  119.7   58.4   58.4  128.1  GXSetTevColor
+      0.3 801C8490     64 gx       91.5  100.5    3.4   81.5   59.8   90.0  GXSetTevColorS10
+      0.3 801C8560     50 gx       82.4   76.7   77.7   81.2   72.3   90.3  GXSetTevKColorSel
+      0.3 801C85B0     50 gx       82.4   76.7   77.7   81.2   72.3   90.3  GXSetTevKAlphaSel
+      0.3 801C4420     80 gx       55.7   60.7   12.5   53.9   39.8   69.9  fn_801C4420
+      0.3 801C59D0    10C gx       23.4   20.8   23.4   21.6   22.8   20.5  GXSetTexCopyDst
+      0.3 801B5FB0     64 native   41.2   41.2   41.1   41.2   41.2   41.2  __OSGetSystemTime
+      0.3 801AC500     2C new      75.4   82.4   92.2   91.7   62.9  154.3  DCStoreRangeNoSync
+      0.3 801C8040     C8 gx       20.5   19.1   18.5   19.4   17.9   22.6  fn_801C8040
+      0.3 8022C980     40 native   64.4   74.3    2.7   67.3   45.2   76.0  fn_8022C980
+      0.3 801C9C60     68 gx       35.1   29.9   38.0   30.5   40.8   28.0  GXSetScissor
+      0.3 801B4B30      C native  276.9  295.2  280.4  282.2  230.5  345.0  OSGetCurrentThread
+      0.3 801C4A20     24 gx      105.0  107.7   47.7  102.3   81.0  120.1  GXSetNumTexGens
+      0.3 801C88F0     24 gx      104.3  106.9   47.5  101.2   80.6  117.6  GXSetNumTevStages
+      0.3 801C4070     34 gx       65.1   69.5   14.8   63.2   47.8   80.0  GXClearVtxDesc
+      0.3 801B5C90     F0 -        12.2   12.2   12.2   12.2   12.2   12.2  OSSleepThread
+      0.3 801B24C0     DC -        11.1   11.1   11.1   11.1   11.1   11.1  OSReceiveMessage
+      0.3 801C9A60     20 gx       70.9   69.7   50.9   64.2   53.3   77.7  GXSetCurrentMtx
+      0.3 801C6AC0     24 gx       64.3   69.7   13.5   63.3   45.6   80.4  GXSetNumChans
+      0.3 801E0F40     8C -        13.6   13.6   13.6   13.7   13.7   13.7  WPADProbe
+      0.3 801C4250    1C8 gx        4.4    2.4    8.7    3.4    7.6    1.9  fn_801C4250
+      0.3 801C1530     3C -        22.8   20.6   29.8   24.5   32.9   47.3  PSVECCrossProduct
+      0.3 801C7220      8 gx      231.6  241.3  153.0  214.5  167.3  275.3  fn_801C7220
+      0.3 801C7200     14 gx       82.5   94.8   66.8   79.0   55.5   82.2  fn_801C7200
+      0.3 802DF090     4C native   18.7    9.0   39.7    6.5   24.4    7.6  memcmp__FPCvPCvUi
+      0.3 801F3530     3C -        21.7   21.7   21.7   21.7   21.7   21.7  WUDGetStatus
+      0.3 801EA9C0    1D0 -         3.0    3.0    3.0    3.0    3.0    3.0  fn_801EA9C0
+      0.3 801DE010    8F8 -         2.8    2.8    2.8    2.8    2.8    2.8  fn_801DE010
+      0.3 801C9840     64 gx        7.6    6.3    9.2    7.1    8.2    6.3  GXSetProjection
+      0.3 801C6150    13C gx        2.0    2.0    2.0    2.0    2.0    2.0  fn_801C6150
+      0.3 801A2050     C4 -         2.5    2.5    2.5    2.5    2.5    2.5  fn_801A2050
+      0.3 802DC9A0     F8 -         1.2    1.4    1.2    1.5    1.2    1.6  __construct_array
+      0.3 801C0C90     58 -         3.3    4.2    0.6    4.1    2.0    6.5  PSMTXScaleApply
+      0.2 802E4E50    380 -        22.9   25.1   18.5   22.5   16.4   43.4  fn_802E4E5C
+      0.2 801DB8E0    11C -        16.7   16.7   16.7   16.7   16.7   16.7  SCCheckStatus
+      0.2 801DDF00    110 -        16.7   16.6   16.6   16.6   16.6   16.6  fn_801DDF00
+      0.2 801C6CD0     C0 gx       23.4   20.8   23.4   21.6   22.8   20.5  fn_801C6CD0
+      0.2 80229860    12C native   15.7   17.6    0.7   15.5   11.0   17.2  fn_80229860
+      0.2 801C9990     2C gx       82.9   96.8   52.6   93.2   54.0  108.2  fn_801C9990
+      0.2 801C8250     94 gx       26.8   31.7    1.0   29.0   18.7   33.1  GXSetTevOp
+      0.2 801C8110     20 gx      112.1  111.2   59.2  106.0   90.9  120.9  GXSetNumIndStages
+      0.2 801C8700     84 gx       27.2   31.8    1.1   29.3   19.0   33.4  fn_801C8700
+      0.2 801C5960     40 gx       46.7   41.6   46.9   43.1   45.6   41.1  GXSetTexCopySrc
+      0.2 801C8E40     2C gx       68.4   61.6   65.1   62.0   68.3   59.9  GXSetAlphaUpdate
+      0.2 801C8E10     2C gx       66.3   60.2   62.7   60.8   64.8   58.7  GXSetColorUpdate
+      0.2 801C5EC0     78 gx       23.0   21.2   20.8   21.5   21.1   21.1  fn_801C5EC0
+      0.2 8022D2F0     C4 native   15.6   17.7    0.7   15.5   11.1   17.3  SetFontSize__Q34nw4r2ut10CharWriterFff
+      0.2 801B23F0     C8 -        12.1   12.1   12.1   12.1   12.1   12.1  OSSendMessage
+      0.2 802E1BD0     40 native   46.0   53.4   15.1   33.9   30.8   29.3  strncmp
+      0.2 801A2270    178 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A2270
+      0.2 8022D3C0     78 native   17.4   21.3    0.7   20.8   12.1   24.3  fn_8022D3C0
+      0.2 8019FA00    27C -         3.6    2.5    7.1    4.4    6.6    3.5  ARCConvertPathToEntrynum
+      0.2 801C8E70     34 gx       33.5   29.0   35.7   31.9   32.4   43.0  GXSetZMode
+      0.2 802E83C0     FC -         6.7    8.4    1.1    7.7    5.2   10.0  fn_802E83C8
+      0.2 801AB990     50 -        19.2   19.2   19.2   19.2   19.2   19.2  DecrementerExceptionHandler
+      0.2 801C10D0     88 -        10.7    9.7    8.0   10.5    9.7   10.1  fn_801C10D0
+      0.2 801DC8B0     D4 -         5.5    5.1    4.8    5.0    5.9    4.9  SCFindU32Item
+      0.2 801C14C0     44 -        11.2   10.7   15.9   13.7   10.2   28.1  PSVECMag
+      0.2 801AC770     A0 -         5.4    5.6    8.8    5.3    4.0    5.2  LCStoreData
+      0.2 801C9660    188 gx        2.8    3.3    0.0    2.8    1.5    3.2  fn_801C9660
+      0.2 801DD1D0     54 native   11.0   10.2    9.6   10.0   11.9    9.8  SCGetAspectRatio
+      0.2 802DCEC0    138 -         2.8    2.8    2.8    2.7    2.8    2.8  __div2i
+      0.2 801C98B0     4C gx        9.8    7.4   12.8    7.9   13.4    6.7  GXSetProjectionv
+      0.2 801C5860     28 gx       15.4   11.4   22.9   15.4   18.0   26.8  GXSetCullMode
+      0.2 801C3FE0     90 gx        4.4    2.4    8.7    3.4    7.6    1.9  fn_801C3FE0
+      0.2 801EAE90    194 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801EAE90
+      0.2 801EB160    460 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801EB160
+      0.2 80228DF0     70 native    2.4    2.4    5.5    3.8    2.5   18.3  fn_80228DF0
+      0.2 801C1350     98 -         3.4    2.5    5.8    3.0    4.6    2.4  C_MTXOrtho
+      0.2 801C4700     74 gx        4.4    2.4    8.7    3.4    7.6    1.9  fn_801C4700
+      0.2 8022BC40      C native   50.8   60.3    2.2   57.3   35.3   66.0  fn_8022BC40
+      0.2 801AC810      C -        34.8   37.8   54.3   41.3   27.7   67.7  fn_801AC810
+      0.2 801EB030    124 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801EB030
+      0.2 801E82D0    104 -         1.6    1.6    1.6    1.6    1.6    1.6  fn_801E82D0
+      0.2 801BCD50    2A8 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801BCD50
+      0.2 801C8EE0     A8 gx        2.3    2.0    2.6    2.1    2.2    2.0  fn_801C8EE0
+      0.2 802DCB90     30 -         5.6    5.4    6.3    5.7    6.4    5.4  __ptmf_test
+      0.2 801C1650     28 gx        3.8    2.2   13.1    2.1    2.2    2.4  fn_801C1650
+      0.2 801C76C0     48 gx        2.5    2.1    2.7    2.0    3.0    2.0  GXInvalidateTexAll
+      0.2 801C9C40     20 gx        4.9    2.5    9.9    3.8    8.5    2.0  GXGetViewportv
+      0.2 801D8190    14C -         0.0    0.0    0.0    0.0    0.0    0.0  CXUncompressLZ
+      0.1 802E84C0     CC native  155.2  161.0   20.6  149.0  133.2  163.6  sin
+      0.1 801A2190     6C -        66.7   66.7   66.7   66.7   66.7   66.7  fn_801A2190
+      0.1 801ACE30     D8 native   31.5   31.5   31.6   31.6   31.5   31.6  OSLoadContext
+      0.1 801DE9D0    194 -        16.7   16.6   16.6   16.6   16.6   16.6  fn_801DE9D0
+      0.1 802E8590     78 native   56.3   53.1   48.8   53.6   48.6   55.6  tan
+      0.1 801ACD40     5C -        57.1   57.1   57.1   57.1   57.1   57.1  OSSetCurrentContext
+      0.1 801C7F40    100 gx       20.5   19.1   18.5   19.4   17.9   22.6  fn_801C7F40
+      0.1 801C9A20     34 gx       77.1   92.7   44.8   83.6   52.4  101.0  fn_801C9A20
+      0.1 801C4780     40 gx       34.8   37.8   51.2   49.6   28.2   88.2  GXSetArray
+      0.1 801C86C0     38 gx       54.0   56.6   12.9   50.2   39.2   65.2  GXSetAlphaCompare
+      0.1 8022B310     70 native   17.1   18.5   26.3   19.9   13.6   33.4  fn_8022B310
+      0.1 801DC100    180 -         5.5    5.1    4.8    5.0    6.0    4.9  fn_801DC100
+      0.1 801C1570     D8 -         8.4    7.2   11.5    7.8    8.5    7.0  PSVECSquareDistance
+      0.1 801B5F80     18 native   74.5   74.5   74.5   74.6   74.6   74.6  OSGetTime
+      0.1 801ACF80     24 -        44.7   44.7   44.7   44.7   44.7   44.7  OSClearContext
+      0.1 801AC740     24 -        31.6   34.8   49.3   41.1   25.4   66.0  fn_801AC740
+      0.1 801C7260     DC gx        5.6    5.7   13.5    5.3    5.1    5.4  fn_801C7260
+      0.1 801D56C0     20 -        33.7   30.3   54.0   50.4   44.8   51.3  fn_801D56C0
+      0.1 8022B380     40 native   17.1   18.5   26.3   19.9   13.6   33.4  fn_8022B380
+      0.1 801C9C10     2C gx       29.6   23.1   37.9   25.0   37.5   21.5  GXSetViewport
+      0.1 801F63B0     4C -        16.7   16.7   16.7   16.7   16.7   16.7  fn_801F63B0
+      0.1 8022BC80     14 native   71.9   77.6   11.4   67.4   46.9   75.3  fn_8022BC80
+      0.1 801B4B70     3C -        19.2   19.2   19.2   19.2   19.2   19.2  OSDisableScheduler
+      0.1 801B4BB0     3C -        19.2   19.2   19.2   19.2   19.2   19.2  OSEnableScheduler
+      0.1 801AC820     14 -        41.5   45.2   58.8   53.3   33.3   97.9  LCQueueWait
+      0.1 801C9B40     90 gx        7.9    7.1    8.2    7.2    8.3    6.8  fn_801C9B40
+      0.1 801A1BA0     B0 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A1BA0
+      0.1 801A00E0     AC -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A00E0
+      0.1 801CEF60     9C -         6.3    6.3    6.0    5.0    6.0    5.7  DVDGetDriveStatus
+      0.1 801EADD0     B4 -         4.9    5.0    4.8    5.1    5.1    5.0  fn_801EADD0
+      0.1 801C6900     D8 gx        0.8    1.0    4.2    3.7    0.4   14.4  GXSetChanAmbColor
+      0.1 8022BCF0     10 native   63.3   70.7    2.9   62.1   44.3   69.1  fn_8022BCF0
+      0.1 801ACF50     30 -        16.7   16.7   16.7   16.7   16.7   16.7  OSSwitchFiberEx
+      0.1 801C5B00     28 gx       21.5   20.1   18.6   20.1   19.2   20.0  GXSetCopyClamp
+      0.1 801C8F90     2C gx       18.6   14.3   23.3   14.9   21.6   12.6  GXSetDither
+      0.1 8019F100     7C native    5.6    5.6    5.6    5.6    5.6    5.6  AIInitDMA
+      0.1 801EBD20    5CC -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801EBD20
+      0.1 801ECAD0    8D0 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801ECAD0
+      0.1 801C8EB0     30 gx       10.0    7.0   15.8    9.2    9.6   18.9  GXSetZCompLoc
+      0.1 801C5200     80 gx        4.3    4.0    4.0    4.2    4.1    4.2  GXFinishInterruptHandler
+      0.1 801D4210    168 -         1.2    0.9    1.6    1.6    1.7    1.6  fn_801D4210
+      0.1 801DE910     BC -         2.8    2.8    2.8    2.8    2.8    2.8  fn_801DE910
+      0.1 801C8FC0     30 gx       11.5   10.9    9.3   10.5   11.8   10.2  GXSetDstAlpha
+      0.1 801E6BE0    128 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801E6BE0
+      0.1 801A1C60     54 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A1C60
+      0.1 801C9CD0     48 gx        6.3    4.3    9.9    5.2    9.3    3.7  GXGetScissor
+      0.1 801E1B70    114 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801E1B70
+      0.1 801A9B90      8 -        49.3   54.4   51.9   58.1   37.5   76.8  PPCSync
+      0.1 801C4EA0     CC gx        2.1    2.0    2.0    2.1    2.0    2.1  GXDrawDone
+      0.1 80228F80     6C native    0.3    0.3    4.1    1.5    0.3   16.1  fn_80228F80
+      0.1 801EAB90    1A0 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801EAB90
+      0.1 801E18D0     E4 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801E18D0
+      0.1 801C99C0     58 gx        2.1    1.5    5.2    1.2   11.8    3.3  GXLoadNrmMtxImm
+      0.1 801A3370     40 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A3370
+      0.1 801B5FA0      8 native   45.7   45.2   43.6   44.4   43.7   44.4  OSGetTick
+      0.1 801C9900     40 gx        4.9    2.5    9.9    3.8    8.5    2.0  GXGetProjectionv
+      0.1 8022BC50      C native   31.4   35.3    1.3   30.9   22.0   34.4  fn_8022BC50
+      0.1 801C13F0     24 -         8.4    7.2   11.5    7.8    8.5    7.0  PSVECAdd
+      0.1 80229160     2C native    5.2    6.1   11.3    6.0    3.7    8.2  fn_80229160
+      0.1 801C6BA0    124 gx        1.1    1.0    1.1    0.7    1.2    0.9  GXGetTexBufferSize
+      0.1 801BDCB0    114 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801BDCB0
+      0.1 801C1510     20 -         8.4    7.2   11.5    7.8    8.5    7.0  PSVECDotProduct
+      0.1 801A0E60     30 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A0E60
+      0.1 802DCD80     4C -         3.1    3.0    6.4    3.0    2.3    2.8  __restore_gpr
+      0.1 802E19F0     44 -         2.1    2.2    1.0    9.4    3.2    4.2  strncpy
+      0.1 801D5720     14 native   11.1   11.1   11.1   11.1   11.1   11.1  DSPSendMailToDSP
+      0.1 801A2120     58 -         2.5    2.5    2.5    2.5    2.5    2.5  fn_801A2120
+      0.1 801C9D60     28 gx        3.7    1.6    7.5    3.9    1.0   14.5  GXSetClipMode
+      0.1 801BB840     D4 native    1.0    1.0    1.0    1.0    1.0    1.0  SISetSamplingRate
+      0.1 801C5820     3C gx        0.1    0.1    4.2    3.0    0.1   13.6  fn_801C5820
+      0.1 802E8860      4 -        47.3   46.3   63.0   45.8   44.6   45.5  fn_802E8868/fn_802E886C
+      0.1 801C8220     24 gx        5.1    4.3    5.3    5.5    6.1    4.0  __GXFlushTextureState
+      0.1 801D3880    140 -         0.4    0.4    0.6    0.6    0.6    0.6  FindContainHeap_
+      0.1 801EAD30     A0 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801EAD30
+      0.1 802DCA90     78 -         1.1    1.2    1.0    1.2    1.0    1.3  __destroy_arr
+      0.1 801F51A0     74 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801F51A0
+      0.1 801A2020     2C -         2.5    2.5    2.5    2.5    2.5    2.5  fn_801A2020
+      0.1 80229190     30 native    1.6    1.9    3.8    2.0    1.0    2.2  Erase__Q44nw4r2ut6detail12LinkListImplFPQ34nw4r2ut12LinkListNode
+      0.1 801BE010     60 -         1.0    1.0    1.0    1.0    1.0    1.0  VIGetTvFormat
+      0.1 801C4AD0     5C gx        1.0    1.0    1.0    1.0    1.0    1.0  fn_801C4AD0
+      0.1 802DCDC0     14 -         3.1    3.0    5.4    3.3    3.6    3.2  entry@802DCDC0
+      0.1 8019FE50     14 -         2.1    1.1    5.3    2.0    4.2    1.1  ARCGetStartAddrInMem
+      0.1 8022B3E0      4 native    5.4    5.6    8.8    5.3    4.0    5.2  fn_8022B3E0
+      0.1 8022B3C0      4 native    3.7    3.8    6.4    4.8    2.7    4.5  fn_8022B3C0
+      0.0 802E7FB0     C8 native  154.5  160.1   15.2  148.5  132.4  163.1  cos
+      0.0 802DCD60     14 -       373.3  387.1  250.4  351.9  288.0  460.8  entry@802DCD60
+      0.0 801A2200     6C -        44.5   44.5   44.5   44.5   44.5   44.5  fn_801A2200
+      0.0 801A00C0     14 -       177.9  177.9  177.9  177.9  177.9  177.9  fn_801A00C0
+      0.0 801C8CB0    110 gx       17.7   16.4   12.0    4.0    4.7    2.4  GXSetFogRangeAdj
+      0.0 801C71E0     14 gx       82.5   94.8   66.8   79.0   55.5   82.2  GXGetTexObjHeight
+      0.0 801FF910     54 native   16.7   16.7   16.7   16.7   16.7   16.7  BTA_HhGetAclQueueInfo
+      0.0 802DCD40     4C -        16.8   16.8   16.9   16.8   16.8   16.8  __save_gpr
+      0.0 8019F700    2AC -         1.9    0.8    5.0    1.6    3.8    0.7  ARCOpen
+      0.0 801C69E0     D8 gx        0.8    1.0    4.7    3.7    0.5   14.4  GXSetChanMatColor
+      0.0 802E7E40    14C -         0.1    0.1    2.5    0.9    0.0   11.6  ceil
+      0.0 801D3E30    22C -         1.4    1.4    1.8    2.3    2.4    2.3  fn_801D3E30
+      0.0 802E5DB0    384 -         0.0    0.0    0.7    0.1    6.4    3.8  fn_802E5DB8
+      0.0 801DF550     20 -        16.7   16.7   16.7   16.7   16.7   16.7  fn_801DF550
+      0.0 801E1C90    140 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801E1C90
+      0.0 801C1680    1CC gx        0.5    0.6    5.2    0.7    0.6    0.4  C_QUATMtx
+      0.0 801B50D0     18 -        19.2   19.2   19.2   19.2   19.2   19.2  __OSReschedule
+      0.0 801C9D20     3C gx        8.0    7.7    6.0    7.1    7.6    7.5  fn_801C9D20
+      0.0 801D4060     DC -         1.4    1.3    1.7    2.2    2.3    2.3  fn_801D4060
+      0.0 8022BCE0     10 native   26.7   31.6    1.0   28.9   18.6   33.0  fn_8022BCE0
+      0.0 801D4460     B0 -         1.4    1.4    1.8    2.3    2.4    2.3  MEMAllocFromExpHeapEx
+      0.0 802DCD90     14 -        16.7   16.7   16.7   16.7   16.7   16.7  entry@802DCD90
+      0.0 801AC4A0     30 new       6.1    6.0   13.0    6.0    4.7    5.6  DCStoreRange
+      0.0 801C81E0      4 gx       90.1   91.9   46.9   86.3   71.8  100.9  fn_801C81E0
+      0.0 802290C0     48 native    3.5    4.0    7.5    3.8    2.4    5.7  fn_802290C0
+      0.0 801A06D0     34 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A06D0
+      0.0 801A07B0     34 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A07B0
+      0.0 801A0890     34 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A0890
+      0.0 801C1850    19C gx        0.3    0.3    2.7    0.3    0.3    0.2  C_QUATSlerp
+      0.0 801D4710     C4 -         1.2    0.9    1.6    1.5    1.7    1.5  fn_801D4710
+      0.0 801B1160     14 native   12.7   12.7   12.6   12.7   12.7   12.6  OSEnableInterrupts
+      0.0 802E46A0    2CC -         0.2    0.3    2.4    0.3    0.3    0.2  fn_802E46A0
+      0.0 801C58B0     3C gx        0.1    0.1    4.2    3.0    0.1   13.6  fn_801C58B0
+      0.0 801C0DA0    174 -         0.5    0.2    1.2    0.4    0.9    0.1  C_MTXLookAt
+      0.0 80229010     1C native    1.7    1.5    8.9    7.5    3.2   20.4  fn_80229010
+      0.0 802DCDA0     14 -         9.7    9.5   10.1    9.5    9.6    9.4  entry@802DCDA0
+      0.0 802DCD50     14 -         9.7    9.5    9.7    9.4    9.6    9.3  entry@802DCD50
+      0.0 801D56E0     10 native   11.1   11.1   11.1   11.1   11.1   11.1  fn_801D56E0
+      0.0 802DCD70     14 -         6.6    5.3   12.2    7.3   10.2    6.3  entry@802DCD70
+      0.0 8022BC30      C native   15.7   17.7    0.8   15.6   11.1   17.3  fn_8022BC30
+      0.0 801AC710     24 -         3.7    3.8    6.4    4.8    2.7    4.5  LCStoreBlocks
+      0.0 801A9B80      8 native   19.2   19.2   19.2   19.2   19.2   19.2  PPCMtdec
+      0.0 801ACDA0      C -        12.4   12.4   12.4   12.4   12.4   12.5  fn_801ACDA0
+      0.0 801A07F0     1C -         5.4    5.3    5.1    5.2    5.1    5.2  fn_801A07F0
+      0.0 801A0710     1C -         5.4    5.3    5.1    5.2    5.1    5.2  fn_801A0710
+      0.0 801A08D0     1C -         5.4    5.3    5.1    5.2    5.1    5.2  fn_801A08D0
+      0.0 802DD1E0     24 native    4.0    4.0    4.0    4.0    4.0    4.0  __shl2i
+      0.0 8022B3D0      4 native   26.2   29.2   40.5   35.4   21.4   60.3  fn_8022B3D0
+      0.0 801A18F0     18 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A18F0
+      0.0 801C0AA0     B0 -         0.0    0.0    0.0    0.0    0.0    4.5  fn_801C0AA0
+      0.0 801E0CE0     50 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801E0CE0
+      0.0 801C5890     1C gx        4.4    2.4    8.7    3.4    7.6    1.9  fn_801C5890
+      0.0 8022DAF0    2EC native    0.4    0.2    0.1    0.4    0.4    0.4  fn_8022DAF0
+      0.0 8019FF80     BC -         0.4    0.5    0.5    0.8    0.9    0.8  ARCReadDir
+      0.0 801D4C40    120 -         0.3    0.3    0.7    0.4    0.4    0.4  fn_801D4C40
+      0.0 801D3CF0    140 -         0.3    0.3    0.4    0.4    0.4    0.4  fn_801D3CF0
+      0.0 801C0CF0     A4 -         0.3    0.3    2.7    0.3    0.3    0.2  PSMTXQuat
+      0.0 801E1150     44 -         1.6    1.7    1.6    1.7    1.7    1.7  WPADIsDpdEnabled
+      0.0 801E38D0     44 -         1.6    1.7    1.6    1.7    1.7    1.7  fn_801E38D0
+      0.0 8019FEA0     58 -         0.9    0.9    1.2    1.5    1.6    1.5  ARCChangeDir
+      0.0 801BDDD0     6C -         1.0    1.0    1.0    1.0    1.0    1.0  VISetNextFrameBuffer
+      0.0 801DFBD0     68 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801DFBD0
+      0.0 802E8610      4 -        22.9   25.1   18.5   22.7   16.4   43.6  atan2/fmod/fn_802E8618/fn_802E861C
+      0.0 801C0B50     7C -         0.0    0.0    0.0    0.0    0.0    4.5  PSMTXRotAxisRad
+      0.0 801C6870      C gx        8.2    7.6    7.0    7.8    7.2    7.6  GXInitLightColor
+      0.0 802E18B0     88 -         1.7    2.0    0.0    0.1    0.1    0.1  fn_802E18B0
+      0.0 8019F1A0     10 native    5.6    5.6    5.6    5.6    5.6    5.6  __ARGetInterruptStatus
+      0.0 802E1CF0    414 -         0.6    0.7    0.0    0.0    0.0    0.0  fn_802E1CF4
+      0.0 80228DD0     18 native    3.4    3.3    4.4    3.6    3.9    3.6  fn_80228DD0
+      0.0 801F3C50     58 native    1.0    1.0    1.0    1.0    1.0    1.0  WUDSetVisibility
+      0.0 801C7230      C gx        5.6    5.7   13.5    5.3    5.1    5.4  fn_801C7230
+      0.0 801C7240      C gx        5.6    5.7   13.5    5.3    5.1    5.4  fn_801C7240
+      0.0 802E8250    16C -         0.0    0.0    0.0    0.0    0.0    1.2  ldexp
+      0.0 801A3290     BC -         0.0    0.0    1.7    0.4    0.0    0.1  fn_801A3290
+      0.0 801A2180      C -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A2180
+      0.0 801C4F70     24 gx        1.7    1.3    2.7    1.2    2.6    1.1  GXPixModeSync
+      0.0 802DF4B0    5BC -         0.1    0.1    0.1    0.1    0.2    0.1  parse_format
+      0.0 801A2E20      8 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A2E20
+      0.0 801A0E50      8 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A0E50
+      0.0 801A25B0      8 -         5.6    5.6    5.6    5.6    5.6    5.6  fn_801A25B0
+      0.0 802E2100     C4 -         0.6    0.7    0.0    0.0    0.0    0.0  atoi
+      0.0 801D39C0    1C0 -         0.1    0.1    0.1    0.1    0.1    0.1  fn_801D39C0
+      0.0 80228E60    120 native    0.1    0.1    0.3    0.1    0.1    0.2  fn_80228E60
+      0.0 8022A9A0      8 native    5.4    5.3    5.0    4.0    5.0    4.7  fn_8022A9A0
+      0.0 802E0BF0    8AC -         0.1    0.1    0.1    0.1    0.1    0.1  __pformatter
+      0.0 802DFA70    240 -         0.1    0.1    0.1    0.1    0.1    0.1  long2str
+      0.0 80229990    1E4 native    0.2    0.0    0.1    0.0    0.1    0.0  fn_80229990
+      0.0 801ED3B0      8 -         4.0    4.0    4.0    4.0    4.0    4.0  fn_801ED3B0
+      0.0 802E14F0     6C -         0.2    0.2    0.3    0.3    0.4    0.3  __StringWrite
+      0.0 802E55A0    814 -         0.0    0.0    0.0    0.2    0.0    0.2  fn_802E55A4
+      0.0 801C47C0     10 gx        2.1    1.4    2.2    1.5    2.7    1.2  GXInvalidateVtxCache
+      0.0 801D5540     10 -         1.3    1.3    1.9    2.2    2.2    2.2  MEMAllocFromAllocator
+      0.0 801D3B80    16C -         0.1    0.0    0.1    0.1    0.1    0.1  fn_801D3B80
+      0.0 801A0270     84 -         0.1    0.1    0.6    0.2    0.1    0.2  fn_801A0270
+      0.0 802DC6B0     C8 -         0.1    0.1    0.1    0.2    0.2    0.2  __va_arg
+      0.0 801D54D0     10 -         1.2    1.2    1.5    1.9    2.0    1.9  fn_801D54D0
+      0.0 8019F9B0     50 -         0.2    0.2    0.3    0.4    0.4    0.4  ARCFastOpen
+      0.0 8019FF00     7C -         0.1    0.1    0.2    0.2    0.3    0.2  ARCOpenDir
+      0.0 802DF420     7C -         0.0    0.0    0.0    0.0    0.0    1.2  fn_802DF42C
+      0.0 801A0510     9C -         0.0    0.0    0.5    0.2    0.1    0.1  fn_801A0510
+      0.0 801A0380    184 -         0.0    0.0    0.2    0.1    0.0    0.1  fn_801A0380
+      0.0 8019FE90      8 -         2.1    1.1    5.3    2.0    4.2    1.1  ARCClose
+      0.0 801D5550     10 -         1.1    0.8    1.4    1.4    1.5    1.4  fn_801D5550
+      0.0 801CAB20    128 native    0.1    0.1    0.1    0.1    0.1    0.1  _Z11DVDReadPrioP9DVDHandlePviii
+      0.0 801C7550     94 gx        0.0    0.0    0.0    0.8    0.0    0.0  fn_801C7550
+      0.0 801BDED0      8 -         2.0    2.0    2.0    2.0    2.0    2.0  fn_801BDED0
+      0.0 801DFB30      4 -         4.0    4.0    4.0    4.0    4.0    4.0  fn_801DFB30
+      0.0 802E17D0     D4 -         0.0    0.0    0.1    0.1    0.1    0.1  sprintf
+      0.0 802DE510     10 -         0.5    0.2    3.2    0.4    1.0    0.3  abs
+      0.0 801D4B80     84 -         0.1    0.1    0.1    0.1    0.1    0.1  fn_801D4B80
+      0.0 801A31A0     E8 -         0.0    0.0    0.2    0.1    0.0    0.1  fn_801A31A0
+      0.0 801D55E0     70 -         0.1    0.1    0.1    0.1    0.1    0.1  fn_801D55E0
+      0.0 802E1930     C0 -         0.0    0.0    0.1    0.1    0.1    0.1  strcpy
+      0.0 801A3130     70 -         0.0    0.0    0.3    0.1    0.0    0.1  fn_801A3130
+      0.0 801C7130     28 gx        0.4    0.2    0.0    0.0    0.8    0.1  fn_801C7130
+      0.0 801EA8F0     50 -         0.1    0.1    0.0    0.2    0.2    0.2  fn_801EA8F0
+      0.0 802282F0     20 native    0.4    0.2    0.1    0.4    0.3    0.3  TPLGet
+      0.0 801D54E0      8 -         1.0    0.8    1.3    1.3    1.5    1.3  fn_801D54E0
+      0.0 801C1AE0     24 gx        0.0    0.0    0.0    1.5    0.0    0.0  __GXDefaultTlutRegionCallback
+      0.0 801D4D60     A0 -         0.0    0.0    0.2    0.0    0.0    0.0  fn_801D4D60
+      0.0 802E1C10     30 -         0.1    0.1    0.2    0.2    0.3    0.2  strchr
+      0.0 801D5650     6C -         0.1    0.0    0.1    0.1    0.1    0.1  fn_801D5650
+      0.0 801B2E20     38 -         0.1    0.1    0.2    0.2    0.2    0.2  OSInitMutex
+      0.0 8022D4A0     60 native    0.2    0.0    0.1    0.0    0.1    0.0  fn_8022D4A0
+      0.0 801BB920      8 -         1.0    1.0    1.0    1.0    1.0    1.0  fn_801BB920
+      0.0 801A2E30     40 -         0.0    0.0    0.4    0.1    0.0    0.1  fn_801A2E30
+      0.0 801A0300     7C -         0.0    0.0    0.2    0.1    0.0    0.1  fn_801A0300
+      0.0 802E1A30     2C -         0.1    0.1    0.1    0.2    0.2    0.2  _Z6strcatPKcS0_
+      0.0 801B4B20     10 native    0.2    0.2    0.2    0.3    0.3    0.3  OSInitThreadQueue
+      0.0 801D4C10     30 -         0.1    0.0    0.1    0.1    0.1    0.1  fn_801D4C10
+      0.0 802E4410     1C -         0.1    0.1    0.2    0.1    0.1    0.1  wcslen
+      0.0 801D54F0     10 -         0.1    0.1    0.4    0.2    0.2    0.2  fn_801D54F0
+      0.0 801D55C0     18 -         0.1    0.1    0.1    0.1    0.1    0.1  fn_801D55C0
+      0.0 802E8600      4 -         0.2    0.3    2.4    0.3    0.3    0.2  fn_802E8608/fn_802E860C
+      0.0 801D5580     1C -         0.1    0.1    0.1    0.1    0.1    0.1  fn_801D5580
+      0.0 802DE520     10 -         0.0    0.0    0.0    0.0    0.8    0.0  labs
+      0.0 801A0040      8 -         0.1    0.1    0.2    0.2    0.3    0.2  ARCCloseDir
+      0.0 801D5500      4 -         0.1    0.0    0.1    0.1    0.1    0.1  fn_801D5500
+
+The cold tail: 554 functions that run at boot, while loading or once in a while (under 0.05 calls a field), by address:
+
+  80004040 __get_debug_bba, 80004050 __start, 800041C0 __init_registers, 80004250 __init_data,
+  80004300 __init_hardware, 8019F0B0 AIRegisterDMACallback, 8019F180 AIStartDMA, fn_8019F1E0, 8019F1F0 AIInit,
+  8019F660 ARCInitHandle, 8019FE70 ARCGetStartOffset, 8019FE80 ARCGetLength, fn_801A0050, fn_801A00B0, fn_801A0190,
+  fn_801A0240, fn_801A05B0, fn_801A0CA0, fn_801A0D10, fn_801A0D80, 801A0DF0 AXFXGetHooks, fn_801A0E10, fn_801A0E30,
+  fn_801A1850, fn_801A1910, fn_801A1920, fn_801A1930, fn_801A1C50, fn_801A1CE0, fn_801A1DD0, fn_801A1FD0,
+  fn_801A23F0, fn_801A2450, fn_801A2E70, fn_801A2EA0, fn_801A3360, fn_801A3460, fn_801A34F0,
+  801A3820 AXFXReverbHiExpShutdown, 801A3DB0 __AllocDelayLine, 801A3F30 __BzeroDelayLines, 801A4060 __FreeDelayLine,
+  fn_801A4180, fn_801A55C0, fn_801A55F0, fn_801A5B60, fn_801A5E90, fn_801A9AF0, fn_801A9B00, 801A9B20 PPCMfmsr,
+  801A9B30 PPCMtmsr, 801A9B40 PPCMfhid0, fn_801A9B50, 801A9B60 PPCMfl2cr, 801A9B70 PPCMtl2cr, 801A9BC0 PPCMtmmcr0,
+  801A9BD0 PPCMtmmcr1, 801A9BE0 PPCMtpmc1, 801A9BF0 PPCMtpmc2, 801A9C00 PPCMtpmc3, 801A9C10 PPCMtpmc4,
+  801A9C20 PPCMffpscr, 801A9C40 PPCMtfpscr, 801A9C70 PPCMfhid2, 801A9C80 PPCMthid2, fn_801A9C90, 801A9CA0 PPCMtwpar,
+  801A9CB0 PPCDisableSpeculation, 801A9CE0 PPCSetFpNonIEEEMode, 801A9CF0 PPCMthid4, 801A9D40 __OSFPRInit,
+  801A9E70 __OSGetIOSRev, 801A9EE0 OSGetConsoleType, 801AA140 ClearArena, 801AA320 ClearMEM2Arena,
+  801AA550 ReportOSInfo, 801AA800 OSInit, 801AAD60 OSExceptionInit, 801AB020 __OSSetExceptionHandler,
+  801AB040 __OSGetExceptionHandler, 801AB150 __OSPSInit, 801AB1C0 OSRegisterVersion, fn_801AB1D0,
+  801AB260 OSGetAppType, 801AB280 __OSInitAlarm, 801AB2E0 OSCreateAlarm, 801AB5B0 OSSetPeriodicAlarm, fn_801AB640,
+  fn_801ABA70, 801ABE60 OSGetMEM1ArenaHi, 801ABE70 OSGetMEM2ArenaHi, 801ABE80 OSGetArenaHi,
+  801ABE90 OSGetMEM1ArenaLo, 801ABEA0 OSGetMEM2ArenaLo, 801ABEB0 OSGetArenaLo, 801ABEC0 OSSetMEM1ArenaHi,
+  801ABED0 OSSetMEM2ArenaHi, 801ABEF0 OSSetMEM1ArenaLo, 801ABF00 OSSetMEM2ArenaLo, 801AC180 __OSInitAudioSystem,
+  801AC420 DCEnable, 801AC560 ICInvalidateRange, 801AC5A0 ICFlashInvalidate, 801AC5B0 ICEnable, 801AC5D0 __LCEnable,
+  801AC6A0 LCEnable, 801AC990 __OSCacheInit, 801ACF10 OSGetStackPointer, fn_801ACFB0, 801AD360 __OSContextInit,
+  801AD610 OSSetErrorHandler, 801AE0A0 __OSGetExecParams, fn_801B00A0, fn_801B0170, fn_801B0D60,
+  801B11B0 __OSSetInterruptHandler, 801B11E0 __OSInterruptInit, 801B12B0 SetInterruptMask,
+  801B1510 __OSMaskInterrupts, 801B1590 __OSUnmaskInterrupts, fn_801B1910, fn_801B1930, fn_801B1940,
+  801B1950 OSSetStringTable, fn_801B1960, fn_801B1C30, 801B1F30 OSLinkFixed, 801B2370 __OSModuleInit,
+  801B2390 OSInitMessageQueue, 801B25B0 OSGetPhysicalMem2Size, 801B25C0 OSGetConsoleSimulatedMem1Size,
+  801B25D0 OSGetConsoleSimulatedMem2Size, fn_801B2740, fn_801B28A0, fn_801B2BC0, 801B2BE0 BATConfig,
+  801B2D50 __OSInitMemoryProtection, 801B3080 OSTryLockMutex, fn_801B3140, 801B3150 OSWaitCond, fn_801B3230,
+  801B32D0 OSRegisterShutdownFunction, 801B3C90 OSGetResetCode, 801B3E20 __OSInitSram, 801B4020 UnlockSram,
+  fn_801B4310, 801B44C0 OSSetWirelessID, 801B47B0 __OSInitSystemCall, fn_801B4810,
+  801B4820 OSSetSwitchThreadCallback, 801B4890 __OSThreadInit, 801B4BF0 UnsetRun, fn_801B4C60, fn_801B4CA0,
+  801B4E50 __OSPromoteThread, 801B5130 OSCreateThread, 801B5860 OSResumeThread, 801B5B00 OSSuspendThread,
+  801B5E80 OSSetThreadPriority, 801B5F70 OSGetThreadPriority, 801B6020 __OSTimeToSystemTime, fn_801B6600,
+  fn_801B6610, 801B6620 __OSInitIPCBuffer, fn_801B6640, fn_801B6730, 801B6820 __OSInitSTM,
+  801B6D60 PlayRecordCallback, 801B7220 __OSStartPlayRecord, 801B7690 __OSInitNet, 801B7750 NWC24iPrepareShutdown,
+  801B7810 NWC24iSynchronizeRtcCounter, 801B78B0 NWC24SuspendScheduler, fn_801B7AE0, 801B82F0 __OSGetPlayTime,
+  801B84C0 __OSInitPlayTime, 801B8620 OSCalcCRC32, 801B8970 __init_user, 801B8990 __init_cpp, 801B8B20 EXIImm,
+  801B8E50 EXIDma, 801B8F50 EXISync, 801B95C0 EXISelect, 801B96F0 EXIDeselect, 801B9BA0 EXIInit, 801B9D70 EXILock,
+  801B9E70 EXIUnlock, 801BAEF0 SIInit, fn_801BAFB0, 801BB250 SITransfer, 801BB3C0 GetTypeCallback,
+  801BB680 SIGetType, 801BB930 DBInit, 801BB9C0 __DBIsExceptionMarked, 801BB9E0 DBPrintf, fn_801BC3E0, fn_801BC480,
+  fn_801BC7A0, 801BCCF0 VIWaitForRetrace, fn_801BD000, fn_801BD0E0, fn_801BD280, fn_801BDE50,
+  801BE070 VIGetDTVStatus, 801BE2F0 VIEnableDimming, fn_801BE470, fn_801BE480, fn_801BE860, fn_801BEDA0,
+  801BEE40 __VISetFilter4EURGB60, fn_801BFD40, fn_801C0020, 801C1260 C_MTXPerspective, fn_801C19F0,
+  801C1C80 __GXInitRevisionBits, 801C1DB0 GXInit, 801C22C0 __GXInitGX, 801C2CE0 GXInitFifoBase,
+  801C2D70 CPGPLinkCheck, 801C2E70 GXSetCPUFifo, 801C3050 GXSetGPFifo, fn_801C32E0, fn_801C3440, fn_801C34D0,
+  fn_801C34E0, 801C3540 __GXFifoInit, 801C4A50 GXSetMisc, fn_801C4B30, 801C4FA0 GXPokeAlphaMode, fn_801C4FB0,
+  801C4FD0 GXPokeDither, 801C4FF0 GXPokeBlendMode, fn_801C5050, 801C5070 GXPokeDstAlpha, fn_801C5090,
+  801C50B0 GXPokeZMode, 801C5280 __GXPEInit, 801C57A0 GXSetLineWidth, 801C57E0 GXSetPointSize, fn_801C58F0,
+  fn_801C5920, 801C59A0 GXSetDispCopyDst, 801C5AE0 GXSetDispCopyFrame2Field, fn_801C5B30, fn_801C5BC0, fn_801C5DF0,
+  801C6130 GXSetDispCopyGamma, fn_801C63F0, 801C6430 GXInitLightAttn, fn_801C6450, fn_801C6460,
+  801C6470 GXInitLightSpot, 801C6610 GXInitLightDistAttn, 801C66E0 GXInitLightPos, 801C6710 GXInitLightDir,
+  801C6FA0 GXInitTexObjCI, 801C7100 GXInitTexObjWrapMode, 801C7520 GXInitTlutObj, 801C75F0 GXInitTexCacheRegion,
+  801C76A0 GXInitTlutRegion, 801C7710 GXSetTlutRegionCallback, fn_801C7730, fn_801C7750, fn_801C77D0,
+  801C7A40 __GXSetTmemConfig, fn_801C8180, 801C81F0 __GXSetIndirectMask, fn_801C8FF0, 801C9030 GXSetFieldMode,
+  fn_801C90A0, fn_801C9470, fn_801C9530, fn_801C9E20, 801CA640 GXClearGPMetric, 801CA650 __DVDFSInit,
+  801CA680 _Z24DVDConvertPathToEntrynumPKc, 801CA990 _Z11DVDFastOpeniP9DVDHandle, 801CAA00 _Z8DVDCloseP9DVDHandle,
+  801CAA30 DVDReadAsyncPrio, 801CAB00 cbForReadAsync, 801CAD30 DVDInit, fn_801CECC0,
+  801CEE90 DVDGetCommandBlockStatus, fn_801CF060, 801CF3D0 DVDCancel, fn_801CF490, 801CFA70 __DVDClearWaitingQueue,
+  801D08D0 DVDSetAutoFatalMessaging, 801D0970 lowCallback, 801D0980 __DVDCheckDevice, fn_801D0C10, fn_801D0CF0,
+  fn_801D1060, 801D1230 DVDLowInit, 801D2130 DVDLowUnencryptedRead, 801D25E0 DVDLowRequestError,
+  801D2A80 DVDLowReportKey, fn_801D2C20, 801D36D0 DVDLowGetImmBufferReg, 801D36E0 DVDLowUnmaskStatusInterrupts,
+  801D36F0 DVDLowMaskCoverInterrupt, fn_801D4140, fn_801D4380, fn_801D4510, 801D47E0 MEMGetTotalFreeSizeForExpHeap,
+  fn_801D4860, fn_801D4940, fn_801D49A0, fn_801D49F0, fn_801D4A90, fn_801D4E00, fn_801D4E80, fn_801D5020,
+  fn_801D5180, fn_801D5310, fn_801D53B0, fn_801D54A0, 801D5560 MEMInitAllocatorForExpHeap, fn_801D56F0,
+  801D5700 DSPReadMailFromDSP, 801D5740 DSPInit, fn_801D5800, fn_801D5810, fn_801D5940, 801D5F70 __DSP_boot_task,
+  fn_801D6100, 801D6230 ESP_InitLib, 801D6290 ESP_CloseLib, 801D64A0 ESP_DiGetTicketView, 801D6640 ESP_GetDataDir,
+  801D66E0 ESP_GetTitleId, fn_801D6780, fn_801D6880, 801D8150 CXGetUncompressedSize, fn_801D84E0, 801D89F0 NANDWrite,
+  801D8A60 NANDWriteAsync, fn_801D8AE0, fn_801D8B50, fn_801D8E20, fn_801D8FD0, fn_801D9040, 801D90D0 nandComposePerm,
+  fn_801D9130, fn_801D91C0, fn_801D9320, 801D9410 NANDPrivateGetStatusAsync, 801D94A0 nandOpen, fn_801D95B0,
+  fn_801D96D0, 801D9750 NANDPrivateOpenAsync, 801D97D0 nandOpenCallback, fn_801D9850, fn_801D98C0, fn_801D9950,
+  fn_801D9960, fn_801D9D10, fn_801D9D20, fn_801D9F00, 801DA1F0 nandGetHeadToken, 801DA2D0 nandGetRelativeName,
+  801DA370 nandConvertPath, 801DA4B0 nandIsPrivatePath, 801DA550 nandIsInitialized, 801DA570 nandConvertErrorCode,
+  801DA6E0 nandGenerateAbsPath, 801DA860 NANDInit, fn_801DAAF0, fn_801DAB50, fn_801DAB90, fn_801DAE70, fn_801DAEC0,
+  fn_801DAF10, fn_801DAFA0, 801DB840 SCInit, 801DBA00 SCReloadConfFileAsync, 801DBB20 OpenCallbackFromReload,
+  801DBBF0 ReadCallbackFromReload, 801DBCE0 CloseCallbackFromReload, fn_801DBD70, fn_801DBEB0,
+  801DC6A0 SCFindByteArrayItem, 801DC780 SCReplaceByteArrayItem, fn_801DC990, fn_801DCA70, fn_801DCC60, fn_801DCC70,
+  fn_801DCE90, 801DD230 SCGetDisplayOffsetH, 801DD2B0 SCGetWpadSpeakerVolume, 801DD320 SCGetLanguage, fn_801DD390,
+  fn_801DD3F0, fn_801DD450, fn_801DD4B0, fn_801DD500, 801DD530 SCGetBtDpdSensibility, fn_801DD5A0, fn_801DD610,
+  fn_801DD670, fn_801DD6E0, fn_801DD6F0, fn_801DD8F0, fn_801DDD20, fn_801DF570, fn_801DF7F0, fn_801DFA50,
+  fn_801DFB00, fn_801DFB10, 801DFB20 WPADGetWorkMemorySize, 801DFB90 WPADGetSpeakerVolume, fn_801DFC40, fn_801DFD10,
+  fn_801DFE00, fn_801E0700, fn_801E0820, fn_801E0D30, 801E0F00 WPADSetSpeakerVolume, fn_801E0FD0, fn_801E1060,
+  fn_801E11A0, fn_801E1260, fn_801E12C0, 801E14E0 WPADControlMotor, fn_801E1E20, fn_801E3420, fn_801E3890,
+  fn_801E3920, fn_801E4C50, 801E53F0 WPADiClearQueue, fn_801E5450, fn_801E55C0, fn_801E6A30, fn_801E6D10,
+  fn_801E7050, fn_801E7380, fn_801E8270, fn_801EA7F0, 801EA940 KPADSetPosParam, fn_801EDAF0, fn_801EDF40,
+  fn_801EE0B0, 801EE150 KPADDisableDPD, fn_801F3190, 801F32B0 WUDRegisterAllocator, fn_801F3300, fn_801F3690,
+  fn_801F3AA0, fn_801F3B90, fn_801F3BF0, 801F6160 _WUDGetDevAddr, fn_801F62D0, fn_801F6350, fn_801F6A70, fn_801F6FB0,
+  fn_801F8EC0, 801FF770 BTA_HhSendData, 802242A0 IPCInit, 80224350 IPCWriteReg, 80224360 IPCGetBufferHi,
+  80224370 IPCGetBufferLo, 80224380 IPCSetBufferLo, 80224390 strnlen, 802247D0 IPCCltInit, 80224B50 IOS_OpenAsync,
+  80224C70 IOS_Open, 80224DA0 IOS_CloseAsync, 80224E60 IOS_Close, 80224F10 IOS_ReadAsync, 80225010 IOS_Read,
+  80225120 IOS_WriteAsync, 80225220 IOS_Write, 80225410 IOS_Seek, 80225500 IOS_IoctlAsync, fn_80225640,
+  802258B0 IOS_IoctlvAsync, 802259A0 IOS_Ioctlv, 80225D80 iosCreateHeap, fn_80225EB0, 802260B0 iosAllocAligned,
+  802260C0 iosFree, 802262B0 IPCiProfInit, 80226490 ISFS_OpenLib, 802265C0 _isfsFuncCb, 80226740 ISFS_CreateFile,
+  fn_80226940, fn_80226AA0, 80226BF0 ISFS_GetAttr, 80226D50 ISFS_GetAttrAsync, 80227040 ISFS_Rename, fn_802273A0,
+  802275A0 ISFS_Open, 80227670 ISFS_OpenAsync, fn_80227730, fn_80227800, 802278A0 ISFS_Write,
+  802278C0 ISFS_WriteAsync, fn_80227970, fn_80227990, fn_80227A40, 80227A50 ISFS_CloseAsync, 802281D0 TPLBind,
+  fn_80229110, fn_802291C0, fn_80229360, fn_80229810, fn_80229D30, fn_80229D60, fn_80229E20, fn_80229EC0,
+  fn_80229F30, fn_80229FF0, fn_8022A1A0, fn_8022A1F0, fn_8022A440, fn_8022A510, fn_8022A520, fn_8022A580,
+  fn_8022A590, fn_8022A620, fn_8022A710, fn_8022A750, fn_8022A9B0, fn_8022B220, fn_8022B230, fn_8022B3F0,
+  fn_8022B410, fn_8022B4C0, fn_8022B5A0, fn_8022B680, fn_8022BB80, fn_8022BC20, fn_8022BC60, fn_8022C110,
+  fn_8022C300, fn_8022C3A0, fn_8022C4F0, fn_8022D560, 802DC780 __register_global_object,
+  802DC7E0 __construct_new_array, 802DCB10 __destroy_new_array, entry@802DCCE0, entry@802DCD20, 802DCDD0 __div2u,
+  802DD2E0 __init_cpp_exceptions, 802DD350 __register_fragment, 802DF040 memchr, fn_802DF3B4, 802E16E0 snprintf,
+  802E1A60 strncat, fn_802E4454, fn_802E4498, 802E7C10 atan, 802E8080 floor

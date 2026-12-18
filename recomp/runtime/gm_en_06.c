@@ -733,7 +733,7 @@ static void en_draw(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 72;
     R(5) = R(3);
-    BL(0x809F5F0Cu, PSMTXConcat_801C0540);
+    BL(0x809F5F0Cu, hle_PSMTXConcat);
     R(0) = ld16(base, (R(30) + AC_ANGLE_X));
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -748,7 +748,7 @@ static void en_draw(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 24;
     R(5) = R(3);
-    BL(0x809F5F48u, PSMTXConcat_801C0540);
+    BL(0x809F5F48u, hle_PSMTXConcat);
     R(0) = ld16(base, (R(30) + AC_ANGLE_Y));
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -9767,7 +9767,7 @@ static void eg_450(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80A0051Cu, PSMTXConcat_801C0540);
+    BL(0x80A0051Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -9781,7 +9781,7 @@ static void eg_450(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80A00554u, PSMTXConcat_801C0540);
+    BL(0x80A00554u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));
@@ -11509,7 +11509,7 @@ static void egn_draw(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80A0270Cu, PSMTXConcat_801C0540);
+    BL(0x80A0270Cu, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 20);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));
@@ -11523,7 +11523,7 @@ static void egn_draw(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80A02744u, PSMTXConcat_801C0540);
+    BL(0x80A02744u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 8, R(0));

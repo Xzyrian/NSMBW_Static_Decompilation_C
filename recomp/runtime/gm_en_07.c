@@ -769,7 +769,7 @@ static void eg_calcModel_48e0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
-    BL(0x80A04974u, PSMTXConcat_801C0540);
+    BL(0x80A04974u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -784,7 +784,7 @@ static void eg_calcModel_48e0(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
-    BL(0x80A049B0u, PSMTXConcat_801C0540);
+    BL(0x80A049B0u, hle_PSMTXConcat);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 12, R(0));

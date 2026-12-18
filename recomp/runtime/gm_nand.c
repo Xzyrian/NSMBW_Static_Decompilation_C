@@ -115,20 +115,20 @@ static void nd_ctor(GM_CTX, gptr self) {
     /* the file as the save manager has it now (its header, slots, temps), as the "last loaded" */
     R(3) = sp + 32; R(5) = MH_SIZE; NV_R(29, gm_u32(SM_P));
     gm_set_u32(ND_P, R(27));
-    R(4) = R(29) + SM_HEADER; BL(0x800CEC9Cu, memcpy_80004364);
+    R(4) = R(29) + SM_HEADER; BL(0x800CEC9Cu, hle_memcpy);
     NV_R(31, sp + 32 + MH_SIZE); NV_R(30, sp + 32 + FILE_TEMP);
     for (NV_R(28, 0);;) {
         R(3) = R(29); R(4) = (uint32_t)(int8_t)R(28); BL(0x800CECB4u, hle_getSaveGame__10dSaveMng_cFSc);
-        R(4) = R(3); R(3) = R(31); R(5) = MJ_SIZE; BL(0x800CECC4u, memcpy_80004364);
+        R(4) = R(3); R(3) = R(31); R(5) = MJ_SIZE; BL(0x800CECC4u, hle_memcpy);
         R(3) = R(29); R(4) = (uint32_t)(int8_t)R(28); BL(0x800CECD0u, hle_getTempGame__10dSaveMng_cFSc);
-        R(4) = R(3); R(3) = R(30); R(5) = MJ_SIZE; BL(0x800CECE0u, memcpy_80004364);
+        R(4) = R(3); R(3) = R(30); R(5) = MJ_SIZE; BL(0x800CECE0u, hle_memcpy);
         NV_R(28, R(28) + 1); NV_R(30, R(30) + MJ_SIZE);
         int more = CMPS(R(28), SLOTS) < 0;
         NV_R(31, R(31) + MJ_SIZE);
         if (!more) break;
         GM_LOOP();
     }
-    R(3) = NAND_BUF; R(4) = sp + 32; R(5) = FILE_SIZE; BL(0x800CED08u, memcpy_80004364);
+    R(3) = NAND_BUF; R(4) = sp + 32; R(5) = FILE_SIZE; BL(0x800CED08u, hle_memcpy);
     R(3) = R(27);
     gm_aligned_leave_gpr(GM_PASS, 0x800CED18u, __restore_gpr_entry_802DCDC0);
 }
@@ -186,7 +186,7 @@ static uint32_t nd_command(GM_CTX, uint32_t fn, gptr self, uint32_t cmd, gptr sr
     case CMD_SAVE:                              /* (the file to save into the buffer) */
         R(4) = 0; R(0) = cmd; R(3) = 0x80360000u; gm_set_u32(self + ND_RESULT, 0);
         R(4) = src; R(5) = FILE_SIZE; gm_set_u32(self + ND_CMD, R(0)); R(3) = NAND_BUF;
-        BL(0x800CF0D8u, memcpy_80004364);
+        BL(0x800CF0D8u, hle_memcpy);
         R(3) = R(30) + ND_MUTEX;
         break;
     default:
@@ -327,12 +327,12 @@ static uint32_t nd_makeBanner(GM_CTX, gptr info) {
     R(3) = gm_u32(ARC_HOLDER_P); R(5) = ARC_BANNER; NV_R(28, 0x80310000u);
     R(3) += 4; R(4) = ARC_DIR; BL(0x800CF47Cu, hle__Z19RetrieveFileFromArcPvPcS0_);
     R(0) = gm_u32(R(3) + BTI_DATA); R(4) = R(3); NV_R(27, BANNER); R(5) = 24576;
-    R(3) = R(27) + BANNER_IMAGE; R(4) += R(0); BL(0x800CF498u, memcpy_80004364);
+    R(3) = R(27) + BANNER_IMAGE; R(4) += R(0); BL(0x800CF498u, hle_memcpy);
     R(6) = gm_u32(ARC_HOLDER_P); R(4) = ARC_DIR; R(5) = gm_u32(ARC_ICON_P);
     NV_R(30, 0); R(3) = R(6) + 4; NV_R(28, 3); NV_R(29, 2);
     BL(0x800CF4B8u, hle__Z19RetrieveFileFromArcPvPcS0_);
     R(4) = R(3); R(3) = R(27) + BANNER_ICON; R(0) = gm_u32(R(4) + BTI_DATA); R(5) = 4608;
-    R(4) += R(0); BL(0x800CF4D0u, memcpy_80004364);
+    R(4) += R(0); BL(0x800CF4D0u, hle_memcpy);
     /* the flags: the icon's animation speed (bits 0-1) for frame 0 = 2, bits 2-3 cleared */
     R(4) = gm_u16(R(27) + BANNER_FLAGS);
     R(3) = i2_slw(R(28), R(30)); R(0) = i2_slw(R(29), R(30));

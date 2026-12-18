@@ -3047,7 +3047,7 @@ static void dactor_calcSpitOutPos(GM_CTX) {
     R(3) = R(1) + 80;
     R(4) = R(1) + 32;
     R(5) = R(3);
-    BL(0x800659B4u, PSMTXConcat_801C0540);
+    BL(0x800659B4u, hle_PSMTXConcat);
     LFS(1, R(1) + 108);
     LFS(2, R(1) + 124);
     LFS(0, R(1) + 92);

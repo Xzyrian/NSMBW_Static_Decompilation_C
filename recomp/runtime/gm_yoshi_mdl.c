@@ -525,7 +525,7 @@ static void ym_calc(GM_CTX) {
     R(3) = sp + 56;
     R(4) = sp + 8;
     R(5) = R(3);
-    BL(0x800FE7C0u, PSMTXConcat_801C0540);
+    BL(0x800FE7C0u, hle_PSMTXConcat);
     R(3) = sp + 56;
     R(4) = R(30) + 192;
     BL(0x800FE7CCu, hle_fn_8016F130);
@@ -1133,7 +1133,7 @@ static void ym_cb_execC(GM_CTX) {
                 CR0(ctx, R(4));
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = gm_u32(R(31) + 0);
-                    BL(0x800FF490u, PSMTXCopy_801C0500);
+                    BL(0x800FF490u, hle_PSMTXCopy);
                 }
                 R(3) = gm_u32(R(29) + 4);
                 R(0) = gm_u32(R(3) + YM_520);
@@ -1158,10 +1158,10 @@ static void ym_cb_execC(GM_CTX) {
                 R(3) = sp + 144;
                 R(4) = sp + 48;
                 R(5) = R(3);
-                BL(0x800FF4ECu, PSMTXConcat_801C0540);
+                BL(0x800FF4ECu, hle_PSMTXConcat);
                 R(4) = gm_u32(R(31) + 0);
                 R(3) = sp + 144;
-                BL(0x800FF4F8u, PSMTXCopy_801C0500);
+                BL(0x800FF4F8u, hle_PSMTXCopy);
                 R(3) = gm_u32(R(29) + 4);
                 R(5) = sp + 144;
                 R(4) = 23;
@@ -1217,7 +1217,7 @@ static void ym_cb_execC(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(31) + 0);
-            BL(0x800FF428u, PSMTXCopy_801C0500);
+            BL(0x800FF428u, hle_PSMTXCopy);
         }
         R(0) = 0;
         st16(base, sp + 8, R(30));
@@ -1236,10 +1236,10 @@ static void ym_cb_execC(GM_CTX) {
         R(3) = sp + 144;
         R(4) = sp + 96;
         R(5) = R(3);
-        BL(0x800FF470u, PSMTXConcat_801C0540);
+        BL(0x800FF470u, hle_PSMTXConcat);
         R(4) = gm_u32(R(31) + 0);
         R(3) = sp + 144;
-        BL(0x800FF47Cu, PSMTXCopy_801C0500);
+        BL(0x800FF47Cu, hle_PSMTXCopy);
         return;
     }
     R(3) = gm_u32(R(29) + 4);
@@ -1249,7 +1249,7 @@ static void ym_cb_execC(GM_CTX) {
         CR0(ctx, R(4));
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(31) + 0);
-            BL(0x800FF52Cu, PSMTXCopy_801C0500);
+            BL(0x800FF52Cu, hle_PSMTXCopy);
         }
         R(3) = gm_u32(R(29) + 4);
         R(0) = gm_u32(R(3) + YM_520);
@@ -1262,7 +1262,7 @@ static void ym_cb_execC(GM_CTX) {
             BL(0x800FF554u, hle_fn_800FF6B0);
             if (CMPS(R(3), 0) != 0) {
                 R(4) = gm_u32(R(31) + 0);
-                BL(0x800FF564u, PSMTXCopy_801C0500);
+                BL(0x800FF564u, hle_PSMTXCopy);
             } else {
                 R(3) = gm_u32(R(31) + 0);
                 BL(0x800FF570u, PSMTXIdentity_801C04D0);
@@ -1462,7 +1462,7 @@ static void ym_tongue(GM_CTX) {
             R(3) = sp + 160;
             R(4) = sp + 64;
             R(5) = R(3);
-            BL(0x800FF8A8u, PSMTXConcat_801C0540);
+            BL(0x800FF8A8u, hle_PSMTXConcat);
             LFS(0, sp + 160);
             NV_R(30, R(30) + 1);
             STFS(R(31) + 0, 0);

@@ -7643,7 +7643,7 @@ static void sp2_f2C90(GM_CTX) {
         R(3) = sp + 56;
         R(4) = sp + 8;
         R(5) = R(3);
-        BL(0x80AA2CECu, PSMTXConcat_801C0540);
+        BL(0x80AA2CECu, hle_PSMTXConcat);
         R(3) = R(31) + 4;
         R(4) = sp + 56;
         BL(0x80AA2CF8u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -7914,7 +7914,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 184;
     R(5) = R(3);
-    BL(0x80AA31D8u, PSMTXConcat_801C0540);
+    BL(0x80AA31D8u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -7928,7 +7928,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 136;
     R(5) = R(3);
-    BL(0x80AA3210u, PSMTXConcat_801C0540);
+    BL(0x80AA3210u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 20);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 12, R(0));
@@ -7942,7 +7942,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
-    BL(0x80AA3248u, PSMTXConcat_801C0540);
+    BL(0x80AA3248u, hle_PSMTXConcat);
     R(0) = gm_u16(sp + 24);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 8, R(0));
@@ -7956,7 +7956,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
-    BL(0x80AA3280u, PSMTXConcat_801C0540);
+    BL(0x80AA3280u, hle_PSMTXConcat);
     R(3) = R(30) + 1352;
     R(4) = R(30) + 124;
     BL(0x80AA328Cu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);

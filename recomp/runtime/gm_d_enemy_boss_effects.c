@@ -1051,17 +1051,17 @@ static void def_effectName(GM_CTX) {
     R(3) = R(30); R(4) = R(29); BL(0x8008F954u, strncpy_802E19F8);
     BL(0x8008F958u, hle_getEntryNum__9daPyMng_cFv);
     if (CMPS(R(3), 2) == 0) {
-        R(3) = R(30); R(4) = STR_WM_01; R(5) = 6; BL(0x8008F984u, memcpy_80004364);
+        R(3) = R(30); R(4) = STR_WM_01; R(5) = 6; BL(0x8008F984u, hle_memcpy);
         NV_R(31, 1);
     } else if (CMPS(R(3), 3) == 0) {
-        R(3) = R(30); R(4) = STR_WM_02; R(5) = 6; BL(0x8008F99Cu, memcpy_80004364);
+        R(3) = R(30); R(4) = STR_WM_02; R(5) = 6; BL(0x8008F99Cu, hle_memcpy);
         NV_R(31, 1);
     } else if (CMPS(R(3), 4) == 0) {
-        R(3) = R(30); R(4) = STR_WM_03; R(5) = 6; BL(0x8008F9B4u, memcpy_80004364);
+        R(3) = R(30); R(4) = STR_WM_03; R(5) = 6; BL(0x8008F9B4u, hle_memcpy);
         NV_R(31, 1);
     }
     if (CMPS(R(31), 0) != 0) {
-        R(3) = R(30) + 6; R(4) = R(29) + 3; R(5) = 24; BL(0x8008F9D0u, memcpy_80004364);
+        R(3) = R(30) + 6; R(4) = R(29) + 3; R(5) = 24; BL(0x8008F9D0u, hle_memcpy);
     }
 }
 
@@ -4235,7 +4235,7 @@ static void jr_calcMdl(GM_CTX) {
     LFS(2, F_16_JR);
     FMR(3, 1);
     BL(0x8009B5F0u, PSMTXTrans_801C0BD0);
-    R(3) = R(31) + JR_MATRIX; R(4) = sp + 96; R(5) = R(3); BL(0x8009B600u, PSMTXConcat_801C0540);
+    R(3) = R(31) + JR_MATRIX; R(4) = sp + 96; R(5) = R(3); BL(0x8009B600u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + JR_ANGLE_X);
     R(3) = R(31) + JR_MATRIX;
     gm_set_u16(sp + 12, (uint16_t)R(0));
@@ -4245,7 +4245,7 @@ static void jr_calcMdl(GM_CTX) {
     LFS(2, F_M16);
     FMR(3, 1);
     BL(0x8009B628u, PSMTXTrans_801C0BD0);
-    R(3) = R(31) + JR_MATRIX; R(4) = sp + 48; R(5) = R(3); BL(0x8009B638u, PSMTXConcat_801C0540);
+    R(3) = R(31) + JR_MATRIX; R(4) = sp + 48; R(5) = R(3); BL(0x8009B638u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + JR_ANGLE_Z);
     R(3) = R(31) + JR_MATRIX;
     gm_set_u16(sp + 8, (uint16_t)R(0));
@@ -6234,7 +6234,7 @@ static void cl_calcMdl(GM_CTX) {
     LFS(2, R(31) + CL_PIVOT_Y);
     FMR(3, 1);
     BL(0x800A3760u, PSMTXTrans_801C0BD0);
-    R(3) = R(31) + CL_MATRIX; R(4) = sp + 72; R(5) = R(3); BL(0x800A3770u, PSMTXConcat_801C0540);
+    R(3) = R(31) + CL_MATRIX; R(4) = sp + 72; R(5) = R(3); BL(0x800A3770u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Z);
     R(3) = R(31) + CL_MATRIX;
     gm_set_u16(sp + 12, (uint16_t)R(0));
@@ -6245,7 +6245,7 @@ static void cl_calcMdl(GM_CTX) {
     FNEG(2, 0);
     FMR(3, 1);
     BL(0x800A379Cu, PSMTXTrans_801C0BD0);
-    R(3) = R(31) + CL_MATRIX; R(4) = sp + 24; R(5) = R(3); BL(0x800A37ACu, PSMTXConcat_801C0540);
+    R(3) = R(31) + CL_MATRIX; R(4) = sp + 24; R(5) = R(3); BL(0x800A37ACu, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Y);
     R(3) = R(31) + CL_MATRIX;
     gm_set_u16(sp + 8, (uint16_t)R(0));
@@ -6731,7 +6731,7 @@ static void cl_getSeatMtx(GM_CTX) {
     LFS(2, R(31) + CL_PIVOT_Y);
     FMR(3, 1);
     BL(0x800A432Cu, PSMTXTrans_801C0BD0);
-    R(3) = R(30); R(5) = R(30); R(4) = sp + 128; BL(0x800A433Cu, PSMTXConcat_801C0540);
+    R(3) = R(30); R(5) = R(30); R(4) = sp + 128; BL(0x800A433Cu, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Z);
     R(3) = R(30);
     gm_set_u16(sp + 12, (uint16_t)R(0));
@@ -6742,7 +6742,7 @@ static void cl_getSeatMtx(GM_CTX) {
     FNEG(2, 0);
     FMR(3, 1);
     BL(0x800A4368u, PSMTXTrans_801C0BD0);
-    R(3) = R(30); R(5) = R(30); R(4) = sp + 80; BL(0x800A4378u, PSMTXConcat_801C0540);
+    R(3) = R(30); R(5) = R(30); R(4) = sp + 80; BL(0x800A4378u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Y);
     R(3) = R(30);
     gm_set_u16(sp + 8, (uint16_t)R(0));
@@ -6752,7 +6752,7 @@ static void cl_getSeatMtx(GM_CTX) {
     LFS(2, sp + 24);
     LFS(3, sp + 28);
     BL(0x800A43A0u, PSMTXTrans_801C0BD0);
-    R(3) = R(30); R(5) = R(30); R(4) = sp + 32; BL(0x800A43B0u, PSMTXConcat_801C0540);
+    R(3) = R(30); R(5) = R(30); R(4) = sp + 32; BL(0x800A43B0u, hle_PSMTXConcat);
 }
 
 /* 0x800A43D0: (by use) the seat's height */

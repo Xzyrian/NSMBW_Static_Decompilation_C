@@ -3431,7 +3431,7 @@ static void rpi_draw(GM_CTX) {
     R(3) = R(31) + 124;
     R(4) = sp + 8;
     R(5) = R(3);
-    BL(0x80A9031Cu, PSMTXConcat_801C0540);
+    BL(0x80A9031Cu, hle_PSMTXConcat);
     R(3) = R(31) + 1348;
     R(4) = R(31) + 124;
     BL(0x80A90328u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -10776,7 +10776,7 @@ static void rv_execute(GM_CTX) {
     R(3) = R(27) + 124;
     R(4) = sp + 16;
     R(5) = R(3);
-    BL(0x80A97EDCu, PSMTXConcat_801C0540);
+    BL(0x80A97EDCu, hle_PSMTXConcat);
     R(0) = gm_u16(R(27) + 1394);
     R(3) = R(27) + 124;
     R(4) = sp + 8;

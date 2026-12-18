@@ -16,6 +16,7 @@
 int audio_dsp_now(void);                        /* rt_audio.c */
 void gx_fifo_going_idle(void);                  /* rt_gx.c */
 int64_t osalarm_ticks_until_lax(uint32_t handler, int64_t late);   /* rt_osalarm.c */
+#include <stddef.h>
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
@@ -553,13 +554,29 @@ typedef void *rt_jmpbuf_gnu[5];
 
 /* ------------------------------------------------------------------ threads */
 #define MAX_POLL 16
+/* The registers an interrupt gives back. Of the special ones (4 KB of ppc_context) only those an
+   interrupt's code can change: the exception's own (SRR0, SRR1) and the locked cache's DMA; the
+   rest (caches, address translation, performance counters) is set at boot. Copied whole, twice for
+   each of ~40 interrupts a field, they were most of an interrupt's cost, and 3 MB of every state. */
+#define SPR_EXC   16                                /* 16-31: DEC, SDR1, SRR0, SRR1 ... */
+#define SPR_EXC_N 16
+#define SPR_DMA   912                               /* 920 HID2, 921 WPAR, 922 DMA_U, 923 DMA_L */
+#define SPR_DMA_N 16
+#define CTX_REGS  offsetof(ppc_context, spr)        /* everything before the special registers */
+typedef struct { uint8_t regs[CTX_REGS] __attribute__((aligned(8))); uint32_t exc[SPR_EXC_N], dma[SPR_DMA_N], reserve; } ctx_save;
+static inline void ctx_keep(ctx_save *s, const ppc_context *c) {
+    memcpy(s->regs, c, CTX_REGS); memcpy(s->exc, &c->spr[SPR_EXC], sizeof s->exc); memcpy(s->dma, &c->spr[SPR_DMA], sizeof s->dma); s->reserve = c->reserve;
+}
+static inline void ctx_back(ppc_context *c, const ctx_save *s) {
+    memcpy(c, s->regs, CTX_REGS); memcpy(&c->spr[SPR_EXC], s->exc, sizeof s->exc); memcpy(&c->spr[SPR_DMA], s->dma, sizeof s->dma); c->reserve = s->reserve;
+}
 typedef struct {
     uint32_t exc_ctx;               /* guest context the interrupt was taken in */
     uint32_t defer_sda;             /* != 0: preemption was deferred for this handler (see below) */
     uint64_t switches;              /* fiber switch count when the interrupt was taken (RT_PREEMPTLOG) */
     RT_JMPBUF jb;                   /* setjmp buffer */
     ppc_context *ctx;               /* everything needed after the jump lives here, not in */
-    ppc_context snap;               /* registers: Win64 callee-saved regs aren't restored  */
+    ctx_save snap;                  /* registers: Win64 callee-saved regs aren't restored  */
 } poll_frame;
 
 typedef struct guest_thread {
@@ -710,7 +727,7 @@ static void take_exception_at(ppc_context *ctx, uint8_t *base, int n, uint32_t h
     poll_frame *pf = &cur->polls[cur->npoll++];
     pf->exc_ctx = exc_ctx;
     pf->ctx = ctx;
-    pf->snap = *ctx;
+    ctx_keep(&pf->snap, ctx);
     pf->defer_sda = (defer_mode && sda_ok(ctx->r[13])) ? ctx->r[13] : 0;
     pf->switches = g_fiber_switches;
     if (pf->defer_sda) W32(pf->defer_sda + SDA_RESCHEDULE, R32(pf->defer_sda + SDA_RESCHEDULE) + 1);
@@ -736,12 +753,12 @@ static void take_exception_at(ppc_context *ctx, uint8_t *base, int n, uint32_t h
             static int pl = -1; if (pl < 0) pl = getenv("RT_PREEMPTLOG") != NULL;
             if (pl && g_fiber_switches != f->switches) {
                 static uint64_t n; n++;
-                uint32_t lr = f->snap.lr;
+                uint32_t lr = ((const ppc_context *)(const void *)f->snap.regs)->lr;
                 int hot = lr == 0x8016B514u || lr == 0x8016B7A8u;          /* mDvd waitDone / command thread windows */
                 if (hot || n % 200 == 1) rt_log("preempt", "#%llu at poll after %08X (%s)%s", (unsigned long long)n, lr, rt_func_name(lr, NULL), hot ? "  <-- check-then-sleep race window" : "");
             }
         }
-        *f->ctx = f->snap;
+        ctx_back(f->ctx, &f->snap);
         t->npoll--;
     }
 }
@@ -784,11 +801,11 @@ static void maybe_force_resched(ppc_context *ctx, uint8_t *base) {
     if ((int32_t)R32(sda + SDA_RESCHEDULE) > 0) return;               /* guest holds the scheduler lock */
     if (rt_emu_ns() - g_defer_since < RESCHED_FORCE_NS) return;
     g_defer_since = 0;
-    ppc_context snap = *ctx;
+    ctx_save snap; ctx_keep(&snap, ctx);
     ctx->msr &= ~0x8000u;
     g_resched_forced++;
     ppc_call_indirect(ctx, base, A_OSRESCHEDULE);        /* may switch threads; returns when we run again */
-    *ctx = snap;
+    ctx_back(ctx, &snap);
 }
 
 /* Idle: when no guest thread can run, the OS spins in SelectThread's idle loop (current thread

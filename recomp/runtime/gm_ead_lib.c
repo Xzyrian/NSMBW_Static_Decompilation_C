@@ -4097,7 +4097,7 @@ static void lib_6c9e0(GM_CTX) {
         R(3) = R(31);
         R(5) = R(31);
         R(4) = R(1) + 24;
-        BL(0x8016CA90u, PSMTXConcat_801C0540);
+        BL(0x8016CA90u, hle_PSMTXConcat);
     }
 }
 
@@ -5707,7 +5707,7 @@ static void lib_6fd30(GM_CTX) {
         R(4) = R(28);
         R(5) = R(29);
         R(3) = R(30) + 29;
-        BL(0x8016FDECu, memcpy_80004364);
+        BL(0x8016FDECu, hle_memcpy);
         R(4) = R(30);
         R(3) = R(21) + 8;
         BL(0x8016FDF8u, hle_fn_80228DF0);
@@ -6142,7 +6142,7 @@ static void lib_704d0(GM_CTX) {
         R(4) = R(28);
         R(5) = R(29);
         R(3) = R(30) + 30;
-        BL(0x8017058Cu, memcpy_80004364);
+        BL(0x8017058Cu, hle_memcpy);
         R(4) = R(30);
         R(3) = R(21) + 8;
         BL(0x80170598u, hle_fn_80228DF0);
@@ -6575,7 +6575,7 @@ static void lib_70e60(GM_CTX) {
     R(3) = R(31) + 20;
     R(4) = R(1) + 56;
     R(5) = R(3);
-    BL(0x80170EF4u, PSMTXConcat_801C0540);
+    BL(0x80170EF4u, hle_PSMTXConcat);
     LFS(1, F_M0_5);
     R(3) = R(1) + 8;
     LFS(3, F_0_DD70);
@@ -6584,7 +6584,7 @@ static void lib_70e60(GM_CTX) {
     R(3) = R(31) + 20;
     R(4) = R(1) + 8;
     R(5) = R(3);
-    BL(0x80170F18u, PSMTXConcat_801C0540);
+    BL(0x80170F18u, hle_PSMTXConcat);
 }
 
 /* 0x80170F40: calls C_MTXOrtho, GXSetProjection, PSMTXIdentity, GXLoadPosMtxImm, GXSetCurrentMtx,
@@ -6674,7 +6674,7 @@ static void lib_70f40(GM_CTX) {
             BL(0x801711DCu, GXLoadTexObj_801C74C0);
             R(3) = R(31) + 20;
             R(4) = R(1) + 48;
-            BL(0x801711E8u, PSMTXCopy_801C0500);
+            BL(0x801711E8u, hle_PSMTXCopy);
             R(3) = R(1) + 48;
             R(4) = 30;
             R(5) = 1;

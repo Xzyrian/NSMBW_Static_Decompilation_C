@@ -3986,7 +3986,7 @@ static void lyef_91100(GM_CTX) {
     R(4) = R(1) + 336;
     R(3) = R(1) + 288;
     R(5) = R(4);
-    BL(0x80291188u, PSMTXConcat_801C0540);
+    BL(0x80291188u, hle_PSMTXConcat);
     R(3) = R(1) + 336;
     LFS(1, R(30) + 24);
     LFS(2, R(30) + 28);
@@ -4010,7 +4010,7 @@ static void lyef_91100(GM_CTX) {
     R(4) = R(1) + 336;
     R(3) = R(21);
     R(5) = R(4);
-    BL(0x802911E0u, PSMTXConcat_801C0540);
+    BL(0x802911E0u, hle_PSMTXConcat);
     R(12) = gm_u32(R(1) + 348);
     R(3) = R(1) + 336;
     R(8) = gm_u32(R(1) + 364);
@@ -5892,7 +5892,7 @@ static void lyef_9dd40(GM_CTX) {
     R(4) = R(1) + 176;
     R(3) = R(1) + 224;
     R(5) = R(4);
-    BL(0x8029DFE8u, PSMTXConcat_801C0540);
+    BL(0x8029DFE8u, hle_PSMTXConcat);
     R(3) = R(1) + 176;
     R(4) = 0;
     BL(0x8029DFF4u, hle_fn_802966F0);
@@ -6383,7 +6383,7 @@ static void lyef_9e5b0(GM_CTX) {
     R(4) = R(1) + 192;
     R(3) = R(1) + 240;
     R(5) = R(4);
-    BL(0x8029E848u, PSMTXConcat_801C0540);
+    BL(0x8029E848u, hle_PSMTXConcat);
     R(3) = R(1) + 192;
     R(4) = 0;
     BL(0x8029E854u, hle_fn_802966F0);
@@ -7288,7 +7288,7 @@ static void lyef_a2310(GM_CTX) {
     R(3) = R(1) + 88;
     R(4) = R(1) + 136;
     R(5) = R(3);
-    BL(0x802A2580u, PSMTXConcat_801C0540);
+    BL(0x802A2580u, hle_PSMTXConcat);
     R(3) = R(1) + 88;
     R(4) = 0;
     BL(0x802A258Cu, GXLoadPosMtxImm_801C9940);
@@ -7662,7 +7662,7 @@ static void lyef_a2940(GM_CTX) {
     R(3) = R(1) + 56;
     R(4) = R(1) + 104;
     R(5) = R(3);
-    BL(0x802A2BA8u, PSMTXConcat_801C0540);
+    BL(0x802A2BA8u, hle_PSMTXConcat);
     R(3) = R(1) + 56;
     R(4) = 0;
     BL(0x802A2BB4u, GXLoadPosMtxImm_801C9940);
@@ -8021,7 +8021,7 @@ static void lyef_a35c0(GM_CTX) {
     STFS(R(1) + 164, 1);
     STFS(R(1) + 168, 6);
     STFS(R(1) + 172, 3);
-    BL(0x802A3988u, PSMTXConcat_801C0540);
+    BL(0x802A3988u, hle_PSMTXConcat);
     LFS(2, R(1) + 124);
     R(5) = GM_HA(D_804237B0);
     LFS(1, R(1) + 108);

@@ -742,7 +742,7 @@ static void en_ModelCalc(GM_CTX) {
     FU(0) = FU(29) ^ 0x8000000000000000ull; LFS(1, F_ZERO); STFS(sp + 28, 1); R(3) = sp + 56; FMR(3, 1); F(2) = frsp(F(0));
     STFS(sp + 32, 0); STFS(sp + 36, 1);
     BL(0x800F8900u, PSMTXTrans_801C0BD0);
-    R(3) = R(30) + AC_MTX; R(4) = sp + 56; R(5) = R(3); BL(0x800F8910u, PSMTXConcat_801C0540);
+    R(3) = R(30) + AC_MTX; R(4) = sp + 56; R(5) = R(3); BL(0x800F8910u, hle_PSMTXConcat);
     R(3) = R(31); R(4) = R(30) + AC_MTX; BL(0x800F891Cu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
     R(3) = R(31); R(4) = R(30) + AC_SCALE; BL(0x800F8928u, hle_setScale__Q23m3d5mdl_cFP7Point3d);
     R(3) = R(31); R(4) = 0; BL(0x800F8934u, hle_calcWorld__Q23m3d5mdl_cFb);
