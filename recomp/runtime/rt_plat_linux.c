@@ -238,7 +238,7 @@ void *plat_gl_worker_create(void) {
 int plat_gl_worker_bind(void *h) { return h && egl_make(egl_dpy, NULL, NULL, h); }
 typedef struct { void (*fn)(void *); void *arg; } thread_start_t;
 static void *thread_tramp(void *p) { thread_start_t t = *(thread_start_t *)p; free(p); t.fn(t.arg); return NULL; }
-/* running a program (rt_selfupdate.c): hidden, its output captured; a console window: Windows only */
+/* running a program (rt_update.c): hidden, its output captured; a console window: Windows only */
 int plat_run_hidden(const char *cmdline, char *out, int n) {
     if (n > 0) out[0] = 0;
     char cmd[2048]; snprintf(cmd, sizeof cmd, "%s 2>&1", cmdline);
