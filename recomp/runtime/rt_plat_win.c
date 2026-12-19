@@ -556,7 +556,20 @@ static void game_thread_first(void) {
     ULONG state[3] = {1, EXECUTION_SPEED | IGNORE_TIMER_RESOLUTION, 0};   /* version, what we decide, 0: don't */
     if (set && !set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state)) { state[1] = EXECUTION_SPEED; set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state); }   /* (Windows 10 doesn't know the second) */
 }
+/* Tell Windows the process draws at the screen's real pixels (DPI aware), before any window exists.
+   Without it, at display scaling above 100% Windows stretches the window by the scale factor, so
+   window_width x window_height = 1280x720 at 150% came up 1920x1080 on screen (issue #5) and the
+   picture was scaled up blurry. Per-monitor aware (v2, Windows 10 1703+) where there is one, else
+   system aware (Vista+). Looked up by name: older Windows and older import libraries lack it. */
+static void dpi_aware(void) {
+    HMODULE u = GetModuleHandleA("user32.dll");
+    BOOL (WINAPI *ctx)(HANDLE) = u ? (void *)GetProcAddress(u, "SetProcessDpiAwarenessContext") : NULL;
+    if (ctx && ctx((HANDLE)(intptr_t)-4)) return;         /* DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 */
+    BOOL (WINAPI *sys)(void) = u ? (void *)GetProcAddress(u, "SetProcessDPIAware") : NULL;
+    if (sys) sys();
+}
 void plat_init(void) {
+    dpi_aware();
     char lp[1300]; snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", g_root);
     printf("NSMBW native: logging to %s\n", lp); fflush(stdout);
     if (freopen(lp, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
