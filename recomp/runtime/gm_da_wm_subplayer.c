@@ -3257,7 +3257,7 @@ static void sp_draw(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = gm_u32(R(3) + SP_MDL_MNG);
-    BL(0x808EB6DCu, draw__11dPyMdlMng_cFv_800D7020);
+    BL(0x808EB6DCu, hle_draw__11dPyMdlMng_cFv);
     R(0) = gm_u8(R(31) + 424);
     if (CMPS(R(0), 0) != 0) {
         R(4) = gm_u32(R(31) + 660);

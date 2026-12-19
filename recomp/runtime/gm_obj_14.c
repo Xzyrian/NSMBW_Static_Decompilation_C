@@ -2434,7 +2434,7 @@ static void ok_initializeState_Crash(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x8087EB44u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x8087EB44u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = R(30) + 1456;
     BL(0x8087EB4Cu, hle_release__9dBg_ctr_cFv);
     R(3) = 0x80940000u;
@@ -6387,7 +6387,7 @@ static void om_effect_3560(GM_CTX) {
     LFS(0, R(3) + AC_POS_Z);
     R(3) = R(8) + 19664;
     STFS(sp + 16, 0);
-    BL(0x808835A0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x808835A0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x808835B0: probably a sound at a position (startSound / holdSound); calls cvtSndObjctPos__6dAudioFRC7mVec3_c, startSound__14SndObjctCmnMapFUlRCQ34nw4r4math4VEC2Ul, om_83740; fields + 96, + 916, + 1640, + 1648 (by use) */
@@ -14840,7 +14840,7 @@ static void pt_effect_c740(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x8088C794u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x8088C794u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x8088C7B0: not read further (by use): calls CosFIdx__Q24nw4r4mathFf, init__18StandOnTopColliderFP13dStageActor_cfffffsUcP7Point2d */

@@ -4,7 +4,7 @@
  * read), mVideo and the 2D / 3D helpers after them (track B, gm.h, docs/DECOMP.md; STOCK.md stage 6;
  * HANDOFF_dol-lib.md). The other functions of the range stay where they are: the older natives
  * (gm_s_lib.c, gm_c_lib.c, gm_f_*.c, gm_m_*.c, gm_m3d*.c ...), and the port's hooks (OSReport,
- * rt_core.c); mEf's seven createEffect (Retro Mario's hooks of the time) are recompiled. fn_8015F3B0 / fn_8015F410 moved here from
+ * rt_core.c). fn_8015F3B0 / fn_8015F410 moved here from
  * gm_pf_family.c.
  *
  * Names: the symbol map's (config/symbols.txt) where it has them, the unit (NSMBW-Decomp's slices:
@@ -73,6 +73,24 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define D_80377B60                           0x80377B60u /* (.bss) */
 #define D_80377C30                           0x80377C30u /* (.bss) */
 #define D_80377C3C                           0x80377C3Cu /* (.bss) */
+#define MEF_LEVEL_LIST                       D_80377C30  /* mEf's list of the running level effects (by use): head, tail (+ 4), count (+ 8); its sentinel is the list less EF_LINK_NEXT */
+#define VT_MEF_EFFECT_C                      0x80329A20u /* __vt__Q23mEf8effect_c */
+/* mEf::effect_c / levelEffect_c: the fields and the virtual functions (EGG::Effect's order, NSMBW-Decomp's headers) */
+#define EF_NAME                              4     /* char [32]: the effect's name */
+#define EF_FLAGS                             36    /* u32: the creation flags */
+#define EF_LINK_NEXT                         276   /* levelEffect_c: the next in mEf's list */
+#define EF_LINK_PREV                         280   /* ... the previous */
+#define EF_LV_ON                             284   /* u8: in the list, its effect created */
+#define EF_LV_USED                           285   /* u8: asked for this frame */
+#define EF_TEMP_FRAME                        320   /* mEf::createEffect: the frame (an effect_c on the stack at sp + 8) */
+#define EF_TEMP_SAVEGPR                      320   /* ... _savegpr_27's r11 (sp + 320) */
+#define VT_EF_CREATE                         12    /* EGG::Effect::create */
+#define VT_EF_FADE                           16    /* EGG::Effect::fade */
+#define VT_EF_SET_MTX                        140   /* EGG::Effect::setMtx */
+#define VT_EF_UPDATE                         148   /* EGG::Effect::update */
+#define VT_EF_CREATE_NAMED                   156   /* createEffect(const char *, int) */
+#define MLIST_OFF_TAIL                       4
+#define MLIST_OFF_COUNT                      8
 #define M_HEAP_GAME_HEAPS                    0x80377C48u /* mHeap::gameHeaps */
 #define M_PAD_G_CORE                         0x80377C88u /* mPad::g_core */
 #define D_80377C98                           0x80377C98u /* (.bss) */
@@ -4044,6 +4062,37 @@ static void lib_6c850(GM_CTX) {
     BL(0x8016C880u, GXSetClipMode_801C9D60);
 }
 
+/* 0x8016C890 mEf::createEffect(name, flags, pos, ang, scale): a one-shot effect - an effect_c built on
+ * the stack, created, destroyed again (the particles stay with EGG's manager); its result */
+static void lib_mEf_createEffect(GM_CTX) {
+    I2_FN(0x8016C890u);
+    const gptr sp = gm_frame_sp;
+    const gptr eff = sp + 8;
+    NV_R(27, R(3));
+    NV_R(28, R(4));
+    NV_R(29, R(5));
+    NV_R(30, R(6));
+    NV_R(31, R(7));
+    R(3) = eff;
+    BL(0x8016C8C0u, hle___ct__Q23EGG6EffectFv);
+    R(4) = R(27);
+    R(3) = VT_MEF_EFFECT_C;
+    gm_set_u32(eff, R(3));
+    R(5) = R(28);
+    R(6) = R(29);
+    R(7) = R(30);
+    R(8) = R(31);
+    R(3) = eff;
+    BL(0x8016C8E8u, hle_createEffect__Q23mEf8effect_cFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    NV_R(31, R(3));
+    R(3) = eff;
+    R(4) = 0;
+    BL(0x8016C8F8u, hle___dt__Q23EGG6EffectFv);
+    R(11) = sp + EF_TEMP_SAVEGPR;
+    R(3) = R(31);
+    BL(0x8016C904u, __restore_gpr_entry_802DCDC0);
+}
+
 /* 0x8016C920 mEf::effect_c::reset: calls EGG::Effect::reset; virtual calls; a 16-byte frame */
 static void lib_mEf_effect_c_reset(GM_CTX) {
     I2_FN(0x8016C920u);
@@ -4054,6 +4103,28 @@ static void lib_mEf_effect_c_reset(GM_CTX) {
     R(12) = gm_u32(R(12) + 12);
     ctx->ctr = R(12);
     ctx->lr = 0x8016C94Cu; ppc_call_indirect(ctx, base, ctx->ctr);
+}
+
+/* 0x8016C960 mEf::effect_c::createEffect(name, flags): the running one faded, the name and the flags
+ * kept, then EGG::Effect::create (its result) */
+static void lib_mEf_effect_c_createEffect(GM_CTX) {
+    I2_FN(0x8016C960u);
+    NV_R(31, R(5));
+    NV_R(30, R(4));
+    NV_R(29, R(3));
+    R(12) = gm_u32(R(3));
+    R(12) = gm_u32(R(12) + VT_EF_FADE);
+    ctx->ctr = R(12);
+    ctx->lr = 0x8016C994u; ppc_call_indirect(ctx, base, ctx->ctr);
+    R(4) = R(30);
+    R(3) = R(29) + EF_NAME;
+    BL(0x8016C9A0u, strcpy_802E1938);
+    gm_set_u32(R(29) + EF_FLAGS, R(31));
+    R(3) = R(29);
+    R(12) = gm_u32(R(29));
+    R(12) = gm_u32(R(12) + VT_EF_CREATE);
+    ctx->ctr = R(12);
+    ctx->lr = 0x8016C9B8u; ppc_call_indirect(ctx, base, ctx->ctr);
 }
 
 /* 0x8016C9E0: calls PSMTXTrans, PSMTXIdentity, mMtx::applyRotationYXZ, PSMTXScale, PSMTXConcat; a
@@ -4099,6 +4170,59 @@ static void lib_6c9e0(GM_CTX) {
         R(4) = R(1) + 24;
         BL(0x8016CA90u, hle_PSMTXConcat);
     }
+}
+
+/* createEffect then setMtx (the matrix given, or built at sp + 8 from the position, angle and scale by
+ * fn_8016C9E0) and update; 0 if the creation failed. ra: the return addresses of the four calls */
+static void mef_create_at(GM_CTX, const uint32_t ra[4], int build_mtx) {
+    R(12) = gm_u32(R(3));
+    R(12) = gm_u32(R(12) + VT_EF_CREATE_NAMED);
+    ctx->ctr = R(12);
+    ctx->lr = ra[0]; ppc_call_indirect(ctx, base, ctx->ctr);
+    if (CMPS(R(3), 0) == 0) {
+        R(3) = 0;
+        return;
+    }
+    const gptr eff = build_mtx ? R(28) : R(30);
+    if (build_mtx) {
+        R(3) = R(29);
+        R(4) = R(30);
+        R(5) = R(31);
+        R(6) = R(1) + 8;
+        BL(ra[1], hle_fn_8016C9E0);
+    }
+    R(12) = gm_u32(eff);
+    R(3) = eff;
+    R(4) = build_mtx ? R(1) + 8 : R(31);
+    R(12) = gm_u32(R(12) + VT_EF_SET_MTX);
+    ctx->ctr = R(12);
+    ctx->lr = ra[2]; ppc_call_indirect(ctx, base, ctx->ctr);
+    R(12) = gm_u32(eff);
+    R(3) = eff;
+    R(12) = gm_u32(R(12) + VT_EF_UPDATE);
+    ctx->ctr = R(12);
+    ctx->lr = ra[3]; ppc_call_indirect(ctx, base, ctx->ctr);
+    R(3) = 1;
+}
+
+/* 0x8016CAB0 mEf::effect_c::createEffect(name, flags, pos, ang, scale) */
+static void lib_mEf_effect_c_createEffect_2(GM_CTX) {
+    static const uint32_t ra[4] = { 0x8016CAECu, 0x8016CB10u, 0x8016CB28u, 0x8016CB3Cu };
+    I2_FN(0x8016CAB0u);
+    NV_R(31, R(8));
+    NV_R(30, R(7));
+    NV_R(29, R(6));
+    NV_R(28, R(3));
+    mef_create_at(GM_PASS, ra, 1);
+}
+
+/* 0x8016CB60 mEf::effect_c::createEffect(name, flags, mtx) */
+static void lib_mEf_effect_c_createEffect_3(GM_CTX) {
+    static const uint32_t ra[4] = { 0x8016CB8Cu, 0, 0x8016CBB4u, 0x8016CBC8u };
+    I2_FN(0x8016CB60u);
+    NV_R(31, R(6));
+    NV_R(30, R(3));
+    mef_create_at(GM_PASS, ra, 0);
 }
 
 /* 0x8016CBF0 mEf::effect_c::vfac: calls __nw__FUlPQ23EGG4Heapi, fn_80296750, fn_80296760; virtual
@@ -4424,6 +4548,85 @@ static void lib_6d120(GM_CTX) {
     }
 }
 
+/* 0x8016D180 mEf::levelEffect_c::createEffect(name, flags): a level effect is created once and kept
+ * while it is asked for every frame - the same name again only marks it used; a new one goes to the
+ * front of mEf's list (or is the only one) */
+static void lib_mEf_levelEffect_c_createEffect(GM_CTX) {
+    I2_FN(0x8016D180u);
+    NV_R(31, R(5));
+    NV_R(30, R(4));
+    NV_R(29, R(3));
+    R(0) = gm_u8(R(3) + EF_LV_ON);
+    if (CMPS(R(0), 0) != 0) {
+        R(3) = R(3) + EF_NAME;
+        BL(0x8016D1B8u, hle_strcmp);
+        if (CMPS(R(3), 0) == 0) {
+            R(0) = 1;
+            gm_set_u8(R(29) + EF_LV_USED, R(0));
+            R(3) = 1;
+            return;
+        }
+        R(3) = R(29);
+        BL(0x8016D1D8u, hle_cleanup__Q23mEf13levelEffect_cFv);
+    }
+    R(3) = R(29);
+    R(4) = R(30);
+    R(5) = R(31);
+    BL(0x8016D1E8u, hle_createEffect__Q23mEf8effect_cFPCci);
+    if (CMPS(R(3), 0) == 0) {
+        R(3) = 0;
+        return;
+    }
+    R(5) = GM_HA(MEF_LEVEL_LIST);
+    R(4) = MEF_LEVEL_LIST;
+    R(0) = gm_u32(R(4) + MLIST_OFF_TAIL);
+    R(3) = R(4) - EF_LINK_NEXT;                         /* (the sentinel) */
+    if (CMPU(R(3), R(0)) == 0) {                        /* the list was empty */
+        gm_set_u32(R(29) + EF_LINK_PREV, R(3));
+        gm_set_u32(R(29) + EF_LINK_NEXT, R(3));
+        R(3) = gm_u32(R(4) + MLIST_OFF_COUNT);
+        gm_set_u32(R(4) + MLIST_OFF_TAIL, R(29));
+        R(0) = R(3) + 1;
+        gm_set_u32(MEF_LEVEL_LIST, R(29));
+        gm_set_u32(R(4) + MLIST_OFF_COUNT, R(0));
+    } else {
+        R(0) = gm_u32(MEF_LEVEL_LIST);
+        gm_set_u32(R(29) + EF_LINK_NEXT, R(0));
+        gm_set_u32(R(29) + EF_LINK_PREV, R(3));
+        R(3) = gm_u32(MEF_LEVEL_LIST);
+        gm_set_u32(R(3) + EF_LINK_PREV, R(29));
+        R(3) = gm_u32(R(4) + MLIST_OFF_COUNT);
+        gm_set_u32(MEF_LEVEL_LIST, R(29));
+        R(0) = R(3) + 1;
+        gm_set_u32(R(4) + MLIST_OFF_COUNT, R(0));
+    }
+    R(0) = 1;
+    gm_set_u8(R(29) + EF_LV_ON, R(0));
+    R(3) = 1;
+    gm_set_u8(R(29) + EF_LV_USED, R(0));
+}
+
+/* 0x8016D280 mEf::levelEffect_c::createEffect(name, flags, pos, ang, scale): as effect_c's, through
+ * levelEffect_c's createEffect(name, flags) */
+static void lib_mEf_levelEffect_c_createEffect_2(GM_CTX) {
+    static const uint32_t ra[4] = { 0x8016D2BCu, 0x8016D2E0u, 0x8016D2F8u, 0x8016D30Cu };
+    I2_FN(0x8016D280u);
+    NV_R(31, R(8));
+    NV_R(30, R(7));
+    NV_R(29, R(6));
+    NV_R(28, R(3));
+    mef_create_at(GM_PASS, ra, 1);
+}
+
+/* 0x8016D330 mEf::levelEffect_c::createEffect(name, flags, mtx) */
+static void lib_mEf_levelEffect_c_createEffect_3(GM_CTX) {
+    static const uint32_t ra[4] = { 0x8016D35Cu, 0, 0x8016D384u, 0x8016D398u };
+    I2_FN(0x8016D330u);
+    NV_R(31, R(6));
+    NV_R(30, R(3));
+    mef_create_at(GM_PASS, ra, 0);
+}
+
 /* 0x8016D3C0: calls fn_80228FF0; virtual calls; a 32-byte frame */
 static void lib_6d3c0(GM_CTX) {
     I2_FN(0x8016D3C0u);
@@ -4632,7 +4835,7 @@ static void lib_6d640(GM_CTX) {
         R(3) = R(30);
         R(4) = R(26);
         R(5) = R(27);
-        BL(0x8016D738u, createEffect__Q23mEf8effect_cFPCci_8016C960);
+        BL(0x8016D738u, hle_createEffect__Q23mEf8effect_cFPCci);
         if (CMPS(R(3), 0) != 0) {
             R(5) = GM_HA(D_80377C30);
             R(4) = D_80377C30;
@@ -7063,8 +7266,12 @@ GM_HLE_INT (fn_8016C7F0, A(0), 4) { lib_6c7f0(GM_PASS); }
 GM_HLE_INT (fn_8016C820, A(0), 4) { lib_6c820(GM_PASS); }
 GM_HLE_INT (fn_8016C830, A(0), 4) { lib_6c830(GM_PASS); }
 GM_HLE_INT (fn_8016C850, A(0), 4) { lib_6c850(GM_PASS); }
+GM_HLE_INT (createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, 0, 0) { lib_mEf_createEffect(GM_PASS); }
 GM_HLE_INT (reset__Q23mEf8effect_cFv, A(0), 4) { lib_mEf_effect_c_reset(GM_PASS); }
+GM_HLE_INT (createEffect__Q23mEf8effect_cFPCci, A(0), EF_LV_USED + 1) { lib_mEf_effect_c_createEffect(GM_PASS); }
 GM_HLE_INT (fn_8016C9E0, A(0), 4) { lib_6c9e0(GM_PASS); }
+GM_HLE_INT (createEffect__Q23mEf8effect_cFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, A(0), EF_LV_USED + 1) { lib_mEf_effect_c_createEffect_2(GM_PASS); }
+GM_HLE_INT (createEffect__Q23mEf8effect_cFPCcUlPC6mMtx_c, A(0), EF_LV_USED + 1) { lib_mEf_effect_c_createEffect_3(GM_PASS); }
 GM_HLE_INT (vfac__Q23mEf8effect_cFv, A(0), 4) { lib_mEf_effect_c_vfac(GM_PASS); }
 GM_HLE_INT (vfa8__Q23mEf8effect_cFv, A(0), 4) { lib_mEf_effect_c_vfa8(GM_PASS); }
 GM_HLE_INT (follow__Q23mEf8effect_cFPC7mVec3_cPC7mAng3_cPC7mVec3_c, A(0), 4) { lib_mEf_effect_c_follow(GM_PASS); }
@@ -7072,6 +7279,9 @@ GM_HLE_INT (follow__Q23mEf8effect_cFPC6mMtx_c, A(0), 4) { lib_mEf_effect_c_follo
 GM_HLE_INT (copyExEffectParam__Q23mEf8effect_cFv, A(0), 4) { lib_mEf_effect_c_copyExEffectParam(GM_PASS); }
 GM_HLE_INT (fn_8016D090, A(0), 4) { lib_6d090(GM_PASS); }
 GM_HLE_INT (fn_8016D120, A(0), 4) { lib_6d120(GM_PASS); }
+GM_HLE_INT (createEffect__Q23mEf13levelEffect_cFPCci, A(0), EF_LV_USED + 1, MEF_LEVEL_LIST, 12) { lib_mEf_levelEffect_c_createEffect(GM_PASS); }
+GM_HLE_INT (createEffect__Q23mEf13levelEffect_cFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, A(0), EF_LV_USED + 1, MEF_LEVEL_LIST, 12) { lib_mEf_levelEffect_c_createEffect_2(GM_PASS); }
+GM_HLE_INT (createEffect__Q23mEf13levelEffect_cFPCcUlPC6mMtx_c, A(0), EF_LV_USED + 1, MEF_LEVEL_LIST, 12) { lib_mEf_levelEffect_c_createEffect_3(GM_PASS); }
 GM_HLE_INT (fn_8016D3C0, A(0), 4) { lib_6d3c0(GM_PASS); }
 GM_HLE_INT (update__Q23mEf13levelEffect_cFv, A(0), 4) { lib_mEf_levelEffect_c_update(GM_PASS); }
 GM_HLE_INT (cleanup__Q23mEf13levelEffect_cFv, A(0), 285) { lib_mEf_levelEffect_c_cleanup(GM_PASS); }

@@ -11,9 +11,7 @@
  *   0x800D70A0-0x800D90BF  dPlayerOrchestra_c, dPosGoAndComeExeFrm_c, dPropelParts_c, the P switches' timers, dQuake_c
  *   0x8014A6F0-0x8014B2BF  daPlyIce_c (PLAYER_ICE)
  *
- * Not here: fn_8005D7C0 (gm_py_demo.c); fn_8005E780, dPyMdlMng_c::draw / ~dPyMdlMng_c, fn_800D32F0,
- * fn_800D6D10, StartAnimOrig = dPyMdlBase_c::setAnm (recompiled: they were under the extras' hooks,
- * not decompiled yet); five StateID template copies are in gm_state_ids.c.
+ * Not here: fn_8005D7C0 (gm_py_demo.c); five StateID template copies are in gm_state_ids.c.
  *
  * Names from NSMBW-Decomp's headers where they exist (names only), otherwise "(by use)". Converted from
  * the recompiled bodies by a script (structured, no gotos), then named. Register-exact (gm_i2.h,
@@ -426,6 +424,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define VT_MB_ANM_RES               44
 #define VT_MB_SET_PLAYER_MODE       48
 #define VT_MB_JOINT_MTX             80
+#define VT_MB_SET_ANM               92
 #define VT_MB_PERSONAL_ANM          96
 #define VT_MB_SET_BODY_ANM          100
 #define VT_MB_RELEASE_BODY_ANM      104
@@ -1769,6 +1768,14 @@ static void key_buttonJump(GM_CTX) {
 /* 0x8005E770: dAcPyKey_c::buttonYoshiJump() */
 static void key_buttonYoshiJump(GM_CTX) {
     hle_fn_8005E580(ctx, base);
+}
+
+/* ---- the addresses the functions below use (names from the symbols; constants by value) */
+#define D_80427C80                  0x80427C80u /* (sdata, by use) (r13 -31232) */
+
+/* 0x8005E780: (by use) dAcPyKey_c: its byte at + 23 */
+static void key_u8_23(GM_CTX) {
+    R(3) = gm_u8(R(3) + 23);
 }
 
 /* 0x8005E790: dAcPyKey_c::clearShakeJump() */
@@ -5759,7 +5766,7 @@ static void pm_dtor(GM_CTX) {
 static void pm_createModel(GM_CTX) {
     I2_FN(0x800D3210u);
     NV_R(31, R(3));
-    BL(0x800D3228u, fn_800D32F0);
+    BL(0x800D3228u, hle_fn_800D32F0);
     R(3) = R(31); VCALL(0x800D323Cu, R(31), 0, VT_PM_CREATE_ANM);
     R(3) = R(31); VCALL(0x800D3250u, R(31), 0, VT_PM_BODY_SCALE);
     STFS(R(31) + PM_BODY_SCALE_FROM, 1);
@@ -5804,6 +5811,33 @@ static void pm_joint_length(GM_CTX, gptr sp, uint32_t ra_node, uint32_t ra_mag, 
     F(1) = frsp(F(1) + ctx->ps1[0]); ctx->ps1[1] = frsp(ctx->ps1[0]);                                            /* ps_sum0 */
     STFS(len_sq, 1);
 }
+/* 0x800D32F0: dPlayerMdl_c: (by use) the model's files from its archive (the body's, the head's, the shared ones: g3d/model.brres) */
+static void pm_getFiles(GM_CTX) {
+    I2_FN(0x800D32F0u);
+    NV_R(31, 0x80310000u);
+    R(5) = PM_STRINGS;
+    NV_R(30, R(3));
+    R(4) = gm_u32(R(30) + 1912);
+    R(3) = gm_u32(RES_MNG_P);
+    R(4) = gm_u32(R(4));
+    R(3) = R(3) + 4;
+    BL(0x800D3324u, hle__Z19RetrieveFileFromArcPvPcS0_);
+    gm_set_u32(R(30) + 524, R(3));
+    R(5) = PM_STRINGS;
+    R(4) = D_80427C80;
+    R(3) = gm_u32(RES_MNG_P);
+    R(3) = R(3) + 4;
+    BL(0x800D333Cu, hle__Z19RetrieveFileFromArcPvPcS0_);
+    gm_set_u32(R(30) + 528, R(3));
+    R(5) = PM_STRINGS;
+    R(3) = gm_u32(R(30) + 1912);
+    R(6) = gm_u32(RES_MNG_P);
+    R(4) = gm_u32(R(3) + 4);
+    R(3) = R(6) + 4;
+    BL(0x800D3358u, hle__Z19RetrieveFileFromArcPvPcS0_);
+    gm_set_u32(R(30) + 532, R(3));
+}
+
 /* 0x800D3380: dPlayerMdl_c::(slot 188): the four models (their joints' lengths), the body animations and their blend, the star colours */
 static void pm_createAnm(GM_CTX) {
     SAVEGPR_FN(0x800D3380u, 112);
@@ -6311,7 +6345,7 @@ static void pm_copyAnm(GM_CTX) {
     R(3) = R(31) + PM_ANM; BL(0x800D4204u, hle_getUpdateRate__Q23m3d6banm_cFv);
     FMR(3, 31);
     LFS(2, F_0_PM);
-    R(3) = R(31); R(4) = R(27); BL(0x800D4218u, StartAnimOrig_800D5DD0);
+    R(3) = R(31); R(4) = R(27); BL(0x800D4218u, hle_StartAnimOrig);
 }
 
 /* 0x800D4240: dPlayerMdl_c::_setFootAnm: the whole body, and the crouch height */
@@ -6927,7 +6961,7 @@ static void pm_starEffect(GM_CTX) {
         R(9) = R(31) + PM_SCALE;
         R(6) = 0;
         R(8) = 0;
-        BL(0x800D5254u, createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC80);
+        BL(0x800D5254u, hle_createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     } else if (CMPS(R(0), 1) == 0) {
         R(3) = R(31) + PM_STAR_EF;
         R(6) = sp + 32; R(4) = STR_STAR_2D; R(8) = sp + 44; R(5) = 0; R(7) = 0; VCALL(0x800D5284u, R(31), PM_STAR_EF, 160);
@@ -6938,7 +6972,7 @@ static void pm_starEffect(GM_CTX) {
         R(5) = STR_STAR_2D;
         R(9) = sp + 44;
         R(6) = 0;
-        R(8) = 0; BL(0x800D52ACu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
+        R(8) = 0; BL(0x800D52ACu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
     R(0) = gm_u32(R(31) + PM_SCENE);
     if (CMPS(R(0), 0) != 0) return;
@@ -6961,7 +6995,7 @@ static void pm_starEffect(GM_CTX) {
     R(5) = STR_STAR_TAIL;
     R(9) = sp + 20;
     R(6) = 0;
-    R(8) = 0; BL(0x800D5310u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
+    R(8) = 0; BL(0x800D5310u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* ================================================================== dPyMdlBase_c, the base of the players', Yoshis' and Toads' models */
@@ -7366,6 +7400,266 @@ static void mb_setJumpAnmRand(GM_CTX) {
     if (CMPU(R(0), 2) > 0) {
         R(0) = 0;
         gm_set_u32(R(31) + MB_JUMP_RND, R(0));
+    }
+}
+
+/* 0x800D5DD0: dPyMdlBase_c::setAnm(id, rate, blend, frame) (StartAnimOrig): the animation from PlayerAnimStates - the frame kept, the upper body's, the mode's */
+static void mb_setAnm(GM_CTX) {
+    I2_FN(0x800D5DD0u);
+    gptr sp = gm_frame_sp;
+    FU(30) = FU(3);
+    FU(29) = FU(2);
+    FU(28) = FU(1);
+    NV_R(30, R(4));
+    NV_R(29, R(3));
+    R(0) = gm_u8(R(3) + MB_MODE);
+    if (CMPU(R(0), 0x3u) == 0) {
+        if (CMPS(R(4), 6) == 0) {
+            R(12) = gm_u32(R(3));
+            R(5) = PY_MDL_HIO;
+            R(4) = 13;
+            R(12) = gm_u32(R(12) + VT_MB_SET_ANM);
+            LFS(1, R(5) + 200);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D5E54u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
+    }
+    NV_R(28, gm_u32(R(3) + MB_ANM_ID));
+    R(0) = (uint32_t)((int32_t)R(4) * 36);
+    R(6) = -1;
+    cr_cmp_s(ctx, 0, (int32_t)R(28), (int32_t)R(4));
+    gm_set_u32(R(3) + MB_NEXT_ANM_ID, R(6));
+    R(5) = PLAYER_ANIM_STATES;
+    gm_set_u32(R(3) + MB_ANM_ID, R(4));
+    NV_R(31, R(5) + R(0));
+    if (!CR_BIT(ctx, 2)) {
+        R(0) = gm_u32(R(31) + AS_FLAGS);
+        gm_set_u32(R(3) + MB_BODY_FLAGS, R(0));
+        gm_set_u32(R(3) + MB_FLAGS, R(0));
+        R(3) = R(29);
+        R(12) = gm_u32(R(29));
+        R(12) = gm_u32(R(12) + VT_MB_ANM_RES);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x800D5EE8u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        R(4) = gm_u32(R(31));
+        BL(0x800D5EF0u, hle_GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc);
+        gm_set_u32(sp + 8, R(3));
+        R(3) = R(29);
+        R(5) = sp + 8;
+        R(6) = 0;
+        R(12) = gm_u32(R(29));
+        R(4) = gm_u32(R(29) + MB_ANM_ID);
+        R(12) = gm_u32(R(12) + VT_MB_PERSONAL_ANM);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x800D5F14u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        LFS(31, F_0_MB);
+        cr_fcmp(ctx, 0, F(30), F(31));
+        if (CR_BIT(ctx, 2)) {
+            cr_fcmp(ctx, 0, F(28), F(31));
+            if (CR_BIT(ctx, 0)) {
+                R(3) = gm_u32(sp + 8);
+                R(0) = 0x43300000u;
+                gm_set_u32(sp + 16, R(0));
+                R(0) = gm_u16(R(3) + 32);
+                { uint32_t ea_ = D_INT_BIAS_MB; FU(2) = ld64(base, ea_); }
+                R(0) = R(0) ^ 0x80000000u;
+                gm_set_u32(sp + 20, R(0));
+                LFS(0, F_1_MB);
+                { uint32_t ea_ = sp + 16; FU(1) = ld64(base, ea_); }
+                FS(1, F(1) - F(2));
+                FS(31, F(1) - F(0));
+            }
+            R(0) = gm_u32(R(29) + MB_FLAGS);
+            R(0) = R(0) & 0x40u;
+            CR0(ctx, R(0));
+            if (!CR_BIT(ctx, 2)) {
+                R(0) = (uint32_t)((int32_t)R(28) * 36);
+                R(3) = PLAYER_ANIM_STATES;
+                R(3) = R(3) + R(0);
+                R(0) = gm_u32(R(3) + 32);
+                R(0) = R(0) & 0x40u;
+                CR0(ctx, R(0));
+                if (!CR_BIT(ctx, 2)) {
+                    R(3) = R(29) + 40;
+                    BL(0x800D5F8Cu, hle_getCurrentFrame__Q23m3d6banm_cFv);
+                    FU(31) = FU(1);
+                }
+            }
+        } else {
+            FU(31) = FU(30);
+        }
+        R(3) = gm_u32(sp + 8);
+        R(0) = 0x43300000u;
+        gm_set_u32(sp + 16, R(0));
+        R(3) = gm_u16(R(3) + 32);
+        { uint32_t ea_ = D_INT_BIAS_MB; FU(2) = ld64(base, ea_); }
+        R(3) = R(3) ^ 0x80000000u;
+        gm_set_u32(sp + 20, R(3));
+        { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
+        FS(0, F(0) - F(2));
+        cr_fcmp(ctx, 0, F(31), F(0));
+        CR_SETBIT(ctx, 2, (CR_BIT(ctx, 1) | CR_BIT(ctx, 2)));
+        if (CR_BIT(ctx, 2)) {
+            gm_set_u32(sp + 28, R(3));
+            LFS(0, F_1_MB);
+            gm_set_u32(sp + 24, R(0));
+            { uint32_t ea_ = sp + 24; FU(1) = ld64(base, ea_); }
+            FS(1, F(1) - F(2));
+            FS(31, F(1) - F(0));
+        }
+        R(3) = gm_u32(R(29) + MB_FLAGS2);
+        R(0) = R(3) & 0x6u;
+        CR0(ctx, R(0));
+        if (!CR_BIT(ctx, 2)) {
+            R(0) = R(3) & 0x4u;
+            CR0(ctx, R(0));
+            if (!CR_BIT(ctx, 2)) {
+                FU(1) = FU(28);
+                R(3) = R(29);
+                FU(2) = FU(29);
+                R(4) = R(30);
+                FU(3) = FU(31);
+                BL(0x800D6004u, hle_fn_800D69B0);
+            }
+            R(0) = gm_u32(R(29) + MB_BODY_FLAGS);
+            R(0) = R(0) & 0x2u;
+            CR0(ctx, R(0));
+            if (CR_BIT(ctx, 2)) {
+                R(12) = gm_u32(R(29));
+                FU(1) = FU(28);
+                FU(2) = FU(31);
+                R(3) = R(29);
+                R(12) = gm_u32(R(12) + VT_MB_SET_FOOT_ANM);
+                FU(3) = FU(29);
+                R(4) = sp + 8;
+                R(5) = gm_u32(R(31) + AS_PLAY_MODE);
+                ctx->ctr = R(12);
+                { ctx->lr = 0x800D6038u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                FU(1) = FU(29);
+                R(3) = R(29);
+                BL(0x800D6044u, hle_fn_800D6460);
+                return;
+            }
+        }
+        R(3) = gm_u32(R(29) + MB_FLAGS2);
+        R(0) = R(3) & 0x8u;
+        CR0(ctx, R(0));
+        if (R(0) == 0) {
+            R(0) = R(3) & 0x10u;
+            CR0(ctx, R(0));
+        }
+        if (R(0) != 0) {
+            R(0) = gm_u32(R(29) + MB_BODY_ANM_ID);
+            if (CMPS(R(0), -1) != 0) {
+                R(0) = gm_u32(R(29) + MB_BODY_FLAGS);
+                R(0) = R(0) & 0x20u;
+                CR0(ctx, R(0));
+                if (CR_BIT(ctx, 2)) {
+                    R(12) = gm_u32(R(29));
+                    FU(1) = FU(28);
+                    FU(2) = FU(31);
+                    R(3) = R(29);
+                    R(12) = gm_u32(R(12) + VT_MB_SET_FOOT_ANM);
+                    R(4) = sp + 8;
+                    R(5) = gm_u32(R(31) + AS_PLAY_MODE);
+                    LFS(3, F_0_MB);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x800D609Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    NV_R(30, R(29) + MB_ANM_BODY);
+                    R(3) = R(30);
+                    BL(0x800D60A8u, hle_getCurrentFrame__Q23m3d6banm_cFv);
+                    FU(31) = FU(1);
+                    R(3) = R(30);
+                    BL(0x800D60B4u, hle_getUpdateRate__Q23m3d6banm_cFv);
+                    R(12) = gm_u32(R(29));
+                    FU(2) = FU(31);
+                    R(3) = R(29);
+                    R(4) = gm_u32(R(29) + MB_BODY_ANM_ID);
+                    R(12) = gm_u32(R(12) + VT_MB_SET_BODY_ANM);
+                    LFS(3, F_0_MB);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x800D60D4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            }
+        }
+        R(0) = gm_u32(R(29) + MB_BODY_FLAGS);
+        R(0) = R(0) & 0x1000u;
+        CR0(ctx, R(0));
+        if (CR_BIT(ctx, 2)) {
+            R(12) = gm_u32(R(29));
+            FU(1) = FU(28);
+            FU(2) = FU(31);
+            R(3) = R(29);
+            R(12) = gm_u32(R(12) + VT_MB_SET_FOOT_ANM);
+            FU(3) = FU(29);
+            R(4) = sp + 8;
+            R(5) = gm_u32(R(31) + AS_PLAY_MODE);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D6144u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            R(0) = -1;
+            gm_set_u32(R(29) + MB_BODY_ANM_ID, R(0));
+            FU(1) = FU(28);
+            R(3) = R(29);
+            R(12) = gm_u32(R(29));
+            FU(2) = FU(31);
+            FU(3) = FU(29);
+            R(4) = sp + 8;
+            R(12) = gm_u32(R(12) + VT_MB_SET_BODY_ANM_RES);
+            R(5) = gm_u32(R(31) + AS_PLAY_MODE);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D6174u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            R(12) = gm_u32(R(29));
+            R(3) = R(29);
+            R(12) = gm_u32(R(12) + VT_MB_ANM_BIND);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D6188u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            R(12) = gm_u32(R(29));
+            R(3) = R(29);
+            R(4) = gm_u32(R(31) + AS_TEX);
+            R(12) = gm_u32(R(12) + VT_MB_TEX_ANM);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D61A0u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        } else {
+            R(12) = gm_u32(R(29));
+            FU(1) = FU(28);
+            FU(2) = FU(31);
+            R(3) = R(29);
+            R(12) = gm_u32(R(12) + VT_MB_SET_FOOT_ANM);
+            FU(3) = FU(29);
+            R(4) = sp + 8;
+            R(5) = gm_u32(R(31) + AS_PLAY_MODE);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D610Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
+            FU(1) = FU(29);
+            R(3) = R(29);
+            BL(0x800D6118u, hle_fn_800D6550);
+            return;
+        }
+    } else {
+        R(0) = gm_u32(R(31) + AS_PLAY_MODE);
+        FU(1) = FU(28);
+        gm_set_u8(R(3) + MB_ANM_PLAY_MODE, R(0));
+        R(3) = R(29);
+        R(12) = gm_u32(R(29));
+        R(12) = gm_u32(R(12) + VT_MB_SET_RATE);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x800D5EA0u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        LFS(0, F_0_MB);
+        cr_fcmp(ctx, 0, F(0), F(30));
+        if (CR_BIT(ctx, 2)) {
+            return;
+        } else {
+            R(12) = gm_u32(R(29));
+            FU(1) = FU(30);
+            R(3) = R(29);
+            R(12) = gm_u32(R(12) + VT_MB_SET_FRAME);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x800D5EC4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
     }
 }
 
@@ -7847,13 +8141,92 @@ static void mng_ctor(GM_CTX) {
     gm_set_u32(R(3) + MG_VTABLE, R(5));
     gm_set_u32(R(3) + MG_MDL, R(0));
     gm_set_u32(R(3) + MG_CALCED, R(0));
-    BL(0x800D6CF4u, fn_800D6D10);
+    BL(0x800D6CF4u, hle_fn_800D6D10);
     R(3) = R(31);
+}
+
+/* 0x800D6D10: dPyMdlMng_c: (by use) the model by the player type (Mario / Luigi: dPlayerMdl_c, the Toads: the class at 0x800BCB80, 5: the class at 0x800FE1D0) on the game heap */
+static void mm_createMdl(GM_CTX) {
+    I2_FN(0x800D6D10u);
+    R(0) = R(4) - 2;
+    cr_cmp_u(ctx, 0, R(0), 0x2u);
+    NV_R(31, R(4));
+    NV_R(30, R(3));
+    if (!CR_BIT(ctx, 1)) {
+        R(3) = 2172;
+        R(4) = gm_u32(GAME_HEAPS);
+        R(5) = 4;
+        BL(0x800D6D8Cu, hle___nw__FUlPQ23EGG4Heapi);
+        if (CMPS(R(3), 0) != 0) {
+            R(4) = R(31);
+            BL(0x800D6D9Cu, hle_fn_800BCB80);
+        }
+        gm_set_u32(R(30) + 4, R(3));
+        return;
+    } else {
+        cr_cmp_u(ctx, 0, R(4), 0x1u);
+        if (!CR_BIT(ctx, 1)) {
+            R(3) = 2164;
+            R(4) = gm_u32(GAME_HEAPS);
+            R(5) = 4;
+            BL(0x800D6D60u, hle___nw__FUlPQ23EGG4Heapi);
+            if (CMPS(R(3), 0) != 0) {
+                R(4) = R(31);
+                BL(0x800D6D70u, hle_fn_800CA060);
+            }
+            gm_set_u32(R(30) + 4, R(3));
+            return;
+        } else {
+            if (CMPS(R(4), 5) == 0) {
+                R(3) = 1028;
+                R(4) = gm_u32(GAME_HEAPS);
+                R(5) = 4;
+                BL(0x800D6DB8u, hle___nw__FUlPQ23EGG4Heapi);
+                if (CMPS(R(3), 0) != 0) {
+                    R(4) = R(31);
+                    BL(0x800D6DC8u, hle_fn_800FE1D0);
+                }
+                gm_set_u32(R(30) + 4, R(3));
+                return;
+            } else {
+                return;
+            }
+        }
+    }
 }
 
 /* 0x800D6DF0: dPyMdlMng_c::create(player, mode, scene) */
 static void mng_create(GM_CTX) {
     R(3) = gm_u32(R(3) + MG_MDL); hle_fn_800D5580(ctx, base);
+}
+
+/* 0x800D6E00: dPyMdlMng_c::~dPyMdlMng_c: its model deleted (deleting) */
+static void mm_dtor(GM_CTX) {
+    I2_FN(0x800D6E00u);
+    cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
+    NV_R(31, R(4));
+    NV_R(30, R(3));
+    if (!CR_BIT(ctx, 2)) {
+        R(0) = gm_u32(R(3) + 4);
+        R(4) = VT_PY_MDL_MNG;
+        gm_set_u32(R(3), R(4));
+        if (CMPS(R(0), 0) != 0) {
+            if (!CR_BIT(ctx, 2)) {
+                R(3) = R(0);
+                R(4) = 1;
+                R(12) = gm_u32(R(3));
+                R(12) = gm_u32(R(12) + 8);
+                ctx->ctr = R(12);
+                { ctx->lr = 0x800D6E58u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            }
+        }
+        cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
+        if (CR_BIT(ctx, 1)) {
+            R(3) = R(30);
+            BL(0x800D6E68u, hle___dl__FPv);
+        }
+    }
+    R(3) = R(30);
 }
 
 /* 0x800D6E90: dPyMdlMng_c::play */
@@ -7928,6 +8301,21 @@ static void mng_calc_pos(GM_CTX) {
 /* 0x800D7000: dPyMdlMng_c::calc2 */
 static void mng_calc2(GM_CTX) {
     R(3) = gm_u32(R(3) + MG_MDL); VTAIL(R(3), 0, VT_MB_CALC2);
+}
+
+/* 0x800D7020: dPyMdlMng_c::draw: the model's (with a model and + 8 set) */
+static void mm_draw(GM_CTX) {
+    R(0) = gm_u32(R(3) + 8);
+    if (CMPS(R(0), 0) == 0) {
+        return;
+    } else {
+        R(3) = gm_u32(R(3) + 4);
+        R(12) = gm_u32(R(3));
+        R(12) = gm_u32(R(12) + 36);
+        ctx->ctr = R(12);
+        ppc_call_indirect(ctx, base, ctx->ctr);
+        return;
+    }
 }
 
 /* 0x800D7050: the unit's static init: m_hio */
@@ -8812,7 +9200,7 @@ static void prp_effect(GM_CTX) {
         R(5) = STR_SPINJUMP;
         R(9) = sp + 8;
         R(6) = 0;
-        R(8) = 0; BL(0x800D84ACu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
+        R(8) = 0; BL(0x800D84ACu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
 }
 
@@ -9658,7 +10046,7 @@ static void ice_shake(GM_CTX) {
         R(3) = R(29); BL(0x8014ACB8u, hle_setRevivalBreakIce__10daPlyIce_cFv);
         return;
     }
-    R(3) = R(3) + 3748; BL(0x8014ACC4u, fn_8005E780);
+    R(3) = R(3) + 3748; BL(0x8014ACC4u, hle_fn_8005E780);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u32(R(29) + ICE_SHAKE_TIMER);
         if (CMPS(R(0), 0) == 0) {
@@ -10266,9 +10654,15 @@ GM_HLE_INT(fn_8014B020, 0, 0) { ice_ride_cb_h(GM_PASS); }
 GM_HLE_INT(fn_8014B040, 0, 0) { ice_ride_cb_w(GM_PASS); }
 GM_HLE_INT(fn_8014B060, A(0), ICE_SIZE) { ice_draw(GM_PASS); }
 GM_HLE_INT(fn_8014B130, A(0), ICE_SIZE) { ice_dtor(GM_PASS); }
+GM_HLE_INT(fn_8005E780, A(0), KEY_SIZE) { key_u8_23(GM_PASS); }
+GM_HLE_INT(fn_800D32F0, A(0), PM_SIZE) { pm_getFiles(GM_PASS); }
+GM_HLE_INT(StartAnimOrig, A(0), MB_SIZE) { mb_setAnm(GM_PASS); }
+GM_HLE_INT(fn_800D6D10, A(0), MG_SIZE) { mm_createMdl(GM_PASS); }
+GM_HLE_INT(__dt__11dPyMdlMng_cFv, A(0), MG_SIZE) { mm_dtor(GM_PASS); }
+GM_HLE_INT(draw__11dPyMdlMng_cFv, A(0), MG_SIZE) { mm_draw(GM_PASS); }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=plparts)
-   123 functions that work on their object alone (no effects, no model): over a scratch object filled
+   124 functions that work on their object alone (no effects, no model): over a scratch object filled
    with random words (PT_WORDS: indices and counters kept in range), compared, and put back. Runs once,
    from dQuake_c::execute's entry (every course). */
 #define PT_SCRATCH          0x80380000u         /* (as the other self-tests) */
@@ -10287,7 +10681,8 @@ static const gm_test_t pt_tests[] = {
     GM_TEST(fn_8005E560, 0, ""), GM_TEST(fn_8005E570, 0, ""), GM_TEST(fn_8005E580, 0, ""), GM_TEST(fn_8005E590, 0, ""),
     GM_TEST(fn_8005E5D0, 0, ""), GM_TEST(fn_8005E610, 0, ""), GM_TEST(fn_8005E620, 0, ""), GM_TEST(fn_8005E630, 0, ""),
     GM_TEST(fn_8005E680, 0, ""), GM_TEST(fn_8005E690, 0, ""), GM_TEST(fn_8005E6E0, 0, ""), GM_TEST(fn_8005E6F0, 0, ""),
-    GM_TEST(fn_8005E740, 0, ""), GM_TEST(fn_8005E770, 0, ""), GM_TEST(fn_8005E790, 0, ""), GM_TEST(fn_8005E7A0, 0, "P"),
+    GM_TEST(fn_8005E740, 0, ""), GM_TEST(fn_8005E770, 0, ""), GM_TEST(fn_8005E780, 0, ""), GM_TEST(fn_8005E790, 0, ""),
+    GM_TEST(fn_8005E7A0, 0, "P"),
     GM_TEST(fn_8005E830, 0, ""), GM_TEST(fn_8005E840, 0, ""), GM_TEST(fn_8005E890, 0, ""), GM_TEST(fn_8005E8B0, 0, "n"),
     GM_TEST(setPermanentForcedButtons__14dPlayerInput_cFUi, 0, "v"),
     GM_TEST(unsetPermanentForcedButtons__14dPlayerInput_cFUi, 0, "v"),

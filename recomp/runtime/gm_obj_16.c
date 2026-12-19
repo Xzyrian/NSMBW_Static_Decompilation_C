@@ -2631,7 +2631,7 @@ static void rdc_effect_ef80(GM_CTX) {
         R(6) = 0;
         R(7) = 0;
         STFS(sp + 32, 0);
-        BL(0x8089F23Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x8089F23Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
     R(0) = gm_u8(R(22) + 2565);
     R(0) = R(0) & 0x2u;
@@ -2648,7 +2648,7 @@ static void rdc_effect_ef80(GM_CTX) {
         R(6) = 0;
         R(7) = 0;
         STFS(sp + 32, 0);
-        BL(0x8089F27Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x8089F27Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
     R(0) = gm_u8(R(22) + 2565);
     R(0) = R(0) & 0x1u;
@@ -2665,7 +2665,7 @@ static void rdc_effect_ef80(GM_CTX) {
         R(6) = 0;
         R(7) = 0;
         STFS(sp + 32, 0);
-        BL(0x8089F2BCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x8089F2BCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
     R(11) = sp + 96;
 }
@@ -4367,7 +4367,7 @@ static void sc_effect_1190(GM_CTX) {
     R(7) = 0;
     STFS(sp + 20, 1);
     STFS(sp + 24, 0);
-    BL(0x808A1290u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x808A1290u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = R(29);
     BL(0x808A1298u, hle_fn_2_133DA0);
 }
@@ -4443,7 +4443,7 @@ static void sc_effect_12c0(GM_CTX) {
     R(7) = 0;
     STFS(sp + 20, 1);
     STFS(sp + 24, 0);
-    BL(0x808A13F0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x808A13F0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = R(30);
     BL(0x808A13F8u, hle_fn_2_133DA0);
 }
@@ -13187,7 +13187,7 @@ static void str_executeState_AppearWait(GM_CTX) {
             STFS(sp + 28, 0);
             R(6) = 0;
             STFS(sp + 32, 0);
-            BL(0x808AB350u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+            BL(0x808AB350u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         }
         R(0) = 1;
         gm_set_u8(R(31) + 2306, (uint8_t)R(0));

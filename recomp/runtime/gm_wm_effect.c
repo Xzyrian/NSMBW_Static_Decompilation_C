@@ -232,7 +232,7 @@ static void ef_playEffect(GM_CTX) {
     NV_R(31, R(3)); R(4) = EF_NO_NAME; R(5) = 1; BL(0x801033CCu, hle_strncmp);
     if (CMPS(R(3), 0) == 0) return;
     R(3) = R(31); R(5) = R(28); R(6) = R(29); R(7) = R(30); R(4) = 0;
-    BL(0x801033ECu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x801033ECu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 /* 0x80103440 (by use): take an entry - the index, -1 if none is free or no effect (r3 the
    manager, r4 the effect, r5 / r6 the sources, r7 the vector followed, r8 / r9 the arguments) */

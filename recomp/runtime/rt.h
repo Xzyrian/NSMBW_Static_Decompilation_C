@@ -217,6 +217,15 @@ void plat_wm_pair(int on);                                 /* start / stop looki
 int  plat_wm_pair_state(char *msg, int n);                 /* 0 idle, 1 looking, 2 pairing one, 3 paired one (msg), -1 failed (msg) */
 int  plat_wm_forget(uint64_t addr);                        /* the PC forgets it (unpair); 1 = done */
 uint64_t plat_wm_pair_last(unsigned *gen);                 /* address of the remote paired last (gen counts pairings) */
+/* pretend remotes for tests (rt_fakewm.c: RT_FAKE_WM=n, RT_FAKE_WM_SCRIPT / _GONE / _AT / _PAIRED);
+   with n > 0 the platform's plat_wm_* use them instead of real ones */
+int  fwm_count(void);
+int  fwm_list(plat_wm_dev *out, int max);
+void fwm_write(int id, const uint8_t *r, int len);
+int  fwm_read(int id, uint8_t *r, int max);
+int  fwm_source(int id);
+uint64_t fwm_pair_last(unsigned *gen);
+void fwm_sim(uint32_t mask, int down, uint64_t t);        /* RT_KEY_SIM_WM: the simulated keyboard presses remote 0 */
 /* rt_remotes.c: the 4 player slots (the game's Wii Remote channels): keyboard, a remote, or none */
 enum { REMOTES_NONE, REMOTES_KEYBOARD, REMOTES_REMOTE, REMOTES_PAD = 4 };
 void remotes_update(void);

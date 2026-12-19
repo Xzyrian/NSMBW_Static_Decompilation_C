@@ -1281,14 +1281,14 @@ static void en_effect_70f0(GM_CTX) {
             R(7) = sp + 8;
             R(4) = 0;
             R(6) = 0;
-            BL(0x80A17174u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+            BL(0x80A17174u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         } else {
             R(5) = sp + 20;
             R(3) = EN_DATA_E4D4;
             R(7) = sp + 8;
             R(4) = 0;
             R(6) = 0;
-            BL(0x80A17194u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+            BL(0x80A17194u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         }
     }
 }
@@ -1318,14 +1318,14 @@ static void en_effect_71b0(GM_CTX) {
         R(7) = sp + 8;
         R(4) = 0;
         R(6) = 0;
-        BL(0x80A1721Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A1721Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     } else {
         R(5) = sp + 20;
         R(3) = EN_DATA_E500;
         R(7) = sp + 8;
         R(4) = 0;
         R(6) = 0;
-        BL(0x80A1723Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A1723Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
 }
 
@@ -2098,7 +2098,7 @@ static void en_executeState_JumpAttack_Ed(GM_CTX) {
         STFS(sp + 8, 1);
         STFS(sp + 12, 2);
         STFS(sp + 16, 0);
-        BL(0x80A17F7Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A17F7Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
     R(3) = R(30) + 1412;
     BL(0x80A17F84u, hle_isAnimationDone__Q23m3d6fanm_cFv);
@@ -4634,7 +4634,7 @@ static void enh_effect_ae20(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80A1AE88u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A1AE88u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x80A1AEA0: daEnHnswich_c::initializeState_PushReserve (its StateID's, sinit) */
@@ -7273,7 +7273,7 @@ static void ei_poisonSplashEffect(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80A1DD2Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A1DD2Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(3) = 0x80430000u;
         LFS(1, R(30) + 0);
         R(3) = gm_u32(R(3) - 25136);
@@ -7286,7 +7286,7 @@ static void ei_poisonSplashEffect(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80A1DD64u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A1DD64u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(3) = 0x80430000u;
         LFS(1, R(30) + 0);
         R(3) = gm_u32(R(3) - 25136);
@@ -8299,7 +8299,7 @@ static void ei_executeState_Walk(GM_CTX) {
                     R(7) = R(25) + 324;
                     R(4) = 0;
                     R(6) = 0;
-                    BL(0x80A1EEACu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+                    BL(0x80A1EEACu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                 }
             }
         }
@@ -10244,13 +10244,13 @@ static void ei2_effect_1460(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     STFS(sp + 24, 0);
-    BL(0x80A21514u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A21514u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(5) = sp + 28;
     R(3) = EI2_DATA_FEF4;
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80A21530u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A21530u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = 0x80430000u;
     R(4) = sp + 40;
     R(3) = gm_u32(R(3) - 24856);
@@ -11945,7 +11945,7 @@ static void eik_effect_3390(GM_CTX) {
     STFS(sp + 12, 1);
     R(4) = 0;
     STFS(sp + 16, 0);
-    BL(0x80A233D4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A233D4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x80A233F0: probably an animation bound (bind / bindAnim); calls GetResAnmChr__Q34nw4r3g3d7ResFileCFPCc, bind__Q23m3d8anmChr_cFPQ23m3d5mdl_cQ34nw4r3g3d9ResAnmChrb, bindAnim__Q23m3d5mdl_cFPQ23m3d6banm_cf (by use) */

@@ -1314,7 +1314,7 @@ static void nfkjb_initializeState_Idle(GM_CTX) {
         R(6) = sp + 12;
         R(4) = 0;
         R(7) = 0;
-        BL(0x8086DB98u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x8086DB98u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         NV_R(25, R(25) + 1);
         if (CMPS(R(25), 4) >= 0) break;
         GM_LOOP();
@@ -2464,7 +2464,7 @@ static void ni_effect_f4a0(GM_CTX) {
     NV_R(31, R(3));
     R(3) = R(6) + 5892;
     R(6) = 0;
-    BL(0x8086F4D0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x8086F4D0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(0) = 0;
     gm_set_u8(R(31) + 17, (uint8_t)R(0));
 }
@@ -11820,7 +11820,7 @@ static void oiw_effect_99d0(GM_CTX) {
         STFS(sp + 8, 0);
         STFS(sp + 12, 0);
         STFS(sp + 16, 0);
-        BL(0x80879A78u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80879A78u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(3) = 1;
     } else {
         R(3) = 0;

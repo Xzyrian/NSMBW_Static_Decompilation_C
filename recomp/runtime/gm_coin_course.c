@@ -4047,7 +4047,7 @@ static void ct_effects(GM_CTX) {
         STFS(sp + 24, 1);
         R(8) = 0;
         STFS(sp + 28, 0);
-        BL(0x80778144u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
+        BL(0x80778144u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     } else {
         R(3) = sp + 20;
         R(4) = 0;
@@ -4057,7 +4057,7 @@ static void ct_effects(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80778170u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80778170u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
 }
 
