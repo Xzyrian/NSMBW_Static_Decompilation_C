@@ -28,7 +28,7 @@ void vi_field_start(void);                      /* rt_vi.c */
 void audio_tick(void);                          /* rt_audio.c */
 uint64_t audio_next_event_ns(uint64_t next);
 uint64_t g_vi_fields;
-/* The remotes (ios_update: real Wii Remotes, the keyboard, our menus' input filter, online input)
+/* The remotes (ios_update: real Wii Remotes, the keyboard, our menus' input filter)
    are looked at no more often than this. hw_update runs at every poll point - tens of thousands
    of times a second - and doing all of that each time was ~10% of the game thread in a laptop
    profile (0.1.93). WPAD itself only looks every 1 ms (its manage alarm) and sends a report every
@@ -56,7 +56,8 @@ void hw_update(void) {                          /* every poll point */
         plat_pump();                            /* (the window's messages: the key presses up to now ...) */
         perf_span_done(PS_PUMP, t0, NULL);
         input_field();                          /* (... decide this field's buttons: rt_input.c) */
-        if (g_det) det_field();                 /* (latch them; checks; online: everyone's) */
+        menu_pause_field();                     /* (F1: the Options menu - the game stands still here while it is up: rt_menu.c) */
+        if (g_det) det_field();                 /* (latch them; recordings; checks) */
         { extern void rt_funcstat_tick(void); rt_funcstat_tick(); }
         if (input_early()) {                    /* the remotes' reports with this field's buttons, before the retrace: the */
             ios_next_ns = now + IOS_UPDATE_NS;  /* game samples its pads right after it (mPad::beginPad), and sees a report */

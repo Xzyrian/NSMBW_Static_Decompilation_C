@@ -16,7 +16,7 @@ static HWND hwnd;
 static BITMAPINFO bmi;
 static const uint32_t *frame_px; static int frame_w = 640, frame_h = 456;
 static int quit_requested;
-/* typed characters, for text fields (the Online screen's address) */
+/* typed characters, for text fields (none use them now) */
 static int text_q[64], text_h, text_t;
 static void text_push(int c) { if (text_h - text_t < 64) text_q[text_h++ % 64] = c; }
 int plat_text_char(void) { return text_t != text_h ? text_q[text_t++ % 64] : 0; }
@@ -145,6 +145,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_CHAR: text_push((int)wp); return 0;                                                   /* (typed text: plat_text_char) */
     case WM_KEYDOWN:
         if (wp == VK_F11) { set_fullscreen(!fullscreen); return 0; }
+        if (wp == VK_F1) { if (!(lp & KEY_WAS_DOWN)) menu_options_key(); return 0; }   /* the Options menu (rt_menu.c) */
         if (wp == VK_ESCAPE) { if (fullscreen) set_fullscreen(0); return 0; }   /* (Esc no longer quits) */
         key_message((int)wp, 1, (lp & KEY_WAS_DOWN) != 0); return 0;
     case WM_KEYUP: key_message((int)wp, 0, 0); return 0;
@@ -557,7 +558,6 @@ static void game_thread_first(void) {
 }
 void plat_init(void) {
     char lp[1300]; snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", g_root);
-    { const char *sd = rt_session_dir(); if (sd) snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", sd); }   /* (an online game: its own log) */
     printf("NSMBW native: logging to %s\n", lp); fflush(stdout);
     if (freopen(lp, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
     SetUnhandledExceptionFilter(crash_filter);
@@ -602,7 +602,7 @@ void plat_init(void) {
    (WM_ENDSESSION), an exit() (rt_fatal: atexit), a crash (crash_filter). The remotes go off first. */
 void plat_quit(const char *why) {
     rt_log("win", "%s", why);
-    net_shutdown(); wm_shutdown();
+    wm_shutdown();
     if (prof_on) prof_write();
     perf_finish(); plat_file_append_finish();
     ExitProcess(0);

@@ -20,15 +20,15 @@
  * take free slots. Controls can give it a slot of its own, or put it back with the keyboard; which
  * of the two is remembered ("controller = keyboard" / "own" in wiimotes.ini).
  *
- * Our menus (title list, Options, Controls) read player 1's device and the keyboard together;
- * the game gets each slot's own buttons, and players 2-4 nothing while our menus are up.
+ * Our screens (the Options menu, F1, and its Controls: rt_menu.c) read player 1's device and the
+ * keyboard together; the game gets each slot's own buttons, and nothing while they are up.
  *
  * Player lights: a remote shows its player's number (the game's dRemoconMng_c keeps player ->
  * channel), one light each (1000, 0100, 0010, 0001). */
 #include "rt.h"
 
 #define NSLOT RT_PLAYERS
-enum { A_NONE, A_KEYBOARD, A_REMOTE, A_NET, A_PAD };   /* A_NET: a player online (rt_net.c), on the host */
+enum { A_NONE, A_KEYBOARD, A_REMOTE, A_PAD = 4 };
 typedef struct { int kind; uint64_t addr; } assign_t;
 static assign_t A[NSLOT];                     /* (addr: the remote's address, or the controller's key) */
 static int same_dev(const assign_t *a, int kind, uint64_t addr) { return a->kind == kind && ((kind != A_REMOTE && kind != A_PAD) || a->addr == addr); }
@@ -49,8 +49,6 @@ typedef struct {
     int temp;                        /* a remote with no address, here for now (not saved) */
     int pad;                         /* a controller: its source in rt_input.c (0: a real remote) */
     uint8_t led_sent, rumble;        /* lights last sent (0xFF: none yet), rumble bit of its last output */
-    uint8_t ax, ay, az, have_accel;  /* online game: last accelerometer reading */
-    int shake;                       /* online game: polls of shake left */
 } slot_t;
 static slot_t S[NSLOT];
 
@@ -143,28 +141,14 @@ static const char *pad_name(uint64_t key) {                 /* a connected contr
 }
 static void put_in_slot(int s, int dev, uint64_t addr, int temp, int pad) {
     memset(&S[s], 0, sizeof S[s]);
-    S[s].dev = dev; S[s].addr = addr; S[s].temp = temp; S[s].led_sent = 0xFF; S[s].ax = S[s].ay = 0x80; S[s].az = 0x9A; S[s].pad = pad;
+    S[s].dev = dev; S[s].addr = addr; S[s].temp = temp; S[s].led_sent = 0xFF; S[s].pad = pad;
     if (pad) { const char *nm = pad_name(addr); rt_log("remotes", "%s -> player slot %d", nm ? nm : "controller", s + 1); return; }
     rt_log("remotes", "Wii Remote %012llX -> player slot %d", (unsigned long long)addr, s + 1);
-    if (session_on()) { uint8_t r[3] = {0x12, 0x04, 0x31}; plat_wm_write(dev, r, 3); }   /* ours to drive: buttons + motion, continuous */
 }
 static void take_out(int s, const char *why) {
     rt_log("remotes", "%s %012llX out of player slot %d (%s)", S[s].pad ? "controller" : "Wii Remote", (unsigned long long)S[s].addr, s + 1, why);
     if (!strcmp(why, "disconnected") && same_dev(&A[s], S[s].pad ? A_PAD : A_REMOTE, S[s].addr)) { A[s].kind = A_NONE; A[s].addr = 0; }   /* (its slot is free again) */
-    S[s].dev = -1; S[s].temp = 0; S[s].shake = 0; S[s].pad = 0;
-}
-
-/* online game: the remote's reports -> shake (its buttons: remotes_dev_buttons) */
-static void pump_own(int s) {
-    uint8_t r[23]; int n;
-    while ((n = plat_wm_read(S[s].dev, r, sizeof r)) > 0) {
-        if (r[0] == 0x20) { uint8_t q[3] = {0x12, 0x04, 0x31}; plat_wm_write(S[s].dev, q, 3); S[s].led_sent = 0xFF; }   /* (a status report resets the mode) */
-        if ((r[0] == 0x31 || r[0] == 0x33 || r[0] == 0x35 || r[0] == 0x37) && n >= 6) {
-            int d = abs(r[3] - S[s].ax) + abs(r[4] - S[s].ay) + abs(r[5] - S[s].az);
-            if (S[s].have_accel && d > 90) S[s].shake = 12;  /* a sharp swing: a shake */
-            S[s].ax = r[3]; S[s].ay = r[4]; S[s].az = r[5]; S[s].have_accel = 1;
-        }
-    }
+    S[s].dev = -1; S[s].temp = 0; S[s].pad = 0;
 }
 
 /* a remote paired from the Controls screen: known from now on (it takes a slot when it connects) */
@@ -181,7 +165,6 @@ static void adopt_paired(void) {
 static uint64_t last_scan;
 void remotes_update(void) {
     init();
-    net_update();                                           /* (online play: rt_net.c) */
     uint64_t now = rt_now_ns();
     if (!last_scan || now - last_scan >= 100000000ull) {    /* 10 times a second */
         last_scan = now;
@@ -243,62 +226,16 @@ void remotes_update(void) {
             uint8_t r[23]; while (plat_wm_read(F[k].dev, r, sizeof r) > 0) {}
         }
     }
-    if (session_on()) for (int s = 0; s < NSLOT; s++) if (S[s].dev >= 0 && !S[s].pad) pump_own(s);   /* (online game: their buttons go online) */
 }
 
-/* An online game (rt_net.c session): the game's players are the session's (its player map), all
-   played through emulated remotes with the buttons everyone agreed on for the field; this PC's own
-   remotes and keyboard only feed this PC's players' buttons into the session. */
-int remotes_slot_dev(int s) { init(); return s >= 0 && s < NSLOT && !session_on() && !S[s].pad ? S[s].dev : -1; }
+int remotes_slot_dev(int s) { init(); return s >= 0 && s < NSLOT && !S[s].pad ? S[s].dev : -1; }
 /* the controller playing in slot s (its source in rt_input.c, 0 = none), and its buttons this field */
 static int slot_pad(int s) { return S[s].pad ? S[s].pad : A[s].kind == A_KEYBOARD ? kb_pad_src : 0; }
 static uint32_t pad_buttons(int s) { int p = slot_pad(s); return p ? input_buttons(p) : 0; }
 int remotes_slot_keyboard(int s) { init(); return s >= 0 && s < NSLOT && A[s].kind == A_KEYBOARD; }
-/* the slot is played without a real remote of its own: the keyboard, a controller, or an online player */
-int remotes_slot_emulated(int s) { init(); if (session_on()) return session_slot_active(s); return s >= 0 && s < NSLOT && (A[s].kind == A_KEYBOARD || A[s].kind == A_NET || S[s].pad); }
+/* the slot is played without a real remote of its own: the keyboard or a controller */
+int remotes_slot_emulated(int s) { init(); return s >= 0 && s < NSLOT && (A[s].kind == A_KEYBOARD || S[s].pad); }
 
-/* ---- online (rt_net.c) ---- */
-static uint32_t dev_btn[NSLOT];      /* the last buttons of each slot's own remote (for sending them online) */
-/* host: free player slots for an online player's controllers; returns how many it got */
-int remotes_net_take(int count, int *slots) {
-    init();
-    int got = 0;
-    for (int i = 0; i < NSLOT && got < count; i++)
-        if (A[i].kind == A_NONE && S[i].dev < 0) { A[i].kind = A_NET; A[i].addr = 0; slots[got++] = i; rt_log("remotes", "player slot %d: online", i + 1); }
-    for (int k = got; k < count; k++) slots[k] = -1;
-    return got;
-}
-void remotes_net_release(int s) { init(); if (s >= 0 && s < NSLOT && A[s].kind == A_NET) { A[s].kind = A_NONE; rt_log("remotes", "player slot %d: free again", s + 1); } }
-/* client: this PC's players (the keyboard and its connected remotes, in slot order) */
-static int local_slot(int p) {
-    int k = 0;
-    for (int i = 0; i < NSLOT; i++) if (A[i].kind == A_KEYBOARD || S[i].dev >= 0) { if (k == p) return i; k++; }
-    return -1;
-}
-int remotes_local_slot(int p) { init(); return local_slot(p); }
-/* the buttons of slot s's own controller now (menus that each controller drives: Who's playing?) */
-uint32_t remotes_slot_raw(int s) {
-    init();
-    if (s < 0 || s >= NSLOT) return 0;
-    uint32_t b = 0;
-    if (A[s].kind == A_KEYBOARD || (s == 0 && S[0].dev < 0 && keyboard_slot() < 0)) b |= plat_buttons();
-    if (S[s].dev >= 0) b |= dev_btn[s];
-    return (b | pad_buttons(s)) & INPUT_BUTTONS;
-}
-int remotes_local_players(void) { init(); int n = 0; while (local_slot(n) >= 0) n++; return n ? n : 1; }
-uint32_t remotes_local_buttons(int p) {
-    init();
-    int s = local_slot(p);
-    if (s < 0) return p == 0 ? plat_buttons() : 0;            /* (nothing set up: the keyboard plays player 1) */
-    if (session_on()) {                                     /* (online game: its remotes are pumped here) */
-        uint32_t b = input_merge(pad_buttons(s), A[s].kind == A_KEYBOARD ? plat_buttons() : 0);
-        if (S[s].dev >= 0 && !S[s].pad) b |= remotes_dev_buttons(S[s].dev) | (S[s].shake > 0 ? INPUT_SHAKE : 0);
-        if (S[s].shake > 0) S[s].shake--;
-        return b;
-    }
-    uint32_t b = input_merge(pad_buttons(s), A[s].kind == A_KEYBOARD ? plat_buttons() : 0);
-    return S[s].dev >= 0 && !S[s].pad ? input_merge(b, dev_btn[s]) : b;
-}
 int remotes_read(int dev, uint8_t *r, int max) { return plat_wm_read(dev, r, max); }
 uint32_t remotes_dev_buttons(int dev) { return input_buttons(plat_wm_source(dev)); }
 void remotes_write(int dev, const uint8_t *r, int len) {
@@ -313,8 +250,7 @@ void remotes_write(int dev, const uint8_t *r, int len) {
 
 /* the game's rumble for an emulated remote: the controller in that slot */
 void remotes_rumble(int s, int on) {
-    if (g_resim || s < 0 || s >= NSLOT) return;
-    if (session_on()) { int l = session_slot_local(s); if (l < 0 || (s = local_slot(l)) < 0) return; }   /* (online: this PC's player in it) */
+    if (s < 0 || s >= NSLOT) return;
     int p = slot_pad(s); if (p) pads_rumble(p, on);
 }
 
@@ -326,7 +262,6 @@ static uint32_t menu_out RT_STATE;   /* player 1 + keyboard, through our menus' 
 static uint32_t game_buttons(int s, uint32_t device);
 uint32_t remotes_game_buttons(int s, uint32_t device) {   /* (RT_BTN_TRACE: logs each slot's buttons when they change) */
     static int tr = -1; static uint32_t last[NSLOT];
-    if (s >= 0 && s < NSLOT) dev_btn[s] = device;
     if (tr < 0) tr = getenv("RT_BTN_TRACE") != NULL;
     uint32_t b = game_buttons(s, device);
     if (tr && s >= 0 && s < NSLOT && b != last[s]) { rt_log("remotes", "slot %d buttons %05X (frame %llu)", s + 1, b, (unsigned long long)g_frames_presented); last[s] = b; }
@@ -335,11 +270,6 @@ uint32_t remotes_game_buttons(int s, uint32_t device) {   /* (RT_BTN_TRACE: logs
 static uint32_t game_buttons(int s, uint32_t device) {
     init();
     if (s < 0 || s >= NSLOT) return 0;
-    if (session_on()) {                                     /* online game: everyone's agreed buttons; our menus run on */
-        uint32_t b = session_slot_buttons(s);               /* player 1's on every PC alike, so they stay the same too */
-        if (s == 0) { menu_out = menu_filter_buttons(b & INPUT_BUTTONS); return menu_owns_input() ? menu_out : menu_out | (b & INPUT_TILT_MASK); }
-        return menu_owns_input() ? 0 : b;
-    }
     uint32_t kb = g_det ? det_keyboard() : plat_buttons();   /* (deterministic: as latched for this field) */
     int kb_here = A[s].kind == A_KEYBOARD || (s == 0 && S[0].dev < 0);   /* (player 1 with nothing connected: the keyboard) */
     if (!g_det) device = input_merge(device, pad_buttons(s));   /* (a recording is the keyboard's buttons only) */
@@ -348,10 +278,9 @@ static uint32_t game_buttons(int s, uint32_t device) {
     uint32_t mine = device | (kb_here ? kb : 0);
     if (s == 0) {
         menu_out = menu_filter_buttons(mine | kb);
-        return (menu_out & ~(kb & ~mine)) | (menu_owns_input() ? 0 : tilt);   /* (our menus' own presses, e.g. the title's "2", go to player 1) */
+        return (menu_out & ~(kb & ~mine)) | (menu_owns_input() ? 0 : tilt);   /* (the keyboard's presses past our screens go to player 1) */
     }
     if (menu_owns_input()) return 0;
-    if (A[s].kind == A_NET) return net_slot_buttons(s);
     return (kb_here ? (menu_out & kb) | device : device) | tilt;   /* (the keyboard: the same "held since the menu" filter) */
 }
 
@@ -364,7 +293,7 @@ void remotes_slot_info(int s, int *kind, uint64_t *addr, int *connected, int *pl
     init();
     *kind = S[s].temp ? A_REMOTE : A[s].kind;
     *addr = A[s].kind == A_KEYBOARD ? kb_pad : A[s].kind == A_REMOTE || A[s].kind == A_PAD ? A[s].addr : S[s].addr;
-    *connected = S[s].dev >= 0 || A[s].kind == A_KEYBOARD || A[s].kind == A_NET;
+    *connected = S[s].dev >= 0 || A[s].kind == A_KEYBOARD;
     *player = game_player(s);
 }
 /* is a remote with this address connected now (in a slot or not)? */
@@ -401,7 +330,6 @@ int remotes_assign(int s, int kind, uint64_t addr) {
     init();
     if (s < 0 || s >= NSLOT) return 0;
     if (same_dev(&A[s], kind, addr) && (kind != A_KEYBOARD || addr == kb_pad)) return 0;
-    if (A[s].kind == A_NET) return 0;                                   /* (an online player's slot) */
     if (kind == A_KEYBOARD) {                               /* alone, or together with a controller (addr) */
         if (addr) {                                         /* (which leaves its own slot) */
             int p = slot_of_addr(A_PAD, addr);

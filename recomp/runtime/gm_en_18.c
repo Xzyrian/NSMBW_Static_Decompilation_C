@@ -4628,7 +4628,7 @@ static void ww_f0120(GM_CTX) {
         STFS(sp + 16, 0);
         STFS(sp + 20, 0);
         STFS(sp + 24, 0);
-        BL(0x80AC01A8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80AC01A8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(4) = 0x80430000u;
         R(3) = sp + 8;
         NV_R(31, gm_u32(D_80429D5C));
@@ -12559,7 +12559,7 @@ static void wb_f91A0(GM_CTX) {
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = R(26) + 3748;
-                BL(0x80AC9228u, hle_fn_8005E780);
+                BL(0x80AC9228u, fn_8005E780);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     NV_R(29, R(25) + R(28));

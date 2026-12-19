@@ -2,8 +2,8 @@
 
 ## For the player
 
-**Pair once:** Options > Controls > **Pair Wii
-Remotes**, then press the red **SYNC** button in the remote's battery compartment. The game pairs
+**Pair once:** the Options menu (F1, or - and + together, anywhere in the game) > Controls >
+**Pair Wii Remotes**, then press the red **SYNC** button in the remote's battery compartment. The game pairs
 it with the PC "for good": the remote stores the PC like it stores a Wii. Do this for each remote
 (the pairing keeps looking until you choose **Stop Pairing** or leave with 1).
 
@@ -14,7 +14,7 @@ free player slot when it connects.
 **Closing the game** switches the remotes off (their Bluetooth link is dropped; they stay
 paired), however it is closed: the window's X, Alt+F4, the HOME Menu's **Wii Menu** (the game's
 own way to quit), closing the console window or Ctrl+C there, Windows logging off or shutting down,
-a fatal error, and after a crash. Not on a restart (Options' Save & Restart, an update): the new
+a fatal error, and after a crash. Not on a restart (the Options menu's Save & Restart, an update): the new
 copy keeps them. `nsmbw_log.txt` says what happened: `[wm] closing: 2 Wii Remotes on this radio
 (2 open in the game)`, then `closing: Wii Remote ... off -> ok` (or `failed` with the error), or
 `closing: no Wii Remote connected`.
@@ -84,16 +84,13 @@ long ago.
   `RT_FAKE_WM_GONE="remote:frame,..."` takes one away, `RT_FAKE_WM_PAIRED="frame:remote,..."`
   pretends it was just paired. Their lights are logged (`[fakewm]`).
 - `RT_BTN_TRACE=1` - logs each slot's buttons for the game when they change.
-- `RT_CONTROLS_AT=frame` - opens the Controls screen at the title.
+- `RT_OPTIONS_AT=frame` - opens the Options menu at that frame (the game pauses; then Controls is a row of it).
 
 Verified 2026-12-01 (game's own 4-player code, headless): keyboard in slot 1 + 4 fake remotes ->
 remotes in slots 2-4 (lights 0100, 0010, 0001), the 4th "no player slot (all taken)"; the game's
 Select Players (4) and character select: players 2-4 join on their remotes (Luigi, the two
 Toads), Start Game, 1-1 with four players.
 
-Verified with the 8-player module (before 2026-12-01): 8 remotes -> players 1-8 in order (CHAN_0-3, then
-CHAN_GC_0-3), lights 1000 ... 1001; a remote leaving -> "Remocon Shutdown"; multiplayer
-character select: players 2 (remote) and 5, 6 (GC ports) join, move and choose; the Controls
-screen; slots: keyboard in slot 3 with remotes in 1, 2, 5, 6; keyboard in slot 2 (its presses reach slot 2
-only, the title's "2" still reaches player 1), a paired remote taking the first free slot,
-Left/Right cycling and swapping. **Not verified:** real Bluetooth pairing and real remotes on Windows (no hardware here).
+Verified with the 8-player module (before 2026-12-01): a remote leaving -> "Remocon Shutdown"; the
+Controls screen; slots: keyboard in slot 2 (its presses reach slot 2 only), a paired remote taking
+the first free slot, Left/Right cycling and swapping. **Not verified:** real Bluetooth pairing and real remotes on Windows (no hardware here).

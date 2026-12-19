@@ -11,9 +11,9 @@
  *   0x800D70A0-0x800D90BF  dPlayerOrchestra_c, dPosGoAndComeExeFrm_c, dPropelParts_c, the P switches' timers, dQuake_c
  *   0x8014A6F0-0x8014B2BF  daPlyIce_c (PLAYER_ICE)
  *
- * The functions the port hooks stay under their hooks and are not here: fn_8005D7C0 (gm_py_demo.c),
- * fn_8005E780, dPyMdlMng_c::draw / ~dPyMdlMng_c (rt_retro.c), fn_800D32F0, fn_800D6D10 (rt_charmdl.c),
- * StartAnimOrig = dPyMdlBase_c::setAnm (rt_menu.c); five StateID template copies are in gm_state_ids.c.
+ * Not here: fn_8005D7C0 (gm_py_demo.c); fn_8005E780, dPyMdlMng_c::draw / ~dPyMdlMng_c, fn_800D32F0,
+ * fn_800D6D10, StartAnimOrig = dPyMdlBase_c::setAnm (recompiled: they were under the extras' hooks,
+ * not decompiled yet); five StateID template copies are in gm_state_ids.c.
  *
  * Names from NSMBW-Decomp's headers where they exist (names only), otherwise "(by use)". Converted from
  * the recompiled bodies by a script (structured, no gotos), then named. Register-exact (gm_i2.h,
@@ -5759,7 +5759,7 @@ static void pm_dtor(GM_CTX) {
 static void pm_createModel(GM_CTX) {
     I2_FN(0x800D3210u);
     NV_R(31, R(3));
-    BL(0x800D3228u, hle_fn_800D32F0);
+    BL(0x800D3228u, fn_800D32F0);
     R(3) = R(31); VCALL(0x800D323Cu, R(31), 0, VT_PM_CREATE_ANM);
     R(3) = R(31); VCALL(0x800D3250u, R(31), 0, VT_PM_BODY_SCALE);
     STFS(R(31) + PM_BODY_SCALE_FROM, 1);
@@ -6311,7 +6311,7 @@ static void pm_copyAnm(GM_CTX) {
     R(3) = R(31) + PM_ANM; BL(0x800D4204u, hle_getUpdateRate__Q23m3d6banm_cFv);
     FMR(3, 31);
     LFS(2, F_0_PM);
-    R(3) = R(31); R(4) = R(27); BL(0x800D4218u, hle_StartAnimOrig);
+    R(3) = R(31); R(4) = R(27); BL(0x800D4218u, StartAnimOrig_800D5DD0);
 }
 
 /* 0x800D4240: dPlayerMdl_c::_setFootAnm: the whole body, and the crouch height */
@@ -6927,7 +6927,7 @@ static void pm_starEffect(GM_CTX) {
         R(9) = R(31) + PM_SCALE;
         R(6) = 0;
         R(8) = 0;
-        BL(0x800D5254u, hle_createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x800D5254u, createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC80);
     } else if (CMPS(R(0), 1) == 0) {
         R(3) = R(31) + PM_STAR_EF;
         R(6) = sp + 32; R(4) = STR_STAR_2D; R(8) = sp + 44; R(5) = 0; R(7) = 0; VCALL(0x800D5284u, R(31), PM_STAR_EF, 160);
@@ -6938,7 +6938,7 @@ static void pm_starEffect(GM_CTX) {
         R(5) = STR_STAR_2D;
         R(9) = sp + 44;
         R(6) = 0;
-        R(8) = 0; BL(0x800D52ACu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        R(8) = 0; BL(0x800D52ACu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
     }
     R(0) = gm_u32(R(31) + PM_SCENE);
     if (CMPS(R(0), 0) != 0) return;
@@ -6961,7 +6961,7 @@ static void pm_starEffect(GM_CTX) {
     R(5) = STR_STAR_TAIL;
     R(9) = sp + 20;
     R(6) = 0;
-    R(8) = 0; BL(0x800D5310u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    R(8) = 0; BL(0x800D5310u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
 }
 
 /* ================================================================== dPyMdlBase_c, the base of the players', Yoshis' and Toads' models */
@@ -7847,7 +7847,7 @@ static void mng_ctor(GM_CTX) {
     gm_set_u32(R(3) + MG_VTABLE, R(5));
     gm_set_u32(R(3) + MG_MDL, R(0));
     gm_set_u32(R(3) + MG_CALCED, R(0));
-    BL(0x800D6CF4u, hle_fn_800D6D10);
+    BL(0x800D6CF4u, fn_800D6D10);
     R(3) = R(31);
 }
 
@@ -8812,7 +8812,7 @@ static void prp_effect(GM_CTX) {
         R(5) = STR_SPINJUMP;
         R(9) = sp + 8;
         R(6) = 0;
-        R(8) = 0; BL(0x800D84ACu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        R(8) = 0; BL(0x800D84ACu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
     }
 }
 
@@ -9658,7 +9658,7 @@ static void ice_shake(GM_CTX) {
         R(3) = R(29); BL(0x8014ACB8u, hle_setRevivalBreakIce__10daPlyIce_cFv);
         return;
     }
-    R(3) = R(3) + 3748; BL(0x8014ACC4u, hle_fn_8005E780);
+    R(3) = R(3) + 3748; BL(0x8014ACC4u, fn_8005E780);
     if (CMPS(R(3), 0) != 0) {
         R(0) = gm_u32(R(29) + ICE_SHAKE_TIMER);
         if (CMPS(R(0), 0) == 0) {

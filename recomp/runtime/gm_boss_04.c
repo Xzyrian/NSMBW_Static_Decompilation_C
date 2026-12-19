@@ -561,7 +561,7 @@ static void ebkdc_effect_63d0(GM_CTX) {
     R(7) = 0;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80B46428u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80B46428u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80B46440: a tail call to Delete__7fBase_cFv (no StateID or vtable here refers to it) (by use) */
@@ -2331,7 +2331,7 @@ static void ebkdk_effect_81f0(GM_CTX) {
     STFS(sp + 48, 7);
     STFS(sp + 52, 6);
     STFS(sp + 56, 5);
-    BL(0x80B4832Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80B4832Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(4) = R(29);
     R(3) = sp + 24;
     BL(0x80B48338u, hle_Actor_GetVec3WithValuesAdded);
@@ -9240,7 +9240,7 @@ static void ebkjc_effect_380(GM_CTX) {
     R(4) = 0;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80B503E0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80B503E0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80B503F0: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_800A42B0, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d, calcWorld__Q23m3d5mdl_cFb, fn_8009BEB0 ..; fields + 96, + 258, + 1964 (by use) */

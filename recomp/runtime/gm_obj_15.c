@@ -4491,13 +4491,13 @@ static void pb_initializeState_Shock(GM_CTX) {
     R(7) = 0;
     STFS(sp + 28, 2);
     STFS(sp + 32, 0);
-    BL(0x80892D08u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80892D08u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(3) = R(30) + 72;
     R(5) = R(29) + 1216;
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80892D20u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80892D20u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(4) = 0x80430000u;
     R(3) = sp + 16;
     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -4625,13 +4625,13 @@ static void pb_initializeState_Shock2(GM_CTX) {
     R(7) = 0;
     STFS(sp + 28, 2);
     STFS(sp + 32, 0);
-    BL(0x80892F68u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80892F68u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(3) = R(30) + 72;
     R(5) = R(29) + 1216;
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80892F80u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80892F80u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(4) = 0x80430000u;
     R(3) = sp + 16;
     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -7875,7 +7875,7 @@ static void rll_execute(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x808969C4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x808969C4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(0) = 0;
         gm_set_u8(R(31) + 1517, (uint8_t)R(0));
     }
@@ -12341,7 +12341,7 @@ static void roc_effect_bbb0(GM_CTX) {
             R(7) = 0;
             STFS(sp + 28, 0);
             STFS(sp + 32, 31);
-            BL(0x8089BDE0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8089BDE0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         }
         NV_R(27, R(27) + 1);
         NV_R(24, rotl32(R(24), 31) & 0x7Fu);

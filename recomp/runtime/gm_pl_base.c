@@ -3,7 +3,8 @@
  * that were not native yet - 134 from the transliteration gm_d_player_conv.c and 211 that ran
  * recompiled only - as the game's own code (track B, gm.h, docs/DECOMP.md; STOCK.md stage 6;
  * HANDOFF_dol-player-base.md). The unit's other 218 functions stay where they are (gm_d_player_base.c
- * and gm_d_player.c's natives, the StateID templates in gm_state_ids.c, rt_menu.c / rt_retro.c's hooks).
+ * and gm_d_player.c's natives, the StateID templates in gm_state_ids.c, rt_aspect.c's hooks, and the
+ * ones Retro Mario hooked: recompiled since feature/stock).
  * Every daPlBase_c method here also runs on dAcPy_c and daYoshi_c objects (they derive from it).
  *
  * Names: the methods from NSMBW-Decomp's d_a_player_base.cpp (reference only, no code copied), matched
@@ -2914,7 +2915,7 @@ static void pb_setVsPlHipAttackEffect(GM_CTX) {
     R(4) = STR_WM_MR_MISSHIT;
     R(7) = 0;
     R(8) = 0;
-    hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
+    createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60(ctx, base); return;
 }
 
 /* 0x80048C70: void daPlBase_c::setHipAttackEffect() (the vtable's slot 262) - (gm_d_player_conv.c) */
@@ -4090,7 +4091,7 @@ static void pb_executeState_Funsui(GM_CTX) {
              R(5) = STR_WM_MR_SPRISESMOKE,
              R(8) = 0,
              R(9) = 0,
-             BL(0x8004A550u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c),
+             BL(0x8004A550u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0),
              R(0) = gm_u32(R(31) + PL_SUBSTATE_TIMER),
              cr_cmp_s(ctx, 0, (int32_t)R(0), 0),
              !CR_BIT(ctx, 2)))) {
@@ -6152,7 +6153,7 @@ static void pb_setLandSmokeEffect(GM_CTX) {
             R(5) = 0;
             R(7) = 0;
             R(8) = 0;
-            BL(0x8004CBFCu, hle_createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8004CBFCu, createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC40);
             return;
         }
         R(0) = gm_u32(R(3) + PL_POWERUP);
@@ -6182,7 +6183,7 @@ static void pb_setLandSmokeEffect(GM_CTX) {
         R(3) = (uint32_t)(int8_t)R(3);
         R(0) = R(9) + R(0);
         R(4) = gm_u32(R(4) + R(0));
-        BL(0x8004CBC4u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8004CBC4u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         return;
     }
     BL(0x8004CB50u, hle_fn_8004CD20);
@@ -6232,7 +6233,7 @@ static void pb_setLandSmokeEffectLight(GM_CTX) {
         R(8) = sp + 8;
         R(5) = 0;
         R(7) = 0;
-        BL(0x8004CD0Cu, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8004CD0Cu, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         return;
     }
     R(0) = gm_u32(R(31) + PL_GROUND_TYPE);
@@ -6251,7 +6252,7 @@ static void pb_setLandSmokeEffectLight(GM_CTX) {
         R(8) = sp + 8;
         R(5) = 0;
         R(7) = 0;
-        BL(0x8004CCE4u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8004CCE4u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         return;
     }
     R(3) = R(31);
@@ -6294,7 +6295,7 @@ static void pb_setSlipOnWaterEffect(GM_CTX) {
     STFS(sp + 16, 3);
     R(3) = gm_u8(R(30) + AC_PLAYER_NO);
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x8004CF08u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8004CF08u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
 }
 
 /* 0x8004CF20: void daPlBase_c::setSlipSmokeEffect() - (gm_d_player_conv.c) */
@@ -6330,7 +6331,7 @@ static void pb_setSlipSmokeEffect(GM_CTX) {
         R(6) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x8004CFB0u, hle_createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8004CFB0u, createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC80);
         return;
     }
     R(4) = R(3) + PL_SLIP_SMOKE_EFFECT;
@@ -6438,7 +6439,7 @@ static void pb_setTurnSmokeEffect(GM_CTX) {
         R(9) = sp + 8;
         R(6) = 0;
         R(8) = 0;
-        BL(0x8004D1E4u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8004D1E4u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
         R(3) = gm_u32(R(31) + PL_GROUND_TYPE);
         R(0) = 1;
         gm_set_u32(R(31) + PL_TURN_GROUND_TYPE, R(3));
@@ -6509,7 +6510,7 @@ static void pb_setRunFootEffect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(5) = gm_u32(R(5) + R(0));
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x8004D338u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8004D338u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
 }
 
 /* 0x8004D350: void daPlBase_c::setSandEffect() - (gm_d_player_conv.c) */
@@ -6552,7 +6553,7 @@ static void pb_setSandEffect(GM_CTX) {
             R(6) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x8004D3F8u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8004D3F8u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         }
         R(0) = gm_u32(R(30) + PL_NOW_BG_CROSS1);
         R(0) = R(0) & 0x10000000u;
@@ -6569,7 +6570,7 @@ static void pb_setSandEffect(GM_CTX) {
             R(6) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x8004D434u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8004D434u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         }
         R(0) = gm_u32(R(30) + PL_NOW_BG_CROSS1);
         R(0) = R(0) & 0x18000000u;
@@ -6625,7 +6626,7 @@ static void pb_setSandEffect(GM_CTX) {
         STFS(sp + 16, 2);
         R(3) = gm_u8(R(30) + AC_PLAYER_NO);
         R(3) = (uint32_t)(int8_t)R(3);
-        BL(0x8004D4F4u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8004D4F4u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         return;
     }
 }
@@ -6665,7 +6666,7 @@ static void pb_setSandJumpEffect(GM_CTX) {
     STFS(sp + 12, 0);
     R(3) = gm_u8(R(3) + AC_PLAYER_NO);
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x8004D580u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8004D580u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
     R(3) = 1;
 }
 
@@ -16048,7 +16049,7 @@ static void pb_sndObj_startSound(GM_CTX) {
     R(4) = R(31);
     R(5) = R(29);
     R(6) = 0;
-    BL(0x800589A0u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+    BL(0x800589A0u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
     R(0) = gm_u32(R(31));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -16114,7 +16115,7 @@ static void pb_sndObj_startSoundVar(GM_CTX) {
     R(4) = R(31);
     R(5) = R(28);
     R(6) = 0;
-    BL(0x80058A90u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+    BL(0x80058A90u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
     R(0) = gm_u32(R(31));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -16204,7 +16205,7 @@ static void pb_sndObj_startSoundPos(GM_CTX) {
     R(4) = R(31);
     R(5) = R(28);
     R(6) = 0;
-    BL(0x80058BB0u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+    BL(0x80058BB0u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
     R(0) = gm_u32(R(31));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -16308,7 +16309,7 @@ static void pb_sndObj_holdSound(GM_CTX) {
     R(4) = R(31);
     R(5) = R(29);
     R(6) = 0;
-    BL(0x80058D00u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+    BL(0x80058D00u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
     R(0) = gm_u32(R(31));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -16412,7 +16413,7 @@ static void pb_sndObj_holdSoundVar(GM_CTX) {
     R(4) = R(27);
     R(5) = R(29);
     R(6) = 0;
-    BL(0x80058E50u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+    BL(0x80058E50u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
     R(0) = gm_u32(R(27));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -16540,7 +16541,7 @@ static void pb_sndObj_holdSoundPos(GM_CTX) {
     R(4) = R(27);
     R(5) = R(29);
     R(6) = 0;
-    BL(0x80058FD0u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+    BL(0x80058FD0u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
     R(0) = gm_u32(R(27));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {

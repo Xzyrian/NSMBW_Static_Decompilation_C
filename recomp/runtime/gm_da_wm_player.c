@@ -173,7 +173,7 @@ static void wp_dtor(GM_CTX) {
     }
     R(3) = R(30) + 460;
     R(4) = -1;
-    BL(0x8090290Cu, hle___dt__11dPyMdlMng_cFv);
+    BL(0x8090290Cu, __dt__11dPyMdlMng_cFv_800D6E00);
     if (CMPS(R(30), 0) != 0) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(30) + 344;
@@ -286,7 +286,7 @@ static void wp_draw(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + 460;
-    BL(0x80902AECu, hle_draw__11dPyMdlMng_cFv);
+    BL(0x80902AECu, draw__11dPyMdlMng_cFv_800D7020);
     R(0) = gm_u8(R(31) + 424);
     if (CMPS(R(0), 0) != 0) {
         R(4) = 0x80320000u;

@@ -1,6 +1,6 @@
 /* gm_d_acpy.c - dAcPy_c, the player (0x80126510-0x8014A6F0): the game's own code (track B, gm.h,
  * docs/DECOMP.md; STOCK.md stage 6; HANDOFF_dol-player.md). The functions not native in
- * gm_d_player.c (or rt_retro.c's hooks, or the StateID templates): 224 moved from
+ * gm_d_player.c (or Retro Mario's hooks of the time - recompiled now -, or the StateID templates): 224 moved from
  * gm_d_player_conv.c (the transliteration), 213 recompiled only.
  *
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
@@ -1402,7 +1402,7 @@ static void py_jump_common(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31);
-        BL(0x80127910u, hle_fn_801266B0);
+        BL(0x80127910u, fn_801266B0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);
@@ -2346,7 +2346,7 @@ static void py_setWallSlideEffect(GM_CTX) {
             R(6) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x80128960u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80128960u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
             return;
         }
     }
@@ -2367,7 +2367,7 @@ static void py_executeState_WallSlide(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = R(31);
-            BL(0x801289FCu, hle_fn_801266B0);
+            BL(0x801289FCu, fn_801266B0);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 return;
@@ -2579,7 +2579,7 @@ static void py_initializeState_WallJump(GM_CTX) {
             R(5) = 0;
             R(7) = 0;
             R(8) = 0;
-            BL(0x80128CE4u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80128CE4u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         }
     }
     R(3) = R(29) + PL_KEY;
@@ -2826,7 +2826,7 @@ static void py_setSpinJumpEffectSub(GM_CTX) {
                 R(9) = sp + 8;
                 R(6) = 0;
                 R(8) = 0;
-                BL(0x80129190u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x80129190u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
                 R(0) = 1;
                 gm_set_u32(R(30) + PY_SPIN_JUMP_EF, R(0));
                 return;
@@ -2898,7 +2898,7 @@ static void py_setMissSpinJumpEffect(GM_CTX) {
             R(9) = sp + 8;
             R(6) = 0;
             R(8) = 0;
-            BL(0x801292D0u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x801292D0u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
             R(0) = 1;
             gm_set_u32(R(30) + 10084, R(0));
             return;
@@ -3136,7 +3136,7 @@ static void py_executeState_SpinJump(GM_CTX) {
         R(4) = 5;
         BL(0x801295B4u, hle_setFlag__14dPlayerInput_cFQ214dPlayerInput_c5Flags);
         R(3) = R(31) + PL_KEY;
-        BL(0x801295BCu, hle_fn_8005E780);
+        BL(0x801295BCu, fn_8005E780);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = gm_u32(R(31) + 9500);
@@ -5447,7 +5447,7 @@ static void py_setPenguinSlideEffect(GM_CTX) {
             R(6) = 0;
             R(8) = 0;
             R(9) = 0;
-            BL(0x8012BCA4u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8012BCA4u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
             R(0) = gm_u32(R(30) + PL_GROUND_TYPE);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 1);
             if (CR_BIT(ctx, 2)) {
@@ -5459,7 +5459,7 @@ static void py_setPenguinSlideEffect(GM_CTX) {
                 R(8) = sp + 8;
                 R(6) = 0;
                 R(9) = 0;
-                BL(0x8012BCE0u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x8012BCE0u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
                 return;
             } else {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
@@ -5472,7 +5472,7 @@ static void py_setPenguinSlideEffect(GM_CTX) {
                     R(8) = sp + 8;
                     R(6) = 0;
                     R(9) = 0;
-                    BL(0x8012BD08u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                    BL(0x8012BD08u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
                     return;
                 } else {
                     return;
@@ -5493,7 +5493,7 @@ static void py_setPenguinSlideEffect(GM_CTX) {
             STFS(sp + 24, 2);
             R(3) = gm_u8(R(3) + AC_PLAYER_NO);
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x8012BC38u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8012BC38u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
             R(3) = gm_u8(R(30) + AC_PLAYER_NO);
             R(4) = R(30) + 6992;
             R(5) = R(31) + 592;
@@ -5502,7 +5502,7 @@ static void py_setPenguinSlideEffect(GM_CTX) {
             R(8) = sp + 8;
             R(6) = 0;
             R(9) = 0;
-            BL(0x8012BC5Cu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8012BC5Cu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
             return;
         }
     }
@@ -7571,7 +7571,7 @@ static void py_checkSpinLiftUpReserve(GM_CTX) {
             R(3) = R(29);
             R(4) = R(31);
             R(5) = 0;
-            BL(0x8012E198u, hle_fn_8012E400);
+            BL(0x8012E198u, fn_8012E400);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(30);
@@ -9044,7 +9044,7 @@ static void py_setWaterInEffect(GM_CTX) {
         gm_set_u16(sp + 12, R(3));
         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
         R(3) = (uint32_t)(int8_t)R(3);
-        BL(0x8012FB88u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8012FB88u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         return;
     }
 }
@@ -9138,7 +9138,7 @@ static void py_setWaterOutEffect(GM_CTX) {
         gm_set_u16(sp + 12, R(3));
         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
         R(3) = (uint32_t)(int8_t)R(3);
-        BL(0x8012FD58u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8012FD58u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
         return;
     }
 }
@@ -9207,7 +9207,7 @@ static void py_setWaterSurfaceSwimEffect(GM_CTX) {
         STFS(sp + 24, 0);
         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
         R(3) = (uint32_t)(int8_t)R(3);
-        BL(0x80130000u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80130000u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         R(3) = gm_u8(R(31) + AC_PLAYER_NO);
         R(4) = R(31) + 9196;
         R(7) = sp + 28;
@@ -9216,7 +9216,7 @@ static void py_setWaterSurfaceSwimEffect(GM_CTX) {
         R(8) = sp + 8;
         R(9) = sp + 16;
         R(6) = 0;
-        BL(0x80130028u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80130028u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         return;
     }
 }
@@ -11524,7 +11524,7 @@ static void py_setIvyHangEffect(GM_CTX) {
     STFS(sp + 8, 1);
     R(3) = (uint32_t)(int8_t)R(3);
     STFS(sp + 16, 2);
-    BL(0x80132420u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80132420u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
 }
 
 /* 0x80132440: dAcPy_c::setVineAction - Grab a vine/fence when touching it with Up while falling (not carrying); fence type picks the Vine arg (moved from gm_d_player_conv.c) */
@@ -12595,7 +12595,7 @@ static void py_VineActionAttack(GM_CTX) {
             R(5) = 0;
             R(7) = 0;
             R(8) = 0;
-            BL(0x801333A0u, hle_createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x801333A0u, createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC40);
             R(3) = R(30);
             R(4) = 314;
             R(5) = 0;
@@ -14123,7 +14123,7 @@ static void py_setKaniWalkEffect(GM_CTX) {
         R(6) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x80134CDCu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80134CDCu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         R(3) = gm_u32(R(30) + PY_MDL);
         R(4) = sp + 8;
         R(5) = 7;
@@ -14136,7 +14136,7 @@ static void py_setKaniWalkEffect(GM_CTX) {
         R(6) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x80134D10u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80134D10u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         return;
     }
 }
@@ -14164,7 +14164,7 @@ static void py_setKaniHangEffect(GM_CTX) {
         R(6) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x80134D8Cu, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80134D8Cu, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         R(3) = gm_u32(R(30) + PY_MDL);
         R(4) = sp + 8;
         R(5) = 14;
@@ -14177,7 +14177,7 @@ static void py_setKaniHangEffect(GM_CTX) {
         R(6) = 0;
         R(8) = 0;
         R(9) = 0;
-        BL(0x80134DC0u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80134DC0u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
         return;
     }
 }
@@ -14214,7 +14214,7 @@ static void py_setKaniCliffCatchEffect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(4) = gm_u32(R(31) + R(0));
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x80134E6Cu, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80134E6Cu, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
     R(3) = gm_u32(R(30) + PY_MDL);
     R(4) = sp + 8;
     R(5) = 14;
@@ -14230,7 +14230,7 @@ static void py_setKaniCliffCatchEffect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(4) = gm_u32(R(31) + R(0));
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x80134EACu, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80134EACu, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
 }
 
 /* 0x80134ED0: dAcPy_c::initializeState_Kani - (NSMBW-Decomp's order) */
@@ -15550,7 +15550,7 @@ static void py_setTarzanRopeJump(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801363ECu, hle_fn_8005E780);
+    BL(0x801363ECu, fn_8005E780);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
@@ -16975,7 +16975,7 @@ static void py_setQuakeNumbEffect(GM_CTX) {
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(5) = gm_u32(R(5) + R(0));
     R(3) = (uint32_t)(int8_t)R(3);
-    BL(0x80137934u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80137934u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
 }
 
 /* 0x80137950: dAcPy_c::initializeState_ElecShock - (NSMBW-Decomp's order) */
@@ -17127,7 +17127,7 @@ static void py_setElecEffect(GM_CTX) {
     R(9) = sp + 8;
     R(6) = 0;
     R(8) = 0;
-    BL(0x80137BF4u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80137BF4u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
 }
 
 /* 0x80137C10: dAcPy_c::setFlyDamageAction - Knockback from a hit: picks front/back and weak/strong FlyDamage variant from the attacker's side (moved from gm_d_player_conv.c) */
@@ -18805,7 +18805,7 @@ static void py_setRideOffPlayerJump(GM_CTX) {
     FU(30) = FU(1);
     NV_R(31, R(3));
     R(3) = R(3) + PL_KEY;
-    BL(0x801396F4u, hle_fn_8005E780);
+    BL(0x801396F4u, fn_8005E780);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = 0;
@@ -18868,7 +18868,7 @@ static void py_setRideOffYoshiJump(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + PL_KEY;
-        BL(0x8013980Cu, hle_fn_8005E780);
+        BL(0x8013980Cu, fn_8005E780);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = 0;
@@ -20533,7 +20533,7 @@ static void py_executeState_PlayerEat(GM_CTX) {
             gm_set_u32(R(30) + PL_SUBSTATE_VALUE, R(0));
         }
         R(3) = R(30) + PL_KEY;
-        BL(0x8013B43Cu, hle_fn_8005E780);
+        BL(0x8013B43Cu, fn_8005E780);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -21743,7 +21743,7 @@ static void py_PropelActionFall(GM_CTX) {
         }
         skip_8013CA14 = 0;
         R(3) = R(31) + PL_KEY;
-        BL(0x8013CA1Cu, hle_fn_8005E780);
+        BL(0x8013CA1Cu, fn_8005E780);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             return;
@@ -22007,7 +22007,7 @@ static void py_executeState_Propel(GM_CTX) {
         return;
     } else {
         R(3) = R(31);
-        BL(0x8013CDE8u, hle_fn_801266B0);
+        BL(0x8013CDE8u, fn_801266B0);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         return;
     }
@@ -22165,7 +22165,7 @@ static void py_setPropelSpinSmokeEffect(GM_CTX) {
             R(8) = 0;
             R(3) = (uint32_t)(int8_t)R(3);
             R(9) = 0;
-            BL(0x8013D124u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8013D124u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
             return;
         }
     }
@@ -22241,7 +22241,7 @@ static void py_calcPropelFallSpinEffect(GM_CTX) {
                 R(6) = 0;
                 R(8) = 0;
                 R(9) = 0;
-                BL(0x8013D2F8u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x8013D2F8u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
                 cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(0) = 2;
@@ -22746,7 +22746,7 @@ static void py_initializeState_DemoDown(GM_CTX) {
                 STFS(sp + 16, 2);
                 R(3) = gm_u8(R(31) + AC_PLAYER_NO);
                 R(3) = (uint32_t)(int8_t)R(3);
-                BL(0x8013DBA0u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x8013DBA0u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
                 R(3) = R(31);
                 R(4) = 326;
                 R(5) = 0;
@@ -23076,7 +23076,7 @@ static void py_initializeState_DemoFireDown(GM_CTX) {
                     R(5) = 0;
                     R(7) = 0;
                     R(8) = 0;
-                    BL(0x8013E0D0u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                    BL(0x8013E0D0u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
                     skip_8013E0D0 = 1;
                 }
             }
@@ -23089,7 +23089,7 @@ static void py_initializeState_DemoFireDown(GM_CTX) {
                 R(5) = 0;
                 R(7) = 0;
                 R(8) = 0;
-                BL(0x8013E0A8u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x8013E0A8u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
             }
         }
         skip_8013E0D0 = 0;
@@ -23259,7 +23259,7 @@ static void py_executeState_DemoFireDown(GM_CTX) {
         R(9) = sp + 8;
         R(6) = 0;
         R(8) = 0;
-        BL(0x8013E364u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8013E364u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
     }
     R(3) = R(31);
     BL(0x8013E36Cu, hle_fn_80055810);
@@ -25691,7 +25691,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
             STFS(sp + 32, 0);
             R(3) = gm_u8(R(31) + AC_PLAYER_NO);
             R(3) = (uint32_t)(int8_t)R(3);
-            BL(0x80140930u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80140930u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
             LFS(1, F_0);
             R(3) = R(31) + PY_AMI_RELATED2;
             LFS(2, F_0_008);
@@ -25728,7 +25728,7 @@ static void py_executeState_DemoCannonWarp(GM_CTX) {
                     R(7) = 0;
                     R(8) = 0;
                     R(3) = (uint32_t)(int8_t)R(3);
-                    BL(0x801409A8u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                    BL(0x801409A8u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
                     NV_R(30, gm_u32(DAUDIO_G_PSNDOBJMAP));
                     R(3) = sp + 16;
                     R(4) = R(31) + AC_POS;
@@ -26815,7 +26815,7 @@ static void py_ccCheckStamp(GM_CTX) {
                                     R(3) = R(30);
                                     R(4) = R(31);
                                     R(5) = 0;
-                                    BL(0x80141B3Cu, hle_fn_8014eb70__9daYoshi_cFP7dAcPy_ci);
+                                    BL(0x80141B3Cu, fn_8014eb70__9daYoshi_cFP7dAcPy_ci_8014EA30);
                                     return;
                                 }
                             }
@@ -28459,7 +28459,7 @@ static void py_setFollowEffect(GM_CTX) {
                 R(9) = sp + 8;
                 R(6) = 0;
                 R(8) = 0;
-                BL(0x801436D8u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x801436D8u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
                 return;
             }
         } else {
@@ -28473,7 +28473,7 @@ static void py_setFollowEffect(GM_CTX) {
             R(9) = sp + 8;
             R(6) = 0;
             R(8) = 0;
-            BL(0x8014369Cu, hle_createPlayerEffect_change__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8014369Cu, createPlayerEffect_change__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FCD0);
             return;
         }
     }
@@ -29500,7 +29500,7 @@ static void py_dtor(GM_CTX) {
         }
         R(3) = R(30) + 10848;
         R(4) = -1;
-        BL(0x8014477Cu, hle___dt__11dPyMdlMng_cFv);
+        BL(0x8014477Cu, __dt__11dPyMdlMng_cFv_800D6E00);
         { uint32_t a_ = R(30); R(29) = a_ + 0x292Cu; ctx->xer_ca = R(29) < a_; }
         CR0(ctx, R(29));
         if (!CR_BIT(ctx, 2)) {
@@ -30291,7 +30291,7 @@ static void py_selectAction(GM_CTX) {
                                         return;
                                     } else {
                                         R(3) = R(30);
-                                        BL(0x801453DCu, hle_fn_801285D0);
+                                        BL(0x801453DCu, fn_801285D0);
                                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                                         if (!CR_BIT(ctx, 2)) {
                                             return;
@@ -31836,7 +31836,7 @@ static void py_setSpinActionReq(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = R(31) + PL_KEY;
-        BL(0x8014708Cu, hle_fn_8005E780);
+        BL(0x8014708Cu, fn_8005E780);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(0) = gm_u32(R(31) + PL_NOW_BG_CROSS1);

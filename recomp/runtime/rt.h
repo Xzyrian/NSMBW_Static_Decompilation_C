@@ -29,7 +29,7 @@ int rt_log_enabled(const char *cat);   /* RT_LOGCAT="di,wm,..." limits verbose l
 /* time: guest timebase runs at 60.75 MHz */
 #define TB_HZ 60750000ull
 uint64_t rt_now_ns(void);
-/* deterministic mode (online play: rt_core.c virtual clock, rt_det.c) */
+/* deterministic mode (recordings, the A/B tests: rt_core.c virtual clock, rt_det.c) */
 extern int g_det;
 extern uint64_t g_vt_ns;
 uint64_t rt_emu_ns(void);                                  /* the emulated hardware's clock: virtual in det mode */
@@ -38,24 +38,8 @@ uint32_t det_keyboard(void);                               /* the keyboard, as l
 uint32_t det_rtc_secs(void);
 void det_renderer_writes(uint32_t phys, uint32_t bytes);  /* memory the renderer writes (not hashed) */
 uint64_t det_state_hash(void);                             /* the game's state, without what the renderer writes */
-int  net_session_det(void);                                /* this run is an online session: deterministic */
-const char *rt_nand_root(void);                            /* <game>/nand, or <game>/online/nand in a session */
-int  session_slot_active(int slot);                        /* online session: a player is in this slot */
-uint32_t session_slot_buttons(int slot);                   /* ... and its buttons this field */
-int  session_on(void);
-uint32_t session_rtc(void);
-const char *rt_session_dir(void);                          /* <game>/online/<name> in a session, else NULL */
+const char *rt_nand_root(void);                            /* <game>/nand */
 void plat_title_note(const char *note);                    /* shown in the window title (NULL: none) */
-int  net_start_session(void);                              /* host, in the lobby: start the online game */
-void net_leave_session(void);
-void rt_det_enable(void);                                  /* virtual clock from now on (rt_core.c) */
-void rt_settings_reload(void);
-int  net_online_starting(void);                            /* host: the online game is being started */
-int  net_online_players(void);
-const char *net_notice(void);                               /* why the last online game ended (a few seconds) */                             /* host: players joined */
-int  net_snap_pending(void);                               /* rt_net.c: the online game starts at this field */
-void net_snap_point(void);
-void net_shutdown(void);                                   /* the game is closing */
 uint64_t rt_tb_now(void);
 
 /* hardware */
@@ -111,9 +95,11 @@ void rt_setting_set(const char *key, int val);          /* change + save */
 void plat_set_fullscreen(int on); int plat_get_fullscreen(void);
 void plat_set_window(int w, int h, int fixed);          /* client size, fixed (non-resizable) */
 void gx_set_render_scale(int s);                        /* internal resolution, live */
-/* in-game menus (rt_menu.c) */
+/* the port's screens over the game (rt_menu.c) */
 uint32_t menu_filter_buttons(uint32_t b);               /* raw remote/keyboard buttons -> what the game sees */
 void menu_draw(void);                                   /* overlay, called by the renderer before each swap */
+void menu_options_key(void);                            /* F1: the Options menu (any thread) */
+void menu_pause_field(void);                            /* a video field (rt_hw.c): the Options menu, the game paused under it */
 void ui_rect(float x, float y, float w, float h, uint32_t rgba);         /* 640x480 virtual screen */
 void ui_text(float x, float y, float scale, const char *s, uint32_t rgba);
 void ui_image(int tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1, uint32_t rgba);
@@ -157,7 +143,7 @@ int  plat_window_focused(void);                          /* the game's window is
 #define INPUT_MAX_PADS    8
 enum { INPUT_KEYS, INPUT_REMOTE0, INPUT_PAD0 = INPUT_REMOTE0 + INPUT_MAX_REMOTES,   /* the keyboard, the Wii Remotes connected, the controllers */
        INPUT_SOURCES = INPUT_PAD0 + INPUT_MAX_PADS };
-/* a source's buttons for a field, one word (also what an online player sends): the Wii Remote's
+/* a source's buttons for a field, one word: the Wii Remote's
    core buttons, the shake, and how far the remote is tilted (signed, 6 bits, right = positive) */
 #define INPUT_SHAKE      0x10000u
 #define INPUT_BUTTONS    0x1FFFFu
@@ -232,7 +218,7 @@ int  plat_wm_pair_state(char *msg, int n);                 /* 0 idle, 1 looking,
 int  plat_wm_forget(uint64_t addr);                        /* the PC forgets it (unpair); 1 = done */
 uint64_t plat_wm_pair_last(unsigned *gen);                 /* address of the remote paired last (gen counts pairings) */
 /* rt_remotes.c: the 4 player slots (the game's Wii Remote channels): keyboard, a remote, or none */
-enum { REMOTES_NONE, REMOTES_KEYBOARD, REMOTES_REMOTE, REMOTES_ONLINE, REMOTES_PAD };
+enum { REMOTES_NONE, REMOTES_KEYBOARD, REMOTES_REMOTE, REMOTES_PAD = 4 };
 void remotes_update(void);
 int  remotes_slot_dev(int slot);                           /* remote device in slot 0-3, -1 = none */
 int  remotes_slot_keyboard(int slot);                      /* the keyboard is this slot's */
@@ -246,58 +232,15 @@ void remotes_slot_info(int slot, int *kind, uint64_t *addr, int *connected, int 
 int  remotes_addr_connected(uint64_t addr);
 const char *remotes_pad_name(uint64_t key);                /* a controller (its key) */
 void remotes_rumble(int slot, int on);                     /* the game rumbles an emulated remote */
-int  session_slot_local(int slot);                         /* online session: which of this PC's players is in that slot (-1: none) */
 int  remotes_unassigned(uint64_t *addrs, int max);         /* connected remotes without a slot */
 int  remotes_choices(int *kinds, uint64_t *addrs, int max);/* none, keyboard, known remotes */
 int  remotes_assign(int slot, int kind, uint64_t addr);    /* (swaps with the slot that had it) */
-int  remotes_slot_emulated(int slot);                      /* keyboard or online: an emulated remote */
-int  remotes_net_take(int count, int *slots);              /* host: slots for an online player's controllers */
-void remotes_net_release(int slot);
-int  remotes_local_players(void);                          /* client: this PC's players */
-uint32_t remotes_local_buttons(int player);
-int remotes_local_slot(int player);
-uint32_t remotes_slot_raw(int slot);                       /* slot's own controller's buttons now */
-/* profiles (rt_profiles.c) */
-int  prof_count(void);
-const char *prof_name(int i);
-const char *prof_id(int i);
-const char *prof_pref(int i);
-void prof_stats(int i, uint32_t *cleared, uint32_t *deaths, uint32_t *coins);
-int  prof_find_name(const char *name);
-int  prof_create(const char *name, const char *pref);
-int  prof_edit(int i, const char *name, const char *pref);
-int  prof_of_controller(int slot);
-void prof_set_controller(int slot, int i);
-int  prof_of_slot(int slot);
-void prof_set_slot(int slot, int i);
-void prof_local_player(int k, char name[5], int *pref);
-/* characters (rt_chars.c) */
-const char *chars_id(int c);
-int  chars_index(const char *id);
-void chars_set_slot_profile(int slot, const char *name, int pref);
-const char *chars_tag_of_player(int n);
-const char *chars_tag_of_slot(int slot);                        /* the slot this PC's player n is in (-1 none) */
-/* rt_net.c: online play (docs/ONLINE.md) */
-enum { NET_OFF, NET_HOST, NET_JOINING, NET_CLIENT };
-void net_update(void);
-int  net_host(int port);
-int  net_join(const char *addr);                           /* "ip:port" or "name:port" */
-void net_leave(void);
-int  net_role(void);
-const char *net_status(void);
-int  net_port(void);
-uint32_t net_slot_buttons(int slot);
-const char *net_slot_name(int slot);
-int  net_slot_ping(int slot);
-int  net_lobby(int i, char *name, int n, int *slot, int *ping);
+int  remotes_slot_emulated(int slot);                      /* keyboard or a controller: an emulated remote */
 int  plat_text_char(void);                                 /* a typed character (0: none) */
 void remotes_forget(int slot);
 int  wiimote_connected(int i);                              /* rt_wiimote.c: game remote i is in */
-int  menu_owns_input(void);                                 /* rt_menu.c: our menus (or the title) have the controls */
+int  menu_owns_input(void);                                 /* rt_menu.c: a screen of ours has the controls (the game paused) */
 extern uint64_t g_frames_presented;
-void sfx_play(const char *dir, const char *name);         /* rt_sfx.c: ui/retro/<dir>/sfx/<name>.wav */
-void sfx_stop_all(void);
-void sfx_mix(int16_t *pcm, int frames);                   /* (into a 32 kHz stereo block) */
 void plat_audio_push(const int16_t *lr, int frames);     /* 32 kHz stereo, interleaved L,R */
 /* volume (rt_audio.c; settings volume_master / volume_music / volume_sfx, 0-100): applied only to
    what the PC plays - never to guest memory, so the game computes the same at any volume */
@@ -339,39 +282,13 @@ void rt_post_callback(uint32_t fn, uint32_t a0, uint32_t a1);
 void rt_post_interrupt(uint32_t fn, uint32_t intr);                /* an SDK interrupt handler (intr, current OSContext) as a native event */   /* rt_core.c: a guest callback "from an interrupt" (track A) */
 int  rt_events_pending(void);
 
-/* the character list (rt_chars.c, docs/CHARACTERS.md) */
-int chars_count(void);
-const char *chars_name(int c);
-int chars_of_player(int player);          /* roster index of player slot 0-3, -1 none */
-int chars_style_of_player(int player);    /* 0 normal, 1 SMB1, 2 SMW, 3 SM64 */
-int chars_is_smb1(int player);
-int chars_select_facing(int player);       /* character select: -1 / 1 the way it last pressed left / right */
-void chars_keep_choice(int player);        /* it took its character back: its card comes back on it */
-void chars_select_reset(void);             /* a new character select: the cards start over */
-int chars_model_of_type(int type);         /* CM_*: how player type `type` looks (its player's character) */
-int chars_title_char(int player);
 /* rt_osalarm.c: OS alarms without the decrementer */
 int osalarm_native(void);
 uint32_t osalarm_due(void);
 int64_t osalarm_ticks_until(void);
-void charmdl_rebuild_2d(ppc_context *ctx, uint8_t *base, uint32_t tdp);   /* rt_charmdl.c: a select figure shows its player's character */          /* title screen: the character of figure n (-1 none) */
-#define CHARS_MAX 32
-/* character models (rt_charmdl.c); CM_MARIO .. CM_YELLOW_TOAD are the game's model types 0-3 */
-enum { CM_MARIO, CM_LUIGI, CM_BLUE_TOAD, CM_YELLOW_TOAD, CM_TOADETTE, CM_TOADSWORTH, CM_DAISY, CM_ROSALINA, CM_GOOMBA, CM_COUNT };
 
 
 /* the version: the git commit the build is made from (rt_core.c; out/rt_version.h, tools/version_header.py) */
 const char *rt_version(void);              /* e.g. "ed6aebf" ("unknown" outside a git checkout) */
 
-/* rollback states: one per video field, kept cheaply (rt_state.c; online play) */
-int  rb_start(void);                       /* 1 = on (from the current state) */
-void rb_stop(void);
-int  rb_active(void);
-int  rb_supported(void);
-int  rb_save(uint32_t field, int keep);            /* at the start of a field: 0 kept, 1 = a rollback resumed here, -1 off */
-int  rb_can_go_back(uint32_t field);
-uint32_t rb_newest(void);
-void rb_rollback(uint32_t field);          /* back to that field's state (doesn't return) */
-void rb_stats(double *save_ms, uint64_t *saves, uint64_t *skips);
-size_t rt_fread_guest(void *dst, size_t n, FILE *f);   /* fread into guest memory (Linux: pages may be read-only) */
-extern int g_resim;                        /* running fields again after a rollback / catching up: nothing drawn or heard */
+size_t rt_fread_guest(void *dst, size_t n, FILE *f);   /* fread into guest memory (rt_state.c) */

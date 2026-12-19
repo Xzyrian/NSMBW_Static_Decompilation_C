@@ -13,7 +13,7 @@
  * by use (a name whose comment starts "probably" is a reading of its calls and fields, not of every
  * branch).
  *
- * The stock menus (rt_menu.c) open neither the Star Coin screen nor the world map's menu, and no
+ * The inputs of the time open neither the Star Coin screen nor the world map's menu, and no
  * input reaches the continue screen: RT_TEST_MENUS=<frames> (at the end, inert without it) opens
  * them. RT_GM_SELFTEST=coincourse tests the functions that need no layout.
  *
@@ -4047,7 +4047,7 @@ static void ct_effects(GM_CTX) {
         STFS(sp + 24, 1);
         R(8) = 0;
         STFS(sp + 28, 0);
-        BL(0x80778144u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80778144u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
     } else {
         R(3) = sp + 20;
         R(4) = 0;
@@ -4057,7 +4057,7 @@ static void ct_effects(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80778170u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80778170u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     }
 }
 
@@ -8631,7 +8631,7 @@ GM_HLE_VOID(fn_2_EF20, A(0), TU_SIZE) { tu_sinit(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_MENUS)
    RT_TEST_MENUS=<frames> (inert without the variable - menu-coin-course, HANDOFF_menu-coin-course.md):
-   the stock menus (rt_menu.c) open neither the Star Coin screen nor the world map's menu, and no
+   the inputs of the time open neither the Star Coin screen nor the world map's menu, and no
    input reaches the continue screen. With the variable, every <frames> frames (in the classes'
    preExecute wrappers) the screen is told to open as the game's own callers do: the coin screen's
    visible flag (+ 2893, once its layout is loaded, + 2892), the continue's (+ 725) and its start

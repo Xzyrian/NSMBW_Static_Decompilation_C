@@ -11,14 +11,14 @@
  * gets there, as the graphics chip does; what it writes (EFB copies) lands then.
  *
  * Records in the ring: FIFO bytes; the texture-dirty marks of the data-cache flushes (in order
- * with the draws); renderer settings from the runtime's menu; quit. The game thread never
+ * with the draws); renderer settings from the runtime's menu; the paused game's picture with the
+ * Options menu over it (R_REPAINT); quit. The game thread never
  * waits for the renderer, except: when it is more than GXT_MAX_LAG frames ahead (GXCopyDisp:
  * latency stays bounded), when the ring is full, and gxt_sync (a save state: everything
  * executed, the renderer parked - its state is then the game thread's to read and write).
  *
  * Off (everything on the game thread as before): RT_GXTHREAD=0, deterministic mode (replays
- * and online play need the PE interrupts at exact points: an online game turns it off when it
- * starts, rt_det_enable), the software / null renderer, a single core. */
+ * need the PE interrupts at exact points), the software / null renderer, a single core. */
 #include "rt.h"
 #include "rt_gx.h"
 #include "rt_perf.h"
@@ -54,7 +54,7 @@ static void TWAIT(cond_t *c, lock_t *l, int ms) {
    frame or a draw-done issued, the game thread going idle (gxt_kick). While it is awake it takes
    whatever is there. */
 #define GXT_KICK    (32u << 10)
-enum { R_FIFO = 1, R_DIRTY, R_SCALE, R_FILTER, R_ABORT, R_QUIT };
+enum { R_FIFO = 1, R_DIRTY, R_SCALE, R_FILTER, R_ABORT, R_QUIT, R_REPAINT };   /* (R_REPAINT: the Options menu over the paused game) */
 
 int g_gxt_on;                        /* the render thread is running (rt_gx.c, rt_gxrender.c) */
 static int gxt_state;                /* 0: not decided yet, 1: on, -1: off */
@@ -116,6 +116,7 @@ void gx_render_feed_abort(void);
 void gx_mark_dirty(uint32_t addr, uint32_t len);            /* rt_gxrender.c */
 void gx_render_set_scale(int s);
 void gx_render_set_filter(int mode);
+void gx_render_pause_repaint(void);
 int plat_gl_acquire(void);
 void plat_gl_release(void);
 static volatile int quit_done;
@@ -147,6 +148,7 @@ static void render_main(void) {
         case R_SCALE: gx_render_set_scale((int)small[0]); break;
         case R_FILTER: gx_render_set_filter((int)small[0]); break;
         case R_ABORT: gx_render_feed_abort(); break;
+        case R_REPAINT: gx_render_pause_repaint(); break;
         case R_QUIT:
             gx_render_swap();
             plat_gl_release();
@@ -208,7 +210,7 @@ void gxt_sync(void) {
     UNLOCK(&lk);
     g_gxt_wait_ns += rt_now_ns() - t0; perf_span_done(PS_WAIT, t0, "gxt_sync: everything drawn");
 }
-/* back to the game thread for good (an online game starts: deterministic mode) */
+/* back to the game thread for good */
 void gxt_stop(void) {
     if (!g_gxt_on) return;
     gxt_sync();

@@ -363,7 +363,7 @@ static uint32_t py_getCtrlPlayer(GM_CTX, uint32_t p) {
 }
 
 /* getPlayer(player): the player's actor (by its ID; a tail call). setPlayer(player, actor): its ID,
-   or none. Both run under rt_aspect.c's / rt_menu.c's hooks (gm_py_getPlayer / gm_py_setPlayer). */
+   or none. getPlayer runs under rt_aspect.c's hook (gm_py_getPlayer). */
 static void py_getPlayer_(GM_CTX, uint32_t p) {
     R(4) = PY_PLAYER_ID; R(0) = p << 2; R(3) = gm_u32(PY_PLAYER_ID + R(0));
     hle_search__7fBase_cFUi(ctx, base);
@@ -466,7 +466,7 @@ static uint32_t py_createYoshi(GM_CTX, gptr pos, uint32_t p, gptr rider) {
     NV_R(31, R(3));
     if (!none) {
         R(4) = R(30); R(5) = 1;
-        BL(0x8005EA18u, hle_fn_8014eb70__9daYoshi_cFP7dAcPy_ci);       /* (the rider gets on) */
+        BL(0x8005EA18u, fn_8014eb70__9daYoshi_cFP7dAcPy_ci_8014EA30);       /* (the rider gets on) */
         if (CMPS(R(3), 0) != 0) {
             R(0) = gm_u32(R(30) + AC_PARAM); R(4) = (R(0) >> 16) & 0xFF;
             vcall(0x8005EA3Cu, R(31), VT_YOSHI_SET_COLOR);
@@ -863,8 +863,7 @@ static void py_stopYoshiBGM(GM_CTX) {
     R(0) &= ~2u; gm_set_u32(PY_BGM_STATE, R(0));
     BL(0x800608C4u, hle_fn_8019be60__11SndSceneMgrFi);
 }
-/* startMissBGM(player): the miss music, unless the player is the rescued Toad (rt_retro.c wraps
-   this entry: an SMB1 player has its own) */
+/* startMissBGM(player): the miss music, unless the player is the rescued Toad */
 static void py_startMissBGM(GM_CTX, uint32_t p) {
     I2_FN(0x800607D0u);
     int none = CMPS(py_getPlayer(GM_PASS, 0x800607E4u, p), 0) == 0;
@@ -1011,10 +1010,10 @@ static void py_setHipAttackSpecialEffect(GM_CTX) {
                     stfs(base, sp + 12, ctx->f[0].d);
                     ctx->f[0].d = ctx->ps1[0] = ldfs(base, R(25) + 180);
                     stfs(base, sp + 16, ctx->f[0].d);
-                    BL(0x80060E7Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                    BL(0x80060E7Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
                     stfs(base, sp + 16, ctx->f[31].d);
                     R(3) = EF_VS_HIPATTACK2; R(5) = sp + 8; R(4) = 0; R(6) = 0; R(7) = 0;
-                    BL(0x80060E98u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                    BL(0x80060E98u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
                     R(3) = gm_u32(QUAKE_P); R(4) = (uint32_t)(int8_t)R(26); R(5) = 3; R(6) = 3; R(7) = 18; R(8) = 0;
                     BL(0x80060EB4u, hle_fn_800D8B00);
                 }
@@ -1652,11 +1651,10 @@ GM_HLE_INT (fn_8005EC90, PY_MEM)                                 { py_isToadResc
 GM_HLE_VOID(fn_8005ECA0, PY_MEM)                                 { }
 GM_HLE_VOID(fn_8005EB10, PY_MEM)                                 { py_initStage(GM_PASS); }
 GM_HLE_VOID(fn_8005F5C0, PY_MEM)                                 { py_update(GM_PASS); }
-/* the hooked ones (rt_aspect.c getPlayer, rt_menu.c setPlayer, rt_retro.c startMissBGM): their
-   hooks call these instead of the recompiled bodies */
+GM_HLE_VOID(setPlayer__9daPyMng_cFiP7dAcPy_c, PY_MEM)          { py_setPlayer(GM_PASS, A(0), A(1)); }
+GM_HLE_VOID(startMissBGM__9daPyMng_cFi, PY_MEM)                  { py_startMissBGM(GM_PASS, A(0)); }
+/* the hooked one (rt_aspect.c getPlayer): its hook calls this instead of the recompiled body */
 void gm_py_getPlayer(ppc_context *ctx, uint8_t *base) { py_getPlayer_(GM_PASS, A(0)); }
-void gm_py_setPlayer(ppc_context *ctx, uint8_t *base) { py_setPlayer(GM_PASS, A(0), A(1)); }
-void gm_py_startMissBGM(ppc_context *ctx, uint8_t *base) { py_startMissBGM(GM_PASS, A(0)); }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=py_mng)
    The functions that only read / write the manager's own state, with its arrays and scalars

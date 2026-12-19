@@ -13,8 +13,8 @@
  * Names: the state IDs and their functions are the game's own strings and tables; the virtuals'
  * come from daPlBase_c's vtable order in NSMBW-Decomp's d_a_player_base.hpp, daIceBall_c's from its
  * source order; the symbol map's (config/symbols.txt); "(by use)" is an inference from what the code
- * does. daPlBase_c's fields have the names of gm_pl_base.c. The port's hook on setRideOnPlayer
- * (0x8014EA30, rt_retro.c) stays where it is.
+ * does. daPlBase_c's fields have the names of gm_pl_base.c. setRideOnPlayer (0x8014EA30, under
+ * Retro Mario's hook of the time) is recompiled.
  *
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
 #include "gm_i2.h"
@@ -3609,7 +3609,7 @@ static void yo_dt_4B580(GM_CTX) {
         }
         R(3) = R(29) + YO_MDL_MNG;
         R(4) = -1;
-        BL(0x8014B630u, hle___dt__11dPyMdlMng_cFv);
+        BL(0x8014B630u, __dt__11dPyMdlMng_cFv_800D6E00);
         R(3) = R(29);
         R(4) = 0;
         BL(0x8014B63Cu, hle_fn_800467C0);   /* daPlBase_c::~daPlBase_c */
@@ -7690,7 +7690,7 @@ static void yo_executeMain(GM_CTX) {
                 R(3) = R(31);
                 BL(0x801509C0u, hle_fn_80047440);
                 R(3) = R(31);
-                BL(0x801509C8u, hle_fn_80056E40);
+                BL(0x801509C8u, fn_80056E40);
             }
             R(3) = R(31);
             BL(0x801509D0u, hle_fn_80151D00);   /* yo_setBodyCc */
@@ -7909,7 +7909,7 @@ static void yo_executeLastAll(GM_CTX) {
 static void yo_draw(GM_CTX) {
     I2_FN(0x80150DB0u);
     R(3) = R(3) + YO_MDL_MNG;
-    BL(0x80150DC4u, hle_draw__11dPyMdlMng_cFv);
+    BL(0x80150DC4u, draw__11dPyMdlMng_cFv_800D7020);
     R(3) = 1;
 }
 /* 0x80150DE0: daYoshi_c::getPlrNo() */
@@ -8798,7 +8798,7 @@ static void yo_cc_ccPlayerAttack(GM_CTX) {
                         R(3) = R(30);
                         R(4) = R(29);
                         R(5) = 0;
-                        BL(0x80151F4Cu, hle_fn_8014eb70__9daYoshi_cFP7dAcPy_ci);
+                        BL(0x80151F4Cu, fn_8014eb70__9daYoshi_cFP7dAcPy_ci_8014EA30);
                         if (CMPS(R(3), 0) != 0) {
                             R(0) = gm_u8(R(30) + AC_DIRECTION);
                             R(3) = R(30);
@@ -9172,7 +9172,7 @@ static void yo_setTongueHitEffect(GM_CTX) {
         R(6) = sp + 8;
         R(4) = 0;
         R(7) = 0;
-        BL(0x801528E8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x801528E8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(12) = gm_u32(R(31) + PL_SND_OBJ);
         R(3) = R(31) + PL_SND_OBJ;
         R(4) = 345;

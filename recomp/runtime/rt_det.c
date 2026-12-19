@@ -1,10 +1,11 @@
-/* rt_det.c - deterministic mode: what online play needs from the emulation (docs/ONLINE.md).
+/* rt_det.c - deterministic mode: recorded runs that play the same on every PC.
  *
- * With g_det on (RT_DETERMINISTIC=1, or an online session) the emulated hardware runs on a
- * virtual clock (rt_core.c) and everything the game can see from outside changes only at video
- * field boundaries (det_field): the controllers' buttons are latched there, the real-time clock
- * is a fixed date. Two PCs that start the same way and get the same buttons per field then run
- * the same game, frame for frame - the base of lockstep and rollback netplay.
+ * With g_det on (RT_DETERMINISTIC=1) the emulated hardware runs on a virtual clock (rt_core.c)
+ * and everything the game can see from outside changes only at video field boundaries
+ * (det_field): the controllers' buttons are latched there, the real-time clock is a fixed date.
+ * Two runs that start the same way and get the same buttons per field then run the same game,
+ * frame for frame - the base of the recordings (tools/record_play.bat) and the A/B tests
+ * (tools/ab_local), and of save states that load in another copy of the game.
  *
  * Testing: RT_DET_HASH=file writes, per field, a hash of the game's memory (MEM1 + MEM2); two
  * runs with the same inputs must give the same file (tools: diff / cmp). */
@@ -55,7 +56,6 @@ extern uint64_t g_vi_fields;
 #define PG_MEM1 (32u << 8)                 /* (MEM1 24 MB + our own memory above it, 0x81800000-) */
 #define PG_ALL  (PG_MEM1 + (64u << 8))
 static uint8_t skip_pg[PG_ALL] RT_STATE;          /* (where the game has EFB copies go: same everywhere, part of a state) */
-const uint8_t *det_hash_skip(void) { return skip_pg; }   /* (rt_state.c rb_mem_hash: the same pages left out) */
 void det_renderer_writes(uint32_t phys, uint32_t bytes) {
     phys &= 0x1FFFFFFF;
     for (uint32_t a = phys & ~0xFFFu; a < phys + bytes; a += 0x1000) {
@@ -100,7 +100,6 @@ uint64_t det_state_hash(void) {
     }
     return XXH3_64bits_digest(&st);
 }
-void session_field(void);
 /* testing save states (rt_state.c), RT_DETERMINISTIC=1 runs:
    RT_SNAP_TEST="S,L"    take a state at field S, load it back at field L (the fields after S
                          must then hash the same both times: RT_DET_HASH);
@@ -142,8 +141,8 @@ static void snap_tests(void) {
    keyboard's buttons as latched for each field - a "field mask" line (hex) wherever they change -
    and RT_REPLAY=file plays such a file back in place of the keyboard. In deterministic mode the
    game only sees the buttons per field, so a recording made by hand on one PC replays the same
-   game anywhere (with the same start: nand, settings.ini, wiimotes.ini, profiles.json). Not while
-   running fields again (rollback) - and a save state loaded while recording breaks it. */
+   game anywhere (with the same start: nand, settings.ini, wiimotes.ini). A save state loaded
+   while recording breaks it. */
 static void rec_field(void) {
     static int init; static FILE *rec, *rep; static uint32_t last = 0xFFFFFFFFu, cur, nm;
     static unsigned long long nf = ~0ull;
@@ -153,7 +152,6 @@ static void rec_field(void) {
         p = getenv("RT_REPLAY"); if (p && *p) { rep = fopen(p, "r"); rt_log("det", "replaying %s%s", p, rep ? "" : " - can't read it"); }
         if (rep && fscanf(rep, "%llu %x", &nf, &nm) != 2) nf = ~0ull;
     }
-    if (g_resim) return;
     if (rep) {
         while (nf <= (unsigned long long)g_vi_fields) { cur = nm; if (fscanf(rep, "%llu %x", &nf, &nm) != 2) nf = ~0ull; }
         kb_latched |= cur;
@@ -165,26 +163,6 @@ void det_field(void) {
     kb_latched = plat_buttons();
     rec_field();
     snap_tests();
-    {   /* testing: RT_RB_TEST="start:every:depth" - rollback states from field `start`, and every
-           `every` fields go back `depth` and run them again (the hashes must not change: RT_DET_HASH) */
-        static long st = -2, every, depth; static uint32_t resim_to, rolled; static uint64_t nrb, tns;
-        if (st == -2) { const char *e = getenv("RT_RB_TEST"); st = -1; if (e) sscanf(e, "%ld:%ld:%ld", &st, &every, &depth); }
-        if (st >= 0 && !session_on()) {
-            uint32_t F = (uint32_t)g_vi_fields;
-            if ((long)F == st && !rb_active()) rb_start();
-            if (rb_active()) {
-                static uint64_t t0;
-                rb_save(F, 1);
-                int was = g_resim;
-                g_resim = (int32_t)(resim_to - F) > 0;
-                if (was && !g_resim) { tns += rt_now_ns() - t0; if (++nrb % 50 == 0) { double sm; uint64_t sv; rb_stats(&sm, &sv, NULL); rt_log("state", "test: %llu rollbacks of %ld fields, %.2f ms each to run them again; keeping a state %.2f ms/field", (unsigned long long)nrb, depth, tns / 1e6 / 50, sm); tns = 0; } }
-                if (!g_resim && (long)F > st + depth && ((long)F - st) % every == 0 && F != rolled) { rolled = F; resim_to = F; t0 = rt_now_ns(); rb_rollback(F - (uint32_t)depth); }
-            }
-        }
-    }
-    {   static int dp = -1; if (dp < 0) dp = getenv("RT_DIRTY_PROBE") != NULL; if (dp) { void rt_dirty_probe(void); rt_dirty_probe(); } }
-    if (net_snap_pending()) net_snap_point();              /* (the online game starts here: rt_net.c) */
-    if (session_on()) session_field();                      /* (online: everyone's buttons for this field - rt_net.c) */
 #if !defined(_WIN32)
     {   static long at = -2; if (at == -2) { const char *e = getenv("RT_DET_WATCH_AT"); at = e ? atol(e) : -1; }   /* testing: who writes there */
         if (at >= 0 && (long)g_vi_fields == at) {
@@ -262,4 +240,4 @@ void det_field(void) {
 }
 uint32_t det_keyboard(void) { return kb_latched; }
 /* the real-time clock: a fixed date (2026-01-01 00:00, seconds since 2000) - the same everywhere */
-uint32_t det_rtc_secs(void) { uint32_t t = session_on() ? session_rtc() : 0; return t ? t : 820454400u; }
+uint32_t det_rtc_secs(void) { return 820454400u; }

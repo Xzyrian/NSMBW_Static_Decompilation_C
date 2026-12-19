@@ -24,7 +24,6 @@ CalculateSomethingAboutRatio__Fffff
 Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo
 DoSceneChange__FUsUiUi
 setNextScene__10dScStage_cFUsiQ210dScStage_c6Exit_eQ28dFader_c12fader_type_e
-fn_2_14800
 fn_802D1210
 CalculateMtx__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo
 SCGetAspectRatio
@@ -50,74 +49,21 @@ setBgmMode__6dAudioFi
 fn_8019CC70
 read__10dGameKey_cFv
 # game setup scene (rt_gamesetup.c): dScGameSetup_c - File Select, fades, the character select
-fn_2_1AAFE0
-fn_2_1AB1B0
-fn_2_1AB280
-fn_2_1AB570
 # the character select (rt_gamesetup.c): dNumberOfPeopleChange_c NowEntrantRecruit / ButtonSelect /
 # ButtonDecision, dCharacterChangeSelectBase_c::executeState_SelectStartWait
-fn_2_32A00
-fn_2_33A30
-fn_2_33D60
-fn_2_33DA0
-fn_2_343F0
-fn_2_345C0
-fn_2_2DF0
 # the character select's cards walk the roster (rt_chars.c): dCharacterChangeSelectBase_c,
 # Arrow, Contents
-fn_2_3170
-fn_2_2600
-fn_2_2510
-fn_2_26D0
-fn_2_26F0
-fn_2_2770
-fn_2_E90
-fn_2_1290
-fn_2_5AB0
 # the title screen's camera (rt_menu.c)
-StartAnimOrig
 # retro characters (rt_retro.c): SMB1 movement and sprite drawing for an NSMBW player
-fn_801438A0
-fn_80056E40
-fn_80145A60
-dAcPy_vf3FC
-fn_801285D0
-fn_801266B0
-fn_8005E780
 # retro characters make no particles (rt_retro.c)
-createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createPlayerEffect_change__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
 # character models from mods (rt_charmdl.c)
-fn_800D32F0
-fn_800D6D10
-fn_800BCEE0
 # retro characters' sprites instead of the player model (rt_retro.c)
-draw__11dPyMdlMng_cFv
-__dt__11dPyMdlMng_cFv
 # track A4 (rt_si.c)
 SITransfer
 # SMB1 Mario (rt_retro.c): no slope slide / small crouch / lift-up / Yoshi; no carrying; the goal pole
-fn_80047430
-fn_8014eb70__9daYoshi_cFP7dAcPy_ci
-fn_8012E400
-fn_8013FCE0
 # SMB1 Mario makes no particles (all effects made during its update)
-createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createEffect__Q23mEf8effect_cFPCci
-createEffect__Q23mEf8effect_cFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createEffect__Q23mEf8effect_cFPCcUlPC6mMtx_c
-createEffect__Q23mEf13levelEffect_cFPCci
-createEffect__Q23mEf13levelEffect_cFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
-createEffect__Q23mEf13levelEffect_cFPCcUlPC6mMtx_c
 # SMB1 Mario's sounds replace NSMBW's for what it does
-detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo
-detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo
 startMissBGM__9daPyMng_cFi
-create__Q23EGG6EffectFv
 # track A1 (docs/NATIVE_ROADMAP.md): the GX FIFO without emulated hardware (rt_gx.c)
 __GXFifoInit
 GXSetCPUFifo

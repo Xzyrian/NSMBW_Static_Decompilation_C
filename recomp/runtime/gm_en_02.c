@@ -3237,7 +3237,7 @@ static void ebi_executeState_DownMove(GM_CTX) {
             STFS(sp + 16, 0);
             STFS(sp + 20, 0);
             STFS(sp + 24, 0);
-            BL(0x809B56A8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x809B56A8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             LFS(0, R(30) + 220);
             R(3) = R(29) + 132;
             STFS(sp + 16, 0);
@@ -3247,7 +3247,7 @@ static void ebi_executeState_DownMove(GM_CTX) {
             STFS(sp + 20, 0);
             R(6) = 0;
             STFS(sp + 24, 0);
-            BL(0x809B56D0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x809B56D0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             LFS(0, R(30) + 224);
             R(3) = R(29) + 152;
             STFS(sp + 16, 0);
@@ -3257,7 +3257,7 @@ static void ebi_executeState_DownMove(GM_CTX) {
             STFS(sp + 20, 0);
             R(6) = 0;
             STFS(sp + 24, 0);
-            BL(0x809B56F8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x809B56F8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         }
         R(3) = R(31);
         BL(0x809B5700u, hle_fn_3_12280);
@@ -5411,14 +5411,14 @@ static void ebt_effect_7f40(GM_CTX) {
         R(7) = sp + 8;
         R(4) = 0;
         R(6) = 0;
-        BL(0x809B7FB4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x809B7FB4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     } else {
         R(5) = sp + 20;
         R(3) = EBT_DATA_8D0C;
         R(7) = sp + 8;
         R(4) = 0;
         R(6) = 0;
-        BL(0x809B7FD4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x809B7FD4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     }
 }
 
@@ -8131,7 +8131,7 @@ static void emb_effect_b4e0(GM_CTX) {
     R(3) = EMB_DATA_A0B4;
     STFS(sp + 12, 2);
     STFS(sp + 16, 0);
-    BL(0x809BB524u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x809BB524u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x809BB540: not read further (by use): no calls */

@@ -227,8 +227,8 @@ void hle_AIGetStreamPlayState(ppc_context *ctx, uint8_t *base) { (void)base; ctx
 /* ------------------------------------------------------------------ volume (host side only)
  * settings.ini volume_master / volume_music / volume_sfx (0-100, the Options menu: rt_menu.c).
  * Applied to what the PC plays (below, and rt_ax.c's own mix for music / sound effects), never to
- * guest memory: the game computes the same at any volume, so online games stay in step and a
- * deterministic run hashes the same. The sliders are perceptual: the gain is (percent / 100)^2,
+ * guest memory: the game computes the same at any volume, so a deterministic run hashes the
+ * same. The sliders are perceptual: the gain is (percent / 100)^2,
  * so each step of the slider sounds about as big. At 100 everything is the game's own output. */
 static const char *const vol_keys[VOL_COUNT] = {"volume_master", "volume_music", "volume_sfx"};
 static int vol_pct[VOL_COUNT] RT_LOCAL, vol_loaded RT_LOCAL;   /* (the PC's own: not part of a save state) */
@@ -292,11 +292,8 @@ void audio_tick(void) {
         pcm[2 * i] = (int16_t)R16(0x80000000u | (ai_addr + 4 * i + 2));
     }
     uint64_t p0 = perf_now();
-    if (!g_resim) {                                          /* (fields run again after a rollback: not heard twice) */
-        if (audio_volume(VOL_MASTER) < VOL_MAX || audio_volume_split()) host_volume(pcm, frames);   /* (the PC's volume: above) */
-        sfx_mix(pcm, (int)frames);                           /* (our own sounds: rt_sfx.c) */
-        plat_audio_push(pcm, (int)frames);
-    }
+    if (audio_volume(VOL_MASTER) < VOL_MAX || audio_volume_split()) host_volume(pcm, frames);   /* (the PC's volume: above) */
+    plat_audio_push(pcm, (int)frames);
     perf_span_done(PS_AUDIO, p0, "output");
     {   static uint64_t st_t0, st_frames, st_resets; st_frames += frames;      /* delivery rate, logged every 10 s */
         if (now > aidma_next_ns + 90000000ull) st_resets++;

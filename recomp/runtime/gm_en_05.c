@@ -7749,7 +7749,7 @@ static void enc_Normal_VsPlHitCheck(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x809ED9D0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x809ED9D0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(3) = R(25);
         R(4) = R(26);
         R(5) = R(27);
@@ -7784,13 +7784,13 @@ static void enc_Normal_VsPlHitCheck(GM_CTX) {
         FS(2, F(3) * F(4));
         STFS(sp + 32, 0);
         STFS(sp + 16, 2);
-        BL(0x809EDA5Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x809EDA5Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(3) = R(30) + 120;
         R(5) = R(25) + 1504;
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x809EDA74u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x809EDA74u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         LFS(0, sp + 20);
         LFS(1, sp + 16);
         R(3) = R(25);
@@ -7850,7 +7850,7 @@ static void enc_Normal_VsYoshiHitCheck(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x809EDB78u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x809EDB78u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(3) = R(27);
         R(4) = R(28);
         R(5) = R(29);
@@ -8895,7 +8895,7 @@ static void enc_fumiEffect(GM_CTX) {
     R(5) = R(5) + 1504;
     R(6) = 0;
     R(7) = 0;
-    hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
+    createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890(ctx, base); return;
 }
 
 /* 0x809EED90: daEnCrow_c::finalUpdate (vtable 0x80AE5B50 + 0x5C) */

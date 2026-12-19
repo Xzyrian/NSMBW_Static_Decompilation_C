@@ -7,8 +7,8 @@
  *
  * Each class is a dBase_c with an m2d::EmbedLayout_c and a state machine (their states from the
  * StateID names the static inits register; the class names are those names). Not here: the
- * StateID template copies (gm_state_ids.c) and the title's opening check fn_2_14800, which
- * rt_menu.c overrides (the user's own behaviour). No upstream source: named by the profiles, the
+ * StateID template copies (gm_state_ids.c) and the title's opening check fn_2_14800 (recompiled:
+ * the title list's hook of the time). No upstream source: named by the profiles, the
  * vtables, the StateID names and by use (a name whose comment starts "probably" is a reading of
  * its calls and fields, not of every branch).
  *
@@ -5011,7 +5011,7 @@ static void eo_execute(GM_CTX) {
         { ctx->lr = 0x80781ECCu; ppc_call_indirect(ctx, base, ctx->ctr); }
         if (CMPS(R(3), 0) == 0) {
             R(3) = R(31);
-            BL(0x80781F20u, hle_fn_2_14800);
+            BL(0x80781F20u, fn_2_14800_80781FB0);
             R(3) = 1;
             return;
         }
@@ -5020,7 +5020,7 @@ static void eo_execute(GM_CTX) {
         R(3) = R(31);
         BL(0x80781EE4u, hle_fn_2_14BD0);
         R(3) = R(31);
-        BL(0x80781F20u, hle_fn_2_14800);
+        BL(0x80781F20u, fn_2_14800_80781FB0);
         R(3) = 1;
         return;
     }
@@ -5037,7 +5037,7 @@ static void eo_execute(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80781F18u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80781F20u, hle_fn_2_14800);
+    BL(0x80781F20u, fn_2_14800_80781FB0);
     R(3) = 1;
 }
 

@@ -719,7 +719,7 @@ static void lrs_effect_f360(GM_CTX) {
     R(3) = LRS_DATA_8094;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x8083F3A4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8083F3A4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8083F3C0: not read further (by use): calls getPlayer__9daPyMng_cFi, lrs_effect_f360, setFrameForEntry__Q23m3d11anmTexPat_cFfi, isAnimationDone__Q23m3d6fanm_cFv; fields + 1072, + 1152, + 1336, + 1364 */
@@ -2118,7 +2118,7 @@ static void lrx_effect_b40(GM_CTX) {
     R(3) = LRX_DATA_82A4;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80840B84u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80840B84u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80840BA0: not read further (by use): no calls; fields + 1320 */
@@ -3437,7 +3437,7 @@ static void lrh_effect_20b0(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80842140u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80842140u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         LFS(0, sp + 8);
         NV_R(29, R(29) + 1);
         FS(0, F(0) + F(31));
@@ -6022,7 +6022,7 @@ static void lrv_effect_50c0(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x80845150u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80845150u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         LFS(0, sp + 8);
         NV_R(29, R(29) + 1);
         FS(0, F(0) + F(31));

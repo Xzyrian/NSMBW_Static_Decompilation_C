@@ -944,7 +944,7 @@ static void wt_draw(GM_CTX) {
     gm_set_u16(sp + 12, (uint16_t)R(0));
     BL(0x809336E0u, hle_calc__11dPyMdlMng_cF7mVec3_c7mAng3_c7mVec3_c);
     R(3) = R(31) + WT_MDL_MNG;
-    BL(0x809336E8u, hle_draw__11dPyMdlMng_cFv);
+    BL(0x809336E8u, draw__11dPyMdlMng_cFv_800D7020);
 }
 /* 0x80933700: daWmTest_c::doDelete (vtable + 0x14) */
 static void wt_doDelete(GM_CTX) { R(3) = 1; }
@@ -954,7 +954,7 @@ static void wt_dtor(GM_CTX) {
     const int none = CMPS(R(3), 0) == 0;
     NV_R(31, R(4)); NV_R(30, R(3));
     if (!none) {
-        R(4) = -1; R(3) = R(3) + WT_MDL_MNG; BL(0x80933740u, hle___dt__11dPyMdlMng_cFv);
+        R(4) = -1; R(3) = R(3) + WT_MDL_MNG; BL(0x80933740u, __dt__11dPyMdlMng_cFv_800D6E00);
         R(3) = R(30) + WT_ALLOCATOR; R(4) = -1; BL(0x8093374Cu, hle___dt__16dHeapAllocator_cFv);
         R(3) = R(30); R(4) = 0; BL(0x80933758u, hle_fn_800F2770);
         lo_dtor_free(GM_PASS, 0x80933768u);

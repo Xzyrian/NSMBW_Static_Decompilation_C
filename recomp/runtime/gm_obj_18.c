@@ -1391,25 +1391,25 @@ static void wc_effect_cc90(GM_CTX) {
     R(6) = R(29) + 644;
     R(7) = R(29) + 652;
     R(4) = 0;
-    BL(0x808BCD30u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808BCD30u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(5) = R(28);
     R(3) = R(30) + 96;
     R(6) = R(29) + 644;
     R(4) = 0;
     R(7) = 0;
-    BL(0x808BCD48u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808BCD48u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(5) = R(28);
     R(3) = R(30) + 116;
     R(6) = R(29) + 644;
     R(4) = 0;
     R(7) = 0;
-    BL(0x808BCD60u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808BCD60u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(5) = R(28);
     R(3) = R(30) + 136;
     R(6) = R(29) + 644;
     R(4) = 0;
     R(7) = 0;
-    BL(0x808BCD78u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808BCD78u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(29, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -7661,7 +7661,7 @@ static void wir_effect_44c0(GM_CTX) {
     R(3) = WIR_DATA_1098;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x808C4504u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808C4504u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x808C4520: not read further (by use): calls getPlayer__9daPyMng_cFi, wir_effect_44c0, setFrameForEntry__Q23m3d11anmTexPat_cFfi, isAnimationDone__Q23m3d6fanm_cFv; fields + 1148, + 1588, + 1592, + 1597 */
@@ -8660,7 +8660,7 @@ static void w2p_create(GM_CTX) {
     R(3) = gm_u32(R(30) + 296);
     R(0) = R(0) & 0xFu;
     gm_set_u32(R(30) + 584, R(0));
-    BL(0x808C567Cu, hle_draw__11dPyMdlMng_cFv);
+    BL(0x808C567Cu, draw__11dPyMdlMng_cFv_800D7020);
     NV_R(31, gm_u32(sp + 12));
     R(3) = 1;
 }
@@ -8831,7 +8831,7 @@ static void w2p_draw2D(GM_CTX) {
     R(0) = gm_u8(R(3) + 609);
     if (CMPS(R(0), 0) == 0) return;
     R(3) = gm_u32(R(3) + 296);
-    hle_draw__11dPyMdlMng_cFv(ctx, base); return;
+    draw__11dPyMdlMng_cFv_800D7020(ctx, base); return;
 }
 
 /* 0x808C5934: (empty; no StateID or vtable here refers to it) (by use) */
@@ -10217,7 +10217,7 @@ static void w2p_effect_6e20(GM_CTX) {
     STFS(sp + 12, 0);
     R(0) = gm_u32(R(3) + 4);
     R(3) = R(0) & 0xFu;
-    BL(0x808C6ED4u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808C6ED4u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
 }
 
 /* 0x808C6EF0: probably an effect created; calls getJointPos__12dPyMdlBase_cFP7mVec3_ci, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 4, + 172, + 180, + 220, + 224, + 228, + 296, + 568 (by use) */
@@ -10316,7 +10316,7 @@ static void w2p_effect_6ef0(GM_CTX) {
         R(9) = sp + 8;
         R(6) = 0;
         R(8) = 0;
-        BL(0x808C7044u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x808C7044u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
         R(0) = 1;
         gm_set_u32(R(31) + 896, R(0));
         return;

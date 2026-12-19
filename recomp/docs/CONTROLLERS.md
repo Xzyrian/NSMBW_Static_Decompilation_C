@@ -7,7 +7,8 @@
 **Controllers** - Xbox, PlayStation 3/4/5, Switch Pro and most USB / Bluetooth gamepads: plug it in
 (or pair it in Windows' Bluetooth settings) and press a button; the game can already be running.
 The first controller plays **together with the keyboard**, so it is player 1 straight away. The
-next ones take the next free player slots. Options > Controls shows who has what; Left / Right on
+next ones take the next free player slots. The Options menu (F1, or - and + together on any
+controller or Wii Remote; it pauses the game) > Controls shows who has what; Left / Right on
 a player changes it (Keyboard, Keyboard + controller, a controller of its own, a Wii Remote, None).
 
 | Game (sideways Wii Remote) | Controller | Xbox | PlayStation | Switch Pro | Keyboard |
@@ -23,7 +24,12 @@ a player changes it (Keyboard, Keyboard + controller, a controller of its own, a
 | HOME | Guide | Xbox | PS | HOME | Home, H |
 | tilt the remote | right stick left / right | | | | Q, W |
 
-**Change Buttons** (Options > Controls): pick an action, 2, then press the new key or button (it
+**The Options menu** - **F1**, or **- and + together** on any controller or Wii Remote, anywhere in
+the game: the game pauses under it. Display, window size, resolution, texture filtering, aspect
+ratio, the volumes and **Controls**; Cancel / Save (or 1, F1, - and + again: back to the game as it
+was). The game's own screens are as on a Wii: nothing of the port's is drawn on them.
+
+**Change Buttons** (Options menu > Controls): pick an action, 2, then press the new key or button (it
 waits 5 seconds). The key or button is then only on that action; an action left without any takes
 the old one. "Default buttons" resets the column. One layout for all controllers.
 
@@ -55,7 +61,7 @@ slot 1, with the keyboard`.
 | The device tells us: keyboard - raw input on its own thread; controllers - SDL2 on its own thread, every ms; Wii Remotes - a reader thread per remote. The game thread plays no part | rt_plat_win.c, rt_pads.c |
 | What it does: key / button -> action -> the sideways remote's button | rt_bind.c |
 | The change is queued, per device and button | rt_input.c `input_source_change` / `_set` |
-| A video field starts (60 a second): `plat_pump`, then `input_field` decides every device's buttons for this field - **one value**, which the game, recordings (`det_field`), the online game (`session_field`) and our menus all use | rt_hw.c, rt_input.c |
+| A video field starts (60 a second): `plat_pump`, then `input_field` decides every device's buttons for this field - **one value**, which the game, recordings (`det_field`) and our menus all use | rt_hw.c, rt_input.c |
 | The player slot's emulated remote sends a report with them, twice, before the field's retrace | rt_hw.c, rt_wiimote.c |
 | The game samples its pads (`mPad::beginPad`) 0.5 ms into the field, plays the frame and draws it; the picture is copied out and shown at the start of the next field | game, rt_gx*.c |
 
@@ -71,12 +77,11 @@ stall only the last two presses are played back).
   the sample at the field's start. Hence *twice* (`flush_report`).
 - The report went out after the retrace, up to 0.5 ms later: a race with that same sample.
 
-In `RT_DETERMINISTIC=1` runs without an online game (recordings, the A/B inputs) both are left as
-they were (`input_early`): those files play with the timing they were made with. An online game has
-the new timing on every PC (NET_REV 2: older builds refuse it).
+In `RT_DETERMINISTIC=1` runs (recordings, the A/B inputs) both are left as they were
+(`input_early`): those files play with the timing they were made with.
 
 The word of buttons (rt.h `INPUT_*`): bits 0-15 the remote's, bit 16 the shake, bits 17-22 the tilt
-(signed). It is what a PC sends per field online, so shake and tilt work there too.
+(signed).
 
 **What is left**, at 60 fields a second: on average half a field until the next one starts (8.3 ms,
 the game runs on whole fields), and one field in which the game plays and draws the frame and waits

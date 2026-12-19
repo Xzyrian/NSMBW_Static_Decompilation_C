@@ -205,6 +205,38 @@ void aspect_camera_fix(void) {
     put_f(bp + 0x38, cur); put_f(bp + 0x60, cur); put_f(bg + 0x900AC, cur);
 }
 
+/* dBg_c's camera execute (fn_80154F60): the game's camera, then the 4:3 fix above */
+void hle_fn_80154F60(ppc_context *ctx, uint8_t *base) {
+    orig_fn_80154F60(ctx, base);
+    aspect_camera_fix();
+}
+/* daPlBase_c's screen limits (fn_80055FF0 the screen sides, fn_80055D00 the edge push,
+   fn_80055810 the scroll limits): RT_TEST_POS's directed warp lets the player leave the screen
+   while the camera catches up - only until the real goal demo starts, or for a bounded 1200-frame
+   window; inert without the variable (the A/B presets goal, roy, tower) */
+#define TEST_LIMIT_FRAMES 1200
+#define PL_IS_DEMO 0x1460                          /* daPlBase_c: in a demo (the goal) */
+static int test_limit_hold(uint32_t p) {
+    static const char *tp; static int tp_init; if (!tp_init) { tp_init = 1; tp = getenv("RT_TEST_POS"); }   /* (cached) */
+    unsigned long long frame; float x, y;
+    return tp && sscanf(tp, "%llu,%f,%f", &frame, &x, &y) == 3 &&
+           g_frames_presented >= frame && g_frames_presented <= frame + TEST_LIMIT_FRAMES && !R8(p + PL_IS_DEMO);
+}
+void hle_fn_80055FF0(ppc_context *ctx, uint8_t *base) {
+    if (test_limit_hold(ctx->r[3])) {
+        if (R8(ctx->r[3] + 0x38D) == 0 && g_frames_presented % 60 == 0) {
+            uint32_t bp = R32(0x80429E00u);            /* dBgParameter_c::ms_Instance_p: +0x38 screen left, +0x40 width */
+            rt_log("test", "screen limit suppressed at %.1f; camera %.1f width %.1f frame %llu",
+                   get_f(ctx->r[3] + 0xAC), bp ? get_f(bp + 0x38) : 0.0f, bp ? get_f(bp + 0x40) : 0.0f,
+                   (unsigned long long)g_frames_presented);
+        }
+        return;
+    }
+    orig_fn_80055FF0(ctx, base);
+}
+void hle_fn_80055D00(ppc_context *ctx, uint8_t *base) { if (!test_limit_hold(ctx->r[3])) orig_fn_80055D00(ctx, base); }
+void hle_fn_80055810(ppc_context *ctx, uint8_t *base) { if (!test_limit_hold(ctx->r[3])) orig_fn_80055810(ctx, base); }
+
 /* GXSetTexCopySrc(x, y, w, h): RT_VPLOG logs callers of letterbox-sized copies */
 void hle_GXSetTexCopySrc(ppc_context *ctx, uint8_t *base) {
     log_once("copysrc", ctx->lr, "%u %u %u %u", ctx->r[3], ctx->r[4], ctx->r[5], ctx->r[6]);

@@ -482,7 +482,7 @@ GM_HLE_VOID(OSTicksToCalendarTime, GM_ARG(2), CALENDAR_TIME_SIZE) { OSTicksToCal
    Each function against its PowerPC version with random inputs, on a scratch object in the free
    top of MEM2 (an OSThread / OSAlarm / queue / CRC data; its state field mostly a real state),
    plus MEM1's arena words (OSAllocFromMEM1ArenaLo, OSSetArenaLo / Hi) - all put back afterwards. */
-#define T_SCRATCH        0x93700000u      /* (0x93620000-0x93800000: free, see rt_charmdl.c) */
+#define T_SCRATCH        0x93700000u      /* (0x93620000-0x93800000: free) */
 #define T_SCRATCH_LEN    0x400
 static void os_t_randomize(GM_CTX, int round) {
     (void)round;

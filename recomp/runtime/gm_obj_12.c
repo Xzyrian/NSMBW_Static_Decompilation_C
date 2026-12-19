@@ -7156,7 +7156,7 @@ static void mgb_hitCallback_Cannon(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x808644ACu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808644ACu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(3) = R(29);
     BL(0x808644B4u, hle_Delete__7fBase_cFv);
     R(11) = sp + 96;
@@ -11437,7 +11437,7 @@ static void mgwm_executeState_PlayMove(GM_CTX) {
             STFS(sp + 12, 2);
             R(7) = 0;
             STFS(sp + 16, 0);
-            BL(0x8086931Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8086931Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         }
         R(12) = gm_u32(R(31) + FB_VTABLE);
         R(3) = R(31);
@@ -11664,7 +11664,7 @@ static void mgwm_effect_9540(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x808695FCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x808695FCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80869620: probably an effect created; calls createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c; fields + 172, + 176 (by use) */
@@ -11687,7 +11687,7 @@ static void mgwm_effect_9620(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80869674u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80869674u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80869690: daMiniGameWireMesh_c::initializeState_ForceTurnUp (its StateID's, sinit) */

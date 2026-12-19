@@ -1067,7 +1067,7 @@ static void dc_playSound_45c0(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x807E46C0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x807E46C0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     } else {
         R(4) = 0x80430000u;
         R(3) = sp + 8;
@@ -1084,7 +1084,7 @@ static void dc_playSound_45c0(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x807E4708u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x807E4708u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     }
 }
 
@@ -1594,7 +1594,7 @@ static void dd_execute(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x807E511Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x807E511Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(4) = R(30);
         R(3) = sp + 16;
         BL(0x807E5128u, hle_Actor_GetVec3WithValuesAdded);
@@ -4030,13 +4030,13 @@ static void ff_playSound_7d40(GM_CTX) {
     R(3) = FF_DATA_94C0;
     R(5) = R(30) + AC_POS_X;
     R(7) = R(30) + AC_SCALE_X;
-    BL(0x807E7D74u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x807E7D74u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(5) = R(30) + AC_POS_X;
     R(3) = FF_DATA_94D0;
     R(7) = R(30) + AC_SCALE_X;
     R(4) = 0;
     R(6) = 0;
-    BL(0x807E7D90u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x807E7D90u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -4079,7 +4079,7 @@ static void ff_effect_7e20(GM_CTX) {
     R(5) = R(6) + 172;
     R(6) = 0;
     R(7) = 0;
-    hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
+    createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890(ctx, base); return;
 }
 
 /* 0x807E7E50: daFallFire_c::initializeState_Wait (its StateID's, sinit) */

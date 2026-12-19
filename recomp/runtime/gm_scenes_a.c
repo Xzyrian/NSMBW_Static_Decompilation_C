@@ -10,8 +10,8 @@
  *
  * The state machines' states come from the StateID names the static inits register (the class
  * names are those names; the ones without states are named from their profiles). Not here: the
- * StateID template copies (gm_state_ids.c) and the four GAME_SETUP functions rt_gamesetup.c
- * overrides (its `hle_` calling `orig_`: the user's menu flow). No upstream source: named by the
+ * StateID template copies (gm_state_ids.c) and the four GAME_SETUP functions the menu flow of the
+ * time (rt_gamesetup.c) overrode - recompiled since feature/stock. No upstream source: named by the
  * profiles, the vtables, the StateID names and by use (a name whose comment starts "probably" is
  * a reading of its calls and fields, not of every branch).
  *
@@ -12171,7 +12171,7 @@ static void mv_execute(GM_CTX) {
                                     R(0) = gm_u32(R(8) + 8);
                                     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
                                     R(3) = gm_u32(R(3) + R(0));
-                                    BL(0x80922C10u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                                    BL(0x80922C10u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
                                     R(0) = 1;
                                     gm_set_u8(R(27) + 413, (uint8_t)R(0));
                                 }
@@ -12807,7 +12807,7 @@ static void mv_sw_getState(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80923548u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+        BL(0x80923548u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -12869,7 +12869,7 @@ static void mv_sw_getNewStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x80923628u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+        BL(0x80923628u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -12985,7 +12985,7 @@ static void mv_sw_getStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x809237A8u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+        BL(0x809237A8u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -13083,7 +13083,7 @@ static void mv_sw_getOldStateID(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x809238E8u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
+        BL(0x809238E8u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;

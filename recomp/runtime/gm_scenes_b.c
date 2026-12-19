@@ -5714,7 +5714,7 @@ static void ws_playerEffect(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x809293F8u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x809293F8u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
 }
 
 /* 0x80929410: dWorldSelect_c::initializeState_OnStageWait (its StateID's, sinit) */
