@@ -876,7 +876,9 @@ test:
 
 /* strcmp (MSL): bytes until both are word-aligned, then a word at a time while no word holds a
    zero byte ((w - 0x01010101) & ~w & 0x80808080 - the loop's own test drops the ~w), then bytes */
+static int msl_strcmp_fast(GM_CTX);
 static void msl_strcmp(GM_CTX) {
+    if (msl_strcmp_fast(GM_PASS)) return;
     R(5) = gm_u8(R(3)); R(0) = gm_u8(R(4));
     R(0) = R(5) - R(0);
     if (cmps(ctx, (int32_t)R(0), 0) != 0) { R(3) = R(0); return; }
@@ -933,6 +935,87 @@ bytes_tail:
     }
     R(3) = 0;
 }
+/* The same strcmp step for step on local copies of the registers (scene loads look effect names
+   up with it tens of thousands of times). It reads memory only, so it can run first and be thrown
+   away: when one of its loop turns would be the one that polls (a poll every POLL_PERIOD turns,
+   with interrupts on - PPC_POLL), the call is left to msl_strcmp, which polls there as before.
+   Otherwise the registers, CR0, CTR, CA and the poll count end as msl_strcmp leaves them. */
+#define POLL_PERIOD 256u
+#define MSR_EE      0x8000u
+static int msl_strcmp_fast(GM_CTX) {
+    uint32_t r0, r3 = R(3), r4 = R(4), r5, r6 = R(6), r7 = R(7), r8 = R(8), ctr = ctx->ctr, ca = ctx->xer_ca;
+    uint32_t turns = 0;
+    int32_t cs = 0; uint32_t cu_a = 0, cu_b = 0; int unsigned_last = 0;   /* the last compare (CR0) */
+#define S_(v) (unsigned_last = 0, cs = (int32_t)(v))
+#define U_(a, b) (unsigned_last = 1, cu_a = (a), cu_b = (b))
+    r5 = gm_u8(r3); r0 = gm_u8(r4);
+    r0 = r5 - r0;
+    S_(r0); if (r0) { r3 = r0; goto done; }
+    r0 = r4 & 3; r6 = r3 & 3;
+    U_(r0, r6); if (r0 != r6) goto bytes_tail;
+    S_(r6);
+    if (r6) {
+        S_(r5); if (!r5) { r3 = 0; goto done; }
+        ca = 3u >= r6; r0 = 3u - r6;
+        ctr = r0;
+        S_(r0);
+        if (r0) {
+            for (;;) {
+                r3++; r5 = gm_u8(r3);
+                r4++; r0 = gm_u8(r4);
+                r0 = r5 - r0;
+                S_(r0); if (r0) { r3 = r0; goto done; }
+                S_(r5); if (!r5) { r3 = 0; goto done; }
+                if (--ctr == 0) break;
+                turns++;
+            }
+        }
+        r3++; r4++;
+    }
+    r7 = gm_u32(r3);
+    r6 = 0x80810000u - 32640;
+    r8 = gm_u32(r4);
+    r5 = r7 + 0xFEFF0000u - 257;
+    r5 &= ~r7;
+    r0 = r5 & r6;
+    S_(r0);
+    if (!r0) {
+        for (;;) {
+            U_(r7, r8); if (r7 != r8) break;
+            turns++;
+            r3 += 4; r7 = gm_u32(r3);
+            r4 += 4; r8 = gm_u32(r4);
+            r5 = r7 + 0xFEFF0000u;
+            r0 = r5 - 257;
+            r0 &= r6;
+            S_(r0); if (r0) break;
+        }
+    }
+    r5 = gm_u8(r3); r0 = gm_u8(r4);
+    r0 = r5 - r0;
+    S_(r0); if (r0) { r3 = r0; goto done; }
+bytes_tail:
+    S_(r5); if (!r5) { r3 = 0; goto done; }
+    for (;;) {
+        r3++; r5 = gm_u8(r3);
+        r4++; r0 = gm_u8(r4);
+        r0 = r5 - r0;
+        S_(r0); if (r0) { r3 = r0; goto done; }
+        S_(r5); if (!r5) break;
+        turns++;
+    }
+    r3 = 0;
+done:
+#undef S_
+#undef U_
+    if ((ctx->msr & MSR_EE) && (ppc_poll_counter % POLL_PERIOD) + turns >= POLL_PERIOD) return 0;   /* (a turn polls) */
+    ppc_poll_counter += turns;
+    R(0) = r0; R(3) = r3; R(4) = r4; R(5) = r5; R(6) = r6; R(7) = r7; R(8) = r8; ctx->ctr = ctr; ctx->xer_ca = ca;
+    if (unsigned_last) cr_cmp_u(ctx, 0, cu_a, cu_b); else cr_cmp_s(ctx, 0, cs, 0);
+    return 1;
+}
+#undef POLL_PERIOD
+#undef MSR_EE
 /* memcmp (MSL) */
 static void msl_memcmp(GM_CTX) {
     R(7) = R(4) - 1; R(6) = R(3) - 1; R(4) = R(5) + 1;
