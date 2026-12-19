@@ -2505,7 +2505,7 @@ static void kb_effect_2620(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     STFS(sp + 16, 30);
-    BL(0x808226CCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x808226CCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x808226F0: not read further (by use): no calls */
@@ -2565,7 +2565,7 @@ static void kb_effect_2700(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     STFS(sp + 20, 30);
-    BL(0x808227E0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x808227E0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x80822800: not read further (by use): no calls */
@@ -3707,7 +3707,7 @@ static void kb_effect_3b60(GM_CTX) {
     R(4) = 0;
     STFS(sp + 12, 2);
     STFS(sp + 16, 0);
-    BL(0x80823BACu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80823BACu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = R(31);
     BL(0x80823BB4u, hle_Delete__7fBase_cFv);
 }
@@ -4541,7 +4541,7 @@ static void kr_effect_4d20(GM_CTX) {
         STFS(sp + 28, 2);
         STFS(sp + 32, 2);
         STFS(sp + 36, 2);
-        BL(0x80824DA8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80824DA8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         NV_R(30, R(30) + 4);
         NV_R(29, R(29) + 4);
         NV_R(28, R(28) + 1);
@@ -5540,7 +5540,7 @@ static void kr_executeState_Move(GM_CTX) {
         R(7) = 0;
         STFS(sp + 92, 2);
         STFS(sp + 96, 0);
-        BL(0x80825DD4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80825DD4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(4) = R(27);
         R(3) = sp + 52;
         BL(0x80825DE0u, hle_Actor_GetVec3WithValuesAdded);
@@ -5592,7 +5592,7 @@ static void kr_executeState_Move(GM_CTX) {
         R(7) = 0;
         STFS(sp + 76, 1);
         STFS(sp + 84, 0);
-        BL(0x80825EA4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80825EA4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(4) = R(27);
         R(3) = sp + 40;
         BL(0x80825EB0u, hle_Actor_GetVec3WithValuesAdded);
@@ -6303,13 +6303,13 @@ static void ksf_playSound_6c10(GM_CTX) {
     R(3) = KSF_DATA_37F8;
     R(5) = R(30) + AC_POS_X;
     R(7) = R(30) + AC_SCALE_X;
-    BL(0x80826C44u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80826C44u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(5) = R(30) + AC_POS_X;
     R(3) = KSF_DATA_3808;
     R(7) = R(30) + AC_SCALE_X;
     R(4) = 0;
     R(6) = 0;
-    BL(0x80826C60u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80826C60u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(4) = 0x80430000u;
     R(3) = sp + 8;
     NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -6359,7 +6359,7 @@ static void ksf_effect_6cb0(GM_CTX) {
     R(6) = sp + 8;
     R(4) = 0;
     R(7) = 0;
-    BL(0x80826D3Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80826D3Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x80826D50: not read further (by use): no calls; fields + 1456 */
@@ -6398,7 +6398,7 @@ static void ksf_effect_6db0(GM_CTX) {
     R(5) = R(5) + 172;
     R(6) = 0;
     R(7) = 0;
-    createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890(ctx, base); return;
+    hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
 }
 
 /* 0x80826DD0: not read further (by use): calls getPlayer__9daPyMng_cFi, rndInt__8dGameComFUl */
@@ -7887,7 +7887,7 @@ static void ko_allEnemyDeathEffSet(GM_CTX) {
         R(6) = 0;
         STFS(sp + 36, 1);
         STFS(sp + 40, 0);
-        BL(0x80828A04u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80828A04u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         return;
     }
     if (CMPS(R(0), 1) == 0) {
@@ -7912,7 +7912,7 @@ static void ko_allEnemyDeathEffSet(GM_CTX) {
         STFS(sp + 8, 0);
         R(6) = 0;
         STFS(sp + 12, 1);
-        BL(0x80828A6Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80828A6Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
 }
 
@@ -8505,7 +8505,7 @@ static void ko_effect_9370(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x808293D4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x808293D4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = R(31);
     BL(0x808293DCu, hle_Delete__7fBase_cFv);
 }

@@ -1259,6 +1259,7 @@ static DWORD WINAPI wm_scanner(LPVOID a) {
 }
 
 int plat_wm_list(plat_wm_dev *out, int max) {
+    if (fwm_count() > 0) return fwm_list(out, max);     /* RT_FAKE_WM (tests): pretend remotes instead */
     static int started;
     if (plat_hidden()) return 0;
     if (!started) { started = 1; if (hid_load()) CreateThread(NULL, 0, wm_scanner, NULL, 0, NULL); }
@@ -1270,6 +1271,7 @@ int plat_wm_list(plat_wm_dev *out, int max) {
     return n;
 }
 void plat_wm_write(int id, const uint8_t *r, int len) {
+    if (fwm_count() > 0) { fwm_write(id, r, len); return; }
     if (!hid_load()) return;
     if (len > 23) len = 23;
     EnterCriticalSection(&wm_lock);
@@ -1278,6 +1280,7 @@ void plat_wm_write(int id, const uint8_t *r, int len) {
     LeaveCriticalSection(&wm_lock);
 }
 int plat_wm_read(int id, uint8_t *r, int max) {
+    if (fwm_count() > 0) return fwm_read(id, r, max);
     if (!hid_load()) return 0;
     int n = 0;
     EnterCriticalSection(&wm_lock);
@@ -1288,6 +1291,7 @@ int plat_wm_read(int id, uint8_t *r, int max) {
 }
 
 int plat_wm_source(int id) {
+    if (fwm_count() > 0) return fwm_source(id);
     if (!hid_load()) return -1;
     EnterCriticalSection(&wm_lock);
     wmdev_t *d = dev_by_id(id); int s = d && d->alive ? INPUT_REMOTE0 + (int)(d - WD) : -1;
@@ -1505,6 +1509,7 @@ int plat_wm_pair_state(char *msg, int n) {
     return st;
 }
 uint64_t plat_wm_pair_last(unsigned *gen) {
+    if (fwm_count() > 0) return fwm_pair_last(gen);
     *gen = 0;
     if (!hid_load()) return 0;                       /* (sets up wm_lock - this can be the first plat_wm call) */
     EnterCriticalSection(&wm_lock);

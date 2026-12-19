@@ -77,9 +77,10 @@ time is negative early on here (low memory 0x800030D8 = -1 high word), which put
 ahead - the type probes waited ~70 s. `hle_SITransfer` treats a port that never transferred as
 long ago.
 
-## Testing (Linux, headless)
+## Testing (headless)
 
-- `RT_FAKE_WM=n` - n pretend remotes (addresses AABBCC00000i) that answer like real ones;
+- `RT_FAKE_WM=n` - n pretend remotes (addresses AABBCC00000i) that answer like real ones
+  (`runtime/rt_fakewm.c`; on Windows too, where they take the place of real remotes);
   `RT_FAKE_WM_SCRIPT="remote:frame:buttons hex:frames,..."` presses their buttons,
   `RT_FAKE_WM_GONE="remote:frame,..."` takes one away, `RT_FAKE_WM_PAIRED="frame:remote,..."`
   pretends it was just paired. Their lights are logged (`[fakewm]`).

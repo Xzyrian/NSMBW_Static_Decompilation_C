@@ -466,7 +466,7 @@ static uint32_t py_createYoshi(GM_CTX, gptr pos, uint32_t p, gptr rider) {
     NV_R(31, R(3));
     if (!none) {
         R(4) = R(30); R(5) = 1;
-        BL(0x8005EA18u, fn_8014eb70__9daYoshi_cFP7dAcPy_ci_8014EA30);       /* (the rider gets on) */
+        BL(0x8005EA18u, hle_fn_8014eb70__9daYoshi_cFP7dAcPy_ci);       /* (the rider gets on) */
         if (CMPS(R(3), 0) != 0) {
             R(0) = gm_u32(R(30) + AC_PARAM); R(4) = (R(0) >> 16) & 0xFF;
             vcall(0x8005EA3Cu, R(31), VT_YOSHI_SET_COLOR);
@@ -1010,10 +1010,10 @@ static void py_setHipAttackSpecialEffect(GM_CTX) {
                     stfs(base, sp + 12, ctx->f[0].d);
                     ctx->f[0].d = ctx->ps1[0] = ldfs(base, R(25) + 180);
                     stfs(base, sp + 16, ctx->f[0].d);
-                    BL(0x80060E7Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+                    BL(0x80060E7Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                     stfs(base, sp + 16, ctx->f[31].d);
                     R(3) = EF_VS_HIPATTACK2; R(5) = sp + 8; R(4) = 0; R(6) = 0; R(7) = 0;
-                    BL(0x80060E98u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+                    BL(0x80060E98u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                     R(3) = gm_u32(QUAKE_P); R(4) = (uint32_t)(int8_t)R(26); R(5) = 3; R(6) = 3; R(7) = 18; R(8) = 0;
                     BL(0x80060EB4u, hle_fn_800D8B00);
                 }

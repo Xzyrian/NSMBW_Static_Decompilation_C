@@ -15250,6 +15250,63 @@ static void nsnd_7b0c0(GM_CTX) {
 
 /* ================================================================== nw4r::snd::SoundStartable (by address: the last named function at or before) */
 
+/* 0x8027B160 nw4r::snd::SoundStartable::detail_StartSound(handle, id, startInfo): the sound set up
+ * (the virtual detail_SetupSound, not held) and started; its result (0: started) */
+#define SS_VT_SETUP_SOUND       12      /* SoundStartable::detail_SetupSound(handle, id, hold, startInfo) */
+#define SH_SOUND                0       /* SoundHandle: BasicSound * (0: none attached) */
+#define BS_ID                   156     /* BasicSound: u32 the sound's id */
+static void nsnd_StartSound(GM_CTX) {
+    I2_FN(0x8027B160u);
+    R(7) = R(6);
+    R(6) = 0;
+    NV_R(31, R(4));
+    R(12) = gm_u32(R(3));
+    R(12) = gm_u32(R(12) + SS_VT_SETUP_SOUND);
+    ctx->ctr = R(12);
+    ctx->lr = 0x8027B18Cu; ppc_call_indirect(ctx, base, ctx->ctr);
+    if (CMPS(R(3), 0) != 0)
+        return;
+    R(3) = gm_u32(R(31) + SH_SOUND);
+    if (CMPS(R(3), 0) != 0)
+        BL(0x8027B1A8u, hle_fn_80266230);       /* (by use) BasicSound::StartPrepared */
+    R(3) = 0;
+}
+
+/* 0x8027B1C0 nw4r::snd::SoundStartable::detail_HoldSound(handle, id, startInfo): the same sound already
+ * on the handle is only kept playing one more frame (its auto-stop counter 1); otherwise it is set up
+ * (held), started and given the counter */
+static void nsnd_HoldSound(GM_CTX) {
+    I2_FN(0x8027B1C0u);
+    NV_R(31, R(4));
+    R(7) = gm_u32(R(4) + SH_SOUND);
+    if (CMPS(R(7), 0) != 0) {
+        R(0) = gm_u32(R(7) + BS_ID);           /* (the handle's id; -1 without a sound: not this branch) */
+        if (CMPU(R(5), R(0)) == 0) {
+            R(3) = R(7);
+            R(4) = 1;
+            BL(0x8027B204u, hle_fn_802666A0);   /* (by use) BasicSound::SetAutoStopCounter */
+            R(3) = 0;
+            return;
+        }
+    }
+    R(12) = gm_u32(R(3));
+    R(7) = R(6);
+    R(4) = R(31);
+    R(6) = 1;
+    R(12) = gm_u32(R(12) + SS_VT_SETUP_SOUND);
+    ctx->ctr = R(12);
+    ctx->lr = 0x8027B228u; ppc_call_indirect(ctx, base, ctx->ctr);
+    if (CMPS(R(3), 0) != 0)
+        return;
+    R(3) = gm_u32(R(31) + SH_SOUND);
+    if (CMPS(R(3), 0) != 0)
+        BL(0x8027B244u, hle_fn_80266230);
+    R(3) = gm_u32(R(31) + SH_SOUND);
+    R(4) = 1;
+    BL(0x8027B250u, hle_fn_802666A0);
+    R(3) = 0;
+}
+
 /* 0x8027B2E0: calls fn_801A3360, fn_80282EF0, fn_80282FE0, fn_80264AE0, fn_80264C00, fn_80267C40,
  * fn_80267D20; a 32-byte frame */
 static void nsnd_7b2e0(GM_CTX) {
@@ -20788,6 +20845,8 @@ GM_HLE_INT (fn_8027AEC0, A(0), 4) { nsnd_7aec0(GM_PASS); }
 GM_HLE_INT (fn_8027AFA0, A(0), 4) { nsnd_7afa0(GM_PASS); }
 GM_HLE_INT (fn_8027B010, A(0), 4) { nsnd_7b010(GM_PASS); }
 GM_HLE_INT (fn_8027B0C0, A(0), 4) { nsnd_7b0c0(GM_PASS); }
+GM_HLE_INT (detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo, A(1), 4) { nsnd_StartSound(GM_PASS); }
+GM_HLE_INT (detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo, A(1), 4) { nsnd_HoldSound(GM_PASS); }
 GM_HLE_INT (fn_8027B2E0, A(0), 4) { nsnd_7b2e0(GM_PASS); }
 GM_HLE_INT (fn_8027B520, A(0), 4) { nsnd_7b520(GM_PASS); }
 GM_HLE_INT (fn_8027B6B0, A(0), 4) { nsnd_7b6b0(GM_PASS); }

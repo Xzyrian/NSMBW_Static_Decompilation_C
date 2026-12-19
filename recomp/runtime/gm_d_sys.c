@@ -2006,7 +2006,7 @@ static void sys_b6690(GM_CTX) {
     R(4) = 0;
     STFS(f + 12, 1);
     STFS(f + 16, 0);
-    BL(0x800B66D8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x800B66D8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x800B66F0: calls ActivePhysics_InitWithStruct, ActivePhysics_AddToList */
@@ -2903,7 +2903,7 @@ static void sys_b7680(GM_CTX) {
     R(4) = 0;
     STFS(f + 12, 1);
     STFS(f + 16, 0);
-    BL(0x800B76C8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x800B76C8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x800B76E0: calls PSMTXCopy, applyRotationZ__4mMtxFPs */
@@ -3047,7 +3047,7 @@ static void sys_b7910(GM_CTX) {
     R(4) = 0;
     STFS(f + 12, 1);
     STFS(f + 16, 0);
-    BL(0x800B7958u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x800B7958u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x800B7970: calls PSMTXCopy, applyRotationZ__4mMtxFPs, applyRotationY__4mMtxFPs */

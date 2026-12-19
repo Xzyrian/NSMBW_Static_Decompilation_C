@@ -6339,7 +6339,7 @@ static void bc_checkFootEnm(GM_CTX) {
                 R(7) = 0;
                 STFS(sp + 12, 1);
                 STFS(sp + 16, 0);
-                BL(0x80072C90u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+                BL(0x80072C90u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
             }
         }
         R(3) = R(30);

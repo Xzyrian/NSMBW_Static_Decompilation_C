@@ -9,8 +9,7 @@
  *
  * Each class is a dBase_c with an m2d::EmbedLayout_c (dOtehonClear_c has none) and a state
  * machine (its states from the StateID names the static inits register; the class names are those
- * names). Not here: the StateID template copies (gm_state_ids.c), and the six functions the menu
- * flow of the time (rt_gamesetup.c) overrode - recompiled since feature/stock. No upstream source:
+ * names). Not here: the StateID template copies (gm_state_ids.c). No upstream source:
  * named by the profiles, the vtables, the StateID names and by use (a name whose comment starts
  * "probably" is a reading of its calls and fields, not of every branch).
  *
@@ -5918,7 +5917,7 @@ static void mcc_effect(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x8079E5DCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x8079E5DCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x8079E600: dMultiCourseSelectContents_c::initializeState_DispWait (its StateID's, sinit) */
@@ -7427,7 +7426,7 @@ static void np_execute(GM_CTX) {
                 BL(0x8079FF94u, hle_fn_2_32CD0);
             }
             R(3) = R(31);
-            BL(0x8079FF9Cu, fn_2_32A00_807A01B0);
+            BL(0x8079FF9Cu, hle_fn_2_32A00);
             R(3) = 1;
             return;
         }
@@ -7549,6 +7548,194 @@ static void np_animsDone(GM_CTX) {
     { uint32_t ea_ = (uint32_t)sp + 40; psq_l(ctx, base, 31, ea_, 0, 0); }
     { uint32_t ea_ = (uint32_t)sp + 32; ctx->f[31].u = ld64(base, ea_); }
     R(11) = sp + 32;
+}
+
+/* ---- the addresses the functions below use (names from the symbols; constants by value) */
+#define D_80935334                  0x80935334u /* (data, by use) */
+#define MPAD_G_CURRENTCORE          0x8042A468u /* g_currentCore__4mPad */
+
+/* 0x807A01B0: dNumberOfPeopleChange_c: (by use) a _savegpr_ function between the frames check (0x807A00A0) and the models' places (0x807A0480) */
+static void nop_32a00(GM_CTX) {
+    I2_FN(0x807A01B0u);
+    gptr sp = gm_frame_sp;
+    R(11) = sp + 304;
+    BL(0x807A01C4u, __save_gpr_802DCD40);
+    R(6) = 0x80930000u;
+    R(5) = 0x80930000u;
+    R(0) = 3;
+    R(4) = R(3) + 4;
+    LFS(5, D_80935334);
+    LFS(4, F_0_532C);
+    ctx->ctr = R(0);
+    for (;;) {
+        R(0) = gm_u32(R(4) + 1716);
+        if (CMPS(R(0), 10) != 0) {
+            R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+            R(6) = gm_u32(R(4) + 116);
+            R(5) = R(3) + R(0);
+            STFS(sp + 24, 4);
+            R(5) = gm_u32(R(5) + 1500);
+            R(10) = gm_u32(R(6) + 612);
+            R(0) = gm_u32(R(5) + 160);
+            gm_set_u32(sp + 204, R(0));
+            R(0) = gm_u32(R(5) + 144);
+            gm_set_u32(sp + 188, R(0));
+            R(9) = gm_u32(R(5) + 132);
+            R(8) = gm_u32(R(5) + 136);
+            R(7) = gm_u32(R(5) + 140);
+            R(6) = gm_u32(R(5) + 148);
+            R(0) = gm_u32(R(5) + 152);
+            NV_R(15, gm_u32(R(5) + 156));
+            NV_R(16, gm_u32(R(5) + 164));
+            NV_R(17, gm_u32(R(5) + 168));
+            NV_R(18, gm_u32(R(5) + 172));
+            NV_R(19, gm_u32(R(5) + 176));
+            LFS(0, sp + 204);
+            LFS(3, sp + 188);
+            STFS(R(10) + 44, 3);
+            FS(2, F(5) + F(0));
+            STFS(R(10) + 48, 2);
+            STFS(R(10) + 52, 4);
+            R(5) = gm_u32(R(4) + 148);
+            gm_set_u32(sp + 176, R(9));
+            R(5) = gm_u32(R(5) + 580);
+            gm_set_u32(sp + 196, R(0));
+            LFS(1, sp + 176);
+            STFS(R(5) + 44, 3);
+            LFS(0, sp + 196);
+            STFS(R(5) + 48, 2);
+            STFS(R(5) + 52, 4);
+            R(5) = gm_u32(R(4) + 164);
+            gm_set_u32(sp + 192, R(6));
+            R(5) = gm_u32(R(5) + 520);
+            gm_set_u32(sp + 180, R(8));
+            STFS(R(5) + 44, 3);
+            STFS(R(5) + 48, 2);
+            STFS(R(5) + 52, 4);
+            STFS(R(5) + 68, 1);
+            STFS(R(5) + 72, 0);
+            R(5) = gm_u32(R(4) + 116);
+            gm_set_u32(sp + 184, R(7));
+            R(6) = gm_u32(R(5) + 624);
+            NV_R(30, gm_u32(R(5) + 616));
+            R(5) = gm_u32(R(6) + 144);
+            gm_set_u32(sp + 44, R(5));
+            R(0) = gm_u32(R(6) + 160);
+            gm_set_u32(sp + 60, R(0));
+            NV_R(20, gm_u32(R(6) + 132));
+            NV_R(21, gm_u32(R(6) + 136));
+            NV_R(22, gm_u32(R(6) + 140));
+            NV_R(23, gm_u32(R(6) + 148));
+            NV_R(24, gm_u32(R(6) + 152));
+            NV_R(25, gm_u32(R(6) + 156));
+            NV_R(26, gm_u32(R(6) + 164));
+            NV_R(27, gm_u32(R(6) + 168));
+            NV_R(28, gm_u32(R(6) + 172));
+            NV_R(29, gm_u32(R(6) + 176));
+            NV_R(31, gm_u32(R(30) + 132));
+            R(12) = gm_u32(R(30) + 136);
+            R(11) = gm_u32(R(30) + 140);
+            R(10) = gm_u32(R(30) + 144);
+            R(9) = gm_u32(R(30) + 148);
+            R(8) = gm_u32(R(30) + 152);
+            R(7) = gm_u32(R(30) + 156);
+            R(6) = gm_u32(R(30) + 160);
+            R(5) = gm_u32(R(30) + 164);
+            R(0) = gm_u32(R(30) + 168);
+            NV_R(14, gm_u32(R(30) + 172));
+            NV_R(30, gm_u32(R(30) + 176));
+            gm_set_u32(sp + 200, R(15));
+            LFS(1, sp + 44);
+            gm_set_u32(sp + 208, R(16));
+            LFS(0, sp + 60);
+            gm_set_u32(sp + 212, R(17));
+            gm_set_u32(sp + 216, R(18));
+            gm_set_u32(sp + 220, R(19));
+            gm_set_u32(sp + 32, R(20));
+            gm_set_u32(sp + 36, R(21));
+            gm_set_u32(sp + 40, R(22));
+            gm_set_u32(sp + 48, R(23));
+            gm_set_u32(sp + 52, R(24));
+            gm_set_u32(sp + 56, R(25));
+            gm_set_u32(sp + 64, R(26));
+            gm_set_u32(sp + 68, R(27));
+            gm_set_u32(sp + 72, R(28));
+            gm_set_u32(sp + 76, R(29));
+            gm_set_u32(sp + 80, R(31));
+            gm_set_u32(sp + 84, R(12));
+            gm_set_u32(sp + 88, R(11));
+            gm_set_u32(sp + 92, R(10));
+            gm_set_u32(sp + 96, R(9));
+            gm_set_u32(sp + 100, R(8));
+            gm_set_u32(sp + 104, R(7));
+            gm_set_u32(sp + 108, R(6));
+            gm_set_u32(sp + 112, R(5));
+            gm_set_u32(sp + 116, R(0));
+            gm_set_u32(sp + 120, R(14));
+            gm_set_u32(sp + 124, R(30));
+            R(5) = gm_u32(R(4) + 132);
+            LFS(3, sp + 80);
+            R(5) = gm_u32(R(5) + 592);
+            LFS(2, sp + 100);
+            STFS(R(5) + 44, 1);
+            STFS(R(5) + 48, 0);
+            STFS(R(5) + 52, 4);
+            STFS(R(5) + 68, 3);
+            STFS(R(5) + 72, 2);
+            R(6) = gm_u32(R(4) + 116);
+            R(5) = gm_u32(R(4) + 132);
+            NV_R(16, gm_u32(R(6) + 620));
+            NV_R(17, gm_u32(R(5) + 588));
+            R(0) = gm_u32(R(16) + 144);
+            gm_set_u32(sp + 140, R(0));
+            NV_R(15, gm_u32(R(16) + 132));
+            NV_R(14, gm_u32(R(16) + 136));
+            R(12) = gm_u32(R(16) + 140);
+            R(11) = gm_u32(R(16) + 148);
+            R(10) = gm_u32(R(16) + 152);
+            R(9) = gm_u32(R(16) + 156);
+            R(5) = gm_u32(R(16) + 160);
+            R(8) = gm_u32(R(16) + 164);
+            R(7) = gm_u32(R(16) + 168);
+            R(6) = gm_u32(R(16) + 172);
+            R(0) = gm_u32(R(16) + 176);
+            LFS(1, sp + 140);
+            gm_set_u32(sp + 156, R(5));
+            LFS(0, sp + 156);
+            STFS(R(17) + 44, 1);
+            STFS(R(17) + 48, 0);
+            STFS(R(17) + 52, 4);
+            STFS(R(17) + 68, 3);
+            STFS(R(17) + 72, 2);
+            R(5) = gm_u32(R(4) + 148);
+            STFS(sp + 8, 3);
+            R(5) = gm_u32(R(5) + 580);
+            STFS(sp + 12, 2);
+            STFS(R(5) + 68, 3);
+            gm_set_u32(sp + 128, R(15));
+            gm_set_u32(sp + 132, R(14));
+            gm_set_u32(sp + 136, R(12));
+            gm_set_u32(sp + 144, R(11));
+            gm_set_u32(sp + 148, R(10));
+            gm_set_u32(sp + 152, R(9));
+            gm_set_u32(sp + 160, R(8));
+            gm_set_u32(sp + 164, R(7));
+            gm_set_u32(sp + 168, R(6));
+            gm_set_u32(sp + 172, R(0));
+            STFS(sp + 16, 1);
+            STFS(sp + 20, 0);
+            STFS(R(5) + 72, 2);
+        }
+        R(4) = R(4) + 4;
+        ctx->ctr--;
+        if (ctx->ctr != 0) {
+            GM_LOOP();
+        } else {
+            R(11) = sp + 304;
+            BL(0x807A0468u, __restore_gpr_802DCD8C);
+            return;
+        }
+    }
 }
 
 /* 0x807A0480: probably the players' models placed at their panes (CrapUpPositions: the 2D-to-3D position) (by use) */
@@ -8412,6 +8599,84 @@ static void np_finalizeState_InitialSetup(GM_CTX) {
     gm_set_u8(R(3) + 84, (uint8_t)R(0));
 }
 
+/* 0x807A11E0: dNumberOfPeopleChange_c::initializeState_OnStageAnimeEndWait (its StateID's, sinit) */
+static void nop_initializeState_OnStageAnimeEndWait(GM_CTX) {
+    I2_FN(0x807A11E0u);
+    R(4) = 1;
+    R(5) = 0;
+    NV_R(31, R(3));
+    NV_R(30, 0);
+    NV_R(29, 1);
+    gm_set_u8(R(3) + 1671, R(29));
+    gm_set_u8(R(3) + 1672, R(30));
+    R(3) = R(3) + 1028;
+    BL(0x807A121Cu, hle_enableNonLoopAnim__Q23m2d13EmbedLayout_cFib);
+    R(3) = R(31) + 1028;
+    R(4) = 0;
+    R(5) = 0;
+    BL(0x807A122Cu, hle_enableNonLoopAnim__Q23m2d13EmbedLayout_cFib);
+    R(3) = 0x80930000u;
+    R(8) = R(31) + 4;
+    LFS(0, F_0_532C);
+    R(6) = R(31) + 1744;
+    R(5) = R(31) + 1760;
+    R(4) = R(31) + 1776;
+    R(9) = 1;
+    R(7) = 3;
+    for (;;) {
+        R(0) = gm_u32(R(31) + 1732);
+        cr_cmp_s(ctx, 0, (int32_t)R(9), (int32_t)R(0));
+        if (CR_BIT(ctx, 0)) {
+            GM_LOOP();
+            R(3) = gm_u32(R(8) + 116);
+            R(9) = R(9) + 1;
+            gm_set_u8(R(3) + 661, R(29));
+            R(3) = gm_u32(R(8) + 164);
+            gm_set_u32(R(3) + 572, R(30));
+            gm_set_u8(R(3) + 569, R(29));
+            gm_set_u32(R(3) + 584, R(7));
+            gm_set_u32(R(3) + 588, R(30));
+            STFS(R(3) + 564, 0);
+            R(3) = gm_u32(R(8) + 116);
+            gm_set_u32(R(3) + 644, R(6));
+            R(3) = gm_u32(R(8) + 116);
+            gm_set_u32(R(3) + 652, R(5));
+            R(3) = gm_u32(R(8) + 116);
+            R(8) = R(8) + 4;
+            gm_set_u32(R(3) + 656, R(4));
+        } else {
+            NV_R(29, R(31));
+            NV_R(30, 0);
+            for (;;) {
+                R(3) = gm_u32(R(29) + 1612);
+                R(3) = gm_u32(R(3) + 296);
+                R(3) = gm_u32(R(3) + 4);
+                R(12) = gm_u32(R(3));
+                R(12) = gm_u32(R(12) + 172);
+                ctx->ctr = R(12);
+                { ctx->lr = 0x807A12C0u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                NV_R(30, R(30) + 1);
+                NV_R(29, R(29) + 4);
+                cr_cmp_s(ctx, 0, (int32_t)R(30), 4);
+                if (CR_BIT(ctx, 0)) {
+                    GM_LOOP();
+                } else {
+                    R(3) = 0x80430000u;
+                    R(0) = gm_u16(NOW_SCENE);
+                    if (CMPU(R(0), 0x3u) != 0) {
+                        return;
+                    } else {
+                        R(3) = gm_u32(R(31) + 1612);
+                        R(0) = 1;
+                        gm_set_u8(R(3) + 618, R(0));
+                        return;
+                    }
+                }
+            }
+        }
+    }
+}
+
 /* 0x807A1310: dNumberOfPeopleChange_c::executeState_OnStageAnimeEndWait (its StateID's, sinit) */
 static void np_executeState_OnStageAnimeEndWait(GM_CTX) {
     I2_FN(0x807A1310u);
@@ -8537,6 +8802,157 @@ static void np_executeState_InfoOnStageAnimeEndWait(GM_CTX) {
 static void np_finalizeState_InfoOnStageAnimeEndWait(GM_CTX) {
     R(0) = 1;
     gm_set_u8(R(3) + 1673, (uint8_t)R(0));
+}
+
+/* 0x807A1510: dNumberOfPeopleChange_c::initializeState_NowEntrantRecruit (its StateID's, sinit) */
+static void nop_initializeState_NowEntrantRecruit(GM_CTX) {
+    R(5) = 1;
+    gm_set_u8(R(3) + 1664, R(5));
+    R(6) = R(3) + 4;
+    R(7) = 1;
+    for (;;) {
+        R(0) = gm_u32(R(3) + 1732);
+        cr_cmp_s(ctx, 0, (int32_t)R(7), (int32_t)R(0));
+        if (CR_BIT(ctx, 0)) {
+            GM_LOOP();
+            R(4) = gm_u32(R(6) + 116);
+            R(6) = R(6) + 4;
+            R(7) = R(7) + 1;
+            gm_set_u8(R(4) + 665, R(5));
+        } else {
+            hle_fn_2_332E0(ctx, base);
+            return;
+        }
+    }
+}
+
+/* 0x807A1550: dNumberOfPeopleChange_c::executeState_NowEntrantRecruit (its StateID's, sinit) */
+static void nop_executeState_NowEntrantRecruit(GM_CTX) {
+    I2_FN(0x807A1550u);
+    R(4) = R(3) + 4;
+    NV_R(31, R(3));
+    R(5) = gm_u32(R(3) + 1732);
+    R(0) = R(5) - 1;
+    ctx->ctr = R(0);
+    cr_cmp_s(ctx, 0, (int32_t)R(5), 1);
+    if (CR_BIT(ctx, 1)) {
+        R(0) = R(0) | 0x0u;
+        for (;;) {
+            R(3) = gm_u32(R(4) + 116);
+            R(0) = gm_u8(R(3) + 662);
+            if (CMPS(R(0), 0) != 0) {
+                return;
+            } else {
+                R(4) = R(4) + 4;
+                ctx->ctr--;
+                if (ctx->ctr != 0) {
+                    GM_LOOP();
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+    R(3) = R(31);
+    BL(0x807A15A0u, hle_fn_2_335B0);
+    if (CMPS(R(3), 0) == 0) {
+        R(3) = 0x80430000u;
+        R(0) = gm_u16(NOW_SCENE);
+        if (CMPU(R(0), 0x3u) == 0) {
+            return;
+        } else {
+            R(3) = gm_u32(R(31) + 1732);
+            R(4) = R(31) + 4;
+            R(0) = R(3) - 1;
+            ctx->ctr = R(0);
+            cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
+            if (CR_BIT(ctx, 1)) {
+                R(0) = R(0) | 0x0u;
+                for (;;) {
+                    R(3) = gm_u32(R(4) + 116);
+                    R(0) = gm_u8(R(3) + 666);
+                    if (CMPS(R(0), 0) == 0) {
+                        return;
+                    } else {
+                        R(4) = R(4) + 4;
+                        ctx->ctr--;
+                        if (ctx->ctr != 0) {
+                            GM_LOOP();
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+            R(5) = R(31) + 4;
+            R(6) = 1;
+            R(4) = 1;
+            for (;;) {
+                R(0) = gm_u32(R(31) + 1732);
+                cr_cmp_s(ctx, 0, (int32_t)R(6), (int32_t)R(0));
+                if (CR_BIT(ctx, 0)) {
+                    GM_LOOP();
+                    R(3) = gm_u32(R(5) + 116);
+                    R(5) = R(5) + 4;
+                    R(6) = R(6) + 1;
+                    gm_set_u8(R(3) + 667, R(4));
+                } else {
+                    R(12) = gm_u32(R(31) + 1436);
+                    R(3) = R(31) + 1436;
+                    R(12) = gm_u32(R(12) + 24);
+                    R(4) = NP_SID_INFOWINDOWEXITWAIT;
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x807A16E0u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            }
+        }
+    } else {
+        R(3) = 0x80430000u;
+        R(0) = gm_u16(NOW_SCENE);
+        if (CMPU(R(0), 0x3u) != 0) {
+            R(4) = 122;
+            R(3) = gm_u32(SND_AUDIO_MGR_P);
+            R(5) = 1;
+            BL(0x807A15E4u, hle_startSystemSe__11SndAudioMgrFUiUl);
+        } else {
+            R(4) = 121;
+            R(3) = gm_u32(SND_AUDIO_MGR_P);
+            R(5) = 1;
+            BL(0x807A15CCu, hle_startSystemSe__11SndAudioMgrFUiUl);
+        }
+        R(3) = 0x80430000u;
+        R(0) = gm_u16(NOW_SCENE);
+        if (CMPU(R(0), 0x3u) != 0) {
+            R(0) = 1;
+            gm_set_u32(R(31) + 1736, R(0));
+        } else {
+            R(0) = 0;
+            gm_set_u32(R(31) + 1736, R(0));
+        }
+        R(5) = R(31) + 4;
+        R(6) = 1;
+        R(4) = 1;
+        for (;;) {
+            R(0) = gm_u32(R(31) + 1732);
+            cr_cmp_s(ctx, 0, (int32_t)R(6), (int32_t)R(0));
+            if (CR_BIT(ctx, 0)) {
+                GM_LOOP();
+                R(3) = gm_u32(R(5) + 116);
+                R(5) = R(5) + 4;
+                R(6) = R(6) + 1;
+                gm_set_u8(R(3) + 667, R(4));
+            } else {
+                R(12) = gm_u32(R(31) + 1436);
+                R(3) = R(31) + 1436;
+                R(12) = gm_u32(R(12) + 24);
+                R(4) = NP_SID_EXITANIMEENDCHECK;
+                ctx->ctr = R(12);
+                { ctx->lr = 0x807A1650u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                return;
+            }
+        }
+    }
 }
 
 /* 0x807A1700: dNumberOfPeopleChange_c::finalizeState_NowEntrantRecruit (its StateID's, sinit) */
@@ -8821,6 +9237,107 @@ static void np_initializeState_ButtonSelect(GM_CTX) {
     hle_SelectCursorSetup__8dGameComFPQ34nw4r3lyt4Paneib(ctx, base); return;
 }
 
+/* 0x807A1BA0: dNumberOfPeopleChange_c::executeState_ButtonSelect (its StateID's, sinit) */
+static void nop_executeState_ButtonSelect(GM_CTX) {
+    I2_FN(0x807A1BA0u);
+    NV_R(30, R(3));
+    R(5) = gm_u32(R(3) + 1736);
+    R(4) = gm_u32(GAMEKEY_P);
+    cr_cmp_s(ctx, 0, (int32_t)R(5), 0);
+    NV_R(31, R(5));
+    if (!CR_BIT(ctx, 2)) {
+        if (CMPS(R(5), 1) == 0) {
+            R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
+            R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+            R(3) = R(4) + R(0);
+            R(3) = gm_u32(R(3) + 4);
+            R(0) = gm_u32(R(3) + 28);
+            R(0) = R(0) & 0x4u;
+            CR0(ctx, R(0));
+            if (!CR_BIT(ctx, 2)) {
+                NV_R(31, 0);
+            }
+        }
+    } else {
+        R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
+        R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+        R(3) = R(4) + R(0);
+        R(3) = gm_u32(R(3) + 4);
+        R(0) = gm_u32(R(3) + 28);
+        R(0) = R(0) & 0x8u;
+        CR0(ctx, R(0));
+        if (!CR_BIT(ctx, 2)) {
+            NV_R(31, 1);
+        }
+    }
+    if (CMPS(R(5), R(31)) == 0) {
+        R(4) = 2304;
+        R(3) = gm_u32(MPAD_G_CURRENTCORE);
+        R(12) = gm_u32(R(3));
+        R(12) = gm_u32(R(12) + 32);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x807A1C88u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        if (CMPS(R(3), 0) == 0) {
+            return;
+        } else {
+            R(0) = gm_u32(R(30) + 1736);
+            if (CMPS(R(0), 0) != 0) {
+                R(4) = 122;
+                R(3) = gm_u32(SND_AUDIO_MGR_P);
+                R(5) = 1;
+                BL(0x807A1D0Cu, hle_startSystemSe__11SndAudioMgrFUiUl);
+            } else {
+                NV_R(31, 0x80430000u);
+                R(4) = 121;
+                R(3) = gm_u32(SND_AUDIO_MGR_P);
+                R(5) = 1;
+                BL(0x807A1CB0u, hle_startSystemSe__11SndAudioMgrFUiUl);
+                R(3) = 0x80430000u;
+                R(0) = gm_u32(DINFO_C_MGAMEFLAG);
+                R(0) = R(0) & 0x10u;
+                CR0(ctx, R(0));
+                if (CR_BIT(ctx, 2)) {
+                    R(3) = gm_u32(R(30) + 1612);
+                    R(0) = gm_u32(R(3) + 568);
+                    if (CMPS(R(0), 3) != 0) {
+                        R(3) = gm_u32(R(31) - 23416);
+                        R(4) = 803;
+                        R(5) = 1;
+                        BL(0x807A1CF4u, hle_startSystemSe__11SndAudioMgrFUiUl);
+                    } else {
+                        R(3) = gm_u32(R(31) - 23416);
+                        R(4) = 804;
+                        R(5) = 1;
+                        BL(0x807A1CE0u, hle_startSystemSe__11SndAudioMgrFUiUl);
+                    }
+                }
+            }
+            R(12) = gm_u32(R(30) + 1436);
+            R(3) = R(30) + 1436;
+            R(12) = gm_u32(R(12) + 24);
+            R(4) = NP_SID_BUTTONDECISION;
+            ctx->ctr = R(12);
+            { ctx->lr = 0x807A1D28u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
+    } else {
+        R(4) = 120;
+        R(3) = gm_u32(SND_AUDIO_MGR_P);
+        R(5) = 1;
+        BL(0x807A1C40u, hle_startSystemSe__11SndAudioMgrFUiUl);
+        R(0) = gm_u32(R(30) + 1736);
+        gm_set_u32(R(30) + 1740, R(0));
+        R(3) = R(30) + 1436;
+        R(4) = NP_SID_BUTTONCHANGEANIMEENDWAIT;
+        gm_set_u32(R(30) + 1736, R(31));
+        R(12) = gm_u32(R(30) + 1436);
+        R(12) = gm_u32(R(12) + 24);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x807A1C68u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        return;
+    }
+}
+
 /* 0x807A1D40: dNumberOfPeopleChange_c::finalizeState_ButtonSelect (its StateID's, sinit) */
 static void np_finalizeState_ButtonSelect(GM_CTX) {
     R(3) = 0x80430000u;
@@ -8836,6 +9353,26 @@ static void np_initializeState_ButtonDecision(GM_CTX) {
     R(3) = R(3) + NP_LAYOUT;
     R(4) = R(4) + 10;
     hle_enableNonLoopAnim__Q23m2d13EmbedLayout_cFib(ctx, base); return;
+}
+
+/* 0x807A1D70: dNumberOfPeopleChange_c::executeState_ButtonDecision (its StateID's, sinit) */
+static void nop_executeState_ButtonDecision(GM_CTX) {
+    I2_FN(0x807A1D70u);
+    R(4) = -1;
+    NV_R(31, R(3));
+    R(3) = R(3) + 1028;
+    BL(0x807A1D90u, hle_isAnimOn__Q23m2d13EmbedLayout_cFi);
+    if (CMPS(R(3), 0) != 0) {
+        return;
+    } else {
+        R(12) = gm_u32(R(31) + 1436);
+        R(3) = R(31) + 1436;
+        R(12) = gm_u32(R(12) + 24);
+        R(4) = NP_SID_EXITANIMEENDCHECK;
+        ctx->ctr = R(12);
+        { ctx->lr = 0x807A1DB4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        return;
+    }
 }
 
 /* 0x807A1DD0: dNumberOfPeopleChange_c::finalizeState_ButtonDecision (its StateID's, sinit) */
@@ -11148,6 +11685,12 @@ GM_HLE_VOID(fn_2_35F90, A(0), OC_SIZE) { oc_sw_getStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_35FA0, A(0), OC_SIZE) { oc_sw_getOldStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_36040, A(0), OC_SIZE) { oc_sinit(GM_PASS); }
 GM_HLE_VOID(fn_2_366D0, A(0), OC_SIZE) { oc_destroyForceList(GM_PASS); }
+GM_HLE_INT(fn_2_32A00, A(0), NP_SIZE) { nop_32a00(GM_PASS); }
+GM_HLE_INT(fn_2_33A30, A(0), NP_SIZE) { nop_initializeState_OnStageAnimeEndWait(GM_PASS); }
+GM_HLE_INT(fn_2_33D60, A(0), NP_SIZE) { nop_initializeState_NowEntrantRecruit(GM_PASS); }
+GM_HLE_INT(fn_2_33DA0, A(0), NP_SIZE) { nop_executeState_NowEntrantRecruit(GM_PASS); }
+GM_HLE_INT(fn_2_343F0, A(0), NP_SIZE) { nop_executeState_ButtonSelect(GM_PASS); }
+GM_HLE_INT(fn_2_345C0, A(0), NP_SIZE) { nop_executeState_ButtonDecision(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_MULTI)
    RT_TEST_MULTI=<frames> (inert without the variable - menu-multi, HANDOFF_menu-multi.md): no
