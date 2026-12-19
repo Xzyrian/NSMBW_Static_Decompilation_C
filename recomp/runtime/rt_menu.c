@@ -327,7 +327,10 @@ static optset read_settings(void) {
 static void apply_live(const optset *o) {             /* what can change without a restart */
     if (plat_get_fullscreen() != o->fullscreen) plat_set_fullscreen(o->fullscreen);
     int w = (o->aspect ? win_sizes43 : win_sizes169)[o->win][0], h = (o->aspect ? win_sizes43 : win_sizes169)[o->win][1];
-    if (!w) { w = rt_widescreen() ? 1280 : 960; h = 720; }
+    if (!w) {                                         /* Auto, or a size from settings.ini that isn't in the list: */
+        w = rt_setting("window_width", 0); h = rt_setting("window_height", 0);   /* keep that one */
+        if (w <= 0 || h <= 0) { w = rt_widescreen() ? 1280 : 960; h = 720; }   /* (Auto: as rt_plat_win.c plat_init) */
+    }
     plat_set_window(w, h, o->lock);
     gx_set_render_scale(o->scale);
     gx_set_filter(o->filter);
