@@ -15,9 +15,9 @@ __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 static HWND hwnd;
 static BITMAPINFO bmi;
 static const uint32_t *frame_px; static int frame_w = 640, frame_h = 456;
-static int quit_requested;
-/* typed characters, for text fields (none use them now) */
-static int text_q[64], text_h, text_t;
+static volatile int quit_requested;
+/* typed characters, for text fields (none use them now; the window thread adds, the game thread takes) */
+static volatile int text_q[64], text_h, text_t;
 static void text_push(int c) { if (text_h - text_t < 64) text_q[text_h++ % 64] = c; }
 int plat_text_char(void) { return text_t != text_h ? text_q[text_t++ % 64] : 0; }
 static HDC gl_dc; static int gl_window;      /* GL renders straight into the game window */
@@ -43,10 +43,20 @@ static void set_fullscreen(int on) {
     }
     fullscreen = on;
 }
-/* live changes from the in-game options menu */
-void plat_set_fullscreen(int on) { set_fullscreen(on); }
+/* live changes from the in-game options menu: made by the window's own thread (window_thread) -
+   the cursor shown / hidden is that thread's - which the game thread asks with SendMessage (it
+   answers in Windows' move / size loop too, and never waits for the game thread) */
+#define WM_APP_FULLSCREEN (WM_APP + 1)               /* wParam: on */
+#define WM_APP_WINDOW     (WM_APP + 2)               /* wParam: fixed, lParam: width, height */
+static DWORD win_tid;                                /* the thread the window belongs to */
+static int on_window_thread(void) { return !hwnd || GetCurrentThreadId() == win_tid; }
+static void set_window(int w, int h, int fixed);
+void plat_set_fullscreen(int on) { if (on_window_thread()) set_fullscreen(on); else SendMessageA(hwnd, WM_APP_FULLSCREEN, (WPARAM)on, 0); }
 int plat_get_fullscreen(void) { return fullscreen; }
 void plat_set_window(int w, int h, int fixed) {
+    if (on_window_thread()) set_window(w, h, fixed); else SendMessageA(hwnd, WM_APP_WINDOW, (WPARAM)fixed, MAKELPARAM(w, h));
+}
+static void set_window(int w, int h, int fixed) {
     if (!hwnd) return;
     LONG st = (GetWindowLongA(hwnd, GWL_STYLE) & ~WS_OVERLAPPEDWINDOW) | (fixed ? (WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX)) : WS_OVERLAPPEDWINDOW);
     if (fullscreen) { saved_style = st; RECT r = {0, 0, w, h}; AdjustWindowRect(&r, st, FALSE);
@@ -67,8 +77,8 @@ static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
 /* ------------------------------------------------------------------ the keyboard
  * Windows' raw input, on a thread of its own (highest priority, it only waits for keys): a key
  * reaches rt_input.c the moment it goes down or up, with that time, whatever the game thread is
- * doing. The window's own key messages (WM_KEYDOWN / WM_KEYUP, handled in plat_pump) come with the
- * game thread's timing: a stall inside Windows' message handling (1.5 s in a user's log,
+ * doing. The window's own key messages (WM_KEYDOWN / WM_KEYUP, handled on the window's thread) come
+ * with that thread's timing: a stall inside Windows' message handling (1.5 s in a user's log,
  * 2026-12-15) held every key back. They still do F11, Esc and typed text, and take over the
  * buttons when raw input isn't there (settings.ini raw_input = 0, or it never delivers a key).
  * Only while the game's window is in front; losing the focus lets go of everything - the key
@@ -120,7 +130,7 @@ static void keyboard_start(void) {
     if (!rt_setting("raw_input", 1)) { rt_log("win", "keyboard: the window's key messages (raw_input = 0)"); return; }
     CreateThread(NULL, 0, raw_thread, NULL, 0, NULL);
 }
-/* a key message of the window (the game thread) */
+/* a key message of the window (the window's thread) */
 static void key_message(int vk, int down, int repeat) {
     if (raw_on) {
         if (!down || repeat || raw_keys || ++msg_keys < RAW_MISSING_KEYS) return;
@@ -136,7 +146,9 @@ static BOOL WINAPI console_ctrl(DWORD ev);
 static void wm_shutdown_at_exit(void);
 static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
-    case WM_CLOSE: quit_requested = 1; DestroyWindow(h); return 0;       /* (the X, Alt+F4: plat_pump closes the game) */
+    case WM_APP_FULLSCREEN: set_fullscreen((int)wp); return 0;
+    case WM_APP_WINDOW: set_window(LOWORD(lp), HIWORD(lp), (int)wp); return 0;
+    case WM_CLOSE: quit_requested = 1; return 0;                        /* (the X, Alt+F4: the game thread's plat_pump closes the game - the window stays until then: the render thread draws into it) */
     case WM_DESTROY: PostQuitMessage(0); return 0;
     case WM_QUERYENDSESSION: return TRUE;
     case WM_ENDSESSION: if (wp) { rt_log("win", "closing: Windows is logging off / shutting down"); wm_shutdown(); } return 0;   /* (the process ends after this) */
@@ -556,6 +568,26 @@ static void game_thread_first(void) {
     ULONG state[3] = {1, EXECUTION_SPEED | IGNORE_TIMER_RESOLUTION, 0};   /* version, what we decide, 0: don't */
     if (set && !set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state)) { state[1] = EXECUTION_SPEED; set(GetCurrentProcess(), POWER_THROTTLING, state, sizeof state); }   /* (Windows 10 doesn't know the second) */
 }
+/* The window belongs to a thread of its own, which does nothing but wait for its messages. While
+   the window is dragged or resized (or its system menu is open) Windows runs a loop of its own inside
+   that thread's message handling until the mouse button is let go: on the game thread the game and its sound would stand still meanwhile. The game
+   thread takes what the window's messages leave for it (quit_requested, typed text, the keys:
+   rt_bind.c, which the keyboard's raw-input thread calls too) in plat_pump. */
+static int win_w, win_h; static volatile LONG win_ready;
+static void window_make(void) {
+    hwnd = CreateWindowA("nsmbw_native", "New Super Mario Bros. Wii - native recompilation", window_style() | (plat_hidden() ? 0 : WS_VISIBLE) | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
+                         CW_USEDEFAULT, CW_USEDEFAULT, win_w, win_h, NULL, NULL, GetModuleHandleA(NULL), NULL);
+}
+static DWORD WINAPI window_thread(LPVOID unused) {
+    (void)unused;
+    win_tid = GetCurrentThreadId();
+    window_make();
+    InterlockedExchange(&win_ready, 1);
+    if (!hwnd) return 0;
+    MSG m;
+    while (GetMessageA(&m, NULL, 0, 0) > 0) { TranslateMessage(&m); DispatchMessageA(&m); }
+    return 0;
+}
 void plat_init(void) {
     char lp[1300]; snprintf(lp, sizeof lp, "%s/nsmbw_log.txt", g_root);
     printf("NSMBW native: logging to %s\n", lp); fflush(stdout);
@@ -586,9 +618,11 @@ void plat_init(void) {
     }
     RECT r = {0, 0, ww, wh};
     AdjustWindowRect(&r, window_style(), FALSE);
-    hwnd = CreateWindowA("nsmbw_native", "New Super Mario Bros. Wii - native recompilation", window_style() | (plat_hidden() ? 0 : WS_VISIBLE) | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
-                         CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
-    if (rt_setting("fullscreen", 0) && !plat_hidden()) set_fullscreen(1);
+    win_w = r.right - r.left; win_h = r.bottom - r.top;
+    HANDLE wt = CreateThread(NULL, 0, window_thread, NULL, 0, NULL);
+    if (wt) { while (!InterlockedCompareExchange(&win_ready, 0, 0)) Sleep(1); CloseHandle(wt); }
+    if (!hwnd) { rt_log("win", "no window thread - the window is the game thread's"); win_tid = GetCurrentThreadId(); window_make(); }
+    if (rt_setting("fullscreen", 0) && !plat_hidden()) plat_set_fullscreen(1);
     bmi.bmiHeader.biSize = sizeof bmi.bmiHeader; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32; bmi.bmiHeader.biCompression = BI_RGB;
     timeBeginPeriod(1);
     prof_start(); perf_start(); game_thread_first();
@@ -617,10 +651,8 @@ static BOOL WINAPI console_ctrl(DWORD ev) {               /* (its own thread; th
     return TRUE;
 }
 static void wm_shutdown_at_exit(void) { wm_shutdown(); }
-/* (the window belongs to the game thread: with the render thread (rt_gxthread.c) presenting,
-   nothing that sends the window a message and waits for the answer - SetWindowText,
-   UpdateWindow - may run there, or it waits for a game thread that may wait for it. The
-   renderer only posts a repaint and leaves the title to the next pump here.) */
+/* (the renderer only posts a repaint and leaves the title to the game thread's next pump: a
+   SetWindowText waits for the window thread, which may be in Windows' move / size loop) */
 static volatile int title_pending;
 static void set_title(double fps); static double last_fps;
 /* the simulated keyboard (rt_input.c RT_KEY_SIM): real key messages, posted from its thread's queue */
@@ -633,7 +665,7 @@ void plat_thread_sleep_us(unsigned us) { Sleep(us >= 1000 ? us / 1000 : 1); }
 int plat_pump(void) {
     MSG m;
     input_test_stall(1); sim_messages();
-    while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageA(&m); }
+    while (PeekMessageA(&m, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&m); DispatchMessageA(&m); }   /* (the game thread's own: the shader thread's hidden window) */
     if (title_pending) { title_pending = 0; set_title(last_fps); }
     if (quit_requested) plat_quit("window closed");
     return 1;

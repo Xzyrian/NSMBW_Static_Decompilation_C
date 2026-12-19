@@ -54,7 +54,8 @@ typedef struct { GLint regs[16], kon[16], aref[2], cs[16], im[24], inddim[8], ma
 
 /* a program on the GPU, and the uniform values it holds. Several TEV configurations often come down
    to the same shader source (a third of them are different, as a rule): they share one */
-typedef struct { uint64_t src; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts; } glprog;
+typedef struct glprog { uint64_t src; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts, u_key;
+                        struct glprog *shared; GLint *ukey; uint32_t slot; } glprog;   /* (shared, ukey, slot: drawn with the uber shader - see uber_get) */
 #define NPROG 4096
 static struct { tevkey key; glprog *prog; } progs[NPROG];   /* configuration -> program (NULL: free) */
 static glprog *progobj[NPROG]; static int nprogobj;
@@ -71,11 +72,12 @@ static const char *VS =
     "  vT[0] = aT0; vT[1] = aT1; vT[2] = aT2; vT[3] = aT3; vT[4] = aT4; vT[5] = aT5; vT[6] = aT6; vT[7] = aT7; }\n";
 
 typedef struct { char *s; size_t n, cap; } sbuf;
-static void sb(sbuf *b, const char *fmt, ...) {
-    va_list ap; va_start(ap, fmt);
-    char tmp[1024]; int n = vsnprintf(tmp, sizeof tmp, fmt, ap); va_end(ap);
-    if (b->n + n + 1 > b->cap) { b->cap = (b->cap + n + 1) * 2; b->s = realloc(b->s, b->cap); }
-    memcpy(b->s + b->n, tmp, n + 1); b->n += n;
+static void sb(sbuf *b, const char *fmt, ...) {          /* (any length: written straight into the buffer) */
+    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
+    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
+    if (n < 0) { va_end(ap2); return; }
+    if (b->n + (size_t)n + 1 > b->cap) { b->cap = (b->cap + (size_t)n + 1) * 2; b->s = realloc(b->s, b->cap); }
+    vsnprintf(b->s + b->n, (size_t)n + 1, fmt, ap2); va_end(ap2); b->n += (size_t)n;
 }
 
 static const char *ccin(int sel) {          /* color combiner inputs (ivec3) */
@@ -334,6 +336,164 @@ static char *tev_fs_source(const tevkey *k) {
     return b.s;
 }
 
+/* ---- the uber shader: one program that reads the TEV configuration from a uniform (uKey: the
+   tevkey's words) and does at run time what tev_fs_source writes out for one configuration - the
+   same expressions in the same order, so it draws exactly what that configuration's own program
+   draws. A configuration whose program isn't made yet is drawn with it while the precompiler's
+   thread makes the program (gl_program); nothing waits for a compile. Dolphin's design. */
+#define UBER_KEY_INTS ((int)((sizeof(tevkey) + 15) / 16) * 4)   /* uKey: the key's 32-bit words, as ivec4s */
+#define UBER_KEY_VECS (UBER_KEY_INTS / 4)
+_Static_assert(sizeof(tevkey) % 4 == 0, "tevkey is read as 32-bit words");
+/* where tev_uber_source finds each field (in 32-bit words; the byte arrays: 4 per word, little-endian) */
+#define UK_NST (offsetof(tevkey, nst) / 4)
+#define UK_C (offsetof(tevkey, c) / 4)
+#define UK_A (offsetof(tevkey, a) / 4)
+#define UK_TEXEN (offsetof(tevkey, texen) / 4)
+#define UK_COORD (offsetof(tevkey, coord) / 4)
+#define UK_CHAN (offsetof(tevkey, chan) / 4)
+#define UK_KSEL (offsetof(tevkey, ksel) / 4)
+#define UK_ACMP (offsetof(tevkey, acmp) / 4)
+#define UK_NIND (offsetof(tevkey, nind) / 4)
+#define UK_IREF (offsetof(tevkey, iref) / 4)
+#define UK_SS0 (offsetof(tevkey, ss0) / 4)
+#define UK_SS1 (offsetof(tevkey, ss1) / 4)
+#define UK_IND (offsetof(tevkey, ind) / 4)
+_Static_assert(offsetof(tevkey, texen) % 4 == 0 && offsetof(tevkey, coord) % 4 == 0 && offsetof(tevkey, chan) % 4 == 0 && offsetof(tevkey, ksel) % 4 == 0, "byte arrays start on a word");
+static char *tev_uber_source(void) {
+    sbuf b = {0};
+    sb(&b, "#version 330 core\nin vec4 vC0; in vec4 vC1; in vec3 vT[8];\nout vec4 oColor;\n"
+           "uniform ivec4 uReg[4]; uniform ivec4 uKonst[4]; uniform ivec2 uAref; uniform int uLtS;\n"
+           "uniform sampler2D uT0, uT1, uT2, uT3, uT4, uT5, uT6, uT7; uniform sampler2D uI0, uI1, uI2, uI3;\n"
+           "uniform ivec4 uIndMtx[6]; uniform ivec2 uCScale[8]; uniform ivec2 uMapDim[16]; uniform ivec2 uIndDim[4];\n");
+    sb(&b, "uniform ivec4 uKey[%d];\n", UBER_KEY_VECS);
+    sb(&b, "int K(int i) { return uKey[i >> 2][i & 3]; }\n"
+           "int KB(int w, int s) { return (K(w + (s >> 2)) >> (8 * (s & 3))) & 255; }\n");
+    sb(&b, "int tclamp(int v, bool c) { return c ? clamp(v, 0, 255) : clamp(v, -1024, 1023); }\n"
+           "ivec3 tclamp3(ivec3 v, bool c) { return c ? clamp(v, ivec3(0), ivec3(255)) : clamp(v, ivec3(-1024), ivec3(1023)); }\n"
+           "int half_(int v) { return v < 0 ? -((-v) >> 1) : (v >> 1); }\n"
+           "ivec3 half3(ivec3 v) { return ivec3(half_(v.x), half_(v.y), half_(v.z)); }\n");
+    /* (GLSL 3.30 indexes samplers with constants only) */
+    sb(&b, "vec4 sampT(int s, vec2 c) { switch (s) { case 0: return texture(uT0, c); case 1: return texture(uT1, c); case 2: return texture(uT2, c);"
+           " case 3: return texture(uT3, c); case 4: return texture(uT4, c); case 5: return texture(uT5, c); case 6: return texture(uT6, c); default: return texture(uT7, c); } }\n"
+           "vec4 sampI(int i, vec2 c) { switch (i) { case 0: return texture(uI0, c); case 1: return texture(uI1, c); case 2: return texture(uI2, c); default: return texture(uI3, c); } }\n"
+           "vec4 fetchI(int i, ivec2 p) { switch (i) { case 0: return texelFetch(uI0, p, 0); case 1: return texelFetch(uI1, p, 0); case 2: return texelFetch(uI2, p, 0); default: return texelFetch(uI3, p, 0); } }\n");
+    sb(&b, "int ltwrap(int k, int n, int m) { if (m == 0) return clamp(k, 0, n - 1); if (m == 1) return k & (n - 1);\n"
+           "  int q = k & (2 * n - 1); return q < n ? q : 2 * n - 1 - q; }\n");
+    sb(&b, "ivec4 konstc(int sel) { const int v[8] = int[8](255, 223, 191, 159, 128, 96, 64, 32);\n"
+           "  if (sel < 8) return ivec4(v[sel]); if (sel >= 12 && sel <= 15) return uKonst[sel - 12]; if (sel < 16) return ivec4(0);\n"
+           "  return ivec4(uKonst[sel & 3][(sel - 16) >> 2]); }\n"
+           "int konsta(int sel) { const int v[8] = int[8](255, 223, 191, 159, 128, 96, 64, 32);\n"
+           "  if (sel < 8) return v[sel]; if (sel < 16) return 0; return uKonst[sel & 3][(sel - 16) >> 2]; }\n");
+    sb(&b, "ivec3 ccin(int sel, ivec4 R[4], ivec4 tex, ivec4 ras, ivec4 kc) {\n"
+           "  ivec4 v; if (sel < 8) v = R[sel >> 1]; else if (sel < 10) v = tex; else if (sel < 12) v = ras;\n"
+           "  else if (sel == 12) return ivec3(255); else if (sel == 13) return ivec3(128); else if (sel == 14) return kc.rgb; else return ivec3(0);\n"
+           "  return (sel & 1) != 0 ? ivec3(v.a) : v.rgb; }\n"
+           "int acin(int sel, ivec4 R[4], ivec4 tex, ivec4 ras, int ka) {\n"
+           "  if (sel < 4) return R[sel].a; if (sel == 4) return tex.a; if (sel == 5) return ras.a; if (sel == 6) return ka; return 0; }\n"
+           "bool acmp(int f, int a, int r) { if (f == 0) return false; if (f == 1) return a < r; if (f == 2) return a == r; if (f == 3) return a <= r;\n"
+           "  if (f == 4) return a > r; if (f == 5) return a != r; if (f == 6) return a >= r; return true; }\n");
+    sb(&b, "void main() {\n  ivec4 R[4] = ivec4[4](uReg[0], uReg[1], uReg[2], uReg[3]);\n"
+           "  ivec4 col0 = ivec4(vC0 * 255.0 + 0.5); ivec4 col1 = ivec4(vC1 * 255.0 + 0.5);\n  ivec2 tevcoord = ivec2(0);\n");
+    sb(&b, "  int nst = K(%d) & 255, ntexk = (K(%d) >> 8) & 15, nindw = K(%d), nind = nindw & %d, iref = K(%d);\n",
+       (int)UK_NST, (int)UK_NST, (int)UK_NIND, LT_COUNT_MASK, (int)UK_IREF);
+    sb(&b, "  ivec2 fx[8];\n"
+           "  for (int c = 0; c < 8; c++) { fx[c] = ivec2(0); if (c < ntexk) fx[c] = ivec2((vT[c].z != 0.0 ? vT[c].xy / vT[c].z : vT[c].xy) * vec2(uCScale[c])); }\n");
+    sb(&b, "  ivec3 iind[4];\n"
+           "  for (int i = 0; i < 4; i++) {\n"
+           "    iind[i] = ivec3(0); if (i >= nind || ntexk == 0) continue;\n"
+           "    int coord = (iref >> (6 * i + 3)) & 7; if (coord >= ntexk) coord = 0;\n"
+           "    int ss = i < 2 ? K(%d) >> (8 * i) : K(%d) >> (8 * (i - 2));\n"
+           "    int lt = (nindw >> (%d + %d * i)) & %d;\n"
+           "    ivec2 tc = ivec2(fx[coord].x >> (ss & 15), fx[coord].y >> ((ss >> 4) & 15)); ivec4 ti;\n"
+           "    if (lt != 0) {\n"
+           "      ivec2 P = ivec2(gl_FragCoord.xy); P.y = uLtS * %d - 1 - P.y;\n"
+           "      if (P.x %% uLtS == uLtS / 2 && P.y %% uLtS == uLtS / 2) { ivec2 n = uIndDim[i], k = tc >> 7; k = ivec2(ltwrap(k.x, n.x, (lt - 1) %% %d), ltwrap(k.y, n.y, (lt - 1) / %d));\n"
+           "        ti = ivec4(fetchI(i, k * uLtS + uLtS / 2) * 255.0 + 0.5); }\n"
+           "      else ti = ivec4(sampI(i, vec2(tc) / vec2(uIndDim[i] * 128)) * 255.0 + 0.5);\n"
+           "    } else ti = ivec4(sampI(i, vec2(tc) / vec2(uIndDim[i] * 128)) * 255.0 + 0.5);\n"
+           "    iind[i] = ivec3(ti.a, ti.b, ti.g);\n  }\n",
+       (int)UK_SS0, (int)UK_SS1, LT_KEY_SHIFT, LT_KEY_BITS, LT_KEY_MASK, EFB_H, LT_WRAP_MODES, LT_WRAP_MODES);
+    sb(&b, "  for (int s = 0; s < 16; s++) {\n    if (s >= nst) break;\n"
+           "    int c = K(%d + s), a = K(%d + s);\n", (int)UK_C, (int)UK_A);
+    sb(&b, "    int cd = c & 15, cc = (c >> 4) & 15, cb = (c >> 8) & 15, ca = (c >> 12) & 15;\n"
+           "    int cbias = (c >> 16) & 3, cop = (c >> 18) & 1, cclamp = (c >> 19) & 1, cscale = (c >> 20) & 3, cdst = (c >> 22) & 3;\n"
+           "    int ad = (a >> 4) & 7, ac = (a >> 7) & 7, ab = (a >> 10) & 7, aa = (a >> 13) & 7;\n"
+           "    int abias = (a >> 16) & 3, aop = (a >> 18) & 1, aclamp = (a >> 19) & 1, ascale = (a >> 20) & 3, adst = (a >> 22) & 3;\n"
+           "    int rsw = a & 3, tsw = (a >> 2) & 3;\n");
+    sb(&b, "    int r0 = K(%d + rsw * 2), r1 = K(%d + rsw * 2 + 1), t0 = K(%d + tsw * 2), t1 = K(%d + tsw * 2 + 1);\n"
+           "    ivec4 rs = ivec4(r0 & 3, (r0 >> 2) & 3, r1 & 3, (r1 >> 2) & 3), ts = ivec4(t0 & 3, (t0 >> 2) & 3, t1 & 3, (t1 >> 2) & 3);\n"
+           "    int kw = K(%d + s / 2) >> ((s & 1) != 0 ? 14 : 4);\n"
+           "    ivec4 kc = konstc(kw & 31); int ka = konsta((kw >> 5) & 31);\n"
+           "    ivec4 tex = ivec4(255); ivec4 ras = ivec4(0);\n"
+           "    int ind = K(%d + s), crd = KB(%d, s), texen = KB(%d, s), chan = KB(%d, s);\n",
+       (int)UK_KSEL, (int)UK_KSEL, (int)UK_KSEL, (int)UK_KSEL, (int)UK_KSEL, (int)UK_IND, (int)UK_COORD, (int)UK_TEXEN, (int)UK_CHAN);
+    sb(&b, "    if (ind != 0 && ntexk != 0) {\n"
+           "      int bt = ind & 3, fmt = (ind >> 2) & 3, bias = (ind >> 4) & 7, bs = (ind >> 7) & 3, mid = (ind >> 9) & 15;\n"
+           "      int wsw = (ind >> 13) & 7, wtw = (ind >> 16) & 7, addprev = (ind >> 20) & 1;\n"
+           "      ivec2 tr = ivec2(0);\n"
+           "      if (bt < nind && (mid != 0 || bs != 0)) {\n"
+           "        ivec3 cr = iind[bt] & (fmt == 0 ? 255 : fmt == 1 ? 31 : fmt == 2 ? 15 : 7);\n"
+           "        int badd = fmt == 0 ? -128 : 1;\n"
+           "        if ((bias & 1) != 0) cr.x += badd;\n        if ((bias & 2) != 0) cr.y += badd;\n        if ((bias & 4) != 0) cr.z += badd;\n"
+           "        int m = -1;\n"
+           "        if (mid >= 1 && mid <= 3) { m = mid - 1;\n"
+           "          tr = ivec2(uIndMtx[2 * m].x * cr.x + uIndMtx[2 * m].y * cr.y + uIndMtx[2 * m].z * cr.z,"
+           " uIndMtx[2 * m + 1].x * cr.x + uIndMtx[2 * m + 1].y * cr.y + uIndMtx[2 * m + 1].z * cr.z) >> 3; }\n"
+           "        else if (mid >= 5 && mid <= 7) { m = mid - 5; tr = (fx[crd] * cr.xx) >> 8; }\n"
+           "        else if (mid >= 9 && mid <= 11) { m = mid - 9; tr = (fx[crd] * cr.yy) >> 8; }\n"
+           "        if (m >= 0) { int sh = uIndMtx[2 * m].w; tr = sh >= 0 ? (tr >> sh) : (tr << (-sh)); }\n"
+           "      }\n"
+           "      ivec2 wc = fx[crd];\n"
+           "      if (wsw == 6) wc.x = 0; else if (wsw != 0) wc.x &= ((256 >> (wsw - 1)) << 7) - 1;\n"
+           "      if (wtw == 6) wc.y = 0; else if (wtw != 0) wc.y &= ((256 >> (wtw - 1)) << 7) - 1;\n"
+           "      tevcoord = addprev != 0 ? tevcoord + wc + tr : wc + tr;\n"
+           "      if (texen != 0) { ivec4 tv = ivec4(sampT(s, vec2(tevcoord) / vec2(uMapDim[s] * 128)) * 255.0 + 0.5); tex = ivec4(tv[ts.x], tv[ts.y], tv[ts.z], tv[ts.w]); }\n"
+           "    } else if (texen != 0) {\n"
+           "      if (crd < ntexk) tevcoord = fx[crd];\n"
+           "      vec3 t3 = vT[crd]; vec2 st = t3.z != 0.0 ? t3.xy / t3.z : t3.xy;\n"
+           "      ivec4 tv = ivec4(sampT(s, st) * 255.0 + 0.5); tex = ivec4(tv[ts.x], tv[ts.y], tv[ts.z], tv[ts.w]);\n"
+           "    }\n"
+           "    if (chan == 0) ras = ivec4(col0[rs.x], col0[rs.y], col0[rs.z], col0[rs.w]);\n"
+           "    else if (chan == 1) ras = ivec4(col1[rs.x], col1[rs.y], col1[rs.z], col1[rs.w]);\n");
+    sb(&b, "    ivec3 A = ccin(ca, R, tex, ras, kc), B = ccin(cb, R, tex, ras, kc), C = ccin(cc, R, tex, ras, kc), D = ccin(cd, R, tex, ras, kc);\n"
+           "    int aA = acin(aa, R, tex, ras, ka), aB = acin(ab, R, tex, ras, ka), aC = acin(ac, R, tex, ras, ka), aD = acin(ad, R, tex, ras, ka);\n"
+           "    if (cbias != 3) {\n"
+           "      ivec3 a3 = A & 255, b3 = B & 255, c3 = C & 255; ivec3 cc3 = c3 + (c3 >> 7);\n"
+           "      ivec3 v = cop != 0 ? D - ((a3 * (256 - cc3) + b3 * cc3) >> 8) : D + ((a3 * (256 - cc3) + b3 * cc3) >> 8);\n"
+           "      if (cbias == 1) v += 128; else if (cbias == 2) v -= 128;\n"
+           "      if (cscale == 1) v *= 2; else if (cscale == 2) v *= 4; else if (cscale == 3) v = half3(v);\n"
+           "      R[cdst].rgb = tclamp3(v, cclamp != 0);\n"
+           "    } else {\n"
+           "      ivec3 a3 = A & 255, b3 = B & 255, c3 = C & 255; bvec3 g;\n"
+           "      if (cscale == 0) g = bvec3(cop != 0 ? a3.r == b3.r : a3.r > b3.r);\n"
+           "      else if (cscale == 1) { int x = a3.r | (a3.g << 8), y = b3.r | (b3.g << 8); g = bvec3(cop != 0 ? x == y : x > y); }\n"
+           "      else if (cscale == 2) { int x = a3.r | (a3.g << 8) | (a3.b << 16), y = b3.r | (b3.g << 8) | (b3.b << 16); g = bvec3(cop != 0 ? x == y : x > y); }\n"
+           "      else g = cop != 0 ? equal(a3, b3) : greaterThan(a3, b3);\n"
+           "      R[cdst].rgb = tclamp3(D + ivec3(g) * c3, cclamp != 0);\n"
+           "    }\n"
+           "    if (abias != 3) {\n"
+           "      int a1 = aA & 255, b1 = aB & 255, c1 = aC & 255; int cc1 = c1 + (c1 >> 7);\n"
+           "      int v = aop != 0 ? aD - ((a1 * (256 - cc1) + b1 * cc1) >> 8) : aD + ((a1 * (256 - cc1) + b1 * cc1) >> 8);\n"
+           "      if (abias == 1) v += 128; else if (abias == 2) v -= 128;\n"
+           "      if (ascale == 1) v *= 2; else if (ascale == 2) v *= 4; else if (ascale == 3) v = half_(v);\n"
+           "      R[adst].a = tclamp(v, aclamp != 0);\n"
+           "    } else {\n"
+           "      ivec3 a3 = A & 255, b3 = B & 255; bool g;\n"
+           "      if (ascale == 0) g = aop != 0 ? a3.r == b3.r : a3.r > b3.r;\n"
+           "      else if (ascale == 1) { int x = a3.r | (a3.g << 8), y = b3.r | (b3.g << 8); g = aop != 0 ? x == y : x > y; }\n"
+           "      else if (ascale == 2) { int x = a3.r | (a3.g << 8) | (a3.b << 16), y = b3.r | (b3.g << 8) | (b3.b << 16); g = aop != 0 ? x == y : x > y; }\n"
+           "      else g = aop != 0 ? (aA & 255) == (aB & 255) : (aA & 255) > (aB & 255);\n"
+           "      R[adst].a = tclamp(aD + (g ? (aC & 255) : 0), aclamp != 0);\n"
+           "    }\n  }\n");
+    sb(&b, "  ivec4 o = clamp(R[0], ivec4(0), ivec4(255)); int a = o.a;\n"
+           "  int ac = K(%d), f0 = (ac >> 16) & 7, f1 = (ac >> 19) & 7, op = (ac >> 22) & 3;\n"
+           "  bool p0 = acmp(f0, a, uAref.x), p1 = acmp(f1, a, uAref.y);\n"
+           "  bool pass = op == 0 ? (p0 && p1) : op == 1 ? (p0 || p1) : op == 2 ? (p0 != p1) : (p0 == p1);\n"
+           "  if (!pass) discard;\n"
+           "  oColor = vec4(o) / 255.0;\n}\n", (int)UK_ACMP);
+    return b.s;
+}
+
 /* ---- shader precompile (first in the old line's CHANGELOG 201; ported 2026-12-02): every TEV configuration ever used is remembered in
    game/shaderkeys.bin (plus a shipped game/shaderkeys_base.bin, if there is one). At start-up the
    ones whose program isn't in shadercache.bin are compiled on a background thread with its own GL
@@ -368,30 +528,79 @@ static void shaderkey_record(const tevkey *k) {
     tevkey *rec = malloc(sizeof *k); if (!rec) return;
     *rec = *k; plat_file_append(sk_path, head, sizeof head, rec, sizeof *rec);
 }
+/* The precompiler's thread (its own GL context; it only hands back program binaries, through the
+   cache) runs for the whole session: first the uber shader, then whatever the game asked for since
+   (a configuration drawn for the first time: the game's own requests go first), then the known
+   configurations missing from the cache. RT_SYNC_SHADERS=1: the thread does only the known
+   configurations, and a new one's program is compiled where it is first drawn, while the frame
+   waits (to compare). */
+#define PC_IDLE_SLEEP_US 2000          /* the thread's nap while it has nothing to compile */
 typedef struct { tevkey *keys; uint64_t *ph; int n; void *ctx; } pc_job;
+typedef struct { uint64_t ph; tevkey key; } pcreq;
 static volatile int pc_done_n, pc_total_n;
+static pcreq *pc_req; static int pc_nreq, pc_capreq, pc_req_at;   /* the game's requests (under pc_lock): pc_req_at .. pc_nreq - 1 waiting */
+static volatile uint32_t pc_ready_gen;  /* bumped for every binary the thread adds to the cache */
+static int pc_async;                    /* 1: the thread is there to compile for the game */
+static uint64_t uber_ph;                /* the uber shader's place in the cache */
+static int uber_all = -1;               /* RT_UBER_ALL=1 (testing): every configuration drawn with the uber shader */
+static uint64_t prog_hash(const char *fs) { return fnv64(fs, fnv64(VS, 0xCBF29CE484222325ull)); }
+static GLuint pc_link(GLuint vs, const char *fs_src) {   /* a program on this thread's context, its binary retrievable; 0: failed */
+    GLuint fs = gl_compile(GL_FRAGMENT_SHADER, fs_src), pr = glCreateProgram();
+    p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
+    glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
+    GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
+    glDeleteShader(fs);
+    if (!ok) { char log[2048]; glGetProgramInfoLog(pr, sizeof log, NULL, log); rt_log("gl", "link failed: %s", log); glDeleteProgram(pr); return 0; }
+    return pr;
+}
+static void pc_made(uint64_t ph, GLuint vs, const char *src) {
+    GLuint pr = pc_link(vs, src);
+    if (pr) { pcache_put(ph, pr); glDeleteProgram(pr); }
+    glFinish();
+    __atomic_add_fetch(&pc_ready_gen, 1, __ATOMIC_RELEASE);
+}
 static void pc_worker(void *arg) {
     pc_job *j = arg;
-    if (!plat_gl_worker_bind(j->ctx)) { rt_log("gl", "shader precompile: no GL context on the worker thread"); return; }
-    uint64_t t0 = rt_now_ns(); int made = 0, skipped = 0;
+    if (!plat_gl_worker_bind(j->ctx)) { rt_log("gl", "shader precompile: no GL context on the worker thread"); __atomic_store_n(&pc_async, 0, __ATOMIC_RELEASE); return; }
+    uint64_t t0 = rt_now_ns(); int made = 0, skipped = 0, asked = 0, at = 0, logged = 0;
     GLuint vs = gl_compile(GL_VERTEX_SHADER, VS);
-    for (int i = 0; i < j->n; i++) {
-        if (pcache_has(j->ph[i])) { skipped++; __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED); continue; }   /* (the game needed it first) */
-        char *src = tev_fs_source(&j->keys[i]);
-        GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src), pr = glCreateProgram();
-        p_glProgramParameteri(pr, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, 1);
-        glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr);
-        GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok);
-        if (ok) { pcache_put(j->ph[i], pr); made++; }
-        glDeleteProgram(pr); glDeleteShader(fs); free(src);
-        __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED);
+    if (!pcache_has(uber_ph)) {
+        char *src = tev_uber_source(); uint64_t tu = rt_now_ns();
+        pc_made(uber_ph, vs, src); free(src);
+        rt_log("gl", "uber shader compiled in %.0f ms", (rt_now_ns() - tu) / 1e6);
+    } else __atomic_add_fetch(&pc_ready_gen, 1, __ATOMIC_RELEASE);
+    for (;;) {
+        pcreq r; int have = 0;
+        pc_lock(); if (pc_req_at < pc_nreq) { r = pc_req[pc_req_at++]; have = 1; if (pc_req_at == pc_nreq) pc_req_at = pc_nreq = 0; } pc_unlock();
+        if (!have && at < j->n) { r.key = j->keys[at]; r.ph = j->ph[at]; at++; have = 2; }
+        if (!have) {
+            if (!__atomic_load_n(&pc_async, __ATOMIC_ACQUIRE)) break;   /* (RT_SYNC_SHADERS: only the known ones) */
+            if (!logged && j->n) {
+                logged = 1;
+                rt_log("gl", "shader precompile: %d programs compiled in the background in %.1f s (%d already there: the same shader as another configuration, or the game needed it first), %d asked for by the game",
+                       made, (rt_now_ns() - t0) / 1e9, skipped, asked);
+            }
+            plat_thread_sleep_us(PC_IDLE_SLEEP_US); continue;
+        }
+        if (pcache_has(r.ph)) { if (have == 2) { skipped++; __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED); } else __atomic_add_fetch(&pc_ready_gen, 1, __ATOMIC_RELEASE); continue; }
+        char *src = tev_fs_source(&r.key);
+        pc_made(r.ph, vs, src); free(src);
+        if (have == 2) { made++; __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED); } else asked++;
     }
-    glDeleteShader(vs); glFinish();
-    rt_log("gl", "shader precompile: %d programs compiled in the background in %.1f s (%d already there: the same shader as another configuration, or the game needed it first)", made, (rt_now_ns() - t0) / 1e9, skipped);
+    glDeleteShader(vs);
+    rt_log("gl", "shader precompile: %d programs compiled in the background in %.1f s (%d already there)", made, (rt_now_ns() - t0) / 1e9, skipped);
     free(j->keys); free(j->ph); free(j);
+}
+static void pc_ask(uint64_t ph, const tevkey *k) {      /* (render thread) compile this one next */
+    pc_lock();
+    if (pc_nreq == pc_capreq) { pc_capreq = pc_capreq ? pc_capreq * 2 : 64; pc_req = realloc(pc_req, sizeof *pc_req * (size_t)pc_capreq); }
+    pc_req[pc_nreq].ph = ph; pc_req[pc_nreq].key = *k; pc_nreq++;
+    pc_unlock();
 }
 static void shader_precompile_start(void) {
     if (!pcache_state) pcache_load();
+    if (uber_all < 0) uber_all = rt_env_on("RT_UBER_ALL");
+    { char *u = tev_uber_source(); uber_ph = prog_hash(u); free(u); }
     if (pcache_state <= 0) { sk_state = -1; return; }
     snprintf(sk_path, sizeof sk_path, "%s/shaderkeys.bin", g_root);
     sk_state = 1;
@@ -408,7 +617,7 @@ static void shader_precompile_start(void) {
             if (!fresh) continue;
             known++;
             char *src = tev_fs_source(&ks[i]);
-            uint64_t ph = fnv64(src, fnv64(VS, 0xCBF29CE484222325ull)); free(src);
+            uint64_t ph = prog_hash(src); free(src);
             if (pcache_has(ph)) { cached++; continue; }
             j->keys[j->n] = ks[i]; j->ph[j->n] = ph; j->n++;
         }
@@ -419,13 +628,21 @@ static void shader_precompile_start(void) {
     }
     free(k1); free(k2);
     rt_log("gl", "shader precompile: %d known TEV configurations (%d of them shipped), %d already in shadercache.bin, %d to compile", known, n2, cached, j->n);
-    if (!j->n || rt_env_on("RT_NOPRECOMPILE")) { free(j->keys); free(j->ph); free(j); return; }
+    if (rt_env_on("RT_NOPRECOMPILE")) j->n = 0;
+    int sync = rt_env_on("RT_SYNC_SHADERS");
+    if (sync) rt_log("gl", "RT_SYNC_SHADERS: a new configuration's program is compiled where it is first drawn");
+    if (!j->n && sync) { free(j->keys); free(j->ph); free(j); return; }
     j->ctx = plat_gl_worker_create();
     if (!j->ctx) { rt_log("gl", "shader precompile: couldn't make a second GL context - compiled when first needed, as before"); free(j->keys); free(j->ph); free(j); return; }
-    pc_total_n = j->n;
+    pc_total_n = j->n; pc_async = !sync;
     plat_thread_start(pc_worker, j);
 }
 
+static void program_locations(glprog *g, GLuint pr) {
+    g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
+    g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
+    g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
+}
 static glprog *program_make(const tevkey *k, const char *src, uint64_t ph) {
     GLuint pr = pcache_state > 0 ? pcache_get(ph) : 0;
     if (!pr) {
@@ -443,9 +660,7 @@ static glprog *program_make(const tevkey *k, const char *src, uint64_t ph) {
     glprog *g = calloc(1, sizeof *g);
     g->src = ph; g->prog = pr;
     glUseProgram(pr); gl_bound_prog = pr;
-    g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
-    g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
-    g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
+    program_locations(g, pr);
     int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
     for (int i = 0; i < nind; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
     for (int s = 0; s < nst; s++) if (k->texen[s]) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
@@ -459,12 +674,73 @@ static uint32_t program_slot(const tevkey *k) {       /* where the configuration
     for (h %= NPROG; progs[h].prog && memcmp(&progs[h].key, k, sizeof *k); h = (h + 1) % NPROG) {}
     return h;
 }
+static glprog *program_by_src(uint64_t ph) { for (int i = 0; i < nprogobj; i++) if (progobj[i]->src == ph) return progobj[i]; return NULL; }
 static glprog *program_add(uint32_t slot, const tevkey *k, const char *src, uint64_t ph) {
-    glprog *g = NULL;
-    for (int i = 0; i < nprogobj && !g; i++) if (progobj[i]->src == ph) g = progobj[i];
+    glprog *g = program_by_src(ph);
     if (!g) g = program_make(k, src, ph);
     progs[slot].key = *k; progs[slot].prog = g; nprogs++;
     return g;
+}
+
+/* The uber shader (made once: from the cache, or compiled by the precompiler's thread) and the
+   configurations drawn with it until their own program is in the cache: each has a glprog of its
+   own (so batches tell them apart) that points at the uber one (whose GL program and uniform
+   values it uses) and holds its key as uKey's values. */
+static int gl_cur_ok;                  /* (the batching's: the current draw state is up to date) */
+static glprog *uber_prog;
+static glprog **pend; static int npend, cappend;
+static uint32_t pend_seen;             /* pc_ready_gen when the pending ones were last looked at */
+static const glprog *uber_key_in;      /* whose key the uber program's uKey holds */
+static glprog *uber_get(void) {
+    if (uber_prog || pcache_state <= 0) return uber_prog;
+    GLuint pr = 0;
+    if (pc_async && pcache_has(uber_ph)) pr = pcache_get(uber_ph);
+    if (!pr && uber_all > 0) {                                  /* (testing: no waiting for the thread) */
+        static GLuint vs; if (!vs) vs = gl_compile(GL_VERTEX_SHADER, VS);
+        char *src = tev_uber_source(); GLuint fs = gl_compile(GL_FRAGMENT_SHADER, src); free(src);
+        pr = glCreateProgram(); glAttachShader(pr, vs); glAttachShader(pr, fs); glLinkProgram(pr); glDeleteShader(fs);
+        GLint ok = 0; glGetProgramiv(pr, GL_LINK_STATUS, &ok); if (!ok) { glDeleteProgram(pr); pr = 0; }
+    }
+    if (!pr) return NULL;
+    glprog *g = calloc(1, sizeof *g);
+    g->src = uber_ph; g->prog = pr; g->ukey = calloc(UBER_KEY_INTS, sizeof(GLint));
+    glUseProgram(pr); gl_bound_prog = pr;
+    program_locations(g, pr);
+    g->u_key = glGetUniformLocation(pr, "uKey");
+    for (int s = 0; s < 8; s++) { char nm[8]; snprintf(nm, sizeof nm, "uT%d", s); glUniform1i(glGetUniformLocation(pr, nm), s); }
+    for (int i = 0; i < 4; i++) { char nm[8]; snprintf(nm, sizeof nm, "uI%d", i); glUniform1i(glGetUniformLocation(pr, nm), 8 + i); }
+    uber_prog = g;
+    rt_log("gl", "uber shader ready: configurations without a program yet are drawn with it");
+    return g;
+}
+static glprog *pend_make(uint32_t slot, const tevkey *k, uint64_t ph, glprog *u) {
+    glprog *g = calloc(1, sizeof *g);
+    *g = *u; g->shared = u; g->src = ph; g->slot = slot; g->ucache_ok = 0;
+    g->ukey = calloc(UBER_KEY_INTS, sizeof(GLint)); memcpy(g->ukey, k, sizeof *k);
+    progs[slot].key = *k; progs[slot].prog = g; nprogs++;
+    if (npend == cappend) { cappend = cappend ? cappend * 2 : 64; pend = realloc(pend, sizeof *pend * (size_t)cappend); }
+    pend[npend++] = g;
+    return g;
+}
+/* the pending configurations whose program the thread has made since: their own program from now on
+   (the glprog drawn with until now stays: queued batches may still point at it) */
+static void pend_update(void) {
+    uint32_t gen = __atomic_load_n(&pc_ready_gen, __ATOMIC_ACQUIRE);
+    if (gen == pend_seen || uber_all > 0) return;
+    pend_seen = gen;
+    for (int i = 0; i < npend; i++) {
+        glprog *p = pend[i];
+        if (!program_by_src(p->src) && !pcache_has(p->src)) continue;
+        uint64_t t0 = rt_now_ns();
+        tevkey k = progs[p->slot].key;
+        char *src = tev_fs_source(&k);
+        glprog *g = program_by_src(p->src); if (!g) g = program_make(&k, src, p->src);
+        free(src);
+        progs[p->slot].prog = g;
+        pend[i--] = pend[--npend];
+        gl_cur_ok = 0;                                          /* (the current state may hold it) */
+        g_compile_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_SHADER, t0, "its own program, made in the background");
+    }
 }
 static glprog *gl_program(const tevkey *k) {
     uint32_t slot = program_slot(k);
@@ -474,7 +750,19 @@ static glprog *gl_program(const tevkey *k) {
     uint64_t t0 = rt_now_ns();
     if (!pcache_state) pcache_load();
     char *src = tev_fs_source(k);
-    glprog *g = program_add(slot, k, src, fnv64(src, fnv64(VS, 0xCBF29CE484222325ull)));
+    uint64_t ph = prog_hash(src);
+    glprog *g = NULL;
+    if ((pc_async || uber_all > 0) && (uber_all > 0 || (!program_by_src(ph) && !pcache_has(ph)))) {   /* not made yet: drawn with the uber shader meanwhile */
+        glprog *u = uber_get();
+        if (u) {
+            g = pend_make(slot, k, ph, u);
+            if (uber_all <= 0) pc_ask(ph, k);
+            free(src);
+            g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_SHADER, t0, "a new TEV configuration: drawn with the uber shader while its program compiles");
+            return g;
+        }
+    }
+    g = program_add(slot, k, src, ph);
     free(src);
     g_compile_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_SHADER, t0, "a TEV program used for the first time");
     return g;
@@ -484,7 +772,10 @@ static glprog *gl_program(const tevkey *k) {
    each was loaded from the cache when a frame first drew with it - a scene's first frame needs ten
    or twenty new ones at once. One whose binary isn't in the cache yet (the precompiler is at it) is
    left for later. 1: there may be more to do. */
+static int tile_spare_make(void);
 int gx_render_warm_up(void) {
+    if (tile_spare_make()) return 1;
+    { static int uber_tried; if (!uber_tried && pc_async && pcache_has(uber_ph)) { uber_tried = 1; uber_get(); return 1; } }   /* (ready before a frame needs it) */
     if (!warm_key) return 0;
     if (warm_at == nwarm) {                                   /* through the list: again once the precompiler has added some */
         if (!warm_left) { rt_log("gl", "shaders loaded ahead: %d programs for %d configurations", nprogobj, nprogs); free(warm_key); warm_key = NULL; return 0; }
@@ -986,9 +1277,10 @@ static void run_pdraws(void) {
 static void gl_uniform1iv(GLint loc, GLsizei n, const GLint *v) { (void)n; glUniform1i(loc, v[0]); }   /* (one int: lts) */
 static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
     const glstate *st = &q->st;
-    glprog *pg = st->pg;
+    glprog *own = st->pg, *pg = own->shared ? own->shared : own;   /* (drawn with the uber shader: its program and uniform values) */
     gl_apply_raster(st);
     if (gl_bound_prog != pg->prog) { glUseProgram(pg->prog); gl_bound_prog = pg->prog; }
+    if (own->shared && uber_key_in != own) { glUniform4iv(pg->u_key, UBER_KEY_VECS, own->ukey); uber_key_in = own; }
     const gluni *u = &st->u, *c = &pg->ucache; int ok = pg->ucache_ok;
 #define UPD(field, loc, fn, n) if (loc >= 0 && (!ok || memcmp(u->field, c->field, sizeof u->field))) fn(loc, n, u->field)
     UPD(regs, pg->u_reg, glUniform4iv, 4);
@@ -1084,6 +1376,7 @@ static void gl_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     /* state: rebuilt only when a register changed since the last draw */
     static uint32_t hd_seen;
     if (hd_seen != g_hd_ready) { hd_seen = g_hd_ready; gl_cur_ok = 0; }
+    if (npend) pend_update();                               /* (programs made in the background since) */
     static uint32_t cur_seq, bst_seq;                   /* gl_cur rebuilds; the one the batch was started from */
     if (gl_cur_gen != g_gx_state_gen || !gl_cur_ok) {
         gl_cur_ok = gl_build_state(&gl_cur);
@@ -1347,7 +1640,7 @@ static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int 
  * texture_filter drops it until the next copy. 0 = copies at the game's size (the old picture). */
 #define TILE_HD_MAX_SIZE 4096         /* largest side of a texture at the internal resolution (64 MB in RGBA8) */
 static int gl_tile_hd = 1;            /* settings.ini animated_tiles_hd */
-typedef struct { GLuint tex; uint64_t ver, pver; int for_scale, scale, nearest, mips, mipdirty; } gltexhi;
+typedef struct { GLuint tex; uint64_t ver, pver; int for_scale, scale, nearest, mips, mipdirty; uint32_t aw, ah; } gltexhi;   /* (aw x ah: tex's storage) */
 static gltexhi gltexhis[TEXCACHE];    /* (per texcache slot; ver / pver = the texture version and band version it was made from, ver 0 = none) */
 /* the internal-resolution texture of texcache slot i, if there is a current one (and its mipmaps
    brought up to date), else 0 */
@@ -1365,18 +1658,57 @@ static GLuint tile_hires(int i) {
     }
     return h->tex;
 }
+/* The first texture to get one (a course's tileset, TILE_HD_SPARE_SIDE a side) had its 2048x2048
+   texture made in the middle of a frame: allocating it cost that frame 5 ms here and up to 84 ms
+   on an integrated GPU. One of that size is made ahead, while the render thread has nothing to
+   do (gx_render_warm_up), and cleared so the driver gives it its memory then; a texture of that
+   size then takes it. A slot's texture keeps its storage when it is remade at the same size (the
+   next course's tileset). */
+#define TILE_HD_SPARE_SIDE 1024
+static GLuint tile_spare; static uint32_t tile_spare_side;   /* (side: at the internal resolution; 0 = not made) */
+static int tile_hd_scale(uint32_t w, uint32_t h) {          /* the scale slot textures of w x h are kept at, 1 = none */
+    int H = gl_scale; while (H > 1 && (w * H > TILE_HD_MAX_SIZE || h * H > TILE_HD_MAX_SIZE)) H--;
+    return H;
+}
+static int tile_spare_make(void) {                         /* 1 = made it now */
+    if (tile_spare || !gl_tile_hd || gl_scale <= 1) return 0;
+    int H = tile_hd_scale(TILE_HD_SPARE_SIDE, TILE_HD_SPARE_SIDE);
+    if (H <= 1) return 0;
+    uint32_t side = TILE_HD_SPARE_SIDE * (uint32_t)H;
+    while (glGetError()) {}
+    glGenTextures(1, &tile_spare);
+    gl_unit(15); glBindTexture(GL_TEXTURE_2D, tile_spare); bound_tex[15] = tile_spare;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)side, (GLsizei)side, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    if (glGetError()) { glDeleteTextures(1, &tile_spare); bound_tex[15] = 0; tile_spare = 0; tile_spare_side = 0; return 0; }
+    static GLuint fbo; if (!fbo) glGenFramebuffers(1, &fbo);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tile_spare, 0);
+    glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
+    glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT);
+    glEnable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+    gls.valid = 0;
+    tile_spare_side = side;
+    return 1;
+}
 /* make (or remake) slot i's internal-resolution texture from its 1x GL texture g; 0 = can't */
 static int tile_hires_make(int i, GLuint g) {
     gltexhi *h = &gltexhis[i]; texent *t = &texcache[i];
-    int H = gl_scale; while (H > 1 && (t->w * H > TILE_HD_MAX_SIZE || t->h * H > TILE_HD_MAX_SIZE)) H--;
+    int H = tile_hd_scale(t->w, t->h);
     if (H <= 1) return 0;
     gl_flush();
     while (glGetError()) {}
+    uint32_t aw = t->w * (uint32_t)H, ah = t->h * (uint32_t)H;
+    if (!h->tex && tile_spare && tile_spare_side == aw && tile_spare_side == ah) { h->tex = tile_spare; h->aw = aw; h->ah = ah; tile_spare = 0; }
     if (!h->tex) glGenTextures(1, &h->tex);
     gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)(t->w * H), (GLsizei)(t->h * H), 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+    if (h->aw != aw || h->ah != ah) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)aw, (GLsizei)ah, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+        h->aw = aw; h->ah = ah;
+    }
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-    if (glGetError()) { h->ver = 0; static int logged; if (logged++ < 4) rt_log("gl", "no room for %08X at %dx: its EFB copies stay at 1x", t->addr, H); return 0; }
+    if (glGetError()) { h->ver = 0; h->aw = h->ah = 0; static int logged; if (logged++ < 4) rt_log("gl", "no room for %08X at %dx: its EFB copies stay at 1x", t->addr, H); return 0; }
     static GLuint rfbo, dfbo; if (!rfbo) { glGenFramebuffers(1, &rfbo); glGenFramebuffers(1, &dfbo); }
     glBindFramebuffer(GL_READ_FRAMEBUFFER, rfbo); glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g, 0);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dfbo); glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, h->tex, 0);
@@ -1691,6 +2023,23 @@ static void gl_pause_repaint(void) {
     }
     plat_gl_present_end();                              /* (now: not a frame of the game's - no swap_waits, no frame counted) */
 }
+/* RT_GL_DUMP=<folder> (testing): every RT_DUMP_EVERY-th frame shown (60; from RT_DUMP_FROM on) as
+   the EFB holds it at the internal resolution, frame_NNNNN.ppm - before / after pictures of the GPU's
+   own path (the read-back frames have the Linux tests' dumps) */
+static void gl_dump_frame(int sx, int sy, int w, int h) {
+    static int init, every, from, n; static const char *dir; static uint32_t *px; static size_t cap;
+    if (!init) { init = 1; dir = getenv("RT_GL_DUMP"); const char *e = getenv("RT_DUMP_EVERY"), *f = getenv("RT_DUMP_FROM"); every = e ? atoi(e) : 60; from = f ? atoi(f) : 0; }
+    n++;
+    if (!dir || every <= 0 || n % every || n < from) return;
+    int S = gl_scale, W = w * S, H = h * S;
+    if ((size_t)W * H > cap) { cap = (size_t)W * H; px = realloc(px, cap * 4); }
+    glReadPixels(sx * S, (EFB_H - (sy + h)) * S, W, H, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+    char p[1200]; snprintf(p, sizeof p, "%s/frame_%05d.ppm", dir, n);
+    FILE *f = fopen(p, "wb"); if (!f) return;
+    fprintf(f, "P6\n%d %d\n255\n", W, H);
+    for (int y = H - 1; y >= 0; y--) for (int x = 0; x < W; x++) { uint32_t c = px[(size_t)y * W + x]; fputc(c >> 16 & 255, f); fputc(c >> 8 & 255, f); fputc(c & 255, f); }
+    fclose(f);
+}
 static int gl_present(int sx, int sy, int w, int h) {
     int px, py, pw, ph, cw, ch;
     if (!plat_gl_present_begin(&px, &py, &pw, &ph, &cw, &ch)) return 0;
@@ -1700,6 +2049,7 @@ static int gl_present(int sx, int sy, int w, int h) {
         glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
         if (pw != cw || ph != ch) { glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT); }   /* bars */
         glBlitFramebuffer(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, (sx + w) * gl_scale, (EFB_H - sy) * gl_scale, px, py, px + pw, py + ph, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        gl_dump_frame(sx, sy, w, h);
         if (LDS_PAUSE(pause_grab)) gl_pause_grab(sx, sy, w, h, 1);    /* (the Options menu opens: this picture stays up under it) */
         ui_begin(px, py, pw, ph, cw, ch); menu_draw(); ui_end();     /* in-game menus on top */
         glEnable(GL_SCISSOR_TEST);
@@ -1707,6 +2057,7 @@ static int gl_present(int sx, int sy, int w, int h) {
         gls.valid = 0;
     }
     gpu_frame_end();
+    if (!g_gxt_on) tile_spare_make();                              /* (no render thread to make it in its idle time) */
     if (g_gxt_on) swap_waits = 1; else plat_gl_present_end();   /* (gx_render_swap) */
     return 1;
 }
