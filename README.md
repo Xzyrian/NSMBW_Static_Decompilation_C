@@ -19,7 +19,7 @@ I am aiming to implement a "modloader" for a set of expanded features, including
 
 - online multiplayer
 - 4+ player compatibility
-- extra players characters
+- extra player characters
 - new power-ups
 - level packs
 - level editor
