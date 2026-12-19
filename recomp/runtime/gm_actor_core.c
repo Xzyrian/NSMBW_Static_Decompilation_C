@@ -175,8 +175,6 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define D_80355EF8                     0x80355EF8u /* (bss, by use) */
 #define D_80355FA8                     0x80355FA8u /* (bss, by use) */
 #define D_80355FB8                     0x80355FB8u /* (bss, by use) */
-#define D_80370004                     0x80370004u /* (bss, by use) */
-#define D_80370008                     0x80370008u /* (bss, by use) */
 #define D_803741D0                     0x803741D0u /* (bss, by use) */
 #define D_80427930                     0x80427930u /* (data, by use) */
 #define D_80427934                     0x80427934u /* (data, by use) */
@@ -9211,9 +9209,9 @@ static void dcyuukan_setCyuukanData(GM_CTX) {
     STFS(R(31) + 16, 0);
     { uint32_t ea_ = DSCSTAGE_C_MCOLLECTIONCOIN; R(0) = gm_u32(ea_); R(5) = ea_; }
     gm_set_u32(R(31) + 32, R(0));
-    R(0) = gm_u32(D_80370004);
+    R(0) = gm_u32(R(5) + 4); /* mCollectionCoin[1] */
     gm_set_u32(R(31) + 36, R(0));
-    R(0) = gm_u32(D_80370008);
+    R(0) = gm_u32(R(5) + 8); /* mCollectionCoin[2] */
     gm_set_u32(R(31) + 40, R(0));
 }
 
