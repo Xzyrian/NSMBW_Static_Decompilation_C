@@ -94,6 +94,7 @@ static inline int rt_env_on(const char *name) { const char *e = getenv(name); re
 void rt_setting_set(const char *key, int val);          /* change + save */
 void plat_set_fullscreen(int on); int plat_get_fullscreen(void);
 void plat_set_window(int w, int h, int fixed);          /* client size, fixed (non-resizable) */
+void plat_auto_window(int *w, int *h);                 /* the "Auto" window size (window_width = 0) */
 void gx_set_render_scale(int s);                        /* internal resolution, live */
 /* the port's screens over the game (rt_menu.c) */
 uint32_t menu_filter_buttons(uint32_t b);               /* raw remote/keyboard buttons -> what the game sees */
