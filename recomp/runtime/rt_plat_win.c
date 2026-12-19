@@ -55,6 +55,22 @@ void plat_set_window(int w, int h, int fixed) {
     RECT r = {0, 0, w, h}; AdjustWindowRect(&r, st, FALSE);
     SetWindowPos(hwnd, NULL, 0, 0, r.right - r.left, r.bottom - r.top, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 }
+/* "Auto" (window_width / window_height = 0), at startup and in the Options menu alike: one size down
+   from the largest of the Options menu's sizes whose window (with its frame) fits the work area, so
+   it doesn't fill the screen; the smallest if none fits. The player can pick another in Options. */
+void plat_auto_window(int *w, int *h) {
+    static const int s43[5][2] = {{1920, 1440}, {1600, 1200}, {1280, 960}, {960, 720}, {640, 480}};
+    static const int s169[5][2] = {{2560, 1440}, {1920, 1080}, {1600, 900}, {1280, 720}, {854, 480}};
+    const int (*sizes)[2] = rt_widescreen() ? s169 : s43;
+    RECT wa; SystemParametersInfoA(SPI_GETWORKAREA, 0, &wa, 0);
+    if (hwnd) { MONITORINFO mi; mi.cbSize = sizeof mi;                 /* (the window's monitor, once there is one) */
+                if (GetMonitorInfoA(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mi)) wa = mi.rcWork; }
+    int i = 0;
+    for (; i < 4; i++) { RECT t = {0, 0, sizes[i][0], sizes[i][1]}; AdjustWindowRect(&t, window_style(), FALSE);
+                         if (t.right - t.left <= wa.right - wa.left && t.bottom - t.top <= wa.bottom - wa.top) break; }
+    if (i < 4) i++;                                                       /* one size down */
+    *w = sizes[i][0]; *h = sizes[i][1];
+}
 /* where the 4:3 (or 16:9) picture goes inside the client area: the largest that fits, black bars
    around it if the shapes differ */
 static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
@@ -584,12 +600,11 @@ void plat_init(void) {
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hIcon = LoadIconA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(1));   /* nsmbw.rc (game/icon.png) */
     RegisterClassA(&wc);
-    /* window size: settings window_width x window_height; 0 = Auto: 1280x720 (960x720 in 4:3), the
-       size the Options menu's "Auto" gives too (rt_menu.c apply_live). Startup used to pick the largest
-       size that fit the screen instead, so with the default settings the window opened bigger and then
-       shrank once the Options menu was opened and closed (issue #5). */
+    /* window size: settings window_width x window_height; 0 = Auto (plat_auto_window, as the Options
+       menu's Auto: before, the menu's Auto was a fixed 1280x720 and the window shrank once the menu
+       was opened and closed, issue #5) */
     int ww = rt_setting("window_width", 0), wh = rt_setting("window_height", 0);
-    if (ww <= 0 || wh <= 0) { ww = rt_widescreen() ? 1280 : 960; wh = 720; }
+    if (ww <= 0 || wh <= 0) plat_auto_window(&ww, &wh);
     RECT r = {0, 0, ww, wh};
     AdjustWindowRect(&r, window_style(), FALSE);
     hwnd = CreateWindowA("nsmbw_native", "New Super Mario Bros. Wii - native recompilation", window_style() | (plat_hidden() ? 0 : WS_VISIBLE) | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,

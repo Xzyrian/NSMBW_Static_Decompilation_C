@@ -181,7 +181,7 @@ void rt_dump_trace(void) {
 /* ------------------------------------------------------------------ settings (game/settings.ini) */
 static const struct { const char *key; int def; const char *help; } setting_defs[] = {
     {"render_scale", 2, "internal resolution: 1 = original 640x528, 2 = 2x, 3 = 3x, 4 = 4x"},
-    {"window_width", 0, "window size in pixels (0 = Auto: 1280x720, or 960x720 in 4:3)"},
+    {"window_width", 0, "window size in pixels (0 = Auto: one size down from the largest that fits the screen)"},
     {"window_height", 0, "(see window_width)"},
     {"fixed_window_size", 1, "1 = the window can't be resized"},
     {"fullscreen", 0, "1 = fullscreen (borderless, the size of the monitor; F11 or Alt+Enter toggles, Esc leaves it)"},
