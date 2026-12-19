@@ -10,8 +10,7 @@
  *
  * The state machines' states come from the StateID names the static inits register (the class
  * names are those names; the ones without states are named from their profiles). Not here: the
- * StateID template copies (gm_state_ids.c) and the four GAME_SETUP functions the menu flow of the
- * time (rt_gamesetup.c) overrode - recompiled since feature/stock. No upstream source: named by the
+ * StateID template copies (gm_state_ids.c). No upstream source: named by the
  * profiles, the vtables, the StateID names and by use (a name whose comment starts "probably" is
  * a reading of its calls and fields, not of every branch).
  *
@@ -2459,6 +2458,93 @@ static void gs_initializeState_FileSelect(GM_CTX) {
     BL(0x80918774u, hle_fn_8019BA20);
 }
 
+/* ---- the addresses the functions below use (names from the symbols; constants by value) */
+#define D_809A1588                  0x809A1588u /* (data, by use) */
+#define D_809A15C8                  0x809A15C8u /* (data, by use) */
+#define D_809A1608                  0x809A1608u /* (data, by use) */
+
+/* 0x80918790: dScGameSetup_c::executeState_FileSelect (its StateID's, sinit) */
+static void gs_executeState_FileSelect(GM_CTX) {
+    I2_FN(0x80918790u);
+    NV_R(31, R(3));
+    BL(0x809187B0u, hle_fn_2_1AACB0);
+    R(3) = gm_u32(R(31) + 232);
+    R(0) = gm_u8(R(3) + 731);
+    if (CMPS(R(0), 0) == 0) {
+        return;
+    } else {
+        R(0) = gm_u8(R(3) + 732);
+        if (CMPS(R(0), 0) == 0) {
+            R(5) = gm_u32(R(3) + 676);
+            R(4) = 0;
+            R(3) = gm_u32(R(31) + 208);
+            R(0) = 1;
+            NV_R(29, (uint32_t)(int8_t)R(5));
+            gm_set_u32(R(3) + 620, R(4));
+            cr_cmp_s(ctx, 0, (int32_t)R(29), 2);
+            gm_set_u8(R(31) + 264, R(0));
+            if (CR_BIT(ctx, 1)) {
+                R(3) = 0x80350000u;
+                R(0) = 5;
+                { uint32_t ea_ = R(3) + 20112; st32(base, ea_, R(0)); R(3) = ea_; }
+                gm_set_u32(R(3) + 4, R(0));
+                gm_set_u32(R(3) + 12, R(0));
+                gm_set_u32(R(3) + 8, R(0));
+                BL(0x8091887Cu, hle_fn_80060EF0);
+                R(5) = 0x80430000u;
+                R(0) = gm_u32(DINFO_C_MGAMEFLAG);
+                R(4) = R(0) | 0x10u;
+                gm_set_u32(DINFO_C_MGAMEFLAG, R(4));
+                R(3) = gm_u32(R(31) + 232);
+                R(0) = gm_u32(R(3) + 676);
+                if (CMPS(R(0), 3) != 0) {
+                    R(0) = R(4) & 0xFFFFFFDFu;
+                    R(0) = R(0) | 0x40u;
+                    gm_set_u32(R(5) - 24704, R(0));
+                } else {
+                    R(0) = R(4) | 0x20u;
+                    R(0) = R(0) & 0xFFFFFFBFu;
+                    gm_set_u32(R(5) - 24704, R(0));
+                }
+            } else {
+                R(4) = 0x80430000u;
+                R(0) = gm_u32(DINFO_C_MGAMEFLAG);
+                NV_R(30, gm_u32(SAVE_MNG_P));
+                R(0) = R(0) & 0xFFFFFF8Fu;
+                gm_set_u32(DINFO_C_MGAMEFLAG, R(0));
+                R(3) = gm_u32(R(31) + 232);
+                R(0) = gm_u8(R(3) + 733);
+                if (CMPS(R(0), 0) != 0) {
+                    R(3) = R(30);
+                    R(4) = R(29) & 0xFFu;
+                    BL(0x80918850u, hle_fn_800E1940);
+                }
+                R(3) = R(30);
+                R(4) = R(29);
+                BL(0x8091885Cu, hle_fn_800E1840);
+            }
+            R(12) = gm_u32(R(31) + 116);
+            R(3) = R(31) + 116;
+            R(12) = gm_u32(R(12) + 24);
+            R(4) = D_809A1588;
+            ctx->ctr = R(12);
+            { ctx->lr = 0x809188D4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        } else {
+            R(3) = 0;
+            R(4) = 0;
+            BL(0x809187D8u, hle_startTitle__17dScRestartCrsin_cFUcb);
+            R(12) = gm_u32(R(31) + 116);
+            R(3) = R(31) + 116;
+            R(12) = gm_u32(R(12) + 24);
+            R(4) = GS_SID_NEXTSCENEWAIT;
+            ctx->ctr = R(12);
+            { ctx->lr = 0x809187F4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
+    }
+}
+
 /* 0x809188F0: dScGameSetup_c::finalizeState_FileSelect (its StateID's, sinit) */
 static void gs_finalizeState_FileSelect(GM_CTX) {
     R(6) = 0x80350000u;
@@ -2485,6 +2571,32 @@ static void gs_initializeState_FadeOut(GM_CTX) {
     BL(0x80918948u, hle_startFadeOut__8dFader_cFUs);
 }
 
+/* 0x80918960: dScGameSetup_c::executeState_FadeOut (its StateID's, sinit) */
+static void gs_executeState_FadeOut(GM_CTX) {
+    I2_FN(0x80918960u);
+    R(4) = 0x80430000u;
+    NV_R(31, R(3));
+    R(3) = gm_u32(FADER_P);
+    R(12) = gm_u32(R(3));
+    R(12) = gm_u32(R(12) + 16);
+    ctx->ctr = R(12);
+    { ctx->lr = 0x8091898Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
+    R(0) = cntlzw(R(3));
+    R(0) = rotl32(R(0), 27) & 0x7FFFFFFu;
+    CR0(ctx, R(0));
+    if (CR_BIT(ctx, 2)) {
+        return;
+    } else {
+        R(12) = gm_u32(R(31) + 116);
+        R(3) = R(31) + 116;
+        R(12) = gm_u32(R(12) + 24);
+        R(4) = D_809A15C8;
+        ctx->ctr = R(12);
+        { ctx->lr = 0x809189B4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        return;
+    }
+}
+
 /* 0x809189D0: dScGameSetup_c::finalizeState_FadeOut (its StateID's, sinit) */
 static void gs_finalizeState_FadeOut(GM_CTX) {
     R(4) = gm_u32(R(3) + 232);
@@ -2506,6 +2618,44 @@ static void gs_initializeState_FadeIn(GM_CTX) {
     BL(0x80918A14u, hle_setFader__8dFader_cFQ28dFader_c12fader_type_e);
     R(3) = 30;
     BL(0x80918A1Cu, hle_startFadeIn__8dFader_cFUs);
+}
+
+/* 0x80918A30: dScGameSetup_c::executeState_FadeIn (its StateID's, sinit) */
+static void gs_executeState_FadeIn(GM_CTX) {
+    I2_FN(0x80918A30u);
+    R(4) = 0x80430000u;
+    NV_R(31, R(3));
+    R(3) = gm_u32(FADER_P);
+    R(12) = gm_u32(R(3));
+    R(12) = gm_u32(R(12) + 16);
+    ctx->ctr = R(12);
+    { ctx->lr = 0x80918A5Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
+    R(0) = R(3) - 1;
+    R(0) = cntlzw(R(0));
+    R(0) = rotl32(R(0), 27) & 0x7FFFFFFu;
+    CR0(ctx, R(0));
+    if (CR_BIT(ctx, 2)) {
+        return;
+    } else {
+        R(0) = gm_u8(R(31) + 264);
+        if (CMPS(R(0), 0) == 0) {
+            R(12) = gm_u32(R(31) + 116);
+            R(3) = R(31) + 116;
+            R(12) = gm_u32(R(12) + 24);
+            R(4) = GS_SID_FILESELECT;
+            ctx->ctr = R(12);
+            { ctx->lr = 0x80918AB4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        } else {
+            R(12) = gm_u32(R(31) + 116);
+            R(3) = R(31) + 116;
+            R(12) = gm_u32(R(12) + 24);
+            R(4) = D_809A1608;
+            ctx->ctr = R(12);
+            { ctx->lr = 0x80918A94u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
+    }
 }
 
 /* 0x80918AD0: dScGameSetup_c::finalizeState_FadeIn (its StateID's, sinit) */
@@ -2665,6 +2815,56 @@ static void gs_initializeState_ConnectionCheck(GM_CTX) {
     R(3) = gm_u32(R(3) - 23384);
     BL(0x80918D04u, hle_fn_8019BA20);
     R(11) = sp + 32;
+}
+
+/* 0x80918D20: dScGameSetup_c::executeState_ConnectionCheck (its StateID's, sinit) */
+static void gs_executeState_ConnectionCheck(GM_CTX) {
+    R(4) = gm_u32(R(3) + 184);
+    R(6) = GS_BSS_14F8;
+    R(0) = gm_u8(R(4) + 1664);
+    if (CMPS(R(0), 0) == 0) {
+        R(0) = gm_u8(R(4) + 1662);
+        if (CMPS(R(0), 0) != 0) {
+            return;
+        } else {
+            R(0) = gm_u32(R(4) + 1736);
+            if (CMPS(R(0), 0) != 0) {
+                { uint32_t ea_ = R(3) + 116; R(12) = ld32(base, ea_); R(3) = ea_; }
+                R(4) = R(6) + 272;
+                R(12) = gm_u32(R(12) + 24);
+                ctx->ctr = R(12);
+                ppc_call_indirect(ctx, base, ctx->ctr);
+                return;
+            } else {
+                { uint32_t ea_ = R(3) + 116; R(12) = ld32(base, ea_); R(3) = ea_; }
+                R(4) = R(6) + 464;
+                R(12) = gm_u32(R(12) + 24);
+                ctx->ctr = R(12);
+                ppc_call_indirect(ctx, base, ctx->ctr);
+                return;
+            }
+        }
+    } else {
+        R(5) = 0x80430000u;
+        R(0) = gm_u32(ACTIVE_WIIMOTE_ID);
+        R(4) = gm_u32(GAMEKEY_P);
+        R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+        R(4) = R(4) + R(0);
+        R(4) = gm_u32(R(4) + 4);
+        R(0) = gm_u32(R(4) + 28);
+        R(0) = R(0) & 0x10u;
+        CR0(ctx, R(0));
+        if (CR_BIT(ctx, 2)) {
+            return;
+        } else {
+            { uint32_t ea_ = R(3) + 116; R(12) = ld32(base, ea_); R(3) = ea_; }
+            R(4) = R(6) + 400;
+            R(12) = gm_u32(R(12) + 24);
+            ctx->ctr = R(12);
+            ppc_call_indirect(ctx, base, ctx->ctr);
+            return;
+        }
+    }
 }
 
 /* 0x80918DB8: (empty; no StateID or vtable here refers to it) (by use) */
@@ -12171,7 +12371,7 @@ static void mv_execute(GM_CTX) {
                                     R(0) = gm_u32(R(8) + 8);
                                     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
                                     R(3) = gm_u32(R(3) + R(0));
-                                    BL(0x80922C10u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+                                    BL(0x80922C10u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                                     R(0) = 1;
                                     gm_set_u8(R(27) + 413, (uint8_t)R(0));
                                 }
@@ -12807,7 +13007,7 @@ static void mv_sw_getState(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80923548u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x80923548u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -12869,7 +13069,7 @@ static void mv_sw_getNewStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x80923628u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x80923628u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -12985,7 +13185,7 @@ static void mv_sw_getStateID(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x809237A8u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x809237A8u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -13083,7 +13283,7 @@ static void mv_sw_getOldStateID(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x809238E8u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x809238E8u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) == 0) {
             R(3) = 0;
@@ -13740,6 +13940,10 @@ GM_HLE_INT (fn_2_1B6380, A(0), RC_SIZE) { rc_doDelete(GM_PASS); }
 GM_HLE_INT (fn_2_1B63B0, A(0), RC_SIZE) { rc_draw(GM_PASS); }
 GM_HLE_INT (fn_2_1B63C0, A(0), SL_SIZE) { sl_build(GM_PASS); }
 GM_HLE_INT (fn_2_1B6410, A(0), SL_SIZE) { sl_dtor(GM_PASS); }
+GM_HLE_INT(fn_2_1AAFE0, A(0), GS_SIZE) { gs_executeState_FileSelect(GM_PASS); }
+GM_HLE_INT(fn_2_1AB1B0, A(0), GS_SIZE) { gs_executeState_FadeOut(GM_PASS); }
+GM_HLE_INT(fn_2_1AB280, A(0), GS_SIZE) { gs_executeState_FadeIn(GM_PASS); }
+GM_HLE_INT(fn_2_1AB570, A(0), GS_SIZE) { gs_executeState_ConnectionCheck(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_SCENE)
    RT_TEST_SCENE=<profile>[,<at>[,<param>]] (inert without the variable - scenes-a, HANDOFF_scenes-a.md):

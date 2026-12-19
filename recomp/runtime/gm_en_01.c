@@ -1748,7 +1748,7 @@ static void ea_executeState_DownMove(GM_CTX) {
         R(4) = 0;
         R(6) = 0;
         R(7) = 0;
-        BL(0x809A4854u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x809A4854u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(0) = R(29) & 0xFFu;
         if (CMPU(R(0), 0x3u) != 0) {
             if (CMPS(R(0), 0) != 0) {
@@ -2148,7 +2148,7 @@ static void ea_initializeState_Open(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x809A4F34u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x809A4F34u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     LFS(4, R(31) + 164);
     R(0) = 0;
     LFS(3, R(31) + 288);
@@ -12811,7 +12811,7 @@ static void ebk_executeState_Around(GM_CTX) {
         NV_R(28, 1);
     }
     R(3) = R(31) + 3748;
-    BL(0x809B14B4u, fn_8005E780);
+    BL(0x809B14B4u, hle_fn_8005E780);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     int skip_29 = 0;
     if (CR_BIT(ctx, 2)) {

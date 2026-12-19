@@ -10,8 +10,7 @@
  *   0x800A2870-0x800A2B6F  dEnFumiProc_c, the stomp check
  *   0x800A2B70-0x800A70AF  dEnJrClownBase_c, the Junior Clown Car
  *
- * Not here: dEf::createPlayerEffect (3) and createPlayerEffect_change (3) (Retro Mario's hooks of the
- * time: recompiled since feature/stock); the StateID template copies in these ranges are in gm_state_ids.c.
+ * Not here: the StateID template copies in these ranges (gm_state_ids.c).
  *
  * Names from NSMBW-Decomp's headers and the symbol map where they exist (names only), otherwise "(by use)".
  * Converted from the recompiled bodies by a script (structured, no gotos), then named. Register-exact
@@ -164,6 +163,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define STR_WM_01                   0x80427A10u /* "Wm_01_" */
 #define STR_WM_02                   0x80427A18u /* "Wm_02_" */
 #define STR_WM_03                   0x80427A20u /* "Wm_03_" */
+#define EF_PLAYER_NO                0x80427A38u /* s32 (sdata, r13 -31816, by use): the player whose effect is being made, -1 none */
 #define WC_MDL_NAMES                0x80427A28u /* char * [2]: "wanwan_chainA", "wanwan_chainB" */
 #define STR_WANWAN                  0x80427A30u /* "wanwan" */
 #define FX_PLAYER                   0x80427A38u /* s32: the player the next emitters are for (-1: none) */
@@ -1076,7 +1076,7 @@ static void def_createEffect_change(GM_CTX) {
     R(4) = sp + 8; BL(0x8008FA24u, hle_fn_8008F920);
     R(4) = R(28);
     R(5) = R(29);
-    R(6) = R(30); R(7) = R(31); R(3) = sp + 8; BL(0x8008FA3Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    R(6) = R(30); R(7) = R(31); R(3) = sp + 8; BL(0x8008FA3Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x8008FA60: (by use) mEf::effect_c::createEffect with the name changed */
@@ -1107,6 +1107,28 @@ static void def_levelEffect_change(GM_CTX) {
     R(4) = sp + 8; BL(0x8008FB14u, hle_fn_8008F920);
     R(3) = R(27);
     R(5) = R(28); R(6) = R(29); R(7) = R(30); R(8) = R(31); R(4) = sp + 8; VCALL(0x8008FB3Cu, R(27), 0, VT_EF_CREATE_EFFECT);
+}
+
+/* dEf::createPlayerEffect / createPlayerEffect_change (0x8008FB60-0x8008FD1F): an effect made as player
+ * `no`'s (r3) - the number is kept at EF_PLAYER_NO while it is made (the effect manager reads it), -1
+ * after; the other arguments move down one register. With an effect object (levelEffect_c /
+ * followEffect_c) its createEffect is the virtual one (_change: the name by the number of players) */
+/* (the caller's frame: I2_FN in each entry) */
+static void def_player_effect(GM_CTX, uint32_t ra, void (*make)(GM_CTX), int with_effect) {
+    gm_set_u32(EF_PLAYER_NO, R(3));
+    R(3) = R(4);
+    R(4) = R(5);
+    R(5) = R(6);
+    R(6) = R(7);
+    R(7) = R(8);
+    if (with_effect)
+        R(8) = R(9);
+    if (make)
+        BL(ra, make);
+    else
+        VCALL(ra, R(3), EF_VTABLE, VT_EF_CREATE_EFFECT);
+    R(0) = -1;
+    gm_set_u32(EF_PLAYER_NO, R(0));
 }
 
 /* 0x8008FD20: dEf::dLevelEffect_c::isActive: called already, or its emitter waits while the time stands still */
@@ -2476,7 +2498,7 @@ static void ws_start(GM_CTX) {
         R(3) = WATER_EFFECTS;
         R(5) = sp + 20;
         R(3) = gm_u32(R(3) + R(0));
-        R(7) = sp + 8; R(4) = 0; R(6) = 0; BL(0x80092100u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        R(7) = sp + 8; R(4) = 0; R(6) = 0; BL(0x80092100u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(3) = 1;
     }
 }
@@ -4563,7 +4585,7 @@ static void jr_damageProc(GM_CTX) {
     if (CMPS(R(3), 0) == 0) return;
     R(5) = R(31) + JR_POS;
     R(3) = STR_JR_DAMAGE;
-    R(4) = 0; R(6) = 0; R(7) = 0; BL(0x8009BE24u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    R(4) = 0; R(6) = 0; R(7) = 0; BL(0x8009BE24u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x8009BE40: dEnBossKoopaJrBase_c::deadProc: every enemy dies, his voice */
@@ -4867,7 +4889,7 @@ static void jr_landSmoke(GM_CTX) {
     R(4) = 0;
     STFS(sp + 12, 2);
     STFS(sp + 16, 0);
-    BL(0x8009C850u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x8009C850u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 
 /* 0x8009C860: (by use) Wm_jr_jumpstart */
@@ -8284,6 +8306,18 @@ GM_HLE_INT(fn_8008F920, 0, 0) { def_effectName(GM_PASS); }
 GM_HLE_INT(createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, 0, 0) { def_createEffect_change(GM_PASS); }
 GM_HLE_INT(fn_8008FA60, A(0), EF_SIZE) { def_effect_change(GM_PASS); }
 GM_HLE_INT(fn_8008FAE0, A(0), EF_SIZE) { def_levelEffect_change(GM_PASS); }
+GM_HLE_INT(createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, EF_PLAYER_NO, 4) {
+    I2_FN(0x8008FB60u); def_player_effect(GM_PASS, 0x8008FB88u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, 0); }
+GM_HLE_INT(createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, EF_PLAYER_NO, 4, A(1), EF_SIZE) {
+    I2_FN(0x8008FBA0u); def_player_effect(GM_PASS, 0x8008FBD8u, 0, 1); }
+GM_HLE_INT(createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, EF_PLAYER_NO, 4, A(1), EF_SIZE) {
+    I2_FN(0x8008FBF0u); def_player_effect(GM_PASS, 0x8008FC28u, 0, 1); }
+GM_HLE_INT(createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, EF_PLAYER_NO, 4) {
+    I2_FN(0x8008FC40u); def_player_effect(GM_PASS, 0x8008FC68u, hle_createEffect_change__3dEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, 0); }
+GM_HLE_INT(createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, EF_PLAYER_NO, 4, A(1), EF_SIZE) {
+    I2_FN(0x8008FC80u); def_player_effect(GM_PASS, 0x8008FCACu, hle_fn_8008FA60, 1); }
+GM_HLE_INT(createPlayerEffect_change__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c, EF_PLAYER_NO, 4, A(1), EF_SIZE) {
+    I2_FN(0x8008FCD0u); def_player_effect(GM_PASS, 0x8008FCFCu, hle_fn_8008FAE0, 1); }
 GM_HLE_INT(fn_8008FD20, A(0), EF_SIZE) { def_dLevelEffect_isActive(GM_PASS); }
 GM_HLE_INT(fn_8008FDB0, A(0), EF_SIZE) { def_dLevelEffect_dtor(GM_PASS); }
 GM_HLE_INT(fn_8008FE30, A(0), BB_SIZE) { bb_create(GM_PASS); }

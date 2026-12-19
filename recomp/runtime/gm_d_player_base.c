@@ -846,7 +846,7 @@ static void pb_setSandFunsuiLandEffect(GM_CTX, gptr self) {
     if (CMPS(R(0), 7) != 0) { R(3) = 0; return; }
     R(3) = gm_u8(self + PL_PLAYER_NO); R(6) = self + PL_POS; R(5) = 0; R(4) = EF_SPSMOKE;
     R(3) = (uint32_t)(int8_t)R(3); R(7) = 0; R(8) = 0;
-    BL(0x8004CD60u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
+    BL(0x8004CD60u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = 1;
 }
 /* fadeOutTurnEffect */
@@ -1469,7 +1469,7 @@ static void pb_setHipAttackDropEffect(GM_CTX, gptr self) {
     LDF(0, R(6) + R(0)); R(7) = R(1) + 20;
     STF(R(1) + 8, 0); R(9) = R(1) + 8; R(6) = 0; R(8) = 0; STF(R(1) + 12, 0); STF(R(1) + 16, 0);
     R(3) = (uint32_t)(int8_t)gm_u8(self + PL_PLAYER_NO);
-    BL(0x80048DF4u, createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0);
+    BL(0x80048DF4u, hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 /* setHipAttack_Ready */
 static void pb_setHipAttack_Ready(GM_CTX, gptr self) {
@@ -1697,7 +1697,7 @@ static void pb_setBrakeSmokeEffect(GM_CTX, gptr self) {
     R(0) = R(6) + R(0); R(4) = R(8) + PL_BRAKE_SMOKE_EFF;
     R(5) = gm_u32(R(5) + R(0)); R(3) = (uint32_t)(int8_t)R(3);
     R(6) = 0; R(8) = 0; R(9) = 0;
-    createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC80(ctx, base);
+    hle_createPlayerEffect_change__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base);
 }
 
 /* ================================================================== demos */

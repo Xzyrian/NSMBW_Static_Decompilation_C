@@ -7,8 +7,7 @@
  *
  * Each class is a dBase_c with an m2d::EmbedLayout_c and a state machine (their states from the
  * StateID names the static inits register; the class names are those names). Not here: the
- * StateID template copies (gm_state_ids.c) and the title's opening check fn_2_14800 (recompiled:
- * the title list's hook of the time). No upstream source: named by the profiles, the
+ * StateID template copies (gm_state_ids.c). No upstream source: named by the profiles, the
  * vtables, the StateID names and by use (a name whose comment starts "probably" is a reading of
  * its calls and fields, not of every branch).
  *
@@ -5011,7 +5010,7 @@ static void eo_execute(GM_CTX) {
         { ctx->lr = 0x80781ECCu; ppc_call_indirect(ctx, base, ctx->ctr); }
         if (CMPS(R(3), 0) == 0) {
             R(3) = R(31);
-            BL(0x80781F20u, fn_2_14800_80781FB0);
+            BL(0x80781F20u, hle_fn_2_14800);
             R(3) = 1;
             return;
         }
@@ -5020,7 +5019,7 @@ static void eo_execute(GM_CTX) {
         R(3) = R(31);
         BL(0x80781EE4u, hle_fn_2_14BD0);
         R(3) = R(31);
-        BL(0x80781F20u, fn_2_14800_80781FB0);
+        BL(0x80781F20u, hle_fn_2_14800);
         R(3) = 1;
         return;
     }
@@ -5037,7 +5036,7 @@ static void eo_execute(GM_CTX) {
     ctx->ctr = R(12);
     { ctx->lr = 0x80781F18u; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(3) = R(31);
-    BL(0x80781F20u, fn_2_14800_80781FB0);
+    BL(0x80781F20u, hle_fn_2_14800);
     R(3) = 1;
 }
 
@@ -5071,6 +5070,66 @@ static void eo_draw(GM_CTX) {
 static void eo_doDelete(GM_CTX) {
     R(3) = R(3) + EO_LAYOUT;
     hle_free__Q23m2d13EmbedLayout_cFv(ctx, base); return;
+}
+
+/* ---- the addresses the functions below use (names from the symbols; constants by value) */
+#define DSCSTAGE_C_M_EXEFRAME       0x8042A200u /* m_exeFrame__10dScStage_c */
+#define D_8042A1F4                  0x8042A1F4u /* (sbss, by use) */
+
+/* 0x80781FB0: dEventOpeningTitle_c: (by use) the title left alone: after 900 frames (mode 2) the demo or a restart of the title, after 2400 (mode 3) the title again */
+static void eot_titleTimeout(GM_CTX) {
+    R(0) = gm_u8(R(3) + 630);
+    if (CMPS(R(0), 0) != 0) {
+        return;
+    } else {
+        R(3) = 0x80430000u;
+        R(0) = gm_u32(DSCSTAGE_C_M_GAMEMODE);
+        if (CMPS(R(0), 2) != 0) {
+            if (CMPS(R(0), 3) != 0) {
+                return;
+            } else {
+                R(3) = 0x80430000u;
+                R(0) = gm_u32(DSCSTAGE_C_M_EXEFRAME);
+                cr_cmp_u(ctx, 0, R(0), 0x960u);
+                if (!CR_BIT(ctx, 1)) {
+                    return;
+                } else {
+                    R(3) = 0;
+                    R(4) = 0;
+                    hle_startTitle__17dScRestartCrsin_cFUcb(ctx, base);
+                    return;
+                }
+            }
+        } else {
+            R(3) = 0x80430000u;
+            R(0) = gm_u32(DSCSTAGE_C_M_EXEFRAME);
+            cr_cmp_u(ctx, 0, R(0), 0x384u);
+            if (!CR_BIT(ctx, 1)) {
+                return;
+            } else {
+                R(3) = gm_u32(D_8042A1F4);
+                R(0) = rotl32(R(3), 30) & 0xC0000000u;
+                R(3) = rotl32(R(3), 1) & 0x1u;
+                R(0) = R(0) - R(3);
+                R(0) = rotl32(R(0), 2) & 0xFFFFFFFFu;
+                R(0) = R(0) + R(3);
+                CR0(ctx, R(0));
+                if (CR_BIT(ctx, 2)) {
+                    R(3) = 8;
+                    R(4) = 1;
+                    R(5) = 2;
+                    R(6) = 0;
+                    hle_setNextScene__10dScStage_cFUsiQ210dScStage_c6Exit_eQ28dFader_c12fader_type_e(ctx, base);
+                    return;
+                } else {
+                    R(3) = 1;
+                    R(4) = 0;
+                    hle_startTitle__17dScRestartCrsin_cFUcb(ctx, base);
+                    return;
+                }
+            }
+        }
+    }
 }
 
 /* 0x80782040: (empty; no StateID or vtable here refers to it) (by use) */
@@ -12786,6 +12845,7 @@ GM_HLE_VOID(fn_2_1BB40, A(0), GO_SIZE) { go_sw_getStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_1BB50, A(0), GO_SIZE) { go_sw_getOldStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_1BBF0, A(0), GO_SIZE) { go_sinit(GM_PASS); }
 GM_HLE_VOID(fn_2_1BF90, A(0), GO_SIZE) { go_destroyForceList(GM_PASS); }
+GM_HLE_INT(fn_2_14800, A(0), EO_SIZE) { eot_titleTimeout(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_FILESEL)
    RT_TEST_FILESEL=<frames> (inert without the variable - menu-file, HANDOFF_menu-file.md): no input

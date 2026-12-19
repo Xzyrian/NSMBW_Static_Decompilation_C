@@ -1036,6 +1036,128 @@ static void lf_800bced0(GM_CTX) {
     hle_fn_800D3A30(ctx, base);
 }
 
+/* ---- the addresses the functions below use (names from the symbols; constants by value) */
+#define D_80315D20                  0x80315D20u /* (data, by use) */
+#define D_80315D58                  0x80315D58u /* (data, by use) */
+#define F_0                         0x8042C750u /* 0f (.sdata2, r2 -26928) */
+#define F_1                         0x8042C754u /* 1f (.sdata2, r2 -26924) */
+#define F_2                         0x8042C760u /* 2f (.sdata2, r2 -26912) */
+#define F_3                         0x8042C758u /* 3f (.sdata2, r2 -26920) */
+#define F_6                         0x8042C75Cu /* 6f (.sdata2, r2 -26916) */
+
+/* 0x800BCEE0: (by use) the Toads' model (the class at 0x800BCB80): its colour type - the head's and the body's texture-pattern animations by the type and the colour */
+static void lm_bcee0(GM_CTX) {
+    I2_FN(0x800BCEE0u);
+    gptr sp = gm_frame_sp;
+    LFS(31, F_0);
+    NV_R(31, R(3));
+    R(5) = gm_u32(R(3) + 1904);
+    gm_set_u8(R(3) + 339, R(4));
+    if (CMPS(R(5), 2) == 0 || CMPS(R(5), 3) == 0) {
+        R(0) = gm_u8(R(3) + 337);
+        if (CMPU(R(0), 0x3u) == 0) {
+            LFS(31, F_1);
+        }
+    } else {
+        R(0) = gm_u8(R(3) + 337);
+        if (CMPS(R(0), 2) != 0) {
+            if (CMPS(R(0), 3) == 0) {
+                LFS(31, F_3);
+            } else if (CMPS(R(0), 4) == 0) {
+                LFS(31, F_6);
+            }
+        }
+        if (CMPU(R(4), 0x1u) == 0) {
+            LFS(0, F_1);
+            FS(31, F(31) + F(0));
+        } else if (CMPU(R(4), 0x2u) == 0) {
+            LFS(0, F_2);
+            FS(31, F(31) + F(0));
+        }
+    }
+    R(0) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+    R(4) = D_80315D20;
+    R(3) = R(3) + 524;
+    R(4) = gm_u32(R(4) + R(0));
+    BL(0x800BCF9Cu, hle_GetResAnmTexPat__Q34nw4r3g3d7ResFileCFPCc);
+    gm_set_u32(sp + 12, R(3));
+    R(3) = R(31);
+    BL(0x800BCFA8u, hle_fn_800D3CB0);
+    R(0) = gm_u32(R(31) + 1904);
+    R(5) = sp + 12;
+    R(6) = 0;
+    R(7) = 4;
+    R(0) = rotl32(R(0), 7) & 0xFFFFFF80u;
+    R(4) = R(31) + R(0);
+    R(4) = R(4) + 1192;
+    BL(0x800BCFC8u, hle_bindEntry__Q23m3d11anmTexPat_cFv);
+    R(3) = R(31);
+    BL(0x800BCFD0u, hle_fn_800D3CB0);
+    LFS(1, F_0);
+    R(4) = 0;
+    BL(0x800BCFDCu, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
+    R(3) = R(31);
+    BL(0x800BCFE4u, hle_fn_800D3CB0);
+    FU(1) = FU(31);
+    R(4) = 0;
+    BL(0x800BCFF0u, hle_setFrameForEntry__Q23m3d11anmTexPat_cFfi);
+    R(0) = gm_u32(R(31) + 1904);
+    R(3) = R(31);
+    R(0) = rotl32(R(0), 7) & 0xFFFFFF80u;
+    R(4) = R(31) + R(0);
+    NV_R(30, R(4) + 1192);
+    BL(0x800BD008u, hle_fn_800D3CB0);
+    R(12) = gm_u32(R(30));
+    R(4) = R(3);
+    R(3) = R(30);
+    R(12) = gm_u32(R(12) + 24);
+    ctx->ctr = R(12);
+    { ctx->lr = 0x800BD020u; ppc_call_indirect(ctx, base, ctx->ctr); }
+    R(0) = gm_u32(R(31) + 1904);
+    R(4) = D_80315D58;
+    R(3) = R(31) + 524;
+    R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+    R(4) = gm_u32(R(4) + R(0));
+    BL(0x800BD03Cu, hle_GetResAnmTexPat__Q34nw4r3g3d7ResFileCFPCc);
+    gm_set_u32(sp + 8, R(3));
+    R(3) = R(31);
+    R(12) = gm_u32(R(31));
+    R(12) = gm_u32(R(12) + 40);
+    ctx->ctr = R(12);
+    { ctx->lr = 0x800BD054u; ppc_call_indirect(ctx, base, ctx->ctr); }
+    NV_R(30, R(3));
+    R(3) = R(31);
+    BL(0x800BD060u, hle_fn_800BD1E0);
+    R(4) = R(30);
+    R(5) = sp + 8;
+    R(6) = 0;
+    R(7) = 4;
+    BL(0x800BD074u, hle_bindEntry__Q23m3d11anmTexPat_cFv);
+    R(3) = R(31);
+    BL(0x800BD07Cu, hle_fn_800BD1E0);
+    LFS(1, F_0);
+    R(4) = 0;
+    BL(0x800BD088u, hle_setUpdateRateForEntry__Q23m3d11anmTexPat_cFfi);
+    R(3) = R(31);
+    BL(0x800BD090u, hle_fn_800BD1E0);
+    FU(1) = FU(31);
+    R(4) = 0;
+    BL(0x800BD09Cu, hle_setFrameForEntry__Q23m3d11anmTexPat_cFfi);
+    R(3) = R(31);
+    BL(0x800BD0A4u, hle_fn_800BD1E0);
+    R(12) = gm_u32(R(31));
+    NV_R(30, R(3));
+    R(3) = R(31);
+    R(12) = gm_u32(R(12) + 40);
+    ctx->ctr = R(12);
+    { ctx->lr = 0x800BD0BCu; ppc_call_indirect(ctx, base, ctx->ctr); }
+    R(12) = gm_u32(R(3));
+    R(4) = R(30);
+    R(12) = gm_u32(R(12) + 24);
+    ctx->ctr = R(12);
+    { ctx->lr = 0x800BD0D0u; ppc_call_indirect(ctx, base, ctx->ctr); }
+}
+
 /* 0x800BD0F0: (by use) */
 static void lf_800bd0f0(GM_CTX) {
     R(0) = gm_u32(R(3) + 1904);
@@ -19384,3 +19506,4 @@ GM_HLE_INT (fn_800F1710, A(0), OBJ_SIZE) { ws_800f1710(GM_PASS); }
 GM_HLE_INT (fn_800F17B0, A(0), OBJ_SIZE) { ws_800f17b0(GM_PASS); }
 GM_HLE_INT (fn_800F1850, A(0), OBJ_SIZE) { ws_800f1850(GM_PASS); }
 GM_HLE_INT (fn_800F18B0, 0, 0) { ws_sinit(GM_PASS); }
+GM_HLE_INT(fn_800BCEE0, A(0), OBJ_SIZE) { lm_bcee0(GM_PASS); }

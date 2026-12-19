@@ -8,9 +8,9 @@
  *
  * Each class is a dBase_c with an m2d::EmbedLayout_c; the three select classes have a dStateMgr_c
  * (their states from the StateID names the static inits register). Not here: the StateID template
- * copies (gm_state_ids.c) and the functions the character roster overrode (the arrows' and the
- * base's select / lock / icon functions, the contents' picture, the base's SelectStartWait) - still
- * recompiled only since the roster went to the branch `extras` (feature/stock).
+ * copies (gm_state_ids.c). The functions the character roster of the time overrode (the arrows'
+ * and the base's select / lock / icon functions, the contents' picture, the base's SelectStartWait)
+ * are here too, after their neighbours.
  * No upstream source: named by the profiles, the vtables, the StateID names and by use (a name
  * whose comment starts "probably" is a reading of its calls and fields, not of every branch).
  *
@@ -125,6 +125,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define VIDEO_P             0x8042A480u /* mVideo::m_video */
 #define WARN_CHECK          0x8042A2DCu /* dWarningManager_c::m_WarningCheck */
 #define WARN_CREATED        0x8042A2DDu /* dWarningManager_c::m_Created */
+#define PAD_CORES           0x80377C88u /* (by use: the four controllers' objects, as the states read them) */
 
 /* 0x8076D8C0: the profile's build (CHARACTER_CHANGE_INDICATOR): new dCharacterChangeIndicator_c */
 static void ci_build(GM_CTX) {
@@ -892,6 +893,49 @@ static void ca_initializeState_OnStageWait(GM_CTX) {
     gm_set_u8(R(3) + 620, (uint8_t)R(0));
 }
 
+/* ---- the addresses the functions below use (names from the symbols; constants by value) */
+#define DGAMEKEY_C_M_INSTANCE       0x80429F50u /* m_instance__10dGameKey_c */
+#define D_80933D00                  0x80933D00u /* (data, by use) */
+#define D_80933D10                  0x80933D10u /* (data, by use) */
+#define D_80933D20                  0x80933D20u /* (data, by use) */
+#define D_80933D30                  0x80933D30u /* (data, by use) */
+#define D_80933D40                  0x80933D40u /* (data, by use) */
+#define D_80990880                  0x80990880u /* (data, by use) */
+#define SNDSCENEMGR_SINSTANCE       0x8042A4A8u /* sInstance__11SndSceneMgr */
+
+/* 0x8076E640: dCharacterChangeSelectArrow_c::executeState_OnStageWait (its StateID's, sinit) */
+static void ccsa_executeState_OnStageWait(GM_CTX) {
+    R(0) = gm_u32(R(3) + 612);
+    if (CMPS(R(0), 1) == 0) {
+        R(4) = 1;
+        R(0) = 0;
+        gm_set_u32(R(3) + 596, R(4));
+        R(4) = gm_u32(R(3) + 584);
+        gm_set_u32(R(3) + 592, R(0));
+        R(0) = gm_u8(R(4) + 187);
+        R(0) = R(0) & 0xFEu;
+        gm_set_u8(R(4) + 187, R(0));
+    }
+    R(0) = gm_u32(R(3) + 612);
+    if (CMPS(R(0), 3) == 0) {
+        R(4) = 0;
+        R(0) = 1;
+        gm_set_u32(R(3) + 596, R(4));
+        R(4) = gm_u32(R(3) + 588);
+        gm_set_u32(R(3) + 592, R(0));
+        R(0) = gm_u8(R(4) + 187);
+        R(0) = R(0) & 0xFEu;
+        gm_set_u8(R(4) + 187, R(0));
+    }
+    R(0) = gm_u32(R(3) + 612);
+    gm_set_u32(R(3) + 608, R(0));
+    R(4) = D_80990880;
+    { uint32_t ea_ = R(3) + 520; R(12) = ld32(base, ea_); R(3) = ea_; }
+    R(12) = gm_u32(R(12) + 24);
+    ctx->ctr = R(12);
+    ppc_call_indirect(ctx, base, ctx->ctr);
+}
+
 /* 0x8076E6C0: dCharacterChangeSelectArrow_c::finalizeState_OnStageWait (its StateID's, sinit) */
 static void ca_finalizeState_OnStageWait(GM_CTX) {
     return;
@@ -1088,6 +1132,92 @@ static void ca_initializeState_HitAnimeEndWait(GM_CTX) {
     }
     R(0) = 1;
     gm_set_u8(R(31) + 618, (uint8_t)R(0));
+}
+
+/* 0x8076EA40: dCharacterChangeSelectArrow_c::executeState_HitAnimeEndWait (its StateID's, sinit) */
+static void ccsa_executeState_HitAnimeEndWait(GM_CTX) {
+    I2_FN(0x8076EA40u);
+    R(4) = -1;
+    NV_R(31, R(3));
+    R(3) = R(3) + 112;
+    BL(0x8076EA60u, hle_isAnimOn__Q23m2d13EmbedLayout_cFi);
+    if (CMPS(R(3), 0) != 0) {
+        return;
+    } else {
+        R(3) = gm_u32(R(31) + 612);
+        R(0) = gm_u32(R(31) + 608);
+        if (CMPS(R(0), R(3)) != 0) {
+            cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
+            gm_set_u32(R(31) + 608, R(3));
+            if (!CR_BIT(ctx, 2)) {
+                R(0) = gm_u32(R(31) + 596);
+                if (CMPS(R(0), 0) == 0) {
+                    R(0) = 1;
+                    gm_set_u32(R(31) + 596, R(0));
+                    R(3) = R(31) + 520;
+                    R(12) = gm_u32(R(31) + 520);
+                    R(4) = D_80990880;
+                    R(12) = gm_u32(R(12) + 24);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x8076EAF4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            } else {
+                R(0) = gm_u32(R(31) + 592);
+                if (CMPS(R(0), 2) == 0) {
+                    R(3) = R(31) + 112;
+                    R(4) = 2;
+                    BL(0x8076EA9Cu, hle_fn_800C9490);
+                    R(0) = 3;
+                    gm_set_u32(R(31) + 592, R(0));
+                    R(3) = R(31) + 520;
+                    R(12) = gm_u32(R(31) + 520);
+                    R(4) = D_80990880;
+                    R(12) = gm_u32(R(12) + 24);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x8076EAC0u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            }
+            if (CMPS(R(3), 3) != 0) {
+                R(0) = gm_u32(R(31) + 592);
+                if (CMPS(R(0), 0) == 0) {
+                    R(0) = 1;
+                    gm_set_u32(R(31) + 592, R(0));
+                    R(3) = R(31) + 520;
+                    R(12) = gm_u32(R(31) + 520);
+                    R(4) = D_80990880;
+                    R(12) = gm_u32(R(12) + 24);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x8076EB70u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            } else {
+                R(0) = gm_u32(R(31) + 596);
+                if (CMPS(R(0), 2) == 0) {
+                    R(3) = R(31) + 112;
+                    R(4) = 3;
+                    BL(0x8076EB18u, hle_fn_800C9490);
+                    R(0) = 3;
+                    gm_set_u32(R(31) + 596, R(0));
+                    R(3) = R(31) + 520;
+                    R(12) = gm_u32(R(31) + 520);
+                    R(4) = D_80990880;
+                    R(12) = gm_u32(R(12) + 24);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x8076EB3Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            }
+        }
+        R(12) = gm_u32(R(31) + 520);
+        R(3) = R(31) + 520;
+        R(12) = gm_u32(R(12) + 24);
+        R(4) = CA_SID_EXITWAIT;
+        ctx->ctr = R(12);
+        { ctx->lr = 0x8076EB90u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        return;
+    }
 }
 
 /* 0x8076EBB0: dCharacterChangeSelectArrow_c::finalizeState_HitAnimeEndWait (its StateID's, sinit) */
@@ -2057,6 +2187,132 @@ static void cb_checkRemotes(GM_CTX) {
     R(11) = sp + 32;
 }
 
+/* 0x8076FCC0: dCharacterChangeSelectBase_c: (by use) called from executeState_SelectWait */
+static void ccsb_2510(GM_CTX) {
+    R(0) = gm_u32(R(3) + 728);
+    R(5) = 0;
+    if (CMPS(R(5), R(0)) != 0) {
+        R(5) = gm_u32(R(3) + 640);
+        R(0) = gm_u32(R(5));
+        if (CMPS(R(0), 3) == 0) {
+            R(5) = gm_u32(R(3) + 652);
+            R(0) = gm_u32(R(5));
+            if (CMPS(R(0), R(4)) == 0) {
+                R(3) = 1;
+                return;
+            }
+        }
+    }
+    R(0) = gm_u32(R(3) + 728);
+    R(5) = 1;
+    if (CMPS(R(5), R(0)) != 0) {
+        R(5) = gm_u32(R(3) + 640);
+        R(0) = gm_u32(R(5) + 4);
+        if (CMPS(R(0), 3) == 0) {
+            R(5) = gm_u32(R(3) + 652);
+            R(0) = gm_u32(R(5) + 4);
+            if (CMPS(R(0), R(4)) == 0) {
+                R(3) = 1;
+                return;
+            }
+        }
+    }
+    R(0) = gm_u32(R(3) + 728);
+    R(5) = 2;
+    if (CMPS(R(5), R(0)) != 0) {
+        R(5) = gm_u32(R(3) + 640);
+        R(0) = gm_u32(R(5) + 8);
+        if (CMPS(R(0), 3) == 0) {
+            R(5) = gm_u32(R(3) + 652);
+            R(0) = gm_u32(R(5) + 8);
+            if (CMPS(R(0), R(4)) == 0) {
+                R(3) = 1;
+                return;
+            }
+        }
+    }
+    R(0) = gm_u32(R(3) + 728);
+    R(5) = 3;
+    if (CMPS(R(5), R(0)) != 0) {
+        R(5) = gm_u32(R(3) + 640);
+        R(0) = gm_u32(R(5) + 12);
+        if (CMPS(R(0), 3) == 0) {
+            R(5) = gm_u32(R(3) + 652);
+            R(0) = gm_u32(R(5) + 12);
+            if (CMPS(R(0), R(4)) == 0) {
+                R(3) = 1;
+                return;
+            }
+        }
+    }
+    R(3) = 0;
+}
+
+/* 0x8076FDB0: dCharacterChangeSelectBase_c: (by use) called from executeState_SelectWait (calls fn_2_2510) */
+static void ccsb_2600(GM_CTX) {
+    I2_FN(0x8076FDB0u);
+    R(0) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+    R(6) = D_80933D00;
+    NV_R(31, gm_u32(R(6) + R(0)));
+    NV_R(30, R(4));
+    cr_cmp_s(ctx, 0, (int32_t)R(31), 2);
+    NV_R(29, R(3));
+    if (CR_BIT(ctx, 2)) {
+        R(4) = 1;
+    }
+    if (CMPS(R(31), 1) == 0) {
+        R(4) = 3;
+    }
+    if (CMPS(R(31), 0) == 0) {
+        R(4) = 2;
+    }
+    R(3) = R(29);
+    BL(0x8076FE0Cu, hle_fn_2_2510);
+    if (CMPS(R(3), 0) != 0) {
+        if (CMPS(R(31), 0) == 0) {
+            NV_R(31, 3);
+        } else {
+            if (CMPS(R(31), 1) == 0) {
+                NV_R(31, 4);
+            } else {
+                if (CMPS(R(31), 2) == 0) {
+                    NV_R(31, 5);
+                }
+            }
+        }
+    }
+    if (CMPS(R(30), 0) == 0) {
+        R(3) = gm_u32(R(29) + 116);
+        gm_set_u32(R(3) + 656, R(31));
+        return;
+    } else {
+        R(3) = gm_u32(R(29) + 116);
+        gm_set_u32(R(3) + 664, R(31));
+        return;
+    }
+}
+
+/* 0x8076FE80: dCharacterChangeSelectBase_c: (by use) called from executeState_SelectWait */
+static void ccsb_26d0(GM_CTX) {
+    R(0) = gm_u32(R(3) + 736);
+    R(4) = D_80933D10;
+    R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+    R(0) = gm_u32(R(4) + R(0));
+    gm_set_u32(R(3) + 724, R(0));
+}
+
+/* 0x8076FEA0: dCharacterChangeSelectBase_c: (by use) called from executeState_SelectWait */
+static void ccsb_26f0(GM_CTX) {
+    R(0) = gm_u32(R(3) + 728);
+    R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+    R(5) = PY_PLAYER_TYPE;
+    R(0) = gm_u32(R(5) + R(0));
+    R(4) = D_80933D20;
+    R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+    R(0) = gm_u32(R(4) + R(0));
+    gm_set_u32(R(3) + 736, R(0));
+}
+
 /* 0x8076FED0: the four frame panes (the layout + 524 .. + 536) hidden (their visible bit, + 187) (by use) */
 static void cb_hideFrames(GM_CTX) {
     R(4) = gm_u32(R(3) + 124);
@@ -2076,6 +2332,40 @@ static void cb_hideFrames(GM_CTX) {
     R(0) = gm_u8(R(3) + 187);
     R(0) = R(0) & 0xFEu;
     gm_set_u8(R(3) + 187, (uint8_t)R(0));
+}
+
+/* 0x8076FF20: dCharacterChangeSelectBase_c: (by use) called from executeState_SelectWait (calls fn_2_2600) */
+static void ccsb_2770(GM_CTX) {
+    I2_FN(0x8076FF20u);
+    R(4) = D_80933D30;
+    NV_R(31, R(3));
+    R(0) = gm_u32(R(3) + 728);
+    R(5) = gm_u32(R(3) + 632);
+    R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+    R(0) = gm_u32(R(4) + R(0));
+    R(4) = 0;
+    gm_set_u32(R(3) + 736, R(0));
+    R(0) = gm_u8(R(5) + 187);
+    R(0) = R(0) & 0xFEu;
+    R(0) = R(0) | 0x1u;
+    gm_set_u8(R(5) + 187, R(0));
+    R(5) = gm_u32(R(3) + 636);
+    R(0) = gm_u8(R(5) + 187);
+    R(0) = R(0) & 0xFEu;
+    gm_set_u8(R(5) + 187, R(0));
+    R(5) = gm_u32(R(3) + 736);
+    BL(0x8076FF7Cu, hle_fn_2_2600);
+    R(3) = gm_u32(R(31) + 116);
+    R(4) = 1;
+    R(0) = 2;
+    gm_set_u8(R(3) + 669, R(4));
+    R(3) = gm_u32(R(31) + 116);
+    R(4) = gm_u32(R(31) + 728);
+    gm_set_u32(R(3) + 644, R(4));
+    LFS(0, R(31) + 748);
+    R(3) = gm_u32(R(31) + 124);
+    gm_set_u32(R(3) + 588, R(0));
+    STFS(R(3) + 564, 0);
 }
 
 /* 0x8076FFC0: probably fn_800C9680 of the layout (+ 144, + 628) into the indicator's (+ 116) draw fields (+ 256 .. + 272) (by use) */
@@ -2194,7 +2484,7 @@ static void cb_finalizeState_OnStageWait(GM_CTX) {
         R(4) = gm_u32(R(31) + 640);
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         gm_set_u32(R(4) + R(0), R(30));
-        BL(0x80770198u, fn_2_2770_8076FF20);
+        BL(0x80770198u, hle_fn_2_2770);
         R(3) = gm_u32(R(31) + 120);
         R(4) = 2;
         R(0) = gm_u32(R(31) + 736);
@@ -2290,9 +2580,9 @@ static void cb_executeState_OnStageAnimeEndWait(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         R(0) = gm_u32(R(4) + R(0));
         if (CMPS(R(0), 3) == 0) {
-            BL(0x80770338u, fn_2_26F0_8076FEA0);
+            BL(0x80770338u, hle_fn_2_26F0);
             R(3) = R(31);
-            BL(0x80770340u, fn_2_26D0_8076FE80);
+            BL(0x80770340u, hle_fn_2_26D0);
             R(5) = gm_u32(R(31) + CB_PLAYER);
             R(3) = R(31) + CB_STATE;
             R(0) = gm_u32(R(31) + 724);
@@ -2445,6 +2735,47 @@ static void cb_initializeState_SelectStartWait(GM_CTX) {
     return;
 }
 
+/* 0x807705A0: dCharacterChangeSelectBase_c::executeState_SelectStartWait (its StateID's, sinit) */
+static void ccsb_executeState_SelectStartWait(GM_CTX) {
+    I2_FN(0x807705A0u);
+    NV_R(31, R(3));
+    BL(0x807705B8u, hle_fn_2_2370);
+    if (CMPS(R(3), 0) == 0) {
+        R(0) = gm_u32(R(31) + 728);
+        R(3) = PAD_CORES;
+        R(4) = 2304;
+        R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+        R(3) = gm_u32(R(3) + R(0));
+        R(12) = gm_u32(R(3));
+        R(12) = gm_u32(R(12) + 32);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x80770608u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        if (CMPS(R(3), 0) == 0) {
+            return;
+        } else {
+            R(4) = 121;
+            R(3) = gm_u32(SND_AUDIO_MGR_P);
+            R(5) = 1;
+            BL(0x80770624u, hle_startSystemSe__11SndAudioMgrFUiUl);
+            R(12) = gm_u32(R(31) + 552);
+            R(3) = R(31) + 552;
+            R(12) = gm_u32(R(12) + 24);
+            R(4) = CB_SID_BUTTONEXITANIMEENDWAIT;
+            ctx->ctr = R(12);
+            { ctx->lr = 0x80770640u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
+    } else {
+        R(12) = gm_u32(R(31) + 552);
+        R(3) = R(31) + 552;
+        R(12) = gm_u32(R(12) + 24);
+        R(4) = CB_SID_CONNECTWAIT;
+        ctx->ctr = R(12);
+        { ctx->lr = 0x807705DCu; ppc_call_indirect(ctx, base, ctx->ctr); }
+        return;
+    }
+}
+
 /* 0x80770660: dCharacterChangeSelectBase_c::finalizeState_SelectStartWait (its StateID's, sinit) */
 static void cb_finalizeState_SelectStartWait(GM_CTX) {
     return;
@@ -2497,7 +2828,7 @@ static void cb_initializeState_ButtonOnStageAnimeEndWait(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         R(0) = gm_u32(R(4) + R(0));
         if (CMPS(R(0), 0) != 0) {
-            BL(0x80770758u, fn_2_2770_8076FF20);
+            BL(0x80770758u, hle_fn_2_2770);
             skip_5 = 1;
         }
     }
@@ -2533,7 +2864,7 @@ static void cb_executeState_ButtonOnStageAnimeEndWait(GM_CTX) {
     R(4) = 0;
     NV_R(31, R(3));
     R(5) = gm_u32(R(3) + 736);
-    BL(0x807707F0u, fn_2_2600_8076FDB0);
+    BL(0x807707F0u, hle_fn_2_2600);
     R(3) = R(31) + CB_LAYOUT;
     R(4) = -1;
     BL(0x807707FCu, hle_isAnimOn__Q23m2d13EmbedLayout_cFi);
@@ -2580,7 +2911,7 @@ static void cb_executeState_ArrowDispWait(GM_CTX) {
     R(4) = 0;
     NV_R(31, R(3));
     R(5) = gm_u32(R(3) + 736);
-    BL(0x807708B0u, fn_2_2600_8076FDB0);
+    BL(0x807708B0u, hle_fn_2_2600);
     R(3) = gm_u32(R(31) + 120);
     R(0) = gm_u8(R(3) + 618);
     if (CMPS(R(0), 0) == 0) {
@@ -2609,6 +2940,162 @@ static void cb_initializeState_SelectWait(GM_CTX) {
     R(0) = 0;
     gm_set_u8(R(3) + 663, (uint8_t)R(0));
     gm_set_u32(R(3) + 672, R(0));
+}
+
+/* 0x80770920: dCharacterChangeSelectBase_c::executeState_SelectWait (its StateID's, sinit) */
+static void ccsb_executeState_SelectWait(GM_CTX) {
+    I2_FN(0x80770920u);
+    NV_R(31, 0x80990000u);
+    NV_R(31, CB_STATIC);
+    NV_R(30, R(3));
+    BL(0x80770948u, hle_fn_2_2370);
+    if (CMPS(R(3), 0) == 0) {
+        R(5) = gm_u32(R(30) + 736);
+        R(3) = R(30);
+        R(4) = 0;
+        BL(0x80770984u, hle_fn_2_2600);
+        R(0) = gm_u32(R(30) + 728);
+        R(5) = 0x80430000u;
+        R(4) = 2304;
+        R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+        R(3) = PAD_CORES;
+        R(3) = gm_u32(R(3) + R(0));
+        NV_R(29, gm_u32(DGAMEKEY_C_M_INSTANCE));
+        R(12) = gm_u32(R(3));
+        R(12) = gm_u32(R(12) + 32);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x807709B4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        if (CMPS(R(3), 0) == 0) {
+            R(4) = gm_u32(R(30) + 728);
+            R(0) = rotl32(R(4), 2) & 0xFFFFFFFCu;
+            R(3) = R(29) + R(0);
+            R(3) = gm_u32(R(3) + 4);
+            R(0) = gm_u32(R(3) + 28);
+            R(0) = R(0) & 0x8u;
+            CR0(ctx, R(0));
+            if (!CR_BIT(ctx, 2)) {
+                R(3) = gm_u32(R(30) + 736);
+                cr_cmp_s(ctx, 0, (int32_t)R(3), 3);
+                if (CR_BIT(ctx, 0)) {
+                    R(4) = 5;
+                    gm_set_u32(R(30) + 672, R(4));
+                    R(0) = R(3) + 1;
+                    R(5) = gm_u32(R(30) + 120);
+                    gm_set_u32(R(30) + 736, R(0));
+                    R(0) = 1;
+                    R(3) = R(30) + 552;
+                    R(4) = R(31) + 656;
+                    gm_set_u32(R(5) + 600, R(0));
+                    R(12) = gm_u32(R(30) + 552);
+                    R(12) = gm_u32(R(12) + 24);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x80770B08u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            }
+            R(0) = rotl32(R(4), 2) & 0xFFFFFFFCu;
+            R(3) = R(29) + R(0);
+            R(3) = gm_u32(R(3) + 4);
+            R(0) = gm_u32(R(3) + 28);
+            R(0) = R(0) & 0x4u;
+            CR0(ctx, R(0));
+            if (CR_BIT(ctx, 2)) {
+                return;
+            } else {
+                R(3) = gm_u32(R(30) + 736);
+                cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
+                if (!CR_BIT(ctx, 1)) {
+                    return;
+                } else {
+                    R(4) = 4;
+                    gm_set_u32(R(30) + 672, R(4));
+                    R(0) = R(3) - 1;
+                    R(5) = gm_u32(R(30) + 120);
+                    gm_set_u32(R(30) + 736, R(0));
+                    R(0) = 2;
+                    R(3) = R(30) + 552;
+                    R(4) = R(31) + 656;
+                    gm_set_u32(R(5) + 600, R(0));
+                    R(12) = gm_u32(R(30) + 552);
+                    R(12) = gm_u32(R(12) + 24);
+                    ctx->ctr = R(12);
+                    { ctx->lr = 0x80770B64u; ppc_call_indirect(ctx, base, ctx->ctr); }
+                    return;
+                }
+            }
+        } else {
+            R(0) = gm_u32(R(30) + 736);
+            R(3) = D_80933D40;
+            R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+            R(0) = gm_u32(R(3) + R(0));
+            if (CMPS(R(0), 3) == 0) {
+                R(3) = R(30);
+                R(4) = 1;
+                BL(0x807709F8u, hle_fn_2_2510);
+                if (CMPS(R(3), 0) != 0) {
+                    return;
+                }
+            } else {
+                if (CMPS(R(0), 2) == 0) {
+                    R(3) = R(30);
+                    R(4) = 3;
+                    BL(0x80770A10u, hle_fn_2_2510);
+                    if (CMPS(R(3), 0) != 0) {
+                        return;
+                    }
+                } else {
+                    if (CMPS(R(0), 1) == 0) {
+                        R(3) = R(30);
+                        R(4) = 2;
+                        BL(0x80770A28u, hle_fn_2_2510);
+                        if (CMPS(R(3), 0) != 0) {
+                            return;
+                        }
+                    }
+                }
+            }
+            R(4) = gm_u32(R(30) + 648);
+            R(3) = gm_u32(R(4));
+            R(0) = R(3) + 1;
+            gm_set_u32(R(4), R(0));
+            R(4) = gm_u32(R(30) + 648);
+            R(3) = gm_u32(R(30) + 744);
+            R(0) = gm_u32(R(4));
+            cr_cmp_s(ctx, 0, (int32_t)R(0), (int32_t)R(3));
+            if (!CR_BIT(ctx, 0)) {
+                gm_set_u32(R(4), R(3));
+                R(3) = 0x80430000u;
+                R(0) = gm_u16(NOW_SCENE);
+                if (CMPU(R(0), 0x3u) != 0) {
+                    R(4) = 3;
+                    R(3) = gm_u32(SNDSCENEMGR_SINSTANCE);
+                    BL(0x80770A78u, hle_fn_8019BA20);
+                }
+            }
+            R(0) = gm_u32(R(30) + 736);
+            R(5) = D_80933D40;
+            R(3) = R(30) + 552;
+            R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
+            R(4) = R(31) + 720;
+            R(0) = gm_u32(R(5) + R(0));
+            gm_set_u32(R(30) + 672, R(0));
+            R(12) = gm_u32(R(30) + 552);
+            R(12) = gm_u32(R(12) + 24);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x80770AA8u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            return;
+        }
+    } else {
+        R(0) = -1;
+        gm_set_u32(R(30) + 728, R(0));
+        R(3) = R(30) + 552;
+        R(4) = R(31) + 336;
+        R(12) = gm_u32(R(30) + 552);
+        R(12) = gm_u32(R(12) + 24);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x80770970u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        return;
+    }
 }
 
 /* 0x80770B80: dCharacterChangeSelectBase_c::finalizeState_SelectWait (its StateID's, sinit) */
@@ -2680,7 +3167,7 @@ static void cb_initializeState_MoveAnimeEndWait(GM_CTX) {
     R(5) = gm_u32(R(31) + 736);
     R(3) = R(31);
     R(4) = 1;
-    BL(0x80770CA0u, fn_2_2600_8076FDB0);
+    BL(0x80770CA0u, hle_fn_2_2600);
     R(3) = gm_u32(R(31) + 120);
     R(0) = 1;
     R(4) = gm_u32(R(31) + 736);
@@ -2730,7 +3217,7 @@ static void cb_finalizeState_MoveAnimeEndWait(GM_CTX) {
     R(5) = gm_u32(R(31) + 736);
     R(3) = R(31);
     R(4) = 0;
-    BL(0x80770D9Cu, fn_2_2600_8076FDB0);
+    BL(0x80770D9Cu, hle_fn_2_2600);
     R(0) = 0;
     gm_set_u8(R(31) + 662, (uint8_t)R(0));
 }
@@ -2739,7 +3226,7 @@ static void cb_finalizeState_MoveAnimeEndWait(GM_CTX) {
 static void cb_initializeState_HitAnimeEndWait(GM_CTX) {
     I2_FN(0x80770DC0u);
     NV_R(31, R(3));
-    BL(0x80770DD8u, fn_2_26D0_8076FE80);
+    BL(0x80770DD8u, hle_fn_2_26D0);
     R(5) = gm_u32(R(31) + 120);
     R(0) = 1;
     R(3) = 0x80430000u;
@@ -4910,6 +5397,344 @@ static void cn_dispNumberC(GM_CTX) {
     gm_set_u8(R(3) + 187, (uint8_t)R(0));
 }
 
+/* 0x80773260: dCharacterChangeSelectContents_c::dispNextConPicture: the next character's picture */
+static void ccsc_dispNextConPicture(GM_CTX) {
+    I2_FN(0x80773260u);
+    cr_cmp_s(ctx, 0, (int32_t)R(5), 7);
+    NV_R(31, R(5));
+    R(6) = R(31);
+    NV_R(30, R(3));
+    if (!CR_BIT(ctx, 1)) {
+        { uint32_t a_ = R(5); R(10) = 0x7u - a_; ctx->xer_ca = 0x7u >= a_; }
+        R(11) = R(10) + 2;
+        R(0) = rotl32(R(11), 1) & 0x1u;
+        R(0) = R(0) + R(11);
+        { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x1u) != 0; R(0) = (uint32_t)(v_ >> 1); }
+        cr_cmp_s(ctx, 0, (int32_t)R(0), 8);
+        if (CR_BIT(ctx, 1)) {
+            cr_cmp_s(ctx, 0, (int32_t)R(5), 8);
+            R(7) = 0;
+            R(8) = 0;
+            R(9) = 0;
+            R(0) = 0;
+            if (CR_BIT(ctx, 0)) {
+                R(0) = 1;
+            }
+            if (CMPS(R(0), 0) != 0) {
+                R(0) = (uint32_t)(R(5) + 0x80000000u);
+                if (CMPU(R(0), 0x0u) != 0) {
+                    R(9) = 1;
+                }
+            }
+            if (CMPS(R(9), 0) != 0) {
+                R(0) = (uint32_t)-(int32_t)R(5);
+                R(9) = 1;
+                R(0) = R(0) & 0x80000000u;
+                CR0(ctx, R(0));
+                if (CR_BIT(ctx, 2)) {
+                    R(0) = R(10) & 0x80000000u;
+                    CR0(ctx, R(0));
+                    if (!CR_BIT(ctx, 2)) {
+                        R(9) = 0;
+                    }
+                }
+                if (CMPS(R(9), 0) != 0) {
+                    R(8) = 1;
+                }
+            }
+            if (CMPS(R(8), 0) != 0) {
+                R(0) = R(10) & 0x80000000u;
+                CR0(ctx, R(0));
+                R(8) = 1;
+                if (CR_BIT(ctx, 2)) {
+                    R(0) = R(11) & 0x80000000u;
+                    CR0(ctx, R(0));
+                    if (!CR_BIT(ctx, 2)) {
+                        R(8) = 0;
+                    }
+                }
+                if (CMPS(R(8), 0) != 0) {
+                    R(7) = 1;
+                }
+            }
+            if (CMPS(R(7), 0) != 0) {
+                { uint32_t a_ = R(5); R(0) = 0x7u - a_; ctx->xer_ca = 0x7u >= a_; }
+                R(7) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+                R(0) = rotl32(R(0), 28) & 0xFFFFFFFu;
+                R(8) = R(3) + R(7);
+                ctx->ctr = R(0);
+                cr_cmp_s(ctx, 0, (int32_t)R(5), -9);
+                if (!CR_BIT(ctx, 1)) {
+                    for (;;) {
+                        R(7) = gm_u32(R(8) + 596);
+                        R(6) = R(6) + 16;
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 604);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 612);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 620);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 628);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 636);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 644);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 652);
+                        R(8) = R(8) + 64;
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        ctx->ctr--;
+                        if (ctx->ctr != 0) {
+                            GM_LOOP();
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        { uint32_t a_ = R(6); R(0) = 0x9u - a_; ctx->xer_ca = 0x9u >= a_; }
+        R(7) = rotl32(R(6), 2) & 0xFFFFFFFCu;
+        R(0) = rotl32(R(0), 31) & 0x7FFFFFFFu;
+        R(7) = R(3) + R(7);
+        ctx->ctr = R(0);
+        cr_cmp_s(ctx, 0, (int32_t)R(6), 7);
+        if (!CR_BIT(ctx, 1)) {
+            for (;;) {
+                R(6) = gm_u32(R(7) + 596);
+                R(7) = R(7) + 8;
+                R(0) = gm_u8(R(6) + 187);
+                R(0) = R(0) & 0xFEu;
+                gm_set_u8(R(6) + 187, R(0));
+                ctx->ctr--;
+                if (ctx->ctr != 0) {
+                    GM_LOOP();
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+    cr_cmp_s(ctx, 0, (int32_t)R(5), 4);
+    R(6) = R(31);
+    if (CR_BIT(ctx, 0)) {
+        { uint32_t a_ = R(5); R(10) = 0x4u - a_; ctx->xer_ca = 0x4u >= a_; }
+        R(11) = R(10) + 1;
+        R(0) = rotl32(R(11), 1) & 0x1u;
+        R(0) = R(0) + R(11);
+        { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x1u) != 0; R(0) = (uint32_t)(v_ >> 1); }
+        cr_cmp_s(ctx, 0, (int32_t)R(0), 8);
+        if (CR_BIT(ctx, 1)) {
+            cr_cmp_s(ctx, 0, (int32_t)R(5), 5);
+            R(7) = 0;
+            R(8) = 0;
+            R(9) = 0;
+            R(0) = 0;
+            if (CR_BIT(ctx, 0)) {
+                R(0) = 1;
+            }
+            if (CMPS(R(0), 0) != 0) {
+                R(0) = (uint32_t)(R(5) + 0x80000000u);
+                if (CMPU(R(0), 0x0u) != 0) {
+                    R(9) = 1;
+                }
+            }
+            if (CMPS(R(9), 0) != 0) {
+                R(0) = (uint32_t)-(int32_t)R(5);
+                R(9) = 1;
+                R(0) = R(0) & 0x80000000u;
+                CR0(ctx, R(0));
+                if (CR_BIT(ctx, 2)) {
+                    R(0) = R(10) & 0x80000000u;
+                    CR0(ctx, R(0));
+                    if (!CR_BIT(ctx, 2)) {
+                        R(9) = 0;
+                    }
+                }
+                if (CMPS(R(9), 0) != 0) {
+                    R(8) = 1;
+                }
+            }
+            if (CMPS(R(8), 0) != 0) {
+                R(0) = R(10) & 0x80000000u;
+                CR0(ctx, R(0));
+                R(8) = 1;
+                if (CR_BIT(ctx, 2)) {
+                    R(0) = R(11) & 0x80000000u;
+                    CR0(ctx, R(0));
+                    if (!CR_BIT(ctx, 2)) {
+                        R(8) = 0;
+                    }
+                }
+                if (CMPS(R(8), 0) != 0) {
+                    R(7) = 1;
+                }
+            }
+            if (CMPS(R(7), 0) != 0) {
+                { uint32_t a_ = R(5); R(0) = 0x3u - a_; ctx->xer_ca = 0x3u >= a_; }
+                R(7) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+                R(0) = rotl32(R(0), 28) & 0xFFFFFFFu;
+                R(8) = R(3) + R(7);
+                ctx->ctr = R(0);
+                cr_cmp_s(ctx, 0, (int32_t)R(5), -12);
+                if (CR_BIT(ctx, 0)) {
+                    for (;;) {
+                        R(7) = gm_u32(R(8) + 628);
+                        R(6) = R(6) + 16;
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 636);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 644);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 652);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 660);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 668);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 676);
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        R(7) = gm_u32(R(8) + 684);
+                        R(8) = R(8) + 64;
+                        R(0) = gm_u8(R(7) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        gm_set_u8(R(7) + 187, R(0));
+                        ctx->ctr--;
+                        if (ctx->ctr != 0) {
+                            GM_LOOP();
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        { uint32_t a_ = R(6); R(0) = 0x5u - a_; ctx->xer_ca = 0x5u >= a_; }
+        R(7) = rotl32(R(6), 2) & 0xFFFFFFFCu;
+        R(0) = rotl32(R(0), 31) & 0x7FFFFFFFu;
+        R(7) = R(3) + R(7);
+        ctx->ctr = R(0);
+        cr_cmp_s(ctx, 0, (int32_t)R(6), 4);
+        if (CR_BIT(ctx, 0)) {
+            for (;;) {
+                R(6) = gm_u32(R(7) + 628);
+                R(7) = R(7) + 8;
+                R(0) = gm_u8(R(6) + 187);
+                R(0) = R(0) & 0xFEu;
+                gm_set_u8(R(6) + 187, R(0));
+                ctx->ctr--;
+                if (ctx->ctr != 0) {
+                    GM_LOOP();
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+    if (CMPS(R(4), 2) == 0) {
+        R(3) = R(30);
+        R(4) = R(31);
+        BL(0x807735F4u, hle_fn_2_5930);
+    } else {
+        if (CMPS(R(4), 0) == 0) {
+            R(3) = R(30);
+            R(4) = R(31);
+            BL(0x80773604u, hle_fn_2_59B0);
+        } else {
+            if (CMPS(R(4), 1) == 0) {
+                R(3) = R(30);
+                R(4) = R(31);
+                BL(0x80773614u, hle_fn_2_5A30);
+            } else {
+                if (CMPS(R(4), 5) == 0) {
+                    R(0) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+                    R(4) = R(31);
+                    R(5) = R(3) + R(0);
+                    R(3) = R(30);
+                    R(5) = gm_u32(R(5) + 596);
+                    R(0) = gm_u8(R(5) + 187);
+                    R(0) = R(0) & 0xFEu;
+                    R(0) = R(0) | 0x1u;
+                    gm_set_u8(R(5) + 187, R(0));
+                    BL(0x80773640u, hle_fn_2_5930);
+                } else {
+                    if (CMPS(R(4), 3) == 0) {
+                        R(0) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+                        R(4) = R(31);
+                        R(5) = R(3) + R(0);
+                        R(3) = R(30);
+                        R(5) = gm_u32(R(5) + 596);
+                        R(0) = gm_u8(R(5) + 187);
+                        R(0) = R(0) & 0xFEu;
+                        R(0) = R(0) | 0x1u;
+                        gm_set_u8(R(5) + 187, R(0));
+                        BL(0x8077366Cu, hle_fn_2_59B0);
+                    } else {
+                        if (CMPS(R(4), 4) == 0) {
+                            R(0) = rotl32(R(5), 2) & 0xFFFFFFFCu;
+                            R(4) = R(31);
+                            R(5) = R(3) + R(0);
+                            R(3) = R(30);
+                            R(5) = gm_u32(R(5) + 596);
+                            R(0) = gm_u8(R(5) + 187);
+                            R(0) = R(0) & 0xFEu;
+                            R(0) = R(0) | 0x1u;
+                            gm_set_u8(R(5) + 187, R(0));
+                            BL(0x80773698u, hle_fn_2_5A30);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    R(3) = R(31) + 2;
+    R(0) = rotl32(R(31), 2) & 0xFFFFFFFCu;
+    R(3) = rotl32(R(3), 2) & 0xFFFFFFFCu;
+    R(4) = R(30) + R(3);
+    R(4) = gm_u32(R(4) + 628);
+    R(3) = R(30) + R(0);
+    R(0) = gm_u8(R(4) + 187);
+    R(0) = R(0) & 0xFEu;
+    R(0) = R(0) | 0x1u;
+    gm_set_u8(R(4) + 187, R(0));
+    R(3) = gm_u32(R(3) + 628);
+    R(0) = gm_u8(R(3) + 187);
+    R(0) = R(0) & 0xFEu;
+    R(0) = R(0) | 0x1u;
+    gm_set_u8(R(3) + 187, R(0));
+}
+
 /* 0x807736F0: the two portraits when their characters (+ 656 / + 664) changed: dispNextConPicture (fn_2_5AB0) (by use) */
 static void cn_updatePictures(GM_CTX) {
     I2_FN(0x807736F0u);
@@ -4919,7 +5744,7 @@ static void cn_updatePictures(GM_CTX) {
     if (CMPS(R(0), R(4)) != 0) {
         gm_set_u32(R(3) + 652, R(4));
         R(5) = 0;
-        BL(0x80773720u, fn_2_5AB0_80773260);
+        BL(0x80773720u, hle_fn_2_5AB0);
     }
     R(0) = gm_u32(R(31) + 660);
     R(4) = gm_u32(R(31) + 664);
@@ -4927,7 +5752,7 @@ static void cn_updatePictures(GM_CTX) {
         gm_set_u32(R(31) + 660, R(4));
         R(3) = R(31);
         R(5) = 1;
-        BL(0x80773740u, fn_2_5AB0_80773260);
+        BL(0x80773740u, hle_fn_2_5AB0);
     }
 }
 
@@ -5573,6 +6398,16 @@ GM_HLE_VOID(fn_2_6390, A(0), CN_SIZE) { cn_sw_getNewStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_63A0, A(0), CN_SIZE) { cn_sw_getStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_63B0, A(0), CN_SIZE) { cn_sw_getOldStateID(GM_PASS); }
 GM_HLE_VOID(fn_2_6450, A(0), CN_SIZE) { cn_sinit(GM_PASS); }
+GM_HLE_INT(fn_2_E90, A(0), CA_SIZE) { ccsa_executeState_OnStageWait(GM_PASS); }
+GM_HLE_INT(fn_2_1290, A(0), CA_SIZE) { ccsa_executeState_HitAnimeEndWait(GM_PASS); }
+GM_HLE_INT(fn_2_2510, A(0), CB_SIZE) { ccsb_2510(GM_PASS); }
+GM_HLE_INT(fn_2_2600, A(0), CB_SIZE) { ccsb_2600(GM_PASS); }
+GM_HLE_INT(fn_2_26D0, A(0), CB_SIZE) { ccsb_26d0(GM_PASS); }
+GM_HLE_INT(fn_2_26F0, A(0), CB_SIZE) { ccsb_26f0(GM_PASS); }
+GM_HLE_INT(fn_2_2770, A(0), CB_SIZE) { ccsb_2770(GM_PASS); }
+GM_HLE_INT(fn_2_2DF0, A(0), CB_SIZE) { ccsb_executeState_SelectStartWait(GM_PASS); }
+GM_HLE_INT(fn_2_3170, A(0), CB_SIZE) { ccsb_executeState_SelectWait(GM_PASS); }
+GM_HLE_INT(fn_2_5AB0, A(0), CN_SIZE) { ccsc_dispNextConPicture(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_CHARSEL)
    RT_TEST_CHARSEL=<frames> (inert without the variable - menu-charchange, HANDOFF_menu-charchange.md):
@@ -5591,7 +6426,6 @@ static const uint32_t cc_test_states[] = {
 };
 #define CC_TEST_CARDS       8
 #define CB_CONTROLLER       728         /* (by use: the card's controller, an index into PAD_CORES; -1 none) */
-#define PAD_CORES           0x80377C88u /* (by use: the four controllers' objects, as the states read them) */
 #define STATE_MGR_VT_CHANGE 0x18        /* the state machine's changeState (its vtable + 0x18) */
 static void cc_test_charsel(GM_CTX) {
     static int every = -1;

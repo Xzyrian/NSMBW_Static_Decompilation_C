@@ -13,8 +13,7 @@
  * Names: the state IDs and their functions are the game's own strings and tables; the virtuals'
  * come from daPlBase_c's vtable order in NSMBW-Decomp's d_a_player_base.hpp, daIceBall_c's from its
  * source order; the symbol map's (config/symbols.txt); "(by use)" is an inference from what the code
- * does. daPlBase_c's fields have the names of gm_pl_base.c. setRideOnPlayer (0x8014EA30, under
- * Retro Mario's hook of the time) is recompiled.
+ * does. daPlBase_c's fields have the names of gm_pl_base.c.
  *
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
 #include "gm_i2.h"
@@ -3609,7 +3608,7 @@ static void yo_dt_4B580(GM_CTX) {
         }
         R(3) = R(29) + YO_MDL_MNG;
         R(4) = -1;
-        BL(0x8014B630u, __dt__11dPyMdlMng_cFv_800D6E00);
+        BL(0x8014B630u, hle___dt__11dPyMdlMng_cFv);
         R(3) = R(29);
         R(4) = 0;
         BL(0x8014B63Cu, hle_fn_800467C0);   /* daPlBase_c::~daPlBase_c */
@@ -6151,6 +6150,81 @@ static void yo_checkRideOffAble(GM_CTX) {
         R(3) = 1;
     }
 }
+/* 0x8014EA30: daYoshi_c::setRideOnPlayer(player, ...) */
+static void yo_setRideOnPlayer(GM_CTX) {
+    I2_FN(0x8014EA30u);
+    NV_R(31, R(5));
+    NV_R(30, R(4));
+    NV_R(29, R(3));
+    R(0) = gm_u32(R(4) + 4104);
+    if (CMPS(R(0), 0) == 0) {
+        R(3) = R(30);
+        BL(0x8014EA70u, hle_fn_8012E5A0);
+        R(12) = gm_u32(R(30) + 96);
+        R(3) = R(30);
+        R(12) = gm_u32(R(12) + 108);
+        ctx->ctr = R(12);
+        { ctx->lr = 0x8014EA84u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        R(4) = gm_u8(R(3));
+        R(3) = R(29);
+        BL(0x8014EA90u, hle_fn_8014EC40);
+        R(3) = R(30);
+        BL(0x8014EA98u, hle_fn_80056E30);
+        R(5) = gm_u32(R(29) + 5336);
+        R(4) = 76;
+        gm_set_u32(R(5) + 36, R(3));
+        R(3) = R(29);
+        R(0) = gm_u32(R(30));
+        gm_set_u32(R(29) + 5412, R(0));
+        BL(0x8014EAB4u, hle_setFlag__10daPlBase_cFi);
+        R(12) = gm_u32(R(29) + 96);
+        R(3) = R(29);
+        R(5) = 0;
+        R(12) = gm_u32(R(12) + 660);
+        R(4) = SID_START_RIDE_ON;
+        ctx->ctr = R(12);
+        { ctx->lr = 0x8014EAD4u; ppc_call_indirect(ctx, base, ctx->ctr); }
+        R(4) = gm_u8(R(30) + 840);
+        cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
+        gm_set_u8(R(29) + 840, R(4));
+        if (!CR_BIT(ctx, 2)) {
+            R(12) = gm_u32(R(29) + 96);
+            R(3) = R(29);
+            R(12) = gm_u32(R(12) + 1092);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x8014EB44u; ppc_call_indirect(ctx, base, ctx->ctr); }
+            gm_set_u16(R(29) + 258, R(3));
+        } else {
+            R(3) = R(29);
+            R(4) = 193;
+            R(5) = 0;
+            BL(0x8014EAF4u, hle_PlayPlayerSound);
+            R(12) = gm_u32(R(30) + 96);
+            R(3) = R(30);
+            NV_R(31, gm_u32(DQUAKE_C_M_INSTANCE));
+            R(12) = gm_u32(R(12) + 108);
+            ctx->ctr = R(12);
+            { ctx->lr = 0x8014EB0Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
+            R(4) = R(3);
+            R(3) = R(31);
+            R(0) = gm_u8(R(4));
+            R(5) = 7;
+            R(6) = 0;
+            R(7) = 0;
+            R(4) = (uint32_t)(int8_t)R(0);
+            BL(0x8014EB2Cu, hle_shockMotor__8dQuake_cFScQ28dQuake_c12TYPE_SHOCK_eib);
+        }
+        R(3) = R(30);
+        R(4) = R(29);
+        BL(0x8014EB54u, hle_fn_801399A0);
+        R(3) = 1;
+        return;
+    } else {
+        R(3) = 0;
+        return;
+    }
+}
+
 /* 0x8014EB80: setRideOffPlayer__9daYoshi_cFv */
 static void yo_setRideOffPlayer(GM_CTX) {
     I2_FN(0x8014EB80u);
@@ -7690,7 +7764,7 @@ static void yo_executeMain(GM_CTX) {
                 R(3) = R(31);
                 BL(0x801509C0u, hle_fn_80047440);
                 R(3) = R(31);
-                BL(0x801509C8u, fn_80056E40);
+                BL(0x801509C8u, hle_fn_80056E40);
             }
             R(3) = R(31);
             BL(0x801509D0u, hle_fn_80151D00);   /* yo_setBodyCc */
@@ -7909,7 +7983,7 @@ static void yo_executeLastAll(GM_CTX) {
 static void yo_draw(GM_CTX) {
     I2_FN(0x80150DB0u);
     R(3) = R(3) + YO_MDL_MNG;
-    BL(0x80150DC4u, draw__11dPyMdlMng_cFv_800D7020);
+    BL(0x80150DC4u, hle_draw__11dPyMdlMng_cFv);
     R(3) = 1;
 }
 /* 0x80150DE0: daYoshi_c::getPlrNo() */
@@ -8798,7 +8872,7 @@ static void yo_cc_ccPlayerAttack(GM_CTX) {
                         R(3) = R(30);
                         R(4) = R(29);
                         R(5) = 0;
-                        BL(0x80151F4Cu, fn_8014eb70__9daYoshi_cFP7dAcPy_ci_8014EA30);
+                        BL(0x80151F4Cu, hle_fn_8014eb70__9daYoshi_cFP7dAcPy_ci);
                         if (CMPS(R(3), 0) != 0) {
                             R(0) = gm_u8(R(30) + AC_DIRECTION);
                             R(3) = R(30);
@@ -9172,7 +9246,7 @@ static void yo_setTongueHitEffect(GM_CTX) {
         R(6) = sp + 8;
         R(4) = 0;
         R(7) = 0;
-        BL(0x801528E8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x801528E8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(12) = gm_u32(R(31) + PL_SND_OBJ);
         R(3) = R(31) + PL_SND_OBJ;
         R(4) = 345;
@@ -11012,6 +11086,7 @@ GM_HLE_INT(fn_80154430, NOTHING) { yo_54430(GM_PASS); }
 GM_HLE_INT(fn_80154440, NOTHING) { yo_54440(GM_PASS); }
 GM_HLE_INT(fn_80154450, NOTHING) { yo_54450(GM_PASS); }
 GM_HLE_INT(fn_80154460, NOTHING) { yo_54460(GM_PASS); }
+GM_HLE_INT(fn_8014eb70__9daYoshi_cFP7dAcPy_ci, A(0), YO_SIZE) { yo_setRideOnPlayer(GM_PASS); }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=yoshi)
    The leaves that work on their arguments alone (no calls, no loops, every address an argument's or

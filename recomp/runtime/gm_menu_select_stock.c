@@ -4291,7 +4291,7 @@ static void si_playerEffect(GM_CTX) {
     R(6) = 0;
     R(8) = 0;
     R(9) = 0;
-    createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0(ctx, base); return;
+    hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
 }
 
 /* 0x807B03B0: probably each joined player's effect (+ 2192 .., + 740 ..; si_playerEffect) (by use) */
@@ -4394,7 +4394,7 @@ static void si_itemEffect(GM_CTX) {
     R(8) = 0;
     R(9) = 0;
     STFS(sp + 28, 0);
-    BL(0x807B0584u, createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBF0);
+    BL(0x807B0584u, hle_createPlayerEffect__3dEfFiPQ23dEf14followEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(0) = gm_u32(R(30) + 2208);
     R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
     R(0) = gm_u32(R(31) + R(0));

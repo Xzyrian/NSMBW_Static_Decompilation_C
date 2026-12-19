@@ -685,7 +685,7 @@ static void ym_draw(GM_CTX) {
 
 /* 0x800FEA90: setAnm: dPyMdlBase_c's (a tail call) */
 static void ym_setAnm(GM_CTX) {
-    StartAnimOrig_800D5DD0(ctx, base); return;
+    hle_StartAnimOrig(ctx, base); return;
 }
 
 /* 0x800FEAA0: setPersonalAnm */

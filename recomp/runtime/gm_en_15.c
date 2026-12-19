@@ -6316,7 +6316,7 @@ static void rr_executeState_Wait(GM_CTX) {
                         R(4) = 0;
                         R(6) = 0;
                         R(7) = 0;
-                        BL(0x80A93290u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+                        BL(0x80A93290u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
                         R(12) = gm_u32(R(27) + FB_VTABLE);
                         R(4) = 0x80B20000u;
                         R(3) = R(27);
@@ -7028,7 +7028,7 @@ static void rc_f3EE0(GM_CTX) {
         STFS(sp + 36, 3);
         STFS(sp + 40, 1);
         STFS(sp + 44, 0);
-        BL(0x80A93F84u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A93F84u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         R(0) = gm_u32(R(29) + 1640);
         R(3) = gm_u32(D_80429F10);
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
@@ -9588,7 +9588,7 @@ static void rmc_initializeState_Control(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80A96A10u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A96A10u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(0) = 70;
     gm_set_u32(R(30) + 2904, R(0));
 }
@@ -9814,13 +9814,13 @@ static void rmc_initializeState_Fire(GM_CTX) {
     gm_set_u16(sp + 24, R(31));
     gm_set_u16(sp + 26, R(31));
     gm_set_u16(sp + 28, R(0));
-    BL(0x80A96D74u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A96D74u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = RMC_DATA_5918;
     R(5) = sp + 56;
     R(6) = sp + 24;
     R(4) = 0;
     R(7) = 0;
-    BL(0x80A96D8Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A96D8Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     R(3) = gm_u32(R(27) + 1912);
     BL(0x80A96D94u, hle_getPlayer__9daPyMng_cFi);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9849,7 +9849,7 @@ static void rmc_initializeState_Fire(GM_CTX) {
         R(6) = sp + 24;
         R(4) = 0;
         R(7) = 0;
-        BL(0x80A96DF4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+        BL(0x80A96DF4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     }
     R(0) = 0;
     gm_set_u8(R(27) + 2184, R(0));
@@ -12097,7 +12097,7 @@ static void rg_hitCallback_Star(GM_CTX) {
     STFS(sp + 16, 2);
     STFS(sp + 20, 1);
     STFS(sp + 24, 0);
-    BL(0x80A9976Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80A9976Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     NV_R(30, gm_u32(R(30) + 4));
     R(12) = gm_u32(R(30) + FB_VTABLE);
     R(3) = R(30);

@@ -453,7 +453,7 @@ static void snd_94e30(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1468);
     R(3) = R(3) + 12;
-    BL(0x80194E4Cu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+    BL(0x80194E4Cu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -464,7 +464,7 @@ static void snd_94e70(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1468);
     R(3) = R(3) + 12;
-    BL(0x80194E8Cu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+    BL(0x80194E8Cu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -486,7 +486,7 @@ static void snd_94eb0(GM_CTX) {
     R(4) = R(31);
     R(6) = 0;
     R(3) = R(7) + 12;
-    BL(0x80194F00u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+    BL(0x80194F00u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -497,7 +497,7 @@ static void snd_94f20(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1468);
     R(3) = R(3) + 12;
-    BL(0x80194F3Cu, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+    BL(0x80194F3Cu, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -508,7 +508,7 @@ static void snd_94f60(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1468);
     R(3) = R(3) + 12;
-    BL(0x80194F7Cu, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+    BL(0x80194F7Cu, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -530,7 +530,7 @@ static void snd_94fa0(GM_CTX) {
     R(4) = R(31);
     R(6) = 0;
     R(3) = R(7) + 12;
-    BL(0x80194FF0u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+    BL(0x80194FF0u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -2878,7 +2878,7 @@ static void snd_SndObjctEmy_startSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80197740u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x80197740u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -2978,7 +2978,7 @@ static void snd_SndObjctEmy_holdSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80197890u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x80197890u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -3070,7 +3070,7 @@ static void snd_SndObjctEmy_startSound_2(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x801979D8u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x801979D8u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(27);
@@ -3192,7 +3192,7 @@ static void snd_SndObjctEmy_holdSound_2(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80197B60u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x80197B60u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -3275,7 +3275,7 @@ static void snd_SndObjctEmy_startSound_3(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x80197C80u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x80197C80u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -3383,7 +3383,7 @@ static void snd_SndObjctEmy_holdSound_3(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80197DD0u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x80197DD0u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -3592,7 +3592,7 @@ static void snd_SndObjctCmnEmy_startSound(GM_CTX) {
                 R(4) = R(30);
                 R(5) = R(26);
                 R(6) = 0;
-                BL(0x801980DCu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+                BL(0x801980DCu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(30) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     LFS(1, F_1_DDC8);
@@ -3851,7 +3851,7 @@ static void snd_98290(GM_CTX) {
                 R(4) = R(29);
                 R(5) = R(25);
                 R(6) = 0;
-                BL(0x8019846Cu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+                BL(0x8019846Cu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(29) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     LFS(1, F_1_DDC8);
@@ -4136,7 +4136,7 @@ static void snd_98660(GM_CTX) {
             R(4) = R(26);
             R(5) = R(28);
             R(6) = 0;
-            BL(0x8019880Cu, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+            BL(0x8019880Cu, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
             R(0) = gm_u32(R(26) + 0);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -4307,7 +4307,7 @@ static void snd_98870(GM_CTX) {
             R(4) = R(25);
             R(5) = R(27);
             R(6) = 0;
-            BL(0x80198A24u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+            BL(0x80198A24u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
             R(0) = gm_u32(R(25) + 0);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -4568,7 +4568,7 @@ static void snd_SndObjctCmnMap_startSound(GM_CTX) {
                 R(4) = R(30);
                 R(5) = R(26);
                 R(6) = 0;
-                BL(0x80198E0Cu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+                BL(0x80198E0Cu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(30) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     LFS(1, F_1_DDD0);
@@ -4828,7 +4828,7 @@ static void snd_YetAnotherSoundPlayer(GM_CTX) {
                 R(4) = R(29);
                 R(5) = R(25);
                 R(6) = 0;
-                BL(0x8019919Cu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+                BL(0x8019919Cu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(29) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     LFS(1, F_1_DDD0);
@@ -5113,7 +5113,7 @@ static void snd_99390(GM_CTX) {
             R(4) = R(26);
             R(5) = R(28);
             R(6) = 0;
-            BL(0x8019953Cu, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+            BL(0x8019953Cu, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
             R(0) = gm_u32(R(26) + 0);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -5284,7 +5284,7 @@ static void snd_995a0(GM_CTX) {
             R(4) = R(25);
             R(5) = R(27);
             R(6) = 0;
-            BL(0x80199754u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+            BL(0x80199754u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
             R(0) = gm_u32(R(25) + 0);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -5439,7 +5439,7 @@ static void snd_998e0(GM_CTX) {
                 R(4) = R(31);
                 R(5) = R(29);
                 R(6) = 0;
-                BL(0x80199998u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+                BL(0x80199998u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(31) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     R(3) = R(28);
@@ -5515,7 +5515,7 @@ static void snd_999f0(GM_CTX) {
                 R(4) = R(31);
                 R(5) = R(28);
                 R(6) = 0;
-                BL(0x80199AA8u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+                BL(0x80199AA8u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(31) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     R(3) = R(27);
@@ -5643,7 +5643,7 @@ static void snd_99b40(GM_CTX) {
                 R(4) = R(31);
                 R(5) = R(29);
                 R(6) = 0;
-                BL(0x80199C58u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+                BL(0x80199C58u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(31) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     R(3) = R(28);
@@ -5757,7 +5757,7 @@ static void snd_99cb0(GM_CTX) {
                 R(4) = R(27);
                 R(5) = R(29);
                 R(6) = 0;
-                BL(0x80199DC8u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+                BL(0x80199DC8u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
                 R(0) = gm_u32(R(27) + 0);
                 if (CMPS(R(0), 0) != 0) {
                     R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -5854,7 +5854,7 @@ static void snd_99e90(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x80199F18u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x80199F18u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             if (CMPS(R(30), 0) == 0) {
@@ -5932,7 +5932,7 @@ static void snd_SndObjctPly_startSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019A040u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x8019A040u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -6032,7 +6032,7 @@ static void snd_SndObjctPly_holdSound(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019A190u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x8019A190u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -6098,7 +6098,7 @@ static void snd_SndObjctPly_startSound_2(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x8019A280u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x8019A280u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(27);
@@ -6221,7 +6221,7 @@ static void snd_SndObjctPly_holdSound_2(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019A400u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x8019A400u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -6304,7 +6304,7 @@ static void snd_SndObjctPly_startSound_3(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x8019A520u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x8019A520u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -6412,7 +6412,7 @@ static void snd_SndObjctPly_holdSound_3(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019A670u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x8019A670u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);
@@ -6514,7 +6514,7 @@ static void snd_SndObjctPly_startFootSound(GM_CTX) {
             R(4) = R(29);
             R(5) = R(31);
             R(6) = 0;
-            BL(0x8019A808u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+            BL(0x8019A808u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
             R(0) = gm_u32(R(29) + 0);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = gm_u32(SND_SCENE_MGR_S_INSTANCE);
@@ -6822,7 +6822,7 @@ static void snd_9ac40(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019ACC8u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x8019ACC8u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -6886,7 +6886,7 @@ static void snd_9ad20(GM_CTX) {
         R(4) = R(31);
         R(5) = R(28);
         R(6) = 0;
-        BL(0x8019ADA8u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+        BL(0x8019ADA8u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(27);
@@ -7003,7 +7003,7 @@ static void snd_9ae40(GM_CTX) {
         R(4) = R(31);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019AF28u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x8019AF28u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(31) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(28);
@@ -7105,7 +7105,7 @@ static void snd_9af80(GM_CTX) {
         R(4) = R(27);
         R(5) = R(29);
         R(6) = 0;
-        BL(0x8019B068u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+        BL(0x8019B068u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
         R(0) = gm_u32(R(27) + 0);
         if (CMPS(R(0), 0) != 0) {
             R(3) = gm_u32(SND_AUDIO_MGR_S_INSTANCE);

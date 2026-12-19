@@ -7986,7 +7986,7 @@ static void egg_d43c0(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1220);
     R(3) = R(3) + 12;
-    BL(0x802D43DCu, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+    BL(0x802D43DCu, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -7997,7 +7997,7 @@ static void egg_d4400(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1220);
     R(3) = R(3) + 12;
-    BL(0x802D441Cu, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+    BL(0x802D441Cu, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -8019,7 +8019,7 @@ static void egg_d4440(GM_CTX) {
     R(4) = R(31);
     R(6) = 0;
     R(3) = R(7) + 12;
-    BL(0x802D4490u, detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B1C0);
+    BL(0x802D4490u, hle_detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -8074,7 +8074,7 @@ static void egg_d45a0(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1220);
     R(3) = R(3) + 12;
-    BL(0x802D45BCu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+    BL(0x802D45BCu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -8085,7 +8085,7 @@ static void egg_d45e0(GM_CTX) {
     R(6) = 0;
     R(3) = gm_u32(R(3) + 1220);
     R(3) = R(3) + 12;
-    BL(0x802D45FCu, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+    BL(0x802D45FCu, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -8107,7 +8107,7 @@ static void egg_d4620(GM_CTX) {
     R(4) = R(31);
     R(6) = 0;
     R(3) = R(7) + 12;
-    BL(0x802D4670u, detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo_8027B160);
+    BL(0x802D4670u, hle_detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo);
     R(0) = cntlzw(R(3));
     R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
 }
@@ -9593,6 +9593,52 @@ static void egg_d7900(GM_CTX) {
 }
 
 /* ================================================================== EGG::Effect */
+
+/* 0x802D7B80 EGG::Effect::create: 0 while its effect is alive; otherwise reset, a new one made by the
+ * effect manager from the name and the flags, and whether that one is alive */
+#define EFF_NAME                4       /* char [32] */
+#define EFF_FLAGS               36      /* u32 */
+#define EFF_HANDLE              116     /* nw4r::ef::HandleBase: the effect */
+#define EF_EFFECT_STATE         12      /* nw4r::ef::Effect: 1 / 2 alive (by use) */
+#define VT_EFF_RESET            152     /* EGG::Effect::reset */
+/* (by use) the handle's effect's state: r3 = the effect or 0, `into` = its state or 0; whether it is
+   1 or 2 (alive) - in r0 when `alive` is r0, as the PowerPC code computes it */
+static int egg_effect_alive(GM_CTX, uint32_t ra, int into) {
+    R(3) = R(31) + EFF_HANDLE;
+    BL(ra, hle_fn_802967E0);                    /* (by use) nw4r::ef::HandleBase::GetPtr */
+    R(into) = CMPS(R(3), 0) != 0 ? gm_u32(R(3) + EF_EFFECT_STATE) : 0;
+    return R(into);
+}
+static void egg_Effect_create(GM_CTX) {
+    I2_FN(0x802D7B80u);
+    NV_R(31, R(3));
+    egg_effect_alive(GM_PASS, 0x802D7B9Cu, 3);
+    const int one = CMPS(R(3), 1) == 0;
+    R(0) = 0;
+    if (one || CMPS(R(3), 2) == 0)
+        R(0) = 1;
+    if (CMPS(R(0), 0) != 0) {
+        R(3) = 0;
+        return;
+    }
+    R(12) = gm_u32(R(31));
+    R(3) = R(31);
+    R(12) = gm_u32(R(12) + VT_EFF_RESET);
+    ctx->ctr = R(12);
+    ctx->lr = 0x802D7BECu; ppc_call_indirect(ctx, base, ctx->ctr);
+    R(3) = gm_u32(EGG_EFFECT_MANAGER_S_EFFECT_MANAGER);
+    R(4) = R(31) + EFF_NAME;
+    R(5) = gm_u32(R(31) + EFF_FLAGS);
+    BL(0x802D7BFCu, hle_fn_802D9750);           /* (by use) EGG::EffectManager: the effect by name */
+    R(4) = R(3);
+    R(3) = R(31) + EFF_HANDLE;
+    BL(0x802D7C08u, hle_fn_80296780);           /* (by use) nw4r::ef::HandleBase: set */
+    egg_effect_alive(GM_PASS, 0x802D7C10u, 0);
+    const int one_ = CMPS(R(0), 1) == 0;
+    R(3) = 0;
+    if (one_ || CMPS(R(0), 2) == 0)
+        R(3) = 1;
+}
 
 /* 0x802D7DF0 EGG::Effect::setDisableCalc: calls fn_802967E0; a 16-byte frame */
 static void egg_EGG_Effect_setDisableCalc(GM_CTX) {
@@ -11701,6 +11747,7 @@ GM_HLE_INT (__dt__Q23EGG6MsgResFv, A(0), 4) { egg_EGG_MsgRes___dt(GM_PASS); }
 GM_HLE_INT (fn_802D78D0, A(0), 16) { egg_d78d0(GM_PASS); }
 GM_HLE_INT (fn_802D78F0, A(0), 24) { egg_d78f0(GM_PASS); }
 GM_HLE_INT (fn_802D7900, A(0), 28) { egg_d7900(GM_PASS); }
+GM_HLE_INT (create__Q23EGG6EffectFv, A(0), 4) { egg_Effect_create(GM_PASS); }
 GM_HLE_INT (setDisableCalc__Q23EGG6EffectFb, A(0), 4) { egg_EGG_Effect_setDisableCalc(GM_PASS); }
 GM_HLE_INT (setDisableDraw__Q23EGG6EffectFb, A(0), 4) { egg_EGG_Effect_setDisableDraw(GM_PASS); }
 GM_HLE_INT (setDisableCalcDraw__Q23EGG6EffectFb, A(0), 4) { egg_EGG_Effect_setDisableCalcDraw(GM_PASS); }

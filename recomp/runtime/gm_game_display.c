@@ -149,7 +149,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 /* (the state IDs' destructor for __register_global_object: r31 - 23984 = 0x8015A250, with
    r31 = 0x80160000) */
 
-void createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890(ppc_context *, uint8_t *);
+void hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ppc_context *, uint8_t *);
 
 #define LF(n, a)  (ctx->f[n].d = ctx->ps1[n] = ldfs(base, (a)))        /* lfs */
 #define FS(n, v)  (ctx->f[n].d = ctx->ps1[n] = frsp(v))                /* fadds / fsubs / fmuls */
@@ -495,7 +495,7 @@ static void gd_setCoin(GM_CTX, gptr self, uint32_t coins) {
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
     BL(0x80159A88u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_COIN100; R(4) = 0; R(6) = 0; R(7) = 0;
-    BL(0x80159AA4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80159AA4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 /* (by use: setTime / setScore) */
 static void gd_setTime(GM_CTX, gptr self, uint32_t t) {
@@ -580,7 +580,7 @@ static void gd_starCoinGet(GM_CTX, gptr self, uint32_t i) {
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
     BL(0x80159848u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_STARCOIN_GET; R(4) = 0; R(6) = 0; R(7) = 0;
-    BL(0x80159864u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x80159864u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 /* (by use: starCoinVanish - ALT_MODE's goal) the Star Coins' pictures out, with their effect */
 static void gd_starCoinVanish(GM_CTX, gptr self) {
@@ -601,7 +601,7 @@ static void gd_starCoinVanish(GM_CTX, gptr self) {
             stfs(base, sp + 8, F(1)); stfs(base, sp + 12, F(0)); stfs(base, sp + 16, F(31));
             BL(0x80159730u, hle_GetPosForLayoutEffect__FP7Point3db);
             R(3) = R(26) + (FX_STARCOIN_VANISH - 0x80320000u); R(5) = sp + 8; R(4) = 0; R(6) = 0; R(7) = 0;
-            BL(0x80159748u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+            BL(0x80159748u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
         }
         R(0) = gm_u32(R(30)); NV_R(28, R(28) + 1);
         int more = CMPS(R(28), 3) < 0;
@@ -636,12 +636,12 @@ static void gd_1upEffect(GM_CTX, gptr self, uint32_t plr) {
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
     BL(0x801591D0u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_1UP_A; R(4) = 0; R(6) = 0; R(7) = 0;
-    BL(0x801591ECu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x801591ECu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
     LF(2, sp + 36); R(3) = sp + 8; LF(1, sp + 52); R(4) = 1; LF(0, F_ZERO);
     stfs(base, sp + 8, F(2)); stfs(base, sp + 12, F(1)); stfs(base, sp + 16, F(0));
     BL(0x80159210u, hle_GetPosForLayoutEffect__FP7Point3db);
     R(3) = 0x80320000u; R(5) = sp + 8; R(3) = FX_1UP_B; R(4) = 0; R(6) = 0; R(7) = 0;
-    BL(0x8015922Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
+    BL(0x8015922Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
 }
 /* (by use: grey / ungrey(player)) a player out of lives: its picture and two text boxes' colours
    kept and set to GREY_COLOR; back */
