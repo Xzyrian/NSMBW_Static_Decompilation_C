@@ -15,6 +15,10 @@ If you encounter bugs or performance issues, I would greatly appreciate it if yo
 
 The base project aims to be a decompilation of NSMBW that offers a 1:1 gameplay experience. There will be no major changes aside from under-the-hood adjustments for improved performance.
 
+Game includes:
+- Discord Rich Presence implementation (W.I.P)
+- Bluetooth layer for Wii Remotes to skip Windows Bluetooth device setup (this may interfere with normal operation of Wii remotes, test at your own risk)
+
 ## Future plans:
 
 I am aiming to implement a "modloader" for a set of expanded features, including but not limited to:
