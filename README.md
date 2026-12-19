@@ -7,7 +7,7 @@ When the project reaches a state that I am happy with, I will write a more polis
 
 **Requires New Super Mario Bros. Wii (USA) (En,Es,Fr) (Rev 2) ROM file, compatible with ISO, RVZ or WBFS**
 
-Note: Press F1 at any time to access a basic settings menu
+Note: Press F1 (or + and - on a Wii remote) at any time to access a basic settings menu
 
 If you encounter bugs or performance issues, I would greatly appreciate it if you took a moment to make an issue post
 
@@ -30,3 +30,5 @@ I am aiming to implement a "modloader" for a set of expanded features, including
 - level packs
 - level editor
 and more
+
+feature requests posts are welcome, requests unrelated to NSMBW will be deleted
