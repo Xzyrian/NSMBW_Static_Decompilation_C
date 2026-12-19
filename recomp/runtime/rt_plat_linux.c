@@ -137,7 +137,9 @@ int plat_window_focused(void) {
     static long at = -2, len; if (at == -2) { const char *e = getenv("RT_UNFOCUS"); long a = -1; if (e) sscanf(e, "%ld:%ld", &a, &len); at = a; }
     return at < 0 || (long)g_frames_presented < at || (long)g_frames_presented >= at + len;
 }
-/* RT_KEYS="frame:key hex:frames,..." (testing): keys (Windows virtual key codes) held then, through rt_bind.c */
+/* RT_KEYS="frame:key hex:frames,..." (testing): keys (Windows virtual key codes) held then, through rt_bind.c
+   (F1, 70: the Options menu, as on Windows) */
+#define VK_F1_KEY 0x70
 static void test_keys(void) {
     static const char *spec; static int init; static uint8_t held[256];
     if (!init) { init = 1; spec = getenv("RT_KEYS"); }
@@ -146,7 +148,10 @@ static void test_keys(void) {
     for (const char *p = spec; p && sscanf(p, "%ld:%x:%ld", &at, &vk, &n) == 3; p = strchr(p, ',') ? strchr(p, ',') + 1 : "")
         if (vk < 256 && (long)g_frames_presented >= at && (long)g_frames_presented < at + n) now[vk] = 1;
     static int was = 1; int f = plat_window_focused(); if (was && !f) bind_keys_release(); was = f;
-    for (int k = 1; k < 256; k++) if (now[k] != held[k]) { held[k] = now[k]; if (f || !now[k]) bind_key_event(k, now[k], rt_now_ns()); }
+    for (int k = 1; k < 256; k++) if (now[k] != held[k]) {
+        held[k] = now[k];
+        if (k == VK_F1_KEY) { if (now[k] && f) menu_options_key(); continue; }
+        if (f || !now[k]) bind_key_event(k, now[k], rt_now_ns()); }
 }
 /* RT_GL_PRESENT=1 (testing): frames are "shown" the way Windows shows them (rt_gxgl.inc gl_present)
    in a window of no pixels, instead of read back and dumped */
@@ -175,8 +180,6 @@ uint32_t plat_buttons(void) {
     /* (the script is parsed once: parsing it at every call was half the CPU in profiles) */
     typedef struct { double at, until; uint32_t mask; } press_t;
     static uint64_t t0; static int init, n, fr; static press_t *pr;
-    { extern void chars_test_frame(void); chars_test_frame(); }   /* rt_chars.c: RT_SELECT_SCRIPT */
-    extern uint32_t g_retro_test_buttons;                 /* rt_retro.c: RT_RETRO_SCRIPT */
     if (!init) {
         init = 1; t0 = rt_now_ns(); fr = getenv("RT_AUTOPRESS_FRAMES") != NULL;
         const char *p = getenv("RT_AUTOPRESS");
@@ -193,12 +196,12 @@ uint32_t plat_buttons(void) {
             if (!pass) { n = k; pr = calloc((size_t)(n ? n : 1), sizeof *pr); }
         }
     }
-    if (!pr) return g_retro_test_buttons | input_buttons(INPUT_KEYS);
+    if (!pr) return input_buttons(INPUT_KEYS);
     double t = (double)(rt_now_ns() - t0) / 1e9;
     { extern uint64_t g_frames_presented; if (fr) t = (double)g_frames_presented / 60.0; }   /* RT_AUTOPRESS_FRAMES=1: seconds of game frames (renderer speed doesn't matter) */
     uint32_t b = 0;
     for (int i = 0; i < n; i++) if (t >= pr[i].at && t < pr[i].until) b |= pr[i].mask;
-    return b | g_retro_test_buttons | input_buttons(INPUT_KEYS);
+    return b | input_buttons(INPUT_KEYS);
 }
 
 /* ------------------------------------------------------------------ OpenGL context (EGL, headless)
@@ -384,9 +387,9 @@ int plat_get_fullscreen(void) { return 0; }
 void plat_set_window(int w, int h, int fixed) { (void)w; (void)h; (void)fixed; }
 void plat_title_note(const char *note) { static char last[120]; if (note && strcmp(last, note)) { snprintf(last, sizeof last, "%s", note); rt_log("title", "%s", note); } else if (!note) last[0] = 0; }
 void plat_restart(void) { rt_log("linux", "restart requested"); exit(0); }
-void plat_quit(const char *why) { rt_log("linux", "%s", why); net_shutdown(); plat_file_append_finish(); exit(0); }   /* (no real remotes here) */
+void plat_quit(const char *why) { rt_log("linux", "%s", why); plat_file_append_finish(); exit(0); }   /* (no real remotes here) */
 
-/* typed characters (the Online screen's address): none here; tests use RT_NET_JOIN */
+/* typed characters: none here */
 /* RT_TYPE="sec:text" (testing): typed on the keyboard from that many seconds of game frames on; '|' = Enter */
 int plat_text_char(void) {
     static const char *p; static double at = -1;

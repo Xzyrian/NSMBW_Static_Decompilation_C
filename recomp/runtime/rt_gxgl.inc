@@ -1625,6 +1625,72 @@ static void gpu_frame_begin(void) {
 }
 static void gpu_frame_end(void) { if (gpu.running) { gpu.end(GL_TIME_ELAPSED_); gpu.running = 0; gpu.w++; } }
 
+/* The Options menu pauses the game (rt_menu.c): the last frame shown is kept (gl_pause_grab, at
+   that frame's present) and shown again under the menu while the game stands still
+   (gl_pause_repaint: a present of its own, outside the game's frames - not counted as one). */
+#define LDS_PAUSE(x) __atomic_load_n(&(x), __ATOMIC_SEQ_CST)
+static GLuint pause_fbo, pause_tex; static int pause_w, pause_h;
+static void gl_pause_grab(int sx, int sy, int w, int h, int to_window) {   /* (to_window: gl_present's bindings, scissor off; else the EFB's, scissor on) */
+    int pw = w * gl_scale, ph = h * gl_scale;
+    if (!to_window) { gl_flush(); glDisable(GL_SCISSOR_TEST); }
+    if (!pause_fbo) { glGenFramebuffers(1, &pause_fbo); glGenTextures(1, &pause_tex); }
+    if (pw != pause_w || ph != pause_h) {
+        gl_unit(15); glBindTexture(GL_TEXTURE_2D, pause_tex); bound_tex[15] = pause_tex;
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, pw, ph, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, pause_fbo);
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pause_tex, 0);
+        pause_w = pw; pause_h = ph;
+    }
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, gl_fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, pause_fbo);
+    glBlitFramebuffer(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, (sx + w) * gl_scale, (EFB_H - sy) * gl_scale, 0, 0, pw, ph, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    if (to_window) { glBindFramebuffer(GL_READ_FRAMEBUFFER, gl_fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0); }
+    else { glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glEnable(GL_SCISSOR_TEST); gls.valid = 0; }
+    __atomic_store_n(&pause_have, 1, __ATOMIC_SEQ_CST); __atomic_store_n(&pause_grab, 0, __ATOMIC_SEQ_CST);
+}
+/* without a window to show it in (frames read back: the Linux tests), the picture with the menu
+   over it is made in a framebuffer of its own and handed over as a frame (plat_present) */
+static void gl_pause_repaint_readback(void) {
+    static GLuint out_fbo, out_tex; static int out_w, out_h; static uint32_t *px; static size_t cap;
+    int w = pause_w, h = pause_h;
+    if (!out_fbo) { glGenFramebuffers(1, &out_fbo); glGenTextures(1, &out_tex); }
+    if (w != out_w || h != out_h) {
+        gl_unit(15); glBindTexture(GL_TEXTURE_2D, out_tex); bound_tex[15] = out_tex;
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+        glBindFramebuffer(GL_FRAMEBUFFER, out_fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, out_tex, 0);
+        out_w = w; out_h = h;
+    }
+    glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, pause_fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, out_fbo);
+    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glBindFramebuffer(GL_FRAMEBUFFER, out_fbo);
+    ui_begin(0, 0, w, h, w, h); menu_draw(); ui_end();
+    if ((size_t)w * h > cap) { cap = (size_t)w * h; px = realloc(px, cap * 4); }
+    glReadPixels(0, 0, w, h, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+    for (int y = 0; y < h / 2; y++) for (int x = 0; x < w; x++) {   /* (GL's rows are bottom-up) */
+        uint32_t t = px[(size_t)y * w + x]; px[(size_t)y * w + x] = px[(size_t)(h - 1 - y) * w + x]; px[(size_t)(h - 1 - y) * w + x] = t; }
+    glEnable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+    gls.valid = 0;
+    plat_present(px, w, h);
+}
+static void gl_pause_repaint(void) {
+    int px, py, pw, ph, cw, ch;
+    if (!pause_have) return;
+    if (!plat_gl_present_begin(&px, &py, &pw, &ph, &cw, &ch)) { gl_flush(); gl_pause_repaint_readback(); return; }
+    gl_flush();
+    if (cw > 0 && ch > 0) {
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, pause_fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+        glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
+        if (pw != cw || ph != ch) { glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT); }   /* bars */
+        glBlitFramebuffer(0, 0, pause_w, pause_h, px, py, px + pw, py + ph, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        ui_begin(px, py, pw, ph, cw, ch); menu_draw(); ui_end();
+        glEnable(GL_SCISSOR_TEST);
+        glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+        gls.valid = 0;
+    }
+    plat_gl_present_end();                              /* (now: not a frame of the game's - no swap_waits, no frame counted) */
+}
 static int gl_present(int sx, int sy, int w, int h) {
     int px, py, pw, ph, cw, ch;
     if (!plat_gl_present_begin(&px, &py, &pw, &ph, &cw, &ch)) return 0;
@@ -1634,6 +1700,7 @@ static int gl_present(int sx, int sy, int w, int h) {
         glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
         if (pw != cw || ph != ch) { glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT); }   /* bars */
         glBlitFramebuffer(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, (sx + w) * gl_scale, (EFB_H - sy) * gl_scale, px, py, px + pw, py + ph, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+        if (LDS_PAUSE(pause_grab)) gl_pause_grab(sx, sy, w, h, 1);    /* (the Options menu opens: this picture stays up under it) */
         ui_begin(px, py, pw, ph, cw, ch); menu_draw(); ui_end();     /* in-game menus on top */
         glEnable(GL_SCISSOR_TEST);
         glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);

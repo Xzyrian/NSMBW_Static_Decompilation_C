@@ -4,22 +4,21 @@ While the game runs, your Discord profile shows what you're doing in it, for exa
 
 > **Playing New Super Mario Bros. Wii**
 > World 1-2
-> Multiplayer (3 of 8) - 12:34 elapsed
+> Multiplayer (3 of 4) - 12:34 elapsed
 
 What it shows (`runtime/rt_discord.c`, looked at twice a second, sent when it changes):
 
 | where | first line | second line |
 |---|---|---|
-| title screen and its menus | On the title screen | - |
-| file / character select | Getting ready | - |
+| title screen | On the title screen | - |
+| file select, player count, character select | Getting ready | - |
 | opening movie | Watching the opening | |
-| world map | World N map | Singleplayer / Multiplayer / Online, N players |
+| world map | World N map | Singleplayer / Multiplayer |
 | a level | World 1-2, World 3 - Tower, Airship, Toad House, ... | same |
 
-The big picture is the application's `logo` asset; the small one is player 1's character
-(asset named by the character id: `mario`, `luigi`, `ala_gold`, `buckenberry`, `toadette`,
-`toadsworth`, `daisy`, `rosalina`, `goomba`, `retro_smb1`, `retro_smw`, `retro_sm64`; a missing
-asset just shows nothing). Multiplayer shows the party size (players in / 8). The time counts
+The big picture is the application's `logo` asset; the small one is player 1's character, the
+game's own player type (assets `mario`, `luigi`, `blue_toad`, `yellow_toad`; a missing asset just
+shows nothing). Multiplayer shows the party size (players in / 4). The time counts
 from the game's start.
 
 ## Setting it up (once, by the game's author)
@@ -37,8 +36,7 @@ Discord shows "Playing <name>" from a Discord *application*; the game needs its 
 
 Players don't need to do anything: it works whenever the Discord desktop app is running on the
 same PC (Windows: `\\.\pipe\discord-ipc-N`; Linux: `$XDG_RUNTIME_DIR/discord-ipc-N`, also the
-Flatpak / Snap paths). settings.ini `discord_presence = 0` turns it off (a local setting: not
-taken from an online host).
+Flatpak / Snap paths). settings.ini `discord_presence = 0` turns it off.
 
 ## How it works
 

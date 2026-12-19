@@ -10,8 +10,8 @@
  *   0x800A2870-0x800A2B6F  dEnFumiProc_c, the stomp check
  *   0x800A2B70-0x800A70AF  dEnJrClownBase_c, the Junior Clown Car
  *
- * The functions the port hooks stay under their hooks and are not here: dEf::createPlayerEffect (3) and
- * createPlayerEffect_change (3) (rt_retro.c); the StateID template copies in these ranges are in gm_state_ids.c.
+ * Not here: dEf::createPlayerEffect (3) and createPlayerEffect_change (3) (Retro Mario's hooks of the
+ * time: recompiled since feature/stock); the StateID template copies in these ranges are in gm_state_ids.c.
  *
  * Names from NSMBW-Decomp's headers and the symbol map where they exist (names only), otherwise "(by use)".
  * Converted from the recompiled bodies by a script (structured, no gotos), then named. Register-exact
@@ -1076,7 +1076,7 @@ static void def_createEffect_change(GM_CTX) {
     R(4) = sp + 8; BL(0x8008FA24u, hle_fn_8008F920);
     R(4) = R(28);
     R(5) = R(29);
-    R(6) = R(30); R(7) = R(31); R(3) = sp + 8; BL(0x8008FA3Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    R(6) = R(30); R(7) = R(31); R(3) = sp + 8; BL(0x8008FA3Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8008FA60: (by use) mEf::effect_c::createEffect with the name changed */
@@ -2476,7 +2476,7 @@ static void ws_start(GM_CTX) {
         R(3) = WATER_EFFECTS;
         R(5) = sp + 20;
         R(3) = gm_u32(R(3) + R(0));
-        R(7) = sp + 8; R(4) = 0; R(6) = 0; BL(0x80092100u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        R(7) = sp + 8; R(4) = 0; R(6) = 0; BL(0x80092100u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(3) = 1;
     }
 }
@@ -4563,7 +4563,7 @@ static void jr_damageProc(GM_CTX) {
     if (CMPS(R(3), 0) == 0) return;
     R(5) = R(31) + JR_POS;
     R(3) = STR_JR_DAMAGE;
-    R(4) = 0; R(6) = 0; R(7) = 0; BL(0x8009BE24u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    R(4) = 0; R(6) = 0; R(7) = 0; BL(0x8009BE24u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8009BE40: dEnBossKoopaJrBase_c::deadProc: every enemy dies, his voice */
@@ -4867,7 +4867,7 @@ static void jr_landSmoke(GM_CTX) {
     R(4) = 0;
     STFS(sp + 12, 2);
     STFS(sp + 16, 0);
-    BL(0x8009C850u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8009C850u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8009C860: (by use) Wm_jr_jumpstart */

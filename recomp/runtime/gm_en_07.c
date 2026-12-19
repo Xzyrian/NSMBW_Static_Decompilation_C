@@ -4474,7 +4474,7 @@ static void egc_initializeState_DieSmoke(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80A08B0Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80A08B0Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(12) = gm_u32(R(31) + FB_VTABLE);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 152);
@@ -9594,7 +9594,7 @@ static void eng_effect_eb70(GM_CTX) {
     STFS(sp + 56, 1);
     STFS(sp + 60, 2);
     STFS(sp + 64, 0);
-    BL(0x80A0EBECu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80A0EBECu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(3) = gm_u32(R(29) - 24816);
     R(0) = gm_u32(R(3) + 308);
     st16(base, (R(30) + 1568), R(0));
@@ -9860,7 +9860,7 @@ static void eng_executeState_Wait(GM_CTX) {
         R(6) = 0;
         R(7) = 0;
         STFS(sp + 24, 0);
-        BL(0x80A0F038u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x80A0F038u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         R(4) = 0x80430000u;
         R(3) = sp + 8;
         NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -14424,7 +14424,7 @@ static void enh_initializeState_Angry(GM_CTX) {
     R(7) = 0;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80A1498Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80A1498Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(3) = gm_u32(R(31) + 2340);
     R(5) = 0x43300000u;
     R(6) = 0x80AD0000u;

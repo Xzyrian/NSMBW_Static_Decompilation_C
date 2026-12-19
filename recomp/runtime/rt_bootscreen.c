@@ -18,11 +18,10 @@
  * (292 units). Its height follows from its shape: the drawing is the middle 172 units (the box's
  * inside), and what is above and below that (transparent but for the sign) shows over the
  * box's frame. The file is turned into a GX RGB5A3 texture (16 bits, with 3-bit alpha) in our guest
- * memory, in the free picture region (gs_ui_mem_borrow, rt_gamesetup.c). */
+ * memory, in a free region above the Wii's 24 MB (PIC_MEM). */
 #include "rt.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
-uint32_t gs_ui_mem_borrow(uint32_t bytes);      /* rt_gamesetup.c */
 
 #define P_SIZE      0x4C                        /* nw4r::lyt::Pane: mSize (w, h) */
 #define P_TRANS     0x2C                        /* mTranslate (x, y) */
@@ -61,6 +60,8 @@ static int keyboard_player(void) {
     if (force >= 0) return force;
     return remotes_slot_keyboard(0);
 }
+#define PIC_MEM     0x81870000u                  /* the picture's texels: guest memory above the Wii's 24 MB (ours) */
+#define PIC_MEM_END 0x81900000u
 static int load_picture(void) {
     if (tex_state) return tex_state > 0;
     tex_state = -1;
@@ -69,7 +70,7 @@ static int load_picture(void) {
     if (!px) { rt_log("boot", "%s: not there - the console's picture stays", path); return 0; }
     int tw = (w + 3) & ~3, th = (h + 3) & ~3;
     if (w > 1024 || h > 1024) { free(px); rt_log("boot", "%s: too big (1024 x 1024 at most)", path); return 0; }
-    uint32_t bytes = (uint32_t)tw * th * 2, at = gs_ui_mem_borrow(bytes);
+    uint32_t bytes = (uint32_t)tw * th * 2, at = bytes <= PIC_MEM_END - PIC_MEM ? PIC_MEM : 0;
     if (!at) { free(px); rt_log("boot", "%s: too big for the picture memory", path); return 0; }
     uint8_t *dst = G(at);                       /* GX RGB5A3: 4x4 tiles, 16-bit big-endian texels */
     for (int ty = 0; ty < th; ty += 4) for (int tx = 0; tx < tw; tx += 4)

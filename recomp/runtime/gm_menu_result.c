@@ -1195,7 +1195,7 @@ static void rd_effect(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x807A50E4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x807A50E4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x807A5100: probably one step of the count: the score (+ 1984 ..) raised towards its total, the coins and star coins (+ 1992 ..) down (by use) */

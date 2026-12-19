@@ -10309,7 +10309,7 @@ static void sp2_c1_vf8(GM_CTX) {
     R(7) = R(6) + 4;
     R(3) = SP2_DATA_9090;
     R(6) = 0;
-    hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base); return;
+    createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890(ctx, base); return;
 }
 
 /* 0x80AA5880: vfC (vtable SP2_VTABLE1 + 0xC) */
@@ -14905,7 +14905,7 @@ static void sc_fA330(GM_CTX) {
     R(7) = 0;
     STFS(sp + 28, 1);
     STFS(sp + 32, 0);
-    BL(0x80AAA504u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80AAA504u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(3) = R(31) + 328;
     BL(0x80AAA50Cu, hle_removeFromList__13ActivePhysicsFv);
     R(0) = gm_u32(R(31) + 1704);

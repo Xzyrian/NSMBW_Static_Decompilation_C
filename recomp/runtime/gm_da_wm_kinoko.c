@@ -1984,7 +1984,7 @@ static void kp_draw(GM_CTX) {
     I2_FN(0x808D9B20u);
     NV_R(31, R(3));
     R(3) = gm_u32(R(3) + 392);
-    BL(0x808D9B3Cu, hle_draw__11dPyMdlMng_cFv);
+    BL(0x808D9B3Cu, draw__11dPyMdlMng_cFv_800D7020);
     R(3) = R(31);
     R(4) = 1;
     BL(0x808D9B48u, hle_fn_800F6920);

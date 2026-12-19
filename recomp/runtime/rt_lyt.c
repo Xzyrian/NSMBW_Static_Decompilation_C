@@ -1,7 +1,7 @@
 /* rt_lyt.c - access to the game's NW4R layouts (2D screens) from the runtime.
  *
- * nw4r::lyt::Layout::Draw is hooked: before a layout draws, registered overrides can change its
- * panes (hide them, fade them). Pane layout in memory (nw4r 2009):
+ * nw4r::lyt::Layout::Draw is hooked: before a layout draws, the boot screen (rt_bootscreen.c) can
+ * change its panes (hide them, fade them, put its text in). Pane layout in memory (nw4r 2009):
  *   +0x04 link {next, prev}   +0x0C parent   +0x10 children {count, next, prev}
  *   +0xB8 alpha  +0xB9 global alpha  +0xBB flags (bit 0 = visible)  +0xBC name[17]
  *   TextBox: +0xE4 font (nw4r::ut::ResFont)
@@ -55,8 +55,9 @@ static void dump_tree(uint32_t pane, int depth, char *buf, size_t *n, size_t cap
     for (int guard = 0; node && node != sentinel && guard < 512; guard++) { dump_tree(node - 4, depth + 1, buf, n, cap); node = R32(node); }
 }
 
-/* per-frame layout overrides live in rt_menu.c */
-void menu_layout_hook(uint32_t layout, uint32_t root);
+/* per-frame layout overrides: the boot screen's (rt_bootscreen.c) */
+void boot_layout_calc(uint32_t layout, uint32_t root);
+void boot_layout_draw(uint32_t layout, uint32_t root);
 
 void hle_Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ppc_context *ctx, uint8_t *base) {
     uint32_t layout = ctx->r[3], root = R32(layout + 0x10);
@@ -81,7 +82,7 @@ void hle_Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ppc_context *ctx, uint8
           extern uint64_t g_frames_presented;
           if (at >= 0 && (long)g_frames_presented == at) { static char buf[65536]; size_t n = 0; dump_tree(root, 0, buf, &n, sizeof buf);
               rt_log("lyt", "frame %ld layout %08X:\n%s", at, layout, buf); } }
-        menu_layout_hook(layout, root);
+        boot_layout_draw(layout, root);
     }
     orig_Draw__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ctx, base);
 }
@@ -97,7 +98,8 @@ void hle_DoSceneChange__FUsUiUi(ppc_context *ctx, uint8_t *base) {
         void boot_update_frame(ppc_context *ctx, uint8_t *base); boot_update_frame(ctx, base);   /* (rt_bootscreen.c: the layout back in) */
         return;
     }
-    rt_log("scene", "next scene %u (param %08X%s) requested from %08X (%s)", ctx->r[3] & 0xFFFF, ctx->r[4], ctx->r[5] ? ", forced" : "", ctx->lr, rt_func_name(ctx->lr, NULL));
+    { extern uint64_t g_frames_presented;
+      rt_log("scene", "next scene %u (param %08X%s) requested from %08X (%s), frame %llu", ctx->r[3] & 0xFFFF, ctx->r[4], ctx->r[5] ? ", forced" : "", ctx->lr, rt_func_name(ctx->lr, NULL), (unsigned long long)g_frames_presented); }
     orig_DoSceneChange__FUsUiUi(ctx, base);
 }
 void hle_setNextScene__10dScStage_cFUsiQ210dScStage_c6Exit_eQ28dFader_c12fader_type_e(ppc_context *ctx, uint8_t *base) {
@@ -108,10 +110,9 @@ void hle_setNextScene__10dScStage_cFUsiQ210dScStage_c6Exit_eQ28dFader_c12fader_t
 
 /* nw4r::lyt::Layout::CalculateMtx: pane translations can be adjusted here, before the global
    matrices (and anything that reads them, like cursors) are computed */
-void menu_layout_calc_hook(uint32_t layout, uint32_t root);
 void hle_CalculateMtx__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ppc_context *ctx, uint8_t *base) {
     uint32_t root = R32(ctx->r[3] + 0x10);
-    if (root) menu_layout_calc_hook(ctx->r[3], root);
+    if (root) boot_layout_calc(ctx->r[3], root);
     orig_CalculateMtx__Q34nw4r3lyt6LayoutFRCQ34nw4r3lyt8DrawInfo(ctx, base);
 }
 
@@ -129,11 +130,7 @@ void hle__Z22BgTexMng__LoadAnimTilePvisPcS0_c(ppc_context *ctx, uint8_t *base) {
 void hle_startSystemSe__11SndAudioMgrFUiUl(ppc_context *ctx, uint8_t *base) {
     static int on = -1; if (on < 0) on = getenv("RT_SELOG") != NULL;
     extern uint64_t g_frames_presented;
-    extern uint32_t menu_filter_se(uint32_t id, uint32_t lr);
-    uint32_t id = menu_filter_se(ctx->r[4], ctx->lr);
-    if (on) rt_log("se", "frame %llu SE %u -> %u (r5 %u) from %08X (%s)", (unsigned long long)g_frames_presented, ctx->r[4], id, ctx->r[5], ctx->lr, rt_func_name(ctx->lr, NULL));
-    if (!id) return;
-    ctx->r[4] = id;
+    if (on) rt_log("se", "frame %llu SE %u (r5 %u) from %08X (%s)", (unsigned long long)g_frames_presented, ctx->r[4], ctx->r[5], ctx->lr, rt_func_name(ctx->lr, NULL));
     orig_startSystemSe__11SndAudioMgrFUiUl(ctx, base);
 }
 
@@ -152,7 +149,8 @@ void hle_startGame__7dInfo_cFRCQ27dInfo_c15StartGameInfo_s(ppc_context *ctx, uin
             rt_log("warp", "starting world %d level %d area %d entrance %d", wd + 1, lv + 1, ar, en);
         }
     }
-    rt_log("scene", "startGame: world %u level %u area %u entrance %u demo %u (scene %u, from %08X %s)", R8(si + 12) + 1, R8(si + 13) + 1, R8(si + 6), R8(si + 5), R8(si + 7), R16(0x80428732u), ctx->lr, rt_func_name(ctx->lr, NULL));
+    { extern uint64_t g_frames_presented;
+      rt_log("scene", "startGame: world %u level %u area %u entrance %u demo %u (scene %u, from %08X %s), frame %llu", R8(si + 12) + 1, R8(si + 13) + 1, R8(si + 6), R8(si + 5), R8(si + 7), R16(0x80428732u), ctx->lr, rt_func_name(ctx->lr, NULL), (unsigned long long)g_frames_presented); }
     extern void gm_info_startGame(ppc_context *ctx, uint8_t *base);   /* (gm_info.c: dInfo_c::startGame) */
     gm_info_startGame(ctx, base);
 }

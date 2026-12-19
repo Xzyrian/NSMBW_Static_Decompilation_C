@@ -8,14 +8,14 @@
  *
  * Each class is a dBase_c with an m2d::EmbedLayout_c; the three select classes have a dStateMgr_c
  * (their states from the StateID names the static inits register). Not here: the StateID template
- * copies (gm_state_ids.c) and the functions the character roster overrides (rt_chars.c: the
- * arrows' and the base's select / lock / icon functions, the contents' picture; rt_gamesetup.c:
- * the base's SelectStartWait) - their natives would replace the user's own behaviour.
+ * copies (gm_state_ids.c) and the functions the character roster overrode (the arrows' and the
+ * base's select / lock / icon functions, the contents' picture, the base's SelectStartWait) - still
+ * recompiled only since the roster went to the branch `extras` (feature/stock).
  * No upstream source: named by the profiles, the vtables, the StateID names and by use (a name
  * whose comment starts "probably" is a reading of its calls and fields, not of every branch).
  *
- * The stock menus (rt_gamesetup.c / rt_menu.c) take the cards past most of the base's states, so
- * no input reaches them: RT_TEST_CHARSEL=<frames> (at the end, inert without it) moves player 1's
+ * The menu flow of the time (rt_gamesetup.c, now gone) took the cards past most of the base's states,
+ * so no input reached them: RT_TEST_CHARSEL=<frames> (at the end, inert without it) moves player 1's
  * card through all of them. RT_GM_SELFTEST=charsel tests the functions that need no layout.
  *
  * Converted from the recompiled bodies by a script, the branches restructured by a second one (no
@@ -2194,7 +2194,7 @@ static void cb_finalizeState_OnStageWait(GM_CTX) {
         R(4) = gm_u32(R(31) + 640);
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         gm_set_u32(R(4) + R(0), R(30));
-        BL(0x80770198u, hle_fn_2_2770);
+        BL(0x80770198u, fn_2_2770_8076FF20);
         R(3) = gm_u32(R(31) + 120);
         R(4) = 2;
         R(0) = gm_u32(R(31) + 736);
@@ -2290,9 +2290,9 @@ static void cb_executeState_OnStageAnimeEndWait(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         R(0) = gm_u32(R(4) + R(0));
         if (CMPS(R(0), 3) == 0) {
-            BL(0x80770338u, hle_fn_2_26F0);
+            BL(0x80770338u, fn_2_26F0_8076FEA0);
             R(3) = R(31);
-            BL(0x80770340u, hle_fn_2_26D0);
+            BL(0x80770340u, fn_2_26D0_8076FE80);
             R(5) = gm_u32(R(31) + CB_PLAYER);
             R(3) = R(31) + CB_STATE;
             R(0) = gm_u32(R(31) + 724);
@@ -2497,7 +2497,7 @@ static void cb_initializeState_ButtonOnStageAnimeEndWait(GM_CTX) {
         R(0) = rotl32(R(0), 2) & 0xFFFFFFFCu;
         R(0) = gm_u32(R(4) + R(0));
         if (CMPS(R(0), 0) != 0) {
-            BL(0x80770758u, hle_fn_2_2770);
+            BL(0x80770758u, fn_2_2770_8076FF20);
             skip_5 = 1;
         }
     }
@@ -2533,7 +2533,7 @@ static void cb_executeState_ButtonOnStageAnimeEndWait(GM_CTX) {
     R(4) = 0;
     NV_R(31, R(3));
     R(5) = gm_u32(R(3) + 736);
-    BL(0x807707F0u, hle_fn_2_2600);
+    BL(0x807707F0u, fn_2_2600_8076FDB0);
     R(3) = R(31) + CB_LAYOUT;
     R(4) = -1;
     BL(0x807707FCu, hle_isAnimOn__Q23m2d13EmbedLayout_cFi);
@@ -2580,7 +2580,7 @@ static void cb_executeState_ArrowDispWait(GM_CTX) {
     R(4) = 0;
     NV_R(31, R(3));
     R(5) = gm_u32(R(3) + 736);
-    BL(0x807708B0u, hle_fn_2_2600);
+    BL(0x807708B0u, fn_2_2600_8076FDB0);
     R(3) = gm_u32(R(31) + 120);
     R(0) = gm_u8(R(3) + 618);
     if (CMPS(R(0), 0) == 0) {
@@ -2680,7 +2680,7 @@ static void cb_initializeState_MoveAnimeEndWait(GM_CTX) {
     R(5) = gm_u32(R(31) + 736);
     R(3) = R(31);
     R(4) = 1;
-    BL(0x80770CA0u, hle_fn_2_2600);
+    BL(0x80770CA0u, fn_2_2600_8076FDB0);
     R(3) = gm_u32(R(31) + 120);
     R(0) = 1;
     R(4) = gm_u32(R(31) + 736);
@@ -2730,7 +2730,7 @@ static void cb_finalizeState_MoveAnimeEndWait(GM_CTX) {
     R(5) = gm_u32(R(31) + 736);
     R(3) = R(31);
     R(4) = 0;
-    BL(0x80770D9Cu, hle_fn_2_2600);
+    BL(0x80770D9Cu, fn_2_2600_8076FDB0);
     R(0) = 0;
     gm_set_u8(R(31) + 662, (uint8_t)R(0));
 }
@@ -2739,7 +2739,7 @@ static void cb_finalizeState_MoveAnimeEndWait(GM_CTX) {
 static void cb_initializeState_HitAnimeEndWait(GM_CTX) {
     I2_FN(0x80770DC0u);
     NV_R(31, R(3));
-    BL(0x80770DD8u, hle_fn_2_26D0);
+    BL(0x80770DD8u, fn_2_26D0_8076FE80);
     R(5) = gm_u32(R(31) + 120);
     R(0) = 1;
     R(3) = 0x80430000u;
@@ -4919,7 +4919,7 @@ static void cn_updatePictures(GM_CTX) {
     if (CMPS(R(0), R(4)) != 0) {
         gm_set_u32(R(3) + 652, R(4));
         R(5) = 0;
-        BL(0x80773720u, hle_fn_2_5AB0);
+        BL(0x80773720u, fn_2_5AB0_80773260);
     }
     R(0) = gm_u32(R(31) + 660);
     R(4) = gm_u32(R(31) + 664);
@@ -4927,7 +4927,7 @@ static void cn_updatePictures(GM_CTX) {
         gm_set_u32(R(31) + 660, R(4));
         R(3) = R(31);
         R(5) = 1;
-        BL(0x80773740u, hle_fn_2_5AB0);
+        BL(0x80773740u, fn_2_5AB0_80773260);
     }
 }
 
@@ -5576,8 +5576,8 @@ GM_HLE_VOID(fn_2_6450, A(0), CN_SIZE) { cn_sinit(GM_PASS); }
 
 /* ================================================================== directed test (RT_TEST_CHARSEL)
    RT_TEST_CHARSEL=<frames> (inert without the variable - menu-charchange, HANDOFF_menu-charchange.md):
-   the stock menus (rt_gamesetup.c / rt_menu.c) take the character select past most of the base's
-   states, so no input reaches them. With the variable each base card, every <frames> frames (its preExecute), goes to the next of its states (changeState through its state machine, as
+   the menu flow of the time (rt_gamesetup.c, now gone) took the character select past most of the
+   base's states, so no input reached them. With the variable each base card, every <frames> frames (its preExecute), goes to the next of its states (changeState through its state machine, as
    rt_gamesetup.c's change_state does) - the states' initialize / execute / finalize and what they
    drive in the arrows and the contents run. A test of the code, not a game: the cards end up as the
    last state leaves them. Only player 1's card moves, given controller 1 (+ 728) each time. */

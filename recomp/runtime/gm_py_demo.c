@@ -636,7 +636,7 @@ static void dm_shootFirework(GM_CTX, gptr self) {
         if (CMPU(R(7), 10) >= 0) return;
         R(0) = (R(7) << 2) & 0x3FC; R(3) = FW_LAST; R(3) = gm_u32(R(3) + R(0));
         R(5) = sp + 24; R(4) = 0; R(6) = 0; R(7) = 0;
-        BL(0x8005C36Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+        BL(0x8005C36Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         NV_R(31, gm_u32(SND_MAP_P)); R(3) = sp + 16; R(4) = sp + 24;
         BL(0x8005C37Cu, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
         R(3) = R(31); R(5) = sp + 16; R(4) = SE_FIREWORK_BIG; R(6) = 0;
@@ -648,7 +648,7 @@ static void dm_shootFirework(GM_CTX, gptr self) {
     R(3) = R(0) + R(3); R(6) = 0; R(3) += 1; R(7) = 0;
     R(0) = (R(3) << 2) & 0xC; R(3) &= 3; gm_set_u8(R(30) + DM_FW_COLOR, (uint8_t)R(3));
     R(3) = gm_u32(R(8) + R(0));
-    BL(0x8005C3D0u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8005C3D0u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     NV_R(31, gm_u32(SND_MAP_P)); R(3) = sp + 8; R(4) = sp + 24;
     BL(0x8005C3E0u, hle_cvtSndObjctPos__6dAudioFRC7mVec3_c);
     R(3) = R(31); R(5) = sp + 8; R(4) = SE_FIREWORK; R(6) = 0;

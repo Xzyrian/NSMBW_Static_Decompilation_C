@@ -3,8 +3,7 @@
  * Every device that plays (the keyboard, a controller, a real Wii Remote) is a *source* here: its
  * button changes are noted when they happen, from whatever thread hears of them first, and once per
  * video field (input_field, just before the game's field starts) each source's buttons for that
- * field are decided - one value, which everything then uses: the game, recording, the online
- * game (docs/ONLINE.md), our menus.
+ * field are decided - one value, which everything then uses: the game, recording, our menus.
  *
  * No press is lost: a button's changes are queued, not just its latest state. A button that went
  * down and up since the last field is down for this one, and stays down until the game has sampled
@@ -94,12 +93,9 @@ static void source_take(source_t *s, uint32_t samples) {
     int tilt = pads_tilt((int)(s - src)) + (s->shown & INPUT_TILT_RIGHT ? TILT_KEY : 0) - (s->shown & INPUT_TILT_LEFT ? TILT_KEY : 0);
     s->value = input_with_tilt(s->shown, tilt);
 }
-/* a new video field (rt_hw.c), the window's messages handled: every source's buttons for it. Not
-   for a field that runs again after a rollback (rt_net.c): its buttons were decided the first time. */
+/* a new video field (rt_hw.c), the window's messages handled: every source's buttons for it (also
+   while the Options menu has the game paused: rt_menu.c) */
 void input_field(void) {
-    static uint64_t newest;
-    if (g_resim && g_vi_fields <= newest) return;
-    newest = g_vi_fields;
     lock_take(&src_lock);
     uint32_t n = pad_samples();
     for (int s = 0; s < INPUT_SOURCES; s++) source_take(&src[s], n);
@@ -109,9 +105,9 @@ void input_field(void) {
 }
 /* A press reaches the game in the field it is decided for: its report goes out before that field's
    retrace (rt_hw.c), and twice (rt_wiimote.c: KPAD holds the newest report back). Not in
-   RT_DETERMINISTIC=1 runs without an online game: recordings and the A/B inputs play with the
+   RT_DETERMINISTIC=1 runs: recordings and the A/B inputs play with the
    timing they were made with, a field later. */
-int input_early(void) { return !g_det || session_on(); }
+int input_early(void) { return !g_det; }
 uint32_t input_buttons(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].value : 0; }   /* source s's buttons for this field */
 /* ================================================================== measuring
  * How long a press takes to reach the game, and whether it gets there at all
@@ -193,7 +189,7 @@ void input_trace_down(uint32_t mask, uint64_t t) {
 /* the buttons the game is given from now on */
 void input_trace_handed(uint32_t buttons) {
     if (tr_on <= 0) return;
-    if (g_resim || buttons == tr_last_handed) return;
+    if (buttons == tr_last_handed) return;
     tr_last_handed = buttons;
     uint64_t now = rt_now_ns();
     lock();
@@ -201,8 +197,14 @@ void input_trace_handed(uint32_t buttons) {
     unlock();
 }
 /* the game has just read its pads (rt_menu.c: dGameKey_c::read) */
+/* dGameKey_c::read (the game reads its pads): the native (gm_d_sys.c), then the trace notes it */
+void gm_sys_gamekey_read(ppc_context *ctx, uint8_t *base);
+void hle_read__10dGameKey_cFv(ppc_context *ctx, uint8_t *base) {
+    gm_sys_gamekey_read(ctx, base);
+    input_trace_read();
+}
 void input_trace_read(void) {
-    if (tr_on <= 0 || g_resim) return;
+    if (tr_on <= 0) return;
     uint32_t key = R32(GAME_KEY_P), core = key ? R32(key + 4) : 0; if (!core) return;
     uint32_t hold = R32(core + CORE_HOLD), down = hold & ~tr_last_hold; tr_last_hold = hold;
     uint64_t now = rt_now_ns();
@@ -222,7 +224,7 @@ void input_trace_read(void) {
     unlock();
 }
 void input_trace_field(void) { if (tr_on > 0) tr_t_field = rt_now_ns(); }          /* a new video field */
-void input_trace_copy(void) { if (tr_on > 0 && tr_t_field && !g_resim) stat_add(&st_fcopy, (rt_now_ns() - tr_t_field) / NS_MS); }   /* the game issued its frame */
+void input_trace_copy(void) { if (tr_on > 0 && tr_t_field) stat_add(&st_fcopy, (rt_now_ns() - tr_t_field) / NS_MS); }   /* the game issued its frame */
 /* frame number `frame` (g_frames_presented once it was issued) is on the screen; the render thread or the game's */
 void input_trace_shown(uint64_t frame) {
     if (tr_on <= 0) return;

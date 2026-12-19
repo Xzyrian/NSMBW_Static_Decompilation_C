@@ -12,7 +12,8 @@
  *
  * The application ID comes from discord_app_id.txt at build time (out/rt_version.h,
  * GAME_DISCORD_ID); without one, or with settings.ini discord_presence = 0, this does nothing.
- * The image keys (large "logo", small = the character's id, e.g. "mario") are the art assets
+ * The image keys (large "logo", small = player 1's character: "mario", "luigi", "blue_toad",
+ * "yellow_toad") are the art assets
  * uploaded to that application. docs/DISCORD.md. Not part of save states (host-side only). */
 #include "rt.h"
 #include "rt_version.h"
@@ -151,6 +152,9 @@ static void *conn_thread(void *arg)
 #define G_STAGE_INSTANCE   0x8042A1C8u      /* dScStage_c::m_instance: +0x120C world, +0x120D stage */
 #define G_WMAP_WORLD       0x8042A24Du      /* dScWMap_c::m_WorldNo */
 #define PY_ENTRY           0x80354E50u      /* daPyMng_c::mPlayerEntry[4] */
+#define PY_TYPE            0x80354E60u      /* daPyMng_c::mPlayerType[4] (by player): 0 Mario, 1 Luigi, 2 Blue Toad, 3 Yellow Toad */
+static const char *const TYPE_ID[] = {"mario", "luigi", "blue_toad", "yellow_toad"};   /* (the small picture's asset) */
+static const char *const TYPE_NAME[] = {"Mario", "Luigi", "Blue Toad", "Yellow Toad"};
 enum { SC_WORLD_MAP = 3, SC_STAGE = 5, SC_OPENING = 8, SC_GAME_SETUP = 10 };
 const char *chars_name(int c);
 int chars_of_player(int n);
@@ -196,10 +200,7 @@ static void build(char *details, int dn, char *state, int sn, int *party) {
         if (st >= 0x80000000u && st < 0x81800000u) stage_name(R8(st + 0x120C), R8(st + 0x120D), details, dn);
         else snprintf(details, dn, "Playing");
     } else { snprintf(details, dn, "Starting up"); *party = 0; }
-    if (session_on() || net_role() == NET_CLIENT || net_role() == NET_HOST) {
-        int n = net_online_players();
-        snprintf(state, sn, n > 1 ? "Online, %d players" : "Online", n);
-    } else if (*party > 1) snprintf(state, sn, "Multiplayer");
+    if (*party > 1) snprintf(state, sn, "Multiplayer");
     else if (*party == 1) snprintf(state, sn, "Singleplayer");
     else state[0] = 0;
 }
@@ -226,7 +227,7 @@ void discord_frame(void) {
     last_ns = now;
     char details[96], state[96]; int party;
     build(details, sizeof details, state, sizeof state, &party);
-    int c = chars_of_player(0); const char *cname = c >= 0 ? chars_name(c) : NULL; const char *cid = c >= 0 ? chars_id(c) : NULL;
+    uint32_t ty = R32(PY_TYPE); const char *cname = ty < 4 ? TYPE_NAME[ty] : NULL, *cid = ty < 4 ? TYPE_ID[ty] : NULL;   /* (player 1's: the game's own) */
     char jd[200], js[200], jc[120], act[2048]; int k = 0;
     json_str(jd, sizeof jd, details); json_str(js, sizeof js, state);
     k += snprintf(act + k, sizeof act - k, "{\"details\":%s", jd);

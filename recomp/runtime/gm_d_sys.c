@@ -4,7 +4,7 @@
  * dPad, dRc_c and the ride colliders, dRemoconMng_c (the Wii Remotes' connection and extensions),
  * the rest of dRes_c / dResMng_c, dSaveMng_c and dsChrLib, dSys_c, TagProcessor_c and the frame
  * counter: the 411 functions of these ranges that were recompiled only (track B, gm.h,
- * docs/DECOMP.md; STOCK.md stage 6), and dGameKey_c::read under rt_menu.c's hook.
+ * docs/DECOMP.md; STOCK.md stage 6), and dGameKey_c::read under rt_input.c's hook.
  *
  * The ranges (this build's addresses), by unit:
  *   0x800B03E0-0x800B14E0   25  dFader_c (the screen fader: createFader, setFader, fade in / out), the fader's StateIDs' helpers (RestoreObjectState / StoreObjectState, by use), dFontMng_c (the fonts)
@@ -2006,7 +2006,7 @@ static void sys_b6690(GM_CTX) {
     R(4) = 0;
     STFS(f + 12, 1);
     STFS(f + 16, 0);
-    BL(0x800B66D8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x800B66D8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x800B66F0: calls ActivePhysics_InitWithStruct, ActivePhysics_AddToList */
@@ -2903,7 +2903,7 @@ static void sys_b7680(GM_CTX) {
     R(4) = 0;
     STFS(f + 12, 1);
     STFS(f + 16, 0);
-    BL(0x800B76C8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x800B76C8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x800B76E0: calls PSMTXCopy, applyRotationZ__4mMtxFPs */
@@ -3047,7 +3047,7 @@ static void sys_b7910(GM_CTX) {
     R(4) = 0;
     STFS(f + 12, 1);
     STFS(f + 16, 0);
-    BL(0x800B7958u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x800B7958u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x800B7970: calls PSMTXCopy, applyRotationZ__4mMtxFPs, applyRotationY__4mMtxFPs */
@@ -13246,7 +13246,7 @@ static void sys_selftest(GM_CTX) {
     gm_selftest(GM_PASS, &t);
     *ctx = keep;
 }
-/* dGameKey_c::read stays hooked by rt_menu.c (the title players' run key): the hook calls this, the
+/* dGameKey_c::read stays hooked by rt_input.c (the input trace: RT_INPUT_TRACE): the hook calls this, the
    native under the hook (verified as read__10dGameKey_cFv, like the hle entries) */
 static void gm_sys_read_native(ppc_context *ctx, uint8_t *base) { sys_b5ab0(GM_PASS); }
 void gm_sys_gamekey_read(ppc_context *ctx, uint8_t *base) {

@@ -950,7 +950,7 @@ static void en_spinfumiEffect(GM_CTX) {
     R(4) = 0;
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80096E30, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80096E30, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80096E40: dEn_c::yoshifumiEffect (the symbols' dEn_c::_vf27C) - not read further: a leaf (its arguments' fields only) */
@@ -6303,7 +6303,7 @@ static void death_initializeState_DieYoshiFumi(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x800A1AFC, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x800A1AFC, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     R(12) = gm_u32(R(31) + 96);
     R(3) = R(31);
     R(12) = gm_u32(R(12) + 152);

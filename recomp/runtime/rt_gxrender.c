@@ -742,7 +742,7 @@ static uint64_t rframes;
 static double g_perf_drawcount;
 extern uint64_t g_perf_sync_ns;
 uint64_t g_perf_draw_ns, g_perf_copy_ns, g_perf_present_ns, g_perf_ax_ns, g_perf_xform_ns, g_perf_key_ns;
-uint64_t g_render_total_ns;                                  /* (draws + EFB copies + presenting, on the game thread, never reset: rt_net.c's performance log) */
+uint64_t g_render_total_ns;                                  /* (draws + EFB copies + presenting, on the game thread, never reset) */
 static void perf_report(void) {
     static uint64_t t0, f0, sync0;
     uint64_t now = rt_now_ns();
@@ -1157,6 +1157,17 @@ void gx_render_set_filter(int mode) { if (gl_on) gl_set_filter(mode); }
 /* (the runtime's menu, on the game thread: with the render thread, through its ring) */
 void gx_set_render_scale(int s) { if (g_gxt_on) gxt_cmd(GXT_SCALE, (uint32_t)s, 0); else gx_render_set_scale(s); }
 void gx_set_filter(int mode) { if (g_gxt_on) gxt_cmd(GXT_FILTER, (uint32_t)mode, 0); else gx_render_set_filter(mode); }
+/* the game paused under the Options menu (rt_menu.c): keep the next frame shown, then show it
+   again with the menu over it as often as the menu asks (game thread) */
+static void gl_pause_repaint(void);
+static void gl_pause_grab(int sx, int sy, int w, int h, int to_window);
+static volatile int pause_grab, pause_have;
+int gx_pause_supported(void) { return gl_on && !gl_cmp; }
+void gx_pause_request(void) { __atomic_store_n(&pause_have, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&pause_grab, 1, __ATOMIC_SEQ_CST); }
+int gx_pause_ready(void) { return __atomic_load_n(&pause_have, __ATOMIC_SEQ_CST); }
+void gx_pause_end(void) { __atomic_store_n(&pause_grab, 0, __ATOMIC_SEQ_CST); }
+void gx_render_pause_repaint(void) { if (gl_on) gl_pause_repaint(); }          /* (the GL thread) */
+void gx_pause_repaint(void) { if (g_gxt_on) gxt_cmd(GXT_REPAINT, 0, 0); else gx_render_pause_repaint(); }
 int gl_active(void);
 static int gl_present(int sx, int sy, int w, int h);
 static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int intensity, int half);
@@ -1188,7 +1199,7 @@ void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
 int g_null_render;                                           /* NSMBW_RENDERER=null: draw nothing (logic/timing tests; also labels the Windows title) */
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data) {
     if (!count) return;
-    if (g_null_render || g_resim) { frame_draws++; return; }   /* (g_resim: fields run again after a rollback - not shown) */
+    if (g_null_render) { frame_draws++; return; }
     if (gl_on) { gl_draw(prim, vat, count, data); if (!gl_cmp) return; frame_draws--; }
     static int drawcmp_frame = -2; static uint64_t prev_diff;
     if (drawcmp_frame == -2) { const char *e = getenv("RT_GLDRAWCMP"); drawcmp_frame = e ? atoi(e) : -1; }
@@ -1291,10 +1302,6 @@ void gx_render_efb_copy(uint32_t val) {
         uint32_t stride = (bp(0x4D) & 0x3FF) * 32, bytes = w * h * 4, sb = stride * ((h + 3) / 4 + 1);   /* (into a wider texture: its stride) */
         det_renderer_writes(dest, bytes > sb ? bytes : sb);
     }
-    if (g_resim) {                                          /* (fields run again after a rollback: nothing to show or copy) */
-        if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }   /* (deterministic mode only: no render thread) */
-        return;
-    }
     if (swap_waits) gx_render_swap();
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
@@ -1334,6 +1341,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
     if (gl_on && !gl_cmp && (val & (1u << 14))) {               /* present straight from the GPU if the platform can */
         uint64_t t = rt_now_ns(), s0 = g_perf_sync_ns; gl_shown = gl_present(sx, sy, w, h); perf_span_done(PS_PRESENT, t, NULL); if (gl_shown) g_perf_present_ns += rt_now_ns() - t - (g_perf_sync_ns - s0);
     }
+    if (gl_on && !gl_cmp && !gl_shown && (val & (1u << 14)) && pause_grab) gl_pause_grab(sx, sy, w, h, 0);   /* (the Options menu: this picture stays up) */
     if (gl_on && !gl_cmp && !gl_shown && (val & (1u << 14))) gl_overlay_efb(sx, sy, w, h);   /* menus into the read-back frame */
     const uint32_t *E = gl_on && !gl_cmp && !gpu_copy && !gl_shown ? gl_read_efb(sx, sy, w, h) : efb;
     if (gl_cmp && (val & (1u << 14))) {                       /* compare GL against software for this frame */

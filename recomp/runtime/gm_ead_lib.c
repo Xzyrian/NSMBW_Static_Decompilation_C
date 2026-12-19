@@ -4,7 +4,7 @@
  * read), mVideo and the 2D / 3D helpers after them (track B, gm.h, docs/DECOMP.md; STOCK.md stage 6;
  * HANDOFF_dol-lib.md). The other functions of the range stay where they are: the older natives
  * (gm_s_lib.c, gm_c_lib.c, gm_f_*.c, gm_m_*.c, gm_m3d*.c ...), and the port's hooks (OSReport,
- * rt_core.c; mEf's seven createEffect, rt_retro.c). fn_8015F3B0 / fn_8015F410 moved here from
+ * rt_core.c); mEf's seven createEffect (Retro Mario's hooks of the time) are recompiled. fn_8015F3B0 / fn_8015F410 moved here from
  * gm_pf_family.c.
  *
  * Names: the symbol map's (config/symbols.txt) where it has them, the unit (NSMBW-Decomp's slices:
@@ -4632,7 +4632,7 @@ static void lib_6d640(GM_CTX) {
         R(3) = R(30);
         R(4) = R(26);
         R(5) = R(27);
-        BL(0x8016D738u, hle_createEffect__Q23mEf8effect_cFPCci);
+        BL(0x8016D738u, createEffect__Q23mEf8effect_cFPCci_8016C960);
         if (CMPS(R(3), 0) != 0) {
             R(5) = GM_HA(D_80377C30);
             R(4) = D_80377C30;

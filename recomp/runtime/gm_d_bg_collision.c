@@ -16,7 +16,7 @@
  * d_rail.hpp, d_bg_ctr.hpp) and its d_cc.cpp / d_rail.cpp order; "(by use)" is an inference from
  * what the code does, with the calls and globals of the functions not read further. Offsets no
  * header names stay numbers. The port's hooks in the range stay where they are (LoadAnimTile,
- * rt_lyt.c; fn_80154F60, rt_menu.c).
+ * rt_lyt.c; fn_80154F60, rt_aspect.c).
  *
  * Register-exact (gm_i2.h, RT_GM_VERIFY_REGS=1), as the other natives. */
 #include "gm_i2.h"
@@ -6339,7 +6339,7 @@ static void bc_checkFootEnm(GM_CTX) {
                 R(7) = 0;
                 STFS(sp + 12, 1);
                 STFS(sp + 16, 0);
-                BL(0x80072C90u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                BL(0x80072C90u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             }
         }
         R(3) = R(30);

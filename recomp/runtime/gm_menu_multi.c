@@ -9,8 +9,8 @@
  *
  * Each class is a dBase_c with an m2d::EmbedLayout_c (dOtehonClear_c has none) and a state
  * machine (its states from the StateID names the static inits register; the class names are those
- * names). Not here: the StateID template copies (gm_state_ids.c), and the six functions
- * rt_gamesetup.c overrides (its `hle_` calling `orig_`: the user's menu flow). No upstream source:
+ * names). Not here: the StateID template copies (gm_state_ids.c), and the six functions the menu
+ * flow of the time (rt_gamesetup.c) overrode - recompiled since feature/stock. No upstream source:
  * named by the profiles, the vtables, the StateID names and by use (a name whose comment starts
  * "probably" is a reading of its calls and fields, not of every branch).
  *
@@ -5918,7 +5918,7 @@ static void mcc_effect(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x8079E5DCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8079E5DCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8079E600: dMultiCourseSelectContents_c::initializeState_DispWait (its StateID's, sinit) */
@@ -7427,7 +7427,7 @@ static void np_execute(GM_CTX) {
                 BL(0x8079FF94u, hle_fn_2_32CD0);
             }
             R(3) = R(31);
-            BL(0x8079FF9Cu, hle_fn_2_32A00);
+            BL(0x8079FF9Cu, fn_2_32A00_807A01B0);
             R(3) = 1;
             return;
         }

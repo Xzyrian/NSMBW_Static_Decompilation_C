@@ -233,7 +233,7 @@ void hle_fn_8012E9A0(ppc_context *ctx, uint8_t *base);
 void hle_search__7fBase_cFUi(ppc_context *ctx, uint8_t *base);
 void hle_isAnimationDone__Q23m3d6fanm_cFv(ppc_context *ctx, uint8_t *base);
 void hle_AllocateMemoryBlock(ppc_context *ctx, uint8_t *base);
-void hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ppc_context *ctx, uint8_t *base);
+void createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0(ppc_context *ctx, uint8_t *base);
 
 /* (single-precision helpers: lfs and single arithmetic set both halves) */
 #define LDF(n, a)  (ctx->f[n].d = ctx->ps1[n] = ldfs(base, (a)))
@@ -469,7 +469,7 @@ static void py_setRunOnWaterEffect(GM_CTX, gptr self) {
     R(0) <<= 2; R(7) = self + AC_POS;
     R(5) = gm_u32(R(5) + R(0)); R(3) = (uint32_t)(int8_t)R(3);
     R(6) = 0; R(8) = 0; R(9) = 0;
-    hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ctx, base);   /* (b) */
+    createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0(ctx, base);   /* (b) */
 }
 /* finalizeState_Turn */
 static void py_finalizeState_Turn(GM_CTX, gptr self) {
@@ -1392,9 +1392,9 @@ void hle_fn_8012CF30(ppc_context *ctx, uint8_t *base);
 void hle_fn_8012E990(ppc_context *ctx, uint8_t *base);
 void hle_fn_801275B0(ppc_context *ctx, uint8_t *base);
 void hle_fn_8006CE70(ppc_context *ctx, uint8_t *base);
-void hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ppc_context *ctx, uint8_t *base);
-void hle_createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c(ppc_context *ctx, uint8_t *base);
-#define CREATE_PLAYER_EFFECT_LV hle_createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c
+void createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60(ppc_context *ctx, uint8_t *base);
+void createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC40(ppc_context *ctx, uint8_t *base);
+#define CREATE_PLAYER_EFFECT_LV createPlayerEffect__3dEfFiPQ23mEf13levelEffect_cPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FBA0
 
 /* a call through an object's own vtable at +0 (the model, the state manager, an effect):
    lwz r12, 0(r3); lwz r12, slot(r12); mtctr; bctrl */
@@ -1697,7 +1697,7 @@ static void py_setSeaLandSmokeEffect(GM_CTX, gptr self) {
     R(3) = (uint32_t)(int8_t)gm_u8(self + AC_PLAYER_NO);
     R(4) = gm_u32(R(4) + R(0));
     R(6) = self + AC_POS; R(5) = 0; R(7) = 0; R(8) = 0;
-    BL(0x80130A54u, hle_createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80130A54u, createPlayerEffect_change__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FC40);
 }
 /* setSwimAction_Walk(blend): landing on the floor under water */
 static void py_setSwimAction_Walk(GM_CTX, gptr self, uint32_t blend) {
@@ -1925,7 +1925,7 @@ static void py_setStartPropelJumpEffect(GM_CTX, gptr self) {
     }
     R(3) = (uint32_t)(int8_t)gm_u8(self + AC_PLAYER_NO); R(4) = SC_SPINDEPART_EF;
     R(6) = sp + 8; R(5) = 0; R(7) = 0; R(8) = 0;
-    BL(0x8013D1C8u, hle_createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8013D1C8u, createPlayerEffect__3dEfFiPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8008FB60);
 }
 
 /* ================================================================== demos */

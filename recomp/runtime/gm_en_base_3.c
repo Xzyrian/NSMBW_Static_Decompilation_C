@@ -7518,7 +7518,7 @@ static void sbpile_vf2E8(GM_CTX) {
     R(4) = 0;
     STFS(R(1) + 12, 2);
     STFS(R(1) + 16, 0);
-    BL(0x8003D240u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8003D240u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8003D250 daEnSuperBigPile_c::initializeState_GoWait (vtable slot 158, its StateID): virtual
@@ -8897,7 +8897,7 @@ static void togezo_landonEffect(GM_CTX) {
             R(4) = 0;
             R(6) = 0;
             R(7) = 0;
-            BL(0x8003EC1Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x8003EC1Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             return;
         }
     } while (0);
@@ -8907,7 +8907,7 @@ static void togezo_landonEffect(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x8003EBFCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8003EBFCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x8003EC40 daEnTogezoBase_c::initializeState_DieFall (vtable slot 92, its StateID): calls

@@ -189,108 +189,29 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"animated_tiles_hd", 1, "OpenGL: 1 = animated tiles the game draws itself (coins, ...) at the internal resolution, 0 = at the Wii's size (blurry above render_scale 1)"},
     {"light_texture_hd", 1, "OpenGL: 1 = the lighting on 3D models is as smooth as the internal resolution allows (EGG's light textures get a normal per pixel), 0 = as the game draws it (blocky above render_scale 1)"},
     {"aspect_4_3", 0, "0 = widescreen 16:9, 1 = full-screen 4:3 gameplay (no letterbox)"},
-    /* gameplay options of the 8-player mod: the mod read them, and it was removed (2026-12-01).
-       Kept so they carry over; nothing reads them until they come back in our own code
-       (docs/STOCK.md stage 5). */
-    {"shake_with_button", 0, "1 = a button does the shake/spin (no motion needed) (not active yet: docs/STOCK.md stage 5)"},
-    {"death_messages", 0, "show messages when players die: 0 = off, 1 = on all damage, 2 = only on death (not active yet: docs/STOCK.md stage 5)"},
-    {"infinite_lives", 0, "1 = count deaths instead of lives (no game over) (not active yet: docs/STOCK.md stage 5)"},
-    {"no_powerup_pause", 0, "1 = don't pause the game when someone powers up (not active yet: docs/STOCK.md stage 5)"},
-    {"always_exit_course", 0, "1 = Exit Course is always available in the pause menu (not active yet: docs/STOCK.md stage 5)"},
-    {"hide_motion_guides", 1, "hide motion control speech bubbles: 0 = never, 1 = with 5+ players, 2 = always (not active yet: docs/STOCK.md stage 5)"},
-    {"yoshi_colors", 0, "Yoshi colors: 0 = normal, 1 = random, 2 = always green (not active yet: docs/STOCK.md stage 5)"},
-    {"unlock_all_worlds", 0, "1 = all worlds available (not active yet: docs/STOCK.md stage 5)"},
-    {"all_paths_open", 0, "1 = all world map paths available (not active yet: docs/STOCK.md stage 5)"},
-    {"liftable_tiles", 0, "1 = liftable tiles (not active yet: docs/STOCK.md stage 5)"},
-    {"bubble_swarm", 0, "1 = 1-Up bubble swarm mode (not active yet: docs/STOCK.md stage 5)"},
-    {"deadly_1up", 0, "1 = deadly 1-ups (not active yet: docs/STOCK.md stage 5)"},
-    /* retro characters (rt_retro.c) */
-    {"retro_mario", 0, "1 = every Mario plays as SMB1 Mario (until the character select offers the retro characters again: docs/STOCK.md)"},
-    {"retro_sfx_volume", 70, "volume of the retro characters' sound effects, 0-100"},
-    /* online play (rt_net.c) */
-    {"net_port", 41790, "online: the UDP port you host on (forward it on your router)"},
-    {"net_rollback", 1, "online (host): 1 = rollback (your own buttons act at once, the others' are guessed and corrected), 0 = lockstep"},
-    {"net_input_delay", 0, "online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8, -1 = automatic from the pings (0-3: fewer fields run again); lockstep: 0 = automatic from the pings, 1-15"},
-    {"net_perf_log", 0, "online: 1 = write where each frame's time goes to online/<game>/net_perf_*.csv (tools/net_perf.py summarizes it)"},
     /* the keyboard (rt_plat_win.c) */
     {"raw_input", 1, "Windows: 1 = the keyboard is read on a thread of its own (no press lost or late), 0 = through the window's messages (if a key remapping tool needs it)"},
-    /* controllers (rt_pads.c, docs/CONTROLLERS.md). What keys and buttons do (Options > Controls > Change
+    /* controllers (rt_pads.c, docs/CONTROLLERS.md). What keys and buttons do (F1: Options > Controls > Change
        Buttons) is added as key_... and pad_... when changed */
     {"controllers", 1, "1 = Xbox, PlayStation, Switch Pro and other controllers (SDL2.dll), 0 = off"},
     {"controller_deadzone", 45, "how far a controller's stick has to move to count as a direction, in percent (5-95)"},
     {"controller_rumble", 1, "1 = controllers rumble when the game rumbles the Wii Remote, 0 = off"},
     {"controller_background", 0, "1 = controllers also work while another window is in front"},
-    /* volume (rt_audio.c; Options on the title screen): only what the PC plays, never the game's own state */
+    /* volume (rt_audio.c; the Options menu, F1): only what the PC plays, never the game's own state */
     {"volume_master", 100, "master volume, 0-100"},
     {"volume_music", 100, "music volume, 0-100"},
-    {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices, and the retro characters' sounds)"},
+    {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices)"},
     {"update_check", 1, "1 = look for a newer version on GitHub at start (the update screen: Yes pulls the code and rebuilds the game), 0 = never"},
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
     {"perf_log", 0, "1 = write where every frame's time goes to nsmbw_perf.csv, and what happened in the slow ones (over 20 ms) to nsmbw_perf_slow.txt (costs very little)"},
 };
-/* keys the 8-player options had while they were a separate mod ("mod_..."): still read, and
-   rewritten to the new names the first time settings.ini is loaded */
-static const char *setting_aliases[][2] = {
-    {"mod_unlocked_all_worlds", "unlock_all_worlds"}, {"mod_completed_all_levels", "complete_all_levels"},
-    {"mod_no_powerup_pause", "no_powerup_pause"}, {"mod_infinite_lives", "infinite_lives"}, {"mod_death_messages", "death_messages"},
-    {"mod_fall_damage", "fall_damage"}, {"mod_skip_opening_movie", "skip_opening_movie"}, {"mod_always_exit_course", "always_exit_course"},
-    {"mod_shake_with_button", "shake_with_button"}, {"mod_hide_motion_guides", "hide_motion_guides"}, {"mod_yoshi_colors", "yoshi_colors"},
-    {"mod_liftable_tiles", "liftable_tiles"}, {"mod_bubble_swarm", "bubble_swarm"}, {"mod_deadly_1up", "deadly_1up"},
-    {"mod_all_paths_open", "all_paths_open"},
-};
-static const char *setting_new_name(const char *k) {
-    for (size_t i = 0; i < sizeof setting_aliases / sizeof *setting_aliases; i++) if (!strcmp(k, setting_aliases[i][0])) return setting_aliases[i][1];
-    return NULL;
-}
-static void settings_migrate_file(const char *p) {        /* "mod_x = v" -> "x = v", "; 8-player mod: help" -> new help */
-    FILE *f = fopen(p, "r"); if (!f) return;
-    char *out = NULL; size_t n = 0, cap = 0; int changed = 0; char line[512];
-    while (fgets(line, sizeof line, f)) {
-        char k[64]; int v; const char *nk;
-        if (line[0] != ';' && sscanf(line, " %63[A-Za-z0-9_] = %d", k, &v) == 2 && (nk = setting_new_name(k))) { snprintf(line, sizeof line, "%s = %d\n", nk, v); changed = 1; }
-        else if (!strncmp(line, "; 8-player mod: ", 16)) { memmove(line + 2, line + 16, strlen(line + 16) + 1); changed = 1; }
-        else if (!strncmp(line, "; online (host): input delay in video fields, 1-8", 49)) {   /* (the old fixed default 3: now automatic) */
-            snprintf(line, sizeof line, "; online (host): input delay in video fields (17 ms each). Rollback: 0 = none (default), 1-8; lockstep: 0 = automatic from the pings, 1-15\n"); changed = 2; }
-        else if (changed == 2 && sscanf(line, " net_input_delay = %d", &v) == 1) { if (v == 3) snprintf(line, sizeof line, "net_input_delay = 0\n"); changed = 1; }
-        size_t l = strlen(line);
-        if (n + l + 1 > cap) { cap = (n + l + 1) * 2; out = realloc(out, cap); }
-        memcpy(out + n, line, l + 1); n += l;
-    }
-    fclose(f);
-    if (changed && (f = fopen(p, "w"))) { fwrite(out, 1, n, f); fclose(f); rt_log("settings", "renamed the old mod_* options in settings.ini"); }
-    free(out);
-}
 #define SETTINGS_MAX 256
 static char setting_keys[SETTINGS_MAX][64] RT_LOCAL; static int setting_vals[SETTINGS_MAX] RT_LOCAL, nsettings RT_LOCAL, settings_loaded RT_LOCAL;
-/* settings each PC keeps for itself in an online game (the rest are the host's: online/settings.ini) */
-static int setting_is_local(const char *k) {
-    static const char *local[] = {"render_scale", "window_width", "window_height", "fixed_window_size", "fullscreen",
-                                  "texture_filter", "retro_sfx_volume", "volume_master", "volume_music", "volume_sfx", "net_port", "net_input_delay", "net_perf_log", "update_check", "discord_presence", "profile", "perf_log", "raw_input", "controllers", "controller_deadzone", "controller_background", "controller_rumble", NULL};
-    if (!strncmp(k, "key_", 4) || !strncmp(k, "pad_", 4)) return 1;   /* (what the keys and controller buttons do: rt_bind.c) */
-    for (int i = 0; local[i]; i++) if (!strcmp(k, local[i])) return 1;
-    return 0;
-}
-static void settings_take_hosts(void) {
-    int n = 0;
-    for (int i = 0; i < nsettings; i++) if (setting_is_local(setting_keys[i])) { if (n != i) { memcpy(setting_keys[n], setting_keys[i], 64); setting_vals[n] = setting_vals[i]; } n++; }
-    nsettings = n;
-    char p[1300]; snprintf(p, sizeof p, "%s/settings.ini", rt_session_dir());
-    FILE *f = fopen(p, "r"); char line[256];
-    while (f && fgets(line, sizeof line, f) && nsettings < SETTINGS_MAX) {
-        char k[64]; int v;
-        if (line[0] == ';' || line[0] == '#') continue;
-        if (sscanf(line, " %63[A-Za-z0-9_] = %d", k, &v) == 2 && !setting_is_local(k)) { snprintf(setting_keys[nsettings], 64, "%s", k); setting_vals[nsettings++] = v; }
-    }
-    if (f) fclose(f);
-    rt_log("settings", "online game: the host's game settings");
-}
-void rt_settings_reload(void) { settings_loaded = 0; nsettings = 0; }   /* (an online game starts / ends) */
 int rt_setting(const char *key, int def) {
     if (!settings_loaded) {
         settings_loaded = 1;
         char p[1200]; snprintf(p, sizeof p, "%s/settings.ini", g_root);
-        settings_migrate_file(p);
         FILE *f = fopen(p, "r");
         if (!f) {                                        /* first run: write the defaults, documented */
             if ((f = fopen(p, "w"))) {
@@ -316,10 +237,8 @@ int rt_setting(const char *key, int def) {
             if (a) fprintf(a, "\n; %s\n%s = %d\n", setting_defs[d].help, setting_defs[d].key, setting_defs[d].def);
         }
         if (a) fclose(a);
-        if (session_on()) settings_take_hosts();
     }
     for (int i = 0; i < nsettings; i++) if (!strcmp(setting_keys[i], key)) return setting_vals[i];
-    { const char *nk = setting_new_name(key); if (nk) return rt_setting(nk, def); }   /* asked by an old name */
     return def;
 }
 /* change a setting and save it: the "key = value" line in settings.ini is rewritten in place */
@@ -329,7 +248,6 @@ void rt_setting_set(const char *key, int val) {
     for (int i = 0; i < nsettings; i++) if (!strcmp(setting_keys[i], key)) { setting_vals[i] = val; found = 1; }
     if (!found && nsettings < SETTINGS_MAX) { snprintf(setting_keys[nsettings], 64, "%s", key); setting_vals[nsettings++] = val; }
     char p[1200]; snprintf(p, sizeof p, "%s/settings.ini", g_root);
-    if (session_on() && !setting_is_local(key)) snprintf(p, sizeof p, "%s/settings.ini", rt_session_dir());   /* (the session's own copy) */
     FILE *f = fopen(p, "r"); char *out = NULL; size_t n = 0, cap = 0; int written = 0;
     char line[256];
     while (f && fgets(line, sizeof line, f)) {
@@ -374,31 +292,26 @@ uint64_t rt_now_ns(void) {
 #else
 uint64_t rt_now_ns(void) { return os_now_ns(); }
 #endif
-/* ---- deterministic mode (online play, docs/ONLINE.md) ----
+/* ---- deterministic mode (recordings and the A/B tests: RT_DETERMINISTIC=1) ----
  * Normally the emulated hardware runs on the PC's clock. With g_det on, it runs on a virtual
  * clock instead: g_vt_ns advances by VT_POLL_NS at every poll point and by VT_TB_NS at every
  * time-base read (a spin loop on OSGetTime still ends), and jumps to the next timed event when
  * the guest is idle; the PC's clock only paces it (det_pace). The same code with the same
  * inputs then does the same thing on every PC, at the same virtual times. */
-int g_det RT_LOCAL;                         /* (the session decides: not part of a state) */
+int g_det RT_LOCAL;                         /* (the run decides: not part of a state) */
 uint64_t g_vt_ns = 1000000000ull;
 #define VT_POLL_NS 2000ull
 #define VT_TB_NS   20ull
-uint64_t rt_emu_ns(void) { return g_det ? g_vt_ns : rt_now_ns(); }
-/* switch to the virtual clock now (an online game starts), the clocks going on without a jump */
-static uint64_t det_t0;
-void rt_det_enable(void) {
-    if (g_det) return;
-    uint64_t now = rt_now_ns();
-    gxt_stop();                                     /* (the graphics back on this thread: rt_gxthread.c) */
-    g_vt_ns = now; det_t0 = t0_ns; g_det = 1;
-    rt_log("cpu", "deterministic mode from now on (online game)");
-}
+/* Otherwise the emulated hardware's clock is the PC's, less the time the game stood still under
+   the Options menu (rt_menu.c): the game goes on where it stopped, not that much later. */
+static uint64_t paused_ns RT_LOCAL;
+void rt_clock_pause(uint64_t ns) { paused_ns += ns; }
+uint64_t rt_emu_ns(void) { return g_det ? g_vt_ns : rt_now_ns() - paused_ns; }
 static uint64_t det_t0;
 uint64_t rt_tb_now(void) {
     /* (one multiply instead of two 64-bit divisions: this runs on every poll and every OSGetTick;
        a double holds ns exactly for ~100 days and the scaling is monotonic) */
-    uint64_t ns = g_det ? g_vt_ns - det_t0 : rt_now_ns() - t0_ns;
+    uint64_t ns = g_det ? g_vt_ns - det_t0 : rt_now_ns() - paused_ns - t0_ns;
     return (uint64_t)((int64_t)((double)ns * ((double)TB_HZ / 1e9)) + tb_offset);
 }
 uint64_t ppc_timebase(void) { if (g_det) g_vt_ns += VT_TB_NS; return rt_tb_now(); }
@@ -464,8 +377,8 @@ void rt_register_native(uint32_t addr, ppc_func fn) {
 }
 /* (profiler, rt_plat_win.c) the guest function whose recompiled code starts at a host address:
    the function table read backwards; 0 when the address is no recompiled function's start.
-   RT_LOCAL: a pointer into this process's heap must not be part of the save state - an online
-   client that loaded the host's state got the host's pointer, and the profiler's next lookup
+   RT_LOCAL: a pointer into this process's heap must not be part of the save state - a copy of
+   the game that loaded another's state got that one's pointer, and the profiler's next lookup
    crashed (2026-12-13, image+0x32DAF46 reading 14B571720) */
 static struct { uintptr_t fn; uint32_t addr; } *host_inv RT_LOCAL; static uint32_t host_ninv RT_LOCAL;
 static int host_inv_cmp(const void *a, const void *b) { uintptr_t x = *(const uintptr_t *)a, y = *(const uintptr_t *)b; return x < y ? -1 : x > y; }
@@ -823,27 +736,17 @@ static void idle_sleep(uint64_t ns) {
     perf_count(PC_SLEEPS); if (g_perf_on) perf_span_end(PS_IDLE, t0, ns, NULL);
 }
 /* deterministic mode: keep the virtual clock near the PC's (sleep while it is ahead) */
-uint64_t g_pace_sleep_total_ns RT_LOCAL;            /* (deterministic pacing: time slept, never reset - rt_net.c's performance log) */
 static uint64_t pace_wall0 RT_LOCAL, pace_vt0 RT_LOCAL;   /* (the PC's clock: after a load, pacing starts anew) */
 void det_pace_reset(void) { pace_wall0 = 0; }
-void det_pace_slow(uint64_t ns) { if (pace_wall0) pace_wall0 += ns; }   /* (online time sync: this PC runs ns later from now on) */
-extern int g_det_fast;                              /* rt_net.c: catching up with the online game */
-/* Fields run again after a rollback (g_resim) take real time but are in the past of the virtual
-   clock. The pacing keeps its clock through them, so afterwards it runs the next fields without
-   sleeping until it is back on time (at most PACE_CATCH_UP_NS behind) - the game stays at 60
-   fields a second. RT_NET_PACE_RESET=1: pacing starts anew after them, as before (the time they
-   took is lost: the game falls behind real time with every rollback, and the time sync slows the
-   other PCs down to match). */
+int g_det_fast RT_LOCAL;                            /* RT_DET_UNPACED=1 (rt_det.c): as fast as it goes */
 #define PACE_CATCH_UP_NS 100000000ull               /* (further behind: don't race to catch up) */
 static void det_pace(void) {
     uint64_t wall = rt_now_ns();
-    static int reset_after_resim = -1; if (reset_after_resim < 0) reset_after_resim = getenv("RT_NET_PACE_RESET") != NULL;
-    if (g_resim && !g_det_fast && !reset_after_resim) return;   /* (unpaced; the pacing's clock goes on) */
-    if (g_det_fast || g_resim) { pace_wall0 = 0; return; }   /* (unpaced; pacing starts anew afterwards) */
+    if (g_det_fast) { pace_wall0 = 0; return; }
     if (!pace_wall0 || g_vt_ns < pace_vt0) { pace_wall0 = wall; pace_vt0 = g_vt_ns; }
     uint64_t target = pace_wall0 + (g_vt_ns - pace_vt0);
     if (wall > target + PACE_CATCH_UP_NS) { pace_wall0 += wall - target; return; }   /* (far behind: don't race to catch up) */
-    if (target > wall + 300000ull) { uint64_t ns = target - wall; if (ns > 4000000ull) ns = 4000000ull; idle_sleep(ns); g_pace_sleep_total_ns += rt_now_ns() - wall; }
+    if (target > wall + 300000ull) { uint64_t ns = target - wall; if (ns > 4000000ull) ns = 4000000ull; idle_sleep(ns); }
 }
 static void idle_wait(ppc_context *ctx) {
     static int on = -1;
@@ -865,7 +768,7 @@ static void idle_wait(ppc_context *ctx) {
     if (on < 0) { const char *e = getenv("NSMBW_IDLESLEEP"); on = !(e && *e == '0'); }
     if (!on || R32(0x800000E4) != 0 || cur->npoll || ev_n) return;
     (void)ctx;
-    uint64_t now = rt_now_ns(), next = hw_next_event_ns();
+    uint64_t now = rt_emu_ns(), next = hw_next_event_ns();
     if (dec_armed) {
         int64_t dt = (int64_t)(dec_deadline - rt_tb_now());
         uint64_t dn = dt <= 0 ? now : now + (uint64_t)dt * 1000000000ull / TB_HZ;

@@ -3289,13 +3289,13 @@ static void ice_effect_1270(GM_CTX) {
             R(4) = 0;
             R(6) = 0;
             R(7) = 0;
-            BL(0x808012CCu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x808012CCu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             R(5) = R(30) + 1580;
             R(3) = ICE_DATA_DDAC;
             R(4) = 0;
             R(6) = 0;
             R(7) = 0;
-            BL(0x808012E8u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x808012E8u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             R(4) = 0x80430000u;
             R(3) = sp + 16;
             NV_R(31, gm_u32(DAUDIO_G_PSNDOBJEMY));
@@ -4384,7 +4384,7 @@ static void in_effect_25c0(GM_CTX) {
                             STFS(sp + 12, 1);
                             R(7) = 0;
                             STFS(sp + 16, 0);
-                            BL(0x80802728u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+                            BL(0x80802728u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
                         }
                         R(12) = gm_u32(R(30) + 96);
                         R(3) = R(30);
@@ -4726,7 +4726,7 @@ static void in_effect_2c60(GM_CTX) {
             R(7) = 0;
             STFS(sp + 12, 1);
             STFS(sp + 16, 0);
-            BL(0x80802D00u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80802D00u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             R(12) = gm_u32(R(30) + 96);
             R(3) = R(30);
             R(12) = gm_u32(R(12) + 576);
@@ -4917,7 +4917,7 @@ static void in_initializeState_Appear(GM_CTX) {
     STFS(sp + 8, 2);
     STFS(sp + 12, 1);
     STFS(sp + 16, 0);
-    BL(0x80802FC4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80802FC4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80802FE0: daIntermittent_c::finalizeState_Appear (its StateID's, sinit) */
@@ -4994,7 +4994,7 @@ static void in_executeState_Wait(GM_CTX) {
             R(4) = 0;
             R(6) = 0;
             R(7) = 0;
-            BL(0x80803138u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80803138u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             R(4) = 0x80430000u;
             R(3) = sp + 8;
             NV_R(31, gm_u32(DAUDIO_G_PSNDOBJMAP));
@@ -7166,7 +7166,7 @@ static void jca_setAnim_5880(GM_CTX) {
     R(7) = 0;
     STFS(sp + 36, 1);
     STFS(sp + 40, 0);
-    BL(0x80805924u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80805924u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     NV_R(31, 0x80430000u);
     R(3) = sp + 24;
     NV_R(29, gm_u32(DAUDIO_G_PSNDOBJEMY));
@@ -9537,7 +9537,7 @@ static void jcb_setAnim_8470(GM_CTX) {
     R(7) = 0;
     STFS(sp + 36, 1);
     STFS(sp + 40, 0);
-    BL(0x8080850Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8080850Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     NV_R(31, 0x80430000u);
     R(3) = sp + 24;
     NV_R(28, gm_u32(DAUDIO_G_PSNDOBJEMY));
@@ -13156,7 +13156,7 @@ static void jcc_setAnim_c2c0(GM_CTX) {
     STFS(sp + 32, 2);
     STFS(sp + 36, 1);
     STFS(sp + 40, 0);
-    BL(0x8080C374u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x8080C374u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
     NV_R(31, 0x80430000u);
     R(3) = sp + 24;
     NV_R(29, gm_u32(DAUDIO_G_PSNDOBJEMY));

@@ -1990,7 +1990,7 @@ static void lhb_executeState_Jump(GM_CTX) {
             STFS(sp + 8, 0);
             STFS(sp + 12, 0);
             STFS(sp + 16, 0);
-            BL(0x80A5C02Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80A5C02Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             R(12) = gm_u32(R(31) + FB_VTABLE);
             R(4) = 0x80B20000u;
             R(3) = R(31);
@@ -7468,7 +7468,7 @@ static void mhc_executeState_Disappear(GM_CTX) {
             STFS(sp + 16, 3);
             STFS(sp + 20, 1);
             STFS(sp + 24, 0);
-            BL(0x80A61F9Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80A61F9Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
             R(4) = 0x80430000u;
             R(3) = sp + 8;
             NV_R(31, gm_u32(D_80429D5C));
@@ -9687,7 +9687,7 @@ static void mck_f47E0(GM_CTX) {
     R(7) = MCK_BSS_8AF4;
     R(4) = 0;
     R(6) = 0;
-    BL(0x80A6485Cu, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80A6485Cu, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80A64870: (by use) calls getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, fn_8016F130, createEffect */
@@ -9707,7 +9707,7 @@ static void mck_f4870(GM_CTX) {
     R(4) = 0;
     R(6) = 0;
     R(7) = 0;
-    BL(0x80A648B4u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+    BL(0x80A648B4u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
 }
 
 /* 0x80A648D0: (by use) 1 virtual / pointer call */
@@ -13022,7 +13022,7 @@ static void met_vf29C(GM_CTX) {
             STFS(sp + 8, 2);
             STFS(sp + 12, 3);
             STFS(sp + 16, 0);
-            BL(0x80A68310u, hle_createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c);
+            BL(0x80A68310u, createEffect__3mEfFPCcUlPC7mVec3_cPC7mAng3_cPC7mVec3_c_8016C890);
         }
     }
 }
