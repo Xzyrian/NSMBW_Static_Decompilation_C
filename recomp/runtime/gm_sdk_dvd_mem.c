@@ -3941,7 +3941,36 @@ GM_HLE_INT (DVDReadAsyncPrio, A(0), 4) { dvd_read_async_prio(GM_PASS); }
 GM_HLE_INT (cbForReadAsync, A(0), 4) { dvd_cb_for_read_async(GM_PASS); }
 GM_HLE_INT (DVDInit, 0x80000000u, 0x3200, 0x8042A8F0u, 0x150, 0x80390C00u, 0x5200) { dvd_init(GM_PASS); }
 GM_HLE_INT (DVDGetCommandBlockStatus, A(0), 4) { dvd_get_command_block_status(GM_PASS); }
-GM_HLE_INT (DVDGetDriveStatus, A(0), 4) { dvd_get_drive_status(GM_PASS); }
+/* RT_TEST_DISCERR="from,to[,status]": a directed test - DVDGetDriveStatus answers status (default
+   4, no disc; 6 wrong disc, 11 retry, -1 fatal) from frame "from" up to frame "to", after the
+   call, in the native and the PowerPC runs alike: dDvdErr_c (0x801076B0) then shows its disc error
+   screen (by isErrorOccured, over the game); from "to" on the drive reads idle again and the screen goes
+   after 20 frames. Inert without the variable. */
+static void dvd_discerr_test(GM_CTX) {
+    static const char *e RT_LOCAL; static int init RT_LOCAL, logged RT_LOCAL;
+    static unsigned long long from RT_LOCAL, to RT_LOCAL; static int status RT_LOCAL;
+    if (!init) {
+        init = 1; e = getenv("RT_TEST_DISCERR"); status = 4;
+        if (e && sscanf(e, "%llu,%llu,%d", &from, &to, &status) < 2) e = 0;
+    }
+    if (!e || g_frames_presented < from || g_frames_presented >= to) return;
+    if (!logged) {
+        logged = 1;
+        rt_log("test", "DVDGetDriveStatus answers %d from frame %llu to %llu", status, from, to);
+    }
+    R(3) = (uint32_t)status;
+}
+static void DVDGetDriveStatus_native(ppc_context *ctx, uint8_t *base);
+GM_HLE(DVDGetDriveStatus) {                     /* (GM_HLE_INT's, with the test after) */
+    if (gm_verifying()) {
+        const gptr r_[] = { A(0), 4 };
+        gm_verify("DVDGetDriveStatus", ctx, base, DVDGetDriveStatus_native, orig_DVDGetDriveStatus, r_, 1, GMV_RET);
+    } else {
+        DVDGetDriveStatus_native(ctx, base);
+    }
+    dvd_discerr_test(GM_PASS);
+}
+static void DVDGetDriveStatus_native(ppc_context *ctx, uint8_t *base) { dvd_get_drive_status(GM_PASS); }
 GM_HLE_INT (fn_801CF060, A(0), 4) { dvd_cancel_async(GM_PASS); }
 GM_HLE_INT (fn_801CF490, A(0), 4) { dvd_wakeup_thread_queue(GM_PASS); }
 GM_HLE_INT (__DVDClearWaitingQueue, 0x803958B0u, 32) { dvd_clear_waiting_queue(GM_PASS); }
