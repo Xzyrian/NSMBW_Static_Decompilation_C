@@ -5332,12 +5332,19 @@ static const int16_t e_801B5FB0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D
 static const int16_t e_801B6020[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_801B6080[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
 static const int16_t e_801D84E0[] = { 116, 0x400, 108, 0x11F, 104, 0x11E, 100, 0x11D };
+static const int16_t e_801D89F0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D8A60[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D8AE0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D8B50[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
 static const int16_t e_801D8E20[] = { 180, 0x400, 172, 0x11F, 168, 0x11E, 164, 0x11D, 160, 0x11C };
 static const int16_t e_801D8FD0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_801D91C0[] = { 116, 0x400, 108, 0x11F, 104, 0x11E, 100, 0x11D, 96, 0x11C };
 static const int16_t e_801D9320[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_801D9410[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
 static const int16_t e_801D94A0[] = { 100, 0x400, 76, 0x11B, 80, 0x11C, 84, 0x11D, 88, 0x11E, 92, 0x11F };
+static const int16_t e_801D95B0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D96D0[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D9750[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
 static const int16_t e_801D97D0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_801D9850[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_801D98C0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
@@ -24403,12 +24410,19 @@ const gm_prologue_t gm_prologues[] = {
     { 0x801B6020u, 16, 3, e_801B6020 },   /* __OSTimeToSystemTime */
     { 0x801B6080u, 32, 7, e_801B6080 },   /* OSTicksToCalendarTime */
     { 0x801D84E0u, 112, 4, e_801D84E0 },   /* fn_801D84E0 */
+    { 0x801D89F0u, 32, 4, e_801D89F0 },   /* NANDWrite */
+    { 0x801D8A60u, 32, 6, e_801D8A60 },   /* NANDWriteAsync */
+    { 0x801D8AE0u, 32, 4, e_801D8AE0 },   /* fn_801D8AE0 */
+    { 0x801D8B50u, 32, 6, e_801D8B50 },   /* fn_801D8B50 */
     { 0x801D8E20u, 176, 5, e_801D8E20 },   /* fn_801D8E20 */
     { 0x801D8FD0u, 16, 3, e_801D8FD0 },   /* fn_801D8FD0 */
     { 0x801D91C0u, 112, 5, e_801D91C0 },   /* fn_801D91C0 */
     { 0x801D9320u, 16, 3, e_801D9320 },   /* fn_801D9320 */
     { 0x801D9410u, 32, 5, e_801D9410 },   /* NANDPrivateGetStatusAsync */
     { 0x801D94A0u, 96, 6, e_801D94A0 },   /* nandOpen */
+    { 0x801D95B0u, 32, 4, e_801D95B0 },   /* fn_801D95B0 */
+    { 0x801D96D0u, 32, 6, e_801D96D0 },   /* fn_801D96D0 */
+    { 0x801D9750u, 32, 6, e_801D9750 },   /* NANDPrivateOpenAsync */
     { 0x801D97D0u, 16, 2, e_801D97D0 },   /* nandOpenCallback */
     { 0x801D9850u, 16, 2, e_801D9850 },   /* fn_801D9850 */
     { 0x801D98C0u, 32, 4, e_801D98C0 },   /* fn_801D98C0 */
@@ -38216,7 +38230,7 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80B73820u, 48, 8, e_80B73820 },   /* fn_4_56DD0 */
     { 0x80B73990u, 32, 3, e_80B73990 },   /* fn_4_56F40 */
 };
-const int gm_prologue_count = 19190;
+const int gm_prologue_count = 19197;
 
 uint32_t gm_psq_last_;
 static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */

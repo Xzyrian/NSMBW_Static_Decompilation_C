@@ -287,10 +287,10 @@ static void nd_rw_async(GM_CTX, uint32_t fn, uint32_t ra_init, uint32_t ra_isfs,
     }
     R(11) = gm_frame_sp + 32;
 }
-static void nd_NANDRead(GM_CTX)       { nd_rw(GM_PASS, 0x801D89F0u, 0x801D8A18u, 0x801D8A30u, 0x801D8A34u, ISFS_READ); }
-static void nd_NANDReadAsync(GM_CTX)  { nd_rw_async(GM_PASS, 0x801D8A60u, 0x801D8A8Cu, 0x801D8ABCu, 0x801D8AC0u, ISFS_READ_ASYNC); }
-static void nd_NANDWrite(GM_CTX)      { nd_rw(GM_PASS, 0x801D8AE0u, 0x801D8B08u, 0x801D8B20u, 0x801D8B24u, ISFS_WRITE); }
-static void nd_NANDWriteAsync(GM_CTX) { nd_rw_async(GM_PASS, 0x801D8B50u, 0x801D8B7Cu, 0x801D8BACu, 0x801D8BB0u, ISFS_WRITE_ASYNC); }
+static void nd_NANDRead(GM_CTX)       { nd_rw(GM_PASS, 0x801D89F0u, 0x801D8A18u, 0x801D8A30u, 0x801D8A34u, ISFS_READ); }   /* FNADDR */
+static void nd_NANDReadAsync(GM_CTX)  { nd_rw_async(GM_PASS, 0x801D8A60u, 0x801D8A8Cu, 0x801D8ABCu, 0x801D8AC0u, ISFS_READ_ASYNC); }   /* FNADDR */
+static void nd_NANDWrite(GM_CTX)      { nd_rw(GM_PASS, 0x801D8AE0u, 0x801D8B08u, 0x801D8B20u, 0x801D8B24u, ISFS_WRITE); }   /* FNADDR */
+static void nd_NANDWriteAsync(GM_CTX) { nd_rw_async(GM_PASS, 0x801D8B50u, 0x801D8B7Cu, 0x801D8BACu, 0x801D8BB0u, ISFS_WRITE_ASYNC); }   /* FNADDR */
 
 /* ================================================================== move */
 /* 0x801D8E20 (by use) nandMove(path, destination directory, block, async, no private check):
@@ -507,7 +507,7 @@ static void nd_open_sync(GM_CTX, uint32_t fn, uint32_t ra_init, uint32_t ra_open
     R(0) = 1; R(3) = NAND_RESULT_OK;
     gm_set_u8(R(30) + FI_STATE, FI_STATE_OPEN);
 }
-static void nd_NANDOpen(GM_CTX) { nd_open_sync(GM_PASS, 0x801D95B0u, 0x801D95D8u, 0x801D9600u, 0x801D9620u, 0); }
+static void nd_NANDOpen(GM_CTX) { nd_open_sync(GM_PASS, 0x801D95B0u, 0x801D95D8u, 0x801D9600u, 0x801D9620u, 0); }   /* FNADDR */
 /* NANDOpenAsync / NANDPrivateOpenAsync (path, info, mode, callback, block) */
 static void nd_open_async(GM_CTX, uint32_t fn, uint32_t ra_init, uint32_t ra_open, uint32_t ra_conv, uint32_t no_check) {
     I2_FN(fn);
@@ -522,8 +522,8 @@ static void nd_open_async(GM_CTX, uint32_t fn, uint32_t ra_init, uint32_t ra_ope
     }
     R(11) = gm_frame_sp + 32;
 }
-static void nd_NANDOpenAsync(GM_CTX)        { nd_open_async(GM_PASS, 0x801D96D0u, 0x801D96FCu, 0x801D972Cu, 0x801D9730u, 0); }
-static void nd_NANDPrivateOpenAsync(GM_CTX) { nd_open_async(GM_PASS, 0x801D9750u, 0x801D977Cu, 0x801D97ACu, 0x801D97B0u, 1); }
+static void nd_NANDOpenAsync(GM_CTX)        { nd_open_async(GM_PASS, 0x801D96D0u, 0x801D96FCu, 0x801D972Cu, 0x801D9730u, 0); }   /* FNADDR */
+static void nd_NANDPrivateOpenAsync(GM_CTX) { nd_open_async(GM_PASS, 0x801D9750u, 0x801D977Cu, 0x801D97ACu, 0x801D97B0u, 1); }   /* FNADDR */
 /* 0x801D97D0 nandOpenCallback(result, block): the descriptor into the block's info */
 static void nd_nandOpenCallback(GM_CTX) {
     I2_FN(0x801D97D0u);
