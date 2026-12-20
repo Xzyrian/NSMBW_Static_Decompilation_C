@@ -9376,8 +9376,8 @@ static void egg_d7170(GM_CTX) {
     }
 }
 
-/* 0x802D71F0: calls OSReport, OSEnableInterrupts, fn_801ED3A0, fn_802D7170, fn_802345C0,
- * fn_802340A0; virtual calls; a 208-byte frame */
+/* 0x802D71F0: calls OSReport, OSEnableInterrupts, fn_801ED3A0, fn_802D7170, hle_fn_802345C0,
+ * hle_fn_802340A0; virtual calls; a 208-byte frame */
 static void egg_d71f0(GM_CTX) {
     I2_FN(0x802D71F0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9418,14 +9418,14 @@ static void egg_d71f0(GM_CTX) {
         gm_set_u8(R(31) + 34, R(0));
         R(3) = R(31);
         NV_R(29, R(30));
-        BL(0x802D72B0u, fn_802345C0);
+        BL(0x802D72B0u, hle_fn_802345C0);
         NV_R(28, R(3));
         for (;;) {
             if (CMPS(R(29), R(28)) < 0) {
                 GM_LOOP();
                 gm_set_u32(R(31) + 24, R(29));
                 R(3) = R(31);
-                BL(0x802D72C4u, fn_802340A0);
+                BL(0x802D72C4u, hle_fn_802340A0);
                 R(3) = 250;
                 BL(0x802D72CCu, hle_fn_802D7170);
                 NV_R(29, R(29) + 1);
@@ -9436,7 +9436,7 @@ static void egg_d71f0(GM_CTX) {
         gm_set_u32(R(31) + 24, R(30));
         NV_R(29, R(30));
         R(3) = R(31);
-        BL(0x802D72E8u, fn_802340A0);
+        BL(0x802D72E8u, hle_fn_802340A0);
         for (;;) {
             R(4) = R(1) + 8;
             R(3) = 0;
@@ -9512,7 +9512,7 @@ static void egg_d71f0(GM_CTX) {
             gm_set_u16(R(31) + 28, R(5));
             R(3) = R(31);
             gm_set_u32(R(31) + 24, R(29));
-            BL(0x802D73E0u, fn_802340A0);
+            BL(0x802D73E0u, hle_fn_802340A0);
             GM_LOOP();
         }
     } else {
@@ -9526,7 +9526,7 @@ static void egg_d71f0(GM_CTX) {
 
 /* ================================================================== EGG::Exception */
 
-/* 0x802D74C0: calls fn_80233EC0, EGG::Heap::free, fn_802357F0, __dl__FPv; a 16-byte frame */
+/* 0x802D74C0: calls hle_fn_80233EC0, EGG::Heap::free, hle_fn_802357F0, __dl__FPv; a 16-byte frame */
 static void egg_d74c0(GM_CTX) {
     I2_FN(0x802D74C0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9538,13 +9538,13 @@ static void egg_d74c0(GM_CTX) {
         gm_set_u32(R(3) + 0, R(4));
         R(3) = gm_u32(D_8042AFAC);
         if (CMPS(R(3), 0) != 0) {
-            BL(0x802D7500u, fn_80233EC0);
+            BL(0x802D7500u, hle_fn_80233EC0);
             R(4) = 0;
             BL(0x802D7508u, hle_free__Q23EGG4HeapFPvPQ23EGG4Heap);
             R(0) = 0;
             gm_set_u32(D_8042AFAC, R(0));
         }
-        BL(0x802D7514u, fn_802357F0);
+        BL(0x802D7514u, hle_fn_802357F0);
         R(3) = gm_u32(D_8042AFB0);
         if (CMPS(R(3), 0) != 0) {
             R(4) = 0;

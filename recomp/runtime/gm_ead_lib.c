@@ -1004,7 +1004,7 @@ static void lib_609d0(GM_CTX) {
     I2_FN(0x801609D0u);
     NV_R(31, R(3));
     R(3) = gm_u32(R(3) + 0);
-    BL(0x801609ECu, MapFile_Unregist__Q24nw4r2dbFPQ34nw4r2db7MapFile_802357A0);
+    BL(0x801609ECu, hle_MapFile_Unregist__Q24nw4r2dbFPQ34nw4r2db7MapFile);
     R(0) = 0;
     gm_set_u32(R(31) + 0, R(0));
 }
