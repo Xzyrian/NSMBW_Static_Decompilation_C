@@ -295,7 +295,7 @@ static void cu_calc(GM_CTX) {
             STFS(sp + 48, 2);
             STFS(sp + 44, 0);
             STFS(sp + 52, 4);
-            BL(0x8010639Cu, PSVECMag_801C14C0);
+            BL(0x8010639Cu, hle_PSVECMag);
             cr_fcmp(ctx, 0, F(1), F(29));
             if (CR_BIT(ctx, 1)) {
                 FU(29) = FU(1);
@@ -339,7 +339,7 @@ static void cu_calc(GM_CTX) {
             STFS(sp + 36, 2);
             STFS(sp + 32, 0);
             STFS(sp + 40, 4);
-            BL(0x80106440u, PSVECMag_801C14C0);
+            BL(0x80106440u, hle_PSVECMag);
             FS(0, F(1) / F(29));
             R(3) = R(22) ^ 0x80000000u;
             gm_set_u32(sp + 60, R(3));
@@ -413,7 +413,7 @@ static void cu_calc(GM_CTX) {
                         STFS(sp + 12, 2);
                         STFS(sp + 8, 0);
                         STFS(sp + 16, 4);
-                        BL(0x80106564u, PSVECMag_801C14C0);
+                        BL(0x80106564u, hle_PSVECMag);
                         R(0) = gm_u32(R(20) + CU_SEGS);
                         R(3) = R(27) + R(0);
                         R(0) = gm_u32(R(3) - 12);
@@ -684,7 +684,7 @@ static void cu_extrapolate(GM_CTX) {
     R(4) = sp + 104;
     R(3) = sp + 120;
     R(5) = R(4);
-    BL(0x80106A7Cu, PSMTXMultVec_801C1160);
+    BL(0x80106A7Cu, hle_PSMTXMultVec);
     R(5) = gm_u32(R(30) + CU_POINTS);
     R(3) = gm_u32(R(30) + CU_NUM);
     LFS(1, sp + 104);

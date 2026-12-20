@@ -244,7 +244,7 @@ static void nb_176270(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E3A6Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E3A6Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -711,7 +711,7 @@ static void pc_176a30(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E422Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E422Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -1137,7 +1137,7 @@ static void pk_177180(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E497Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E497Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -1787,7 +1787,7 @@ static void sd_177c00(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E53FCu, PSMTXTrans_801C0BD0);
+    BL(0x808E53FCu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -3306,7 +3306,7 @@ static void sk_179650(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E6E4Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E6E4Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -3712,7 +3712,7 @@ static void sc_179d20(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E751Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E751Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -4556,7 +4556,7 @@ static void ss_17aa60(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E825Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E825Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);

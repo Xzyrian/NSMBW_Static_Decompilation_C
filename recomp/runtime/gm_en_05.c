@@ -4861,7 +4861,7 @@ static void ec_calcModel_a4d0(GM_CTX) {
     R(3) = R(30) + 1512;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x809EA53Cu, PSMTXTrans_801C0BD0);
+    BL(0x809EA53Cu, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 1512;
     st16(base, sp + 16, R(0));
@@ -4872,7 +4872,7 @@ static void ec_calcModel_a4d0(GM_CTX) {
     LFS(1, F_0_F5A4);
     R(3) = sp + 104;
     FU(3) = FU(1);
-    BL(0x809EA568u, PSMTXTrans_801C0BD0);
+    BL(0x809EA568u, hle_PSMTXTrans);
     R(3) = R(30) + 1512;
     R(4) = sp + 104;
     R(5) = R(3);
@@ -4887,7 +4887,7 @@ static void ec_calcModel_a4d0(GM_CTX) {
     LFS(1, R(31) - 2652);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     FU(3) = FU(1);
-    BL(0x809EA5A4u, PSMTXTrans_801C0BD0);
+    BL(0x809EA5A4u, hle_PSMTXTrans);
     R(3) = R(30) + 1512;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -7668,7 +7668,7 @@ static void enc_calcModel_d7f0(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809ED858u, PSMTXTrans_801C0BD0);
+    BL(0x809ED858u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));

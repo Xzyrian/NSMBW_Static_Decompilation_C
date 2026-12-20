@@ -226,7 +226,7 @@ static void st_calcModel(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808E8A3Cu, PSMTXTrans_801C0BD0);
+    BL(0x808E8A3Cu, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(31) + 124;
     R(7) = ld16(base, sp + 22);
@@ -3104,7 +3104,7 @@ static void sp_execute(GM_CTX) {
                 STFS(sp + 64, 1);
                 STFS(sp + 72, 0);
                 STFS(sp + 68, 29);
-                BL(0x808EB494u, fn_801C1650);
+                BL(0x808EB494u, hle_fn_801C1650);
                 BL(0x808EB498u, sqrt__Q23EGG7Math_f_Ff_802BE470);
                 cr_fcmp(ctx, 0, F(1), F(30));
                 if (CR_BIT(ctx, 0)) {
@@ -4962,7 +4962,7 @@ static void pb_proc5(GM_CTX) {
     STFS(sp + 76, 1);
     STFS(sp + 72, 0);
     STFS(sp + 96, 0);
-    BL(0x808ED2ECu, fn_801C1650);
+    BL(0x808ED2ECu, hle_fn_801C1650);
     BL(0x808ED2F0u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     LFS(0, R(31) + 408);
     cr_fcmp(ctx, 0, F(1), F(0));
@@ -5116,7 +5116,7 @@ static void pb_proc6(GM_CTX) {
     FS(0, F(1) - F(0));
     STFS(sp + 60, 2);
     STFS(sp + 56, 0);
-    BL(0x808ED56Cu, PSVECMag_801C14C0);
+    BL(0x808ED56Cu, hle_PSVECMag);
     FU(31) = FU(1);
     R(3) = R(30);
     BL(0x808ED578u, hle_fn_2_1811C0);
@@ -5493,7 +5493,7 @@ static void pb_proc7(GM_CTX) {
     FS(0, F(1) - F(0));
     STFS(sp + 60, 2);
     STFS(sp + 56, 0);
-    BL(0x808EDB2Cu, PSVECMag_801C14C0);
+    BL(0x808EDB2Cu, hle_PSVECMag);
     R(3) = R(29) + 32;
     LFS(0, R(3) + 92);
     cr_fcmp(ctx, 0, F(1), F(0));
@@ -5908,17 +5908,17 @@ static void pb_tooClose(GM_CTX) {
     NV_R(31, R(3));
     R(3) = R(30) + 172;
     R(4) = R(31) + 172;
-    BL(0x808EE15Cu, fn_801C1650);
+    BL(0x808EE15Cu, hle_fn_801C1650);
     BL(0x808EE160u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     FU(30) = FU(1);
     R(3) = R(30) + 472;
     R(4) = R(31) + 172;
-    BL(0x808EE170u, fn_801C1650);
+    BL(0x808EE170u, hle_fn_801C1650);
     BL(0x808EE174u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     FU(31) = FU(1);
     R(3) = R(30) + 172;
     R(4) = R(30) + 472;
-    BL(0x808EE184u, fn_801C1650);
+    BL(0x808EE184u, hle_fn_801C1650);
     BL(0x808EE188u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     FS(31, F(1) + F(31));
     R(3) = R(30);
@@ -6009,7 +6009,7 @@ static void pb_followPos(GM_CTX) {
         R(4) = sp + 24;
         R(3) = sp + 40;
         R(5) = R(4);
-        BL(0x808EE314u, PSMTXMultVec_801C1160);
+        BL(0x808EE314u, hle_PSMTXMultVec);
         LFS(1, sp + 32);
         LFS(0, R(30) + 8);
         LFS(2, sp + 28);
@@ -6129,7 +6129,7 @@ static void pb_nextFromTrail(GM_CTX) {
     STFS(sp + 8, 0);
     STFS(sp + 12, 1);
     STFS(sp + 16, 2);
-    BL(0x808EE564u, fn_801C1650);
+    BL(0x808EE564u, hle_fn_801C1650);
     BL(0x808EE568u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     LFS(0, R(29) + 144);
     cr_fcmp(ctx, 0, F(1), F(0));
@@ -6223,13 +6223,13 @@ static void pb_followStep(GM_CTX) {
                 if (CMPS(R(31), 0) != 0) {
                     R(3) = R(31) + 172;
                     R(4) = R(28) + 172;
-                    BL(0x808EE744u, fn_801C1650);
+                    BL(0x808EE744u, hle_fn_801C1650);
                     BL(0x808EE748u, sqrt__Q23EGG7Math_f_Ff_802BE470);
                 }
                 if (CMPS(R(31), 0) != 0) {
                     R(3) = R(31) + 172;
                     R(4) = R(29) + 172;
-                    BL(0x808EE75Cu, fn_801C1650);
+                    BL(0x808EE75Cu, hle_fn_801C1650);
                     BL(0x808EE760u, sqrt__Q23EGG7Math_f_Ff_802BE470);
                 }
                 R(3) = R(28);
@@ -6463,7 +6463,7 @@ static void pb_avoid(GM_CTX) {
     STFS(sp + 56, 0);
     STFS(sp + 60, 4);
     STFS(sp + 64, 7);
-    BL(0x808EEB18u, PSVECMag_801C14C0);
+    BL(0x808EEB18u, hle_PSVECMag);
     FU(30) = FU(1);
     LFS(3, sp + 68);
     LFS(2, sp + 56);
@@ -6477,7 +6477,7 @@ static void pb_avoid(GM_CTX) {
     FS(1, F(3) * F(1));
     FS(0, F(2) + F(0));
     FS(31, F(1) + F(0));
-    BL(0x808EEB50u, PSVECMag_801C14C0);
+    BL(0x808EEB50u, hle_PSVECMag);
     FS(0, F(31) / F(30));
     LFS(2, R(30) + 148);
     FS(0, F(0) / F(1));
@@ -6549,10 +6549,10 @@ static void pb_avoid(GM_CTX) {
     STFS(sp + 28, 2);
     STFS(sp + 20, 0);
     STFS(sp + 24, 1);
-    BL(0x808EEC70u, PSVECMag_801C14C0);
+    BL(0x808EEC70u, hle_PSVECMag);
     FU(30) = FU(1);
     R(3) = sp + 32;
-    BL(0x808EEC7Cu, PSVECMag_801C14C0);
+    BL(0x808EEC7Cu, hle_PSVECMag);
     FS(0, F(1) - F(30));
     R(0) = gm_u32(R(25) + 656);
     NV_R(28, 0);
@@ -6651,7 +6651,7 @@ static void pb_avoidStep(GM_CTX) {
     R(4) = sp + 24;
     R(3) = sp + 40;
     R(5) = R(4);
-    BL(0x808EEE2Cu, PSMTXMultVec_801C1160);
+    BL(0x808EEE2Cu, hle_PSMTXMultVec);
     R(3) = sp + 24;
     BL(0x808EEE34u, hle_fn_80170980);
     LFS(1, R(28) + 8);
@@ -6667,7 +6667,7 @@ static void pb_avoidStep(GM_CTX) {
     FS(0, F(1) - F(0));
     STFS(sp + 16, 2);
     STFS(sp + 12, 0);
-    BL(0x808EEE6Cu, PSVECMag_801C14C0);
+    BL(0x808EEE6Cu, hle_PSVECMag);
     R(0) = R(30) ^ 0x80000000u;
     gm_set_u32(sp + 92, R(0));
     R(3) = gm_u32(R(27) + 656);
@@ -6801,7 +6801,7 @@ static void pb_keepGap(GM_CTX) {
     STFS(sp + 20, 0);
     STFS(sp + 24, 1);
     STFS(sp + 28, 2);
-    BL(0x808EF094u, fn_801C1650);
+    BL(0x808EF094u, hle_fn_801C1650);
     BL(0x808EF098u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     FU(1) = FU(1) & ~0x8000000000000000ull;
     R(3) = 0x80940000u;
@@ -6846,7 +6846,7 @@ static void pb_keepGap(GM_CTX) {
         STFS(sp + 12, 2);
         STFS(sp + 8, 0);
         STFS(sp + 16, 4);
-        BL(0x808EF140u, PSVECMag_801C14C0);
+        BL(0x808EF140u, hle_PSVECMag);
         FU(31) = FU(1);
         R(3) = R(28);
         BL(0x808EF14Cu, hle_fn_2_1811C0);
@@ -7131,7 +7131,7 @@ static void pb_pathPos(GM_CTX) {
                 }
                 if (CMPS(R(0), 0) == 0) {
                     R(3) = sp + 92;
-                    BL(0x808EF608u, PSVECMag_801C14C0);
+                    BL(0x808EF608u, hle_PSVECMag);
                     FU(31) = FU(1);
                     LFS(3, sp + 92);
                     LFS(2, sp + 80);
@@ -7145,7 +7145,7 @@ static void pb_pathPos(GM_CTX) {
                     FS(1, F(3) * F(1));
                     FS(0, F(2) + F(0));
                     FS(30, F(1) + F(0));
-                    BL(0x808EF640u, PSVECMag_801C14C0);
+                    BL(0x808EF640u, hle_PSVECMag);
                     FS(0, F(30) / F(31));
                     FS(1, F(0) / F(1));
                     return;

@@ -1933,7 +1933,7 @@ static void sys_b6530(GM_CTX) {
     R(3) = (f + 136);
     LFS(2, f + 32);
     LFS(1, f + 28);
-    BL(0x800B65A0u, PSMTXTrans_801C0BD0);
+    BL(0x800B65A0u, hle_PSMTXTrans);
     R(0) = gm_u16(f + 22);
     R(3) = (f + 136);
     gm_set_u16(f + 16, R(0));
@@ -1948,7 +1948,7 @@ static void sys_b6530(GM_CTX) {
     R(3) = (f + 88);
     LFS(2, F_10_C5D0);
     FMR(3, 1);
-    BL(0x800B65DCu, PSMTXTrans_801C0BD0);
+    BL(0x800B65DCu, hle_PSMTXTrans);
     R(3) = (f + 136);
     R(4) = (f + 88);
     R(5) = R(3);
@@ -1962,7 +1962,7 @@ static void sys_b6530(GM_CTX) {
     R(3) = (f + 40);
     LFS(2, F_M10);
     FMR(3, 1);
-    BL(0x800B6614u, PSMTXTrans_801C0BD0);
+    BL(0x800B6614u, hle_PSMTXTrans);
     R(3) = (f + 136);
     R(4) = (f + 40);
     R(5) = R(3);
@@ -2085,7 +2085,7 @@ static void sys_b6830(GM_CTX) {
     NV_R(30, R(4));
     NV_R(29, R(3));
     R(3) = (f + 40);
-    BL(0x800B6874u, PSMTXTrans_801C0BD0);
+    BL(0x800B6874u, hle_PSMTXTrans);
     R(0) = gm_u16(R(31) + 2);
     R(3) = (f + 40);
     gm_set_u16(f + 8, R(0));
@@ -2100,7 +2100,7 @@ static void sys_b6830(GM_CTX) {
     R(5) = R(29) + 172;
     STFS(f + 28, 1);
     STFS(f + 32, 0);
-    BL(0x800B68B0u, PSMTXMultVec_801C1160);
+    BL(0x800B68B0u, hle_PSMTXMultVec);
     LFS(0, F_M0_5);
     R(3) = (f + 40);
     LFS(1, F_0_C5CC);
@@ -2110,7 +2110,7 @@ static void sys_b6830(GM_CTX) {
     R(5) = R(29) + 184;
     STFS(f + 16, 1);
     STFS(f + 20, 0);
-    BL(0x800B68D8u, PSMTXMultVec_801C1160);
+    BL(0x800B68D8u, hle_PSMTXMultVec);
     LFS(2, R(30) + 0);
     LFS(1, R(30) + 4);
     LFS(0, R(30) + 8);
@@ -2604,7 +2604,7 @@ static void sys_b70f0(GM_CTX) {
     STFS(f + 24, 5);
     STFS(f + 28, 4);
     STFS(f + 32, 1);
-    BL(0x800B71B8u, PSVECMag_801C14C0);
+    BL(0x800B71B8u, hle_PSVECMag);
     FS(4, F(31) / F(1));
     LFS(3, f + 60);
     LFS(2, f + 64);
@@ -10001,7 +10001,7 @@ static void sys_e5480(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x800E54E0: calls GXSetFog, GXSetTevSwapModeTable, fn_801C8700, GXSetNumChans, GXSetChanCtrl, GXSetNumTexGens, GXSetTexCoordGen2, GXSetNumIndStages ... */
+/* 0x800E54E0: calls GXSetFog, GXSetTevSwapModeTable, hle_fn_801C8700, GXSetNumChans, GXSetChanCtrl, GXSetNumTexGens, GXSetTexCoordGen2, GXSetNumIndStages ... */
 static void sys_e54e0(GM_CTX) {
     I2_FN(0x800E54E0u); gptr f = gm_frame_sp;
     R(0) = ctx->lr;
@@ -10022,19 +10022,19 @@ static void sys_e54e0(GM_CTX) {
     gm_set_u32(f + 8, R(0));
     FMR(3, 1);
     FMR(4, 1);
-    BL(0x800E552Cu, GXSetFog_801C8920);
+    BL(0x800E552Cu, hle_GXSetFog);
     R(3) = 0;
     R(4) = 0;
     R(5) = 1;
     R(6) = 2;
     R(7) = 3;
-    BL(0x800E5544u, GXSetTevSwapModeTable_801C8640);
+    BL(0x800E5544u, hle_GXSetTevSwapModeTable);
     R(3) = 0;
     R(4) = 17;
     R(5) = 0;
-    BL(0x800E5554u, fn_801C8700);
+    BL(0x800E5554u, hle_fn_801C8700);
     R(3) = 1;
-    BL(0x800E555Cu, GXSetNumChans_801C6AC0);
+    BL(0x800E555Cu, hle_GXSetNumChans);
     R(3) = 4;
     R(4) = 0;
     R(5) = 0;
@@ -10042,7 +10042,7 @@ static void sys_e54e0(GM_CTX) {
     R(7) = 0;
     R(8) = 0;
     R(9) = 2;
-    BL(0x800E557Cu, GXSetChanCtrl_801C6AF0);
+    BL(0x800E557Cu, hle_GXSetChanCtrl);
     R(3) = 5;
     R(4) = 0;
     R(5) = 0;
@@ -10050,23 +10050,23 @@ static void sys_e54e0(GM_CTX) {
     R(7) = 0;
     R(8) = 0;
     R(9) = 2;
-    BL(0x800E559Cu, GXSetChanCtrl_801C6AF0);
+    BL(0x800E559Cu, hle_GXSetChanCtrl);
     R(3) = 1;
-    BL(0x800E55A4u, GXSetNumTexGens_801C4A20);
+    BL(0x800E55A4u, hle_GXSetNumTexGens);
     R(3) = 0;
     R(4) = 1;
     R(5) = 4;
     R(6) = 60;
     R(7) = 0;
     R(8) = 125;
-    BL(0x800E55C0u, GXSetTexCoordGen2_801C47D0);
+    BL(0x800E55C0u, hle_GXSetTexCoordGen2);
     R(3) = 0;
-    BL(0x800E55C8u, GXSetNumIndStages_801C8110);
+    BL(0x800E55C8u, hle_GXSetNumIndStages);
     R(3) = 1;
     R(4) = 4;
     R(5) = 5;
     R(6) = 15;
-    BL(0x800E55DCu, GXSetBlendMode_801C8DC0);
+    BL(0x800E55DCu, hle_GXSetBlendMode);
 }
 
 /* 0x800E55F0: calls GXSetNumTevStages, GXSetTevDirect, GXSetTevSwapMode, GXSetTevOrder, GXSetTevColor, GXSetTevColorIn, GXSetTevAlphaIn, GXSetTevColorOp ... */
@@ -10084,91 +10084,91 @@ static void sys_e55f0(GM_CTX) {
     gm_set_u8(f + 17, R(4));
     gm_set_u8(f + 18, R(4));
     gm_set_u8(f + 19, R(0));
-    BL(0x800E562Cu, GXSetNumTevStages_801C88F0);
+    BL(0x800E562Cu, hle_GXSetNumTevStages);
     R(3) = 0;
-    BL(0x800E5634u, GXSetTevDirect_801C8130);
+    BL(0x800E5634u, hle_GXSetTevDirect);
     R(3) = 1;
-    BL(0x800E563Cu, GXSetTevDirect_801C8130);
+    BL(0x800E563Cu, hle_GXSetTevDirect);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
-    BL(0x800E564Cu, GXSetTevSwapMode_801C8600);
+    BL(0x800E564Cu, hle_GXSetTevSwapMode);
     R(3) = 1;
     R(4) = 0;
     R(5) = 0;
-    BL(0x800E565Cu, GXSetTevSwapMode_801C8600);
+    BL(0x800E565Cu, hle_GXSetTevSwapMode);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
     R(6) = 255;
-    BL(0x800E5670u, GXSetTevOrder_801C8790);
+    BL(0x800E5670u, hle_GXSetTevOrder);
     R(0) = gm_u32(f + 20);
     R(4) = (f + 12);
     gm_set_u32(f + 12, R(0));
     R(3) = 1;
-    BL(0x800E5684u, GXSetTevColor_801C8430);
+    BL(0x800E5684u, hle_GXSetTevColor);
     R(0) = gm_u32(f + 16);
     R(4) = (f + 8);
     gm_set_u32(f + 8, R(0));
     R(3) = 2;
-    BL(0x800E5698u, GXSetTevColor_801C8430);
+    BL(0x800E5698u, hle_GXSetTevColor);
     R(3) = 0;
     R(4) = 15;
     R(5) = 15;
     R(6) = 15;
     R(7) = 15;
-    BL(0x800E56B0u, GXSetTevColorIn_801C82F0);
+    BL(0x800E56B0u, hle_GXSetTevColorIn);
     R(3) = 0;
     R(4) = 1;
     R(5) = 2;
     R(6) = 4;
     R(7) = 7;
-    BL(0x800E56C8u, GXSetTevAlphaIn_801C8330);
+    BL(0x800E56C8u, hle_GXSetTevAlphaIn);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x800E56E4u, GXSetTevColorOp_801C8370);
+    BL(0x800E56E4u, hle_GXSetTevColorOp);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x800E5700u, GXSetTevAlphaOp_801C83D0);
+    BL(0x800E5700u, hle_GXSetTevAlphaOp);
     R(3) = 1;
     R(4) = 255;
     R(5) = 255;
     R(6) = 4;
-    BL(0x800E5714u, GXSetTevOrder_801C8790);
+    BL(0x800E5714u, hle_GXSetTevOrder);
     R(3) = 1;
     R(4) = 15;
     R(5) = 0;
     R(6) = 10;
     R(7) = 15;
-    BL(0x800E572Cu, GXSetTevColorIn_801C82F0);
+    BL(0x800E572Cu, hle_GXSetTevColorIn);
     R(3) = 1;
     R(4) = 7;
     R(5) = 0;
     R(6) = 5;
     R(7) = 7;
-    BL(0x800E5744u, GXSetTevAlphaIn_801C8330);
+    BL(0x800E5744u, hle_GXSetTevAlphaIn);
     R(3) = 1;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x800E5760u, GXSetTevColorOp_801C8370);
+    BL(0x800E5760u, hle_GXSetTevColorOp);
     R(3) = 1;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x800E577Cu, GXSetTevAlphaOp_801C83D0);
+    BL(0x800E577Cu, hle_GXSetTevAlphaOp);
 }
 
 /* 0x800E5790: calls GXSetVtxAttrFmt, GXClearVtxDesc, GXSetVtxDesc */
@@ -10180,29 +10180,29 @@ static void sys_e5790(GM_CTX) {
     R(5) = 1;
     R(6) = 4;
     R(7) = 0;
-    BL(0x800E57B4u, GXSetVtxAttrFmt_801C40B0);
+    BL(0x800E57B4u, hle_GXSetVtxAttrFmt);
     R(3) = 0;
     R(4) = 11;
     R(5) = 1;
     R(6) = 5;
     R(7) = 0;
-    BL(0x800E57CCu, GXSetVtxAttrFmt_801C40B0);
+    BL(0x800E57CCu, hle_GXSetVtxAttrFmt);
     R(3) = 0;
     R(4) = 13;
     R(5) = 1;
     R(6) = 2;
     R(7) = 15;
-    BL(0x800E57E4u, GXSetVtxAttrFmt_801C40B0);
-    BL(0x800E57E8u, GXClearVtxDesc_801C4070);
+    BL(0x800E57E4u, hle_GXSetVtxAttrFmt);
+    BL(0x800E57E8u, hle_GXClearVtxDesc);
     R(3) = 9;
     R(4) = 1;
-    BL(0x800E57F4u, GXSetVtxDesc_801C37C0);
+    BL(0x800E57F4u, hle_GXSetVtxDesc);
     R(3) = 11;
     R(4) = 1;
-    BL(0x800E5800u, GXSetVtxDesc_801C37C0);
+    BL(0x800E5800u, hle_GXSetVtxDesc);
     R(3) = 13;
     R(4) = 1;
-    BL(0x800E580Cu, GXSetVtxDesc_801C37C0);
+    BL(0x800E580Cu, hle_GXSetVtxDesc);
 }
 
 /* 0x800E5820: calls getFont__10dFontMng_cFi, fn_8022D3C0, fn_8022C9C0, fn_800E54E0, fn_800E55F0, fn_800E5790, fn_8022D5F0, __dt__Q34nw4r2ut17TextWriterBase_w_Fv; virtual calls */
@@ -10554,7 +10554,7 @@ static void sys_e5dd0(GM_CTX) {
     R(4) = (f + 16);
     gm_set_u32(f + 72, R(0));
     gm_set_u32(f + 80, R(0));
-    BL(0x800E5E30u, GXGetScissor_801C9CD0);
+    BL(0x800E5E30u, hle_GXGetScissor);
     R(5) = gm_u32(MVIDEO_M_VIDEO);
     R(4) = ((int32_t)R(29) * 40);
     R(0) = gm_u32(f + 20);
@@ -10674,7 +10674,7 @@ static void sys_e6030(GM_CTX) {
     NV_R(31, R(4));
     NV_R(30, R(3));
     R(3) = 0;
-    BL(0x800E6054u, GXSetCullMode_801C5860);
+    BL(0x800E6054u, hle_GXSetCullMode);
     R(0) = ((int32_t)R(31) * 40);
     R(6) = R(30) + R(0);
     R(3) = gm_u32(R(6) + 36);
@@ -12151,7 +12151,7 @@ static void sys_e7880(GM_CTX) {
     R(4) = R(31);
     R(5) = R(30);
     R(3) = (f + 8);
-    BL(0x800E78BCu, PSMTXMultVec_801C1160);
+    BL(0x800E78BCu, hle_PSMTXMultVec);
 }
 
 /* 0x800E78E0: calls fn_80168400, GetResNode__Q34nw4r3g3d6ResMdlCFPCc, fn_800E7880 */

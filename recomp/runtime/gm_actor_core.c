@@ -1755,7 +1755,7 @@ static void spinchild_63270(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 36);
     LFS(1, R(1) + 32);
-    BL(0x800633C8u, PSMTXTrans_801C0BD0);
+    BL(0x800633C8u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 28);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 20, R(0));
@@ -1807,7 +1807,7 @@ static void spinchild_63270(GM_CTX) {
         R(3) = R(31) + 124;
         LFS(2, R(1) + 36);
         LFS(1, R(1) + 32);
-        BL(0x80063490u, PSMTXTrans_801C0BD0);
+        BL(0x80063490u, hle_PSMTXTrans);
         R(0) = gm_u16(R(1) + 28);
         R(3) = R(31) + 124;
         gm_set_u16(R(1) + 16, R(0));
@@ -1860,7 +1860,7 @@ static void spinchild_63270(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 36);
     LFS(1, R(1) + 32);
-    BL(0x8006356Cu, PSMTXTrans_801C0BD0);
+    BL(0x8006356Cu, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 28);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 12, R(0));
@@ -3043,7 +3043,7 @@ static void dactor_calcSpitOutPos(GM_CTX) {
     R(3) = R(1) + 32;
     LFS(2, F_M7);
     LFS(3, F_0_AT_8042BB2C);
-    BL(0x800659A4u, PSMTXTrans_801C0BD0);
+    BL(0x800659A4u, hle_PSMTXTrans);
     R(3) = R(1) + 80;
     R(4) = R(1) + 32;
     R(5) = R(3);

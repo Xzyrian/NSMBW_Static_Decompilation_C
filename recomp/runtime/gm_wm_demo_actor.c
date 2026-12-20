@@ -269,11 +269,11 @@ static void da_arrived(GM_CTX, int a, int b) {
 static void da_checkArriveTargetXYZ(GM_CTX) {
     I2_FN(0x800F6500u);
     NV_R(31, R(4)); R(4) = R(5); NV_R(30, R(3)); R(3) = R(31);
-    BL(0x800F6538u, fn_801C1650); BL(0x800F653Cu, sqrt__Q23EGG7Math_f_Ff_802BE470);
+    BL(0x800F6538u, hle_fn_801C1650); BL(0x800F653Cu, sqrt__Q23EGG7Math_f_Ff_802BE470);
     FMR(30, 1); R(3) = R(31); R(4) = R(30) + AC_LAST_POS;
-    BL(0x800F654Cu, fn_801C1650); BL(0x800F6550u, sqrt__Q23EGG7Math_f_Ff_802BE470);
+    BL(0x800F654Cu, hle_fn_801C1650); BL(0x800F6550u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     FMR(31, 1); R(3) = R(31); R(4) = R(30) + AC_POS;
-    BL(0x800F6560u, fn_801C1650); BL(0x800F6564u, sqrt__Q23EGG7Math_f_Ff_802BE470);
+    BL(0x800F6560u, hle_fn_801C1650); BL(0x800F6564u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     da_arrived(GM_PASS, 30, 31);
 }
 /* 0x800F65C0 checkArriveTargetXZ(start, target) */
@@ -334,7 +334,7 @@ static void da_CalcShadow(GM_CTX) {
     FMR(3, 5); FS(0, F(0) + F(1)); LFS(1, R(3) + AC_POS + V_X); STFS(sp + 28, 1); R(3) += AC_MTX; FMR(2, 0);
     STFS(sp + 36, 5); gm_set_u16(sp + 22, (uint16_t)R(4)); gm_set_u16(sp + 24, (uint16_t)R(0)); gm_set_u16(sp + 20, (uint16_t)R(0));
     STFS(sp + 32, 0);
-    BL(0x800F6888u, PSMTXTrans_801C0BD0);
+    BL(0x800F6888u, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24); R(3) = R(31) + AC_MTX; R(7) = gm_u16(sp + 22); R(4) = sp + 8; R(0) = gm_u16(sp + 20); R(5) = sp + 12;
     gm_set_u16(sp + 16, (uint16_t)R(6)); R(6) = sp + 16; gm_set_u16(sp + 12, (uint16_t)R(7)); gm_set_u16(sp + 8, (uint16_t)R(0));
     BL(0x800F68B4u, hle_applyRotationYXZ__4mMtxFPsPsPs);

@@ -2923,7 +2923,7 @@ static void ens_1fd40(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x8001FDC0u, PSMTXTrans_801C0BD0);
+    BL(0x8001FDC0u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -6862,7 +6862,7 @@ static void bros_24190(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x800241F8u, PSMTXTrans_801C0BD0);
+    BL(0x800241F8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -6872,7 +6872,7 @@ static void bros_24190(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 212);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80024220u, PSMTXTrans_801C0BD0);
+    BL(0x80024220u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -6887,7 +6887,7 @@ static void bros_24190(GM_CTX) {
     LFS(1, F_0_B300);
     ctx->f[2].u = ctx->f[0].u ^ 0x8000000000000000ull;
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x8002425Cu, PSMTXTrans_801C0BD0);
+    BL(0x8002425Cu, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -9970,7 +9970,7 @@ static void bc_27e00(GM_CTX) {
         R(3) = R(30) + 124;
         LFS(2, sp + 68);
         LFS(1, sp + 64);
-        BL(0x80027E88u, PSMTXTrans_801C0BD0);
+        BL(0x80027E88u, hle_PSMTXTrans);
         R(0) = gm_u16(sp + 46);
         R(3) = R(30) + 124;
         gm_set_u16(sp + 40, R(0));
@@ -10016,7 +10016,7 @@ static void bc_27e00(GM_CTX) {
             gm_set_u16(sp + 46, R(0));
             gm_set_u16(sp + 48, R(0));
             STFS(sp + 72, 3);
-            BL(0x80027F44u, PSMTXTrans_801C0BD0);
+            BL(0x80027F44u, hle_PSMTXTrans);
             R(0) = gm_u16(sp + 46);
             R(3) = R(30) + 124;
             gm_set_u16(sp + 28, R(0));
@@ -10052,7 +10052,7 @@ static void bc_27e00(GM_CTX) {
             FS(3, F(31) - F(0));
             LFS(1, sp + 64);
             STFS(sp + 72, 3);
-            BL(0x80027FD4u, PSMTXTrans_801C0BD0);
+            BL(0x80027FD4u, hle_PSMTXTrans);
             R(0) = gm_u16(sp + 46);
             R(3) = R(30) + 124;
             gm_set_u16(sp + 16, R(0));

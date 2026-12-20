@@ -8927,7 +8927,7 @@ static void pb_executeState_DemoOutDokanRoll(GM_CTX) {
         STFS(sp + 12, 0);
         STFS(sp + 16, 1);
         STFS(sp + 20, 2);
-        BL(0x80050140u, PSVECMag_801C14C0);
+        BL(0x80050140u, hle_PSVECMag);
         LFS(0, F_ONE);
         cr_fcmp(ctx, 0, F(1), F(0));
         CR_SETBIT(ctx, 2, (CR_BIT(ctx, 0) | CR_BIT(ctx, 2)));
@@ -8975,7 +8975,7 @@ static void pb_executeState_DemoOutDokanRoll(GM_CTX) {
         R(3) = sp + 120;
         LFS(2, sp + 64);
         LFS(3, sp + 68);
-        BL(0x800501ECu, PSMTXTrans_801C0BD0);
+        BL(0x800501ECu, hle_PSMTXTrans);
         R(5) = gm_u32(R(30) + PL_DOKAN_BG_CTR);
         R(3) = sp + 120;
         R(4) = sp + 8;
@@ -8987,7 +8987,7 @@ static void pb_executeState_DemoOutDokanRoll(GM_CTX) {
         R(3) = sp + 72;
         LFS(2, R(30) + PL_DOKAN_MOVE_SPEED_Y);
         FU(3) = FU(1);
-        BL(0x8005021Cu, PSMTXTrans_801C0BD0);
+        BL(0x8005021Cu, hle_PSMTXTrans);
         R(3) = sp + 120;
         R(4) = sp + 72;
         R(5) = R(3);

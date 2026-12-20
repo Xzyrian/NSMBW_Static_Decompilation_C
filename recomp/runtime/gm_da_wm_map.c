@@ -261,7 +261,7 @@ static void ma_calcModel(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x808DE9D4u, PSMTXTrans_801C0BD0);
+    BL(0x808DE9D4u, hle_PSMTXTrans);
     R(6) = ld16(base, sp + 24);
     R(3) = R(30) + 124;
     R(7) = ld16(base, sp + 22);
@@ -5307,7 +5307,7 @@ static void mp_demoActors(GM_CTX) {
             R(3) = R(4);
             R(4) = R(4) - 15108;
             R(3) = R(3) - 15120;
-            BL(0x808E35A8u, fn_801C1650);
+            BL(0x808E35A8u, hle_fn_801C1650);
             BL(0x808E35ACu, sqrt__Q23EGG7Math_f_Ff_802BE470);
             LFS(0, R(31) + 216);
             cr_fcmp(ctx, 0, F(1), F(0));

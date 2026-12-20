@@ -411,7 +411,7 @@ static void wr_draw(GM_CTX) {
         STFS(sp + 20, 1);
         STFS(sp + 24, 2);
         STFS(sp + 28, 3);
-        BL(0x80ACA400u, PSMTXTrans_801C0BD0);
+        BL(0x80ACA400u, hle_PSMTXTrans);
         R(0) = gm_u16(R(31) + AC_ANGLE_X);
         R(3) = R(31) + 124;
         gm_set_u16(sp + 16, R(0));
@@ -1844,7 +1844,7 @@ static void wb_calcModel(GM_CTX) {
     LFS(3, sp + 36);
     FS(2, F(0) + F(31));
     LFS(1, sp + 28);
-    BL(0x80ACBCF8u, PSMTXTrans_801C0BD0);
+    BL(0x80ACBCF8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -1855,7 +1855,7 @@ static void wb_calcModel(GM_CTX) {
     LFS(1, WB_RO_59C0);
     R(3) = sp + 88;
     FU(3) = FU(1);
-    BL(0x80ACBD24u, PSMTXTrans_801C0BD0);
+    BL(0x80ACBD24u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -1869,7 +1869,7 @@ static void wb_calcModel(GM_CTX) {
     FU(2) = FU(31) ^ 0x8000000000000000ull;
     R(3) = sp + 40;
     FU(3) = FU(1);
-    BL(0x80ACBD5Cu, PSMTXTrans_801C0BD0);
+    BL(0x80ACBD5Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -2751,7 +2751,7 @@ static void ya_calcModel(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80ACCDB8u, PSMTXTrans_801C0BD0);
+    BL(0x80ACCDB8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));

@@ -756,7 +756,7 @@ static void dt_calc(GM_CTX) {
     STFS(sp + 52, 1);
     STFS(sp + 56, 2);
     STFS(sp + 60, 3);
-    BL(0x8093320Cu, PSMTXTrans_801C0BD0);
+    BL(0x8093320Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + AC_MATRIX;
     R(7) = gm_u16(sp + 22);

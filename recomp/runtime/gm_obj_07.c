@@ -4889,7 +4889,7 @@ static void jf_execute(GM_CTX) {
     hle_fn_2_C1980(ctx, base); return;
 }
 
-/* 0x80813E40: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans_801C0BD0, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 96, + 172, + 176, + 180, + 256, + 258, + 260, + 1802 (by use) */
+/* 0x80813E40: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, hle_PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 96, + 172, + 176, + 180, + 256, + 258, + 260, + 1802 (by use) */
 static void jf_calcModel_3e40(GM_CTX) {
     I2_FN(0x80813E40u);
     gptr sp = gm_frame_sp;
@@ -4917,7 +4917,7 @@ static void jf_calcModel_3e40(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80813EB4u, PSMTXTrans_801C0BD0);
+    BL(0x80813EB4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -7857,7 +7857,7 @@ static void kfad_execute(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x80817460: probably the model's matrix (setDrawMatrix / calcWorld); calls PSMTXTrans_801C0BD0, applyRotationZ__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
+/* 0x80817460: probably the model's matrix (setDrawMatrix / calcWorld); calls hle_PSMTXTrans, applyRotationZ__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
 static void kfad_calcModel_7460(GM_CTX) {
     I2_FN(0x80817460u);
     gptr sp = gm_frame_sp;
@@ -7866,7 +7866,7 @@ static void kfad_calcModel_7460(GM_CTX) {
     LFS(2, R(3) + AC_POS_Y);
     LFS(3, R(3) + AC_POS_Z);
     R(3) = R(3) + 124;
-    BL(0x80817488u, PSMTXTrans_801C0BD0);
+    BL(0x80817488u, hle_PSMTXTrans);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -9641,7 +9641,7 @@ static void kfcd_19540(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x808195E0: probably the model's matrix (setDrawMatrix / calcWorld); calls PSMTXTrans_801C0BD0, applyRotationZ__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 840, + 1948 (by use) */
+/* 0x808195E0: probably the model's matrix (setDrawMatrix / calcWorld); calls hle_PSMTXTrans, applyRotationZ__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d ..; fields + 172, + 176, + 180, + 256, + 258, + 260, + 840, + 1948 (by use) */
 static void kfcd_calcModel_95e0(GM_CTX) {
     I2_FN(0x808195E0u);
     gptr sp = gm_frame_sp;
@@ -9650,7 +9650,7 @@ static void kfcd_calcModel_95e0(GM_CTX) {
     LFS(2, R(3) + AC_POS_Y);
     LFS(3, R(3) + AC_POS_Z);
     R(3) = R(3) + 124;
-    BL(0x80819608u, PSMTXTrans_801C0BD0);
+    BL(0x80819608u, hle_PSMTXTrans);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -9689,7 +9689,7 @@ static void kfcd_calcModel_95e0(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, F_24);
     FU(3) = FU(1);
-    BL(0x808196A4u, PSMTXTrans_801C0BD0);
+    BL(0x808196A4u, hle_PSMTXTrans);
     R(3) = sp + 88;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -9732,7 +9732,7 @@ static void kfcd_execute(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x80819770: probably the model's matrix (setDrawMatrix / calcWorld); calls PSMTXTrans_801C0BD0, applyRotationZ__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
+/* 0x80819770: probably the model's matrix (setDrawMatrix / calcWorld); calls hle_PSMTXTrans, applyRotationZ__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationY__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf, setScale__Q23m3d5mdl_cFP7Point3d ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
 static void kfcd_calcModel_9770(GM_CTX) {
     I2_FN(0x80819770u);
     gptr sp = gm_frame_sp;
@@ -9741,7 +9741,7 @@ static void kfcd_calcModel_9770(GM_CTX) {
     LFS(2, R(3) + AC_POS_Y);
     LFS(3, R(3) + AC_POS_Z);
     R(3) = R(3) + 124;
-    BL(0x80819798u, PSMTXTrans_801C0BD0);
+    BL(0x80819798u, hle_PSMTXTrans);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 124;
     st16(base, sp + 28, R(0));
@@ -9770,7 +9770,7 @@ static void kfcd_calcModel_9770(GM_CTX) {
     R(3) = sp + 32;
     LFS(2, R(31) + AC_POS_Y);
     LFS(3, R(31) + AC_POS_Z);
-    BL(0x8081980Cu, PSMTXTrans_801C0BD0);
+    BL(0x8081980Cu, hle_PSMTXTrans);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = sp + 32;
     st16(base, sp + 16, R(0));
@@ -10389,7 +10389,7 @@ static void kfcd_setAnim_a0a0(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(30) + 32);
     FU(3) = FU(1);
-    BL(0x8081A2D0u, PSMTXTrans_801C0BD0);
+    BL(0x8081A2D0u, hle_PSMTXTrans);
     R(3) = sp + 88;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -10420,7 +10420,7 @@ static void kfcd_noop_1a350(GM_CTX) {
     return;
 }
 
-/* 0x8081A360: not read further (by use): calls hle_fn_800E81E0, fn_800E85A0, getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, PSMTXTrans_801C0BD0, PSMTXConcat_801C0540, fn_8016F130 ..; fields + 0, + 96, + 172, + 840, + 864, + 1348, + 1468, + 1588 */
+/* 0x8081A360: not read further (by use): calls hle_fn_800E81E0, fn_800E85A0, getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f, hle_PSMTXTrans, PSMTXConcat_801C0540, fn_8016F130 ..; fields + 0, + 96, + 172, + 840, + 864, + 1348, + 1468, + 1588 */
 static void kfcd_1a360(GM_CTX) {
     I2_FN(0x8081A360u);
     gptr sp = gm_frame_sp;
@@ -10561,7 +10561,7 @@ static void kfcd_1a360(GM_CTX) {
                         R(3) = sp + 48;
                         LFS(2, R(31) + 32);
                         FU(3) = FU(1);
-                        BL(0x8081A524u, PSMTXTrans_801C0BD0);
+                        BL(0x8081A524u, hle_PSMTXTrans);
                         R(3) = sp + 96;
                         R(4) = sp + 48;
                         R(5) = R(3);
@@ -11784,7 +11784,7 @@ static void km_postExecute(GM_CTX) {
     BL(0x8081BAC0u, hle_afterExecute__13dStageActor_cFi);
 }
 
-/* 0x8081BAE0: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans_801C0BD0, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
+/* 0x8081BAE0: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, hle_PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
 static void km_calcModel_bae0(GM_CTX) {
     I2_FN(0x8081BAE0u);
     gptr sp = gm_frame_sp;
@@ -11809,7 +11809,7 @@ static void km_calcModel_bae0(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(3, sp + 36);
-    BL(0x8081BB48u, PSMTXTrans_801C0BD0);
+    BL(0x8081BB48u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -12470,7 +12470,7 @@ static void ka_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x8081CA38u, PSMTXTrans_801C0BD0);
+    BL(0x8081CA38u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -12936,7 +12936,7 @@ static void kat_draw(GM_CTX) {
     LFS(2, R(3) + AC_POS_Y);
     LFS(3, R(3) + AC_POS_Z);
     R(3) = R(3) + 124;
-    BL(0x8081D448u, PSMTXTrans_801C0BD0);
+    BL(0x8081D448u, hle_PSMTXTrans);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = R(31) + 124;
     st16(base, sp + 8, R(0));
@@ -14400,7 +14400,7 @@ static void kr_doDelete(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x8081F000: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, PSMTXTrans_801C0BD0, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
+/* 0x8081F000: probably the model's matrix (setDrawMatrix / calcWorld); calls fn_80064AF0, hle_PSMTXTrans, applyRotationY__4mMtxFPs, applyRotationX__4mMtxFPs, applyRotationZ__4mMtxFPs, setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf ..; fields + 172, + 176, + 180, + 256, + 258, + 260 (by use) */
 static void kr_calcModel_f000(GM_CTX) {
     I2_FN(0x8081F000u);
     gptr sp = gm_frame_sp;
@@ -14425,7 +14425,7 @@ static void kr_calcModel_f000(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x8081F068u, PSMTXTrans_801C0BD0);
+    BL(0x8081F068u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));

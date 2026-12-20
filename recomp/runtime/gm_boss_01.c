@@ -1078,7 +1078,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80B1DAF4u, PSMTXTrans_801C0BD0);
+    BL(0x80B1DAF4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -1088,7 +1088,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 132);
     FU(3) = FU(1);
-    BL(0x80B1DB1Cu, PSMTXTrans_801C0BD0);
+    BL(0x80B1DB1Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -1102,7 +1102,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(31) + 136);
     FU(3) = FU(1);
-    BL(0x80B1DB54u, PSMTXTrans_801C0BD0);
+    BL(0x80B1DB54u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);

@@ -2751,7 +2751,7 @@ static void cf_chain_calcMdl(GM_CTX) {
         R(3) = sp + 56;
         LFS(2, sp + 44);
         LFS(1, sp + 40);
-        BL(0x800BAD44u, PSMTXTrans_801C0BD0);
+        BL(0x800BAD44u, hle_PSMTXTrans);
         R(0) = gm_u16(sp + 22);
         R(3) = sp + 56;
         gm_set_u16(sp + 16, R(0));
