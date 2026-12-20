@@ -2223,7 +2223,7 @@ static void gs_create(GM_CTX) {
     R(4) = (int8_t)R(4);
     gm_set_u32(R(31) + 260, R(4));
     gm_set_u32(R(31) + 248, R(0));
-    BL(0x809183A4u, VIEnableDimming_801BE2F0);
+    BL(0x809183A4u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -4309,7 +4309,7 @@ static void mp_create(GM_CTX) {
     R(0) = gm_u32(DINFO_C_MGAMEFLAG);
     R(0) = R(0) & 0x7FFFFFFFu;
     gm_set_u32(DINFO_C_MGAMEFLAG, R(0));
-    BL(0x8091A9F4u, VIEnableDimming_801BE2F0);
+    BL(0x8091A9F4u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -5631,7 +5631,7 @@ static void rs_create(GM_CTX) {
     R(3) = R(31);
     BL(0x8091C10Cu, hle_fn_2_1AED10);
     R(3) = 1;
-    BL(0x8091C114u, VIEnableDimming_801BE2F0);
+    BL(0x8091C114u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -6698,7 +6698,7 @@ static void w9_create(GM_CTX) {
         gm_set_u32(R(4) + R(5), R(0));
     }
     R(3) = 1;
-    BL(0x8091D478u, VIEnableDimming_801BE2F0);
+    BL(0x8091D478u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -8350,7 +8350,7 @@ static void ci_create(GM_CTX) {
     R(0) = gm_u32(R(4) + 8);
     if (CMPS(R(0), 0) == 0) {
         R(3) = 1;
-        BL(0x8091F0B4u, VIEnableDimming_801BE2F0);
+        BL(0x8091F0B4u, hle_VIEnableDimming);
     } else {
         R(4) = 0x80430000u;
         cr_cmp_s(ctx, 0, (int32_t)R(0), 2);
@@ -8363,7 +8363,7 @@ static void ci_create(GM_CTX) {
             BL(0x8091F0DCu, hle_fn_800DBEE0);
         }
         R(3) = 0;
-        BL(0x8091F0E4u, VIEnableDimming_801BE2F0);
+        BL(0x8091F0E4u, hle_VIEnableDimming);
     }
     R(4) = DINFO_C_M_STARTGAMEINFO;
     R(3) = gm_u8(R(4) + 14);
@@ -10819,7 +10819,7 @@ static void go_create(GM_CTX) {
     R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
     R(0) = R(4) + 1;
     gm_set_u32(DWARNINGMANAGER_C_M_WARN, R(0));
-    BL(0x809215CCu, VIEnableDimming_801BE2F0);
+    BL(0x809215CCu, hle_VIEnableDimming);
     R(3) = 1;
 }
 
@@ -11935,7 +11935,7 @@ static void mv_create(GM_CTX) {
     gm_set_u8(R(31) + 413, (uint8_t)R(4));
     gm_set_u8(R(31) + 414, (uint8_t)R(4));
     STFS(R(31) + 416, 1);
-    BL(0x809228D0u, VIEnableDimming_801BE2F0);
+    BL(0x809228D0u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }

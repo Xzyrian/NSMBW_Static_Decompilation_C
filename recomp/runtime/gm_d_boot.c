@@ -2657,7 +2657,7 @@ static void reset_ptmf07(GM_CTX) {
             ctx->ctr = R(12);
             BL_CTR(0x80108834u);
             R(3) = 0;
-            BL(0x8010883Cu, fn_801BDE50);
+            BL(0x8010883Cu, hle_fn_801BDE50);
             R(3) = R(31);
             BL(0x80108844u, hle_fn_80108D60);
             R(3) = R(31);
@@ -2919,10 +2919,10 @@ static void reset_08c30(GM_CTX) {
 static void reset_08c60(GM_CTX) {
     I2_FN(0x80108C60u);
     R(3) = 1;
-    BL(0x80108C7Cu, fn_801BDE50);
-    BL(0x80108C80u, fn_801BDCB0);
-    BL(0x80108C84u, VIWaitForRetrace_801BCCF0);
-    BL(0x80108C88u, VIWaitForRetrace_801BCCF0);
+    BL(0x80108C7Cu, hle_fn_801BDE50);
+    BL(0x80108C80u, hle_fn_801BDCB0);
+    BL(0x80108C84u, hle_VIWaitForRetrace);
+    BL(0x80108C88u, hle_VIWaitForRetrace);
     BL(0x80108C8Cu, fn_801C37B0);
     R(31) = R(3);
     BL(0x80108C94u, OSDisableInterrupts_801B1140);
@@ -2940,7 +2940,7 @@ static void reset_08c60(GM_CTX) {
     BL(0x80108CC4u, hle_OSRestoreInterrupts);
     R(3) = 0;
     BL(0x80108CCCu, fn_801C51B0);
-    BL(0x80108CD0u, VIWaitForRetrace_801BCCF0);
+    BL(0x80108CD0u, hle_VIWaitForRetrace);
 }
 /* 0x80108CF0 fn_80108CF0 (by use); calls LCDisable_801AC6E0 */
 static void reset_08cf0(GM_CTX) {
@@ -3925,7 +3925,7 @@ static void hbm_09c80(GM_CTX) {
     R(3) = 0;
     BL(0x80109CE8u, hle__Z8WpadShiti);
     R(3) = 1;
-    BL(0x80109CF0u, VIEnableDimming_801BE2F0);
+    BL(0x80109CF0u, hle_VIEnableDimming);
     R(0) = 2;
     gm_set_u32(R(30) + 464, R(0));
 }
@@ -5855,7 +5855,7 @@ static void boot_onCreate(GM_CTX) {
     gm_set_u8(R(31) + 260, R(0));
     R(3) = 1;
     gm_set_u8(R(31) + 261, R(0));
-    BL(0x8015C494u, VIEnableDimming_801BE2F0);
+    BL(0x8015C494u, hle_VIEnableDimming);
     R(3) = 1;
 }
 /* 0x8015C4B0 fn_8015C4B0: dScBoot_c::willBeDeleted (its vtable 0x80328180, slot 12) [was in

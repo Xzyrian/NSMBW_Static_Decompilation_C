@@ -1868,7 +1868,7 @@ static void ls_execute(GM_CTX) {
                         GM_LOOP();
                     }
                     R(3) = 1;
-                    BL(0x80830B34u, VIEnableDimming_801BE2F0);
+                    BL(0x80830B34u, hle_VIEnableDimming);
                 }
             }
         }

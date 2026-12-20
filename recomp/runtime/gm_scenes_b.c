@@ -1390,14 +1390,14 @@ static void st_create(GM_CTX) {
     R(0) = gm_u32(DSCSTAGE_C_M_GAMEMODE);
     if (CMPS(R(0), 0) == 0) {
         R(3) = 1;
-        BL(0x80924E18u, VIEnableDimming_801BE2F0);
+        BL(0x80924E18u, hle_VIEnableDimming);
     } else {
         R(5) = 0x80430000u;
         R(3) = 0;
         R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
         R(0) = R(4) + 1;
         gm_set_u32(DWARNINGMANAGER_C_M_WARN, R(0));
-        BL(0x80924E34u, VIEnableDimming_801BE2F0);
+        BL(0x80924E34u, hle_VIEnableDimming);
     }
     BL(0x80924E38u, hle_fn_8006A810);
     R(3) = 0x80430000u;
@@ -4015,7 +4015,7 @@ static void sw_create(GM_CTX) {
     BL(0x80927730u, hle_somethingAboutSound__FPv);
     BL(0x80927734u, hle_fn_80060EF0);
     R(3) = 1;
-    BL(0x8092773Cu, VIEnableDimming_801BE2F0);
+    BL(0x8092773Cu, hle_VIEnableDimming);
     R(11) = sp + 48;
     R(3) = 1;
 }

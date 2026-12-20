@@ -1543,7 +1543,7 @@ static void egg_bad00(GM_CTX) {
                 }
             }
         }
-        BL(0x802BAD60u, VIWaitForRetrace_801BCCF0);
+        BL(0x802BAD60u, hle_VIWaitForRetrace);
     } while (0);
     for (;;) {
         R(3) = gm_u32(EGG_BASE_SYSTEM_M_CONFIG_DATA);
@@ -1554,7 +1554,7 @@ static void egg_bad00(GM_CTX) {
         R(0) = gm_u32(R(3) + 4);
         if (CMPS(R(0), 0) == 0) {
             GM_LOOP();
-            BL(0x802BAD68u, VIWaitForRetrace_801BCCF0);
+            BL(0x802BAD68u, hle_VIWaitForRetrace);
         } else {
             break;
         }
@@ -1585,7 +1585,7 @@ static void egg_badf0(GM_CTX) {
     NV_R(31, R(3));
     BL(0x802BAE0Cu, hle_OSGetTick);
     gm_set_u32(R(31) + 32, R(3));
-    BL(0x802BAE14u, fn_801BDED0);
+    BL(0x802BAE14u, hle_fn_801BDED0);
     R(4) = gm_u32(R(31) + 12);
     R(0) = gm_u8(R(31) + 8);
     R(3) = R(3) - R(4);
@@ -1604,7 +1604,7 @@ static void egg_badf0(GM_CTX) {
             R(0) = R(0) & 0x1u;
             R(0) = cntlzw(R(0));
             R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
-            BL(0x802BAE60u, fn_801BDE50);
+            BL(0x802BAE60u, hle_fn_801BDE50);
             R(0) = gm_u8(R(30) + 4);
             R(0) = R(0) & 0x1u;
             CR0(ctx, R(0));
@@ -1627,7 +1627,7 @@ static void egg_badf0(GM_CTX) {
         ctx->ctr = R(12);
         ctx->lr = 0x802BAEA8u; ppc_call_indirect(ctx, base, ctx->ctr);
         BL(0x802BAEACu, hle_fn_802BC440);
-        BL(0x802BAEB0u, fn_801BDED0);
+        BL(0x802BAEB0u, hle_fn_801BDED0);
         gm_set_u32(R(31) + 12, R(3));
     }
 }
@@ -1801,7 +1801,7 @@ static void egg_bb660(GM_CTX) {
         R(0) = gm_u32(D_8042AE50);
         R(3) = R(3) - R(4);
         if (CMPU(R(3), R(0)) > 0) {
-            BL(0x802BB6E4u, VIWaitForRetrace_801BCCF0);
+            BL(0x802BB6E4u, hle_VIWaitForRetrace);
         }
     }
     if (CMPS(R(30), 0) == 0) {
@@ -1868,7 +1868,7 @@ static void egg_bb840(GM_CTX) {
     R(0) = R(0) & 0x8u;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x802BB8D8u, fn_801BDED0);
+        BL(0x802BB8D8u, hle_fn_801BDED0);
         R(4) = gm_u32(R(31) + 12);
         R(0) = gm_u8(R(31) + 8);
         R(3) = R(3) - R(4);
@@ -1887,7 +1887,7 @@ static void egg_bb840(GM_CTX) {
                 R(0) = R(0) & 0x1u;
                 R(0) = cntlzw(R(0));
                 R(3) = rotl32(R(0), 27) & 0x7FFFFFFu;
-                BL(0x802BB924u, fn_801BDE50);
+                BL(0x802BB924u, hle_fn_801BDE50);
                 R(0) = gm_u8(R(30) + 4);
                 R(0) = R(0) & 0x1u;
                 CR0(ctx, R(0));
@@ -1910,7 +1910,7 @@ static void egg_bb840(GM_CTX) {
             ctx->ctr = R(12);
             ctx->lr = 0x802BB96Cu; ppc_call_indirect(ctx, base, ctx->ctr);
             BL(0x802BB970u, hle_fn_802BC440);
-            BL(0x802BB974u, fn_801BDED0);
+            BL(0x802BB974u, hle_fn_801BDED0);
             R(0) = gm_u8(R(31) + 9);
             gm_set_u32(R(31) + 12, R(3));
             R(0) = R(0) & 0xF7u;
@@ -1959,7 +1959,7 @@ static void egg_EGG_Video_getTickPerVRetrace(GM_CTX) {
  * 16-byte frame */
 static void egg_EGG_Video_getTickPerVRetrace_2(GM_CTX) {
     I2_FN(0x802BBFA0u);
-    BL(0x802BBFB0u, VIGetTvFormat_801BE010);
+    BL(0x802BBFB0u, hle_VIGetTvFormat);
     BL(0x802BBFB4u, hle_getTickPerVRetrace__Q23EGG5VideoFUl);
 }
 
