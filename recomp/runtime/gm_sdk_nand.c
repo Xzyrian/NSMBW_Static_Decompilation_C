@@ -69,7 +69,7 @@
 #define ISFS_EACCES         (-102)
 #define ISFS_EEXIST         (-105)
 #define ISFS_ENOENT         (-106)
-#define NAND_PERM_DIR       0x10        /* (the attribute bit a file mustn't have) */
+#define NAND_PERM_OWNER_R   0x10        /* the owner's read bit: a file NANDCreate makes must have it */
 
 /* ---- NANDFileInfo / NANDCommandBlock (by use) */
 #define FI_FD               0
@@ -249,8 +249,8 @@ static void nd_create(GM_CTX, gptr f) {
     CALL(0x801D8574u, NAND_ABS_PATH);
     R(3) = f + 24; CALL(0x801D857Cu, NAND_IS_PRIVATE);
     if (CMPS(R(3), 0) != 0) { R(3) = (uint32_t)ISFS_EACCES; return; }
-    R(0) = R(30) & NAND_PERM_DIR; CR0(ctx, R(0));
-    if (R(0)) { R(3) = (uint32_t)ISFS_EINVAL; return; }
+    R(0) = R(30) & NAND_PERM_OWNER_R; CR0(ctx, R(0));
+    if (!R(0)) { R(3) = (uint32_t)ISFS_EINVAL; return; }
     R(3) = R(30); R(4) = f + 8; R(5) = f + 12; R(6) = f + 16;
     CALL(0x801D85B0u, NAND_SPLIT_PERM);
     R(5) = gm_u32(f + 8); R(4) = R(31); R(6) = gm_u32(f + 12); R(3) = f + 24;
@@ -392,7 +392,7 @@ static void nd_nandComposePerm(GM_CTX) {
 static void nd_nandSplitPerm(GM_CTX) {
     static const struct { uint32_t bit; int reg; uint32_t set; } b[6] = {
         { 0x10, 4, 1 }, { 0x20, 4, 2 }, { 0x04, 5, 1 }, { 0x08, 5, 2 }, { 0x01, 6, 1 }, { 0x02, 6, 2 } };
-    R(0) = R(3) & NAND_PERM_DIR; CR0(ctx, R(0));
+    R(0) = R(3) & NAND_PERM_OWNER_R; CR0(ctx, R(0));
     const int first = R(0) != 0;
     R(0) = 0;
     gm_set_u32(R(4), 0); gm_set_u32(R(5), 0); gm_set_u32(R(6), 0);
