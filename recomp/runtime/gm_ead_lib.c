@@ -917,7 +917,7 @@ static void lib_60800(GM_CTX) {
     R(3) = R(31) + 52;
     BL(0x8016082Cu, hle_fn_801609D0);
     R(3) = gm_u32(R(31) + 20);
-    BL(0x80160834u, OSUnlink_801B2190);
+    BL(0x80160834u, hle_OSUnlink);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + 12);
         R(3) = R(31);
@@ -2758,7 +2758,7 @@ static void lib_6b220(GM_CTX) {
     }
     R(3) = gm_u32(D_8042A41C);
     R(3) = gm_u32(R(3) + 8);
-    BL(0x8016B288u, OSResumeThread_801B5860);
+    BL(0x8016B288u, hle_OSResumeThread);
 }
 
 /* 0x8016B2A0: calls fn_8016B0F0, EGG::DvdFile::__ct, __register_global_object, fn_802B7C30,
@@ -2907,7 +2907,7 @@ static void lib_6b4d0(GM_CTX) {
     gm_set_u8(R(3) + 8, R(0));
     R(3) = gm_u32(D_8042A42C);
     R(3) = R(3) + 40;
-    fn_801B5D80(ctx, base);
+    hle_fn_801B5D80(ctx, base);
 }
 
 /* 0x8016B4F0 mDvd_command_c::waitDone: calls OSSleepThread; a 16-byte frame */
@@ -2920,7 +2920,7 @@ static void lib_mDvd_command_c_waitDone(GM_CTX) {
             GM_LOOP();
             R(3) = gm_u32(D_8042A42C);
             R(3) = R(3) + 40;
-            BL(0x8016B514u, OSSleepThread_801B5C90);
+            BL(0x8016B514u, hle_OSSleepThread);
         } else {
             return;
         }
@@ -2934,7 +2934,7 @@ static void lib_6b540(GM_CTX) {
     NV_R(31, R(3));
     gm_set_u32(R(3) + 24, R(0));
     gm_set_u32(R(3) + 28, R(0));
-    BL(0x8016B564u, OSInitMutex_801B2E20);
+    BL(0x8016B564u, hle_OSInitMutex);
     R(3) = R(31) + 32;
     BL(0x8016B56Cu, hle_OSInitThreadQueue);
     R(3) = R(31) + 40;
@@ -2946,13 +2946,13 @@ static void lib_6b540(GM_CTX) {
 /* 0x8016B590: calls fn_801B5D80 */
 static void lib_6b590(GM_CTX) {
     R(3) = R(3) + 32;
-    fn_801B5D80(ctx, base);
+    hle_fn_801B5D80(ctx, base);
 }
 
 /* 0x8016B5A0: calls OSSleepThread */
 static void lib_6b5a0(GM_CTX) {
     R(3) = R(3) + 32;
-    OSSleepThread_801B5C90(ctx, base);
+    hle_OSSleepThread(ctx, base);
 }
 
 /* 0x8016B5B0: a leaf */
@@ -2971,7 +2971,7 @@ static void lib_6b5c0(GM_CTX) {
     BL(0x8016B5ECu, hle_OSGetCurrentThread);
     if (CMPU(R(3), R(31)) != 0) {
         R(3) = R(29);
-        BL(0x8016B614u, OSLockMutex_801B2E60);
+        BL(0x8016B614u, hle_OSLockMutex);
         R(0) = 0;
         gm_set_u32(R(30) + 4, R(0));
         R(3) = gm_u32(R(29) + 28);
@@ -2983,7 +2983,7 @@ static void lib_6b5c0(GM_CTX) {
             gm_set_u32(R(29) + 24, R(30));
         }
         R(3) = R(29);
-        BL(0x8016B644u, OSUnlockMutex_801B2F40);
+        BL(0x8016B644u, hle_OSUnlockMutex);
         R(3) = R(29);
         BL(0x8016B64Cu, hle_fn_8016B590);
     } else {
@@ -3000,7 +3000,7 @@ static void lib_6b670(GM_CTX) {
     I2_FN(0x8016B670u);
     NV_R(31, R(4));
     NV_R(30, R(3));
-    BL(0x8016B690u, OSLockMutex_801B2E60);
+    BL(0x8016B690u, hle_OSLockMutex);
     R(5) = gm_u32(R(30) + 24);
     R(4) = 0;
     R(3) = 0;
@@ -3034,7 +3034,7 @@ static void lib_6b670(GM_CTX) {
         }
     }
     R(3) = R(30);
-    BL(0x8016B708u, OSUnlockMutex_801B2F40);
+    BL(0x8016B708u, hle_OSUnlockMutex);
     R(3) = R(30);
     BL(0x8016B710u, hle_fn_8016B590);
 }

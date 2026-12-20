@@ -3837,14 +3837,14 @@ static void sys_c9f90(GM_CTX) {
     R(5) = 0;
     R(9) = 0;
     R(6) = R(6) + -4096;
-    BL(0x800CA020u, OSCreateThread_801B5130);
+    BL(0x800CA020u, hle_OSCreateThread);
     R(3) = R(30) + -26312;
-    BL(0x800CA028u, OSResumeThread_801B5860);
+    BL(0x800CA028u, hle_OSResumeThread);
     R(3) = R(29);
     R(4) = 31;
-    BL(0x800CA034u, OSSetThreadPriority_801B5E80);
+    BL(0x800CA034u, hle_OSSetThreadPriority);
     R(3) = R(29);
-    BL(0x800CA03Cu, OSSuspendThread_801B5B00);
+    BL(0x800CA03Cu, hle_OSSuspendThread);
     R(10) = gm_u32(R(1) + 0);
     R(0) = gm_u32(R(10) + 4);
     NV_R(31, gm_u32(R(10) + -4));

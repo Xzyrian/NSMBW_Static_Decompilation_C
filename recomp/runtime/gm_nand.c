@@ -108,9 +108,9 @@ static void nd_ctor(GM_CTX, gptr self) {
     R(4) = ND_STACK; R(5) = 0; BL(0x800CEC48u, hle_fn_802BA3B0);       /* (mOSThread: stack, priority) */
     R(3) = ND_VTABLE; gm_set_u32(R(27), R(3));
     R(4) = ND_IF_VTABLE_BASE; gm_set_u32(R(27) + ND_IF, R(4));
-    R(3) = R(27) + ND_MUTEX; BL(0x800CEC68u, OSInitMutex_801B2E20);
+    R(3) = R(27) + ND_MUTEX; BL(0x800CEC68u, hle_OSInitMutex);
     R(4) = ND_IF_VTABLE; R(3) = R(27) + ND_COND; gm_set_u32(R(27) + ND_IF, R(4));
-    BL(0x800CEC7Cu, fn_801B3140);              /* (OSInitCond) */
+    BL(0x800CEC7Cu, hle_fn_801B3140);              /* (OSInitCond) */
     R(0) = 0; gm_set_u32(R(27) + ND_CMD, 0);
     /* the file as the save manager has it now (its header, slots, temps), as the "last loaded" */
     R(3) = sp + 32; R(5) = MH_SIZE; NV_R(29, gm_u32(SM_P));
@@ -166,7 +166,7 @@ static void nd_create(GM_CTX, gptr heap) {
         NV_R(31, R(3));
     }
     R(3) = R(30); BL(0x800CFB08u, hle_fn_8016E4F0);
-    R(3) = gm_u32(R(31) + ND_THREAD); BL(0x800CFB10u, OSResumeThread_801B5860);
+    R(3) = gm_u32(R(31) + ND_THREAD); BL(0x800CFB10u, hle_OSResumeThread);
 }
 
 /* ================================================================== the commands (the game thread)
@@ -175,7 +175,7 @@ static void nd_create(GM_CTX, gptr heap) {
 static uint32_t nd_command(GM_CTX, uint32_t fn, gptr self, uint32_t cmd, gptr src) {
     I2_FN(fn); /* FNADDR 0x800CEE20 0x800CEF70 0x800CF080 0x800CF520 0x800CF8F0 */
     if (cmd == CMD_SAVE) { NV_R(31, src); NV_R(30, self); } else NV_R(31, self);
-    R(3) = self + ND_MUTEX; BL(fn + 0x1C + (cmd == CMD_SAVE ? 8 : 0), OSTryLockMutex_801B3080);
+    R(3) = self + ND_MUTEX; BL(fn + 0x1C + (cmd == CMD_SAVE ? 8 : 0), hle_OSTryLockMutex);
     R(0) = (uint32_t)-(int32_t)R(3); R(0) |= R(3); R(0) >>= 31; CR0(ctx, R(0));
     if (!R(0)) { R(3) = 0; return R(3); }
     switch (cmd) {
@@ -195,8 +195,8 @@ static uint32_t nd_command(GM_CTX, uint32_t fn, gptr self, uint32_t cmd, gptr sr
         break;
     }
     const uint32_t ra = cmd == CMD_SAVE ? 0x800CF0E0u : cmd == CMD_EXIST_CHECK ? fn + 0x48 : fn + 0x44;
-    BL(ra, OSUnlockMutex_801B2F40);
-    R(3) = self + ND_COND; BL(ra + 8, fn_801B3230);   /* (OSSignalCond) */
+    BL(ra, hle_OSUnlockMutex);
+    R(3) = self + ND_COND; BL(ra + 8, hle_fn_801B3230);   /* (OSSignalCond) */
     R(3) = 1; return R(3);
 }
 
@@ -440,11 +440,11 @@ static void nd_delete(GM_CTX, gptr self) {
 static void nd_run(GM_CTX, gptr self) {
     I2_FN(0x800CF9D0u);
     NV_R(30, self);
-    R(3) = self + ND_MUTEX; BL(0x800CF9F0u, OSLockMutex_801B2E60);
+    R(3) = self + ND_MUTEX; BL(0x800CF9F0u, hle_OSLockMutex);
     NV_R(31, 0);
     for (;;) {
         gm_set_u32(R(30) + ND_CMD, R(31));
-        R(3) = R(30) + ND_COND; R(4) = R(30) + ND_MUTEX; BL(0x800CFA04u, OSWaitCond_801B3150);
+        R(3) = R(30) + ND_COND; R(4) = R(30) + ND_MUTEX; BL(0x800CFA04u, hle_OSWaitCond);
         R(0) = gm_u32(R(30) + ND_CMD);
         if (CMPS(R(0), CMD_EXIST_CHECK) == 0) { R(3) = R(30); ctx->lr = 0x800CFA44u; nd_existCheck(GM_PASS, R(3)); }
         else if (CMPS(R(0), CMD_SPACE_CHECK) == 0) { R(3) = R(30); ctx->lr = 0x800CFA50u; nd_spaceCheck(GM_PASS, R(3)); }
@@ -458,7 +458,7 @@ static void nd_run(GM_CTX, gptr self) {
         else if (CMPS(R(0), CMD_QUIT) == 0) break;
         GM_LOOP();
     }
-    R(3) = R(30) + ND_MUTEX; BL(0x800CFA90u, OSUnlockMutex_801B2F40);
+    R(3) = R(30) + ND_MUTEX; BL(0x800CFA90u, hle_OSUnlockMutex);
     R(3) = 0;
 }
 

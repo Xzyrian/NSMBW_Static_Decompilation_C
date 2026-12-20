@@ -9525,7 +9525,7 @@ static void ddyl_InitAsync(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x8008F6ECu; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = R(30);
-            BL(0x8008F6F4u, OSSetStringTable_801B1950);
+            BL(0x8008F6F4u, hle_OSSetStringTable);
         }
         R(3) = gm_u32(D_8042A37C);
         R(12) = gm_u32(R(3));

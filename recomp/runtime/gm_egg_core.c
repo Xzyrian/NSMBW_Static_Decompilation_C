@@ -229,7 +229,7 @@ static void egg_b7d70(GM_CTX) {
     NV_R(29, R(4));
     NV_R(28, R(3));
     R(3) = R(3) + 8;
-    BL(0x802B7DA4u, OSLockMutex_801B2E60);
+    BL(0x802B7DA4u, hle_OSLockMutex);
     R(0) = gm_u32(R(28) + 196);
     if (CMPS(R(0), 0) == 0) {
         BL(0x802B7DC4u, hle_OSGetCurrentThread);
@@ -251,11 +251,11 @@ static void egg_b7d70(GM_CTX) {
         R(0) = 0;
         gm_set_u32(R(28) + 196, R(0));
         R(3) = R(28) + 8;
-        BL(0x802B7E10u, OSUnlockMutex_801B2F40);
+        BL(0x802B7E10u, hle_OSUnlockMutex);
         R(3) = R(31);
     } else {
         R(3) = R(28) + 8;
-        BL(0x802B7DB8u, OSUnlockMutex_801B2F40);
+        BL(0x802B7DB8u, hle_OSUnlockMutex);
         R(3) = -1;
     }
 }
@@ -270,15 +270,15 @@ static void egg_b7e50(GM_CTX) {
     I2_FN(0x802B7E50u);
     NV_R(31, R(3));
     R(3) = R(3) + 8;
-    BL(0x802B7E6Cu, OSLockMutex_801B2E60);
+    BL(0x802B7E6Cu, hle_OSLockMutex);
     R(3) = R(31) + 160;
     R(4) = R(1) + 8;
     R(5) = 1;
-    BL(0x802B7E7Cu, OSReceiveMessage_801B24C0);
+    BL(0x802B7E7Cu, hle_OSReceiveMessage);
     R(0) = 0;
     gm_set_u32(R(31) + 196, R(0));
     R(3) = R(31) + 8;
-    BL(0x802B7E8Cu, OSUnlockMutex_801B2F40);
+    BL(0x802B7E8Cu, hle_OSUnlockMutex);
     R(3) = gm_u32(R(1) + 8);
 }
 
@@ -288,7 +288,7 @@ static void egg_b7eb0(GM_CTX) {
     R(4) = R(3);
     R(5) = 0;
     R(3) = R(6) + 160;
-    OSSendMessage_801B23F0(ctx, base);
+    hle_OSSendMessage(ctx, base);
 }
 
 /* 0x802B8480: calls fn_801D6850; a 16-byte frame */
@@ -716,13 +716,13 @@ static void egg_b8b80(GM_CTX) {
     BL(0x802B8BD4u, hle_fn_80228DD0);
     NV_R(31, GM_HA(D_80423890));
     R(3) = D_80423890;
-    BL(0x802B8BE0u, OSLockMutex_801B2E60);
+    BL(0x802B8BE0u, hle_OSLockMutex);
     R(3) = GM_HA(D_80423880);
     R(4) = R(30);
     R(3) = D_80423880;
     BL(0x802B8BF0u, hle_fn_80228DF0);
     R(3) = R(31) + 14480;
-    BL(0x802B8BF8u, OSUnlockMutex_801B2F40);
+    BL(0x802B8BF8u, hle_OSUnlockMutex);
     R(3) = R(30);
 }
 
@@ -741,13 +741,13 @@ static void egg_EGG_Heap___dt(GM_CTX) {
         R(4) = VT_EGG_HEAP;
         gm_set_u32(R(3) + 0, R(4));
         R(3) = D_80423890;
-        BL(0x802B8C60u, OSLockMutex_801B2E60);
+        BL(0x802B8C60u, hle_OSLockMutex);
         R(3) = GM_HA(D_80423880);
         R(4) = R(29);
         R(3) = D_80423880;
         BL(0x802B8C70u, hle_fn_80228F80);
         R(3) = R(31) + 14480;
-        BL(0x802B8C78u, OSUnlockMutex_801B2F40);
+        BL(0x802B8C78u, hle_OSUnlockMutex);
         R(3) = R(29);
         R(4) = 0;
         BL(0x802B8C84u, hle_fn_802BA330);
@@ -766,7 +766,7 @@ static void egg_b8e80(GM_CTX) {
     NV_R(30, 0);
     NV_R(29, R(3));
     R(3) = D_80423890;
-    BL(0x802B8EACu, OSLockMutex_801B2E60);
+    BL(0x802B8EACu, hle_OSLockMutex);
     R(0) = gm_u32(D_8042AE14);
     if (CMPS(R(0), 0) != 0) {
         R(4) = 0;
@@ -790,7 +790,7 @@ static void egg_b8e80(GM_CTX) {
     }
     R(3) = GM_HA(D_80423890);
     R(3) = D_80423890;
-    BL(0x802B8EF8u, OSUnlockMutex_801B2F40);
+    BL(0x802B8EF8u, hle_OSUnlockMutex);
     R(3) = R(30);
 }
 
@@ -802,7 +802,7 @@ static void egg_b9080(GM_CTX) {
     R(3) = D_80423890;
     NV_R(30, 0);
     NV_R(31, 0);
-    BL(0x802B90ACu, OSLockMutex_801B2E60);
+    BL(0x802B90ACu, hle_OSLockMutex);
     NV_R(29, 0x80420000u);
     NV_R(28, 0x90000000u);
     for (;;) {
@@ -852,7 +852,7 @@ static void egg_b9080(GM_CTX) {
     }
     R(3) = GM_HA(D_80423890);
     R(3) = D_80423890;
-    BL(0x802B914Cu, OSUnlockMutex_801B2F40);
+    BL(0x802B914Cu, hle_OSUnlockMutex);
     R(11) = R(1) + 32;
 }
 
@@ -862,11 +862,11 @@ static void egg_EGG_Heap_becomeCurrentHeap(GM_CTX) {
     NV_R(31, GM_HA(D_80423890));
     NV_R(29, R(3));
     R(3) = D_80423890;
-    BL(0x802B9198u, OSLockMutex_801B2E60);
+    BL(0x802B9198u, hle_OSLockMutex);
     NV_R(30, gm_u32(EGG_HEAP_S_CURRENT_HEAP));
     R(3) = R(31) + 14480;
     gm_set_u32(EGG_HEAP_S_CURRENT_HEAP, R(29));
-    BL(0x802B91A8u, OSUnlockMutex_801B2F40);
+    BL(0x802B91A8u, hle_OSUnlockMutex);
     R(3) = R(30);
 }
 
@@ -1306,7 +1306,7 @@ static void egg_ba3b0(GM_CTX) {
     R(4) = FN_802BA860;
     R(6) = R(0) + R(7);
     R(9) = 1;
-    BL(0x802BA444u, OSCreateThread_801B5130);
+    BL(0x802BA444u, hle_OSCreateThread);
     R(0) = 0;
     gm_set_u32(R(29) + 60, R(0));
     R(5) = gm_u32(R(29) + 4);
@@ -1340,9 +1340,9 @@ static void egg_ba500(GM_CTX) {
             BL(0x802BA554u, hle_OSIsThreadTerminated);
             if (CMPS(R(3), 0) == 0) {
                 R(3) = gm_u32(R(30) + 8);
-                BL(0x802BA564u, fn_801B57C0);
+                BL(0x802BA564u, hle_fn_801B57C0);
                 R(3) = gm_u32(R(30) + 8);
-                BL(0x802BA56Cu, OSCancelThread_801B5490);
+                BL(0x802BA56Cu, hle_OSCancelThread);
             }
             R(3) = gm_u32(R(30) + 52);
             R(4) = gm_u32(R(30) + 4);
@@ -1731,7 +1731,7 @@ static void egg_bb660(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + 96;
-        BL(0x802BB6A4u, OSSleepThread_801B5C90);
+        BL(0x802BB6A4u, hle_OSSleepThread);
     }
     R(3) = gm_u32(EGG_BASE_SYSTEM_M_CONFIG_DATA);
     NV_R(30, 0);
@@ -1782,12 +1782,12 @@ static void egg_bb660(GM_CTX) {
             R(3) = R(31) + 104;
             R(4) = R(31) + 136;
             R(5) = 1;
-            BL(0x802BB71Cu, OSReceiveMessage_801B24C0);
+            BL(0x802BB71Cu, hle_OSReceiveMessage);
             for (;;) {
                 R(3) = R(31) + 104;
                 R(4) = R(31) + 136;
                 R(5) = 0;
-                BL(0x802BB72Cu, OSReceiveMessage_801B24C0);
+                BL(0x802BB72Cu, hle_OSReceiveMessage);
                 if (CMPS(R(3), 0) != 0) {
                     GM_LOOP();
                 } else {
@@ -1854,7 +1854,7 @@ static void egg_bb840(GM_CTX) {
             R(0) = R(0) | 0x8u;
             R(5) = 0;
             gm_set_u8(R(31) + 9, R(0));
-            BL(0x802BB8ACu, OSSendMessage_801B23F0);
+            BL(0x802BB8ACu, hle_OSSendMessage);
             R(3) = gm_u32(R(31) + 172);
             if (CMPS(R(3), 0) > 0) {
                 R(0) = R(3) - 1;
@@ -1862,7 +1862,7 @@ static void egg_bb840(GM_CTX) {
             }
         }
         R(3) = R(31) + 96;
-        BL(0x802BB8C8u, fn_801B5D80);
+        BL(0x802BB8C8u, hle_fn_801B5D80);
     }
     R(0) = gm_u8(R(31) + 9);
     R(0) = R(0) & 0x8u;
@@ -1971,7 +1971,7 @@ static void egg_EGG_XfbManager_attach(GM_CTX) {
     I2_FN(0x802BC270u);
     NV_R(29, R(4));
     NV_R(28, R(3));
-    BL(0x802BC298u, OSDisableInterrupts_801B1140);
+    BL(0x802BC298u, hle_OSDisableInterrupts);
     cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
     NV_R(31, R(3));
     NV_R(30, 0);
@@ -2045,7 +2045,7 @@ static void egg_bc350(GM_CTX) {
         BL(0x802BC3D0u, hle_fn_801C6150);
         BL(0x802BC3D4u, fn_801C4AD0);
         BL(0x802BC3D8u, GXDrawDone_801C4EA0);
-        BL(0x802BC3DCu, OSDisableInterrupts_801B1140);
+        BL(0x802BC3DCu, hle_OSDisableInterrupts);
         R(4) = gm_u32(R(30) + 4);
         R(0) = 1;
         gm_set_u32(R(4) + 8, R(0));
@@ -9292,7 +9292,7 @@ static void egg_d67d0(GM_CTX) {
     NV_R(31, R(5));
     NV_R(30, R(4));
     NV_R(29, R(3));
-    BL(0x802D67F8u, OSDisableInterrupts_801B1140);
+    BL(0x802D67F8u, hle_OSDisableInterrupts);
     R(5) = gm_u32(D_8042AF88);
     R(6) = GM_HA(D_80424BE8);
     R(6) = D_80424BE8;

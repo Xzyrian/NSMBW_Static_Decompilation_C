@@ -2891,13 +2891,13 @@ static void reset_ptmf11(GM_CTX) {
 static void reset_08be0(GM_CTX) {
     R(3) = 0x80110000u;
     R(3) = FN_80108C00;
-    fn_801B6640(ctx, base); return;
+    hle_fn_801B6640(ctx, base); return;
 }
 /* 0x80108BF0 fn_80108BF0 (by use); calls fn_801B6730 */
 static void reset_08bf0(GM_CTX) {
     R(3) = 0x80110000u;
     R(3) = FN_80108C30;
-    fn_801B6730(ctx, base); return;
+    hle_fn_801B6730(ctx, base); return;
 }
 /* 0x80108C00 fn_80108C00 (by use); calls GetInstance__Q26dReset8Manage_cFv */
 static void reset_08c00(GM_CTX) {
@@ -2925,12 +2925,12 @@ static void reset_08c60(GM_CTX) {
     BL(0x80108C88u, VIWaitForRetrace_801BCCF0);
     BL(0x80108C8Cu, fn_801C37B0);
     R(31) = R(3);
-    BL(0x80108C94u, OSDisableInterrupts_801B1140);
+    BL(0x80108C94u, hle_OSDisableInterrupts);
     R(30) = R(3);
     BL(0x80108C9Cu, hle_OSGetCurrentThread);
     if (CMPU(R(31), R(3)) != 0) {
         R(3) = R(31);
-        BL(0x80108CACu, OSCancelThread_801B5490);
+        BL(0x80108CACu, hle_OSCancelThread);
         BL(0x80108CB0u, GXSetCurrentGXThread_801C3760);
     }
     BL(0x80108CB4u, fn_801C4AD0);
@@ -2944,7 +2944,7 @@ static void reset_08c60(GM_CTX) {
 }
 /* 0x80108CF0 fn_80108CF0 (by use); calls LCDisable_801AC6E0 */
 static void reset_08cf0(GM_CTX) {
-    LCDisable_801AC6E0(ctx, base); return;
+    hle_LCDisable(ctx, base); return;
 }
 /* 0x80108D00 fn_80108D00 (by use); calls hle_fn_800DC9A0 */
 static void reset_08d00(GM_CTX) {
