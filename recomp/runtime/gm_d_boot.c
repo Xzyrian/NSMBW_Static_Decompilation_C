@@ -3826,7 +3826,7 @@ static void hbm_09b20(GM_CTX) {
         R(3) = R(25);
         R(26) = R(24) + R(31);
         R(4) = f + 8;
-        BL(0x80109B64u, WPADProbe_801E0F40);
+        BL(0x80109B64u, hle_WPADProbe);
         R(0) = gm_u32(f + 8);
         if (CMPU(R(0), 0x2u) != 0) {
             gm_set_u32(R(26) + 236, R(0));
@@ -3912,7 +3912,7 @@ static void hbm_09c80(GM_CTX) {
     R(31) = 0;
     for (;;) {
         R(3) = R(31);
-        BL(0x80109CC0u, fn_801EE170);
+        BL(0x80109CC0u, hle_fn_801EE170);
         R(31) = R(31) + 1;
         if (CMPS(R(31), 4) >= 0) break;
         GM_LOOP();
@@ -4001,7 +4001,7 @@ static void hbm_09d10(GM_CTX) {
             R(31) = 0;
             for (;;) {
                 R(3) = R(31);
-                BL(0x80109E30u, KPADDisableDPD_801EE150);
+                BL(0x80109E30u, hle_KPADDisableDPD);
                 R(31) = R(31) + 1;
                 if (CMPS(R(31), 4) >= 0) break;
                 GM_LOOP();

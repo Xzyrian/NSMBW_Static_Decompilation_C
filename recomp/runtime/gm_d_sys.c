@@ -7326,7 +7326,7 @@ static void sys_dbf50(GM_CTX) {
     NV_R(29, R(3));
     gm_set_u32(R(3) + 0, R(4));
     R(3) = 10;
-    BL(0x800DBF80u, WPADSetSpeakerVolume_801E0F00);
+    BL(0x800DBF80u, hle_WPADSetSpeakerVolume);
     R(3) = D_800DBF10;
     BL(0x800DBF8Cu, fn_801DFB00);
     NV_R(31, R(29));
@@ -7651,10 +7651,10 @@ static void sys_dc480(GM_CTX) {
     }
     if (CMPS(R(28), 0) == 0) {
         R(3) = 1;
-        BL(0x800DC53Cu, fn_801DFBD0);
+        BL(0x800DC53Cu, hle_fn_801DFBD0);
     } else {
         R(3) = 0;
-        BL(0x800DC530u, fn_801DFBD0);
+        BL(0x800DC530u, hle_fn_801DFBD0);
     }
     R(11) = (f + 32);
 }
@@ -7779,7 +7779,7 @@ static void sys_dc6f0(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(0) = gm_u8(R(31) + 84);
             if (CMPS(R(0), 0) == 0) {
-                BL(0x800DC7E0u, fn_801E0E40);
+                BL(0x800DC7E0u, hle_fn_801E0E40);
             } else {
                 R(3) = gm_u32(R(31) + 88);
                 if (CMPS(R(3), 0) == 0) {
@@ -7865,7 +7865,7 @@ static void sys_dc8e0(GM_CTX) {
         R(0) = gm_u8(R(3) + 84);
         if (CMPS(R(0), 0) == 0) {
             R(3) = R(5);
-            BL(0x800DC944u, fn_801E0E40);
+            BL(0x800DC944u, hle_fn_801E0E40);
         }
         R(3) = R(31) + 8;
         BL(0x800DC94Cu, hle_fn_800DCF00);
@@ -9447,7 +9447,7 @@ static void sys_e48d0(GM_CTX) {
     NV_R(30, 0);
     for (;;) {
         R(3) = R(30);
-        BL(0x800E49FCu, KPADDisableDPD_801EE150);
+        BL(0x800E49FCu, hle_KPADDisableDPD);
         NV_R(30, R(30) + 1);
         if (CMPS(R(30), 4) >= 0) break;
         GM_LOOP();
@@ -9530,7 +9530,7 @@ static void sys_e48d0(GM_CTX) {
 /* 0x800E4B50: calls KPADSetPosParam */
 static void sys_e4b50(GM_CTX) {
     R(3) = gm_u32(R(3) + 4);
-    KPADSetPosParam_801EA940(ctx, base);
+    hle_KPADSetPosParam(ctx, base);
 }
 
 /* 0x800E4B60: calls DVDInit, SCInit, create__Q23EGG12GraphicsFifoFUlPQ23EGG4Heap, fn_8016EB50, __nw__FUlPQ23EGG4Heapi, initialize__Q23EGG5VideoFP16_GXRenderModeObjPCQ33EGG5Video16RenderModeObjSet, __ct__Q23EGG3XfbFPQ23EGG4Heap, attach__Q23EGG10XfbManagerFPQ23EGG3Xfb ...; virtual calls; uses EGG_HEAP_SCURRENTHEAP, EGG_CORECONTROLLERMGR_SWPADWORKSIZE */
@@ -9657,7 +9657,7 @@ static void sys_e4b60(GM_CTX) {
     }
     gm_set_u32(R(29) + 40, R(31));
     BL(0x800E4D44u, hle_initialize__Q23EGG7DvdFileFv);
-    BL(0x800E4D48u, WPADGetWorkMemorySize_801DFB20);
+    BL(0x800E4D48u, hle_WPADGetWorkMemorySize);
     R(0) = R(3) + 232;
     gm_set_u32(EGG_CORECONTROLLERMGR_SWPADWORKSIZE, R(0));
     BL(0x800E4D54u, hle_createInstance__Q23EGG17CoreControllerMgrFv);

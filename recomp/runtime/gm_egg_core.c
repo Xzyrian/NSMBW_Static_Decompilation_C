@@ -2173,14 +2173,14 @@ static void egg_bc6f0(GM_CTX) {
 static void egg_bc900(GM_CTX) {
     R(3) = gm_u32(R(3) + 4);
     R(4) = 1;
-    WPADControlMotor_801E14E0(ctx, base);
+    hle_WPADControlMotor(ctx, base);
 }
 
 /* 0x802BC910: calls WPADControlMotor */
 static void egg_bc910(GM_CTX) {
     R(3) = gm_u32(R(3) + 4);
     R(4) = 0;
-    WPADControlMotor_801E14E0(ctx, base);
+    hle_WPADControlMotor(ctx, base);
 }
 
 /* 0x802BC920: calls __nw__FUl, fn_802BDD00, fn_802BDD60; a 16-byte frame */
@@ -2234,7 +2234,7 @@ static void egg_bcde0(GM_CTX) {
     NV_R(31, R(3));
     R(4) = R(31) + 24;
     R(3) = gm_u32(R(3) + 4);
-    BL(0x802BCE10u, fn_801ED3B0);
+    BL(0x802BCE10u, hle_fn_801ED3B0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     gm_set_u32(R(31) + 2840, R(3));
     if (CR_BIT(ctx, 2)) {
@@ -2246,7 +2246,7 @@ static void egg_bcde0(GM_CTX) {
     }
     R(3) = gm_u32(R(31) + 4);
     R(4) = R(1) + 8;
-    BL(0x802BCE3Cu, WPADProbe_801E0F40);
+    BL(0x802BCE3Cu, hle_WPADProbe);
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u32(R(1) + 8);
         if (CMPU(R(0), 0xFDu) != 0) {
@@ -2717,19 +2717,19 @@ static void egg_be1c0(GM_CTX) {
 /* 0x802BE1E0: calls fn_801EA9A0 */
 static void egg_be1e0(GM_CTX) {
     R(3) = gm_u32(R(3) + 4);
-    fn_801EA9A0(ctx, base);
+    hle_fn_801EA9A0(ctx, base);
 }
 
 /* 0x802BE1F0: calls fn_801EA980 */
 static void egg_be1f0(GM_CTX) {
     R(3) = gm_u32(R(3) + 4);
-    fn_801EA980(ctx, base);
+    hle_fn_801EA980(ctx, base);
 }
 
 /* 0x802BE200: calls fn_801EA960 */
 static void egg_be200(GM_CTX) {
     R(3) = gm_u32(R(3) + 4);
-    fn_801EA960(ctx, base);
+    hle_fn_801EA960(ctx, base);
 }
 
 /* 0x802BE260: calls __nwa__FUlPQ23EGG4Heapi; virtual calls; a 16-byte frame */
@@ -9321,7 +9321,7 @@ static void egg_d6ac0(GM_CTX) {
     R(0) = gm_u8(D_8042AF80);
     if (CMPS(R(0), 0) == 0) {
         R(4) = R(1) + 8;
-        BL(0x802D6AF0u, WPADProbe_801E0F40);
+        BL(0x802D6AF0u, hle_WPADProbe);
         if (CMPS(R(3), -1) == 0) {
             BL(0x802D6AFCu, hle_fn_80270AD0);
             R(4) = R(30);
@@ -9395,7 +9395,7 @@ static void egg_d71f0(GM_CTX) {
                     R(4) = R(1) + 8;
                     R(3) = 0;
                     R(5) = 1;
-                    BL(0x802D7258u, fn_801ED3A0);
+                    BL(0x802D7258u, hle_fn_801ED3A0);
                     R(3) = 50;
                     BL(0x802D7260u, hle_fn_802D7170);
                     R(4) = gm_u32(R(1) + 12);
@@ -9441,7 +9441,7 @@ static void egg_d71f0(GM_CTX) {
             R(4) = R(1) + 8;
             R(3) = 0;
             R(5) = 1;
-            BL(0x802D72F8u, fn_801ED3A0);
+            BL(0x802D72F8u, hle_fn_801ED3A0);
             R(3) = 100;
             BL(0x802D7300u, hle_fn_802D7170);
             R(0) = gm_u32(R(1) + 12);

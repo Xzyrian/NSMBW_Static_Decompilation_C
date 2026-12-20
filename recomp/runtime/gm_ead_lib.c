@@ -5248,7 +5248,7 @@ static void lib_6f5d0(GM_CTX) {
     R(5) = FN_8016F590;
     R(4) = R(4) + R(0);
     NV_R(30, R(3));
-    BL(0x8016F604u, fn_801E12C0);
+    BL(0x8016F604u, hle_fn_801E12C0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 2)) {

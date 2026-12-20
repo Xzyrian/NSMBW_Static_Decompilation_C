@@ -8457,7 +8457,7 @@ static void nsnd_70410(GM_CTX) {
             BL(0x80270588u, OSDisableInterrupts_801B1140);
             NV_R(28, R(3));
             R(3) = gm_u32(R(29) + 52);
-            BL(0x80270594u, WPADCanSendStreamData_801E35F0);
+            BL(0x80270594u, hle_WPADCanSendStreamData);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = gm_u8(R(29) + 3);
                 NV_R(27, 0);
@@ -8472,7 +8472,7 @@ static void nsnd_70410(GM_CTX) {
                 R(3) = gm_u32(R(29) + 52);
                 R(4) = R(1) + 8;
                 R(5) = 20;
-                BL(0x802705E0u, fn_801E3680);
+                BL(0x802705E0u, hle_fn_801E3680);
                 if (CMPS(R(3), 0) == 0) {
                     R(3) = R(28);
                     BL(0x80270638u, hle_OSRestoreInterrupts);
