@@ -9976,7 +9976,7 @@ static void g3d_nw4r_g3d_ScnMdlSimple_Construct(GM_CTX) {
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(25);
             R(4) = R(5);
-            BL(0x8025A48Cu, MEMAllocFromAllocator_801D5540);
+            BL(0x8025A48Cu, hle_MEMAllocFromAllocator);
             if (CMPS(R(3), 0) != 0) {
                 R(0) = R(3);
                 if (!CR_BIT(ctx, 2)) {

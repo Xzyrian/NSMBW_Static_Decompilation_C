@@ -242,7 +242,7 @@ static void egg_b7d70(GM_CTX) {
         R(7) = FN_802B7EB0;
         NV_R(31, -1);
         R(8) = 2;
-        BL(0x802B7DECu, DVDReadAsyncPrio_801CAA30);
+        BL(0x802B7DECu, hle_DVDReadAsyncPrio);
         if (CMPS(R(3), 0) != 0) {
             R(3) = R(28);
             BL(0x802B7DFCu, hle_fn_802B7E50);
@@ -1147,7 +1147,7 @@ static void egg_b9eb0(GM_CTX) {
         gm_set_u32(R(3) + 0, R(4));
         BL(0x802B9EE4u, hle_fn_802B9010);
         R(3) = gm_u32(R(30) + 16);
-        BL(0x802B9EECu, fn_801D4C10);
+        BL(0x802B9EECu, hle_fn_801D4C10);
         R(3) = R(30);
         R(4) = 0;
         BL(0x802B9EF8u, hle___dt__Q23EGG4HeapFv);
@@ -1219,7 +1219,7 @@ static void egg_ba1d0(GM_CTX) {
     I2_FN(0x802BA1D0u);
     NV_R(30, R(3));
     R(3) = gm_u32(R(3) + 16);
-    BL(0x802BA1F0u, fn_801D5020);
+    BL(0x802BA1F0u, hle_fn_801D5020);
     NV_R(31, R(3) + 56);
     if (CMPU(R(31), 0x38u) > 0) {
         R(3) = gm_u32(R(30) + 24);

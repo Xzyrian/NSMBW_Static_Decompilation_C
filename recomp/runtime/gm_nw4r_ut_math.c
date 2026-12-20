@@ -642,7 +642,7 @@ static void utm_2a280(GM_CTX) {
     R(6) = R(11);
     R(3) = R(3) + 40;
     R(7) = FN_80229ED0;
-    BL(0x8022A32Cu, DVDReadAsyncPrio_801CAA30);
+    BL(0x8022A32Cu, hle_DVDReadAsyncPrio);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) |R(3);
     NV_R(29, rotl32(R(0), 1) & 0x1u);
@@ -702,7 +702,7 @@ static void utm_2a3c0(GM_CTX) {
     R(6) = R(11);
     R(3) = R(3) + 40;
     R(7) = FN_80229ED0;
-    BL(0x8022A424u, DVDReadAsyncPrio_801CAA30);
+    BL(0x8022A424u, hle_DVDReadAsyncPrio);
     R(0) = (uint32_t)-(int32_t)R(3);
     R(0) = R(0) |R(3);
     R(3) = rotl32(R(0), 1) & 0x1u;
@@ -723,7 +723,7 @@ static void utm_2a460(GM_CTX) {
     R(4) = FN_80229F00;
     gm_set_u32(R(3) + 32, R(5));
     R(3) = R(3) + 40;
-    BL(0x8022A48Cu, fn_801CF060);
+    BL(0x8022A48Cu, hle_fn_801CF060);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 1;
         gm_set_u8(R(31) + 36, R(0));

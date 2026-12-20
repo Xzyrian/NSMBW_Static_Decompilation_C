@@ -1611,7 +1611,7 @@ static void dvderr_draw(GM_CTX) {
 static void dvderr_execute(GM_CTX) {
     I2_FN(0x801076B0u);
     R(31) = R(3);
-    BL(0x801076CCu, DVDGetDriveStatus_801CEF60);
+    BL(0x801076CCu, hle_DVDGetDriveStatus);
     R(0) = gm_u8(R(31) + 4);
     gm_set_u32(R(31) + 432, R(3));
     if (CMPS(R(0), 0) != 0) {

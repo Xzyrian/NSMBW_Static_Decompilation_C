@@ -3254,7 +3254,7 @@ static void lib_TryAndFindCompressedFile(GM_CTX) {
                 R(4) = gm_u32(R(4) + 8);
                 BL(0x8016BB18u, strncpy_802E19F8);
                 R(3) = R(1) + 8;
-                BL(0x8016BB20u, _Z24DVDConvertPathToEntrynumPKc_801CA680);
+                BL(0x8016BB20u, hle__Z24DVDConvertPathToEntrynumPKc);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
                 NV_R(27, R(3));
                 if (CR_BIT(ctx, 2)) {
@@ -3294,7 +3294,7 @@ static void lib_TryAndFindCompressedFile(GM_CTX) {
                             R(4) = gm_u32(R(4) + 8);
                             BL(0x8016BBA4u, strncpy_802E19F8);
                             R(3) = R(1) + 8;
-                            BL(0x8016BBACu, _Z24DVDConvertPathToEntrynumPKc_801CA680);
+                            BL(0x8016BBACu, hle__Z24DVDConvertPathToEntrynumPKc);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
                             NV_R(27, R(3));
                             if (CR_BIT(ctx, 2)) {
@@ -3345,7 +3345,7 @@ static void lib_6bc30(GM_CTX) {
     I2_FN(0x8016BC30u);
     NV_R(30, R(4));
     NV_R(29, R(3));
-    BL(0x8016BC54u, _Z24DVDConvertPathToEntrynumPKc_801CA680);
+    BL(0x8016BC54u, hle__Z24DVDConvertPathToEntrynumPKc);
     cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 2)) {
@@ -5409,16 +5409,16 @@ static void lib_6f870(GM_CTX) {
         }
         R(3) = gm_u32(R(3) + 0);
         R(4) = 4;
-        BL(0x8016F8D8u, fn_801D4860);
+        BL(0x8016F8D8u, hle_fn_801D4860);
         R(0) = R(3) - 36;
         R(3) = gm_u32(R(21) + 0);
         NV_R(30, rotl32(R(0), 31) & 0x7FFFFFFFu);
         R(4) = 0;
-        BL(0x8016F8ECu, fn_801D49A0);
+        BL(0x8016F8ECu, hle_fn_801D49A0);
         R(3) = gm_u32(R(21) + 0);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x8016F8FCu, MEMAllocFromExpHeapEx_801D4460);
+        BL(0x8016F8FCu, hle_MEMAllocFromExpHeapEx);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(31, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -5443,7 +5443,7 @@ static void lib_6f870(GM_CTX) {
             BL(0x8016F954u, hle_fn_8016FD30);
             R(3) = gm_u32(R(21) + 0);
             R(4) = R(31);
-            BL(0x8016F960u, fn_801D4710);
+            BL(0x8016F960u, hle_fn_801D4710);
         }
     }
     R(11) = R(1) + 72;
@@ -5684,11 +5684,11 @@ static void lib_6fd30(GM_CTX) {
     }
     R(3) = gm_u32(R(3) + 0);
     R(4) = 0;
-    BL(0x8016FD90u, fn_801D49A0);
+    BL(0x8016FD90u, hle_fn_801D49A0);
     R(3) = gm_u32(R(21) + 0);
     R(4) = R(30);
     R(5) = R(31);
-    BL(0x8016FDA0u, MEMAllocFromExpHeapEx_801D4460);
+    BL(0x8016FDA0u, hle_MEMAllocFromExpHeapEx);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
@@ -5738,7 +5738,7 @@ static void lib_6fe40(GM_CTX) {
     BL(0x8016FE64u, hle_fn_80228F80);
     R(3) = gm_u32(R(30) + 0);
     R(4) = R(31);
-    BL(0x8016FE70u, fn_801D4710);
+    BL(0x8016FE70u, hle_fn_801D4710);
 }
 
 /* 0x8016FE90: calls fn_801D4380; a 16-byte frame */
@@ -5748,7 +5748,7 @@ static void lib_6fe90(GM_CTX) {
     R(3) = R(4);
     R(4) = R(5);
     R(5) = 0;
-    BL(0x8016FEB4u, fn_801D4380);
+    BL(0x8016FEB4u, hle_fn_801D4380);
     gm_set_u32(R(31) + 0, R(3));
 }
 
@@ -5840,16 +5840,16 @@ static void lib_70000(GM_CTX) {
         }
         R(3) = gm_u32(R(3) + 0);
         R(4) = 4;
-        BL(0x80170068u, fn_801D4860);
+        BL(0x80170068u, hle_fn_801D4860);
         R(0) = R(3) - 36;
         R(3) = gm_u32(R(21) + 0);
         NV_R(30, rotl32(R(0), 31) & 0x7FFFFFFFu);
         R(4) = 0;
-        BL(0x8017007Cu, fn_801D49A0);
+        BL(0x8017007Cu, hle_fn_801D49A0);
         R(3) = gm_u32(R(21) + 0);
         R(4) = R(30);
         R(5) = R(31);
-        BL(0x8017008Cu, MEMAllocFromExpHeapEx_801D4460);
+        BL(0x8017008Cu, hle_MEMAllocFromExpHeapEx);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(31, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -5875,7 +5875,7 @@ static void lib_70000(GM_CTX) {
             BL(0x801700E8u, hle_fn_801704D0);
             R(3) = gm_u32(R(21) + 0);
             R(4) = R(31);
-            BL(0x801700F4u, fn_801D4710);
+            BL(0x801700F4u, hle_fn_801D4710);
         }
     }
     R(11) = R(1) + 72;
@@ -6119,11 +6119,11 @@ static void lib_704d0(GM_CTX) {
     }
     R(3) = gm_u32(R(3) + 0);
     R(4) = 0;
-    BL(0x80170530u, fn_801D49A0);
+    BL(0x80170530u, hle_fn_801D49A0);
     R(3) = gm_u32(R(21) + 0);
     R(4) = R(30);
     R(5) = R(31);
-    BL(0x80170540u, MEMAllocFromExpHeapEx_801D4460);
+    BL(0x80170540u, hle_MEMAllocFromExpHeapEx);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(30, R(3));
     if (!CR_BIT(ctx, 2)) {
@@ -6173,7 +6173,7 @@ static void lib_705e0(GM_CTX) {
     BL(0x80170604u, hle_fn_80228F80);
     R(3) = gm_u32(R(30) + 0);
     R(4) = R(31);
-    BL(0x80170610u, fn_801D4710);
+    BL(0x80170610u, hle_fn_801D4710);
 }
 
 /* 0x80170630: calls fn_801D4380; a 16-byte frame */
@@ -6183,7 +6183,7 @@ static void lib_70630(GM_CTX) {
     R(3) = R(4);
     R(4) = R(5);
     R(5) = 0;
-    BL(0x80170654u, fn_801D4380);
+    BL(0x80170654u, hle_fn_801D4380);
     gm_set_u32(R(31) + 0, R(3));
 }
 

@@ -5331,6 +5331,52 @@ static const int16_t e_8019EF90[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_801B5FB0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
 static const int16_t e_801B6020[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
 static const int16_t e_801B6080[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801CA680[] = { 52, 0x400, 12, 0x117, 16, 0x118, 20, 0x119, 24, 0x11A, 28, 0x11B, 32, 0x11C, 36, 0x11D, 40, 0x11E, 44, 0x11F };
+static const int16_t e_801CAA00[] = { 20, 0x400 };
+static const int16_t e_801CAA30[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801CAD30[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801CEE90[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801CEF60[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801CF060[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D08D0[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_801D0980[] = { 52, 0x400, 44, 0x11F, 40, 0x11E, 36, 0x11D };
+static const int16_t e_801D0CF0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D1060[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_801D1230[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D2130[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D25E0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D2A80[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D2C20[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D3880[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_801D39C0[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D3B80[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D3CF0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_801D3E30[] = { 36, 0x400, 8, 0x11A, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D4060[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D4140[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D4380[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_801D4460[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D4510[] = { 52, 0x400, 24, 0x11A, 28, 0x11B, 32, 0x11C, 36, 0x11D, 40, 0x11E, 44, 0x11F };
+static const int16_t e_801D4710[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_801D47E0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D4860[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D4940[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D49A0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D49F0[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D, 16, 0x11C };
+static const int16_t e_801D4B80[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_801D4C10[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_801D4C40[] = { 36, 0x400, 28, 0x11F, 24, 0x11E, 20, 0x11D };
+static const int16_t e_801D4D60[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D4E00[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D4E80[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D5020[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D5180[] = { 36, 0x400, 12, 0x11B, 16, 0x11C, 20, 0x11D, 24, 0x11E, 28, 0x11F };
+static const int16_t e_801D5310[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D53B0[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D5810[] = { 20, 0x400, 12, 0x11F, 8, 0x11E };
+static const int16_t e_801D5F70[] = { 36, 0x400, 28, 0x11F, 24, 0x11E };
+static const int16_t e_801D6230[] = { 20, 0x400, 12, 0x11F };
+static const int16_t e_801D6290[] = { 20, 0x400 };
 static const int16_t e_802281D0[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80229030[] = { 20, 0x400, 12, 0x11F };
 static const int16_t e_80229370[] = { 20, 0x400, 12, 0x11F };
@@ -24365,6 +24411,54 @@ const gm_prologue_t gm_prologues[] = {
     { 0x801B5FB0u, 32, 4, e_801B5FB0 },   /* __OSGetSystemTime */
     { 0x801B6020u, 16, 3, e_801B6020 },   /* __OSTimeToSystemTime */
     { 0x801B6080u, 32, 7, e_801B6080 },   /* OSTicksToCalendarTime */
+    { 0x801CA680u, 48, 10, e_801CA680 },   /* _Z24DVDConvertPathToEntrynumPKc */
+    { 0x801CAA00u, 16, 1, e_801CAA00 },   /* _Z8DVDCloseP9DVDHandle */
+    { 0x801CAA30u, 32, 7, e_801CAA30 },   /* DVDReadAsyncPrio */
+    { 0x801CAD30u, 16, 3, e_801CAD30 },   /* DVDInit */
+    { 0x801CEE90u, 32, 4, e_801CEE90 },   /* DVDGetCommandBlockStatus */
+    { 0x801CEF60u, 16, 3, e_801CEF60 },   /* DVDGetDriveStatus */
+    { 0x801CF060u, 32, 4, e_801CF060 },   /* fn_801CF060 */
+    { 0x801D08D0u, 16, 2, e_801D08D0 },   /* DVDSetAutoFatalMessaging */
+    { 0x801D0980u, 48, 4, e_801D0980 },   /* __DVDCheckDevice */
+    { 0x801D0CF0u, 32, 4, e_801D0CF0 },   /* fn_801D0CF0 */
+    { 0x801D1060u, 16, 2, e_801D1060 },   /* fn_801D1060 */
+    { 0x801D1230u, 16, 3, e_801D1230 },   /* DVDLowInit */
+    { 0x801D2130u, 16, 3, e_801D2130 },   /* DVDLowUnencryptedRead */
+    { 0x801D25E0u, 16, 3, e_801D25E0 },   /* DVDLowRequestError */
+    { 0x801D2A80u, 16, 3, e_801D2A80 },   /* DVDLowReportKey */
+    { 0x801D2C20u, 16, 3, e_801D2C20 },   /* fn_801D2C20 */
+    { 0x801D3880u, 32, 5, e_801D3880 },   /* FindContainHeap_ */
+    { 0x801D39C0u, 32, 6, e_801D39C0 },   /* fn_801D39C0 */
+    { 0x801D3B80u, 32, 6, e_801D3B80 },   /* fn_801D3B80 */
+    { 0x801D3CF0u, 32, 5, e_801D3CF0 },   /* fn_801D3CF0 */
+    { 0x801D3E30u, 32, 7, e_801D3E30 },   /* fn_801D3E30 */
+    { 0x801D4060u, 32, 4, e_801D4060 },   /* fn_801D4060 */
+    { 0x801D4140u, 16, 3, e_801D4140 },   /* fn_801D4140 */
+    { 0x801D4210u, 16, 0, 0 },   /* fn_801D4210 */
+    { 0x801D4380u, 16, 2, e_801D4380 },   /* fn_801D4380 */
+    { 0x801D4460u, 32, 4, e_801D4460 },   /* MEMAllocFromExpHeapEx */
+    { 0x801D4510u, 48, 7, e_801D4510 },   /* fn_801D4510 */
+    { 0x801D4710u, 32, 3, e_801D4710 },   /* fn_801D4710 */
+    { 0x801D47E0u, 16, 3, e_801D47E0 },   /* MEMGetTotalFreeSizeForExpHeap */
+    { 0x801D4860u, 32, 4, e_801D4860 },   /* fn_801D4860 */
+    { 0x801D4940u, 32, 4, e_801D4940 },   /* fn_801D4940 */
+    { 0x801D49A0u, 32, 4, e_801D49A0 },   /* fn_801D49A0 */
+    { 0x801D49F0u, 32, 5, e_801D49F0 },   /* fn_801D49F0 */
+    { 0x801D4B80u, 16, 2, e_801D4B80 },   /* fn_801D4B80 */
+    { 0x801D4C10u, 16, 2, e_801D4C10 },   /* fn_801D4C10 */
+    { 0x801D4C40u, 32, 4, e_801D4C40 },   /* fn_801D4C40 */
+    { 0x801D4D60u, 16, 3, e_801D4D60 },   /* fn_801D4D60 */
+    { 0x801D4E00u, 16, 3, e_801D4E00 },   /* fn_801D4E00 */
+    { 0x801D4E80u, 32, 6, e_801D4E80 },   /* fn_801D4E80 */
+    { 0x801D5020u, 16, 3, e_801D5020 },   /* fn_801D5020 */
+    { 0x801D5180u, 32, 6, e_801D5180 },   /* fn_801D5180 */
+    { 0x801D5310u, 16, 3, e_801D5310 },   /* fn_801D5310 */
+    { 0x801D53B0u, 16, 3, e_801D53B0 },   /* fn_801D53B0 */
+    { 0x801D5810u, 16, 3, e_801D5810 },   /* fn_801D5810 */
+    { 0x801D5940u, 112, 0, 0 },   /* fn_801D5940 */
+    { 0x801D5F70u, 32, 3, e_801D5F70 },   /* __DSP_boot_task */
+    { 0x801D6230u, 16, 2, e_801D6230 },   /* ESP_InitLib */
+    { 0x801D6290u, 16, 1, e_801D6290 },   /* ESP_CloseLib */
     { 0x802281D0u, 16, 2, e_802281D0 },   /* TPLBind */
     { 0x80229030u, 16, 2, e_80229030 },   /* __dt__Q44nw4r2ut6detail12LinkListImplFv */
     { 0x80229370u, 16, 2, e_80229370 },   /* fn_80229370 */
@@ -38142,7 +38236,7 @@ const gm_prologue_t gm_prologues[] = {
     { 0x80B73820u, 48, 8, e_80B73820 },   /* fn_4_56DD0 */
     { 0x80B73990u, 32, 3, e_80B73990 },   /* fn_4_56F40 */
 };
-const int gm_prologue_count = 19153;
+const int gm_prologue_count = 19201;
 
 uint32_t gm_psq_last_;
 static const gm_prologue_t gm_no_prologue_;       /* (a lookup that found nothing: cached as this) */

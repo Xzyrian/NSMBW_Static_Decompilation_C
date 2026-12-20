@@ -4350,7 +4350,7 @@ static void nsnd_69040(GM_CTX) {
         gm_set_u32(R(3) + 0, R(4));
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(3) + 332;
-            BL(0x80269084u, _Z8DVDCloseP9DVDHandle_801CAA00);
+            BL(0x80269084u, hle__Z8DVDCloseP9DVDHandle);
             R(0) = 0;
             gm_set_u8(R(30) + 392, R(0));
         }
@@ -4374,7 +4374,7 @@ static void nsnd_69220(GM_CTX) {
     R(0) = gm_u8(R(3) + 392);
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(3) + 332;
-        BL(0x80269248u, _Z8DVDCloseP9DVDHandle_801CAA00);
+        BL(0x80269248u, hle__Z8DVDCloseP9DVDHandle);
         R(0) = 0;
         gm_set_u8(R(31) + 392, R(0));
     }
@@ -4580,9 +4580,9 @@ static void nsnd_69f00(GM_CTX) {
                 }
                 R(3) = gm_u32(R(27) + 0);
                 R(4) = 3;
-                BL(0x80269FBCu, fn_801D4D60);
+                BL(0x80269FBCu, hle_fn_801D4D60);
                 R(3) = gm_u32(R(27) + 0);
-                BL(0x80269FC4u, fn_801D4C10);
+                BL(0x80269FC4u, hle_fn_801D4C10);
                 R(0) = 0;
                 gm_set_u32(R(27) + 0, R(0));
             }
@@ -4656,9 +4656,9 @@ static void nsnd_6a1b0(GM_CTX) {
         }
         R(3) = gm_u32(R(28) + 0);
         R(4) = 3;
-        BL(0x8026A270u, fn_801D4D60);
+        BL(0x8026A270u, hle_fn_801D4D60);
         R(3) = gm_u32(R(28) + 0);
-        BL(0x8026A278u, fn_801D4C10);
+        BL(0x8026A278u, hle_fn_801D4C10);
         R(0) = 0;
         gm_set_u32(R(28) + 0, R(0));
     }
@@ -4722,11 +4722,11 @@ static void nsnd_6a420(GM_CTX) {
         BL(0x8026A5C8u, fn_801D4F60);
         R(3) = gm_u32(R(31) + 0);
         R(4) = gm_u32(R(31) + 4);
-        BL(0x8026A5D4u, fn_801D4E80);
+        BL(0x8026A5D4u, hle_fn_801D4E80);
         R(3) = gm_u32(R(31) + 0);
         R(4) = 20;
         R(5) = 4;
-        BL(0x8026A5E4u, fn_801D4C40);
+        BL(0x8026A5E4u, hle_fn_801D4C40);
         if (CMPS(R(3), 0) != 0) {
             R(5) = R(3);
             if (!CR_BIT(ctx, 2)) {
@@ -4793,11 +4793,11 @@ static void nsnd_6a420(GM_CTX) {
         }
         R(3) = gm_u32(R(31) + 0);
         R(4) = 3;
-        BL(0x8026A4D8u, fn_801D4D60);
+        BL(0x8026A4D8u, hle_fn_801D4D60);
         R(3) = gm_u32(R(31) + 0);
         R(4) = 20;
         R(5) = 4;
-        BL(0x8026A4E8u, fn_801D4C40);
+        BL(0x8026A4E8u, hle_fn_801D4C40);
         if (CMPS(R(3), 0) != 0) {
             R(5) = R(3);
             if (!CR_BIT(ctx, 2)) {
