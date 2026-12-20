@@ -721,7 +721,7 @@ static void pb_ctor(GM_CTX) {
     gm_set_u32(R(25) + 104, R(31));
     STFS(R(25) + 108, 1);
     STFS(R(25) + 112, 0);
-    BL(0x80046294u, __construct_array_802DC9A0);
+    BL(0x80046294u, hle___construct_array);
     R(3) = R(25);
     R(4) = 0;
     R(5) = 4;
@@ -854,7 +854,7 @@ static void pb_sndObj_dtor_a(GM_CTX) {
     R(4) = SND_HANDLE_DT;
     R(6) = 6;
     R(3) = R(3) + 116;
-    BL(0x8004652Cu, __destroy_arr_802DCA98);
+    BL(0x8004652Cu, hle___destroy_arr);
     R(3) = R(30);
     R(4) = 0;
     BL(0x80046538u, hle___dt__15NMSndObjectBaseFv);
@@ -885,7 +885,7 @@ static void pb_sndObj_dtor_b(GM_CTX) {
         R(4) = SND_HANDLE_DT;
         R(6) = 6;
         R(3) = R(3) + 116;
-        BL(0x800465B4u, __destroy_arr_802DCA98);
+        BL(0x800465B4u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x800465C0u, hle___dt__15NMSndObjectBaseFv);
@@ -917,7 +917,7 @@ static void pb_sndObj_dtor_c(GM_CTX) {
         R(4) = SND_HANDLE_DT;
         R(6) = 6;
         R(3) = R(3) + 116;
-        BL(0x80046638u, __destroy_arr_802DCA98);
+        BL(0x80046638u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80046644u, hle___dt__15NMSndObjectBaseFv);
@@ -1063,7 +1063,7 @@ static void pb_dtor(GM_CTX) {
         R(4) = SND_HANDLE_DT;
         R(5) = 8;
         R(6) = 6;
-        BL(0x800468A0u, __destroy_arr_802DCA98);
+        BL(0x800468A0u, hle___destroy_arr);
         R(3) = R(29);
         R(4) = 0;
         BL(0x800468ACu, hle___dt__15NMSndObjectBaseFv);
@@ -3458,7 +3458,7 @@ static void pb_executeState_HipAttack(GM_CTX) {
         R(3) = R(31);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x800499C8u, __ptmf_scall_802DCBFC);
+        BL(0x800499C8u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         R(3) = R(31);
         R(4) = STATUS_PRESS_ATTACH;
@@ -4456,7 +4456,7 @@ static void pb_executeState_AnimePlay(GM_CTX) {
         R(3) = R(31);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x8004AB5Cu, __ptmf_scall_802DCBFC);
+        BL(0x8004AB5Cu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         return;
     }
@@ -15808,7 +15808,7 @@ static void pb_calcHeadAttentionAngle(GM_CTX) {
         NV_R(24, (uint32_t)(int16_t)R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(24);
-            BL(0x800586F8u, abs_802DE514);
+            BL(0x800586F8u, hle_abs);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 16384);
             if (CR_BIT(ctx, 0)) {
                 R(3) = gm_u32(R(26) + PL_MDL_MNG);
@@ -15833,7 +15833,7 @@ static void pb_calcHeadAttentionAngle(GM_CTX) {
                 NV_R(30, 8192);
             }
             R(3) = R(24);
-            BL(0x8005862Cu, abs_802DE514);
+            BL(0x8005862Cu, hle_abs);
             cr_cmp_s(ctx, 0, (int32_t)R(3), (int32_t)R(30));
             if (CR_BIT(ctx, 1)) {
                 cr_cmp_s(ctx, 0, (int32_t)R(24), 0);
@@ -15933,7 +15933,7 @@ static void pb_calcHeadAttentionAngle(GM_CTX) {
     R(3) = (uint32_t)gm_s16(R(26) + AC_ANGLE_ANGLE);
     R(0) = (uint32_t)gm_s16(sp + 82);
     R(3) = R(0) - R(3);
-    BL(0x800587D4u, abs_802DE514);
+    BL(0x800587D4u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 256);
     if (!CR_BIT(ctx, 0)) {
         R(11) = sp + 208;

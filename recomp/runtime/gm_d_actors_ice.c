@@ -4619,10 +4619,10 @@ static void hb_80114050(GM_CTX) {
         STFS(sp + 24, 0);
         STFS(sp + 28, 2);
         LFS(1, R(31) + 2008);
-        BL(0x8011415Cu, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8011415Cu, hle___cvt_fp2unsigned);
         LFS(1, R(31) + 2004);
         NV_R(30, R(3));
-        BL(0x80114168u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x80114168u, hle___cvt_fp2unsigned);
         R(5) = R(3);
         R(3) = R(31);
         R(6) = R(30);
@@ -6054,13 +6054,13 @@ static void fb_build(GM_CTX) {
         R(4) = R(30) + 24112;
         R(5) = R(31) - 1040;
         R(7) = 6;
-        BL(0x80115C94u, __construct_array_802DC9A0);
+        BL(0x80115C94u, hle___construct_array);
         R(3) = R(29) + 1176;
         R(4) = R(30) + 24112;
         R(5) = R(31) - 1040;
         R(6) = 12;
         R(7) = 6;
-        BL(0x80115CACu, __construct_array_802DC9A0);
+        BL(0x80115CACu, hle___construct_array);
     }
     R(3) = R(29);
 }
@@ -6469,34 +6469,34 @@ static void fb_80116340(GM_CTX) {
         R(5) = R(26);
         R(4) = R(31) + 12;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80116390u, sprintf_802E17DC);
+        BL(0x80116390u, hle_sprintf);
         R(3) = R(28);
         R(5) = R(26);
         R(4) = R(31) + 24;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x801163A4u, sprintf_802E17DC);
+        BL(0x801163A4u, hle_sprintf);
         R(3) = R(29);
         R(5) = R(26);
         R(4) = R(31) + 12;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x801163B8u, sprintf_802E17DC);
+        BL(0x801163B8u, hle_sprintf);
     } else {
         if (CMPS(R(0), 1) == 0) {
             R(3) = R(27);
             R(5) = R(26);
             R(4) = R(31) + 44;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x801163D8u, sprintf_802E17DC);
+            BL(0x801163D8u, hle_sprintf);
             R(3) = R(28);
             R(5) = R(26);
             R(4) = R(31) + 56;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x801163ECu, sprintf_802E17DC);
+            BL(0x801163ECu, hle_sprintf);
             R(3) = R(29);
             R(5) = R(26);
             R(4) = R(31) + 44;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x80116400u, sprintf_802E17DC);
+            BL(0x80116400u, hle_sprintf);
         }
     }
     R(4) = R(27);
@@ -6665,7 +6665,7 @@ static void fb_80116430(GM_CTX) {
                     R(6) = R(25) + 1;
                     R(4) = 16;
                     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                    BL(0x80116690u, snprintf_802E16E8);
+                    BL(0x80116690u, hle_snprintf);
                     R(3) = R(28);
                     R(4) = sp + 64;
                     BL(0x8011669Cu, fn_802E1C88);
@@ -7820,7 +7820,7 @@ static void fb_80117ac0(GM_CTX) {
     R(6) = 16;
     R(5) = R(5) + 31760;
     R(7) = 2244;
-    BL(0x80117AFCu, __construct_new_array_802DC7E0);
+    BL(0x80117AFCu, hle___construct_new_array);
     gm_set_u32(R(31) + 952, R(3));
     R(6) = 0;
     LFS(1, R(2) - 23580);
@@ -8029,7 +8029,7 @@ static void fb_80117dc0(GM_CTX) {
                 R(6) = 276;
                 R(7) = 2;
                 R(3) = R(3) + 24;
-                BL(0x80117E4Cu, __construct_array_802DC9A0);
+                BL(0x80117E4Cu, hle___construct_array);
             }
             gm_set_u32(R(27) + 964, R(23));
             cr_cmp_s(ctx, 0, (int32_t)R(26), 0);
@@ -8130,7 +8130,7 @@ static void fb_80117dc0(GM_CTX) {
             R(5) = R(5) + 25616;
             R(7) = 2;
             R(3) = R(3) + 24;
-            BL(0x80117FC0u, __construct_array_802DC9A0);
+            BL(0x80117FC0u, hle___construct_array);
         }
         gm_set_u32(R(24) + 1072, R(23));
         R(0) = 0;
@@ -10339,12 +10339,12 @@ static void fb_dtor(GM_CTX) {
         R(4) = R(31) - 1040;
         R(6) = 6;
         R(3) = R(3) + 1176;
-        BL(0x8011A320u, __destroy_arr_802DCA98);
+        BL(0x8011A320u, hle___destroy_arr);
         R(3) = R(29) + 1080;
         R(4) = R(31) - 1040;
         R(5) = 12;
         R(6) = 6;
-        BL(0x8011A334u, __destroy_arr_802DCA98);
+        BL(0x8011A334u, hle___destroy_arr);
         R(3) = R(29) + 924;
         R(4) = (uint32_t)-1;
         BL(0x8011A340u, hle___dt__16dHeapAllocator_cFv);
@@ -10382,7 +10382,7 @@ static void fb_8011a380(GM_CTX) {
     ctx->f[0].d = ctx->ps1[0] = frsp(ctx->f[0].d * ctx->f[2].d);
     STFS(R(13) + -21380, 1);
     STFS(R(13) + -21372, 0);
-    BL(0x8011A3E0u, __construct_array_802DC9A0);
+    BL(0x8011A3E0u, hle___construct_array);
     R(4) = 0x80120000u;
     R(5) = 0x80370000u;
     R(4) = R(4) - 23472;
@@ -12342,7 +12342,7 @@ static void ic_8011d6e0(GM_CTX) {
     R(0) = gm_u32(R(3) + 1516);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x8011D704u, __ptmf_scall_802DCBFC);
+    BL(0x8011D704u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 
@@ -17651,7 +17651,7 @@ static void mk_build(GM_CTX) {
         R(5) = R(5) - 28576;
         R(6) = 28;
         R(7) = 5;
-        BL(0x80124DC8u, __construct_array_802DC9A0);
+        BL(0x80124DC8u, hle___construct_array);
         R(3) = 0x80310000u;
         LFS(0, R(2) - 22944);
         R(3) = R(3) + 30840;
@@ -18925,7 +18925,7 @@ static void mk_dtor(GM_CTX) {
         R(4) = R(4) - 28576;
         R(6) = 5;
         R(3) = R(3) + 980;
-        BL(0x801264CCu, __destroy_arr_802DCA98);
+        BL(0x801264CCu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x801264D8u, hle___dt__13dStageActor_cFv);

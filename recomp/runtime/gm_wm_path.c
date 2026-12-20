@@ -68,7 +68,7 @@ static void pa_ctor(GM_CTX) {
     gm_set_u32(R(3) + 0, R(6));
     R(6) = 12;
     R(3) = R(3) + 4;
-    BL(0x800FDA90u, __construct_array_802DC9A0);
+    BL(0x800FDA90u, hle___construct_array);
     R(0) = 0;
     gm_set_u32(R(31) + PA_A, R(0));
     R(3) = R(31);
@@ -87,7 +87,7 @@ static void pa_dtor(GM_CTX) {
         R(4) = MVEC_DTOR;
         R(6) = 32;
         R(3) = R(3) + 4;
-        BL(0x800FDAFCu, __destroy_arr_802DCA98);
+        BL(0x800FDAFCu, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x800FDB0Cu, hle___dl__FPv);

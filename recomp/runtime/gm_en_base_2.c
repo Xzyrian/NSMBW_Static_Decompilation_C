@@ -7184,7 +7184,7 @@ static void eb2_30010(GM_CTX) {
     R(5) = 60;
     R(4) = FN_D_ICE_INFO_DT;
     R(6) = 1;
-    BL(0x80030128u, __destroy_arr_802DCA98);
+    BL(0x80030128u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -10543,13 +10543,13 @@ static void eb2_34060(GM_CTX) {
     NV_R(31, R(4));
     NV_R(30, R(3));
     R(3) = R(3) + 1868;
-    BL(0x80034084u, __ptmf_test_802DCB90);
+    BL(0x80034084u, hle___ptmf_test);
     if (CMPS(R(3), 0) != 0) {
         R(0) = 2;
         gm_set_u32(R(30) + 1880, R(0));
         R(3) = R(30);
         R(12) = R(30) + 1868;
-        BL(0x800340A0u, __ptmf_scall_802DCBFC);
+        BL(0x800340A0u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
     }
     R(5) = gm_u32(R(31) + 0);
@@ -10562,7 +10562,7 @@ static void eb2_34060(GM_CTX) {
     R(4) = gm_u32(R(31) + 8);
     gm_set_u32(R(30) + 1876, R(4));
     gm_set_u32(R(30) + 1880, R(0));
-    BL(0x800340D0u, __ptmf_scall_802DCBFC);
+    BL(0x800340D0u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 
@@ -10570,7 +10570,7 @@ static void eb2_34060(GM_CTX) {
 static void eb2_340f0(GM_CTX) {
     I2_FN(0x800340F0u);
     R(12) = R(3) + 1868;
-    BL(0x80034104u, __ptmf_scall_802DCBFC);
+    BL(0x80034104u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 

@@ -3057,7 +3057,7 @@ static void sp_execute(GM_CTX) {
         R(3) = R(31);
         R(4) = ((int32_t)R(4) * 12);
         R(12) = R(0) + R(4);
-        BL(0x808EB3D4u, __ptmf_scall_802DCBFC);
+        BL(0x808EB3D4u, hle___ptmf_scall);
     }
     R(3) = R(30);
     BL(0x808EB3E0u, hle_GetCutName__11dCsSeqMng_cFv);
@@ -6490,7 +6490,7 @@ static void pb_avoid(GM_CTX) {
         }
     }
     FU(1) = FU(2);
-    BL(0x808EEB84u, fn_802E8608);
+    BL(0x808EEB84u, hle_fn_802E8608);
     F(2) = frsp(F(1));
     LFS(3, R(30) + 488);
     LFS(1, R(30) + 492);
@@ -7301,7 +7301,7 @@ static void sp_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */

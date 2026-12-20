@@ -58,7 +58,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 static void wm_node_name(GM_CTX, gptr sp, uint32_t fmt, uint32_t ra) {
     R(6) = R(30); R(3) = sp + 8; R(4) = 8; R(5) = fmt;
     CR_SETBIT(ctx, 6, 0);                       /* (crclr 6: no float arguments) */
-    BL(ra, snprintf_802E16E8);
+    BL(ra, hle_snprintf);
 }
 /* 0x800FFFE0: the two actors 595 (by use), created with parameter 0 and 1 */
 static void mp_createStatic(GM_CTX) {
@@ -137,7 +137,7 @@ static void mp_findPoint(GM_CTX) {
                     R(4) = R(3);
                     R(3) = R(29);
                     R(5) = 5;
-                    BL(0x801001ACu, strncpy_802E19F8);
+                    BL(0x801001ACu, hle_strncpy);
                     R(3) = R(26);
                     R(11) = sp + 48;
                     return;

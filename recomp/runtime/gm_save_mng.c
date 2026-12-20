@@ -142,9 +142,9 @@ static void sm_ctor(GM_CTX, gptr self) {
     R(3) = self + SM_HEADER; BL(0x800E01FCu, hle_fn_800CE570);
     NV_R(30, 0x800D0000u); NV_R(31, 0x800E0000u);
     R(3) = R(29) + SM_GAME; R(6) = MJ_SIZE; R(4) = MJ_CTOR; R(5) = MJ_DTOR; R(7) = SLOTS;
-    BL(0x800E021Cu, __construct_array_802DC9A0);
+    BL(0x800E021Cu, hle___construct_array);
     R(3) = R(29) + SM_TEMP; R(4) = MJ_CTOR; R(5) = MJ_DTOR; R(6) = MJ_SIZE; R(7) = SLOTS;
-    BL(0x800E0234u, __construct_array_802DC9A0);
+    BL(0x800E0234u, hle___construct_array);
     gm_set_u32(SM_P, R(29));
     R(3) = R(29) + SM_HEADER; BL(0x800E0240u, hle_fn_800CE580);
     for (NV_R(30, 0);;) {

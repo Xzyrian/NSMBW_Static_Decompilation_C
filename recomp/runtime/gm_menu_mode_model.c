@@ -7985,7 +7985,7 @@ static void pm_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */

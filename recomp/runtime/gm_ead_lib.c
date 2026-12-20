@@ -612,7 +612,7 @@ static void lib_60300(GM_CTX) {
             R(5) = R(28) - 30016;
             R(4) = 64;
             CR_SETBIT(ctx, 6, 0);       /* (crclr 6: no float arguments for the variadic callee) */
-            BL(0x80160390u, snprintf_802E16E8);
+            BL(0x80160390u, hle_snprintf);
             R(0) = gm_u32(R(31) + 20);
             if (CMPS(R(0), 0) == 0) {
                 R(5) = gm_u32(R(31) + 48);
@@ -866,7 +866,7 @@ static void lib_605b0(GM_CTX) {
             R(6) = STR_8042941C;
             R(7) = gm_u32(R(29) + 32);
             CR_SETBIT(ctx, 6, 0);       /* (crclr 6: no float arguments for the variadic callee) */
-            BL(0x80160758u, snprintf_802E16E8);
+            BL(0x80160758u, hle_snprintf);
             R(5) = gm_u32(R(29) + 20);
             R(3) = R(29) + 52;
             R(4) = R(1) + 8;
@@ -1057,7 +1057,7 @@ static void lib_60ac0(GM_CTX) {
 
 /* 0x80160AD0: calls memset */
 static void lib_60ad0(GM_CTX) {
-    memset_800046B4(ctx, base);
+    hle_memset(ctx, base);
 }
 
 /* ================================================================== c_m3d.cpp */
@@ -1314,7 +1314,7 @@ static void lib_62ed0(GM_CTX) {
     gm_set_u32(R(8) + 8, R(15));
     gm_set_u32(R(8) + 12, R(16));
     gm_set_u32(R(8) + 16, R(18));
-    BL(0x80162FD8u, __construct_array_802DC9A0);
+    BL(0x80162FD8u, hle___construct_array);
     R(11) = R(1) + 80;
 }
 
@@ -3231,7 +3231,7 @@ static void lib_TryAndFindCompressedFile(GM_CTX) {
     R(3) = R(1) + 8;
     NV_R(27, -1);
     R(5) = 256;
-    BL(0x8016BAD4u, strncpy_802E19F8);
+    BL(0x8016BAD4u, hle_strncpy);
     R(0) = gm_u8(R(1) + 263);
     R(0) = (uint32_t)(int8_t)R(0);
     CR0(ctx, R(0));
@@ -3252,7 +3252,7 @@ static void lib_TryAndFindCompressedFile(GM_CTX) {
                 R(3) = R(29);
                 R(5) = R(30);
                 R(4) = gm_u32(R(4) + 8);
-                BL(0x8016BB18u, strncpy_802E19F8);
+                BL(0x8016BB18u, hle_strncpy);
                 R(3) = R(1) + 8;
                 BL(0x8016BB20u, _Z24DVDConvertPathToEntrynumPKc_801CA680);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
@@ -3292,7 +3292,7 @@ static void lib_TryAndFindCompressedFile(GM_CTX) {
                             R(3) = R(30);
                             R(5) = R(29);
                             R(4) = gm_u32(R(4) + 8);
-                            BL(0x8016BBA4u, strncpy_802E19F8);
+                            BL(0x8016BBA4u, hle_strncpy);
                             R(3) = R(1) + 8;
                             BL(0x8016BBACu, _Z24DVDConvertPathToEntrynumPKc_801CA680);
                             cr_cmp_s(ctx, 0, (int32_t)R(3), -1);
@@ -4816,7 +4816,7 @@ static void lib_6d9a0(GM_CTX) {
 /* 0x8016DA50: calls strcpy */
 static void lib_6da50(GM_CTX) {
     R(3) = R(3) + 4;
-    strcpy_802E1938(ctx, base);
+    hle_strcpy(ctx, base);
 }
 
 /* 0x8016DA60: calls fn_80296750 */
@@ -5283,7 +5283,7 @@ static void lib_6f670(GM_CTX) {
     R(4) = FN_8016F6D0;
     R(5) = FN_8016F6E0;
     R(7) = 4;
-    BL(0x8016F6A0u, __construct_array_802DC9A0);
+    BL(0x8016F6A0u, hle___construct_array);
     R(4) = GM_HA(FN_8016F720);
     R(5) = GM_HA(D_80377C98);
     R(4) = FN_8016F720;
@@ -5318,7 +5318,7 @@ static void lib_6f720(GM_CTX) {
     R(5) = 24;
     R(4) = FN_8016F6E0;
     R(6) = 4;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x8016F740: calls fn_80228DD0; a 16-byte frame */
@@ -5424,7 +5424,7 @@ static void lib_6f870(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(5) = R(30);
             R(4) = 0;
-            BL(0x8016F914u, memset_800046B4);
+            BL(0x8016F914u, hle_memset);
             R(3) = R(31);
             R(4) = R(30);
             R(5) = R(28);
@@ -5703,7 +5703,7 @@ static void lib_6fd30(GM_CTX) {
         STFS(R(3) + 16, 31);
         gm_set_u8(R(3) + 28, R(26));
         R(3) = R(3) + 29;
-        BL(0x8016FDDCu, memset_800046B4);
+        BL(0x8016FDDCu, hle_memset);
         R(4) = R(28);
         R(5) = R(29);
         R(3) = R(30) + 29;
@@ -5855,7 +5855,7 @@ static void lib_70000(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(5) = R(30);
             R(4) = 0;
-            BL(0x801700A4u, memset_800046B4);
+            BL(0x801700A4u, hle_memset);
             R(3) = R(31);
             R(4) = R(30);
             R(5) = R(28);
@@ -6138,7 +6138,7 @@ static void lib_704d0(GM_CTX) {
         STFS(R(3) + 16, 31);
         gm_set_u8(R(3) + 28, R(26));
         R(3) = R(3) + 30;
-        BL(0x8017057Cu, memset_800046B4);
+        BL(0x8017057Cu, hle_memset);
         R(4) = R(28);
         R(5) = R(29);
         R(3) = R(30) + 30;

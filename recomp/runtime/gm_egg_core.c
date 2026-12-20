@@ -1952,7 +1952,7 @@ static void egg_EGG_Video_getTickPerVRetrace(GM_CTX) {
     { uint32_t ea_ = (R(1) + 8); ctx->f[0].u = ld64(base, ea_); }
     FS(0, F(0) - F(1));
     FS(1, F(0) / F(2));
-    BL(0x802BBF90u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x802BBF90u, hle___cvt_fp2unsigned);
 }
 
 /* 0x802BBFA0 EGG::Video::getTickPerVRetrace: calls VIGetTvFormat, EGG::Video::getTickPerVRetrace; a
@@ -2107,7 +2107,7 @@ static void egg_bc5d0(GM_CTX) {
 static void egg_bc6e0(GM_CTX) {
     R(4) = 0;
     R(5) = 176;
-    memset_800046B4(ctx, base);
+    hle_memset(ctx, base);
 }
 
 /* 0x802BC6F0: a leaf */
@@ -3883,16 +3883,16 @@ static void egg_c0090(GM_CTX) {
     I2_FN(0x802C0090u);
     NV_R(31, R(3));
     LFS(1, R(3) + 20);
-    BL(0x802C00B4u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x802C00B4u, hle___cvt_fp2unsigned);
     LFS(1, R(31) + 16);
     NV_R(29, R(3));
-    BL(0x802C00C0u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x802C00C0u, hle___cvt_fp2unsigned);
     LFS(1, R(31) + 4);
     NV_R(30, R(3));
-    BL(0x802C00CCu, __cvt_fp2unsigned_802DCC4C);
+    BL(0x802C00CCu, hle___cvt_fp2unsigned);
     LFS(1, R(31) + 0);
     NV_R(31, R(3));
-    BL(0x802C00D8u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x802C00D8u, hle___cvt_fp2unsigned);
     R(4) = R(31);
     R(5) = R(30);
     R(6) = R(29);
@@ -6813,7 +6813,7 @@ static void egg_cccb0(GM_CTX) {
     R(3) = R(4) + 20;
     gm_set_u16(R(4) + 16, R(0));
     R(4) = R(30) + 84;
-    BL(0x802CCCECu, strncpy_802E19F8);
+    BL(0x802CCCECu, hle_strncpy);
     R(6) = R(31) + 72;
     R(7) = 0;
     R(5) = 0;
@@ -8152,7 +8152,7 @@ static void egg_d4780(GM_CTX) {
             R(4) = FN_802D46A0;
             R(5) = 108;
             R(6) = 4;
-            BL(0x802D47D4u, __destroy_arr_802DCA98);
+            BL(0x802D47D4u, hle___destroy_arr);
             if (CMPS(R(31), 0) != 0) {
                 { uint32_t a_ = R(31); R(3) = a_ + 0xCu; ctx->xer_ca = R(3) < a_; }
                 CR0(ctx, R(3));
@@ -8282,7 +8282,7 @@ static void egg_d4f60(GM_CTX) {
         R(5) = 16;
         R(4) = FN_802D4C00;
         R(6) = 3;
-        BL(0x802D4F98u, __destroy_arr_802DCA98);
+        BL(0x802D4F98u, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x802D4FA8u, hle___dl__FPv);
@@ -10584,7 +10584,7 @@ static void egg_da9c0(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802DAD20: calls fn_802DBFB0, fn_80289070, PSMTXInverse, PSMTXMultVec, fn_802E8608, atan2; a
+/* 0x802DAD20: calls fn_802DBFB0, fn_80289070, PSMTXInverse, PSMTXMultVec, hle_fn_802E8608, atan2; a
  * 128-byte frame */
 static void egg_dad20(GM_CTX) {
     I2_FN(0x802DAD20u);
@@ -10608,7 +10608,7 @@ static void egg_dad20(GM_CTX) {
         R(5) = R(1) + 8;
         BL(0x802DAD84u, PSMTXMultVec_801C1160);
         LFS(1, R(1) + 12);
-        BL(0x802DAD8Cu, fn_802E8608);
+        BL(0x802DAD8Cu, hle_fn_802E8608);
         F(0) = frsp(F(1));
         STFS(R(30) + 132, 0);
         LFS(2, R(1) + 16);
@@ -10622,7 +10622,7 @@ static void egg_dad20(GM_CTX) {
 }
 
 /* 0x802DADD0: calls fn_802DBFB0, fn_80289070, fn_802382B0, PSMTXMultVec, PSVECNormalize,
- * PSMTXInverse, fn_802E8608, atan2; a 192-byte frame */
+ * PSMTXInverse, hle_fn_802E8608, atan2; a 192-byte frame */
 static void egg_dadd0(GM_CTX) {
     I2_FN(0x802DADD0u);
     NV_R(29, R(3));
@@ -10680,7 +10680,7 @@ static void egg_dadd0(GM_CTX) {
         R(5) = R(1) + 8;
         BL(0x802DAEC4u, PSMTXMultVec_801C1160);
         LFS(1, R(1) + 12);
-        BL(0x802DAECCu, fn_802E8608);
+        BL(0x802DAECCu, hle_fn_802E8608);
         F(0) = frsp(F(1));
         STFS(R(29) + 132, 0);
         LFS(2, R(1) + 16);

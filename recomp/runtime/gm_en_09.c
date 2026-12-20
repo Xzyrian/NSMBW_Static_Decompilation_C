@@ -289,7 +289,7 @@ static void ei_build(GM_CTX) {
         R(4) = D_80169CD0;
         R(5) = D_80169D20;
         R(7) = 10;
-        BL(0x80A26B30u, __construct_array_802DC9A0);
+        BL(0x80A26B30u, hle___construct_array);
         NV_R(27, R(28) + 2052);
         R(3) = R(27);
         BL(0x80A26B3Cu, hle___ct__Q23m3d6fanm_cFv);
@@ -338,13 +338,13 @@ static void ei_build(GM_CTX) {
         R(5) = R(31) + 12000;
         R(6) = 12;
         R(7) = 10;
-        BL(0x80A26C08u, __construct_array_802DC9A0);
+        BL(0x80A26C08u, hle___construct_array);
         R(3) = R(28) + 3228;
         R(4) = R(30) + 10544;
         R(5) = R(31) + 12000;
         R(6) = 12;
         R(7) = 10;
-        BL(0x80A26C20u, __construct_array_802DC9A0);
+        BL(0x80A26C20u, hle___construct_array);
         R(3) = R(28) + 3628;
         BL(0x80A26C28u, hle_fn_8016A740);
         R(3) = 0x80AD0000u;
@@ -5680,12 +5680,12 @@ static void ei_dtor(GM_CTX) {
     R(4) = R(31) + 12000;
     R(5) = 12;
     R(6) = 10;
-    BL(0x80A2C1BCu, __destroy_arr_802DCA98);
+    BL(0x80A2C1BCu, hle___destroy_arr);
     R(3) = R(29) + 3108;
     R(4) = R(31) + 12000;
     R(5) = 12;
     R(6) = 10;
-    BL(0x80A2C1D0u, __destroy_arr_802DCA98);
+    BL(0x80A2C1D0u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(3) = a_ + 0xABCu; ctx->xer_ca = R(3) < a_; }
     CR0(ctx, R(3));
     if (!CR_BIT(ctx, 2)) {
@@ -5733,7 +5733,7 @@ static void ei_dtor(GM_CTX) {
     R(4) = D_80169D20;
     R(5) = 64;
     R(6) = 10;
-    BL(0x80A2C278u, __destroy_arr_802DCA98);
+    BL(0x80A2C278u, hle___destroy_arr);
     R(3) = R(29) + 1348;
     R(4) = -1;
     BL(0x80A2C284u, hle___dt__Q23m3d5mdl_cFv);
@@ -7423,7 +7423,7 @@ static void eii_executeState_Wait(GM_CTX) {
     BL(0x80A2E1C8u, hle_fn_3_8B210);
     R(3) = R(31) + 1420;
     BL(0x80A2E1D0u, hle_getCurrentFrame__Q23m3d6banm_cFv);
-    BL(0x80A2E1D4u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x80A2E1D4u, hle___cvt_fp2unsigned);
     R(0) = R(3) & 0xFu;
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -9474,7 +9474,7 @@ static void ejf_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A3051Cu, __destroy_arr_802DCA98);
+    BL(0x80A3051Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -10600,7 +10600,7 @@ static void ejbf_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A31C70u, __destroy_arr_802DCA98);
+    BL(0x80A31C70u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11151,7 +11151,7 @@ static void ejbp_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A325A0u, __destroy_arr_802DCA98);
+    BL(0x80A325A0u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11674,10 +11674,10 @@ static void enjf_32df0(GM_CTX) {
     R(0) = R(6) + R(0);
     st16(base, (R(3) + 258), R(0));
     R(3) = R(30);
-    BL(0x80A32E50u, abs_802DE514);
+    BL(0x80A32E50u, hle_abs);
     NV_R(31, R(3));
     R(3) = (int16_t)ld16(base, (R(29) + AC_ANGLE_Y));
-    BL(0x80A32E5Cu, abs_802DE514);
+    BL(0x80A32E5Cu, hle_abs);
     if (CMPS(R(3), R(31)) >= 0) {
         st16(base, (R(29) + AC_ANGLE_Y), R(30));
         R(3) = 1;
@@ -15556,7 +15556,7 @@ static void ejb_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A374B4u, __destroy_arr_802DCA98);
+    BL(0x80A374B4u, hle___destroy_arr);
     R(3) = R(31);
 }
 

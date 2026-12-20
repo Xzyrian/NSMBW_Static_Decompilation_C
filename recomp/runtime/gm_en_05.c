@@ -5423,7 +5423,7 @@ static void ec_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809EAF30u, __destroy_arr_802DCA98);
+    BL(0x809EAF30u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -7933,7 +7933,7 @@ static void enc_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809EDCD8u, __destroy_arr_802DCA98);
+    BL(0x809EDCD8u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -9629,7 +9629,7 @@ static void eddf_efba0(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809EFCC4u, __destroy_arr_802DCA98);
+    BL(0x809EFCC4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -10170,7 +10170,7 @@ static void eldf_f0890(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F09CCu, __destroy_arr_802DCA98);
+    BL(0x809F09CCu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -10617,7 +10617,7 @@ static void erdf_f13b0(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F14ECu, __destroy_arr_802DCA98);
+    BL(0x809F14ECu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11089,7 +11089,7 @@ static void eudf_f1fd0(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F20F4u, __destroy_arr_802DCA98);
+    BL(0x809F20F4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11566,7 +11566,7 @@ static void eddp_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F2CB4u, __destroy_arr_802DCA98);
+    BL(0x809F2CB4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -12018,7 +12018,7 @@ static void eldp_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F381Cu, __destroy_arr_802DCA98);
+    BL(0x809F381Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -12448,7 +12448,7 @@ static void erdp_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F431Cu, __destroy_arr_802DCA98);
+    BL(0x809F431Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -12870,7 +12870,7 @@ static void eudp_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F4DF4u, __destroy_arr_802DCA98);
+    BL(0x809F4DF4u, hle___destroy_arr);
     R(3) = R(31);
 }
 

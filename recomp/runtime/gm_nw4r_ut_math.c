@@ -3425,7 +3425,7 @@ static void utm_2f350(GM_CTX) {
     STFS(R(1) + 96, 1);
     STFS(R(1) + 116, 0);
     gm_set_u32(R(1) + 152, R(21));
-    BL(0x8022F508u, __ptmf_scall_802DCBFC);
+    BL(0x8022F508u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     LFS(29, F_0_E44C);
     NV_R(26, R(3));
@@ -3673,7 +3673,7 @@ static void utm_2f350(GM_CTX) {
                 }
                 R(3) = R(1) + 152;
                 R(12) = R(1) + 156;
-                BL(0x8022F8ACu, __ptmf_scall_802DCBFC);
+                BL(0x8022F8ACu, hle___ptmf_scall);
                 R(0) = R(0) | 0x0u;
                 NV_R(26, R(3));
             } else {
@@ -3801,7 +3801,7 @@ static void utm_2fa70(GM_CTX) {
     gm_set_u32(R(1) + 72, R(23));
     R(3) = R(1) + 72;
     R(12) = R(1) + 76;
-    BL(0x8022FB78u, __ptmf_scall_802DCBFC);
+    BL(0x8022FB78u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     LFS(29, F_0_E44C);
     NV_R(26, R(3));
@@ -4198,7 +4198,7 @@ static void utm_2fa70(GM_CTX) {
             }
             R(3) = R(1) + 72;
             R(12) = R(1) + 76;
-            BL(0x80230180u, __ptmf_scall_802DCBFC);
+            BL(0x80230180u, hle___ptmf_scall);
             R(0) = R(0) | 0x0u;
             NV_R(26, R(3));
         } else {

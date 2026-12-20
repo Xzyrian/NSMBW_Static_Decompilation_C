@@ -1013,7 +1013,7 @@ static void en_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F63D4u, __destroy_arr_802DCA98);
+    BL(0x809F63D4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -2977,13 +2977,13 @@ static void enf_build(GM_CTX) {
         R(4) = ACTIVEPHYSICS___CT;
         R(5) = ACTIVEPHYSICS___DT;
         R(7) = 40;
-        BL(0x809F8C50u, __construct_array_802DC9A0);
+        BL(0x809F8C50u, hle___construct_array);
         R(3) = R(29) + 7920;
         R(6) = 12;
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(7) = 40;
-        BL(0x809F8C70u, __construct_array_802DC9A0);
+        BL(0x809F8C70u, hle___construct_array);
         NV_R(27, R(29) + 8400);
         R(3) = R(27);
         BL(0x809F8C7Cu, hle___ct__Q23EGG6EffectFv);
@@ -3974,12 +3974,12 @@ static void enf_dtor(GM_CTX) {
     R(4) = D_809A2EE0;
     R(5) = 12;
     R(6) = 40;
-    BL(0x809F9BF8u, __destroy_arr_802DCA98);
+    BL(0x809F9BF8u, hle___destroy_arr);
     R(3) = R(28) + 1360;
     R(4) = ACTIVEPHYSICS___DT;
     R(5) = 164;
     R(6) = 40;
-    BL(0x809F9C10u, __destroy_arr_802DCA98);
+    BL(0x809F9C10u, hle___destroy_arr);
     R(3) = R(28) + 1348;
     R(4) = -1;
     BL(0x809F9C1Cu, hle_fn_8016A340);
@@ -4103,7 +4103,7 @@ static void ef2_build(GM_CTX) {
         R(5) = D_809A2F20;
         R(6) = 8;
         R(7) = 41;
-        BL(0x809F9FE8u, __construct_array_802DC9A0);
+        BL(0x809F9FE8u, hle___construct_array);
         gm_set_u32(R(29) + 1940, R(30));
         R(4) = DCIRCLELIGHTMASK_C___VT;
         R(3) = 0x80AD0000u;
@@ -4117,7 +4117,7 @@ static void ef2_build(GM_CTX) {
         R(6) = 608;
         R(7) = 4;
         gm_set_u32(R(29) + 1972, R(30));
-        BL(0x809FA02Cu, __construct_array_802DC9A0);
+        BL(0x809FA02Cu, hle___construct_array);
         NV_R(28, R(29) + 4440);
         R(0) = 1;
         gm_set_u32(R(29) + 4432, R(0));
@@ -6033,7 +6033,7 @@ static void ef2_executeState_Appear(GM_CTX) {
     R(0) = R(3) + 1024;
     st16(base, (R(31) + AC_ANGLE_Y), R(0));
     R(3) = (int16_t)R(0);
-    BL(0x809FC0B0u, abs_802DE514);
+    BL(0x809FC0B0u, hle_abs);
     if (CMPS(R(3), 1024) < 0) {
         R(0) = 0;
         st16(base, (R(31) + AC_ANGLE_Y), R(0));
@@ -6879,12 +6879,12 @@ static void ef2_dtor(GM_CTX) {
     R(4) = FN_EF2_FA1A0;
     R(5) = 608;
     R(6) = 4;
-    BL(0x809FCF90u, __destroy_arr_802DCA98);
+    BL(0x809FCF90u, hle___destroy_arr);
     R(3) = R(29) + 1592;
     R(4) = D_809A2F20;
     R(5) = 8;
     R(6) = 41;
-    BL(0x809FCFA8u, __destroy_arr_802DCA98);
+    BL(0x809FCFA8u, hle___destroy_arr);
     R(3) = R(29) + 1548;
     R(4) = -1;
     BL(0x809FCFB4u, hle___dt__Q23m3d11anmTexSrt_cFv);
@@ -8091,7 +8091,7 @@ static void ef3_build(GM_CTX) {
         R(6) = 8;
         R(7) = 6;
         STFS(R(29) + 112, 0);
-        BL(0x809FE948u, __construct_array_802DC9A0);
+        BL(0x809FE948u, hle___construct_array);
         R(3) = R(29);
         R(4) = 0;
         R(5) = 4;
@@ -8144,7 +8144,7 @@ static void ef3_stateIfA440_dtor(GM_CTX) {
         R(4) = FN_EF3_FE9C0;
         R(6) = 6;
         R(3) = R(3) + 116;
-        BL(0x809FEA5Cu, __destroy_arr_802DCA98);
+        BL(0x809FEA5Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x809FEA68u, hle___dt__15NMSndObjectBaseFv);
@@ -8172,7 +8172,7 @@ static void ef3_stateIfA400_dtor(GM_CTX) {
             R(4) = FN_EF3_FE9C0;
             R(6) = 6;
             R(3) = R(3) + 116;
-            BL(0x809FEAE4u, __destroy_arr_802DCA98);
+            BL(0x809FEAE4u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x809FEAF0u, hle___dt__15NMSndObjectBaseFv);
@@ -8411,7 +8411,7 @@ static void ef3_feef0(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(29, R(3));
     LFS(1, R(3) + 1452);
-    BL(0x809FEF14u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x809FEF14u, hle___cvt_fp2unsigned);
     R(4) = 0x80430000u;
     NV_R(31, 0x43300000u);
     R(4) = gm_u32(R(4) - 24064);
@@ -8633,7 +8633,7 @@ static void ef3_dtor(GM_CTX) {
                 R(4) = FN_EF3_FE9C0;
                 R(5) = 8;
                 R(6) = 6;
-                BL(0x809FF2D0u, __destroy_arr_802DCA98);
+                BL(0x809FF2D0u, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = 0;
                 BL(0x809FF2DCu, hle___dt__15NMSndObjectBaseFv);
@@ -9964,10 +9964,10 @@ static void eg_7d0(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0xFFFFFFFEu;
     R(0) = R(4) + R(5);
     R(3) = (int16_t)ld16(base, (R(3) + R(0)));
-    BL(0x80A00860u, abs_802DE514);
+    BL(0x80A00860u, hle_abs);
     NV_R(31, R(3));
     R(3) = (int16_t)ld16(base, (R(30) + AC_ANGLE_Y));
-    BL(0x80A0086Cu, abs_802DE514);
+    BL(0x80A0086Cu, hle_abs);
     { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x7FFFFFFFu) != 0; R(5) = (v_ >> 31); }
     R(4) = rotl32(R(31), 1) & 0x1u;
     { uint64_t t_ = (uint64_t)(~R(31)) + (R(3)) + 1; R(0) = (uint32_t)t_; ctx->xer_ca = (t_ >> 32); }
@@ -10173,7 +10173,7 @@ static void eg_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A00C18u, __destroy_arr_802DCA98);
+    BL(0x80A00C18u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11853,7 +11853,7 @@ static void egn_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A02CC4u, __destroy_arr_802DCA98);
+    BL(0x80A02CC4u, hle___destroy_arr);
     R(3) = R(31);
 }
 

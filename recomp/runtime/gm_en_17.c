@@ -2644,7 +2644,7 @@ static void syb_fD5B0(GM_CTX) {
     R(0) = gm_u8(R(3) + 840);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80AAD5D4u, __ptmf_scall_802DCBFC);
+    BL(0x80AAD5D4u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 
@@ -6868,7 +6868,7 @@ static void tp_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AB214Cu, __destroy_arr_802DCA98);
+    BL(0x80AB214Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -7347,7 +7347,7 @@ static void tgm_build(GM_CTX) {
         R(5) = D_809A2F20;
         R(6) = 8;
         R(7) = 64;
-        BL(0x80AB2AE8u, __construct_array_802DC9A0);
+        BL(0x80AB2AE8u, hle___construct_array);
     }
     R(3) = R(30);
 }
@@ -8905,7 +8905,7 @@ static void tgm_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AB4440u, __destroy_arr_802DCA98);
+    BL(0x80AB4440u, hle___destroy_arr);
     R(3) = R(30);
 }
 
@@ -9792,7 +9792,7 @@ static void tgm_dtor(GM_CTX) {
         R(4) = D_809A2F20;
         R(6) = 64;
         R(3) = R(3) + 1516;
-        BL(0x80AB530Cu, __destroy_arr_802DCA98);
+        BL(0x80AB530Cu, hle___destroy_arr);
         R(3) = R(30) + 1468;
         R(4) = -1;
         BL(0x80AB5318u, hle_fn_8016A340);
@@ -13488,7 +13488,7 @@ static void uz_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AB96D0u, __destroy_arr_802DCA98);
+    BL(0x80AB96D0u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -15469,7 +15469,7 @@ static void dw_checkPlayer(GM_CTX) {
         R(3) = R(31);
         R(4) = sp + 8;
         R(12) = R(31) + 944;
-        BL(0x80ABB9DCu, __ptmf_scall_802DCBFC);
+        BL(0x80ABB9DCu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
     }
 }

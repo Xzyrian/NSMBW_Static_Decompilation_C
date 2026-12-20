@@ -2873,7 +2873,7 @@ static void lrx_dtor(GM_CTX) {
         R(4) = D_8076F3D0;
         R(5) = 8;
         R(6) = 7;
-        BL(0x80841680u, __destroy_arr_802DCA98);
+        BL(0x80841680u, hle___destroy_arr);
     }
     { uint32_t a_ = R(28); R(30) = a_ + 0x528u; ctx->xer_ca = R(30) < a_; }
     CR0(ctx, R(30));
@@ -3097,7 +3097,7 @@ static void lrh_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 3;
-        BL(0x80841BB4u, __construct_array_802DC9A0);
+        BL(0x80841BB4u, hle___construct_array);
         R(3) = R(30) + 1288;
         BL(0x80841BBCu, hle___ct__18StandOnTopColliderFv);
     }
@@ -3637,7 +3637,7 @@ static void lrh_dtor(GM_CTX) {
             R(4) = D_80169D20;
             R(5) = 64;
             R(6) = 3;
-            BL(0x808424C8u, __destroy_arr_802DCA98);
+            BL(0x808424C8u, hle___destroy_arr);
             R(3) = R(31);
             R(4) = -1;
             BL(0x808424D4u, hle___dt__16dHeapAllocator_cFv);
@@ -3854,7 +3854,7 @@ static void lro_build(GM_CTX) {
         R(5) = D_80801F80;
         R(6) = 92;
         R(7) = 9;
-        BL(0x80842A00u, __construct_array_802DC9A0);
+        BL(0x80842A00u, hle___construct_array);
         R(3) = LRO_DATA_8858;
         gm_set_u32(R(29) + 3824, R(3));
         gm_set_u32(R(29) + 3828, R(29));
@@ -5504,7 +5504,7 @@ static void lro_dtor(GM_CTX) {
         R(4) = D_80801F80;
         R(6) = 9;
         R(3) = R(3) + 2996;
-        BL(0x8084471Cu, __destroy_arr_802DCA98);
+        BL(0x8084471Cu, hle___destroy_arr);
         R(3) = R(30) + 1176;
         R(4) = -1;
         BL(0x80844728u, hle___dt__Q23m3d8anmClr_cFv);
@@ -5732,7 +5732,7 @@ static void lrv_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 3;
-        BL(0x80844C74u, __construct_array_802DC9A0);
+        BL(0x80844C74u, hle___construct_array);
         R(3) = R(30) + 1288;
         BL(0x80844C7Cu, hle___ct__18StandOnTopColliderFv);
     }
@@ -6224,7 +6224,7 @@ static void lrv_dtor(GM_CTX) {
             R(4) = D_80169D20;
             R(5) = 64;
             R(6) = 3;
-            BL(0x808454F8u, __destroy_arr_802DCA98);
+            BL(0x808454F8u, hle___destroy_arr);
             R(3) = R(31);
             R(4) = -1;
             BL(0x80845504u, hle___dt__16dHeapAllocator_cFv);
@@ -6418,7 +6418,7 @@ static void lr_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 3;
-        BL(0x808459C4u, __construct_array_802DC9A0);
+        BL(0x808459C4u, hle___construct_array);
         R(3) = R(30) + 1288;
         BL(0x808459CCu, hle___ct__18StandOnTopColliderFv);
     }
@@ -6625,7 +6625,7 @@ static void lr_execute(GM_CTX) {
 static void lr_draw(GM_CTX) {
     I2_FN(0x80845D10u);
     R(12) = R(3) + 1384;
-    BL(0x80845D24u, __ptmf_scall_802DCBFC);
+    BL(0x80845D24u, hle___ptmf_scall);
     R(3) = 1;
 }
 
@@ -7114,7 +7114,7 @@ static void lr_dtor(GM_CTX) {
             R(4) = D_80169D20;
             R(5) = 64;
             R(6) = 3;
-            BL(0x80846498u, __destroy_arr_802DCA98);
+            BL(0x80846498u, hle___destroy_arr);
             R(3) = R(31);
             R(4) = -1;
             BL(0x808464A4u, hle___dt__16dHeapAllocator_cFv);
@@ -7309,13 +7309,13 @@ static void ls_build(GM_CTX) {
         R(5) = R(30) - 25312;
         R(6) = 64;
         R(7) = 2;
-        BL(0x8084695Cu, __construct_array_802DC9A0);
+        BL(0x8084695Cu, hle___construct_array);
         R(3) = R(29) + 1136;
         R(4) = R(31) - 25392;
         R(5) = R(30) - 25312;
         R(6) = 64;
         R(7) = 3;
-        BL(0x80846974u, __construct_array_802DC9A0);
+        BL(0x80846974u, hle___construct_array);
         NV_R(30, 0x80770000u);
         NV_R(31, 0x80770000u);
         R(3) = R(29) + 1340;
@@ -7323,13 +7323,13 @@ static void ls_build(GM_CTX) {
         R(4) = R(30) - 2784;
         R(5) = R(31) - 3184;
         R(7) = 3;
-        BL(0x80846994u, __construct_array_802DC9A0);
+        BL(0x80846994u, hle___construct_array);
         R(3) = R(29) + 1376;
         R(4) = R(30) - 2784;
         R(5) = R(31) - 3184;
         R(6) = 12;
         R(7) = 3;
-        BL(0x808469ACu, __construct_array_802DC9A0);
+        BL(0x808469ACu, hle___construct_array);
     }
     NV_R(31, gm_u32(sp + 28));
     R(3) = R(29);
@@ -7516,7 +7516,7 @@ static void ls_execute(GM_CTX) {
 static void ls_draw(GM_CTX) {
     I2_FN(0x80846CD0u);
     R(12) = R(3) + 1412;
-    BL(0x80846CE4u, __ptmf_scall_802DCBFC);
+    BL(0x80846CE4u, hle___ptmf_scall);
     R(3) = 1;
 }
 
@@ -8737,23 +8737,23 @@ static void ls_dtor(GM_CTX) {
         R(4) = R(31) - 3184;
         R(6) = 3;
         R(3) = R(3) + 1376;
-        BL(0x80848080u, __destroy_arr_802DCA98);
+        BL(0x80848080u, hle___destroy_arr);
         R(3) = R(29) + 1340;
         R(4) = R(31) - 3184;
         R(5) = 12;
         R(6) = 3;
-        BL(0x80848094u, __destroy_arr_802DCA98);
+        BL(0x80848094u, hle___destroy_arr);
         NV_R(31, 0x80170000u);
         R(3) = R(29) + 1136;
         R(4) = R(31) - 25312;
         R(5) = 64;
         R(6) = 3;
-        BL(0x808480ACu, __destroy_arr_802DCA98);
+        BL(0x808480ACu, hle___destroy_arr);
         R(3) = R(29) + 1008;
         R(4) = R(31) - 25312;
         R(5) = 64;
         R(6) = 2;
-        BL(0x808480C0u, __destroy_arr_802DCA98);
+        BL(0x808480C0u, hle___destroy_arr);
         R(3) = R(29) + 976;
         R(4) = -1;
         BL(0x808480CCu, hle___dt__16dHeapAllocator_cFv);
@@ -9092,7 +9092,7 @@ static void lss_ctor(GM_CTX) {
     R(5) = D_80169D20;
     R(6) = 64;
     R(7) = 3;
-    BL(0x808487CCu, __construct_array_802DC9A0);
+    BL(0x808487CCu, hle___construct_array);
     R(3) = R(24) + 1264;
     BL(0x808487D4u, hle___ct__18StandOnTopColliderFv);
     NV_R(26, LSS_STATE_MGR_VT_9210);
@@ -9804,7 +9804,7 @@ static void lss_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(5) = 64;
         R(6) = 3;
-        BL(0x80849340u, __destroy_arr_802DCA98);
+        BL(0x80849340u, hle___destroy_arr);
         R(3) = R(31);
         R(4) = -1;
         BL(0x8084934Cu, hle___dt__16dHeapAllocator_cFv);
@@ -10269,7 +10269,7 @@ static void li_execute(GM_CTX) {
 static void li_draw(GM_CTX) {
     I2_FN(0x80849BE0u);
     R(12) = R(3) + 1168;
-    BL(0x80849BF4u, __ptmf_scall_802DCBFC);
+    BL(0x80849BF4u, hle___ptmf_scall);
     R(3) = 1;
 }
 
@@ -10755,13 +10755,13 @@ static void lsk_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 3;
-        BL(0x8084A55Cu, __construct_array_802DC9A0);
+        BL(0x8084A55Cu, hle___construct_array);
         R(3) = R(30) + 1468;
         R(6) = 96;
         R(4) = STANDONTOPCOLLIDER___CT;
         R(5) = D_807D6860;
         R(7) = 3;
-        BL(0x8084A57Cu, __construct_array_802DC9A0);
+        BL(0x8084A57Cu, hle___construct_array);
     }
     R(3) = R(30);
 }
@@ -12115,7 +12115,7 @@ static void lsk_dtor(GM_CTX) {
         R(4) = D_807D6860;
         R(6) = 3;
         R(3) = R(3) + 1468;
-        BL(0x8084BAD0u, __destroy_arr_802DCA98);
+        BL(0x8084BAD0u, hle___destroy_arr);
         { uint32_t a_ = R(29); R(31) = a_ + 0x474u; ctx->xer_ca = R(31) < a_; }
         CR0(ctx, R(31));
         if (!CR_BIT(ctx, 2)) {
@@ -12123,7 +12123,7 @@ static void lsk_dtor(GM_CTX) {
             R(4) = D_80169D20;
             R(5) = 64;
             R(6) = 3;
-            BL(0x8084BAF0u, __destroy_arr_802DCA98);
+            BL(0x8084BAF0u, hle___destroy_arr);
             R(3) = R(31);
             R(4) = -1;
             BL(0x8084BAFCu, hle___dt__16dHeapAllocator_cFv);
@@ -12562,7 +12562,7 @@ static void lis_build(GM_CTX) {
         R(4) = STANDONTOPCOLLIDER___CT;
         R(5) = D_807D6860;
         R(7) = 4;
-        BL(0x8084C38Cu, __construct_array_802DC9A0);
+        BL(0x8084C38Cu, hle___construct_array);
         R(3) = R(30) + 1708;
         BL(0x8084C394u, hle___ct__Q23m3d5mdl_cFv);
     }
@@ -13197,7 +13197,7 @@ static void lis_4ce00(GM_CTX) {
     }
 }
 
-/* 0x8084CEB0: not read further (by use): calls fn_8013AAA0, testFlag__10daPlBase_cFi, fn_80128E60, abs_802DE514, hideFukidashiForLevel__8dGameComFiii, hideFukidashiTemporarily__8dGameComFiii ..; fields + 172, + 1156, + 1706, + 1772 */
+/* 0x8084CEB0: not read further (by use): calls fn_8013AAA0, testFlag__10daPlBase_cFi, fn_80128E60, hle_abs, hideFukidashiForLevel__8dGameComFiii, hideFukidashiTemporarily__8dGameComFiii ..; fields + 172, + 1156, + 1706, + 1772 */
 static void lis_4ceb0(GM_CTX) {
     I2_FN(0x8084CEB0u);
     gptr sp = gm_frame_sp;
@@ -13253,10 +13253,10 @@ static void lis_4ceb0(GM_CTX) {
                             if (CMPS(R(3), 0) != 0) {
                                 NV_R(29, (int16_t)ld16(base, (R(23) + 9504)));
                                 R(3) = (int16_t)R(28);
-                                BL(0x8084CFA4u, abs_802DE514);
+                                BL(0x8084CFA4u, hle_abs);
                                 NV_R(23, R(3));
                                 R(3) = R(29);
-                                BL(0x8084CFB0u, abs_802DE514);
+                                BL(0x8084CFB0u, hle_abs);
                                 if (CMPS(R(3), R(23)) >= 0) {
                                     NV_R(28, R(29));
                                 }
@@ -13907,7 +13907,7 @@ static void lis_dtor(GM_CTX) {
         R(4) = D_807D6860;
         R(5) = 96;
         R(6) = 4;
-        BL(0x8084DA08u, __destroy_arr_802DCA98);
+        BL(0x8084DA08u, hle___destroy_arr);
         R(3) = R(30) + 1076;
         R(4) = -1;
         BL(0x8084DA14u, hle___dt__Q23m3d5mdl_cFv);
@@ -14155,7 +14155,7 @@ static void liss_build(GM_CTX) {
         R(4) = STANDONTOPCOLLIDER___CT;
         R(5) = D_807D6860;
         R(7) = 4;
-        BL(0x8084DFACu, __construct_array_802DC9A0);
+        BL(0x8084DFACu, hle___construct_array);
         R(3) = R(30) + 1708;
         BL(0x8084DFB4u, hle___ct__Q23m3d5mdl_cFv);
         R(3) = LISS_VTABLE;
@@ -14503,7 +14503,7 @@ static void liss_dtor(GM_CTX) {
         R(4) = D_807D6860;
         R(5) = 96;
         R(6) = 4;
-        BL(0x8084E5DCu, __destroy_arr_802DCA98);
+        BL(0x8084E5DCu, hle___destroy_arr);
         R(3) = R(30) + 1076;
         R(4) = -1;
         BL(0x8084E5E8u, hle___dt__Q23m3d5mdl_cFv);

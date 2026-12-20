@@ -398,7 +398,7 @@ static void pb_setCreateAction(GM_CTX, uint32_t action) {
     I2_FN(0x8004DB00u);
     R(0) = (uint32_t)((int32_t)action * 12);
     R(4) = CREATE_ACTION_PROC; R(12) = R(4) + R(0);
-    BL(0x8004DB20u, __ptmf_scall_802DCBFC);
+    BL(0x8004DB20u, hle___ptmf_scall);
 }
 
 /* ================================================================== sLib::calcTimer<T> (this file's copies) */

@@ -7144,7 +7144,7 @@ static void proc_0e060(GM_CTX) {
     BL(0x8000E3B0u, GXBegin_801C5570);
     LFS(0, F_8042B10C);
     FS(1, F(27) * F(0));
-    BL(0x8000E3BCu, __cvt_fp2unsigned_802DCC4C);
+    BL(0x8000E3BCu, hle___cvt_fp2unsigned);
     NV_R(26, 0xCC010000u);
     LFS(0, sp + 144);
     STFS(GX_FIFO, 0);
@@ -7222,7 +7222,7 @@ static void proc_0e060(GM_CTX) {
         STFS(sp + 124, 3);
         STFS(sp + 112, 2);
         STFS(sp + 116, 0);
-        BL(0x8000E4F0u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8000E4F0u, hle___cvt_fp2unsigned);
         LFS(0, sp + 112);
         NV_R(30, R(29));
         STFS(R(26) + -32768, 0);
@@ -7325,7 +7325,7 @@ static void proc_0e060(GM_CTX) {
             STFS(sp + 92, 3);
             STFS(sp + 80, 2);
             STFS(sp + 84, 0);
-            BL(0x8000E680u, __cvt_fp2unsigned_802DCC4C);
+            BL(0x8000E680u, hle___cvt_fp2unsigned);
             LFS(0, sp + 80);
             NV_R(19, R(19) + 1);
             STFS(R(31) + -32768, 0);
@@ -8346,7 +8346,7 @@ static void proc_0f900(GM_CTX) {
     FS(1, F(1) + F(0));
     BL(0x8000F93Cu, sqrt__Q23EGG7Math_f_Ff_802BE470);
 }
-/* 0x8000F950 (by use) - 580 bytes; calls hle_fn_800E2F10, fn_8000F900, __cvt_fp2unsigned_802DCC4C */
+/* 0x8000F950 (by use) - 580 bytes; calls hle_fn_800E2F10, fn_8000F900, hle___cvt_fp2unsigned */
 static void proc_0f950(GM_CTX) {
     I2_FN(0x8000F950u); gptr sp = gm_frame_sp;
     int skip_8000faf8 = 0;
@@ -8407,7 +8407,7 @@ static void proc_0f950(GM_CTX) {
                         STFS(R(26) + 0, 0);
                         LFS(0, R(29) + 4);
                         STFS(R(26) + 4, 0);
-                        BL(0x8000FA74u, __cvt_fp2unsigned_802DCC4C);
+                        BL(0x8000FA74u, hle___cvt_fp2unsigned);
                         NV_R(29, R(29) + 8);
                         gm_set_u16(R(26) + 8, R(3));
                         NV_R(26, R(26) + 12);
@@ -8424,7 +8424,7 @@ static void proc_0f950(GM_CTX) {
                 NV_R(27, R(23) + 3200);
                 LFS(0, R(29) + 4);
                 STFS(R(26) + 4, 0);
-                BL(0x8000FAA8u, __cvt_fp2unsigned_802DCC4C);
+                BL(0x8000FAA8u, hle___cvt_fp2unsigned);
                 gm_set_u16(R(26) + 8, R(3));
                 NV_R(29, R(29) + 8);
                 NV_R(26, R(26) + 12);
@@ -8439,7 +8439,7 @@ static void proc_0f950(GM_CTX) {
                     FS(0, F(25) * F(0));
                     FS(0, F(0) + F(28));
                     FS(1, F(0) * F(27));
-                    BL(0x8000FAE0u, __cvt_fp2unsigned_802DCC4C);
+                    BL(0x8000FAE0u, hle___cvt_fp2unsigned);
                     NV_R(29, R(29) + 8);
                     gm_set_u16(R(26) + 8, R(3));
                     NV_R(27, R(27) + 4);
@@ -8464,7 +8464,7 @@ static void proc_0f950(GM_CTX) {
             FS(1, F(28) * F(0));
             LFS(0, R(29) + 4);
             STFS(R(26) + 4, 0);
-            BL(0x8000FB34u, __cvt_fp2unsigned_802DCC4C);
+            BL(0x8000FB34u, hle___cvt_fp2unsigned);
             gm_set_u16(R(26) + 8, R(3));
             R(3) = R(26) + 12;
             R(11) = (sp + 48);
@@ -12614,13 +12614,13 @@ static void csg_129a0(GM_CTX) {
 }
 
 /* ================================================================== dStateBase_c pieces (by use) */
-/* 0x800141E0 (by use) - 28 bytes; calls __destroy_arr_802DCA98 */
+/* 0x800141E0 (by use) - 28 bytes; calls hle___destroy_arr */
 static void stb_141e0(GM_CTX) {
     R(3) = D_802FE4A8;
     R(5) = 36;
     R(4) = FN_80014200;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 /* 0x80014200 (by use) - 64 bytes; calls __dl__FPv_802B9280 */
 static void stb_14200(GM_CTX) {

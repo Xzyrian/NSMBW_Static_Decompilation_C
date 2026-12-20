@@ -93,7 +93,7 @@ static void ma_ctor(GM_CTX) {
     R(4) = R(4) - 10512;
     R(5) = R(5) - 30464;
     R(7) = 1;
-    BL(0x808DE6BCu, __construct_array_802DC9A0);
+    BL(0x808DE6BCu, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -109,7 +109,7 @@ static void ma_dtor(GM_CTX) {
         R(4) = R(4) - 30464;
         R(6) = 1;
         R(3) = R(3) + 488;
-        BL(0x808DE71Cu, __destroy_arr_802DCA98);
+        BL(0x808DE71Cu, hle___destroy_arr);
         R(3) = R(30) + 424;
         R(4) = -1;
         BL(0x808DE728u, hle___dt__Q23m3d5mdl_cFv);
@@ -181,7 +181,7 @@ static void ma_execute(GM_CTX) {
     R(3) = R(30);
     R(0) = ((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x808DE860u, __ptmf_scall_802DCBFC);
+    BL(0x808DE860u, hle___ptmf_scall);
     R(3) = R(30);
     R(4) = R(30) + 424;
     BL(0x808DE870u, hle_fn_2_1711D0);
@@ -331,14 +331,14 @@ static void mp_subMapCount(GM_CTX) {
     R(6) = gm_u8(WM_WORLD_NO);
     R(6) = R(6) + 1;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x808DEAD8u, snprintf_802E16E8);
+    BL(0x808DEAD8u, hle_snprintf);
     R(6) = gm_u8(R(31) - 23987);
     R(3) = sp + 16;
     R(5) = R(30) + 18180;
     R(4) = 16;
     R(6) = R(6) + 1;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x808DEAF4u, snprintf_802E16E8);
+    BL(0x808DEAF4u, hle_snprintf);
     R(3) = 0x80430000u;
     R(5) = 0x80980000u;
     R(3) = gm_u32(R(3) - 24520);
@@ -406,7 +406,7 @@ static void mp_ctor(GM_CTX) {
     R(4) = R(4) - 4992;
     R(5) = R(5) - 7504;
     R(7) = 4;
-    BL(0x808DEC1Cu, __construct_array_802DC9A0);
+    BL(0x808DEC1Cu, hle___construct_array);
     R(4) = 0x808E0000u;
     R(5) = 0x800F0000u;
     R(6) = 0x10000u;
@@ -415,7 +415,7 @@ static void mp_ctor(GM_CTX) {
     R(5) = R(5) + 13568;
     R(6) = R(6) + 25880;
     R(7) = 4;
-    BL(0x808DEC40u, __construct_array_802DC9A0);
+    BL(0x808DEC40u, hle___construct_array);
     R(3) = R(31) + 0x60000u;
     R(4) = 0x808E0000u;
     R(5) = 0x808E0000u;
@@ -424,7 +424,7 @@ static void mp_ctor(GM_CTX) {
     R(7) = 4;
     R(5) = R(5) - 4288;
     R(3) = R(3) - 14348;
-    BL(0x808DEC64u, __construct_array_802DC9A0);
+    BL(0x808DEC64u, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -474,7 +474,7 @@ static void mp_mapModel_ctor(GM_CTX) {
     gm_set_u32(R(29) + 196, R(30));
     R(6) = 72;
     R(7) = 16;
-    BL(0x808DED48u, __construct_array_802DC9A0);
+    BL(0x808DED48u, hle___construct_array);
     R(4) = 0x80980000u;
     R(3) = R(29);
     R(4) = R(4) + 18880;
@@ -553,7 +553,7 @@ static void mp_connect_ctor(GM_CTX) {
     gm_set_u32(R(3) + 0, R(6));
     R(6) = 84;
     R(3) = R(3) + 4;
-    BL(0x808DEED0u, __construct_array_802DC9A0);
+    BL(0x808DEED0u, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -589,7 +589,7 @@ static void mp_connect_dtor(GM_CTX) {
         R(4) = R(4) - 4352;
         R(6) = 192;
         R(3) = R(3) + 4;
-        BL(0x808DEF7Cu, __destroy_arr_802DCA98);
+        BL(0x808DEF7Cu, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x808DEF8Cu, hle___dl__FPv);
@@ -614,20 +614,20 @@ static void mp_dtor(GM_CTX) {
         R(5) = 16136;
         R(6) = 4;
         R(3) = R(3) - 14348;
-        BL(0x808DEFFCu, __destroy_arr_802DCA98);
+        BL(0x808DEFFCu, hle___destroy_arr);
         R(4) = 0x800F0000u;
         R(5) = 0x10000u;
         R(3) = R(30) + 13204;
         R(6) = 4;
         R(4) = R(4) + 13568;
         R(5) = R(5) + 25880;
-        BL(0x808DF018u, __destroy_arr_802DCA98);
+        BL(0x808DF018u, hle___destroy_arr);
         R(4) = 0x800F0000u;
         R(3) = R(30) + 416;
         R(4) = R(4) - 7504;
         R(5) = 3064;
         R(6) = 4;
-        BL(0x808DF030u, __destroy_arr_802DCA98);
+        BL(0x808DF030u, hle___destroy_arr);
         R(3) = R(30) + 388;
         R(4) = -1;
         BL(0x808DF03Cu, hle___dt__16dHeapAllocator_cFv);
@@ -722,7 +722,7 @@ static void mp_create(GM_CTX) {
         R(3) = sp + 40;
         R(4) = 0;
         R(5) = 24576;
-        BL(0x808DF1B4u, memset_800046B4);
+        BL(0x808DF1B4u, hle_memset);
         NV_R(23, 0);
         NV_R(22, 0);
         for (;;) {
@@ -859,7 +859,7 @@ static void mp_execute(GM_CTX) {
     R(0) = gm_u32(R(3) + MP_MODE);
     R(0) = ((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x808DF3DCu, __ptmf_scall_802DCBFC);
+    BL(0x808DF3DCu, hle___ptmf_scall);
     R(0) = gm_u32(R(31) + MP_CUR_IDX);
     R(0) = ((int32_t)R(0) * 3064);
     R(3) = R(31) + R(0);
@@ -2034,7 +2034,7 @@ static void nl_add(GM_CTX) {
     R(0) = gm_u32(R(3) + 160);
     R(0) = ((int32_t)R(0) * 10);
     R(3) = R(3) + R(0);
-    BL(0x808E0518u, strncpy_802E19F8);
+    BL(0x808E0518u, hle_strncpy);
     R(3) = gm_u32(R(31) + 160);
     R(0) = R(3) + 1;
     gm_set_u32(R(31) + 160, R(0));
@@ -3816,7 +3816,7 @@ static void mp_createStart(GM_CTX) {
         R(3) = 0;
     }
     R(3) = R(3) + 3;
-    BL(0x808E1E98u, atoi_802E2108);
+    BL(0x808E1E98u, hle_atoi);
     R(4) = 0x80430000u;
     R(3) = rotl32(R(3), 16) & 0xFFFF0000u;
     R(0) = gm_u32(D_8042CF84);
@@ -4028,7 +4028,7 @@ static void mp_createDecoration(GM_CTX) {
                 R(0) = 0;
             }
             R(3) = R(0) + R(28);
-            BL(0x808E21ECu, atoi_802E2108);
+            BL(0x808E21ECu, hle_atoi);
             NV_R(31, R(3));
         }
         if (CMPS(R(29), 1) == 0) {
@@ -5392,7 +5392,7 @@ static void mp_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */

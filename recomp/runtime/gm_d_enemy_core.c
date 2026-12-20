@@ -1581,7 +1581,7 @@ static void boss_983c0(GM_CTX) {
     gm_set_u32(R(30) + 104, R(31));
     STFS(R(30) + 108, 1);
     STFS(R(30) + 112, 0);
-    BL(0x80098458, __construct_array_802DC9A0);
+    BL(0x80098458, hle___construct_array);
     R(3) = R(30);
     R(4) = 0;
     R(5) = 4;
@@ -1613,7 +1613,7 @@ static void boss_984b0(GM_CTX) {
         R(4) = FN_80046490;
         R(6) = 6;
         R(3) = R(3) + 116;
-        BL(0x800984F0, __destroy_arr_802DCA98);
+        BL(0x800984F0, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x800984FC, hle___dt__15NMSndObjectBaseFv);
@@ -1643,7 +1643,7 @@ static void boss_98530(GM_CTX) {
             R(4) = FN_80046490;
             R(6) = 6;
             R(3) = R(3) + 116;
-            BL(0x80098574, __destroy_arr_802DCA98);
+            BL(0x80098574, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80098580, hle___dt__15NMSndObjectBaseFv);
@@ -1677,7 +1677,7 @@ static void boss_985b0(GM_CTX) {
                 R(4) = FN_80046490;
                 R(5) = 8;
                 R(6) = 6;
-                BL(0x80098600, __destroy_arr_802DCA98);
+                BL(0x80098600, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = 0;
                 BL(0x8009860C, hle___dt__15NMSndObjectBaseFv);
@@ -7539,7 +7539,7 @@ static void state_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = DICEINFO_DT;
     R(6) = 1;
-    BL(0x800A8134, __destroy_arr_802DCA98);
+    BL(0x800A8134, hle___destroy_arr);
     R(3) = R(31);
 }
 

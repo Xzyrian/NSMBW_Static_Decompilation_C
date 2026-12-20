@@ -33,5 +33,5 @@ static inline void wmu_sinit(ppc_context *ctx, uint8_t *base, gptr sp, gptr obj,
 /* the destroy function: __destroy_arr(obj, the element's destructor, 36, 1) as a tail call */
 static inline void wmu_destroy(ppc_context *ctx, uint8_t *base, gptr obj) {
     R(3) = obj; R(4) = WMU_ELEM_DTOR; R(5) = WMU_SIZE; R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }

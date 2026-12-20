@@ -887,7 +887,7 @@ static void bg_77020(GM_CTX) {
 }
 
 /* 0x80077060: not read further: dBg_c (its fields past 0x90000, by use); calls dBase_c::dBase_c,
- * __construct_array_802DC9A0, hle_fn_80087380, fn_80079B60, fn_800784D0; uses fn_80077390 (a function
+ * hle___construct_array, hle_fn_80087380, fn_80079B60, fn_800784D0; uses fn_80077390 (a function
  * pointer), fn_800773A0 (a function pointer), dBg_c::m_bg_p */
 static void bg_77060(GM_CTX) {
     I2_FN(0x80077060u);
@@ -901,7 +901,7 @@ static void bg_77060(GM_CTX) {
     R(5) = FN_800773A0;
     R(7) = 2;
     R(3) = R(3) + 172;
-    BL(0x800770ACu, __construct_array_802DC9A0);
+    BL(0x800770ACu, hle___construct_array);
     R(3) = R(30) + 0x90000u;
     LFS(0, F_0_BD10);
     NV_R(31, 0);
@@ -1102,7 +1102,7 @@ static void bg_773a0(GM_CTX) {
 }
 
 /* 0x800773E0: not read further: dBg_c (its fields past 0x90000, by use); calls fn_80087410,
- * __destroy_arr_802DCA98, dBase_c::~dBase_c, _Z17FreeFromGameHeap1Pv; uses dBg_c::m_bg_p,
+ * hle___destroy_arr, dBase_c::~dBase_c, _Z17FreeFromGameHeap1Pv; uses dBg_c::m_bg_p,
  * fn_800773A0 (a function pointer) */
 static void bg_773e0(GM_CTX) {
     I2_FN(0x800773E0u);
@@ -1121,7 +1121,7 @@ static void bg_773e0(GM_CTX) {
         R(5) = 28;
         R(6) = 2;
         R(3) = R(3) + 172;
-        BL(0x80077438u, __destroy_arr_802DCA98);
+        BL(0x80077438u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80077444u, hle___dt__7dBase_cFv);
@@ -1333,7 +1333,7 @@ static void bg_77980(GM_CTX) {
     }
 }
 
-/* 0x80077A00: not read further: calls __nwa, GetTilesetName, sprintf_802E17DC,
+/* 0x80077A00: not read further: calls __nwa, GetTilesetName, hle_sprintf,
  * _Z19RetrieveFileFromArcPvPcS0_, fn_80077490; uses dScStage_c::m_instance, BGDatClass, DVDClass */
 static void bg_77a00(GM_CTX) {
     I2_FN(0x80077A00u);
@@ -1362,12 +1362,12 @@ static void bg_77a00(GM_CTX) {
             R(3) = R(1) + 72;
             R(4) = D_8030F3EC;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x80077A74u, sprintf_802E17DC);
+            BL(0x80077A74u, hle_sprintf);
             R(5) = R(29);
             R(3) = R(1) + 8;
             R(4) = D_80427950;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x80077A88u, sprintf_802E17DC);
+            BL(0x80077A88u, hle_sprintf);
             R(3) = gm_u32(DVDCLASS);
             R(4) = R(1) + 8;
             R(5) = R(1) + 72;
@@ -4774,7 +4774,7 @@ static void bg_7a6c0(GM_CTX) {
 }
 
 /* 0x8007AB70: not read further: dBg_c (its fields past 0x90000, by use); calls fn_8005FD20,
- * fn_8007CA90, fn_8007CD70, __ptmf_scall_802DCBFC; uses dBg_c::m_bg_p */
+ * fn_8007CA90, fn_8007CD70, hle___ptmf_scall; uses dBg_c::m_bg_p */
 static void bg_7ab70(GM_CTX) {
     I2_FN(0x8007AB70u);
     NV_R(30, R(4));
@@ -4810,7 +4810,7 @@ static void bg_7ab70(GM_CTX) {
         R(5) = R(30);
         R(12) = R(12) + 124;
         R(4) = R(4) + 2572;
-        BL(0x8007AC14u, __ptmf_scall_802DCBFC);
+        BL(0x8007AC14u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
     }
 }
@@ -8305,7 +8305,7 @@ static void bg_7e3d0(GM_CTX) {
     BL(0x8007E414u, hle_fn_8016A9B0);
 }
 
-/* 0x8007E430: not read further: calls fn_8007E860, __nwa, __construct_new_array_802DC7E0,
+/* 0x8007E430: not read further: calls fn_8007E860, __nwa, hle___construct_new_array,
  * fn_8007EA30 */
 static void bg_7e430(GM_CTX) {
     I2_FN(0x8007E430u);
@@ -8323,7 +8323,7 @@ static void bg_7e430(GM_CTX) {
         R(4) = 0;
         R(5) = 0;
         R(6) = 12;
-        BL(0x8007E484u, __construct_new_array_802DC7E0);
+        BL(0x8007E484u, hle___construct_new_array);
         gm_set_u32(R(29) + 56, R(3));
         NV_R(30, 0);
         NV_R(31, 0);
@@ -8567,7 +8567,7 @@ static void bg_7e7f0(GM_CTX) {
 }
 
 /* 0x8007E860: not read further: dBg_c (its fields past 0x90000, by use); calls
- * __cvt_fp2unsigned_802DCC4C, fn_80077980, fn_80077610, fn_8007E7F0; uses dBg_c::m_bg_p,
+ * hle___cvt_fp2unsigned, fn_80077980, fn_80077610, fn_8007E7F0; uses dBg_c::m_bg_p,
  * BgActorDefs */
 static void bg_7e860(GM_CTX) {
     I2_FN(0x8007E860u);
@@ -8578,14 +8578,14 @@ static void bg_7e860(GM_CTX) {
     NV_R(17, R(28) + 0x90000u);
     LFS(1, R(17) - 412);
     FS(1, F(1) * F(0));
-    BL(0x8007E894u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x8007E894u, hle___cvt_fp2unsigned);
     LFS(1, R(17) - 404);
     NV_R(18, R(17));
     LFS(0, F_0_0625_BE54);
     NV_R(29, R(3));
     ctx->f[1].u = ctx->f[1].u ^ 0x8000000000000000ull;
     FS(1, F(1) * F(0));
-    BL(0x8007E8B0u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x8007E8B0u, hle___cvt_fp2unsigned);
     LFS(0, R(17) - 412);
     NV_R(30, R(3));
     LFS(1, R(17) - 408);
@@ -9484,7 +9484,7 @@ static void bg_7f6e0(GM_CTX) {
     R(5) = 32;
     R(4) = FN_8007F700;
     R(6) = 2;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x8007F700: not read further: calls __dl */
@@ -9504,7 +9504,7 @@ static void bg_7f740(GM_CTX) {
     R(5) = 32;
     R(4) = FN_8007F700;
     R(6) = 28;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x8007F760: not read further: uses fn_8007F700 (a function pointer) */
@@ -9513,7 +9513,7 @@ static void bg_7f760(GM_CTX) {
     R(5) = 32;
     R(4) = FN_8007F700;
     R(6) = 19;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x8007F780: not read further: uses fn_8007F700 (a function pointer) */
@@ -9522,10 +9522,10 @@ static void bg_7f780(GM_CTX) {
     R(5) = 32;
     R(4) = FN_8007F700;
     R(6) = 13;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
-/* 0x8007F7A0: dBg_ctr_c::dBg_ctr_c; not read further: calls __construct_array_802DC9A0,
+/* 0x8007F7A0: dBg_ctr_c::dBg_ctr_c; not read further: calls hle___construct_array,
  * fn_8007F8A0; uses fn_8007F800 (a function pointer), fn_80006DF0 (a function pointer) */
 static void ctr_ct(GM_CTX) {
     I2_FN(0x8007F7A0u);
@@ -9535,7 +9535,7 @@ static void ctr_ct(GM_CTX) {
     NV_R(31, R(3));
     R(7) = 4;
     R(3) = R(3) + 96;
-    BL(0x8007F7D4u, __construct_array_802DC9A0);
+    BL(0x8007F7D4u, hle___construct_array);
     R(3) = R(31);
     BL(0x8007F7DCu, hle_fn_8007F8A0);
     R(3) = R(31);
@@ -9547,7 +9547,7 @@ static void bg_7f800(GM_CTX) {
 }
 
 /* 0x8007F810: dBg_ctr_c::~dBg_ctr_c; not read further: calls dBg_ctr_c::release,
- * __destroy_arr_802DCA98, __dl; uses fn_80006DF0 (a function pointer) */
+ * hle___destroy_arr, __dl; uses fn_80006DF0 (a function pointer) */
 static void ctr_dt(GM_CTX) {
     I2_FN(0x8007F810u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9559,7 +9559,7 @@ static void ctr_dt(GM_CTX) {
         R(4) = FN_80006DF0;
         R(5) = 8;
         R(6) = 4;
-        BL(0x8007F850u, __destroy_arr_802DCA98);
+        BL(0x8007F850u, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x8007F860u, hle___dl__FPv);
@@ -11437,7 +11437,7 @@ static void GetTilesetName(GM_CTX) {
     R(3) = R(3) + 228;
 }
 
-/* 0x80081410: not read further: calls strncpy_802E19F8; uses dCd_c::m_instance */
+/* 0x80081410: not read further: calls hle_strncpy; uses dCd_c::m_instance */
 static void bg_81410(GM_CTX) {
     I2_FN(0x80081410u);
     NV_R(30, R(3) + 228);
@@ -11464,7 +11464,7 @@ static void bg_81410(GM_CTX) {
                 R(4) = gm_u32(R(29) + 0);
                 R(3) = R(28);
                 R(5) = 32;
-                BL(0x80081490u, strncpy_802E19F8);
+                BL(0x80081490u, hle_strncpy);
                 NV_R(26, R(26) + 1);
                 NV_R(28, R(28) + 32);
                 cr_cmp_s(ctx, 0, (int32_t)R(26), 4);
@@ -11485,7 +11485,7 @@ static void bg_81410(GM_CTX) {
     }
 }
 
-/* 0x800814D0: not read further: calls sprintf_802E17DC, RetrieveFileFromArcAlt, GetTilesetName,
+/* 0x800814D0: not read further: calls hle_sprintf, RetrieveFileFromArcAlt, GetTilesetName,
  * _Z19RetrieveFileFromArcPvPcS0_; uses dScStage_c::mCdArcName, DVDClass */
 static void bg_814d0(GM_CTX) {
     I2_FN(0x800814D0u);
@@ -11510,7 +11510,7 @@ static void bg_814d0(GM_CTX) {
         R(4) = D_8030FD68;
         R(5) = R(25) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80081538u, sprintf_802E17DC);
+        BL(0x80081538u, hle_sprintf);
         R(4) = gm_u32(D_80429DF4);
         R(3) = R(26) + 4;
         R(5) = R(1) + 8;
@@ -11520,7 +11520,7 @@ static void bg_814d0(GM_CTX) {
         R(4) = D_8030FD68_1C;
         R(5) = R(25) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80081560u, sprintf_802E17DC);
+        BL(0x80081560u, hle_sprintf);
         R(4) = gm_u32(D_80429DF4);
         R(3) = R(26) + 4;
         R(5) = R(1) + 8;
@@ -11530,7 +11530,7 @@ static void bg_814d0(GM_CTX) {
         R(4) = D_8030FD68_38;
         R(5) = R(25) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80081588u, sprintf_802E17DC);
+        BL(0x80081588u, hle_sprintf);
         R(4) = gm_u32(D_80429DF4);
         R(3) = R(26) + 4;
         R(5) = R(1) + 8;
@@ -11555,7 +11555,7 @@ static void bg_814d0(GM_CTX) {
                 R(3) = R(1) + 8;
                 R(4) = D_8030FD68_54;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x800815F0u, sprintf_802E17DC);
+                BL(0x800815F0u, hle_sprintf);
                 R(3) = R(23);
                 R(4) = R(25);
                 R(5) = R(24);
@@ -11573,7 +11573,7 @@ static void bg_814d0(GM_CTX) {
                 R(3) = R(1) + 8;
                 R(4) = D_8030FD68_68;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x80081638u, sprintf_802E17DC);
+                BL(0x80081638u, hle_sprintf);
                 R(3) = R(23);
                 R(4) = R(25);
                 R(5) = R(24);
@@ -12512,7 +12512,7 @@ static void bg_826e0(GM_CTX) {
 }
 
 /* 0x80082740: not read further: dBg_c (its fields past 0x90000, by use); calls
- * __cvt_fp2unsigned_802DCC4C, fn_800826E0, GXSetCurrentMtx_801C9A60, fn_8010A9B0,
+ * hle___cvt_fp2unsigned, fn_800826E0, GXSetCurrentMtx_801C9A60, fn_8010A9B0,
  * GXSetAlphaUpdate_801C8E40, GXSetColorUpdate_801C8E10, fn_80082BE0, fn_80082ED0 ...; uses
  * dBg_c::m_bg_p, dBgParameter_c::ms_Instance_p, dQuake_c::m_instance, dScStage_c::m_loopType */
 static void bg_82740(GM_CTX) {
@@ -12538,13 +12538,13 @@ static void bg_82740(GM_CTX) {
     LFS(0, F_0_999);
     FS(1, F(1) / F(28));
     FS(1, F(0) + F(1));
-    BL(0x800827CCu, __cvt_fp2unsigned_802DCC4C);
+    BL(0x800827CCu, hle___cvt_fp2unsigned);
     LFS(1, F_16_BEB0);
     NV_R(28, R(3) + 2);
     LFS(0, F_0_999);
     FS(1, F(1) / F(28));
     FS(1, F(0) + F(1));
-    BL(0x800827E4u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x800827E4u, hle___cvt_fp2unsigned);
     R(0) = gm_u16(R(25) + 48);
     NV_R(27, R(3) + 2);
     if (CMPU(R(28), R(0)) > 0) NV_R(28, R(0));

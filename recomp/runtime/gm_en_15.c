@@ -5700,13 +5700,13 @@ static void rr_build(GM_CTX) {
         R(5) = D_809A2F20;
         R(6) = 8;
         R(7) = 4;
-        BL(0x80A927ECu, __construct_array_802DC9A0);
+        BL(0x80A927ECu, hle___construct_array);
         R(3) = R(28) + 1704;
         R(4) = D_809D2910;
         R(5) = D_809A2F20;
         R(6) = 8;
         R(7) = 4;
-        BL(0x80A92804u, __construct_array_802DC9A0);
+        BL(0x80A92804u, hle___construct_array);
         NV_R(30, R(28) + 1752);
         R(3) = R(30);
         BL(0x80A92810u, hle___ct__Q23EGG6EffectFv);
@@ -6483,12 +6483,12 @@ static void rr_dtor(GM_CTX) {
         R(4) = D_809A2F20;
         R(5) = 8;
         R(6) = 4;
-        BL(0x80A93520u, __destroy_arr_802DCA98);
+        BL(0x80A93520u, hle___destroy_arr);
         R(3) = R(29) + 1672;
         R(4) = D_809A2F20;
         R(5) = 8;
         R(6) = 4;
-        BL(0x80A93534u, __destroy_arr_802DCA98);
+        BL(0x80A93534u, hle___destroy_arr);
         R(3) = R(29) + 1628;
         R(4) = -1;
         BL(0x80A93540u, hle___dt__Q23m3d8anmClr_cFv);
@@ -7920,7 +7920,7 @@ static void rmc_build(GM_CTX) {
         R(5) = D_809A8AD0;
         R(6) = 296;
         R(7) = 2;
-        BL(0x80A94F10u, __construct_array_802DC9A0);
+        BL(0x80A94F10u, hle___construct_array);
     }
     R(3) = R(27);
     R(11) = sp + 32;
@@ -9699,7 +9699,7 @@ static void rmc_executeState_Control(GM_CTX) {
     }
     R(0) = (uint32_t)gm_s16(R(30) + 1956);
     R(3) = R(0) - R(31);
-    BL(0x80A96B94u, abs_802DE514);
+    BL(0x80A96B94u, hle_abs);
     R(0) = gm_u32(R(30) + 2904);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
@@ -10164,7 +10164,7 @@ static void rmc_dtor(GM_CTX) {
         R(4) = D_809A8AD0;
         R(6) = 2;
         R(3) = R(3) + 2300;
-        BL(0x80A97350u, __destroy_arr_802DCA98);
+        BL(0x80A97350u, hle___destroy_arr);
         { uint32_t a_ = R(29); R(3) = a_ + 0x8C4u; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -12204,7 +12204,7 @@ static void rg_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A9992Cu, __destroy_arr_802DCA98);
+    BL(0x80A9992Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 

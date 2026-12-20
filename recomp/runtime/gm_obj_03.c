@@ -393,7 +393,7 @@ static void cg_build(GM_CTX) {
         R(4) = DBG_CTR_C___CT;
         R(5) = DBG_CTR_C___DT;
         R(7) = 6;
-        BL(0x807D5CDCu, __construct_array_802DC9A0);
+        BL(0x807D5CDCu, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -512,7 +512,7 @@ static void cg_dtor(GM_CTX) {
         R(4) = DBG_CTR_C___DT;
         R(6) = 6;
         R(3) = R(3) + 1048;
-        BL(0x807D5F0Cu, __destroy_arr_802DCA98);
+        BL(0x807D5F0Cu, hle___destroy_arr);
         R(3) = R(30) + 1036;
         R(4) = -1;
         BL(0x807D5F18u, hle_fn_8016A340);
@@ -755,7 +755,7 @@ static void cg_d6310(GM_CTX) {
     R(5) = 16;
     R(4) = FN_CG_D6330;
     R(6) = 3;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807D6330: not read further (by use): calls __dl__FPv */
@@ -777,7 +777,7 @@ static void cg_d6370(GM_CTX) {
     R(5) = 16;
     R(4) = FN_CG_D6330;
     R(6) = 4;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807D6390: not read further (by use): calls __destroy_arr */
@@ -786,7 +786,7 @@ static void cg_d6390(GM_CTX) {
     R(5) = 16;
     R(4) = FN_CG_D6330;
     R(6) = 3;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807D63B0: not read further (by use): calls __destroy_arr */
@@ -795,7 +795,7 @@ static void cg_d63b0(GM_CTX) {
     R(5) = 16;
     R(4) = FN_CG_D6330;
     R(6) = 3;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807D63D0: not read further (by use): calls __destroy_arr */
@@ -804,7 +804,7 @@ static void cg_d63d0(GM_CTX) {
     R(5) = 16;
     R(4) = FN_CG_D6330;
     R(6) = 6;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807D63F0: the profile's build (CANNON_PIPE): new daCannonPipe_c, its constructor inlined (the vtable 0x80955F40) */
@@ -879,13 +879,13 @@ static void cp_build(GM_CTX) {
         R(5) = DBG_CTR_C___DT;
         R(6) = 228;
         R(7) = 2;
-        BL(0x807D6544u, __construct_array_802DC9A0);
+        BL(0x807D6544u, hle___construct_array);
         R(3) = R(24) + 1692;
         R(6) = 96;
         R(4) = STANDONTOPCOLLIDER___CT;
         R(5) = FN_CP_D6860;
         R(7) = 2;
-        BL(0x807D6564u, __construct_array_802DC9A0);
+        BL(0x807D6564u, hle___construct_array);
         gm_set_u8(R(24) + 1892, (uint8_t)R(25));
     }
     R(11) = sp + 48;
@@ -2110,12 +2110,12 @@ static void cp_dtor(GM_CTX) {
     R(4) = FN_CP_D6860;
     R(6) = 2;
     R(3) = R(3) + 1692;
-    BL(0x807D7A10u, __destroy_arr_802DCA98);
+    BL(0x807D7A10u, hle___destroy_arr);
     R(3) = R(29) + 1236;
     R(4) = DBG_CTR_C___DT;
     R(5) = 228;
     R(6) = 2;
-    BL(0x807D7A28u, __destroy_arr_802DCA98);
+    BL(0x807D7A28u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0x454u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -3568,7 +3568,7 @@ static void cbk_ctor(GM_CTX) {
     R(4) = D_807C95E0;
     R(5) = D_807C4890;
     R(7) = 3;
-    BL(0x807D966Cu, __construct_array_802DC9A0);
+    BL(0x807D966Cu, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -3583,7 +3583,7 @@ static void cbk_dtor(GM_CTX) {
         R(4) = D_807C4890;
         R(6) = 3;
         R(3) = R(3) + 1524;
-        BL(0x807D96CCu, __destroy_arr_802DCA98);
+        BL(0x807D96CCu, hle___destroy_arr);
         R(3) = R(30) + 1348;
         R(4) = -1;
         BL(0x807D96D8u, hle___dt__Q23m3d5mdl_cFv);
@@ -6747,7 +6747,7 @@ static void kd1_dc9a0(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807DCA80: not read further (by use): no calls */
@@ -9251,7 +9251,7 @@ static void lb_sinit(GM_CTX) {
     R(4) = FN_LB_E0220;
     R(5) = FN_LB_STATEIF7C80_DTOR;
     R(7) = 6;
-    BL(0x807DFC1Cu, __construct_array_802DC9A0);
+    BL(0x807DFC1Cu, hle___construct_array);
     R(5) = R(26) + 40;
     R(4) = FN_LB_E02D0;
     R(3) = 0;
@@ -9660,7 +9660,7 @@ static void lb_e02d0(GM_CTX) {
     R(5) = 40;
     R(4) = FN_LB_STATEIF7C80_DTOR;
     R(6) = 6;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807E03B0: not read further (by use): no calls */
@@ -10162,7 +10162,7 @@ static void ltb_sinit(GM_CTX) {
     R(4) = FN_LB_E0220;
     R(5) = FN_LB_STATEIF7C80_DTOR;
     R(7) = 6;
-    BL(0x807E0F54u, __construct_array_802DC9A0);
+    BL(0x807E0F54u, hle___construct_array);
     R(5) = R(31) + 40;
     R(4) = FN_LTB_E1060;
     R(3) = 0;
@@ -10227,7 +10227,7 @@ static void ltb_e1060(GM_CTX) {
     R(5) = 40;
     R(4) = FN_LB_STATEIF7C80_DTOR;
     R(6) = 6;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807E1140: not read further (by use): no calls */

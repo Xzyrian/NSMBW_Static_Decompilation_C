@@ -912,13 +912,13 @@ static void ebkdk_build(GM_CTX) {
     R(4) = D_80169CD0;
     R(5) = D_80169D20;
     R(7) = 3;
-    BL(0x80B46D84u, __construct_array_802DC9A0);
+    BL(0x80B46D84u, hle___construct_array);
     R(3) = R(31) + 1548;
     R(6) = 56;
     R(4) = FN_EBKDK_46DC0;
     R(5) = D_80B391A0;
     R(7) = 3;
-    BL(0x80B46DA4u, __construct_array_802DC9A0);
+    BL(0x80B46DA4u, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -2394,12 +2394,12 @@ static void ebkdk_dtor(GM_CTX) {
         R(4) = D_80B391A0;
         R(6) = 3;
         R(3) = R(3) + 1548;
-        BL(0x80B4846Cu, __destroy_arr_802DCA98);
+        BL(0x80B4846Cu, hle___destroy_arr);
         R(3) = R(30) + 1356;
         R(4) = D_80169D20;
         R(5) = 64;
         R(6) = 3;
-        BL(0x80B48484u, __destroy_arr_802DCA98);
+        BL(0x80B48484u, hle___destroy_arr);
         R(3) = R(30) + 1316;
         R(4) = -1;
         BL(0x80B48490u, hle___dt__16dHeapAllocator_cFv);
@@ -2714,7 +2714,7 @@ static void ebkdp_build(GM_CTX) {
         R(5) = D_80B1CF10;
         R(6) = 296;
         R(7) = 1;
-        BL(0x80B48D68u, __construct_array_802DC9A0);
+        BL(0x80B48D68u, hle___construct_array);
     }
     R(3) = R(30);
 }
@@ -4119,7 +4119,7 @@ static void ebkdp_dtor(GM_CTX) {
         R(4) = D_80B1CF10;
         R(6) = 1;
         R(3) = R(3) + 1592;
-        BL(0x80B4A45Cu, __destroy_arr_802DCA98);
+        BL(0x80B4A45Cu, hle___destroy_arr);
         R(3) = R(30) + 1472;
         R(4) = -1;
         BL(0x80B4A468u, hle___dt__Q23m3d11anmTexPat_cFv);

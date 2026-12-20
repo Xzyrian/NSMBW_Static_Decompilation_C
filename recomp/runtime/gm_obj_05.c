@@ -282,7 +282,7 @@ static void fja_ctor(GM_CTX) {
     R(4) = D_807AF4A0;
     R(5) = D_807AF4E0;
     R(7) = 2;
-    BL(0x807F0E44u, __construct_array_802DC9A0);
+    BL(0x807F0E44u, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -297,7 +297,7 @@ static void fja_dtor(GM_CTX) {
         R(4) = D_807AF4E0;
         R(6) = 2;
         R(3) = R(3) + 1656;
-        BL(0x807F0E9Cu, __destroy_arr_802DCA98);
+        BL(0x807F0E9Cu, hle___destroy_arr);
         R(3) = R(30) + 1412;
         R(4) = -1;
         BL(0x807F0EA8u, hle___dt__9dBg_ctr_cFv);
@@ -2033,7 +2033,7 @@ static void fjcm_ctor(GM_CTX) {
     gm_set_u32(R(31) + 1132, R(28));
     gm_set_u32(R(31) + 1136, R(28));
     gm_set_u32(R(31) + 1112, R(8));
-    BL(0x807F2EB0u, __construct_array_802DC9A0);
+    BL(0x807F2EB0u, hle___construct_array);
     R(5) = FJCM_MEMBER_VT_B5D8;
     gm_set_u32(R(31) + 1240, R(28));
     R(4) = FJCM_MEMBER_VT_B7D4;
@@ -2394,7 +2394,7 @@ static void fjcm_dtor(GM_CTX) {
     R(4) = FN_FJCM_STATEIFB61C_DTOR;
     R(5) = 24;
     R(6) = 4;
-    BL(0x807F34E8u, __destroy_arr_802DCA98);
+    BL(0x807F34E8u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0x458u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -3781,7 +3781,7 @@ static void fjcm_mvtB7D4_C(GM_CTX) {
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
         R(6) = 1;
-        BL(0x807F4AE8u, __construct_new_array_802DC7E0);
+        BL(0x807F4AE8u, hle___construct_new_array);
         gm_set_u32(R(30) + FB_PROF_NAME, R(3));
     } else {
         NV_R(31, R(4));
@@ -3791,7 +3791,7 @@ static void fjcm_mvtB7D4_C(GM_CTX) {
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
         R(6) = 1;
-        BL(0x807F4B14u, __construct_new_array_802DC7E0);
+        BL(0x807F4B14u, hle___construct_new_array);
         gm_set_u32(R(30) + FB_PROF_NAME, R(3));
     }
     R(12) = gm_u32(R(30) + 0);
@@ -3829,7 +3829,7 @@ static void fjcm_mvtB7D4_10(GM_CTX) {
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
         R(6) = 1;
-        BL(0x807F4BC8u, __construct_new_array_802DC7E0);
+        BL(0x807F4BC8u, hle___construct_new_array);
         gm_set_u32(R(29) + FB_PROF_NAME, R(3));
     } else {
         NV_R(31, gm_u32(R(3) + 4));
@@ -3841,7 +3841,7 @@ static void fjcm_mvtB7D4_10(GM_CTX) {
         R(4) = FN_FJCM_F4B50;
         R(5) = 0;
         R(6) = 1;
-        BL(0x807F4BFCu, __construct_new_array_802DC7E0);
+        BL(0x807F4BFCu, hle___construct_new_array);
         gm_set_u32(R(29) + FB_PROF_NAME, R(3));
     }
     R(12) = gm_u32(R(29) + 0);
@@ -3935,7 +3935,7 @@ static void fd_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x807F4F4Cu, __construct_array_802DC9A0);
+        BL(0x807F4F4Cu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x807F4F54u, hle_fn_8016A2F0);
         R(3) = FD_VTABLE;
@@ -4013,7 +4013,7 @@ static void fd_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x807F508Cu, __destroy_arr_802DCA98);
+            BL(0x807F508Cu, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x807F5098u, hle_fn_8016A340);
@@ -4054,7 +4054,7 @@ static void fl_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x807F514Cu, __construct_array_802DC9A0);
+        BL(0x807F514Cu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x807F5154u, hle_fn_8016A2F0);
         R(3) = FL_VTABLE;
@@ -4177,7 +4177,7 @@ static void fl_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x807F535Cu, __destroy_arr_802DCA98);
+            BL(0x807F535Cu, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x807F5368u, hle_fn_8016A340);
@@ -4218,7 +4218,7 @@ static void fr_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x807F541Cu, __construct_array_802DC9A0);
+        BL(0x807F541Cu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x807F5424u, hle_fn_8016A2F0);
         R(3) = FR_VTABLE;
@@ -4297,7 +4297,7 @@ static void fr_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x807F556Cu, __destroy_arr_802DCA98);
+            BL(0x807F556Cu, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x807F5578u, hle_fn_8016A340);
@@ -4338,7 +4338,7 @@ static void fu_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x807F562Cu, __construct_array_802DC9A0);
+        BL(0x807F562Cu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x807F5634u, hle_fn_8016A2F0);
         R(3) = FU_VTABLE;
@@ -4405,7 +4405,7 @@ static void fu_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x807F574Cu, __destroy_arr_802DCA98);
+            BL(0x807F574Cu, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x807F5758u, hle_fn_8016A340);
@@ -4845,7 +4845,7 @@ static void fob_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = FN_FOB_F5EB0;
     R(6) = 1;
-    BL(0x807F5E90u, __destroy_arr_802DCA98);
+    BL(0x807F5E90u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -9714,7 +9714,7 @@ static void gg_build(GM_CTX) {
         R(5) = DBG_CTR_C___DT;
         R(6) = 228;
         R(7) = 9;
-        BL(0x807FB504u, __construct_array_802DC9A0);
+        BL(0x807FB504u, hle___construct_array);
         R(3) = R(31) + 3028;
         BL(0x807FB50Cu, hle___ct__16dHeapAllocator_cFv);
         R(0) = 0;
@@ -10688,7 +10688,7 @@ static void gg_dtor(GM_CTX) {
         R(4) = DBG_CTR_C___DT;
         R(5) = 228;
         R(6) = 9;
-        BL(0x807FC3E4u, __destroy_arr_802DCA98);
+        BL(0x807FC3E4u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x807FC3F0u, hle___dt__13dActorState_cFv);

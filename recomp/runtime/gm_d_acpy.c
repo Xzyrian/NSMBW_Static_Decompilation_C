@@ -1427,7 +1427,7 @@ static void py_jump_common(GM_CTX) {
             R(3) = R(31);
             R(0) = (uint32_t)((int32_t)R(0) * 12);
             R(12) = R(4) + R(0);
-            BL(0x80127974u, __ptmf_scall_802DCBFC);
+            BL(0x80127974u, hle___ptmf_scall);
             R(0) = R(0) | 0x0u;
             R(3) = 0;
             return;
@@ -7312,7 +7312,7 @@ static void py_executeState_Crouch(GM_CTX) {
     R(5) = R(6) + R(5);
     gm_set_u16(R(31) + AC_ANGLE_Y, R(5));
     R(12) = R(4) + R(0);
-    BL(0x8012DB1Cu, __ptmf_scall_802DCBFC);
+    BL(0x8012DB1Cu, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = gm_u32(R(31) + PY_MDL);
     R(0) = gm_u32(R(3) + 340);
@@ -11202,7 +11202,7 @@ static void py_executeState_Swim(GM_CTX) {
     R(3) = R(31);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80131F00u, __ptmf_scall_802DCBFC);
+    BL(0x80131F00u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = R(31);
     BL(0x80131F0Cu, hle_fn_80131F20);
@@ -12402,7 +12402,7 @@ static void py_VineActionNet(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = (uint32_t)gm_s16(R(3) + 194);
-            BL(0x801330CCu, abs_802DE514);
+            BL(0x801330CCu, hle_abs);
             R(0) = (uint32_t)(int16_t)R(3);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 128);
             if (CR_BIT(ctx, 1)) {
@@ -12773,7 +12773,7 @@ static void py_executeState_Vine(GM_CTX) {
     R(3) = R(31);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80133628u, __ptmf_scall_802DCBFC);
+    BL(0x80133628u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 
@@ -13344,7 +13344,7 @@ static void py_executeState_Hang(GM_CTX) {
             R(3) = R(31);
             R(0) = (uint32_t)((int32_t)R(0) * 12);
             R(12) = R(4) + R(0);
-            BL(0x801340E4u, __ptmf_scall_802DCBFC);
+            BL(0x801340E4u, hle___ptmf_scall);
             R(0) = R(0) | 0x0u;
             return;
         }
@@ -13950,7 +13950,7 @@ static void py_executeState_Pole(GM_CTX) {
                 R(3) = R(31);
                 R(0) = (uint32_t)((int32_t)R(0) * 12);
                 R(12) = R(4) + R(0);
-                BL(0x80134A7Cu, __ptmf_scall_802DCBFC);
+                BL(0x80134A7Cu, hle___ptmf_scall);
                 R(0) = R(0) | 0x0u;
                 LFS(1, R(31) + 5116);
                 LFS(0, R(31) + PL_POS_Y);
@@ -15197,7 +15197,7 @@ static void py_executeState_Kani(GM_CTX) {
         R(3) = R(31);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80135E4Cu, __ptmf_scall_802DCBFC);
+        BL(0x80135E4Cu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         LFS(0, R(31) + PL_POS_Y);
         STFS(R(31) + 8272, 0);
@@ -15763,12 +15763,12 @@ static void py_checkStartSwingUp(GM_CTX) {
     NV_R(29, R(3));
     NV_R(30, (uint32_t)gm_s16(R(3) + 7640));
     R(3) = R(30);
-    BL(0x80136738u, abs_802DE514);
+    BL(0x80136738u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 128);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 1)) {
         R(3) = (uint32_t)gm_s16(R(29) + 7642);
-        BL(0x8013674Cu, abs_802DE514);
+        BL(0x8013674Cu, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(31), (int32_t)R(3));
         if (CR_BIT(ctx, 0)) {
             R(0) = R(30) ^ 0x80000000u;
@@ -15808,12 +15808,12 @@ static void py_checkStartSwingDown(GM_CTX) {
     NV_R(29, R(3));
     NV_R(30, (uint32_t)gm_s16(R(3) + 7640));
     R(3) = R(30);
-    BL(0x80136808u, abs_802DE514);
+    BL(0x80136808u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 128);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 1)) {
         R(3) = (uint32_t)gm_s16(R(29) + 7642);
-        BL(0x8013681Cu, abs_802DE514);
+        BL(0x8013681Cu, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(31), (int32_t)R(3));
         if (CR_BIT(ctx, 0)) {
             R(0) = R(30) ^ 0x80000000u;
@@ -16694,7 +16694,7 @@ static void py_executeState_TarzanRope(GM_CTX) {
                     R(3) = R(31);
                     R(0) = (uint32_t)((int32_t)R(0) * 12);
                     R(12) = R(4) + R(0);
-                    BL(0x801374A0u, __ptmf_scall_802DCBFC);
+                    BL(0x801374A0u, hle___ptmf_scall);
                     R(0) = R(0) | 0x0u;
                     LFS(1, R(31) + 5116);
                     R(3) = R(31) + PL_PC;
@@ -16733,7 +16733,7 @@ static void py_executeState_TarzanRope(GM_CTX) {
         R(3) = R(31);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80137374u, __ptmf_scall_802DCBFC);
+        BL(0x80137374u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         return;
     }
@@ -21990,7 +21990,7 @@ static void py_executeState_Propel(GM_CTX) {
     R(3) = R(31);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x8013CDACu, __ptmf_scall_802DCBFC);
+    BL(0x8013CDACu, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = R(31);
     BL(0x8013CDB8u, hle_fn_8013C3F0);
@@ -24758,7 +24758,7 @@ static void py_executeState_DemoOutDoor(GM_CTX) {
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(4) = D_803251CC;
         R(12) = R(4) + R(0);
-        BL(0x8013F9CCu, __ptmf_scall_802DCBFC);
+        BL(0x8013F9CCu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         return;
     }
@@ -26432,7 +26432,7 @@ static void py_updateChange(GM_CTX) {
         R(0) = (uint32_t)(int8_t)R(0);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80141528u, __ptmf_scall_802DCBFC);
+        BL(0x80141528u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
@@ -34911,7 +34911,7 @@ static void py___sinit(GM_CTX) {
     R(4) = CT_DACPY_HIO_SPEED_C;
     R(5) = DT_DACPY_HIO_SPEED_C;
     R(7) = 2;
-    BL(0x8014A22Cu, __construct_array_802DC9A0);
+    BL(0x8014A22Cu, hle___construct_array);
     R(5) = R(26) + 3200;
     R(4) = FN_8014A320;
     R(3) = 0;
@@ -34926,7 +34926,7 @@ static void py_speed_hio_dtor(GM_CTX) {
     R(5) = 240;
     R(4) = DT_DACPY_HIO_SPEED_C;
     R(6) = 2;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* ================================================================== entry points */

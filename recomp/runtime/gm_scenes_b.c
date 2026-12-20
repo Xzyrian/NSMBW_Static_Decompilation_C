@@ -777,7 +777,7 @@ static void st_resReady(GM_CTX) {
     R(3) = 1;
 }
 
-/* 0x809243F0: not read further (by use): calls sprintf_802E17DC, fn_8016B410, fn_80101E20 */
+/* 0x809243F0: not read further (by use): calls hle_sprintf, fn_8016B410, fn_80101E20 */
 static void st_243f0(GM_CTX) {
     I2_FN(0x809243F0u);
     gptr sp = gm_frame_sp;
@@ -786,7 +786,7 @@ static void st_243f0(GM_CTX) {
     R(5) = R(31);
     R(3) = sp + 8;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x8092441Cu, sprintf_802E17DC);
+    BL(0x8092441Cu, hle_sprintf);
     R(3) = sp + 8;
     BL(0x80924424u, hle_fn_8016B410);
     if (CMPS(R(3), 0) != 0) {
@@ -824,7 +824,7 @@ static void st_queueArcs(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 80;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x809244CCu, sprintf_802E17DC);
+                BL(0x809244CCu, hle_sprintf);
                 R(3) = sp + 8;
                 BL(0x809244D4u, hle_fn_2_1B6C40);
             }
@@ -833,7 +833,7 @@ static void st_queueArcs(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 80;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x809244F0u, sprintf_802E17DC);
+                BL(0x809244F0u, hle_sprintf);
                 R(3) = sp + 8;
                 BL(0x809244F8u, hle_fn_2_1B6C40);
             }
@@ -842,7 +842,7 @@ static void st_queueArcs(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 80;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x80924514u, sprintf_802E17DC);
+                BL(0x80924514u, hle_sprintf);
                 R(3) = sp + 8;
                 BL(0x8092451Cu, hle_fn_2_1B6C40);
             }
@@ -860,7 +860,7 @@ static void st_queueArcs(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 92;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x80924558u, sprintf_802E17DC);
+                BL(0x80924558u, hle_sprintf);
                 R(3) = sp + 8;
                 BL(0x80924560u, hle_fn_2_1B6C40);
             }
@@ -869,7 +869,7 @@ static void st_queueArcs(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 92;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x8092457Cu, sprintf_802E17DC);
+                BL(0x8092457Cu, hle_sprintf);
                 R(3) = sp + 8;
                 BL(0x80924584u, hle_fn_2_1B6C40);
             }
@@ -878,7 +878,7 @@ static void st_queueArcs(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 92;
                 CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-                BL(0x809245A0u, sprintf_802E17DC);
+                BL(0x809245A0u, hle_sprintf);
                 R(3) = sp + 8;
                 BL(0x809245A8u, hle_fn_2_1B6C40);
             }
@@ -1189,7 +1189,7 @@ static void st_ctor(GM_CTX) {
     R(5) = FN_ST_DELETETHIS;
     R(6) = 28;
     R(7) = 80;
-    BL(0x80924B00u, __construct_array_802DC9A0);
+    BL(0x80924B00u, hle___construct_array);
     R(4) = 0x80430000u;
     R(3) = R(31) + 3944;
     gm_set_u32(WATERENTRYMNG_P, R(29));
@@ -2196,7 +2196,7 @@ static void st_execute(GM_CTX) {
     R(3) = R(31);
     R(0) = ((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80925AB4u, __ptmf_scall_802DCBFC);
+    BL(0x80925AB4u, hle___ptmf_scall);
     R(3) = 0x80430000u;
     R(0) = gm_u32(DSCSTAGE_C_M_GAMEMODE);
     if (CMPS(R(0), 4) == 0) {
@@ -2909,7 +2909,7 @@ static void st_dtor(GM_CTX) {
             R(5) = 28;
             R(6) = 80;
             R(4) = FN_ST_DELETETHIS;
-            BL(0x80926608u, __destroy_arr_802DCA98);
+            BL(0x80926608u, hle___destroy_arr);
         }
         { uint32_t a_ = R(30); R(0) = a_ + 0x4A4u; ctx->xer_ca = R(0) < a_; }
         CR0(ctx, R(0));
@@ -2983,7 +2983,7 @@ static void st_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80926750: the profile's build (WORLD_MAP): new dScWMap_c */
@@ -3395,7 +3395,7 @@ static void sw_queueArcs(GM_CTX) {
         R(6) = R(28) + 1;
         R(4) = 6;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80926D10u, snprintf_802E16E8);
+        BL(0x80926D10u, hle_snprintf);
         R(3) = R(29);
         R(4) = R(30) + 1152;
         R(5) = sp + 12;
@@ -4216,7 +4216,7 @@ static void sw_doDelete(GM_CTX) {
         R(6) = R(23) + 1;
         R(4) = 6;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80927A58u, snprintf_802E16E8);
+        BL(0x80927A58u, hle_snprintf);
         R(3) = R(25) + 4;
         R(4) = sp + 12;
         BL(0x80927A64u, hle_DVD_FreeFile__FPvPc);
@@ -4258,13 +4258,13 @@ static void sw_loadLight2(GM_CTX) {
         R(4) = R(30) + 1240;
         R(5) = R(5) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80927B18u, sprintf_802E17DC);
+        BL(0x80927B18u, hle_sprintf);
         R(5) = gm_u8(R(31) - 23987);
         R(3) = sp + 8;
         R(4) = R(30) + 1264;
         R(5) = R(5) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80927B30u, sprintf_802E17DC);
+        BL(0x80927B30u, hle_sprintf);
     }
     R(4) = 0x80430000u;
     R(3) = R(29);
@@ -4714,7 +4714,7 @@ static void sw_281b0(GM_CTX) {
     R(3) = 0;
 }
 
-/* 0x809282D0: not read further (by use): calls snprintf_802E16E8, fn_800DF440, DVD_GetFile__FPvPCcPCcPUi, strncpy_802E19F8; fields + 0 */
+/* 0x809282D0: not read further (by use): calls hle_snprintf, fn_800DF440, DVD_GetFile__FPvPCcPCcPUi, hle_strncpy; fields + 0 */
 static void sw_282d0(GM_CTX) {
     I2_FN(0x809282D0u);
     gptr sp = gm_frame_sp;
@@ -4730,7 +4730,7 @@ static void sw_282d0(GM_CTX) {
     R(5) = R(28) + 1400;
     R(4) = 32;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x80928318u, snprintf_802E16E8);
+    BL(0x80928318u, hle_snprintf);
     R(4) = R(28) + 1420;
     R(3) = R(27) + 4;
     R(5) = sp + 24;
@@ -4745,7 +4745,7 @@ static void sw_282d0(GM_CTX) {
         R(5) = R(28) + 1432;
         R(4) = 32;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80928354u, snprintf_802E16E8);
+        BL(0x80928354u, hle_snprintf);
         R(4) = R(28) + 1420;
         R(3) = R(27) + 4;
         R(5) = sp + 24;
@@ -4796,7 +4796,7 @@ static void sw_282d0(GM_CTX) {
                 R(3) = sp + 12;
                 R(4) = R(26) + R(24);
                 R(5) = 4;
-                BL(0x809283F8u, strncpy_802E19F8);
+                BL(0x809283F8u, hle_strncpy);
                 gm_set_u8(sp + 16, (uint8_t)R(31));
                 R(3) = sp + 12;
                 BL(0x80928404u, hle_fn_800F9970);
@@ -4847,7 +4847,7 @@ static void sw_282d0(GM_CTX) {
             R(5) = R(28) + 1432;
             R(4) = 32;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x809284C4u, snprintf_802E16E8);
+            BL(0x809284C4u, hle_snprintf);
             R(5) = gm_u8(sp + 34);
             R(0) = (int8_t)R(23);
             R(4) = R(28) + 1420;
@@ -5044,7 +5044,7 @@ static void sw_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80928820: the profile's build (WORLD_SELECT): new dWorldSelect_c */
@@ -8175,7 +8175,7 @@ static void wc_ctor(GM_CTX) {
     STFS(R(29) + 1516, 0);
     gm_set_u8(R(29) + 1728, (uint8_t)R(0));
     gm_set_u32(R(29) + 1732, R(0));
-    BL(0x8092BCBCu, __construct_array_802DC9A0);
+    BL(0x8092BCBCu, hle___construct_array);
     LFS(1, R(30) + 108);
     R(0) = -1;
     LFS(0, R(30) + 112);
@@ -8214,7 +8214,7 @@ static void wc_dtor(GM_CTX) {
         R(5) = 12;
         R(6) = 4;
         R(3) = R(3) + 1736;
-        BL(0x8092BD88u, __destroy_arr_802DCA98);
+        BL(0x8092BD88u, hle___destroy_arr);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30) + 344;
             R(4) = -1;
@@ -8898,7 +8898,7 @@ static void wc_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 40; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8092C934u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8092C934u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 52, R(3));
         { uint32_t ea_ = (R(31) + 128); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 48; FU(0) = ld64(base, ea_); }
@@ -11381,7 +11381,7 @@ static void wc_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x8092F030: the profile's build (COURSE_SELECT_MANAGER): new dCourseSelectManager_c */
@@ -15366,7 +15366,7 @@ static void cs_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */
