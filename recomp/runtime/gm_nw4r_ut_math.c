@@ -1106,19 +1106,19 @@ static void utm_2ab50(GM_CTX) {
     R(4) = R(29) + 216;
     R(5) = R(31) & 0xFFu;
     gm_set_u8(R(29) + 361, R(0));
-    BL(0x8022ABB0u, fn_801D95B0);
+    BL(0x8022ABB0u, hle_fn_801D95B0);
     if (CMPS(R(3), 0) == 0) {
         R(0) = gm_u8(R(29) + 360);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(29) + 216;
             R(4) = R(1) + 8;
-            BL(0x8022ABD8u, fn_801D9040);
+            BL(0x8022ABD8u, hle_fn_801D9040);
             if (CMPS(R(3), 0) == 0) {
                 R(0) = gm_u32(R(1) + 8);
                 gm_set_u32(R(29) + 20, R(0));
             } else {
                 R(3) = R(29) + 216;
-                BL(0x8022ABE8u, fn_801D9850);
+                BL(0x8022ABE8u, hle_fn_801D9850);
                 R(3) = 0;
                 return;
             }
@@ -1260,14 +1260,14 @@ static void utm_2ac40(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(29) + 216;
         R(4) = R(1) + 8;
-        BL(0x8022AE30u, fn_801D9040);
+        BL(0x8022AE30u, hle_fn_801D9040);
         if (CMPS(R(3), 0) == 0) {
             R(0) = gm_u32(R(1) + 8);
             gm_set_u32(R(29) + 20, R(0));
         } else {
             if (CMPS(R(31), 0) != 0) {
                 R(3) = R(29) + 216;
-                BL(0x8022AE48u, fn_801D9850);
+                BL(0x8022AE48u, hle_fn_801D9850);
             }
             R(3) = 0;
             R(11) = R(1) + 144;
@@ -1296,7 +1296,7 @@ static void utm_2aea0(GM_CTX) {
         R(0) = gm_u8(R(3) + 4);
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(3) + 216;
-            BL(0x8022AED4u, fn_801D9850);
+            BL(0x8022AED4u, hle_fn_801D9850);
             R(0) = 0;
             gm_set_u8(R(31) + 4, R(0));
         }
@@ -1316,7 +1316,7 @@ static void utm_2aef0(GM_CTX) {
     R(4) = R(30);
     R(5) = R(31);
     R(3) = R(29) + 216;
-    BL(0x8022AF34u, NANDWrite_801D89F0);
+    BL(0x8022AF34u, hle_NANDWrite);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 1)) {
@@ -1347,7 +1347,7 @@ static void utm_2af70(GM_CTX) {
     R(3) = R(29) + 216;
     R(6) = FN_8022A9C0;
     R(7) = R(29) + 28;
-    BL(0x8022AFD0u, NANDWriteAsync_801D8A60);
+    BL(0x8022AFD0u, hle_NANDWriteAsync);
     R(0) = cntlzw(R(3));
     NV_R(31, rotl32(R(0), 27) & 0x7FFFFFFu);
     CR0(ctx, R(31));
@@ -1375,7 +1375,7 @@ static void utm_2b020(GM_CTX) {
     R(4) = R(30);
     R(5) = R(31);
     R(3) = R(29) + 216;
-    BL(0x8022B064u, fn_801D8AE0);
+    BL(0x8022B064u, hle_fn_801D8AE0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 1)) {
@@ -1406,7 +1406,7 @@ static void utm_2b0a0(GM_CTX) {
     R(3) = R(29) + 216;
     R(6) = FN_8022A9C0;
     R(7) = R(29) + 28;
-    BL(0x8022B100u, fn_801D8B50);
+    BL(0x8022B100u, hle_fn_801D8B50);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     NV_R(31, R(3));
     if (!CR_BIT(ctx, 2)) {

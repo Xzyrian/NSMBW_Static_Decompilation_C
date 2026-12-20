@@ -206,12 +206,12 @@ static void nd_existCheck(GM_CTX, gptr self) {
     I2_FN(0x800CEE90u);
     gptr sp = gm_frame_sp;
     R(4) = 0x802F0000u; NV_R(30, 0); NV_R(29, self);
-    R(3) = PATH_SAVE; R(4) = sp + 8; BL(0x800CEEC0u, fn_801DAE70);   /* (NANDGetType) */
+    R(3) = PATH_SAVE; R(4) = sp + 8; BL(0x800CEEC0u, hle_fn_801DAE70);   /* (NANDGetType) */
     NV_R(31, R(3)); R(3) = R(29); R(4) = R(31); SET_RESULT(0x800CEED0u);
     R(0) = gm_u32(R(29) + ND_RESULT);
     if (CMPS(R(0), 0) != 0) return;
     if (CMPS(R(31), 0) == 0) { R(0) = gm_u8(sp + 8); if (CMPU(R(0), 1) == 0) NV_R(30, 1); }   /* (1: a file) */
-    R(3) = PATH_BANNER; R(4) = sp + 8; BL(0x800CEF04u, fn_801DAE70);
+    R(3) = PATH_BANNER; R(4) = sp + 8; BL(0x800CEF04u, hle_fn_801DAE70);
     NV_R(31, R(3)); R(3) = R(29); R(4) = R(31); SET_RESULT(0x800CEF14u);
     R(0) = gm_u32(R(29) + ND_RESULT);
     if (CMPS(R(0), 0) != 0) return;
@@ -254,16 +254,16 @@ static uint32_t nd_save(GM_CTX, gptr self) {
     I2_FN(0x800CF110u);
     gptr sp = gm_frame_sp, info = sp + 8;
     R(4) = NAND_PERM; R(5) = 0; NV_R(31, self); NV_R(30, 0x802F0000u);
-    R(3) = PATH_SAVE; BL(0x800CF13Cu, fn_801D84E0);   /* (NANDCreate) */
+    R(3) = PATH_SAVE; BL(0x800CF13Cu, hle_fn_801D84E0);   /* (NANDCreate) */
     R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF148u);
     R(0) = gm_u32(R(31) + ND_RESULT);
     if (!nd_is(GM_PASS, R(0), NR_OK)) { R(3) = 1; return R(3); }
     R(3) = PATH_SAVE; R(4) = info; R(5) = NAND_WRITE; R(6) = NAND_TMP; R(7) = NAND_TMP_SIZE;
-    BL(0x800CF17Cu, fn_801D9950);               /* (NANDSafeOpen) */
+    BL(0x800CF17Cu, hle_fn_801D9950);               /* (NANDSafeOpen) */
     R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF188u);
     R(3) = gm_u32(R(31) + ND_RESULT);
     if (!nd_is(GM_PASS, R(3), NR_OK)) return nd_failed(GM_PASS, R(31), info, 0x800CF1B0u, 0x800CF1C4u, 0);
-    R(3) = info; R(4) = NAND_BUF; R(5) = FILE_SIZE; BL(0x800CF1E0u, fn_801D8AE0);   /* (NANDWrite) */
+    R(3) = info; R(4) = NAND_BUF; R(5) = FILE_SIZE; BL(0x800CF1E0u, hle_fn_801D8AE0);   /* (NANDWrite) */
     int bad = CMPS(R(3), 0) < 0;
     R(4) = R(3);
     if (bad) {
@@ -271,7 +271,7 @@ static uint32_t nd_save(GM_CTX, gptr self) {
         R(3) = gm_u32(R(31) + ND_RESULT);
         if (!nd_is(GM_PASS, R(3), NR_OK)) return nd_failed(GM_PASS, R(31), info, 0x800CF21Cu, 0x800CF238u, 1);
     }
-    R(3) = info; BL(0x800CF248u, fn_801D9D10);  /* (NANDSafeClose) */
+    R(3) = info; BL(0x800CF248u, hle_fn_801D9D10);  /* (NANDSafeClose) */
     R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF254u);
     R(0) = gm_u32(R(31) + ND_RESULT);
     if (!nd_is(GM_PASS, R(0), NR_OK)) { R(3) = 1; return R(3); }
@@ -284,11 +284,11 @@ static uint32_t nd_writeBanner(GM_CTX, gptr self) {
     I2_FN(0x800CF290u);
     gptr sp = gm_frame_sp, info = sp + 72, dir = sp + 8;
     R(4) = NAND_PERM; R(5) = 0; NV_R(31, 0x802F0000u); NV_R(30, self);
-    R(3) = PATH_TMP_BANNER; BL(0x800CF2BCu, fn_801D84E0);   /* (NANDCreate) */
+    R(3) = PATH_TMP_BANNER; BL(0x800CF2BCu, hle_fn_801D84E0);   /* (NANDCreate) */
     R(4) = R(3); R(3) = R(30); SET_RESULT(0x800CF2C8u);
     R(0) = gm_u32(R(30) + ND_RESULT);
     if (CMPS(R(0), 0) != 0) { R(3) = 1; return R(3); }
-    R(3) = PATH_TMP_BANNER; R(4) = info; R(5) = NAND_WRITE; BL(0x800CF2ECu, fn_801D95B0);   /* (NANDOpen) */
+    R(3) = PATH_TMP_BANNER; R(4) = info; R(5) = NAND_WRITE; BL(0x800CF2ECu, hle_fn_801D95B0);   /* (NANDOpen) */
     R(4) = R(3); R(3) = R(30); SET_RESULT(0x800CF2F8u);
     R(0) = gm_u32(R(30) + ND_RESULT);
     if (CMPS(R(0), 0) != 0) { R(3) = 1; return R(3); }
@@ -296,17 +296,17 @@ static uint32_t nd_writeBanner(GM_CTX, gptr self) {
     int whole = CMPU(R(3), BANNER_SIZE) == 0;
     R(4) = R(3);
     if (!whole) { R(3) = R(30); SET_RESULT(0x800CF32Cu); R(3) = 1; return R(3); }
-    R(3) = info; BL(0x800CF33Cu, fn_801D9850);  /* (NANDClose) */
+    R(3) = info; BL(0x800CF33Cu, hle_fn_801D9850);  /* (NANDClose) */
     R(4) = R(3); R(3) = R(30); SET_RESULT(0x800CF348u);
     R(0) = gm_u32(R(30) + ND_RESULT);
     if (CMPS(R(0), 0) != 0) { R(3) = 1; return R(3); }
     R(0) = 0; R(3) = dir;
     for (uint32_t k = 0; k < 64; k += 4) gm_set_u32(dir + k, 0);
-    BL(0x800CF3A8u, fn_801DAAF0);               /* (NANDGetHomeDir, by use: the title's folder) */
+    BL(0x800CF3A8u, hle_fn_801DAAF0);               /* (NANDGetHomeDir, by use: the title's folder) */
     R(4) = R(3); R(3) = R(30); SET_RESULT(0x800CF3B4u);
     R(0) = gm_u32(R(30) + ND_RESULT);
     if (CMPS(R(0), 0) != 0) { R(3) = 1; return R(3); }
-    R(3) = PATH_TMP_BANNER; R(4) = dir; BL(0x800CF3D4u, fn_801D8FD0);   /* (NANDMove) */
+    R(3) = PATH_TMP_BANNER; R(4) = dir; BL(0x800CF3D4u, hle_fn_801D8FD0);   /* (NANDMove) */
     R(4) = R(3); R(3) = R(30); SET_RESULT(0x800CF3E0u);
     R(3) = gm_u32(R(30) + ND_RESULT);
     R(0) = (uint32_t)-(int32_t)R(3); R(0) |= R(3); R(3) = R(0) >> 31;
@@ -323,7 +323,7 @@ static uint32_t nd_makeBanner(GM_CTX, gptr info) {
     NV_R(28, R(3));
     R(3) = BANNER_MSG; R(4) = 0; BL(0x800CF448u, hle_fn_800CDC40);
     NV_R(27, 0x80360000u); R(6) = R(3); R(5) = R(28); R(4) = 0;
-    R(3) = BANNER; BL(0x800CF460u, fn_801DAFA0);   /* (NANDInitBanner) */
+    R(3) = BANNER; BL(0x800CF460u, hle_fn_801DAFA0);   /* (NANDInitBanner) */
     R(3) = gm_u32(ARC_HOLDER_P); R(5) = ARC_BANNER; NV_R(28, 0x80310000u);
     R(3) += 4; R(4) = ARC_DIR; BL(0x800CF47Cu, hle__Z19RetrieveFileFromArcPvPcS0_);
     R(0) = gm_u32(R(3) + BTI_DATA); R(4) = R(3); NV_R(27, BANNER); R(5) = 24576;
@@ -339,7 +339,7 @@ static uint32_t nd_makeBanner(GM_CTX, gptr info) {
     R(5) = BANNER_SIZE; R(3) = R(4) & ~R(3); R(4) = R(27);
     R(0) = R(3) | R(0); R(0) &= 0xFFFF; R(3) = R(31); R(0) &= 0xFFFFFFF3u;
     gm_set_u16(R(27) + BANNER_FLAGS, (uint16_t)R(0));
-    BL(0x800CF500u, fn_801D8AE0);               /* (NANDWrite) */
+    BL(0x800CF500u, hle_fn_801D8AE0);               /* (NANDWrite) */
     R(11) = sp + 32;
     return R(3);
 }
@@ -351,24 +351,24 @@ static uint32_t nd_load(GM_CTX, gptr self) {
     gptr sp = gm_frame_sp, info = sp + 12, len = sp + 8;
     R(6) = 0x80360000u; R(5) = 0x802F0000u; R(4) = info; R(6) = NAND_TMP; R(7) = NAND_TMP_SIZE;
     NV_R(31, self); R(3) = PATH_SAVE; R(5) = NAND_READ;
-    BL(0x800CF5C4u, fn_801D9950);               /* (NANDSafeOpen) */
+    BL(0x800CF5C4u, hle_fn_801D9950);               /* (NANDSafeOpen) */
     R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF5D0u);
     R(3) = gm_u32(R(31) + ND_RESULT);
     if (!nd_is(GM_PASS, R(3), NR_OK)) return nd_failed(GM_PASS, R(31), info, 0x800CF5F8u, 0x800CF60Cu, 0);
-    R(3) = info; R(4) = len; BL(0x800CF620u, fn_801D9040);   /* (NANDGetLength) */
+    R(3) = info; R(4) = len; BL(0x800CF620u, hle_fn_801D9040);   /* (NANDGetLength) */
     R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF62Cu);
     R(3) = gm_u32(R(31) + ND_RESULT);
     if (!nd_is(GM_PASS, R(3), NR_OK)) return nd_failed(GM_PASS, R(31), info, 0x800CF654u, 0x800CF668u, 0);
     R(0) = gm_u32(len);
     if (CMPU(R(0), FILE_SIZE) != 0) {           /* (the wrong size: closed, broken) */
-        R(3) = info; BL(0x800CF684u, fn_801D9D10);
+        R(3) = info; BL(0x800CF684u, hle_fn_801D9D10);
         R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF690u);
         R(0) = gm_u32(R(31) + ND_RESULT);
         if (nd_is(GM_PASS, R(0), NR_OK)) { R(0) = NR_BROKEN; gm_set_u32(R(31) + ND_RESULT, R(0)); }
         R(3) = 1; return R(3);
     }
     R(3) = info; R(4) = NAND_BUF; R(5) = FILE_SIZE;
-    BL(0x800CF6CCu, NANDWrite_801D89F0);       /* (NANDRead: the symbol map's name is wrong) */
+    BL(0x800CF6CCu, hle_NANDWrite);       /* (NANDRead: the symbol map's name is wrong) */
     int bad = CMPS(R(3), 0) < 0;
     R(4) = R(3);
     if (bad) {
@@ -376,7 +376,7 @@ static uint32_t nd_load(GM_CTX, gptr self) {
         R(3) = gm_u32(R(31) + ND_RESULT);
         if (!nd_is(GM_PASS, R(3), NR_OK)) return nd_failed(GM_PASS, R(31), info, 0x800CF708u, 0x800CF724u, 1);
     }
-    R(3) = info; BL(0x800CF734u, fn_801D9D10);  /* (NANDSafeClose) */
+    R(3) = info; BL(0x800CF734u, hle_fn_801D9D10);  /* (NANDSafeClose) */
     R(4) = R(3); R(3) = R(31); SET_RESULT(0x800CF740u);
     R(0) = gm_u32(R(31) + ND_RESULT);
     if (!nd_is(GM_PASS, R(0), NR_OK)) { R(3) = 1; return R(3); }

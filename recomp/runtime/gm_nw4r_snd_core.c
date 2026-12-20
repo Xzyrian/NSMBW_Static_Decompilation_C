@@ -7661,7 +7661,7 @@ static void nsnd_6f6e0(GM_CTX) {
         gm_set_u32(R(3) + 0, R(4));
         if (CMPS(R(0), 0) != 0) {
             R(3) = R(3) + 332;
-            BL(0x8026F724u, fn_801D9850);
+            BL(0x8026F724u, hle_fn_801D9850);
             R(0) = 0;
             gm_set_u8(R(30) + 472, R(0));
         }
@@ -7688,7 +7688,7 @@ static void nsnd_6f770(GM_CTX) {
     R(0) = gm_u8(R(3) + 472);
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(3) + 332;
-        BL(0x8026F7A8u, fn_801D9850);
+        BL(0x8026F7A8u, hle_fn_801D9850);
         R(0) = 0;
         gm_set_u8(R(30) + 472, R(0));
         R(3) = R(30);
@@ -7697,7 +7697,7 @@ static void nsnd_6f770(GM_CTX) {
     R(3) = R(31);
     R(4) = R(30) + 332;
     R(5) = 1;
-    BL(0x8026F7C8u, fn_801D95B0);
+    BL(0x8026F7C8u, hle_fn_801D95B0);
     if (CMPS(R(3), 0) == 0) {
         R(0) = 1;
         gm_set_u8(R(30) + 472, R(0));
@@ -7818,7 +7818,7 @@ static void nsnd_6f930(GM_CTX) {
     R(0) = gm_u8(R(3) + 472);
     if (CMPS(R(0), 0) != 0) {
         R(3) = R(3) + 332;
-        BL(0x8026F958u, fn_801D9850);
+        BL(0x8026F958u, hle_fn_801D9850);
         R(0) = 0;
         gm_set_u8(R(31) + 472, R(0));
     }
@@ -7960,7 +7960,7 @@ static void nsnd_6fb90(GM_CTX) {
         R(4) = R(31);
         R(3) = R(29) + 332;
         R(5) = R(30);
-        BL(0x8026FC04u, NANDWrite_801D89F0);
+        BL(0x8026FC04u, hle_NANDWrite);
         if (CMPU(R(3), R(30)) == 0) {
             R(4) = R(31);
             R(3) = R(29) + 264;
@@ -7993,7 +7993,7 @@ static void nsnd_6fc50(GM_CTX) {
             R(4) = R(29);
             R(5) = R(30);
             R(3) = R(28) + 332;
-            BL(0x8026FCBCu, NANDWrite_801D89F0);
+            BL(0x8026FCBCu, hle_NANDWrite);
             if (CMPU(R(3), R(30)) == 0) {
                 R(4) = R(29);
                 R(5) = R(30);
@@ -8027,7 +8027,7 @@ static void nsnd_6fd00(GM_CTX) {
             R(4) = R(29);
             R(5) = R(30);
             R(3) = R(28) + 332;
-            BL(0x8026FD6Cu, NANDWrite_801D89F0);
+            BL(0x8026FD6Cu, hle_NANDWrite);
             if (CMPU(R(3), R(30)) == 0) {
                 R(4) = R(29);
                 R(5) = R(30);

@@ -2022,7 +2022,7 @@ static void dvderr_07c90(GM_CTX) {
     R(31) = R(3);
     gm_set_u32(R(3) + 8, R(4));
     gm_set_u32(R(3) + 16, R(5));
-    BL(0x80107CB0u, SCGetLanguage_801DD320);
+    BL(0x80107CB0u, hle_SCGetLanguage);
     R(0) = R(3) & 0xFFu;
     if (CMPU(R(0), 0x9u) <= 0) {
         R(3) = 0x80320000u;

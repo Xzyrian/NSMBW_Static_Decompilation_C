@@ -4847,7 +4847,7 @@ static void sys_d9760(GM_CTX) {
     gm_set_u32(f + 48, R(3));
     R(3) = (f + 56);
     gm_set_u32(f + 52, R(4));
-    BL(0x800D9798u, fn_801DD6E0);
+    BL(0x800D9798u, hle_fn_801DD6E0);
     NV_R(28, 0);
     NV_R(29, MPAD_G_CORE);
     NV_R(31, 0);
