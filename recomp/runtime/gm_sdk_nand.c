@@ -1174,7 +1174,7 @@ GM_HLE_INT (fn_801DAEC0, NONE)                         { nd_NANDPrivateGetTypeAs
 GM_HLE_VOID(fn_801DAF10, NONE)                         { nd_nandGetTypeCallback(GM_PASS); }
 GM_HLE_VOID(fn_801DAFA0, GM_ARG(0), BANNER_SIZE)       { nd_NANDInitBanner(GM_PASS); }
 
-/* ================================================================== self-test (RT_GM_SELFTEST=nand)
+/* ================================================================== self-test (RT_GM_SELFTEST=sdknand)
    The path and permission helpers that only read and write their arguments, over paths built in a
    scratch block (saved and put back); run once, from NANDInit. */
 #define ND_SCRATCH          0x80380000u
@@ -1184,7 +1184,7 @@ static void nd_put_str(uint8_t *base, gptr at, const char *s) {
 }
 static void nd_selftest(GM_CTX) {
     static int done;
-    if (done || !gm_selftest_wanted("nand")) return;
+    if (done || !gm_selftest_wanted("sdknand")) return;
     done = 1;
     static const char *const paths[] = { "/", "/title/00010000/534d4e50/data", "/shared2/sys/SYSCONF",
         "/tmp/sys", "/tmp/sys/abc", "/tmp", "/shared2", "rel/name", "/a/b/c/", "nofolder" };
@@ -1208,4 +1208,5 @@ static void nd_selftest(GM_CTX) {
         gm_selftest_call("nandGetRelativeName", ctx, base, nandGetRelativeName_native, orig_nandGetRelativeName, g, 1, 0, 2, b);
     }
     memcpy(base + (ND_SCRATCH - 0x80000000u), save, sizeof save);
+    rt_log("gm", "self-test sdknand: 64 permission rounds, 10 paths (a difference shows as DIFFERENT)");
 }
