@@ -238,7 +238,7 @@ static void snd_949b0(GM_CTX) {
     gm_set_u8(R(30) + 2412, R(4));
 }
 
-/* 0x80194AB0: calls fn_80194DF0, nw4r::snd::SoundHandle::DetachSound, fn_801948D0, hle_fn_802D4780,
+/* 0x80194AB0: calls fn_80194DF0, nw4r::snd::SoundHandle::DetachSound, hle_fn_801948D0, hle_fn_802D4780,
  * __dl__FPv; a 16-byte frame */
 static void snd_94ab0(GM_CTX) {
     I2_FN(0x80194AB0u);
@@ -291,7 +291,7 @@ static void snd_94ab0(GM_CTX) {
         }
         R(3) = R(30) + 2268;
         R(4) = -1;
-        BL(0x80194B54u, fn_801948D0);
+        BL(0x80194B54u, hle_fn_801948D0);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80194B60u, hle_fn_802D4780);
