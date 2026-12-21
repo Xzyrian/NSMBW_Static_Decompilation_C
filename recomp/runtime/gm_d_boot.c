@@ -3410,8 +3410,8 @@ static void hbm_09350(GM_CTX) {
     R(3) = R(30);
 }
 /* 0x80109480 Load__Q24dHbm8Manage_cFv (the symbol map's name); calls
- * request__Q24dDvd8loader_cFPCcUcPQ23EGG4Heap, fn_8023A010, fn_8023ECE0, fn_80174E10, fn_801750E0,
- * fn_80174FD0, fn_801750A0, fn_80175040 */
+ * request__Q24dDvd8loader_cFPCcUcPQ23EGG4Heap, fn_8023A010, fn_8023ECE0, hle_fn_80174E10, hle_fn_801750E0,
+ * hle_fn_80174FD0, hle_fn_801750A0, hle_fn_80175040 */
 static void hbm_Load(GM_CTX) {
     I2_FN(0x80109480u);
     gptr f = gm_frame_sp;
@@ -3502,21 +3502,21 @@ static void hbm_Load(GM_CTX) {
     }
     if (CMPS(R(30), 0) != 0) {
         R(3) = R(31) + 160;
-        BL(0x801095F8u, fn_80174E10);
+        BL(0x801095F8u, hle_fn_80174E10);
         R(5) = 0x20000u;
         R(3) = gm_u32(R(31) + 128);
         R(4) = gm_u32(R(31) + 132);
         R(5) = R(5) - 30976;
-        BL(0x8010960Cu, fn_801750E0);
+        BL(0x8010960Cu, hle_fn_801750E0);
         R(3) = 1;
-        BL(0x80109614u, fn_80174FD0);
+        BL(0x80109614u, hle_fn_80174FD0);
         R(3) = 0;
-        BL(0x8010961Cu, fn_801750A0);
+        BL(0x8010961Cu, hle_fn_801750A0);
         R(5) = D_8042A2A8;
         R(3) = gm_u8(D_8042A2A8);
         R(4) = gm_u8(R(5) + 1);
         R(5) = gm_u8(R(5) + 2);
-        BL(0x80109630u, fn_80175040);
+        BL(0x80109630u, hle_fn_80175040);
         R(0) = 1;
         gm_set_u32(R(31) + 464, R(0));
     }
@@ -3573,7 +3573,7 @@ static void hbm_Calculate(GM_CTX) {
     BL(0x8010971Cu, hle_fn_80109EC0);
 }
 /* 0x80109730 DrawMenu__Q24dHbm8Manage_cFv (the symbol map's name); calls fn_801092E0, fn_80109780,
- * fn_80174FA0 */
+ * hle_fn_80174FA0 */
 static void hbm_DrawMenu(GM_CTX) {
     I2_FN(0x80109730u);
     gptr f = gm_frame_sp;
@@ -3586,7 +3586,7 @@ static void hbm_DrawMenu(GM_CTX) {
         BL(0x80109760u, hle_fn_801092E0);
         R(3) = R(31);
         BL(0x80109768u, hle_fn_80109780);
-        BL(0x8010976Cu, fn_80174FA0);
+        BL(0x8010976Cu, hle_fn_80174FA0);
     }
 }
 /* 0x80109780 fn_80109780 (by use); calls __ct__Q23EGG6ScreenFv, SetProjectionGX__Q23EGG6ScreenCFv */
@@ -3897,12 +3897,12 @@ static void hbm_09c00(GM_CTX) {
     R(11) = f + 32;
     R(3) = R(28);
 }
-/* 0x80109C80 fn_80109C80 (by use); calls fn_80174F30, fn_8010A030, fn_801EE170, fn_8010A010,
+/* 0x80109C80 fn_80109C80 (by use); calls hle_fn_80174F30, fn_8010A030, fn_801EE170, fn_8010A010,
  * fn_80109260, hle_fn_8016F660, _Z8WpadShiti_8016F640, VIEnableDimming_801BE2F0 */
 static void hbm_09c80(GM_CTX) {
     I2_FN(0x80109C80u);
     R(30) = R(3);
-    BL(0x80109C9Cu, fn_80174F30);
+    BL(0x80109C9Cu, hle_fn_80174F30);
     BL(0x80109CA0u, hle_fn_8010A030);
     R(12) = gm_u32(R(30) + 484);
     if (CMPS(R(12), 0) != 0) {
@@ -3929,15 +3929,95 @@ static void hbm_09c80(GM_CTX) {
     R(0) = 2;
     gm_set_u32(R(30) + 464, R(0));
 }
-/* 0x80109D10 fn_80109D10 (by use); calls fn_80175140, fn_80174F60,
+/* RT_TEST_HBM=1 (testing, tools/ab_inputs: with an input that presses HOME, hm_home_pause.txt): the first time the
+   HOME Menu is open, the first Wii Remote's pointer and buttons come from here until the menu has closed. The
+   pointer goes over the whole screen once (onto and off every button), then to each button of HBM_TEST in turn - found
+   by trying the screen until the menu says that its pane is pointed at - and presses A there: the Wii Remote
+   settings (volume down and up to both ends, rumble off and on, back), Reset's and the Wii Menu's questions answered
+   No, close. Never the question's Yes; a main button only if it asks first; not the reconnect button (it drops the
+   Remotes). It writes the KPADStatus the library is about to read and calls nothing; it is outside the library's
+   own functions, so an `orig:` list of those has the same input. Inert without the variable. */
+#define HBM_TEST_INSTANCE   0x80377FB8u     /* the HomeButton (gm_hbm_1.c) */
+#define HBM_TEST_MODE       0               /* its mode: 0 the menu, 1 the settings, 2 a question */
+#define HBM_TEST_STATE      20              /* its state: 2 waits for a button */
+#define HBM_TEST_ASKS       160             /* (one word for each main button: it asks first) */
+#define HBM_TEST_PANES      592             /* its PaneManager: at +24 the list of (pane, component) */
+#define HBM_TEST_PANE_NAME  180
+#define KPAD_HOLD           0               /* KPADStatus */
+#define KPAD_TRIG           4
+#define KPAD_RELEASE        8
+#define KPAD_POS_X          32
+#define KPAD_POS_Y          36
+#define KPAD_DPD_VALID      94
+#define KPAD_BUTTON_A       0x800u
+#define HBM_TEST_GRID       20              /* the screen in 20 x 20 points */
+#define HBM_TEST_GIVE_UP    1200            /* frames without the button found: the next one */
+#define HBM_TEST_PAUSE      12              /* frames between two presses */
+static int hbm_test_pointed(GM_CTX, gptr hb, const char *name) {    /* Remote 1 is on the button with this pane */
+    (void)ctx;
+    const gptr list = gm_u32(hb + HBM_TEST_PANES) + 24;
+    const uint32_t link = gm_u16(list + 10);
+    int n = gm_u16(list + 8);
+    for (gptr e = gm_u32(list); e && n > 0; e = gm_u32(e + link + 4), n--) {
+        const gptr pane = gm_u32(e), comp = gm_u32(e + 4);
+        if (!gm_u8(comp + 4)) continue;
+        int i = 0;
+        while (i < 16 && name[i] && gm_u8(pane + HBM_TEST_PANE_NAME + i) == (uint8_t)name[i]) i++;
+        if (!name[i] && (i == 16 || !gm_u8(pane + HBM_TEST_PANE_NAME + i))) return 1;
+    }
+    return 0;
+}
+static void hbm_test_input(GM_CTX, gptr data) {
+    static const struct { const char *pane; int presses, mode, asks; } HBM_TEST[] = {   /* asks: the main button's number, -1 none */
+        { "B_bar_10", 1, 0, -1 },                                           /* the Wii Remote settings */
+        { "B_optnBtn_00", 11, 1, -1 }, { "B_optnBtn_01", 11, 1, -1 },       /* the volume, down and up */
+        { "B_optnBtn_11", 1, 1, -1 }, { "B_optnBtn_10", 1, 1, -1 },         /* the rumble, off and on */
+        { "B_bar_10", 1, 1, -1 },                                           /* back */
+        { "B_btnL_01", 1, 0, 1 }, { "B_BtnB", 1, 2, -1 },                   /* a main button, No */
+        { "B_btnL_00", 1, 0, 0 }, { "B_BtnB", 1, 2, -1 },
+        { "B_btn_00", 1, 0, -1 },                                           /* close */
+    };
+    enum { STEPS = sizeof HBM_TEST / sizeof *HBM_TEST };
+    static const char *e RT_LOCAL; static int init RT_LOCAL;
+    static int swept, step, pressed, at, tries, pause, down, done;
+    if (!init) { init = 1; e = getenv("RT_TEST_HBM"); }
+    if (!e || done) return;
+    const gptr kpad = gm_u32(data), hb = gm_u32(HBM_TEST_INSTANCE);
+    if (!kpad || !hb) return;
+    const int waits = gm_u32(hb + HBM_TEST_STATE) == 2, mode = (int)gm_u32(hb + HBM_TEST_MODE);
+    uint32_t trig = 0, release = down ? KPAD_BUTTON_A : 0;
+    down = 0;
+    if (pause > 0) pause--;
+    else if (waits && !swept) {
+        if (++at == HBM_TEST_GRID * HBM_TEST_GRID) { at = 0; swept = 1; rt_log("test", "RT_TEST_HBM: the pointer has been everywhere"); }
+    } else if (waits) {
+        while (step < STEPS && (HBM_TEST[step].mode != mode || (HBM_TEST[step].asks >= 0 && !gm_u32(hb + HBM_TEST_ASKS + 4 * HBM_TEST[step].asks)))) {
+            rt_log("test", "RT_TEST_HBM: %s left out (mode %d)", HBM_TEST[step].pane, mode); step++;
+        }
+        if (step < STEPS && hbm_test_pointed(ctx, base, hb, HBM_TEST[step].pane) && !hbm_test_pointed(ctx, base, hb, "B_BtnA")) {
+            trig = KPAD_BUTTON_A; down = 1; pause = HBM_TEST_PAUSE; tries = 0;
+            if (++pressed == HBM_TEST[step].presses) { rt_log("test", "RT_TEST_HBM: %s pressed %d", HBM_TEST[step].pane, pressed); pressed = 0; step++; }
+        } else if (step < STEPS) {
+            at = (at + 1) % (HBM_TEST_GRID * HBM_TEST_GRID);
+            if (++tries == HBM_TEST_GIVE_UP) { rt_log("test", "RT_TEST_HBM: %s not found", HBM_TEST[step].pane); tries = pressed = 0; step++; }
+        }
+        if (step == STEPS && !trig) { done = 1; return; }     /* (the last press has been seen: the Remote's own input again) */
+    } else if (step == STEPS) { done = 1; return; }
+    const int row = at / HBM_TEST_GRID, col = row & 1 ? HBM_TEST_GRID - 1 - at % HBM_TEST_GRID : at % HBM_TEST_GRID;
+    gm_set_u32(kpad + KPAD_HOLD, trig); gm_set_u32(kpad + KPAD_TRIG, trig); gm_set_u32(kpad + KPAD_RELEASE, release);
+    stfs(base, kpad + KPAD_POS_X, -0.95 + 0.1 * col); stfs(base, kpad + KPAD_POS_Y, -0.95 + 0.1 * row);
+    gm_set_u8(kpad + KPAD_DPD_VALID, 1);
+}
+/* 0x80109D10 fn_80109D10 (by use); calls hle_fn_80175140, hle_fn_80174F60,
  * GetInstance__Q26dReset8Manage_cFv, fn_80108390, fn_80108380, fn_801083B0, fn_801083A0,
  * KPADDisableDPD_801EE150 ... */
 static void hbm_09d10(GM_CTX) {
     I2_FN(0x80109D10u);
     R(30) = R(3);
-    BL(0x80109D2Cu, fn_80175140);
+    BL(0x80109D2Cu, hle_fn_80175140);
     R(3) = R(30) + 224;
-    BL(0x80109D34u, fn_80174F60);
+    hbm_test_input(GM_PASS, R(30) + 224);           /* (RT_TEST_HBM: inert without it) */
+    BL(0x80109D34u, hle_fn_80174F60);
     cr_cmp_s(ctx, 1, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 4)) {
         R(0) = gm_u32(R(30) + 468);
@@ -4131,7 +4211,7 @@ static void hbm_0a030(GM_CTX) {
         GM_LOOP();
     }
 }
-/* 0x8010A090 fn_8010A090 (by use); calls fn_80175010 */
+/* 0x8010A090 fn_8010A090 (by use); calls hle_fn_80175010 */
 static void hbm_0a090(GM_CTX) {
     I2_FN(0x8010A090u);
     R(31) = 0;
@@ -4144,7 +4224,7 @@ static void hbm_0a090(GM_CTX) {
     }
     if (CMPS(R(31), 0) != 0) {
         gm_set_u32(R(3) + 468, R(4));
-        BL(0x8010A0D0u, fn_80175010);
+        BL(0x8010A0D0u, hle_fn_80175010);
     }
     R(3) = R(31);
 }
