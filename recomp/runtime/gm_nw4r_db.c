@@ -2814,7 +2814,7 @@ GM_HLE_INT (fn_80235EB0, ctx->r[1] - 0x800, 0x800, A(1), A(2), MAP_GETCHAR, 4, M
    exception console exists and the display info is 63), from that entry point in gm_nw4r_g3d.c (in the native
    and the PowerPC runs alike - leave Exception_SetDisplayInfo__Q24nw4r2dbFUs out of an `orig:` list). Every call
    goes through its entry point by address, so an `orig:` list puts the PowerPC code in its place. On a 64 KB
-   block from the current heap (zeroed, freed at the end):
+   block in the free top of MEM2 (zeroed before and after):
    - Exception_Printf_: numbers, strings, a line longer than the console, tabs, several lines in one call;
    - two consoles of its own (24 x 6 and 40 x 12, priorities 2 and 1): lines through Console_VFPrintf (to the
      console, once also to OSReport) until both rings wrap, the line count;
@@ -2827,8 +2827,7 @@ GM_HLE_INT (fn_80235EB0, ctx->r[1] - 0x800, 0x800, A(1), A(2), MAP_GETCHAR, 4, M
    - the map files unregistered (a later one, then the head), UnregistAll, the consoles destroyed.
    The DirectPrint frame buffer record, the error's stack pointer and the map file list are put back, and so are
    the registers. Inert without the variable. */
-#define T_HEAP_ALLOC        0x802B8CC0u     /* EGG::Heap::alloc(size, align, heap) */
-#define T_HEAP_FREE         0x802B8F70u     /* EGG::Heap::free(block, heap) */
+#define T_BLOCK             0x93780000u     /* the block: in the free top of MEM2 (0x93620000-0x93800000) */
 #define T_DPRINT_CHANGE_XFB 0x80233420u     /* DirectPrint_ChangeXfb(frame buffer, width, height) (gm_nw4r_g3d.c) */
 #define T_DPRINT_ERASE      0x80233290u
 #define T_DPRINT_PRINTF     0x80233480u
@@ -2893,8 +2892,7 @@ void gm_nw4r_db_test(GM_CTX) {
     if (!e || done) return;
     done = 1;
     const ppc_context keep = *ctx;
-    const gptr S = GM_CALL(T_HEAP_ALLOC, 3, T_SIZE, 32, 0);
-    if (!S) { rt_log("test", "RT_TEST_NW4RDB: no memory for the test"); *ctx = keep; return; }
+    const gptr S = T_BLOCK;
     for (uint32_t a = 0; a < T_SIZE; a += 4) gm_set_u32(S + a, 0);
     uint32_t fb_keep[DPRINT_FB_RECORD / 4];
     for (int i = 0; i < DPRINT_FB_RECORD / 4; i++) fb_keep[i] = gm_u32(DPRINT_FB + 4 * i);
@@ -3044,7 +3042,7 @@ void gm_nw4r_db_test(GM_CTX) {
     for (int i = 0; i < DPRINT_FB_RECORD / 4; i++) gm_set_u32(DPRINT_FB + 4 * i, fb_keep[i]);
     gm_set_u32(NW4R_DB_SEXCEPTION + EXC_ERROR_SP, sp_keep);
     gm_set_u32(MAP_LIST, maps_keep);
-    GM_CALL(T_HEAP_FREE, 2, S, 0u);
+    for (uint32_t a = 0; a < T_SIZE; a += 4) gm_set_u32(S + a, 0);
     *ctx = keep;
     rt_log("test", "RT_TEST_NW4RDB: the console, DirectPrint, exception and map file test ran at boot");
 }
