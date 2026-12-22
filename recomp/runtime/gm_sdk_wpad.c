@@ -1127,7 +1127,7 @@ static void wpad_e0700(GM_CTX) {
     R(3) = R(28);
 }
 
-/* 0x801E0820 fn_801E0820 - called by: fn_801DEB70, rt_wiimote.c */
+/* 0x801E0820 fn_801E0820 - called by: hle_fn_801DEB70, rt_wiimote.c */
 static void wpad_e0820(GM_CTX) {
     I2_FN(0x801E0820u);
     cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
@@ -1269,7 +1269,7 @@ static void wpad_e0820(GM_CTX) {
                 BL(0x801E0C7Cu, hle_fn_801E19C0);
             }
             R(3) = R(30);
-            BL(0x801E0C84u, fn_801DF570);
+            BL(0x801E0C84u, hle_fn_801DF570);
             R(3) = D_8042AAB0;
             R(0) = 0;
             gm_set_u8(R(3) + R(30), R(0));
@@ -1290,7 +1290,7 @@ static void wpad_e0820(GM_CTX) {
         if (!CR_BIT(ctx, 0)) {
             R(4) = D_8039F340;
             gm_set_u8(R(4) + R(27), R(3));
-            BL(0x801E0890u, fn_801DF570);
+            BL(0x801E0890u, hle_fn_801DF570);
             R(0) = rotl32(R(28), 2) & 0xFFFFFFFCu;
             R(4) = D_8039E330;
             R(3) = R(30);
@@ -1444,7 +1444,7 @@ static void wpad_e0820(GM_CTX) {
     R(11) = R(1) + 192;
 }
 
-/* 0x801E0CE0 fn_801E0CE0 - called by: fn_801DEB70 */
+/* 0x801E0CE0 fn_801E0CE0 - called by: hle_fn_801DEB70 */
 static void wpad_e0ce0(GM_CTX) {
     I2_FN(0x801E0CE0u);
     R(5) = D_8039F340;
@@ -2074,7 +2074,7 @@ static void wpad_e1630(GM_CTX) {
 static void wpad_WPADSaveConfig(GM_CTX) {
     I2_FN(0x801E1820u);
     NV_R(29, R(3));
-    BL(0x801E1840u, SCCheckStatus_801DB8E0);
+    BL(0x801E1840u, hle_SCCheckStatus);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         BL(0x801E1854u, hle_OSDisableInterrupts);
@@ -2101,7 +2101,7 @@ static void wpad_WPADSaveConfig(GM_CTX) {
             }
         } else {
             R(3) = R(29);
-            BL(0x801E1890u, fn_801DCC70);
+            BL(0x801E1890u, hle_fn_801DCC70);
         }
         R(3) = R(30);
     } else {
@@ -11495,7 +11495,7 @@ static void wpad_ea520(GM_CTX) {
     }
 }
 
-/* 0x801EA7F0 fn_801EA7F0 - called by: fn_801DF570 */
+/* 0x801EA7F0 fn_801EA7F0 - called by: hle_fn_801DF570 */
 static void wpad_ea7f0(GM_CTX) {
     R(3) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
@@ -11557,7 +11557,7 @@ static void wpad_ea820(GM_CTX) {
     R(3) = R(29);
 }
 
-/* 0x801EA8F0 fn_801EA8F0 - called by: fn_801DDAC0, fn_801DDAF0, fn_801DDB20, fn_801DDB50, fn_801DDD20, fn_801DEB70, fn_801DF7F0[hooked], fn_801DFE00, fn_801E0820, fn_801E0CE0, fn_801E5460, fn_801E55C0, fn_801E60B0, fn_801E65F0, fn_801E6D10, fn_801E7050, fn_801E7380, fn_801E9730, fn_801E9E20 */
+/* 0x801EA8F0 fn_801EA8F0 - called by: fn_801DDAC0, fn_801DDAF0, fn_801DDB20, fn_801DDB50, hle_fn_801DDD20, hle_fn_801DEB70, fn_801DF7F0[hooked], fn_801DFE00, fn_801E0820, fn_801E0CE0, fn_801E5460, fn_801E55C0, fn_801E60B0, fn_801E65F0, fn_801E6D10, fn_801E7050, fn_801E7380, fn_801E9730, fn_801E9E20 */
 static void wpad_ea8f0(GM_CTX) {
     GM_FN(0x801EA8F0u);   /* (no LR saved: r0 stays as the body leaves it) */
     if (CR_BIT(ctx, 6)) {
@@ -15101,7 +15101,7 @@ static void kpad_edaf0(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     NV_R(20, D_803A1AC8);
     if (CR_BIT(ctx, 2)) {
-        BL(0x801EDB4Cu, fn_801DFA50);
+        BL(0x801EDB4Cu, hle_fn_801DFA50);
         R(3) = D_803A1AC8;
         R(4) = 0;
         R(5) = 5600;
@@ -16527,7 +16527,7 @@ static void wud_f1930(GM_CTX) {
             } else if (!CR_BIT(ctx, 0)) {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 5);
                 if (CR_BIT(ctx, 2)) {
-                    BL(0x801F1A04u, SCCheckStatus_801DB8E0);
+                    BL(0x801F1A04u, hle_SCCheckStatus);
                     cr_cmp_u(ctx, 0, R(3), 0x1u);
                     if (!CR_BIT(ctx, 2)) {
                         R(3) = D_803A39D8;
@@ -16552,7 +16552,7 @@ static void wud_f1930(GM_CTX) {
                             R(0) = 6;
                             gm_set_u8(R(28) + 13, R(0));
                             R(3) = FN_DELETEFLUSHCALLBACK;
-                            BL(0x801F1A5Cu, fn_801DCC70);
+                            BL(0x801F1A5Cu, hle_fn_801DCC70);
                         }
                     }
                 }
@@ -16583,7 +16583,7 @@ static void wud_f1c80(GM_CTX) {
     hle_OSSwitchFiberEx(ctx, base);
 }
 
-/* 0x801F32B0 WUDRegisterAllocator - called by: fn_801DDB50, fn_801DFB10 */
+/* 0x801F32B0 WUDRegisterAllocator - called by: fn_801DDB50, hle_fn_801DFB10 */
 static void wud_WUDRegisterAllocator(GM_CTX) {
     I2_FN(0x801F32B0u);
     NV_R(31, R(4));
@@ -16600,7 +16600,7 @@ static void wud_f3300(GM_CTX) {
     fn_801F8EC0(ctx, base);
 }
 
-/* 0x801F3530 WUDGetStatus - called by: fn_801DDB50, fn_801DEB70, fn_801DFB30, fn_801DFBD0 */
+/* 0x801F3530 WUDGetStatus - called by: fn_801DDB50, hle_fn_801DEB70, fn_801DFB30, fn_801DFBD0 */
 static void wud_WUDGetStatus(GM_CTX) {
     I2_FN(0x801F3530u);
     BL(0x801F3544u, hle_OSDisableInterrupts);
@@ -16626,7 +16626,7 @@ static void wud_WUDSetHidConnCallback(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x801F3690 fn_801F3690 - called by: fn_801DFB00 */
+/* 0x801F3690 fn_801F3690 - called by: hle_fn_801DFB00 */
 static void wud_f3690(GM_CTX) {
     I2_FN(0x801F3690u);
     R(4) = 0x80340000u;
@@ -16783,7 +16783,7 @@ static void wud_f3980(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x801F3B90 fn_801F3B90 - called by: fn_801DDB50, fn_801DEB70, rt_wiimote.c */
+/* 0x801F3B90 fn_801F3B90 - called by: fn_801DDB50, hle_fn_801DEB70, rt_wiimote.c */
 static void wud_f3b90(GM_CTX) {
     I2_FN(0x801F3B90u);
     R(4) = 0x80340000u;
@@ -16799,7 +16799,7 @@ static void wud_f3b90(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x801F3BF0 fn_801F3BF0 - called by: fn_801DEB70, rt_wiimote.c */
+/* 0x801F3BF0 fn_801F3BF0 - called by: hle_fn_801DEB70, rt_wiimote.c */
 static void wud_f3bf0(GM_CTX) {
     I2_FN(0x801F3BF0u);
     R(4) = 0x80340000u;
@@ -17052,7 +17052,7 @@ static void wud_f6350(GM_CTX) {
     }
 }
 
-/* 0x801F63B0 fn_801F63B0 - called by: fn_801DEB70 */
+/* 0x801F63B0 fn_801F63B0 - called by: hle_fn_801DEB70 */
 static void wud_f63b0(GM_CTX) {
     I2_FN(0x801F63B0u);
     R(0) = gm_u8(D_8042AB64);
@@ -17063,7 +17063,7 @@ static void wud_f63b0(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = 0;
-            BL(0x801F63E4u, fn_801DCC70);
+            BL(0x801F63E4u, hle_fn_801DCC70);
             R(0) = 0;
             gm_set_u8(D_8042AB64, R(0));
         }

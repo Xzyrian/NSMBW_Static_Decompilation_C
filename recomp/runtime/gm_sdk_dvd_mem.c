@@ -1082,7 +1082,7 @@ static int bca_word_differs(GM_CTX) {
 }
 /* 1 for a development console (its product code "RVT") */
 static int bca_dev_console(GM_CTX) {
-    BL(0x801D0D64u, fn_801DD8F0);
+    BL(0x801D0D64u, hle_fn_801DD8F0);
     if (CMPS(R(3), 0) == 0) return 0;
     R(0) = gm_u8(R(3) + 0);
     if (CMPS(R(0), PRODUCT_RVT_R) != 0) return 0;
@@ -1248,7 +1248,7 @@ static void dvd_low_init(GM_CTX) {
     if (CMPS(R(0), 0) == 0) {
         R(0) = 1;
         gm_set_u8(DI_INITIALIZED, R(0));
-        BL(0x801D1264u, IPCCltInit_802247D0);
+        BL(0x801D1264u, hle_IPCCltInit);
         if (CMPS(R(3), 0) != 0) {
             R(4) = R(3);
             R(3) = STR_IPCCLTINIT_ERROR;
@@ -1257,9 +1257,9 @@ static void dvd_low_init(GM_CTX) {
             R(3) = 0;
             return;
         }
-        BL(0x801D1288u, IPCGetBufferLo_80224370);
+        BL(0x801D1288u, hle_IPCGetBufferLo);
         NV_R(30, R(3));
-        BL(0x801D1290u, IPCGetBufferHi_80224360);
+        BL(0x801D1290u, hle_IPCGetBufferHi);
         R(0) = R(30) & 0x1Fu;
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
@@ -1274,13 +1274,13 @@ static void dvd_low_init(GM_CTX) {
             BL(0x801D12BCu, hle_OSReport);
         }
         R(3) = R(30) + 128;
-        BL(0x801D12C4u, IPCSetBufferLo_80224380);
+        BL(0x801D12C4u, hle_IPCSetBufferLo);
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
         gm_set_u32(DI_COMMANDS, R(30));
         if (!CR_BIT(ctx, 2)) {
-            BL(0x801D12E8u, IPCGetBufferLo_80224370);
+            BL(0x801D12E8u, hle_IPCGetBufferLo);
             NV_R(30, R(3));
-            BL(0x801D12F0u, IPCGetBufferHi_80224360);
+            BL(0x801D12F0u, hle_IPCGetBufferHi);
             R(0) = R(30) & 0x1Fu;
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
@@ -1295,7 +1295,7 @@ static void dvd_low_init(GM_CTX) {
                 BL(0x801D131Cu, hle_OSReport);
             }
             R(3) = R(30) + 32;
-            BL(0x801D1324u, IPCSetBufferLo_80224380);
+            BL(0x801D1324u, hle_IPCSetBufferLo);
             cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
             gm_set_u32(DI_PATH_BUFFER, R(30));
             if (!CR_BIT(ctx, 2)) {

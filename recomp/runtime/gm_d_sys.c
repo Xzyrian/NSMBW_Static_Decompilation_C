@@ -7318,7 +7318,7 @@ static void sys_dbf10(GM_CTX) {
     fn_801DFAE0(ctx, base);
 }
 
-/* 0x800DBF50: calls WPADSetSpeakerVolume, fn_801DFB00, __nw__FUl, fn_800DC570; uses DREMOCONMNG_C_M_INSTANCE */
+/* 0x800DBF50: calls WPADSetSpeakerVolume, hle_fn_801DFB00, __nw__FUl, fn_800DC570; uses DREMOCONMNG_C_M_INSTANCE */
 static void sys_dbf50(GM_CTX) {
     I2_FN(0x800DBF50u);
     R(0) = ctx->lr;
@@ -7328,7 +7328,7 @@ static void sys_dbf50(GM_CTX) {
     R(3) = 10;
     BL(0x800DBF80u, hle_WPADSetSpeakerVolume);
     R(3) = D_800DBF10;
-    BL(0x800DBF8Cu, fn_801DFB00);
+    BL(0x800DBF8Cu, hle_fn_801DFB00);
     NV_R(31, R(29));
     NV_R(30, 0);
     for (;;) {
@@ -9539,7 +9539,7 @@ static void sys_e4b60(GM_CTX) {
     R(0) = ctx->lr;
     NV_R(29, R(3));
     BL(0x800E4B80u, hle_DVDInit);
-    BL(0x800E4B84u, SCInit_801DB840);
+    BL(0x800E4B84u, hle_SCInit);
     R(12) = gm_u32(R(29) + 0);
     R(3) = R(29);
     R(12) = gm_u32(R(12) + 48);

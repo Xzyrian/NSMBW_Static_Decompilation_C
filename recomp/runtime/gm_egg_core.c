@@ -662,7 +662,7 @@ static void egg_b89e0(GM_CTX) {
 /* 0x802B89F0: calls CXGetUncompressedSize */
 static void egg_b89f0(GM_CTX) {
     R(3) = R(4);
-    CXGetUncompressedSize_801D8150(ctx, base);
+    hle_CXGetUncompressedSize(ctx, base);
 }
 
 /* 0x802B8A00: a leaf */
@@ -673,7 +673,7 @@ static void egg_b8a00(GM_CTX) {
 /* 0x802B8A10: calls CXGetUncompressedSize */
 static void egg_b8a10(GM_CTX) {
     R(3) = R(4);
-    CXGetUncompressedSize_801D8150(ctx, base);
+    hle_CXGetUncompressedSize(ctx, base);
 }
 
 /* 0x802B8A20: a leaf */
@@ -684,7 +684,7 @@ static void egg_b8a20(GM_CTX) {
 /* 0x802B8A30: calls CXGetUncompressedSize */
 static void egg_b8a30(GM_CTX) {
     R(3) = R(4);
-    CXGetUncompressedSize_801D8150(ctx, base);
+    hle_CXGetUncompressedSize(ctx, base);
 }
 
 /* 0x802B8A40: a leaf */
