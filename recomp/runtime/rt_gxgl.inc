@@ -1079,8 +1079,8 @@ static void gl_state_raster(glstate *st) {
 }
 /* EFB coordinates in the framebuffer drawn into: the EFB's own, or a filter's (FLT_SAMPLES to one of its pixels) */
 #define FLT_SAMPLES 4
-static int flt_px;                                              /* the filter's pixel size while its models are drawn, else 0 */
-static int fbx(int v) { return flt_px ? v * FLT_SAMPLES / flt_px : v * gl_scale; }
+static int flt_px;                                              /* the filter's pixel size (hundredths) while its models are drawn, else 0 */
+static int fbx(int v) { return flt_px ? (v * FLT_SAMPLES * 100 + flt_px / 2) / flt_px : v * gl_scale; }
 
 static void gl_apply_raster(const glstate *st) {
     if (!gls.valid || st->blend != gls.blend) { if (st->blend) glEnable(GL_BLEND); else glDisable(GL_BLEND); gls.blend = st->blend; }
@@ -1098,7 +1098,7 @@ static void gl_apply_raster(const glstate *st) {
         else { glEnable(GL_CULL_FACE); glCullFace(st->cull == 1 ? GL_BACK : st->cull == 2 ? GL_FRONT : GL_FRONT_AND_BACK); }
         gls.cull = st->cull;
     }
-    if (!gls.valid || memcmp(st->sc, gls.sc, sizeof st->sc)) { glScissor(fbx(st->sc[0]), fbx(st->sc[1]), fbx(st->sc[2]), fbx(st->sc[3])); memcpy(gls.sc, st->sc, sizeof st->sc); }
+    if (!gls.valid || memcmp(st->sc, gls.sc, sizeof st->sc)) { { int sx = fbx(st->sc[0]), sy = fbx(st->sc[1]); glScissor(sx, sy, fbx(st->sc[0] + st->sc[2]) - sx, fbx(st->sc[1] + st->sc[3]) - sy); } memcpy(gls.sc, st->sc, sizeof st->sc); }
     gls.valid = 1;
 }
 
@@ -1327,7 +1327,7 @@ static int flt_init(void) {
     static const char *vs = "#version 330 core\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }\n";
     static const char *fs = "#version 330 core\nuniform sampler2D uC, uZ; uniform ivec4 uPx, uDark, uLight, uWeight, uTone[8]; out vec4 o;\n"
         "void main() {\n"
-        "  ivec2 b = ivec2(gl_FragCoord.xy) / uPx.x * 4; vec4 s = vec4(0.0); float z = 1.0; int n = 0;\n"
+        "  ivec2 b = ivec2(gl_FragCoord.xy * 100.0 / float(uPx.x)) * 4; vec4 s = vec4(0.0); float z = 1.0; int n = 0;\n"
         "  for (int i = 0; i < 16; i++) { ivec2 p = b + ivec2(i & 3, i >> 2); float d = texelFetch(uZ, p, 0).r; if (d < 1.0) { s += texelFetch(uC, p, 0); z = min(z, d); n++; } }\n"
         "  if (n < 8) discard;\n"
         "  s /= float(n);\n"
@@ -1365,7 +1365,7 @@ static int flt_init(void) {
 /* the queued batches i .. n-1 (one filter), their vertices at v and indices at x in the ring buffers */
 static void flt_draw(int i, int n, size_t v, size_t x) {
     const mod_filter *f = &filters[qb[i].st.filter - 1].f; const mod_palette *pal = &filters[qb[i].st.filter - 1].p; int cmask = qb[i].st.cmask;
-    int px = f->pixel;                                          /* (2 or more: the picture has room for that) */
+    float px = (float)f->pixel / 100;                           /* (2 or more: the picture has room for that) */
     /* where they are on the screen, in EFB pixels: only that much is cleared and looked at */
     float x0 = EFB_W, y0 = EFB_H, x1 = 0, y1 = 0;
     for (int k = i; k < n; k++) {
@@ -1378,20 +1378,24 @@ static void flt_draw(int i, int n, size_t v, size_t x) {
         }
     }
     if (!(x1 > 0 && y1 > 0 && x0 < EFB_W && y0 < EFB_H)) return;
-    int l = x0 <= 0 ? 0 : (int)x0 / px * px, t = y0 <= 0 ? 0 : (int)y0 / px * px;
-    int r = x1 >= EFB_W ? EFB_W : ((int)x1 / px + 1) * px, b = y1 >= EFB_H ? EFB_H : ((int)y1 / px + 1) * px;
-    glBindFramebuffer(GL_FRAMEBUFFER, flt_fbo); flt_px = px; gls.valid = 0;
-    glViewport(0, 0, fbx(EFB_W), fbx(EFB_H)); glScissor(fbx(l), fbx(t), fbx(r - l) + FLT_SAMPLES, fbx(b - t) + FLT_SAMPLES);
+    /* (in the filter's pixels, one more on each side: they needn't end where the screen's do) */
+    int l = x0 <= px ? 0 : (int)(x0 / px) - 1, t = y0 <= px ? 0 : (int)(y0 / px) - 1;
+    int r = (int)((x1 >= EFB_W ? EFB_W : x1) / px) + 2, b = (int)((y1 >= EFB_H ? EFB_H : y1) / px) + 2;
+    glBindFramebuffer(GL_FRAMEBUFFER, flt_fbo); flt_px = f->pixel; gls.valid = 0;
+    glViewport(0, 0, fbx(EFB_W), fbx(EFB_H)); glScissor(l * FLT_SAMPLES, t * FLT_SAMPLES, (r - l) * FLT_SAMPLES, (b - t) * FLT_SAMPLES);
     glColorMask(1, 1, 1, 1); glDepthMask(1); glClearColor(0, 0, 0, 0); glClearDepth(1.0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     for (int k = i; k < n; k++) gl_submit(&qb[k], v, x);
     flt_px = 0; gls.valid = 0;
-    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH); glScissor(l * gl_scale, t * gl_scale, (r - l) * gl_scale, (b - t) * gl_scale);
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH); {
+        int x = (int)((float)l * px * (float)gl_scale) + (l > 0), y = (int)((float)t * px * (float)gl_scale) + (t > 0);
+        glScissor(x, y, (int)((float)r * px * (float)gl_scale) - x, (int)((float)b * px * (float)gl_scale) - y);
+    }
     glDisable(GL_BLEND); glDisable(GL_CULL_FACE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(1);
     glColorMask(cmask & 1, cmask & 1, cmask & 1, (cmask >> 1) & 1);
     glUseProgram(flt_prog); gl_bound_prog = flt_prog;
     if (bound_tex[12] != flt_depth) { gl_unit(12); glBindTexture(GL_TEXTURE_2D, flt_depth); bound_tex[12] = flt_depth; }
     if (bound_tex[13] != flt_color) { gl_unit(13); glBindTexture(GL_TEXTURE_2D, flt_color); bound_tex[13] = flt_color; }
-    GLint p[4] = {px * gl_scale}, dark[4] = {f->dark[0], f->dark[1], f->dark[2], f->strength}, light[4] = {f->light[0], f->light[1], f->light[2]};
+    GLint p[4] = {f->pixel * gl_scale}, dark[4] = {f->dark[0], f->dark[1], f->dark[2], f->strength}, light[4] = {f->light[0], f->light[1], f->light[2]};
     glUniform4iv(flt_u_px, 1, p); glUniform4iv(flt_u_dark, 1, dark); glUniform4iv(flt_u_light, 1, light);
     GLint weight[4] = {pal->weight[0], pal->weight[1], pal->weight[2], pal->count}, tone[32];
     for (int k = 0; k < 8; k++) { tone[4 * k] = pal->tone[k].from; for (int j = 0; j < 3; j++) tone[4 * k + 1 + j] = pal->tone[k].color[j]; }

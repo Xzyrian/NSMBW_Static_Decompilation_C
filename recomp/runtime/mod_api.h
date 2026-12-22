@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 6                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette */
+#define MOD_API_VERSION 7                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL */
 #define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
 #define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
@@ -74,8 +74,9 @@ typedef struct {
 typedef struct mod_call mod_call;
 typedef void (*mod_hook_fn)(void *user, mod_call *call);       /* game */
 
+#define MOD_PIXEL(size) (-(int)((size) * 100 + 0.5))   /* API 7: a filter's pixel size that isn't whole, as MOD_PIXEL(2.5) */
 typedef struct mod_filter {
-    int pixel;                                  /* the size of its pixels, in the game's own (the picture is 640 x 480): 2-16 */
+    int pixel;                                  /* the size of its pixels, in the game's own (the picture is 640 x 480): 2-16, or MOD_PIXEL */
     uint8_t dark[3], light[3];                  /* red, green, blue: black becomes dark, white light, the rest lies in between */
     uint8_t strength;                           /* how much of that: 0 the model's own colours, 255 only these */
 } mod_filter;

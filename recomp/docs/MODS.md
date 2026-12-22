@@ -73,6 +73,7 @@ the arguments, run the original or not, and change the result.
 - Several mods can hook the same function: the first in the order runs first, and its
   `original` runs the next one's.
 - Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 7: `MOD_PIXEL(2.5)`, a filter's pixel size that isn't whole.
 - API 6: `add_palette_filter`, the same with only the colours of a palette, chosen by brightness.
 - API 5: `add_filter` draws chosen 3D models with big pixels and other colours. It gives a colour; every
   material whose konst colour 0 is that gets the filter. OpenGL only, `runtime/rt_gxgl.inc` (flt_draw).

@@ -785,7 +785,8 @@ static static int nfilters, filter_now;
 extern uint32_t g_gx_state_gen;
 uint32_t gx_filter_add(const mod_filter *f) {
     if (!f || nfilters == FILTERS_MAX) return 0;
-    filters[nfilters].f = *f; int *px = &filters[nfilters].f.pixel; *px = *px < 2 ? 2 : *px > 16 ? 16 : *px;
+    filters[nfilters].f = *f; int *px = &filters[nfilters].f.pixel;         /* (kept in hundredths) */
+    *px = *px < -1600 || *px > 16 ? 1600 : *px < 0 ? -*px : *px * 100; if (*px < 200) *px = 200;
     return FILTER_MARK + (uint32_t)++nfilters;
 }
 uint32_t gx_filter_add_palette(const mod_palette *p) {
