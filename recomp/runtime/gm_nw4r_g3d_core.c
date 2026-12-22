@@ -6437,7 +6437,7 @@ static void g3d_50710(GM_CTX) {
         BL(0x80250804u, hle_fn_80250DE0);
         NV_R(29, R(3));
         R(3) = 0;
-        BL(0x80250810u, LCQueueWait_801AC820);
+        BL(0x80250810u, hle_LCQueueWait);
         R(0) = gm_u32(R(1) + 20);
         R(4) = R(15);
         R(3) = 0xE0000000u;
@@ -6449,13 +6449,13 @@ static void g3d_50710(GM_CTX) {
         R(0) = gm_u32(R(1) + 20);
         if (CMPU(R(0), 0x14u) <= 0) {
             R(3) = 0;
-            BL(0x8025085Cu, LCQueueWait_801AC820);
+            BL(0x8025085Cu, hle_LCQueueWait);
         } else {
             for (;;) {
-                BL(0x80250848u, fn_801AC810);
+                BL(0x80250848u, hle_fn_801AC810);
                 if (CMPS(R(3), 0) != 0) {
                     GM_LOOP();
-                    BL(0x80250844u, OSYieldThread_801B50F0);
+                    BL(0x80250844u, hle_OSYieldThread);
                 } else {
                     break;
                 }
@@ -6498,7 +6498,7 @@ static void g3d_50710(GM_CTX) {
                     gm_set_u32(R(1) + 80, R(0));
                 }
                 R(3) = gm_u32(R(1) + 88);
-                BL(0x802508E4u, LCQueueWait_801AC820);
+                BL(0x802508E4u, hle_LCQueueWait);
                 R(0) = gm_u32(R(1) + 20);
                 R(3) = R(21) + 40;
                 if (CMPU(R(3), R(0)) < 0) {

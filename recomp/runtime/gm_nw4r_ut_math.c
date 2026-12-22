@@ -796,13 +796,13 @@ static void utm_2a590(GM_CTX) {
     R(3) = VT_8034CCA8;
     gm_set_u32(R(30) + 0, R(3));
     gm_set_u8(R(30) + 111, R(0));
-    BL(0x8022A5C4u, OSDisableInterrupts_801B1140);
+    BL(0x8022A5C4u, hle_OSDisableInterrupts);
     R(0) = gm_u8(D_8042AC38);
     NV_R(31, R(3));
     if (CMPS(R(0), 0) == 0) {
         R(3) = GM_HA(D_803DA0C0);
         R(3) = D_803DA0C0;
-        BL(0x8022A5E0u, OSInitMutex_801B2E20);
+        BL(0x8022A5E0u, hle_OSInitMutex);
         R(3) = D_8042AC30;
         BL(0x8022A5E8u, hle_OSInitThreadQueue);
         R(0) = 1;
@@ -824,13 +824,13 @@ static void utm_2a620(GM_CTX) {
     R(3) = VT_8034CCA8;
     gm_set_u32(R(30) + 0, R(3));
     gm_set_u8(R(30) + 111, R(0));
-    BL(0x8022A654u, OSDisableInterrupts_801B1140);
+    BL(0x8022A654u, hle_OSDisableInterrupts);
     R(0) = gm_u8(D_8042AC38);
     NV_R(31, R(3));
     if (CMPS(R(0), 0) == 0) {
         R(3) = GM_HA(D_803DA0C0);
         R(3) = D_803DA0C0;
-        BL(0x8022A670u, OSInitMutex_801B2E20);
+        BL(0x8022A670u, hle_OSInitMutex);
         R(3) = D_8042AC30;
         BL(0x8022A678u, hle_OSInitThreadQueue);
         R(0) = 1;
@@ -865,16 +865,16 @@ static void utm_2a750(GM_CTX) {
     NV_R(27, R(3));
     NV_R(28, R(4));
     NV_R(29, R(5));
-    BL(0x8022A774u, OSDisableInterrupts_801B1140);
+    BL(0x8022A774u, hle_OSDisableInterrupts);
     NV_R(30, R(3));
     NV_R(31, 0x803E0000u);
     for (;;) {
         R(3) = R(31) - 24384;
-        BL(0x8022A7ACu, OSTryLockMutex_801B3080);
+        BL(0x8022A7ACu, hle_OSTryLockMutex);
         if (CMPS(R(3), 0) == 0) {
             GM_LOOP();
             R(3) = D_8042AC30;
-            BL(0x8022A788u, OSSleepThread_801B5C90);
+            BL(0x8022A788u, hle_OSSleepThread);
             R(0) = gm_u8(R(27) + 111);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = R(30);
@@ -895,13 +895,13 @@ static void utm_2a750(GM_CTX) {
         R(5) = R(29);
         BL(0x8022A7E0u, hle_fn_8022A1F0);
         NV_R(31, R(3));
-        BL(0x8022A7E8u, OSDisableInterrupts_801B1140);
+        BL(0x8022A7E8u, hle_OSDisableInterrupts);
         R(4) = GM_HA(D_803DA0C0);
         NV_R(30, R(3));
         R(3) = D_803DA0C0;
-        BL(0x8022A7F8u, OSUnlockMutex_801B2F40);
+        BL(0x8022A7F8u, hle_OSUnlockMutex);
         R(3) = D_8042AC30;
-        BL(0x8022A800u, fn_801B5D80);
+        BL(0x8022A800u, hle_fn_801B5D80);
         R(3) = R(30);
         BL(0x8022A808u, hle_OSRestoreInterrupts);
         R(3) = R(31);
@@ -918,16 +918,16 @@ static void utm_2a830(GM_CTX) {
     NV_R(27, R(3));
     NV_R(28, R(4));
     NV_R(29, R(5));
-    BL(0x8022A854u, OSDisableInterrupts_801B1140);
+    BL(0x8022A854u, hle_OSDisableInterrupts);
     NV_R(30, R(3));
     NV_R(31, 0x803E0000u);
     for (;;) {
         R(3) = R(31) - 24384;
-        BL(0x8022A88Cu, OSTryLockMutex_801B3080);
+        BL(0x8022A88Cu, hle_OSTryLockMutex);
         if (CMPS(R(3), 0) == 0) {
             GM_LOOP();
             R(3) = D_8042AC30;
-            BL(0x8022A868u, OSSleepThread_801B5C90);
+            BL(0x8022A868u, hle_OSSleepThread);
             R(0) = gm_u8(R(27) + 111);
             if (CMPS(R(0), 0) != 0) {
                 R(3) = R(30);
@@ -948,13 +948,13 @@ static void utm_2a830(GM_CTX) {
         R(5) = R(29);
         BL(0x8022A8C0u, hle_fn_8022A380);
         NV_R(31, R(3));
-        BL(0x8022A8C8u, OSDisableInterrupts_801B1140);
+        BL(0x8022A8C8u, hle_OSDisableInterrupts);
         R(4) = GM_HA(D_803DA0C0);
         NV_R(30, R(3));
         R(3) = D_803DA0C0;
-        BL(0x8022A8D8u, OSUnlockMutex_801B2F40);
+        BL(0x8022A8D8u, hle_OSUnlockMutex);
         R(3) = D_8042AC30;
-        BL(0x8022A8E0u, fn_801B5D80);
+        BL(0x8022A8E0u, hle_fn_801B5D80);
         R(3) = R(30);
         BL(0x8022A8E8u, hle_OSRestoreInterrupts);
         R(3) = R(31);
@@ -969,12 +969,12 @@ static void utm_2a830(GM_CTX) {
 static void utm_2a910(GM_CTX) {
     I2_FN(0x8022A910u);
     NV_R(30, R(3));
-    BL(0x8022A92Cu, OSDisableInterrupts_801B1140);
+    BL(0x8022A92Cu, hle_OSDisableInterrupts);
     R(0) = 1;
     gm_set_u8(R(30) + 111, R(0));
     NV_R(31, R(3));
     R(3) = D_8042AC30;
-    BL(0x8022A940u, fn_801B5D80);
+    BL(0x8022A940u, hle_fn_801B5D80);
     R(3) = R(31);
     BL(0x8022A948u, hle_OSRestoreInterrupts);
     R(3) = R(30);
@@ -1496,15 +1496,15 @@ static void utm_2b230(GM_CTX) {
     R(3) = D_803DA0D8;
     NV_R(31, R(3) + 4);
     R(3) = R(31);
-    BL(0x8022B258u, OSLockMutex_801B2E60);
+    BL(0x8022B258u, hle_OSLockMutex);
     R(0) = gm_u8(R(30) - 24360);
     if (CMPS(R(0), 0) == 0) {
-        BL(0x8022B268u, LCEnable_801AC6A0);
+        BL(0x8022B268u, hle_LCEnable);
         R(0) = 1;
         gm_set_u8(R(30) - 24360, R(0));
     }
     R(3) = R(31);
-    BL(0x8022B278u, OSUnlockMutex_801B2F40);
+    BL(0x8022B278u, hle_OSUnlockMutex);
 }
 
 /* 0x8022B290: calls OSLockMutex, OSYieldThread, fn_801AC810, LCDisable, OSUnlockMutex; a 16-byte
@@ -1515,25 +1515,25 @@ static void utm_2b290(GM_CTX) {
     R(3) = D_803DA0D8;
     NV_R(31, R(3) + 4);
     R(3) = R(31);
-    BL(0x8022B2B8u, OSLockMutex_801B2E60);
+    BL(0x8022B2B8u, hle_OSLockMutex);
     R(0) = gm_u8(R(30) - 24360);
     if (CMPS(R(0), 0) != 0) {
         for (;;) {
-            BL(0x8022B2D0u, fn_801AC810);
+            BL(0x8022B2D0u, hle_fn_801AC810);
             if (CMPS(R(3), 0) != 0) {
                 GM_LOOP();
-                BL(0x8022B2CCu, OSYieldThread_801B50F0);
+                BL(0x8022B2CCu, hle_OSYieldThread);
             } else {
                 break;
             }
         }
-        BL(0x8022B2DCu, LCDisable_801AC6E0);
+        BL(0x8022B2DCu, hle_LCDisable);
         R(3) = GM_HA(D_803DA0D8);
         R(0) = 0;
         gm_set_u8(D_803DA0D8, R(0));
     }
     R(3) = R(31);
-    BL(0x8022B2F0u, OSUnlockMutex_801B2F40);
+    BL(0x8022B2F0u, hle_OSUnlockMutex);
 }
 
 /* ================================================================== ut::Font / ut::RomFont / ut::ResFontBase / ut::ResFont (by use: the glyph lookup, widths, the RFNT blocks) */
@@ -1718,7 +1718,7 @@ static void utm_2b8b0(GM_CTX) {
     }
     R(3) = R(1) + 8;
     R(4) = R(1) + 12;
-    BL(0x8022B920u, fn_801B1090);
+    BL(0x8022B920u, hle_fn_801B1090);
     R(3) = gm_u32(R(1) + 12);
 }
 
@@ -1770,7 +1770,7 @@ static void utm_2b990(GM_CTX) {
     R(5) = R(1) + 20;
     R(6) = R(1) + 16;
     R(7) = R(1) + 12;
-    BL(0x8022BA18u, fn_801B0F40);
+    BL(0x8022BA18u, hle_fn_801B0F40);
     R(0) = gm_u32(R(1) + 24);
     R(4) = 0;
     gm_set_u32(R(30) + 0, R(0));
