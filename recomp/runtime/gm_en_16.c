@@ -1475,10 +1475,10 @@ static void stz_vf2E4(GM_CTX) {
         R(0) = R(6) + R(0);
         gm_set_u16(R(28) + AC_ANGLE_Y, R(0));
         R(3) = R(30);
-        BL(0x80A9BDE0u, abs_802DE514);
+        BL(0x80A9BDE0u, hle_abs);
         NV_R(31, R(3));
         R(3) = (uint32_t)gm_s16(R(28) + AC_ANGLE_Y);
-        BL(0x80A9BDECu, abs_802DE514);
+        BL(0x80A9BDECu, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(3), (int32_t)R(31));
         if (CR_BIT(ctx, 1)) skip_80A9BE0C = 1;
         if (!skip_80A9BE0C) {
@@ -1570,7 +1570,7 @@ static void stz_CreateIceActors(GM_CTX) {
         R(5) = 60;
         R(4) = D_809AE280;
         R(6) = 1;
-        BL(0x80A9BF54u, __destroy_arr_802DCA98);
+        BL(0x80A9BF54u, hle___destroy_arr);
         R(3) = R(31);
     }
 }
@@ -3112,7 +3112,7 @@ static void sb_fDB10(GM_CTX) {
     R(0) = 1;
     R(3) = R(4) - R(5);
     { uint32_t s_ = R(5) & 63; R(31) = s_ > 31 ? 0 : R(0) << s_; }
-    BL(0x80A9DB80u, abs_802DE514);
+    BL(0x80A9DB80u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(29), (int32_t)R(30));
     R(4) = 0;
     if (!CR_BIT(ctx, 0)) {
@@ -4728,7 +4728,7 @@ static void sbe_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 2;
-        BL(0x80A9F6D8u, __construct_array_802DC9A0);
+        BL(0x80A9F6D8u, hle___construct_array);
         gm_set_u32(R(30) + 1476, R(31));
         R(0) = 1;
         gm_set_u16(R(30) + 1480, R(31));
@@ -5089,7 +5089,7 @@ static void sbe_fFC80(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A9FCE8u, PSMTXTrans_801C0BD0);
+    BL(0x80A9FCE8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -5156,7 +5156,7 @@ static void sbe_fFD40(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A9FE00u, PSMTXTrans_801C0BD0);
+    BL(0x80A9FE00u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -5356,7 +5356,7 @@ static void sbe_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AA016Cu, __destroy_arr_802DCA98);
+    BL(0x80AA016Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -6278,7 +6278,7 @@ static void sbe_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(6) = 2;
         R(3) = R(3) + 1348;
-        BL(0x80AA105Cu, __destroy_arr_802DCA98);
+        BL(0x80AA105Cu, hle___destroy_arr);
         R(3) = R(30) + 1316;
         R(4) = -1;
         BL(0x80AA1068u, hle___dt__16dHeapAllocator_cFv);
@@ -6893,7 +6893,7 @@ static void sbp_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80AA1F08u, PSMTXTrans_801C0BD0);
+    BL(0x80AA1F08u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -7633,13 +7633,13 @@ static void sp2_f2C90(GM_CTX) {
         R(3) = sp + 56;
         LFS(2, R(31) + 2244);
         LFS(3, R(31) + 2248);
-        BL(0x80AA2CC4u, PSMTXTrans_801C0BD0);
+        BL(0x80AA2CC4u, hle_PSMTXTrans);
         R(4) = 0x80AD0000u;
         LFS(2, R(31) + 2268);
         LFS(1, R(31) + 2264);
         R(3) = sp + 8;
         LFS(3, SP2_RO_45A0);
-        BL(0x80AA2CDCu, PSMTXTrans_801C0BD0);
+        BL(0x80AA2CDCu, hle_PSMTXTrans);
         R(3) = sp + 56;
         R(4) = sp + 8;
         R(5) = R(3);
@@ -7905,12 +7905,12 @@ static void sp2_f3140(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(3, sp + 36);
-    BL(0x80AA31B4u, PSMTXTrans_801C0BD0);
+    BL(0x80AA31B4u, hle_PSMTXTrans);
     LFS(2, SP2_RO_45A0);
     R(3) = sp + 184;
     LFS(1, R(30) + 3740);
     FU(3) = FU(2);
-    BL(0x80AA31C8u, PSMTXTrans_801C0BD0);
+    BL(0x80AA31C8u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 184;
     R(5) = R(3);
@@ -7924,7 +7924,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = sp + 136;
     LFS(2, SP2_RO_464C);
     FU(3) = FU(1);
-    BL(0x80AA3200u, PSMTXTrans_801C0BD0);
+    BL(0x80AA3200u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 136;
     R(5) = R(3);
@@ -7938,7 +7938,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, SP2_RO_464C);
     FU(3) = FU(1);
-    BL(0x80AA3238u, PSMTXTrans_801C0BD0);
+    BL(0x80AA3238u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -7952,7 +7952,7 @@ static void sp2_f3140(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, SP2_RO_4650);
     FU(3) = FU(1);
-    BL(0x80AA3270u, PSMTXTrans_801C0BD0);
+    BL(0x80AA3270u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -11176,7 +11176,7 @@ static void snk_build(GM_CTX) {
         R(4) = D_80AA68D0;
         R(5) = D_80AA6B00;
         R(7) = 2;
-        BL(0x80AA687Cu, __construct_array_802DC9A0);
+        BL(0x80AA687Cu, hle___construct_array);
         R(4) = 0x80AA0000u;
         R(5) = 0x80AA0000u;
         R(3) = R(31) + 2232;
@@ -11184,7 +11184,7 @@ static void snk_build(GM_CTX) {
         R(4) = D_80AA69A0;
         R(5) = D_80AA6A60;
         R(7) = 20;
-        BL(0x80AA689Cu, __construct_array_802DC9A0);
+        BL(0x80AA689Cu, hle___construct_array);
         R(0) = 0;
         gm_set_u32(R(31) + 11036, R(0));
         gm_set_u32(R(31) + 11040, R(0));
@@ -11526,7 +11526,7 @@ static void snk_f6E80(GM_CTX) {
     R(3) = sp + 32;
     LFS(2, sp + 24);
     LFS(1, sp + 20);
-    BL(0x80AA6EE8u, PSMTXTrans_801C0BD0);
+    BL(0x80AA6EE8u, hle_PSMTXTrans);
     R(3) = R(31) + 8;
     R(4) = sp + 32;
     BL(0x80AA6EF4u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -12299,14 +12299,14 @@ static void snk_f7B70(GM_CTX) {
         { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0xFu) != 0; R(3) = (uint32_t)(v_ >> 4); }
         { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0xFu) != 0; R(0) = (uint32_t)(v_ >> 4); }
         R(3) = R(0) - R(3);
-        BL(0x80AA7C18u, abs_802DE514);
+        BL(0x80AA7C18u, hle_abs);
         R(4) = (uint32_t)gm_s16(R(24) + 2);
         NV_R(21, (uint32_t)(int16_t)R(3));
         R(0) = (uint32_t)gm_s16(R(24) + 18);
         { int32_t v_ = (int32_t)R(4); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0xFu) != 0; R(3) = (uint32_t)(v_ >> 4); }
         { int32_t v_ = (int32_t)R(0); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0xFu) != 0; R(0) = (uint32_t)(v_ >> 4); }
         R(3) = R(0) - R(3);
-        BL(0x80AA7C34u, abs_802DE514);
+        BL(0x80AA7C34u, hle_abs);
         R(3) = (uint32_t)(int16_t)R(3);
         R(0) = R(25) + R(21);
         NV_R(25, R(3) + R(0));
@@ -12338,10 +12338,10 @@ static void snk_f7B70(GM_CTX) {
         NV_R(23, (uint32_t)(int16_t)R(4));
         R(3) = R(23);
         NV_R(22, (uint32_t)(int16_t)R(0));
-        BL(0x80AA7CA4u, abs_802DE514);
+        BL(0x80AA7CA4u, hle_abs);
         NV_R(26, (uint32_t)(int16_t)R(3));
         R(3) = R(22);
-        BL(0x80AA7CB0u, abs_802DE514);
+        BL(0x80AA7CB0u, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(23), 0);
         R(6) = (uint32_t)(int16_t)R(3);
         R(7) = 0;
@@ -13607,13 +13607,13 @@ static void snk_dtor(GM_CTX) {
         R(4) = D_80AA6A60;
         R(6) = 20;
         R(3) = R(3) + 2232;
-        BL(0x80AA8F9Cu, __destroy_arr_802DCA98);
+        BL(0x80AA8F9Cu, hle___destroy_arr);
         R(4) = 0x80AA0000u;
         R(3) = R(30) + 1344;
         R(4) = D_80AA6B00;
         R(5) = 444;
         R(6) = 2;
-        BL(0x80AA8FB4u, __destroy_arr_802DCA98);
+        BL(0x80AA8FB4u, hle___destroy_arr);
         R(3) = R(30) + 1316;
         R(4) = -1;
         BL(0x80AA8FC0u, hle___dt__16dHeapAllocator_cFv);
@@ -14479,7 +14479,7 @@ static void sc_draw(GM_CTX) {
         R(3) = R(31) + 124;
         LFS(2, sp + 24);
         LFS(1, sp + 20);
-        BL(0x80AA9E44u, PSMTXTrans_801C0BD0);
+        BL(0x80AA9E44u, hle_PSMTXTrans);
         R(0) = gm_u16(sp + 14);
         R(3) = R(31) + 124;
         gm_set_u16(sp + 8, R(0));
@@ -15507,7 +15507,7 @@ static void sc_dtor(GM_CTX) {
             R(4) = D_809A2F20;
             R(5) = 8;
             R(6) = 7;
-            BL(0x80AAAF08u, __destroy_arr_802DCA98);
+            BL(0x80AAAF08u, hle___destroy_arr);
         }
         R(3) = R(28);
         R(4) = 0;

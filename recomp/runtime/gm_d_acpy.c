@@ -1492,7 +1492,7 @@ static void py_jump_common(GM_CTX) {
             R(3) = R(31);
             R(0) = (uint32_t)((int32_t)R(0) * 12);
             R(12) = R(4) + R(0);
-            BL(0x80127974u, __ptmf_scall_802DCBFC);
+            BL(0x80127974u, hle___ptmf_scall);
             R(0) = R(0) | 0x0u;
             R(3) = 0;
             return;
@@ -4087,7 +4087,7 @@ static void py_executeState_CannonJump(GM_CTX) {
         STFS(sp + 12, 3);
         STFS(sp + 8, 1);
         STFS(sp + 16, 0);
-        BL(0x8012A514u, PSVECMag_801C14C0);
+        BL(0x8012A514u, hle_PSVECMag);
         LFS(0, F_8);
         cr_fcmp(ctx, 0, F(1), F(0));
         CR_SETBIT(ctx, 2, (CR_BIT(ctx, 1) | CR_BIT(ctx, 2)));
@@ -7440,7 +7440,7 @@ static void py_executeState_Crouch(GM_CTX) {
     R(5) = R(6) + R(5);
     gm_set_u16(R(31) + AC_ANGLE_Y, R(5));
     R(12) = R(4) + R(0);
-    BL(0x8012DB1Cu, __ptmf_scall_802DCBFC);
+    BL(0x8012DB1Cu, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = gm_u32(R(31) + PY_MDL);
     R(0) = gm_u32(R(3) + 340);
@@ -7603,7 +7603,7 @@ static void py_getLiftUpPos(GM_CTX) {
     R(3) = sp + 96;
     LFS(1, F_5);
     FU(3) = FU(2);
-    BL(0x8012E000u, PSMTXTrans_801C0BD0);
+    BL(0x8012E000u, hle_PSMTXTrans);
     R(3) = sp + 144;
     R(4) = sp + 96;
     R(5) = R(3);
@@ -7623,7 +7623,7 @@ static void py_getLiftUpPos(GM_CTX) {
     R(3) = sp + 48;
     LFS(1, F_5);
     FU(3) = FU(2);
-    BL(0x8012E050u, PSMTXTrans_801C0BD0);
+    BL(0x8012E050u, hle_PSMTXTrans);
     R(3) = sp + 144;
     R(4) = sp + 48;
     R(5) = R(3);
@@ -11391,7 +11391,7 @@ static void py_executeState_Swim(GM_CTX) {
     R(3) = R(31);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80131F00u, __ptmf_scall_802DCBFC);
+    BL(0x80131F00u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = R(31);
     BL(0x80131F0Cu, hle_fn_80131F20);
@@ -11412,7 +11412,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         FU(30) = FU(31);
         LFS(2, R(29) + PL_POS_Y);
         LFS(3, R(29) + PL_POS_Z);
-        BL(0x80131F90u, PSMTXTrans_801C0BD0);
+        BL(0x80131F90u, hle_PSMTXTrans);
         R(0) = gm_u16(R(29) + AC_ANGLE_Y);
         R(3) = sp + 232;
         gm_set_u16(sp + 16, R(0));
@@ -11422,7 +11422,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         R(3) = sp + 184;
         LFS(2, F_8);
         FU(3) = FU(1);
-        BL(0x80131FB8u, PSMTXTrans_801C0BD0);
+        BL(0x80131FB8u, hle_PSMTXTrans);
         R(3) = sp + 232;
         R(4) = sp + 184;
         R(5) = R(3);
@@ -11437,7 +11437,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         R(3) = sp + 136;
         LFS(2, F_8);
         FU(3) = FU(1);
-        BL(0x80131FF4u, PSMTXTrans_801C0BD0);
+        BL(0x80131FF4u, hle_PSMTXTrans);
         R(3) = sp + 232;
         R(4) = sp + 136;
         R(5) = R(3);
@@ -11451,7 +11451,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         R(3) = sp + 88;
         LFS(3, F_20);
         FU(2) = FU(1);
-        BL(0x8013202Cu, PSMTXTrans_801C0BD0);
+        BL(0x8013202Cu, hle_PSMTXTrans);
         R(3) = sp + 232;
         R(4) = sp + 88;
         R(5) = R(3);
@@ -12591,7 +12591,7 @@ static void py_VineActionNet(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = (uint32_t)gm_s16(R(3) + 194);
-            BL(0x801330CCu, abs_802DE514);
+            BL(0x801330CCu, hle_abs);
             R(0) = (uint32_t)(int16_t)R(3);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 128);
             if (CR_BIT(ctx, 1)) {
@@ -12769,7 +12769,7 @@ static void py_VineActionAttack(GM_CTX) {
             R(3) = sp + 24;
             LFS(1, F_3);
             FU(3) = FU(2);
-            BL(0x80133360u, PSMTXTrans_801C0BD0);
+            BL(0x80133360u, hle_PSMTXTrans);
             R(3) = sp + 72;
             R(4) = sp + 24;
             R(5) = R(3);
@@ -12962,7 +12962,7 @@ static void py_executeState_Vine(GM_CTX) {
     R(3) = R(31);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80133628u, __ptmf_scall_802DCBFC);
+    BL(0x80133628u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 
@@ -13533,7 +13533,7 @@ static void py_executeState_Hang(GM_CTX) {
             R(3) = R(31);
             R(0) = (uint32_t)((int32_t)R(0) * 12);
             R(12) = R(4) + R(0);
-            BL(0x801340E4u, __ptmf_scall_802DCBFC);
+            BL(0x801340E4u, hle___ptmf_scall);
             R(0) = R(0) | 0x0u;
             return;
         }
@@ -14139,7 +14139,7 @@ static void py_executeState_Pole(GM_CTX) {
                 R(3) = R(31);
                 R(0) = (uint32_t)((int32_t)R(0) * 12);
                 R(12) = R(4) + R(0);
-                BL(0x80134A7Cu, __ptmf_scall_802DCBFC);
+                BL(0x80134A7Cu, hle___ptmf_scall);
                 R(0) = R(0) | 0x0u;
                 LFS(1, R(31) + 5116);
                 LFS(0, R(31) + PL_POS_Y);
@@ -15386,7 +15386,7 @@ static void py_executeState_Kani(GM_CTX) {
         R(3) = R(31);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80135E4Cu, __ptmf_scall_802DCBFC);
+        BL(0x80135E4Cu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         LFS(0, R(31) + PL_POS_Y);
         STFS(R(31) + 8272, 0);
@@ -15952,12 +15952,12 @@ static void py_checkStartSwingUp(GM_CTX) {
     NV_R(29, R(3));
     NV_R(30, (uint32_t)gm_s16(R(3) + 7640));
     R(3) = R(30);
-    BL(0x80136738u, abs_802DE514);
+    BL(0x80136738u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 128);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 1)) {
         R(3) = (uint32_t)gm_s16(R(29) + 7642);
-        BL(0x8013674Cu, abs_802DE514);
+        BL(0x8013674Cu, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(31), (int32_t)R(3));
         if (CR_BIT(ctx, 0)) {
             R(0) = R(30) ^ 0x80000000u;
@@ -15997,12 +15997,12 @@ static void py_checkStartSwingDown(GM_CTX) {
     NV_R(29, R(3));
     NV_R(30, (uint32_t)gm_s16(R(3) + 7640));
     R(3) = R(30);
-    BL(0x80136808u, abs_802DE514);
+    BL(0x80136808u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 128);
     NV_R(31, R(3));
     if (CR_BIT(ctx, 1)) {
         R(3) = (uint32_t)gm_s16(R(29) + 7642);
-        BL(0x8013681Cu, abs_802DE514);
+        BL(0x8013681Cu, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(31), (int32_t)R(3));
         if (CR_BIT(ctx, 0)) {
             R(0) = R(30) ^ 0x80000000u;
@@ -16883,7 +16883,7 @@ static void py_executeState_TarzanRope(GM_CTX) {
                     R(3) = R(31);
                     R(0) = (uint32_t)((int32_t)R(0) * 12);
                     R(12) = R(4) + R(0);
-                    BL(0x801374A0u, __ptmf_scall_802DCBFC);
+                    BL(0x801374A0u, hle___ptmf_scall);
                     R(0) = R(0) | 0x0u;
                     LFS(1, R(31) + 5116);
                     R(3) = R(31) + PL_PC;
@@ -16922,7 +16922,7 @@ static void py_executeState_TarzanRope(GM_CTX) {
         R(3) = R(31);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80137374u, __ptmf_scall_802DCBFC);
+        BL(0x80137374u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         return;
     }
@@ -20226,7 +20226,7 @@ static void py_setYoshiBackPos(GM_CTX) {
         R(3) = sp + 24;
         LFS(2, F_M5);
         FU(3) = FU(1);
-        BL(0x8013AB48u, PSMTXTrans_801C0BD0);
+        BL(0x8013AB48u, hle_PSMTXTrans);
         R(3) = sp + 72;
         R(4) = sp + 24;
         R(5) = R(3);
@@ -20388,7 +20388,7 @@ static void py_setEatSpitOut(GM_CTX) {
         R(3) = sp + 64;
         LFS(1, F_10);
         FU(3) = FU(2);
-        BL(0x8013AEACu, PSMTXTrans_801C0BD0);
+        BL(0x8013AEACu, hle_PSMTXTrans);
         R(3) = sp + 112;
         R(4) = sp + 64;
         R(5) = R(3);
@@ -21150,7 +21150,7 @@ static void py_createFireBall(GM_CTX) {
     R(3) = sp + 56;
     LFS(1, F_M1);
     FU(3) = FU(2);
-    BL(0x8013BBECu, PSMTXTrans_801C0BD0);
+    BL(0x8013BBECu, hle_PSMTXTrans);
     R(3) = sp + 104;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -22179,7 +22179,7 @@ static void py_executeState_Propel(GM_CTX) {
     R(3) = R(31);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x8013CDACu, __ptmf_scall_802DCBFC);
+    BL(0x8013CDACu, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = R(31);
     BL(0x8013CDB8u, hle_fn_8013C3F0);
@@ -24947,7 +24947,7 @@ static void py_executeState_DemoOutDoor(GM_CTX) {
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(4) = D_803251CC;
         R(12) = R(4) + R(0);
-        BL(0x8013F9CCu, __ptmf_scall_802DCBFC);
+        BL(0x8013F9CCu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         return;
     }
@@ -26648,7 +26648,7 @@ static void py_updateChange(GM_CTX) {
         R(0) = (uint32_t)(int8_t)R(0);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80141528u, __ptmf_scall_802DCBFC);
+        BL(0x80141528u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
@@ -27390,7 +27390,7 @@ static void py_setCcData(GM_CTX) {
             R(3) = sp + 48;
             LFS(2, F_M4);
             FU(3) = FU(1);
-            BL(0x80142308u, PSMTXTrans_801C0BD0);
+            BL(0x80142308u, hle_PSMTXTrans);
             R(3) = sp + 192;
             R(4) = sp + 48;
             R(5) = R(3);
@@ -27475,7 +27475,7 @@ static void py_setCcData(GM_CTX) {
         R(3) = sp + 144;
         LFS(1, F_2);
         FU(3) = FU(2);
-        BL(0x8014215Cu, PSMTXTrans_801C0BD0);
+        BL(0x8014215Cu, hle_PSMTXTrans);
         R(3) = sp + 240;
         R(4) = sp + 144;
         R(5) = R(3);
@@ -27510,7 +27510,7 @@ static void py_setCcData(GM_CTX) {
         R(3) = sp + 96;
         LFS(2, F_M4);
         FU(3) = FU(1);
-        BL(0x801421E8u, PSMTXTrans_801C0BD0);
+        BL(0x801421E8u, hle_PSMTXTrans);
         R(3) = sp + 240;
         R(4) = sp + 96;
         R(5) = R(3);
@@ -30980,7 +30980,7 @@ static void py_calcModel(GM_CTX) {
         FU(2) = FU(31);
         LFS(3, F_0);
         R(3) = sp + 320;
-        BL(0x801457A4u, PSMTXTrans_801C0BD0);
+        BL(0x801457A4u, hle_PSMTXTrans);
         R(3) = sp + 368;
         R(4) = sp + 320;
         R(5) = R(3);
@@ -30999,7 +30999,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 272;
         LFS(3, F_15);
         FU(2) = FU(1);
-        BL(0x801457F0u, PSMTXTrans_801C0BD0);
+        BL(0x801457F0u, hle_PSMTXTrans);
         R(3) = sp + 368;
         R(4) = sp + 272;
         R(5) = R(3);
@@ -31011,7 +31011,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 224;
         LFS(2, sp + 104);
         LFS(3, sp + 108);
-        BL(0x80145820u, PSMTXScale_801C0C60);
+        BL(0x80145820u, hle_PSMTXScale);
         R(3) = sp + 368;
         R(4) = sp + 224;
         R(5) = R(3);
@@ -31020,7 +31020,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 176;
         LFS(3, F_M15);
         FU(2) = FU(1);
-        BL(0x80145844u, PSMTXTrans_801C0BD0);
+        BL(0x80145844u, hle_PSMTXTrans);
         R(3) = sp + 368;
         R(4) = sp + 176;
         R(5) = R(3);
@@ -31032,7 +31032,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 128;
         LFS(2, sp + 92);
         LFS(3, sp + 96);
-        BL(0x80145874u, PSMTXScale_801C0C60);
+        BL(0x80145874u, hle_PSMTXScale);
         R(3) = sp + 368;
         R(4) = sp + 128;
         R(5) = R(3);
@@ -35323,7 +35323,7 @@ static void py___sinit(GM_CTX) {
     R(4) = CT_DACPY_HIO_SPEED_C;
     R(5) = DT_DACPY_HIO_SPEED_C;
     R(7) = 2;
-    BL(0x8014A22Cu, __construct_array_802DC9A0);
+    BL(0x8014A22Cu, hle___construct_array);
     R(5) = R(26) + 3200;
     R(4) = FN_8014A320;
     R(3) = 0;
@@ -35338,7 +35338,7 @@ static void py_speed_hio_dtor(GM_CTX) {
     R(5) = 240;
     R(4) = DT_DACPY_HIO_SPEED_C;
     R(6) = 2;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* ================================================================== entry points */

@@ -1653,7 +1653,7 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
     I2_FN(0x809179A0u);
     BL(0x809179B4u, hle_SetupLYTDrawing__Fv);
     BL(0x809179B8u, hle_fn_800067B0);
-    BL(0x809179BCu, GXDrawDone_801C4EA0);
+    BL(0x809179BCu, hle_GXDrawDone);
     BL(0x809179C0u, hle_RemoveAllFromScnRoot__Fv);
     BL(0x809179C4u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -2222,7 +2222,7 @@ static void gs_create(GM_CTX) {
     R(4) = (int8_t)R(4);
     gm_set_u32(R(31) + 260, R(4));
     gm_set_u32(R(31) + 248, R(0));
-    BL(0x809183A4u, VIEnableDimming_801BE2F0);
+    BL(0x809183A4u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -3408,7 +3408,7 @@ static void gs_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x809196A8u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x809196A8u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 40); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -4147,7 +4147,7 @@ static void mp_drawScene(GM_CTX) {
     I2_FN(0x8091A330u);
     BL(0x8091A340u, hle_SetupLYTDrawing__Fv);
     BL(0x8091A344u, hle_fn_800067B0);
-    BL(0x8091A348u, GXDrawDone_801C4EA0);
+    BL(0x8091A348u, hle_GXDrawDone);
     BL(0x8091A34Cu, hle_RemoveAllFromScnRoot__Fv);
     BL(0x8091A350u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -4509,7 +4509,7 @@ static void mp_create(GM_CTX) {
     R(0) = gm_u32(DINFO_C_MGAMEFLAG);
     R(0) = R(0) & 0x7FFFFFFFu;
     gm_set_u32(DINFO_C_MGAMEFLAG, R(0));
-    BL(0x8091A9F4u, VIEnableDimming_801BE2F0);
+    BL(0x8091A9F4u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -5090,7 +5090,7 @@ static void mp_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8091B358u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8091B358u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 24); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -5476,7 +5476,7 @@ static void rs_drawScene(GM_CTX) {
     I2_FN(0x8091BA90u);
     BL(0x8091BAA0u, hle_SetupLYTDrawing__Fv);
     BL(0x8091BAA4u, hle_fn_800067B0);
-    BL(0x8091BAA8u, GXDrawDone_801C4EA0);
+    BL(0x8091BAA8u, hle_GXDrawDone);
     BL(0x8091BAACu, hle_RemoveAllFromScnRoot__Fv);
     BL(0x8091BAB0u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -5831,7 +5831,7 @@ static void rs_create(GM_CTX) {
     R(3) = R(31);
     BL(0x8091C10Cu, hle_fn_2_1AED10);
     R(3) = 1;
-    BL(0x8091C114u, VIEnableDimming_801BE2F0);
+    BL(0x8091C114u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -6119,7 +6119,7 @@ static void rs_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8091C5F8u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8091C5F8u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 32); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -6411,7 +6411,7 @@ static void w9_drawScene(GM_CTX) {
     I2_FN(0x8091CBB0u);
     BL(0x8091CBC4u, hle_SetupLYTDrawing__Fv);
     BL(0x8091CBC8u, hle_fn_800067B0);
-    BL(0x8091CBCCu, GXDrawDone_801C4EA0);
+    BL(0x8091CBCCu, hle_GXDrawDone);
     BL(0x8091CBD0u, hle_RemoveAllFromScnRoot__Fv);
     BL(0x8091CBD4u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -6535,7 +6535,7 @@ static void w9_queueArcs(GM_CTX) {
         R(6) = R(29) + 1;
         R(4) = 6;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8091CE04u, snprintf_802E16E8);
+        BL(0x8091CE04u, hle_snprintf);
         R(3) = R(30);
         R(4) = R(31) + 16;
         R(5) = sp + 8;
@@ -6898,7 +6898,7 @@ static void w9_create(GM_CTX) {
         gm_set_u32(R(4) + R(5), R(0));
     }
     R(3) = 1;
-    BL(0x8091D478u, VIEnableDimming_801BE2F0);
+    BL(0x8091D478u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -7451,7 +7451,7 @@ static void w9_doDelete(GM_CTX) {
         R(6) = R(29) + 1;
         R(4) = 6;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8091DD04u, snprintf_802E16E8);
+        BL(0x8091DD04u, hle_snprintf);
         R(3) = R(30) + 4;
         R(4) = sp + 8;
         BL(0x8091DD10u, hle_DVD_FreeFile__FPvPc);
@@ -7618,7 +7618,7 @@ static void w9_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8091E008u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8091E008u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 24); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -8550,7 +8550,7 @@ static void ci_create(GM_CTX) {
     R(0) = gm_u32(R(4) + 8);
     if (CMPS(R(0), 0) == 0) {
         R(3) = 1;
-        BL(0x8091F0B4u, VIEnableDimming_801BE2F0);
+        BL(0x8091F0B4u, hle_VIEnableDimming);
     } else {
         R(4) = 0x80430000u;
         cr_cmp_s(ctx, 0, (int32_t)R(0), 2);
@@ -8563,7 +8563,7 @@ static void ci_create(GM_CTX) {
             BL(0x8091F0DCu, hle_fn_800DBEE0);
         }
         R(3) = 0;
-        BL(0x8091F0E4u, VIEnableDimming_801BE2F0);
+        BL(0x8091F0E4u, hle_VIEnableDimming);
     }
     R(4) = DINFO_C_M_STARTGAMEINFO;
     R(3) = gm_u8(R(4) + 14);
@@ -9270,7 +9270,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(4) = R(23);
                 R(3) = sp + 8;
                 R(5) = 32;
-                BL(0x8091FC60u, strncpy_802E19F8);
+                BL(0x8091FC60u, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FC68u, hle_fn_80101C60);
             }
@@ -9281,7 +9281,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(23) + 32;
                 R(5) = 32;
-                BL(0x8091FC84u, strncpy_802E19F8);
+                BL(0x8091FC84u, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FC8Cu, hle_fn_80101C60);
             }
@@ -9292,7 +9292,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(23) + 64;
                 R(5) = 32;
-                BL(0x8091FCA8u, strncpy_802E19F8);
+                BL(0x8091FCA8u, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FCB0u, hle_fn_80101C60);
             }
@@ -9303,7 +9303,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(23) + 96;
                 R(5) = 32;
-                BL(0x8091FCCCu, strncpy_802E19F8);
+                BL(0x8091FCCCu, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FCD4u, hle_fn_80101C60);
             }
@@ -11019,7 +11019,7 @@ static void go_create(GM_CTX) {
     R(4) = gm_u32(DWARNINGMANAGER_C_M_WARN);
     R(0) = R(4) + 1;
     gm_set_u32(DWARNINGMANAGER_C_M_WARN, R(0));
-    BL(0x809215CCu, VIEnableDimming_801BE2F0);
+    BL(0x809215CCu, hle_VIEnableDimming);
     R(3) = 1;
 }
 
@@ -11920,7 +11920,7 @@ static void mv_ctor(GM_CTX) {
     R(5) = FN_MV_SOUNDHANDLEDTOR;
     R(6) = 4;
     R(7) = 7;
-    BL(0x80922500u, __construct_array_802DC9A0);
+    BL(0x80922500u, hle___construct_array);
     R(3) = R(31);
     R(4) = 0;
     R(5) = 5;
@@ -11973,7 +11973,7 @@ static void mv_stateIfD3D0_dtor(GM_CTX) {
         R(4) = FN_MV_SOUNDHANDLEDTOR;
         R(6) = 7;
         R(3) = R(3) + 100;
-        BL(0x8092260Cu, __destroy_arr_802DCA98);
+        BL(0x8092260Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80922618u, hle___dt__15NMSndObjectBaseFv);
@@ -11997,7 +11997,7 @@ static void mv_stateIfD3A0_dtor(GM_CTX) {
             R(4) = FN_MV_SOUNDHANDLEDTOR;
             R(6) = 7;
             R(3) = R(3) + 100;
-            BL(0x80922690u, __destroy_arr_802DCA98);
+            BL(0x80922690u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x8092269Cu, hle___dt__15NMSndObjectBaseFv);
@@ -12026,7 +12026,7 @@ static void mv_sw_dtor(GM_CTX) {
             R(4) = FN_MV_SOUNDHANDLEDTOR;
             R(6) = 7;
             R(3) = R(3) + 100;
-            BL(0x80922714u, __destroy_arr_802DCA98);
+            BL(0x80922714u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80922720u, hle___dt__15NMSndObjectBaseFv);
@@ -12063,7 +12063,7 @@ static void mv_dtor(GM_CTX) {
                 R(4) = FN_MV_SOUNDHANDLEDTOR;
                 R(5) = 4;
                 R(6) = 7;
-                BL(0x809227ACu, __destroy_arr_802DCA98);
+                BL(0x809227ACu, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = 0;
                 BL(0x809227B8u, hle___dt__15NMSndObjectBaseFv);
@@ -12135,7 +12135,7 @@ static void mv_create(GM_CTX) {
     gm_set_u8(R(31) + 413, (uint8_t)R(4));
     gm_set_u8(R(31) + 414, (uint8_t)R(4));
     STFS(R(31) + 416, 1);
-    BL(0x809228D0u, VIEnableDimming_801BE2F0);
+    BL(0x809228D0u, hle_VIEnableDimming);
     NV_R(31, gm_u32(sp + 28));
     R(3) = 1;
 }
@@ -12916,21 +12916,21 @@ static void mv_loadLight(GM_CTX) {
         R(3) = sp + 72;
         R(4) = R(31) + 1364;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x809233F4u, sprintf_802E17DC);
+        BL(0x809233F4u, hle_sprintf);
         R(3) = sp + 8;
         R(4) = R(31) + 1392;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80923404u, sprintf_802E17DC);
+        BL(0x80923404u, hle_sprintf);
         NV_R(28, R(31) + 1420);
     } else {
         R(3) = sp + 72;
         R(4) = R(31) + 1444;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8092341Cu, sprintf_802E17DC);
+        BL(0x8092341Cu, hle_sprintf);
         R(3) = sp + 8;
         R(4) = R(31) + 1468;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8092342Cu, sprintf_802E17DC);
+        BL(0x8092342Cu, hle_sprintf);
     }
     R(4) = 0x80430000u;
     R(3) = R(27);

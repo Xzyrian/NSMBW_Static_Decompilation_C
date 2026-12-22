@@ -1456,7 +1456,7 @@ static void yo_1A450(GM_CTX) {
     R(5) = 128;
     R(4) = FN_8011A410;
     R(6) = 2;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 /* 0x8011A470: (by use) daFireBall_Player_c's build function (PL_FIREBALL's profile) */
 static void yo_fp_build(GM_CTX) {
@@ -6516,7 +6516,7 @@ static void yo_initializeState_Eat(GM_CTX) {
     R(0) = gm_u8(R(30) + AC_DIRECTION);
     gm_set_u8(R(30) + YO_EAT_DIRECTION, R(0));
     R(3) = (uint32_t)(int32_t)gm_s16(R(30) + AC_ANGLE_ANGLE);
-    BL(0x8014F0F8u, abs_802DE514);
+    BL(0x8014F0F8u, hle_abs);
     R(12) = gm_u32(R(30) + AC_VTABLE);
     NV_R(31, R(3));
     R(3) = R(30);
@@ -6524,7 +6524,7 @@ static void yo_initializeState_Eat(GM_CTX) {
     R(12) = gm_u32(R(12) + VT_GET_MUKI_ANGLE);
     VCALL(12, 0x8014F114u);
     R(3) = (uint32_t)(int16_t)R(3);
-    BL(0x8014F11Cu, abs_802DE514);
+    BL(0x8014F11Cu, hle_abs);
     if (CMPS(R(3), R(31)) > 0) {
         R(3) = R(30);
         BL(0x8014F138u, hle_fn_8014F3D0);   /* yo_setEat_Turn */
@@ -6664,7 +6664,7 @@ static void yo_executeEat_Turn(GM_CTX) {
     NV_R(30, R(3));
     if (CMPS(R(0) = gm_u32(R(3) + YO_RIDER_ID), 0) != 0) {
         R(3) = (uint32_t)(int32_t)gm_s16(R(3) + AC_ANGLE_ANGLE);
-        BL(0x8014F41Cu, abs_802DE514);
+        BL(0x8014F41Cu, hle_abs);
         R(12) = gm_u32(R(30) + AC_VTABLE);
         NV_R(31, R(3));
         R(3) = R(30);
@@ -6672,7 +6672,7 @@ static void yo_executeEat_Turn(GM_CTX) {
         R(12) = gm_u32(R(12) + VT_GET_MUKI_ANGLE);
         VCALL(12, 0x8014F438u);
         R(3) = (uint32_t)(int16_t)R(3);
-        BL(0x8014F440u, abs_802DE514);
+        BL(0x8014F440u, hle_abs);
         if (CMPS(R(3), R(31)) <= 0) {
             R(3) = R(30);
             BL(0x8014F450u, hle_fn_8014F470);   /* yo_setEat_Tongue */
@@ -7160,7 +7160,7 @@ static void yo_executeState_Eat(GM_CTX) {
     R(4) = D_80326738;
     R(0) = R(0) * 12;
     R(12) = R(4) + R(0);
-    BL(0x8014FD98u, __ptmf_scall_802DCBFC);
+    BL(0x8014FD98u, hle___ptmf_scall);
 }
 /* 0x8014FDB0: void daYoshi_c::initializeState_EatMouth() */
 static void yo_initializeState_EatMouth(GM_CTX) {
@@ -7548,7 +7548,7 @@ static void yo_layEgg(GM_CTX) {
         R(3) = sp + 24;
         LFS(1, F_NEG_10);
         FMR(3, 2);
-        BL(0x80150590u, PSMTXTrans_801C0BD0);
+        BL(0x80150590u, hle_PSMTXTrans);
         R(3) = sp + 72;
         R(4) = sp + 24;
         R(5) = R(3);
@@ -8699,7 +8699,7 @@ static void yo_setMouthCc(GM_CTX) {
     R(3) = sp + 24;
     LFS(2, F_3_DAA0);
     LFS(3, F_0_DA18);
-    BL(0x80151C74u, PSMTXTrans_801C0BD0);
+    BL(0x80151C74u, hle_PSMTXTrans);
     R(3) = sp + 72;
     R(4) = sp + 24;
     R(5) = R(3);

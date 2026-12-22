@@ -2183,7 +2183,7 @@ static void co_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FN_CO_FORCEINCOURSELIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80776060: dWmLib::ForceInCourseList_t::~ForceInCourseList_t (this, flags), a weak copy in this unit (the symbol's name) */
@@ -3416,7 +3416,7 @@ static void cd_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FN_CO_FORCEINCOURSELIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80777620: the profile's build (CONTINUE): new dContinue_c */
@@ -5564,11 +5564,11 @@ static void cc_initLayout(GM_CTX) {
     R(3) = sp + 8;
     R(4) = 0;
     R(5) = 100;
-    BL(0x80779B10u, memset_800046B4);
+    BL(0x80779B10u, hle_memset);
     R(3) = sp + 8;
     R(4) = R(31) + 712;
     R(5) = 99;
-    BL(0x80779B20u, strncat_802E1A68);
+    BL(0x80779B20u, hle_strncat);
     BL(0x80779B24u, hle_fn_800B4600);
     R(0) = R(3) & 0xFFu;
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
@@ -5592,7 +5592,7 @@ static void cc_initLayout(GM_CTX) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 724;
                     R(5) = 99;
-                    BL(0x80779B58u, strncat_802E1A68);
+                    BL(0x80779B58u, hle_strncat);
                     skip_17 = 1;
                 }
             }
@@ -5605,14 +5605,14 @@ static void cc_initLayout(GM_CTX) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 736;
                     R(5) = 99;
-                    BL(0x80779B6Cu, strncat_802E1A68);
+                    BL(0x80779B6Cu, hle_strncat);
                     skip_17 = 1;
                 }
                 if (!skip_17) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 748;
                     R(5) = 99;
-                    BL(0x80779B80u, strncat_802E1A68);
+                    BL(0x80779B80u, hle_strncat);
                     skip_17 = 1;
                 }
             }
@@ -5620,7 +5620,7 @@ static void cc_initLayout(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 760;
                 R(5) = 99;
-                BL(0x80779B94u, strncat_802E1A68);
+                BL(0x80779B94u, hle_strncat);
                 skip_17 = 1;
             }
         }
@@ -5628,13 +5628,13 @@ static void cc_initLayout(GM_CTX) {
             R(3) = sp + 8;
             R(4) = R(31) + 772;
             R(5) = 99;
-            BL(0x80779BA8u, strncat_802E1A68);
+            BL(0x80779BA8u, hle_strncat);
         }
     }
     R(3) = sp + 8;
     R(4) = R(31) + 784;
     R(5) = 99;
-    BL(0x80779BB8u, strncat_802E1A68);
+    BL(0x80779BB8u, hle_strncat);
     R(12) = gm_u32(R(30) + 120);
     R(3) = R(30) + CC_LAYOUT;
     R(4) = sp + 8;
@@ -7448,7 +7448,7 @@ static void sm_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FN_CO_FORCEINCOURSELIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x8077BB40: the profile's build (COURSE_TIME_UP): new dCourseTimeUp_c */

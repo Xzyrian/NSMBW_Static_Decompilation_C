@@ -90,7 +90,7 @@ static void cu_ctor(GM_CTX) {
         R(5) = CU_SEG_DTOR;
         R(4) = 0;
         R(6) = SEG_SIZE;
-        BL(0x8010603Cu, __construct_new_array_802DC7E0);
+        BL(0x8010603Cu, hle___construct_new_array);
         R(4) = gm_u32(R(26) + CU_NUM);
         gm_set_u32(R(26) + CU_SEGS, R(3));
         R(23) = R(4) + 2;
@@ -103,7 +103,7 @@ static void cu_ctor(GM_CTX) {
         R(6) = VEC_SIZE;
         R(4) = VEC_CTOR;
         R(5) = VEC_DTOR;
-        BL(0x80106070u, __construct_new_array_802DC7E0);
+        BL(0x80106070u, hle___construct_new_array);
         R(4) = 0x80370000u;
         gm_set_u32(R(26) + CU_POINTS, R(3));
         R(3) = VEC_ZERO;
@@ -160,7 +160,7 @@ static void cu_ctor(GM_CTX) {
                 R(4) = VEC_CTOR;
                 R(5) = VEC_DTOR;
                 R(6) = VEC_SIZE;
-                BL(0x8010613Cu, __construct_new_array_802DC7E0);
+                BL(0x8010613Cu, hle___construct_new_array);
                 R(0) = gm_u32(R(26) + CU_SEGS);
                 R(28) = R(28) + 1;
                 R(4) = R(0) + R(31);
@@ -188,7 +188,7 @@ static void cu_seg_dtor(GM_CTX) {
         R(4) = 0x80010000u;
         R(3) = gm_u32(R(30) + SEG_POS);
         R(4) = VEC_DTOR;
-        BL(0x801061CCu, __destroy_new_array_802DCB10);
+        BL(0x801061CCu, hle___destroy_new_array);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x801061DCu, hle___dl__FPv);
@@ -209,13 +209,13 @@ static void cu_dtor(GM_CTX) {
         if (CMPS(R(3), 0) != 0) {
             R(4) = 0x80010000u;
             R(4) = VEC_DTOR;
-            BL(0x8010623Cu, __destroy_new_array_802DCB10);
+            BL(0x8010623Cu, hle___destroy_new_array);
         }
         R(3) = gm_u32(R(30) + CU_SEGS);
         if (CMPS(R(3), 0) != 0) {
             R(4) = 0x80100000u;
             R(4) = CU_SEG_DTOR;
-            BL(0x80106254u, __destroy_new_array_802DCB10);
+            BL(0x80106254u, hle___destroy_new_array);
         }
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
@@ -295,7 +295,7 @@ static void cu_calc(GM_CTX) {
             STFS(sp + 48, 2);
             STFS(sp + 44, 0);
             STFS(sp + 52, 4);
-            BL(0x8010639Cu, PSVECMag_801C14C0);
+            BL(0x8010639Cu, hle_PSVECMag);
             cr_fcmp(ctx, 0, F(1), F(29));
             if (CR_BIT(ctx, 1)) {
                 FU(29) = FU(1);
@@ -339,7 +339,7 @@ static void cu_calc(GM_CTX) {
             STFS(sp + 36, 2);
             STFS(sp + 32, 0);
             STFS(sp + 40, 4);
-            BL(0x80106440u, PSVECMag_801C14C0);
+            BL(0x80106440u, hle_PSVECMag);
             FS(0, F(1) / F(29));
             R(3) = R(22) ^ 0x80000000u;
             gm_set_u32(sp + 60, R(3));
@@ -413,7 +413,7 @@ static void cu_calc(GM_CTX) {
                         STFS(sp + 12, 2);
                         STFS(sp + 8, 0);
                         STFS(sp + 16, 4);
-                        BL(0x80106564u, PSVECMag_801C14C0);
+                        BL(0x80106564u, hle_PSVECMag);
                         R(0) = gm_u32(R(20) + CU_SEGS);
                         R(3) = R(27) + R(0);
                         R(0) = gm_u32(R(3) - 12);
@@ -494,11 +494,11 @@ static void cu_getPos(GM_CTX) {
     STFS(sp + 116, 4);
     STFS(sp + 120, 3);
     STFS(sp + 124, 0);
-    BL(0x80106708u, fn_802E861C);
+    BL(0x80106708u, hle_fn_802E861C);
     F(31) = frsp(F(1));
     { uint32_t ea_ = (D_THREE); FU(2) = ld64(base, ea_); }
     FU(1) = FU(30);
-    BL(0x80106718u, fn_802E861C);
+    BL(0x80106718u, hle_fn_802E861C);
     F(13) = frsp(F(1));
     LFS(5, F_TWO);
     LFS(12, R(31) + CU_PARAM);
@@ -684,7 +684,7 @@ static void cu_extrapolate(GM_CTX) {
     R(4) = sp + 104;
     R(3) = sp + 120;
     R(5) = R(4);
-    BL(0x80106A7Cu, PSMTXMultVec_801C1160);
+    BL(0x80106A7Cu, hle_PSMTXMultVec);
     R(5) = gm_u32(R(30) + CU_POINTS);
     R(3) = gm_u32(R(30) + CU_NUM);
     LFS(1, sp + 104);

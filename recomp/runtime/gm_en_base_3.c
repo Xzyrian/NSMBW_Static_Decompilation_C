@@ -541,7 +541,7 @@ static void netnoko_vf29C(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 32);
     LFS(1, R(1) + 28);
-    BL(0x80035A48u, PSMTXTrans_801C0BD0);
+    BL(0x80035A48u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 22);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 16, R(0));
@@ -551,7 +551,7 @@ static void netnoko_vf29C(GM_CTX) {
     R(3) = R(1) + 88;
     LFS(2, F_16_B54C);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80035A70u, PSMTXTrans_801C0BD0);
+    BL(0x80035A70u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 88;
     R(5) = R(3);
@@ -565,7 +565,7 @@ static void netnoko_vf29C(GM_CTX) {
     R(3) = R(1) + 40;
     LFS(2, F_M16);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80035AA8u, PSMTXTrans_801C0BD0);
+    BL(0x80035AA8u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 40;
     R(5) = R(3);
@@ -2841,7 +2841,7 @@ static void shell_calcShellMdl(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 68);
     LFS(1, R(1) + 64);
-    BL(0x800384C0u, PSMTXTrans_801C0BD0);
+    BL(0x800384C0u, hle_PSMTXTrans);
     NV_R(30, GM_HA(D_8042C1A0));
     R(0) = gm_u8(R(31) + 840);
     NV_R(30, D_8042C1A0);
@@ -2856,7 +2856,7 @@ static void shell_calcShellMdl(GM_CTX) {
     R(3) = R(1) + 224;
     LFS(2, F_7);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x800384FCu, PSMTXTrans_801C0BD0);
+    BL(0x800384FCu, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 224;
     R(5) = R(3);
@@ -2870,7 +2870,7 @@ static void shell_calcShellMdl(GM_CTX) {
     R(3) = R(1) + 176;
     LFS(2, F_M7_B5C0);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80038534u, PSMTXTrans_801C0BD0);
+    BL(0x80038534u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 176;
     R(5) = R(3);
@@ -2879,7 +2879,7 @@ static void shell_calcShellMdl(GM_CTX) {
     ctx->f[2].u = ctx->f[31].u;
     R(3) = R(1) + 128;
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80038558u, PSMTXTrans_801C0BD0);
+    BL(0x80038558u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 128;
     R(5) = R(3);
@@ -2898,7 +2898,7 @@ static void shell_calcShellMdl(GM_CTX) {
     ctx->f[2].u = ctx->f[31].u ^ 0x8000000000000000ull;
     R(3) = R(1) + 80;
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x800385A4u, PSMTXTrans_801C0BD0);
+    BL(0x800385A4u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 80;
     R(5) = R(3);
@@ -7298,7 +7298,7 @@ static void sbpile_3ce20(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 32);
     LFS(1, R(1) + 28);
-    BL(0x8003CE98u, PSMTXTrans_801C0BD0);
+    BL(0x8003CE98u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 24);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 16, R(0));
@@ -8183,7 +8183,7 @@ static void togezo_calcPaipoMdl(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 44);
     LFS(1, R(1) + 40);
-    BL(0x8003E038u, PSMTXTrans_801C0BD0);
+    BL(0x8003E038u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 22);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 16, R(0));
@@ -8242,7 +8242,7 @@ static void togezo_calcTogezoMdl(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 44);
     LFS(1, R(1) + 40);
-    BL(0x8003E138u, PSMTXTrans_801C0BD0);
+    BL(0x8003E138u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 22);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 16, R(0));
@@ -8257,7 +8257,7 @@ static void togezo_calcTogezoMdl(GM_CTX) {
     R(3) = R(1) + 104;
     LFS(2, F_6_B6CC);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x8003E174u, PSMTXTrans_801C0BD0);
+    BL(0x8003E174u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 104;
     R(5) = R(3);
@@ -8271,7 +8271,7 @@ static void togezo_calcTogezoMdl(GM_CTX) {
     R(3) = R(1) + 56;
     LFS(2, F_M6);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x8003E1ACu, PSMTXTrans_801C0BD0);
+    BL(0x8003E1ACu, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = R(1) + 56;
     R(5) = R(3);
@@ -8502,10 +8502,10 @@ static void togezo_turnProc(GM_CTX) {
     R(0) = R(7) + R(0);
     gm_set_u16(R(3) + 258, R(0));
     R(3) = R(30);
-    BL(0x8003E578u, abs_802DE514);
+    BL(0x8003E578u, hle_abs);
     NV_R(31, R(3));
     R(3) = (uint32_t)(int16_t)gm_u16(R(29) + 258);
-    BL(0x8003E584u, abs_802DE514);
+    BL(0x8003E584u, hle_abs);
     if (CMPS(R(3), R(31)) < 0) {
         R(3) = 0;
     } else {
@@ -8665,7 +8665,7 @@ static void togezo_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = FN_D_ICE_INFO_DT;
     R(6) = 1;
-    BL(0x8003E82Cu, __destroy_arr_802DCA98);
+    BL(0x8003E82Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -8689,7 +8689,7 @@ static void togezo_pipoRolling(GM_CTX) {
     }
     NV_R(31, (uint32_t)(int16_t)gm_u16(R(3) + 2188));
     R(3) = R(31);
-    BL(0x8003E8ACu, abs_802DE514);
+    BL(0x8003E8ACu, hle_abs);
     if (CMPS(R(3), R(30)) <= 0) {
         R(0) = 0;
         gm_set_u16(R(29) + 2188, R(0));
@@ -10779,7 +10779,7 @@ static void liftdown_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 36);
     LFS(1, R(1) + 32);
-    BL(0x80042044u, PSMTXTrans_801C0BD0);
+    BL(0x80042044u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 28);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 20, R(0));
@@ -10839,7 +10839,7 @@ static void liftdown_draw(GM_CTX) {
             R(3) = R(31) + 124;
             LFS(2, R(1) + 36);
             LFS(1, R(1) + 32);
-            BL(0x8004212Cu, PSMTXTrans_801C0BD0);
+            BL(0x8004212Cu, hle_PSMTXTrans);
             R(0) = gm_u16(R(1) + 28);
             R(3) = R(31) + 124;
             gm_set_u16(R(1) + 16, R(0));
@@ -10893,7 +10893,7 @@ static void liftdown_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 36);
     LFS(1, R(1) + 32);
-    BL(0x800421FCu, PSMTXTrans_801C0BD0);
+    BL(0x800421FCu, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 28);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 12, R(0));
@@ -11010,7 +11010,7 @@ static void liftdown_dtor_daLiftDownOnBase_c(GM_CTX) {
         R(4) = FN_8016A340;
         R(5) = 12;
         R(6) = 32;
-        BL(0x80042428u, __destroy_arr_802DCA98);
+        BL(0x80042428u, hle___destroy_arr);
         R(3) = R(30) + 948;
         R(4) = -1;
         BL(0x80042434u, hle_fn_8016A340);
@@ -11293,7 +11293,7 @@ static void liftdown_draw_428c0(GM_CTX) {
     LFS(2, R(3) + 176);
     LFS(3, R(3) + 180);
     R(3) = R(3) + 124;
-    BL(0x800428E8u, PSMTXTrans_801C0BD0);
+    BL(0x800428E8u, hle_PSMTXTrans);
     R(5) = (uint32_t)(int16_t)gm_u16(R(31) + 258);
     R(3) = R(31) + 124;
     R(0) = gm_u8(R(31) + 1248);
@@ -12666,19 +12666,19 @@ static void dokan_dtor_daObjDokan_c_45650(GM_CTX) {
         R(4) = FN_M3D_ANM_TEX_SRT_C_DT;
         R(5) = 44;
         R(6) = 2;
-        BL(0x80045698u, __destroy_arr_802DCA98);
+        BL(0x80045698u, hle___destroy_arr);
         R(4) = GM_HA(FN_M3D_ANM_TEX_PAT_C_DT);
         R(3) = R(30) + 1076;
         R(4) = FN_M3D_ANM_TEX_PAT_C_DT;
         R(5) = 44;
         R(6) = 2;
-        BL(0x800456B0u, __destroy_arr_802DCA98);
+        BL(0x800456B0u, hle___destroy_arr);
         R(4) = GM_HA(FN_M3D_MDL_C_DT);
         R(3) = R(30) + 948;
         R(4) = FN_M3D_MDL_C_DT;
         R(5) = 64;
         R(6) = 2;
-        BL(0x800456C8u, __destroy_arr_802DCA98);
+        BL(0x800456C8u, hle___destroy_arr);
         R(3) = R(30) + 916;
         R(4) = -1;
         BL(0x800456D4u, hle___dt__16dHeapAllocator_cFv);
@@ -12950,7 +12950,7 @@ static void dokan_draw(GM_CTX) {
     LFS(2, R(3) + 176);
     LFS(3, R(3) + 180);
     R(3) = R(3) + 124;
-    BL(0x80045B90u, PSMTXTrans_801C0BD0);
+    BL(0x80045B90u, hle_PSMTXTrans);
     gm_set_u16(R(1) + 12, R(31));
     R(3) = R(29) + 124;
     R(4) = R(1) + 12;
@@ -12960,7 +12960,7 @@ static void dokan_draw(GM_CTX) {
     LFS(0, F_0_5_B830);
     ctx->f[3].u = ctx->f[1].u;
     FS(2, F(0) * F(31));
-    BL(0x80045BB8u, PSMTXTrans_801C0BD0);
+    BL(0x80045BB8u, hle_PSMTXTrans);
     R(3) = R(29) + 124;
     R(4) = R(1) + 64;
     R(5) = R(3);
@@ -12981,7 +12981,7 @@ static void dokan_draw(GM_CTX) {
     R(3) = R(29) + 124;
     LFS(2, R(29) + 176);
     LFS(3, R(29) + 180);
-    BL(0x80045C0Cu, PSMTXTrans_801C0BD0);
+    BL(0x80045C0Cu, hle_PSMTXTrans);
     gm_set_u16(R(1) + 8, R(31));
     R(3) = R(29) + 124;
     R(4) = R(1) + 8;
@@ -12990,7 +12990,7 @@ static void dokan_draw(GM_CTX) {
     ctx->f[2].u = ctx->f[31].u;
     R(3) = R(1) + 16;
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80045C30u, PSMTXTrans_801C0BD0);
+    BL(0x80045C30u, hle_PSMTXTrans);
     R(3) = R(29) + 124;
     R(4) = R(1) + 16;
     R(5) = R(3);

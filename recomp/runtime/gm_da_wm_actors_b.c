@@ -445,7 +445,7 @@ static void sw_1827a0(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808EFF9Cu, PSMTXTrans_801C0BD0);
+    BL(0x808EFF9Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -549,7 +549,7 @@ static void sw_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F0180: daWmTeresa_c build (profile WM_TERESA, 688): new daWmTeresa_c */
@@ -585,7 +585,7 @@ static void te_ctor(GM_CTX) {
     R(5) = R(5) - 25312;
     R(6) = 64;
     R(7) = 3;
-    BL(0x808F0214u, __construct_array_802DC9A0);
+    BL(0x808F0214u, hle___construct_array);
     R(4) = 0x80860000u;
     R(5) = 0x807C0000u;
     R(3) = R(31) + 624;
@@ -593,7 +593,7 @@ static void te_ctor(GM_CTX) {
     R(4) = R(4) - 10512;
     R(5) = R(5) - 30464;
     R(7) = 3;
-    BL(0x808F0234u, __construct_array_802DC9A0);
+    BL(0x808F0234u, hle___construct_array);
     R(4) = 0x80860000u;
     R(5) = 0x80160000u;
     R(3) = R(31) + 792;
@@ -601,7 +601,7 @@ static void te_ctor(GM_CTX) {
     R(4) = R(4) + 1808;
     R(5) = R(5) + 24176;
     R(7) = 3;
-    BL(0x808F0254u, __construct_array_802DC9A0);
+    BL(0x808F0254u, hle___construct_array);
     R(4) = 0x80830000u;
     R(5) = 0x80160000u;
     R(3) = R(31) + 924;
@@ -609,7 +609,7 @@ static void te_ctor(GM_CTX) {
     R(4) = R(4) + 27680;
     R(5) = R(5) + 27248;
     R(7) = 3;
-    BL(0x808F0274u, __construct_array_802DC9A0);
+    BL(0x808F0274u, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -648,25 +648,25 @@ static void te_dtor(GM_CTX) {
         R(4) = R(4) + 27248;
         R(5) = 44;
         R(6) = 3;
-        BL(0x808F0340u, __destroy_arr_802DCA98);
+        BL(0x808F0340u, hle___destroy_arr);
         R(4) = 0x80160000u;
         R(3) = R(30) + 792;
         R(4) = R(4) + 24176;
         R(5) = 44;
         R(6) = 3;
-        BL(0x808F0358u, __destroy_arr_802DCA98);
+        BL(0x808F0358u, hle___destroy_arr);
         R(4) = 0x807C0000u;
         R(3) = R(30) + 624;
         R(4) = R(4) - 30464;
         R(5) = 56;
         R(6) = 3;
-        BL(0x808F0370u, __destroy_arr_802DCA98);
+        BL(0x808F0370u, hle___destroy_arr);
         R(4) = 0x80170000u;
         R(3) = R(30) + 432;
         R(4) = R(4) - 25312;
         R(5) = 64;
         R(6) = 3;
-        BL(0x808F0388u, __destroy_arr_802DCA98);
+        BL(0x808F0388u, hle___destroy_arr);
         R(3) = R(30) + 400;
         R(4) = (uint32_t)-1;
         BL(0x808F0394u, hle___dt__16dHeapAllocator_cFv);
@@ -760,7 +760,7 @@ static void te_execute(GM_CTX) {
     R(3) = R(30);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x808F0530u, __ptmf_scall_802DCBFC);
+    BL(0x808F0530u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = R(30);
     BL(0x808F053Cu, hle_fn_2_183190);
@@ -1069,7 +1069,7 @@ static void te_1831e0(GM_CTX) {
         gm_set_u16(sp + 22, R(4));
         gm_set_u16(sp + 24, R(0));
         STFS(sp + 32, 2);
-        BL(0x808F0A08u, PSMTXTrans_801C0BD0);
+        BL(0x808F0A08u, hle_PSMTXTrans);
         R(6) = gm_u16(sp + 24);
         R(3) = R(27) + 124;
         R(7) = gm_u16(sp + 22);
@@ -1896,7 +1896,7 @@ static void te_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F1750: daWmTogezo_c build (profile WM_TOGEZO, 686): new daWmTogezo_c */
@@ -1930,7 +1930,7 @@ static void tg_ctor(GM_CTX) {
     R(4) = R(4) - 10512;
     R(5) = R(5) - 30464;
     R(7) = 1;
-    BL(0x808F17DCu, __construct_array_802DC9A0);
+    BL(0x808F17DCu, hle___construct_array);
     R(3) = R(31);
 }
 
@@ -1946,7 +1946,7 @@ static void tg_dtor(GM_CTX) {
         R(4) = R(4) - 30464;
         R(6) = 1;
         R(3) = R(3) + 488;
-        BL(0x808F183Cu, __destroy_arr_802DCA98);
+        BL(0x808F183Cu, hle___destroy_arr);
         R(3) = R(30) + 424;
         R(4) = (uint32_t)-1;
         BL(0x808F1848u, hle___dt__Q23m3d5mdl_cFv);
@@ -2015,7 +2015,7 @@ static void tg_execute(GM_CTX) {
     R(3) = R(30);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x808F1980u, __ptmf_scall_802DCBFC);
+    BL(0x808F1980u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = R(30);
     R(4) = R(30) + 424;
@@ -2095,7 +2095,7 @@ static void tg_1842f0(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808F1AF4u, PSMTXTrans_801C0BD0);
+    BL(0x808F1AF4u, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(30) + 124;
     R(7) = gm_u16(sp + 22);
@@ -2338,7 +2338,7 @@ static void tg_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F1F20: daWmToride_c build (profile WM_TORIDE, 640): new daWmToride_c */
@@ -2374,7 +2374,7 @@ static void to_ctor(GM_CTX) {
     R(4) = R(4) - 10512;
     R(5) = R(5) - 30464;
     R(7) = 4;
-    BL(0x808F1FB8u, __construct_array_802DC9A0);
+    BL(0x808F1FB8u, hle___construct_array);
     R(3) = 0x80330000u;
     gm_set_u32(R(30) + 664, R(31));
     R(3) = R(3) - 27176;
@@ -2405,7 +2405,7 @@ static void to_dtor(GM_CTX) {
         R(4) = R(4) - 30464;
         R(5) = 56;
         R(6) = 4;
-        BL(0x808F204Cu, __destroy_arr_802DCA98);
+        BL(0x808F204Cu, hle___destroy_arr);
         R(3) = R(30) + 424;
         R(4) = (uint32_t)-1;
         BL(0x808F2058u, hle_fn_8016A340);
@@ -2692,7 +2692,7 @@ static void to_184d30(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808F252Cu, PSMTXTrans_801C0BD0);
+    BL(0x808F252Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -3217,7 +3217,7 @@ static void to_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F2E90: daWmTower_c build (profile WM_TOWER, 627): new daWmTower_c */
@@ -3394,7 +3394,7 @@ static void tw_1859e0(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808F31DCu, PSMTXTrans_801C0BD0);
+    BL(0x808F31DCu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -3457,7 +3457,7 @@ static void tw_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F32F0: daWmTreasureShip_c build (profile WM_TREASURESHIP, 663): new daWmTreasureShip_c */
@@ -3631,7 +3631,7 @@ static void ts_185e30(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808F362Cu, PSMTXTrans_801C0BD0);
+    BL(0x808F362Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -3946,7 +3946,7 @@ static void ts_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F3BA0: daWmYoganPillar_c build (profile WM_YOGANPILLAR, 681): new daWmYoganPillar_c */
@@ -4353,7 +4353,7 @@ static void yp_186ae0(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808F42DCu, PSMTXTrans_801C0BD0);
+    BL(0x808F42DCu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -5070,7 +5070,7 @@ static void yp_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F4FF0: daWmBossBase_c build (profile WM_BOSS_BASE, 645): new daWmBossBase_c */
@@ -5104,7 +5104,7 @@ static void bo_ctor(GM_CTX) {
     R(4) = R(4) - 10512;
     R(5) = R(5) - 30464;
     R(7) = 6;
-    BL(0x808F5080u, __construct_array_802DC9A0);
+    BL(0x808F5080u, hle___construct_array);
     R(3) = 0x80330000u;
     gm_set_u32(R(30) + 928, R(31));
     R(3) = R(3) - 27176;
@@ -5184,7 +5184,7 @@ static void bo_dtor(GM_CTX) {
         R(4) = R(4) - 30464;
         R(5) = 56;
         R(6) = 6;
-        BL(0x808F51F0u, __destroy_arr_802DCA98);
+        BL(0x808F51F0u, hle___destroy_arr);
         R(3) = R(30) + 420;
         R(4) = (uint32_t)-1;
         BL(0x808F51FCu, hle___dt__Q23m3d5mdl_cFv);
@@ -5421,7 +5421,7 @@ static void bo_execute(GM_CTX) {
         R(3) = R(30);
         R(0) = (uint32_t)((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x808F55BCu, __ptmf_scall_802DCBFC);
+        BL(0x808F55BCu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
     }
     R(0) = gm_u32(R(30) + 4);
@@ -5523,7 +5523,7 @@ static void bo_187f70(GM_CTX) {
     R(4) = R(4) + 1;
     R(5) = R(5) + 26788;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x808F5790u, snprintf_802E16E8);
+    BL(0x808F5790u, hle_snprintf);
     R(3) = 0x80430000u;
     R(4) = gm_u32(R(31) + 1084);
     R(3) = gm_u32(R(3) - 24520);
@@ -5678,7 +5678,7 @@ static void bo_vf74(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(3, sp + 36);
-    BL(0x808F59ECu, PSMTXTrans_801C0BD0);
+    BL(0x808F59ECu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -5745,7 +5745,7 @@ static void bo_state0(GM_CTX) {
     STFS(sp + 8, 1);
     STFS(sp + 12, 2);
     STFS(sp + 16, 3);
-    BL(0x808F5B10u, PSVECMag_801C14C0);
+    BL(0x808F5B10u, hle_PSVECMag);
     R(3) = 0x80940000u;
     LFS(0, R(3) - 12064);
     if ((cr_fcmp(ctx, 0, ctx->f[1].d, ctx->f[0].d), CR_BIT(ctx, 0))) {
@@ -6234,7 +6234,7 @@ static void bo_188b90(GM_CTX) {
             if (CMPS(R(0), 1) == 0
                     && ((R(0) = gm_u32(R(30) + 828), CMPS(R(0), 0) != 0
                          && (R(4) = 0x80980000u, R(3) = R(30) + 1036, LFS(31, R(4) + 8864), R(4) = R(30) + 172,
-                             BL(0x808F6480u, fn_801C1650), BL(0x808F6484u, sqrt__Q23EGG7Math_f_Ff_802BE470),
+                             BL(0x808F6480u, hle_fn_801C1650), BL(0x808F6484u, sqrt__Q23EGG7Math_f_Ff_802BE470),
                              cr_fcmp(ctx, 0, ctx->f[1].d, ctx->f[31].d), CR_BIT(ctx, 0)))
                         || (R(0) = gm_u32(R(30) + 828), CMPS(R(0), 0) == 0))) {
                 LFS(3, R(31) + 92);
@@ -6259,7 +6259,7 @@ static void bo_188b90(GM_CTX) {
                 R(5) = R(5) + 8864;
                 R(4) = R(30) + 172;
                 LFS(31, R(5) + 20);
-                BL(0x808F6500u, fn_801C1650);
+                BL(0x808F6500u, hle_fn_801C1650);
                 BL(0x808F6504u, sqrt__Q23EGG7Math_f_Ff_802BE470);
                 if ((cr_fcmp(ctx, 0, ctx->f[1].d, ctx->f[31].d), CR_BIT(ctx, 0))) {
                     LFS(1, R(31) + 72);
@@ -6318,7 +6318,7 @@ static void bo_188b90(GM_CTX) {
                 R(3) = R(30) + 1036;
                 LFS(31, R(4) + 8864);
                 R(4) = R(30) + 172;
-                BL(0x808F63E8u, fn_801C1650);
+                BL(0x808F63E8u, hle_fn_801C1650);
                 BL(0x808F63ECu, sqrt__Q23EGG7Math_f_Ff_802BE470);
                 if ((cr_fcmp(ctx, 0, ctx->f[1].d, ctx->f[31].d), !CR_BIT(ctx, 0))) {
                     R(0) = gm_u32(R(30) + 828);
@@ -7612,7 +7612,7 @@ static void bo_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F79E0: daWmBossIggy_c build (profile WM_BOSS_IGGY, 649): new daWmBossIggy_c */
@@ -7747,7 +7747,7 @@ static void ig_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F7C00: daWmBossKameck_c build (profile WM_BOSS_KAMECK, 653): new daWmBossKameck_c */
@@ -7769,19 +7769,19 @@ static void km_build(GM_CTX) {
         R(5) = R(31) - 30464;
         R(6) = 56;
         R(7) = 2;
-        BL(0x808F7C5Cu, __construct_array_802DC9A0);
+        BL(0x808F7C5Cu, hle___construct_array);
         R(3) = R(29) + 1212;
         R(4) = R(30) - 10512;
         R(5) = R(31) - 30464;
         R(6) = 56;
         R(7) = 3;
-        BL(0x808F7C74u, __construct_array_802DC9A0);
+        BL(0x808F7C74u, hle___construct_array);
         R(3) = R(29) + 1380;
         R(4) = R(30) - 10512;
         R(5) = R(31) - 30464;
         R(6) = 56;
         R(7) = 3;
-        BL(0x808F7C8Cu, __construct_array_802DC9A0);
+        BL(0x808F7C8Cu, hle___construct_array);
         R(0) = 0;
         gm_set_u32(R(29) + 1548, R(0));
         R(3) = R(29) + 1552;
@@ -7825,17 +7825,17 @@ static void km_dtor(GM_CTX) {
         R(4) = R(31) - 30464;
         R(5) = 56;
         R(6) = 3;
-        BL(0x808F7D64u, __destroy_arr_802DCA98);
+        BL(0x808F7D64u, hle___destroy_arr);
         R(3) = R(29) + 1212;
         R(4) = R(31) - 30464;
         R(5) = 56;
         R(6) = 3;
-        BL(0x808F7D78u, __destroy_arr_802DCA98);
+        BL(0x808F7D78u, hle___destroy_arr);
         R(3) = R(29) + 1100;
         R(4) = R(31) - 30464;
         R(5) = 56;
         R(6) = 2;
-        BL(0x808F7D8Cu, __destroy_arr_802DCA98);
+        BL(0x808F7D8Cu, hle___destroy_arr);
         R(3) = R(29);
         R(4) = 0;
         BL(0x808F7D98u, hle_fn_2_1879C0);
@@ -8204,12 +8204,12 @@ static void km_vf74(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 44);
     LFS(3, sp + 48);
-    BL(0x808F8340u, PSMTXTrans_801C0BD0);
+    BL(0x808F8340u, hle_PSMTXTrans);
     LFS(1, sp + 28);
     R(3) = sp + 56;
     LFS(2, sp + 32);
     LFS(3, sp + 36);
-    BL(0x808F8354u, PSMTXTrans_801C0BD0);
+    BL(0x808F8354u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -8680,7 +8680,7 @@ static void km_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F8BF0: daWmBossLarry_c build (profile WM_BOSS_LARRY, 646): new daWmBossLarry_c */
@@ -8815,7 +8815,7 @@ static void la_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F8E10: daWmBossLemmy_c build (profile WM_BOSS_LEMMY, 650): new daWmBossLemmy_c */
@@ -8950,7 +8950,7 @@ static void le_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F9030: daWmBossLudwig_c build (profile WM_BOSS_LUDWIG, 652): new daWmBossLudwig_c */
@@ -9085,7 +9085,7 @@ static void lu_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F9250: daWmBossMorton_c build (profile WM_BOSS_MORTON, 651): new daWmBossMorton_c */
@@ -9220,7 +9220,7 @@ static void mo_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F9470: daWmBossRoy_c build (profile WM_BOSS_ROY, 647): new daWmBossRoy_c */
@@ -9362,7 +9362,7 @@ static void ro_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F96A0: daWmBossWendy_c build (profile WM_BOSS_WENDY, 648): new daWmBossWendy_c */
@@ -9497,7 +9497,7 @@ static void we_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808F98C0: daWmBros_c build (profile WM_BROS, 658): new daWmBros_c */
@@ -9546,7 +9546,7 @@ static void br_ctor(GM_CTX) {
     gm_set_u32(R(30) + 1900, R(31));
     R(6) = 56;
     R(7) = 1;
-    BL(0x808F998Cu, __construct_array_802DC9A0);
+    BL(0x808F998Cu, hle___construct_array);
     R(3) = R(30);
 }
 
@@ -9562,7 +9562,7 @@ static void br_dtor(GM_CTX) {
         R(4) = R(4) - 30464;
         R(6) = 1;
         R(3) = R(3) + 1904;
-        BL(0x808F99ECu, __destroy_arr_802DCA98);
+        BL(0x808F99ECu, hle___destroy_arr);
         R(3) = R(30) + 1860;
         R(4) = (uint32_t)-1;
         BL(0x808F99F8u, hle___dt__Q23m3d11anmTexPat_cFv);
@@ -9989,7 +9989,7 @@ static void br_vf88(GM_CTX) {
                         BL(0x808FA30Cu, hle_fn_800F6CD0);
                         R(3) = sp + 20;
                         R(4) = R(30) + 172;
-                        BL(0x808FA318u, fn_801C1650);
+                        BL(0x808FA318u, hle_fn_801C1650);
                         BL(0x808FA31Cu, sqrt__Q23EGG7Math_f_Ff_802BE470);
                         R(3) = R(29) - 11440;
                         LFS(0, R(3) + 32);
@@ -10351,7 +10351,7 @@ static void br_18cfc0(GM_CTX) {
             R(3) = 0;
         } else {
             R(3) = R(3) - R(30);
-            BL(0x808FA7E4u, abs_802DE514);
+            BL(0x808FA7E4u, hle_abs);
             if (CMPS(R(3), 2) >= 0 && CMPS(R(3), 5) != 0) {
                 R(3) = 0;
             } else {
@@ -10413,7 +10413,7 @@ static void br_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808FA8F0: daWmCsW3Palm_c build (profile WM_CS_W3_PALM, 668): new daWmCsW3Palm_c */
@@ -10604,7 +10604,7 @@ static void pa_18d440(GM_CTX) {
         R(4) = R(30) + 64;
         R(5) = R(5) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x808FAC5Cu, sprintf_802E17DC);
+        BL(0x808FAC5Cu, hle_sprintf);
         R(3) = 0x80430000u;
         R(5) = R(30) + 72;
         R(3) = gm_u32(R(3) - 24520);
@@ -10617,7 +10617,7 @@ static void pa_18d440(GM_CTX) {
         R(3) = sp + 24;
         R(5) = R(5) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x808FAC90u, sprintf_802E17DC);
+        BL(0x808FAC90u, hle_sprintf);
         R(3) = sp + 20;
         R(4) = sp + 24;
         BL(0x808FAC9Cu, hle_GetResMdl__Q34nw4r3g3d7ResFileCFPCc);
@@ -10627,7 +10627,7 @@ static void pa_18d440(GM_CTX) {
         R(4) = R(30) + 88;
         R(5) = R(5) + 1;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x808FACB8u, sprintf_802E17DC);
+        BL(0x808FACB8u, hle_sprintf);
         R(3) = 0x80430000u;
         R(5) = R(30) + 72;
         R(3) = gm_u32(R(3) - 24520);
@@ -10699,7 +10699,7 @@ static void pa_18d5f0(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808FADECu, PSMTXTrans_801C0BD0);
+    BL(0x808FADECu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -10777,7 +10777,7 @@ static void pa_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x808FAF50: daWmDirector_c build (profile WM_DIRECTOR, 664): new daWmDirector_c */
@@ -12481,7 +12481,7 @@ static void di_destroy(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 24672;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 static void wb_selftest(GM_CTX);       /* (below: RT_GM_SELFTEST=wmactorsb) */

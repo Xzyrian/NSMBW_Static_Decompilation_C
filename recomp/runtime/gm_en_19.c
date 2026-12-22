@@ -190,13 +190,13 @@ static void wr_build(GM_CTX) {
         R(4) = EL_CTOR;
         R(5) = EL_DTOR;
         R(7) = 8;
-        BL(0x80ACA010u, __construct_array_802DC9A0);
+        BL(0x80ACA010u, hle___construct_array);
         R(3) = R(28) + 212;
         R(4) = EL_CTOR;
         R(5) = EL_DTOR;
         R(6) = 12;
         R(7) = 6;
-        BL(0x80ACA028u, __construct_array_802DC9A0);
+        BL(0x80ACA028u, hle___construct_array);
     }
     R(3) = R(29);
 }
@@ -236,13 +236,13 @@ static void wr_buildBig(GM_CTX) {
         R(4) = EL_CTOR;
         R(5) = EL_DTOR;
         R(7) = 8;
-        BL(0x80ACA0F0u, __construct_array_802DC9A0);
+        BL(0x80ACA0F0u, hle___construct_array);
         R(3) = R(28) + 212;
         R(4) = EL_CTOR;
         R(5) = EL_DTOR;
         R(6) = 12;
         R(7) = 6;
-        BL(0x80ACA108u, __construct_array_802DC9A0);
+        BL(0x80ACA108u, hle___construct_array);
     }
     R(3) = R(29);
 }
@@ -411,7 +411,7 @@ static void wr_draw(GM_CTX) {
         STFS(sp + 20, 1);
         STFS(sp + 24, 2);
         STFS(sp + 28, 3);
-        BL(0x80ACA400u, PSMTXTrans_801C0BD0);
+        BL(0x80ACA400u, hle_PSMTXTrans);
         R(0) = gm_u16(R(31) + AC_ANGLE_X);
         R(3) = R(31) + 124;
         gm_set_u16(sp + 16, R(0));
@@ -828,7 +828,7 @@ static void wr_turnOffset(GM_CTX) {
     NV_R(31, WR_RO_58B0);
     NV_R(30, R(3));
     R(3) = R(4);
-    BL(0x80ACAAD4u, abs_802DE514);
+    BL(0x80ACAAD4u, hle_abs);
     R(4) = (uint32_t)(int16_t)R(3);
     cr_cmp_s(ctx, 0, (int32_t)R(4), 16384);
     if (CR_BIT(ctx, 1)) {
@@ -1230,7 +1230,7 @@ static void wr_executeState_Move(GM_CTX) {
         gm_set_u16(R(3) + 2228, R(4));
         gm_set_u16(R(3) + AC_ANGLE_Y, R(0));
         R(3) = R(5);
-        BL(0x80ACB1B8u, abs_802DE514);
+        BL(0x80ACB1B8u, hle_abs);
         R(4) = gm_u32(R(31) + 2224);
         R(0) = (uint32_t)gm_s16(R(31) + 2228);
         R(3) = R(4) + R(3);
@@ -1248,7 +1248,7 @@ static void wr_executeState_Move(GM_CTX) {
         gm_set_u16(R(3) + 2228, R(4));
         gm_set_u16(R(3) + AC_ANGLE_Y, R(0));
         R(3) = R(5);
-        BL(0x80ACB204u, abs_802DE514);
+        BL(0x80ACB204u, hle_abs);
         R(0) = gm_u32(R(31) + 2224);
         R(0) = R(0) + R(3);
         gm_set_u32(R(31) + 2224, R(0));
@@ -1258,7 +1258,7 @@ static void wr_executeState_Move(GM_CTX) {
     cr_cmp_u(ctx, 0, R(0), 0x1u);
     if (CR_BIT(ctx, 2)) {
         R(3) = (uint32_t)gm_s16(R(31) + 2228);
-        BL(0x80ACB228u, abs_802DE514);
+        BL(0x80ACB228u, hle_abs);
         R(0) = R(3) & 0xFFFFu;
         cr_cmp_u(ctx, 0, R(0), 0x71Cu);
         if (!CR_BIT(ctx, 0)) {
@@ -1325,7 +1325,7 @@ static void wr_executeState_Move(GM_CTX) {
     cr_cmp_u(ctx, 0, R(0), 0x1u);
     if (CR_BIT(ctx, 2)) {
         R(3) = (uint32_t)gm_s16(R(31) + 2228);
-        BL(0x80ACB300u, abs_802DE514);
+        BL(0x80ACB300u, hle_abs);
         R(0) = R(3) & 0xFFFFu;
         cr_cmp_u(ctx, 0, R(0), 0x8000u);
         if (!CR_BIT(ctx, 0)) {
@@ -1357,7 +1357,7 @@ static void wr_executeState_Move(GM_CTX) {
         gm_set_u8(R(31) + 2237, R(30));
         gm_set_u8(R(31) + 2238, R(30));
         gm_set_u8(R(31) + 2239, R(30));
-        BL(0x80ACB374u, abs_802DE514);
+        BL(0x80ACB374u, hle_abs);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 16384);
         if (!CR_BIT(ctx, 0)) {
             gm_set_u16(R(31) + AC_ANGLE_Y, R(29));
@@ -1404,12 +1404,12 @@ static void wr_dtor(GM_CTX) {
             R(4) = EL_DTOR;
             R(5) = 12;
             R(6) = 6;
-            BL(0x80ACB43Cu, __destroy_arr_802DCA98);
+            BL(0x80ACB43Cu, hle___destroy_arr);
             R(3) = R(30) + 116;
             R(4) = EL_DTOR;
             R(5) = 12;
             R(6) = 8;
-            BL(0x80ACB450u, __destroy_arr_802DCA98);
+            BL(0x80ACB450u, hle___destroy_arr);
             R(3) = R(30) + 40;
             R(4) = -1;
             BL(0x80ACB45Cu, hle___dt__Q23m3d5mdl_cFv);
@@ -1844,7 +1844,7 @@ static void wb_calcModel(GM_CTX) {
     LFS(3, sp + 36);
     FS(2, F(0) + F(31));
     LFS(1, sp + 28);
-    BL(0x80ACBCF8u, PSMTXTrans_801C0BD0);
+    BL(0x80ACBCF8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -1855,7 +1855,7 @@ static void wb_calcModel(GM_CTX) {
     LFS(1, WB_RO_59C0);
     R(3) = sp + 88;
     FU(3) = FU(1);
-    BL(0x80ACBD24u, PSMTXTrans_801C0BD0);
+    BL(0x80ACBD24u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -1869,7 +1869,7 @@ static void wb_calcModel(GM_CTX) {
     FU(2) = FU(31) ^ 0x8000000000000000ull;
     R(3) = sp + 40;
     FU(3) = FU(1);
-    BL(0x80ACBD5Cu, PSMTXTrans_801C0BD0);
+    BL(0x80ACBD5Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -2751,7 +2751,7 @@ static void ya_calcModel(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80ACCDB8u, PSMTXTrans_801C0BD0);
+    BL(0x80ACCDB8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));

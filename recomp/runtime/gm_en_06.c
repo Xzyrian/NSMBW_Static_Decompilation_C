@@ -723,13 +723,13 @@ static void en_draw(GM_CTX) {
     R(3) = R(3) + 124;
     FS(2, F(4) + F(2));
     FS(1, F(0) + F(1));
-    BL(0x809F5EE4u, PSMTXTrans_801C0BD0);
+    BL(0x809F5EE4u, hle_PSMTXTrans);
     NV_R(31, 0x80AD0000u);
     LFS(2, R(30) + 212);
     LFS(1, F_0_FA48);
     R(3) = sp + 72;
     FU(3) = FU(1);
-    BL(0x809F5EFCu, PSMTXTrans_801C0BD0);
+    BL(0x809F5EFCu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 72;
     R(5) = R(3);
@@ -744,7 +744,7 @@ static void en_draw(GM_CTX) {
     LFS(1, R(31) - 1464);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     FU(3) = FU(1);
-    BL(0x809F5F38u, PSMTXTrans_801C0BD0);
+    BL(0x809F5F38u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 24;
     R(5) = R(3);
@@ -1013,7 +1013,7 @@ static void en_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809F63D4u, __destroy_arr_802DCA98);
+    BL(0x809F63D4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -2378,7 +2378,7 @@ static void ee_draw(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x809F7E34u, PSMTXTrans_801C0BD0);
+    BL(0x809F7E34u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 1468;
     st16(base, sp + 16, R(0));
@@ -2977,13 +2977,13 @@ static void enf_build(GM_CTX) {
         R(4) = ACTIVEPHYSICS___CT;
         R(5) = ACTIVEPHYSICS___DT;
         R(7) = 40;
-        BL(0x809F8C50u, __construct_array_802DC9A0);
+        BL(0x809F8C50u, hle___construct_array);
         R(3) = R(29) + 7920;
         R(6) = 12;
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(7) = 40;
-        BL(0x809F8C70u, __construct_array_802DC9A0);
+        BL(0x809F8C70u, hle___construct_array);
         NV_R(27, R(29) + 8400);
         R(3) = R(27);
         BL(0x809F8C7Cu, hle___ct__Q23EGG6EffectFv);
@@ -3347,7 +3347,7 @@ static void enf_calcModel_9240(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x809F92A8u, PSMTXTrans_801C0BD0);
+    BL(0x809F92A8u, hle_PSMTXTrans);
     R(3) = R(31) + 1348;
     R(4) = R(31) + 124;
     BL(0x809F92B4u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -3974,12 +3974,12 @@ static void enf_dtor(GM_CTX) {
     R(4) = D_809A2EE0;
     R(5) = 12;
     R(6) = 40;
-    BL(0x809F9BF8u, __destroy_arr_802DCA98);
+    BL(0x809F9BF8u, hle___destroy_arr);
     R(3) = R(28) + 1360;
     R(4) = ACTIVEPHYSICS___DT;
     R(5) = 164;
     R(6) = 40;
-    BL(0x809F9C10u, __destroy_arr_802DCA98);
+    BL(0x809F9C10u, hle___destroy_arr);
     R(3) = R(28) + 1348;
     R(4) = -1;
     BL(0x809F9C1Cu, hle_fn_8016A340);
@@ -4103,7 +4103,7 @@ static void ef2_build(GM_CTX) {
         R(5) = D_809A2F20;
         R(6) = 8;
         R(7) = 41;
-        BL(0x809F9FE8u, __construct_array_802DC9A0);
+        BL(0x809F9FE8u, hle___construct_array);
         gm_set_u32(R(29) + 1940, R(30));
         R(4) = DCIRCLELIGHTMASK_C___VT;
         R(3) = 0x80AD0000u;
@@ -4117,7 +4117,7 @@ static void ef2_build(GM_CTX) {
         R(6) = 608;
         R(7) = 4;
         gm_set_u32(R(29) + 1972, R(30));
-        BL(0x809FA02Cu, __construct_array_802DC9A0);
+        BL(0x809FA02Cu, hle___construct_array);
         NV_R(28, R(29) + 4440);
         R(0) = 1;
         gm_set_u32(R(29) + 4432, R(0));
@@ -4362,7 +4362,7 @@ static void ef2_calcModel_a460(GM_CTX) {
     R(3) = sp + 24;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x809FA4B0u, PSMTXTrans_801C0BD0);
+    BL(0x809FA4B0u, hle_PSMTXTrans);
     R(3) = R(31) + FB_PARAM;
     R(4) = sp + 24;
     BL(0x809FA4BCu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -4864,7 +4864,7 @@ static void ef2_calcModel_ac80(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809FACECu, PSMTXTrans_801C0BD0);
+    BL(0x809FACECu, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -6033,7 +6033,7 @@ static void ef2_executeState_Appear(GM_CTX) {
     R(0) = R(3) + 1024;
     st16(base, (R(31) + AC_ANGLE_Y), R(0));
     R(3) = (int16_t)R(0);
-    BL(0x809FC0B0u, abs_802DE514);
+    BL(0x809FC0B0u, hle_abs);
     if (CMPS(R(3), 1024) < 0) {
         R(0) = 0;
         st16(base, (R(31) + AC_ANGLE_Y), R(0));
@@ -6879,12 +6879,12 @@ static void ef2_dtor(GM_CTX) {
     R(4) = FN_EF2_FA1A0;
     R(5) = 608;
     R(6) = 4;
-    BL(0x809FCF90u, __destroy_arr_802DCA98);
+    BL(0x809FCF90u, hle___destroy_arr);
     R(3) = R(29) + 1592;
     R(4) = D_809A2F20;
     R(5) = 8;
     R(6) = 41;
-    BL(0x809FCFA8u, __destroy_arr_802DCA98);
+    BL(0x809FCFA8u, hle___destroy_arr);
     R(3) = R(29) + 1548;
     R(4) = -1;
     BL(0x809FCFB4u, hle___dt__Q23m3d11anmTexSrt_cFv);
@@ -7848,7 +7848,7 @@ static void efi_calcModel_e300(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809FE368u, PSMTXTrans_801C0BD0);
+    BL(0x809FE368u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -8091,7 +8091,7 @@ static void ef3_build(GM_CTX) {
         R(6) = 8;
         R(7) = 6;
         STFS(R(29) + 112, 0);
-        BL(0x809FE948u, __construct_array_802DC9A0);
+        BL(0x809FE948u, hle___construct_array);
         R(3) = R(29);
         R(4) = 0;
         R(5) = 4;
@@ -8144,7 +8144,7 @@ static void ef3_stateIfA440_dtor(GM_CTX) {
         R(4) = FN_EF3_FE9C0;
         R(6) = 6;
         R(3) = R(3) + 116;
-        BL(0x809FEA5Cu, __destroy_arr_802DCA98);
+        BL(0x809FEA5Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x809FEA68u, hle___dt__15NMSndObjectBaseFv);
@@ -8172,7 +8172,7 @@ static void ef3_stateIfA400_dtor(GM_CTX) {
             R(4) = FN_EF3_FE9C0;
             R(6) = 6;
             R(3) = R(3) + 116;
-            BL(0x809FEAE4u, __destroy_arr_802DCA98);
+            BL(0x809FEAE4u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x809FEAF0u, hle___dt__15NMSndObjectBaseFv);
@@ -8293,7 +8293,7 @@ static void ef3_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809FED04u, PSMTXTrans_801C0BD0);
+    BL(0x809FED04u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -8411,7 +8411,7 @@ static void ef3_feef0(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(29, R(3));
     LFS(1, R(3) + 1452);
-    BL(0x809FEF14u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x809FEF14u, hle___cvt_fp2unsigned);
     R(4) = 0x80430000u;
     NV_R(31, 0x43300000u);
     R(4) = gm_u32(R(4) - 24064);
@@ -8633,7 +8633,7 @@ static void ef3_dtor(GM_CTX) {
                 R(4) = FN_EF3_FE9C0;
                 R(5) = 8;
                 R(6) = 6;
-                BL(0x809FF2D0u, __destroy_arr_802DCA98);
+                BL(0x809FF2D0u, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = 0;
                 BL(0x809FF2DCu, hle___dt__15NMSndObjectBaseFv);
@@ -9753,7 +9753,7 @@ static void eg_450(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A004E4u, PSMTXTrans_801C0BD0);
+    BL(0x80A004E4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -9763,7 +9763,7 @@ static void eg_450(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 80);
     FU(3) = FU(1);
-    BL(0x80A0050Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A0050Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -9777,7 +9777,7 @@ static void eg_450(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(31) + 88);
     FU(3) = FU(1);
-    BL(0x80A00544u, PSMTXTrans_801C0BD0);
+    BL(0x80A00544u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -9964,10 +9964,10 @@ static void eg_7d0(GM_CTX) {
     R(3) = rotl32(R(0), 1) & 0xFFFFFFFEu;
     R(0) = R(4) + R(5);
     R(3) = (int16_t)ld16(base, (R(3) + R(0)));
-    BL(0x80A00860u, abs_802DE514);
+    BL(0x80A00860u, hle_abs);
     NV_R(31, R(3));
     R(3) = (int16_t)ld16(base, (R(30) + AC_ANGLE_Y));
-    BL(0x80A0086Cu, abs_802DE514);
+    BL(0x80A0086Cu, hle_abs);
     { int32_t v_ = (int32_t)R(3); ctx->xer_ca = v_ < 0 && ((uint32_t)v_ & 0x7FFFFFFFu) != 0; R(5) = (v_ >> 31); }
     R(4) = rotl32(R(31), 1) & 0x1u;
     { uint64_t t_ = (uint64_t)(~R(31)) + (R(3)) + 1; R(0) = (uint32_t)t_; ctx->xer_ca = (t_ >> 32); }
@@ -10173,7 +10173,7 @@ static void eg_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A00C18u, __destroy_arr_802DCA98);
+    BL(0x80A00C18u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11495,7 +11495,7 @@ static void egn_draw(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A026D4u, PSMTXTrans_801C0BD0);
+    BL(0x80A026D4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -11505,7 +11505,7 @@ static void egn_draw(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 20);
     FU(3) = FU(1);
-    BL(0x80A026FCu, PSMTXTrans_801C0BD0);
+    BL(0x80A026FCu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -11519,7 +11519,7 @@ static void egn_draw(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(31) + 24);
     FU(3) = FU(1);
-    BL(0x80A02734u, PSMTXTrans_801C0BD0);
+    BL(0x80A02734u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -11853,7 +11853,7 @@ static void egn_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A02CC4u, __destroy_arr_802DCA98);
+    BL(0x80A02CC4u, hle___destroy_arr);
     R(3) = R(31);
 }
 

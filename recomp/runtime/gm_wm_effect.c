@@ -121,7 +121,7 @@ static void ef_create(GM_CTX) {
     if (!none) {
         R(5) = 0x80320000u; R(4) = 0x80100000u; R(5) = EF_VTABLE; gm_set_u32(R(3), R(5));
         R(5) = 0x80100000u; R(4) = EF_ENT_CTOR; R(5) = EF_ENT_DTOR; R(6) = EF_ENT_SIZE; R(7) = EF_ENTRIES; R(3) += EF_ENT;
-        BL(0x80102F60u, __construct_array_802DC9A0);
+        BL(0x80102F60u, hle___construct_array);
     }
     R(3) = R(31); BL(0x80102F68u, hle_fn_80103150);
     gm_set_u32(EF_P, R(31)); R(3) = R(31);
@@ -167,7 +167,7 @@ static void ef_dtor(GM_CTX) {
     NV_R(31, R(4)); NV_R(30, R(3));
     if (!none) {
         R(4) = EF_ENT_DTOR; R(5) = EF_ENT_SIZE; R(6) = EF_ENTRIES; R(3) += EF_ENT;
-        BL(0x8010311Cu, __destroy_arr_802DCA98);
+        BL(0x8010311Cu, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x8010312Cu, hle___dl__FPv); }
     }
     R(3) = R(30);

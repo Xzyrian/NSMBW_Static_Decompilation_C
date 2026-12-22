@@ -146,7 +146,7 @@ static void wm_word_set(GM_CTX) { R(0) = LSL2(R(4)); R(3) = WM_WORDS; gm_set_u32
 static void wm_cs_name(GM_CTX) {
     R(5) = R(3); R(3) = R(4); R(6) = R(5) + 1; R(4) = 6; R(5) = WM_NAME_FMT;
     CR_SETBIT(ctx, 6, 0);
-    snprintf_802E16E8(ctx, base);
+    hle_snprintf(ctx, base);
 }
 /* setNextWorldScene(world, scene, ?): the world map */
 static void wm_setNextWorldScene(GM_CTX) {

@@ -1773,15 +1773,15 @@ static void sb_setTexture(GM_CTX) {
             R(3) = sp + 8;
             R(4) = 0;
             R(5) = 100;
-            BL(0x807AD924u, memset_800046B4);
+            BL(0x807AD924u, hle_memset);
             R(3) = sp + 8;
             R(4) = R(30) + 1076;
             R(5) = 99;
-            BL(0x807AD934u, strncat_802E1A68);
+            BL(0x807AD934u, hle_strncat);
             R(4) = gm_u32(R(27) + 0);
             R(3) = sp + 8;
             R(5) = 99;
-            BL(0x807AD944u, strncat_802E1A68);
+            BL(0x807AD944u, hle_strncat);
             R(3) = gm_u32(R(31) - 24520);
             R(4) = R(29);
             R(5) = sp + 8;
@@ -3367,7 +3367,7 @@ static void si_ctor(GM_CTX) {
     R(5) = FN_SI_STATEIFFDD0_DTOR;
     R(6) = 276;
     R(7) = 4;
-    BL(0x807AF464u, __construct_array_802DC9A0);
+    BL(0x807AF464u, hle___construct_array);
     NV_R(30, R(29) + 1916);
     R(3) = R(30);
     BL(0x807AF470u, hle___ct__Q23EGG6EffectFv);
@@ -3500,7 +3500,7 @@ static void si_dtor(GM_CTX) {
     R(4) = FN_SI_STATEIFFDD0_DTOR;
     R(5) = 276;
     R(6) = 4;
-    BL(0x807AF6E0u, __destroy_arr_802DCA98);
+    BL(0x807AF6E0u, hle___destroy_arr);
     { uint32_t a_ = R(30); R(0) = a_ + 0x20Cu; ctx->xer_ca = R(0) < a_; }
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
@@ -6018,7 +6018,7 @@ static void si_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807B2040: the profile's build (STOCK_ITEM_SHADOW): new dStockItemShadow_c */

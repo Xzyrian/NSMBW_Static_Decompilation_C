@@ -199,12 +199,49 @@ static int32_t fs_ioctl(uint32_t cmd, uint32_t in, uint32_t out, uint32_t out_le
     return 0;
 }
 
+/* RT_TEST_NAND_ERR=<op><n>[:<code>[:<count>]] (a test, inert without the variable): the n-th NAND
+   file request of the kind op - o (open), r (read), w (write), s (seek), c (close), a (any of
+   them) - and the count - 1 after it (default 1) fail with code (default -102, access denied)
+   instead of reaching the host folder; the save code's error paths, on demand */
+static int nand_err_test(uint32_t cmd, uint32_t req, const fdent *e, int32_t *res) {
+    static const char *v RT_LOCAL; static int init RT_LOCAL;
+    static char op RT_LOCAL; static int at RT_LOCAL, code RT_LOCAL, count RT_LOCAL, seen RT_LOCAL;
+    if (!init) {
+        init = 1; v = getenv("RT_TEST_NAND_ERR");
+        if (v && *v) {
+            op = v[0]; char *q; at = (int)strtol(v + 1, &q, 10); code = -102; count = 1;
+            if (*q == ':') code = (int)strtol(q + 1, &q, 0);
+            if (*q == ':') count = (int)strtol(q + 1, &q, 0);
+            rt_log("test", "RT_TEST_NAND_ERR: %c request %d (+%d) fails with %d", op, at, count - 1, code);
+        } else v = NULL;
+    }
+    if (!v) return 0;
+    char k;
+    if (cmd == IPC_OPEN) {
+        const char *path = (const char *)G(R32(req + 12));
+        if (!strncmp(path, "/dev/", 5)) return 0;
+        k = 'o';
+    } else {
+        if (!e || e->type != DEV_FILE) return 0;
+        k = cmd == IPC_READ ? 'r' : cmd == IPC_WRITE ? 'w' : cmd == IPC_SEEK ? 's' : cmd == IPC_CLOSE ? 'c' : 0;
+        if (!k) return 0;
+    }
+    if (op != 'a' && op != k) return 0;
+    const int n = ++seen;
+    if (n < at || n >= at + count) return 0;
+    rt_log("test", "RT_TEST_NAND_ERR: %c request %d (%s) -> %d", k, n,
+           cmd == IPC_OPEN ? (const char *)G(R32(req + 12)) : e->path, code);
+    *res = code;
+    return 1;
+}
+
 static void execute_(uint32_t req);
 static void execute(uint32_t req) { uint64_t t0 = perf_now(); execute_(req); perf_span_done(PS_FILE, t0, "NAND / IOS request"); }
 static void execute_(uint32_t req) {
     uint32_t cmd = R32(req); int32_t fd = (int32_t)R32(req + 8);
     int32_t res = IOS_EINVAL; int pending = 0;
     fdent *e = (fd >= 0 && fd < 32) ? &fds[fd] : NULL;
+    if (nand_err_test(cmd, req, e, &res)) goto done;
     switch (cmd) {
     case IPC_OPEN: res = dev_open((const char *)G(R32(req + 12)), (int)R32(req + 16)); break;
     case IPC_CLOSE:
@@ -278,6 +315,7 @@ static void execute_(uint32_t req) {
     }
     default: rt_log("ios", "unknown IPC command %u", cmd);
     }
+done:
     if (cmd != IPC_IOCTLV || !e || e->type != DEV_BT)
         LOG("ipc", "req %08X cmd %u fd %d (%s) -> %d%s", req, cmd, fd, e && e->type ? e->path : "-", res, pending ? " (pending)" : "");
     if (!pending) reply(req, res);

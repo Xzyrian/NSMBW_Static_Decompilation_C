@@ -5,6 +5,16 @@ recompiled code in out/. A decompiled function replays it with GM_FN(address) (g
 stack ends up as the PowerPC code leaves it (the game copies stale stack words around)."""
 import re, glob, sys
 RANGES = [(0x80228000, 0x802DC000),
+          # (stage 7 s7-hbm-2: the HOME Menu library - gm_hbm_2.c)
+          (0x80180020, 0x80194950),
+          # (stage 7 s7-hbm-1: the HOME Menu library - gm_hbm_1.c)
+          (0x80171400, 0x80180020),
+          # (stage 7 s7-msl: .init and MSL - gm_msl.c)
+          (0x80004000, 0x80006780), (0x802DC69C, 0x802E890C),
+          # (stage 7 s7-nand-ipc: CX / NAND / SC and IPC / IOS / ISFS - gm_sdk_nand.c, gm_sdk_ios.c ...)
+          (0x801D6F20, 0x801DFB20), (0x802242A0, 0x80228000),
+          # (stage 7 s7-gx-mtx: MTX / VEC / QUAT and GX - gm_sdk_gx_mtx.c)
+          (0x801C04D0, 0x801CA680),
           # (stage 6 dol-boot: m3d::anmChr_c's unit, dWmActor_c (rest), dReset / dDvdErr_c / dRomFontMgr_c, dHbm::Manage_c - gm_d_boot.c)
           (0x800F1920, 0x800F2AF0), (0x80106DD0, 0x8010AF40),   # (nw4r / EGG: every GM_FN of gm_nw4r_g3d.c - the single ranges below predate this)
           (0x809A2000, 0x80ACE000),   # (the enemy module d_enemiesNP, linked: instance 1's gm_en_*.c)
@@ -27,8 +37,14 @@ RANGES = [(0x80228000, 0x802DC000),
           (0x80B1CA50, 0x80B74000),
           # (instance 2: the player family and the world map in the DOL: gm_pf_family.c, gm_wmc_worldmap.c)
           (0x8014A6F0, 0x8015F4F0), (0x800D1500, 0x800D8400), (0x800CAA10, 0x800CCA40), (0x800F32F0, 0x80106DF0),
+          # (stage 7 s7-dvd-mem: DVD, MEM, DSP, ES - gm_sdk_dvd_mem.c)
+          (0x801CA680, 0x801D6850),
+          # (stage 7 s7-wpad: WPAD / KPAD / WUD above the port's boundary - gm_sdk_wpad.c)
+          (0x801DFB20, 0x801F6A00),
           # (track A: the OS library's functions that stay, gm_os.c)
           (0x801A9000, 0x801BB000),
+          # (stage 7 s7-audio-video: AI / ARC / AX / AXFX and SI / DB / VI - gm_sdk_av.c)
+          (0x8019F0B0, 0x801A9000), (0x801BB000, 0x801C04D0),
           # (stage 6: daPyMng_c, the game's player manager - gm_py_mng.c)
           (0x8005E9A0, 0x80061420),
           # (stage 6: dMj2dGame_c / dMj2dHeader_c, the save data - gm_mj2d.c)

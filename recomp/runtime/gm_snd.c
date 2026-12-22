@@ -238,7 +238,7 @@ static void snd_949b0(GM_CTX) {
     gm_set_u8(R(30) + 2412, R(4));
 }
 
-/* 0x80194AB0: calls fn_80194DF0, nw4r::snd::SoundHandle::DetachSound, fn_801948D0, hle_fn_802D4780,
+/* 0x80194AB0: calls fn_80194DF0, nw4r::snd::SoundHandle::DetachSound, hle_fn_801948D0, hle_fn_802D4780,
  * __dl__FPv; a 16-byte frame */
 static void snd_94ab0(GM_CTX) {
     I2_FN(0x80194AB0u);
@@ -291,7 +291,7 @@ static void snd_94ab0(GM_CTX) {
         }
         R(3) = R(30) + 2268;
         R(4) = -1;
-        BL(0x80194B54u, fn_801948D0);
+        BL(0x80194B54u, hle_fn_801948D0);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80194B60u, hle_fn_802D4780);
@@ -2121,7 +2121,7 @@ static void snd_96b30(GM_CTX) {
             R(3) = (int32_t)R(7) * (int32_t)R(3);
             R(4) = (int32_t)R(4) * 1000;
             R(3) = R(0) + R(3);
-            BL(0x80196B78u, __div2u_802DCDD8);
+            BL(0x80196B78u, hle___div2u);
             R(3) = R(4);
             return;
         }
@@ -2208,7 +2208,7 @@ static void snd_96bd0(GM_CTX) {
                     { uint32_t ea_ = (R(1) + 56); ctx->f[1].u = ld64(base, ea_); }
                     FS(1, F(1) - F(2));
                     FS(1, F(0) * F(1));
-                    BL(0x80196CC8u, __cvt_fp2unsigned_802DCC4C);
+                    BL(0x80196CC8u, hle___cvt_fp2unsigned);
                     R(0) = (int32_t)R(3) * 1000;
                     R(4) = GM_HA(D_88888889);
                     R(3) = R(1) + 16;
@@ -2275,7 +2275,7 @@ static void snd_96bd0(GM_CTX) {
                     { uint32_t ea_ = (R(1) + 56); ctx->f[1].u = ld64(base, ea_); }
                     FS(1, F(1) - F(2));
                     FS(1, F(0) / F(1));
-                    BL(0x80196DC0u, __cvt_fp2unsigned_802DCC4C);
+                    BL(0x80196DC0u, hle___cvt_fp2unsigned);
                     NV_R(30, R(3));
                     R(3) = R(1) + 12;
                     BL(0x80196DCCu, hle_DetachSound__Q34nw4r3snd14SeqSoundHandleFv);
@@ -2379,12 +2379,12 @@ static void snd_96f40(GM_CTX) {
     NV_R(29, R(4));
     NV_R(28, R(3));
     R(3) = R(30);
-    BL(0x80196F70u, OSLockMutex_801B2E60);
+    BL(0x80196F70u, hle_OSLockMutex);
     R(3) = R(28) + 40;
     BL(0x80196F78u, hle_fn_8026A650);
     NV_R(31, R(3));
     R(3) = R(30);
-    BL(0x80196F84u, OSUnlockMutex_801B2F40);
+    BL(0x80196F84u, hle_OSUnlockMutex);
     if (CMPS(R(29), 0) > 0) {
         if (CMPS(R(31), R(29)) >= 0) {
             R(4) = R(29);
@@ -2404,12 +2404,12 @@ static void snd_96fd0(GM_CTX) {
     NV_R(29, R(4));
     NV_R(28, R(3));
     R(3) = R(31);
-    BL(0x80197000u, OSLockMutex_801B2E60);
+    BL(0x80197000u, hle_OSLockMutex);
     R(3) = R(28) + 32;
     BL(0x80197008u, hle_fn_8026A650);
     NV_R(30, R(3));
     R(3) = R(31);
-    BL(0x80197014u, OSUnlockMutex_801B2F40);
+    BL(0x80197014u, hle_OSUnlockMutex);
     if (CMPS(R(29), 0) > 0) {
         if (CMPS(R(30), R(29)) >= 0) {
             R(4) = R(29);
@@ -2429,7 +2429,7 @@ static void snd_97060(GM_CTX) {
     R(4) = R(1) + 8;
     NV_R(31, R(3));
     R(3) = R(3) + 96;
-    BL(0x80197084u, OSReceiveMessage_801B24C0);
+    BL(0x80197084u, hle_OSReceiveMessage);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + 0);
         R(3) = R(31);
@@ -2440,24 +2440,24 @@ static void snd_97060(GM_CTX) {
         R(4) = R(3);
         R(3) = R(31) + 192;
         R(5) = 0;
-        BL(0x801970B4u, OSSendMessage_801B23F0);
+        BL(0x801970B4u, hle_OSSendMessage);
     }
     R(3) = R(31) + 144;
     R(4) = R(1) + 8;
     R(5) = 0;
-    BL(0x801970C4u, OSReceiveMessage_801B24C0);
+    BL(0x801970C4u, hle_OSReceiveMessage);
     if (CMPS(R(3), 0) != 0) {
         R(3) = R(31) + 4;
         BL(0x801970D4u, hle_fn_8027A410);
         R(4) = R(3);
         R(3) = R(31) + 192;
         R(5) = 0;
-        BL(0x801970E4u, OSSendMessage_801B23F0);
+        BL(0x801970E4u, hle_OSSendMessage);
     }
     R(3) = R(31) + 48;
     R(4) = R(1) + 8;
     R(5) = 0;
-    BL(0x801970F4u, OSReceiveMessage_801B24C0);
+    BL(0x801970F4u, hle_OSReceiveMessage);
     if (CMPS(R(3), 0) != 0) {
         R(12) = gm_u32(R(31) + 0);
         R(3) = R(31);
@@ -2467,7 +2467,7 @@ static void snd_97060(GM_CTX) {
         R(4) = R(3);
         R(3) = R(31) + 192;
         R(5) = 0;
-        BL(0x80197120u, OSSendMessage_801B23F0);
+        BL(0x80197120u, hle_OSSendMessage);
     }
 }
 
@@ -2477,12 +2477,12 @@ static void snd_97140(GM_CTX) {
     NV_R(31, R(3) + 8);
     NV_R(30, R(3));
     R(3) = R(31);
-    BL(0x80197164u, OSLockMutex_801B2E60);
+    BL(0x80197164u, hle_OSLockMutex);
     R(3) = R(30) + 32;
     BL(0x8019716Cu, hle_fn_8026A650);
     NV_R(30, R(3));
     R(3) = R(31);
-    BL(0x80197178u, OSUnlockMutex_801B2F40);
+    BL(0x80197178u, hle_OSUnlockMutex);
     R(3) = R(30);
 }
 
@@ -4424,7 +4424,7 @@ static void snd_98bb0(GM_CTX) {
             R(4) = FN_80069A00;
             R(6) = 14;
             R(3) = R(3) + 100;
-            BL(0x80198BF0u, __destroy_arr_802DCA98);
+            BL(0x80198BF0u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80198BFCu, hle___dt__15NMSndObjectBaseFv);

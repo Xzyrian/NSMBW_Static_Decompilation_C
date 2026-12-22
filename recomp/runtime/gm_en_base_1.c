@@ -933,7 +933,7 @@ static void bd_1d690(GM_CTX) {
     R(5) = 36;
     R(4) = FN_80014200;
     R(6) = 1;
-    __destroy_arr_802DCA98(GM_PASS);
+    hle___destroy_arr(GM_PASS);
 }
 
 /* ==============================================================================================
@@ -2923,7 +2923,7 @@ static void ens_1fd40(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x8001FDC0u, PSMTXTrans_801C0BD0);
+    BL(0x8001FDC0u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -3230,7 +3230,7 @@ static void ens_20100(GM_CTX) {
             R(4) = gm_u32(sp + 8);
             R(3) = R(30);
             R(12) = R(30) + 1708;
-            BL(0x80020298u, __ptmf_scall_802DCBFC);
+            BL(0x80020298u, hle___ptmf_scall);
             STFS(sp + 12, 1);
         } else {
             if (CMPS(R(3), 2) == 0) {
@@ -3241,7 +3241,7 @@ static void ens_20100(GM_CTX) {
                     R(4) = gm_u32(sp + 8);
                     R(3) = R(30);
                     R(12) = R(30) + 1720;
-                    BL(0x800202C0u, __ptmf_scall_802DCBFC);
+                    BL(0x800202C0u, hle___ptmf_scall);
                     STFS(sp + 12, 1);
                 }
             }
@@ -3552,7 +3552,7 @@ static void ens_sinit(GM_CTX) {
     R(4) = FN_80020800;
     R(5) = FN_80020850;
     R(7) = 3;
-    BL(0x800207D0u, __construct_array_802DC9A0);
+    BL(0x800207D0u, hle___construct_array);
     R(4) = FN_80020890;
     R(3) = 0;
     R(5) = D_80352968;
@@ -3602,7 +3602,7 @@ static void blk_20890(GM_CTX) {
     R(5) = 60;
     R(4) = FN_80020850;
     R(6) = 3;
-    __destroy_arr_802DCA98(GM_PASS);
+    hle___destroy_arr(GM_PASS);
 }
 
 /* 0x800208B0 (by use): uses DSTATEBASE_C_MNOSTATE */
@@ -6862,7 +6862,7 @@ static void bros_24190(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x800241F8u, PSMTXTrans_801C0BD0);
+    BL(0x800241F8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -6872,7 +6872,7 @@ static void bros_24190(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 212);
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x80024220u, PSMTXTrans_801C0BD0);
+    BL(0x80024220u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -6887,7 +6887,7 @@ static void bros_24190(GM_CTX) {
     LFS(1, F_0_B300);
     ctx->f[2].u = ctx->f[0].u ^ 0x8000000000000000ull;
     ctx->f[3].u = ctx->f[1].u;
-    BL(0x8002425Cu, PSMTXTrans_801C0BD0);
+    BL(0x8002425Cu, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -7452,7 +7452,7 @@ static void bros_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = FN_DICEINFO_DT;
     R(6) = 1;
-    BL(0x80024C08u, __destroy_arr_802DCA98);
+    BL(0x80024C08u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -7470,10 +7470,10 @@ static void bros_24c60(GM_CTX) {
     R(0) = R(7) + R(0);
     gm_set_u16(R(3) + 258, R(0));
     R(3) = R(30);
-    BL(0x80024CACu, abs_802DE514);
+    BL(0x80024CACu, hle_abs);
     NV_R(31, R(3));
     R(3) = (int16_t)gm_u16(R(29) + 258);
-    BL(0x80024CB8u, abs_802DE514);
+    BL(0x80024CB8u, hle_abs);
     if (CMPS(R(3), R(31)) < 0) {
         R(3) = 0;
     } else {
@@ -9970,7 +9970,7 @@ static void bc_27e00(GM_CTX) {
         R(3) = R(30) + 124;
         LFS(2, sp + 68);
         LFS(1, sp + 64);
-        BL(0x80027E88u, PSMTXTrans_801C0BD0);
+        BL(0x80027E88u, hle_PSMTXTrans);
         R(0) = gm_u16(sp + 46);
         R(3) = R(30) + 124;
         gm_set_u16(sp + 40, R(0));
@@ -10016,7 +10016,7 @@ static void bc_27e00(GM_CTX) {
             gm_set_u16(sp + 46, R(0));
             gm_set_u16(sp + 48, R(0));
             STFS(sp + 72, 3);
-            BL(0x80027F44u, PSMTXTrans_801C0BD0);
+            BL(0x80027F44u, hle_PSMTXTrans);
             R(0) = gm_u16(sp + 46);
             R(3) = R(30) + 124;
             gm_set_u16(sp + 28, R(0));
@@ -10052,7 +10052,7 @@ static void bc_27e00(GM_CTX) {
             FS(3, F(31) - F(0));
             LFS(1, sp + 64);
             STFS(sp + 72, 3);
-            BL(0x80027FD4u, PSMTXTrans_801C0BD0);
+            BL(0x80027FD4u, hle_PSMTXTrans);
             R(0) = gm_u16(sp + 46);
             R(3) = R(30) + 124;
             gm_set_u16(sp + 16, R(0));

@@ -1716,7 +1716,7 @@ static void cb_ctor(GM_CTX) {
     gm_set_u8(R(30) + 660, (uint8_t)R(31));
     R(6) = 12;
     R(7) = 4;
-    BL(0x8076F4F4u, __construct_array_802DC9A0);
+    BL(0x8076F4F4u, hle___construct_array);
     R(0) = gm_u32(R(30) + FB_PARAM);
     R(3) = R(30);
     R(0) = R(0) & 0xFu;
@@ -1814,7 +1814,7 @@ static void cb_dtor(GM_CTX) {
     R(4) = MVEC3_DTOR;
     R(6) = 4;
     R(3) = R(3) + 676;
-    BL(0x8076F6BCu, __destroy_arr_802DCA98);
+    BL(0x8076F6BCu, hle___destroy_arr);
     { uint32_t a_ = R(30); R(0) = a_ + 0x228u; ctx->xer_ca = R(0) < a_; }
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {

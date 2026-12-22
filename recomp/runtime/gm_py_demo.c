@@ -1200,7 +1200,7 @@ static void dm_sinit(GM_CTX) {
 }
 static void dm_sdtor(GM_CTX) {
     R(3) = FW_OBJ; R(4) = OBJ_DTOR_ELEM; R(5) = 36; R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);          /* (a tail call) */
+    hle___destroy_arr(ctx, base);          /* (a tail call) */
 }
 
 /* ================================================================== hle entry points

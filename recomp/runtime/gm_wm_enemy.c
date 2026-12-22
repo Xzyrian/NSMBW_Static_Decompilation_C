@@ -286,7 +286,7 @@ static void en_execute(GM_CTX) {
     if (!run) { R(3) = gm_u32(CS_SEQ_MNG_P); BL(0x800F783Cu, hle_GetCutName__11dCsSeqMng_cFv); run = CMPS(R(3), CUT_87) == 0; }
     if (run) {
         R(0) = gm_u32(R(30) + EN_PROC); R(4) = PROC_TBL; R(3) = R(30); R(0) = (uint32_t)((int32_t)R(0) * PTMF_SIZE);
-        R(12) = R(4) + R(0); BL(0x800F7860u, __ptmf_scall_802DCBFC);
+        R(12) = R(4) + R(0); BL(0x800F7860u, hle___ptmf_scall);
     }
     R(3) = R(30); VCALL(0x800F7878u, VT_CALC_EFFECT);
     R(3) = R(30); VCALL(0x800F788Cu, VT_CALC);
@@ -735,13 +735,13 @@ static void en_ModelCalc(GM_CTX) {
     R(5) = (uint32_t)(int32_t)gm_s16(R(30) + AC_ANG); R(4) = (uint32_t)(int32_t)gm_s16(R(30) + AC_ANG + 2); R(0) = (uint32_t)(int32_t)gm_s16(R(30) + AC_ANG + 4);
     STFS(sp + 40, 1); STFS(sp + 48, 3); gm_set_u16(sp + 20, (uint16_t)R(5)); gm_set_u16(sp + 22, (uint16_t)R(4)); gm_set_u16(sp + 24, (uint16_t)R(0));
     STFS(sp + 44, 2);
-    BL(0x800F88B0u, PSMTXTrans_801C0BD0);
+    BL(0x800F88B0u, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24); R(3) = R(30) + AC_MTX; R(7) = gm_u16(sp + 22); R(4) = sp + 8; R(0) = gm_u16(sp + 20); R(5) = sp + 12;
     gm_set_u16(sp + 16, (uint16_t)R(6)); R(6) = sp + 16; gm_set_u16(sp + 12, (uint16_t)R(7)); gm_set_u16(sp + 8, (uint16_t)R(0));
     BL(0x800F88DCu, hle_applyRotationYXZ__4mMtxFPsPsPs);
     FU(0) = FU(29) ^ 0x8000000000000000ull; LFS(1, F_ZERO); STFS(sp + 28, 1); R(3) = sp + 56; FMR(3, 1); F(2) = frsp(F(0));
     STFS(sp + 32, 0); STFS(sp + 36, 1);
-    BL(0x800F8900u, PSMTXTrans_801C0BD0);
+    BL(0x800F8900u, hle_PSMTXTrans);
     R(3) = R(30) + AC_MTX; R(4) = sp + 56; R(5) = R(3); BL(0x800F8910u, hle_PSMTXConcat);
     R(3) = R(31); R(4) = R(30) + AC_MTX; BL(0x800F891Cu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
     R(3) = R(31); R(4) = R(30) + AC_SCALE; BL(0x800F8928u, hle_setScale__Q23m3d5mdl_cFP7Point3d);
@@ -854,7 +854,7 @@ static void en_hit_player(GM_CTX, gptr sp, uint32_t pt, int moving, const uint32
         }
         if (CMPS(R(29), 0) != 0) {
             R(4) = gm_u32(WM_PLAYER_P); R(3) = R(27) + AC_POS; R(4) += PLY_POS;
-            BL(ra[1], fn_801C1650); BL(ra[2], sqrt__Q23EGG7Math_f_Ff_802BE470);
+            BL(ra[1], hle_fn_801C1650); BL(ra[2], sqrt__Q23EGG7Math_f_Ff_802BE470);
             R(12) = gm_u32(R(27) + AC_VTABLE); FMR(31, 1); R(3) = R(27); R(12) = gm_u32(R(12) + VT_TERRITORY); ctx->ctr = R(12);
             ctx->lr = ra[3]; ppc_call_indirect(ctx, base, ctx->ctr);
             if (moving) { LFS(0, F_MOVE_TERRITORY); FS(0, F(0) * F(1)); cr_fcmp(ctx, 0, F(31), F(0)); }

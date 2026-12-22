@@ -3498,7 +3498,7 @@ static void ebc_draw(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x809C2548u, PSMTXTrans_801C0BD0);
+    BL(0x809C2548u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 1840;
     st16(base, sp + 16, R(0));
@@ -4940,7 +4940,7 @@ static void ebhp_c3ea0(GM_CTX) {
     R(5) = 36;
     R(4) = FN_EBHP_C3EC0;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x809C3EC0: not read further (by use): calls __dl__FPv */
@@ -5142,7 +5142,7 @@ static void ebs_calcModel_4380(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809C43E8u, PSMTXTrans_801C0BD0);
+    BL(0x809C43E8u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -5932,7 +5932,7 @@ static void en_calcModel_5280(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 36);
     LFS(1, sp + 32);
-    BL(0x809C52E8u, PSMTXTrans_801C0BD0);
+    BL(0x809C52E8u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 26);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -8608,7 +8608,7 @@ static void enbc_draw(GM_CTX) {
         R(3) = R(31) + 124;
         LFS(2, sp + 32);
         LFS(1, sp + 28);
-        BL(0x809C8324u, PSMTXTrans_801C0BD0);
+        BL(0x809C8324u, hle_PSMTXTrans);
         R(0) = ld16(base, sp + 22);
         R(3) = R(31) + 124;
         st16(base, sp + 16, R(0));
@@ -9572,7 +9572,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x809C9530u, PSMTXTrans_801C0BD0);
+    BL(0x809C9530u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -9582,7 +9582,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = sp + 200;
     LFS(2, R(31) + 220);
     FU(3) = FU(1);
-    BL(0x809C9558u, PSMTXTrans_801C0BD0);
+    BL(0x809C9558u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 200;
     R(5) = R(3);
@@ -9596,7 +9596,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = sp + 152;
     LFS(2, R(31) + 228);
     FU(3) = FU(1);
-    BL(0x809C9590u, PSMTXTrans_801C0BD0);
+    BL(0x809C9590u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 152;
     R(5) = R(3);
@@ -9605,7 +9605,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = sp + 104;
     LFS(2, R(31) + 224);
     FU(3) = FU(1);
-    BL(0x809C95B4u, PSMTXTrans_801C0BD0);
+    BL(0x809C95B4u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
@@ -9619,7 +9619,7 @@ static void eb3_c9450(GM_CTX) {
     R(3) = sp + 56;
     LFS(2, R(31) + 232);
     FU(3) = FU(1);
-    BL(0x809C95ECu, PSMTXTrans_801C0BD0);
+    BL(0x809C95ECu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -11053,7 +11053,7 @@ static void eb3_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809CACF4u, __destroy_arr_802DCA98);
+    BL(0x809CACF4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11594,10 +11594,10 @@ static void eb3_executeState_Turn(GM_CTX) {
     R(0) = R(6) + R(0);
     st16(base, (R(29) + AC_ANGLE_Y), R(0));
     R(3) = R(30);
-    BL(0x809CB608u, abs_802DE514);
+    BL(0x809CB608u, hle_abs);
     NV_R(31, R(3));
     R(3) = (int16_t)ld16(base, (R(29) + AC_ANGLE_Y));
-    BL(0x809CB614u, abs_802DE514);
+    BL(0x809CB614u, hle_abs);
     if (CMPS(R(3), R(31)) >= 0) {
         st16(base, (R(29) + AC_ANGLE_Y), R(30));
         R(3) = R(29);
@@ -15375,7 +15375,7 @@ static void ebb_sinit(GM_CTX) {
     R(4) = FN_EBB_CFB30;
     R(5) = FN_EBB_STATEIFEA34_DTOR;
     R(7) = 6;
-    BL(0x809CF9B4u, __construct_array_802DC9A0);
+    BL(0x809CF9B4u, hle___construct_array);
     R(5) = R(31) + 40;
     R(4) = FN_EBB_CFBE0;
     R(3) = 0;
@@ -15494,7 +15494,7 @@ static void ebb_cfbe0(GM_CTX) {
     R(5) = 40;
     R(4) = FN_EBB_STATEIFEA34_DTOR;
     R(6) = 6;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x809CFCC0: not read further (by use): no calls */

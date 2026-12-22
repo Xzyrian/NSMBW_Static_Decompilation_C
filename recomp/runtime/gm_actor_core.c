@@ -945,13 +945,13 @@ static void rotobj_621c0(GM_CTX) {
         R(4) = FN_80062260;
         R(6) = 1;
         R(3) = R(3) + 1232;
-        BL(0x800621FCu, __destroy_arr_802DCA98);
+        BL(0x800621FCu, hle___destroy_arr);
         R(4) = GM_HA(FN_8007F810);
         R(3) = R(30) + 1004;
         R(4) = FN_8007F810;
         R(5) = 228;
         R(6) = 1;
-        BL(0x80062214u, __destroy_arr_802DCA98);
+        BL(0x80062214u, hle___destroy_arr);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
@@ -1753,7 +1753,7 @@ static void spinchild_63270(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 36);
     LFS(1, R(1) + 32);
-    BL(0x800633C8u, PSMTXTrans_801C0BD0);
+    BL(0x800633C8u, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 28);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 20, R(0));
@@ -1805,7 +1805,7 @@ static void spinchild_63270(GM_CTX) {
         R(3) = R(31) + 124;
         LFS(2, R(1) + 36);
         LFS(1, R(1) + 32);
-        BL(0x80063490u, PSMTXTrans_801C0BD0);
+        BL(0x80063490u, hle_PSMTXTrans);
         R(0) = gm_u16(R(1) + 28);
         R(3) = R(31) + 124;
         gm_set_u16(R(1) + 16, R(0));
@@ -1858,7 +1858,7 @@ static void spinchild_63270(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, R(1) + 36);
     LFS(1, R(1) + 32);
-    BL(0x8006356Cu, PSMTXTrans_801C0BD0);
+    BL(0x8006356Cu, hle_PSMTXTrans);
     R(0) = gm_u16(R(1) + 28);
     R(3) = R(31) + 124;
     gm_set_u16(R(1) + 12, R(0));
@@ -1983,7 +1983,7 @@ static void spinchild_63770(GM_CTX) {
         R(4) = FN_8016A340;
         R(5) = 12;
         R(6) = 32;
-        BL(0x800637C4u, __destroy_arr_802DCA98);
+        BL(0x800637C4u, hle___destroy_arr);
         R(3) = R(30) + 948;
         R(4) = -1;
         BL(0x800637D0u, hle_fn_8016A340);
@@ -3041,7 +3041,7 @@ static void dactor_calcSpitOutPos(GM_CTX) {
     R(3) = R(1) + 32;
     LFS(2, F_M7);
     LFS(3, F_0_AT_8042BB2C);
-    BL(0x800659A4u, PSMTXTrans_801C0BD0);
+    BL(0x800659A4u, hle_PSMTXTrans);
     R(3) = R(1) + 80;
     R(4) = R(1) + 32;
     R(5) = R(3);
@@ -3463,7 +3463,7 @@ static void actmng_66380(GM_CTX) {
     NV_R(31, R(3));
     R(7) = 32;
     R(3) = R(3) + 72;
-    BL(0x800663B4u, __construct_array_802DC9A0);
+    BL(0x800663B4u, hle___construct_array);
     gm_set_u32(DACTORMNG_C_M_INSTANCE, R(31));
     R(3) = R(31);
 }
@@ -3498,7 +3498,7 @@ static void actmng_66420(GM_CTX) {
         R(5) = 16;
         R(6) = 32;
         R(3) = R(3) + 72;
-        BL(0x80066464u, __destroy_arr_802DCA98);
+        BL(0x80066464u, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) {
             R(3) = R(30);
             BL(0x80066474u, hle___dl__FPv);
@@ -5441,7 +5441,7 @@ static void daudio_createSndObjctCmn(GM_CTX) {
         R(5) = FN_80069A00;
         R(6) = 20;
         R(7) = 14;
-        BL(0x80069880u, __construct_array_802DC9A0);
+        BL(0x80069880u, hle___construct_array);
         R(3) = R(31);
         R(4) = 0;
         R(5) = 12;
@@ -5473,7 +5473,7 @@ static void daudio_createSndObjctCmn(GM_CTX) {
         R(5) = FN_80069A00;
         R(6) = 20;
         R(7) = 14;
-        BL(0x80069900u, __construct_array_802DC9A0);
+        BL(0x80069900u, hle___construct_array);
         R(3) = R(31);
         R(4) = 0;
         R(5) = 12;
@@ -5505,7 +5505,7 @@ static void daudio_createSndObjctCmn(GM_CTX) {
         R(5) = FN_80069B70;
         R(6) = 4;
         R(7) = 4;
-        BL(0x80069980u, __construct_array_802DC9A0);
+        BL(0x80069980u, hle___construct_array);
         R(3) = R(31);
         R(4) = 0;
         R(5) = 2;
@@ -5561,7 +5561,7 @@ static void audio_69a60(GM_CTX) {
         R(4) = FN_80069A00;
         R(6) = 14;
         R(3) = R(3) + 100;
-        BL(0x80069A9Cu, __destroy_arr_802DCA98);
+        BL(0x80069A9Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80069AA8u, hle___dt__15NMSndObjectBaseFv);
@@ -5585,7 +5585,7 @@ static void audio_69ae0(GM_CTX) {
             R(4) = FN_80069A00;
             R(6) = 14;
             R(3) = R(3) + 100;
-            BL(0x80069B20u, __destroy_arr_802DCA98);
+            BL(0x80069B20u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80069B2Cu, hle___dt__15NMSndObjectBaseFv);
@@ -5632,7 +5632,7 @@ static void audio_69bd0(GM_CTX) {
         R(4) = FN_80069B70;
         R(6) = 4;
         R(3) = R(3) + 100;
-        BL(0x80069C0Cu, __destroy_arr_802DCA98);
+        BL(0x80069C0Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80069C18u, hle___dt__15NMSndObjectBaseFv);
@@ -5698,7 +5698,7 @@ static void audio_69cf0(GM_CTX) {
                 R(4) = FN_80069A00;
                 R(6) = 14;
                 R(3) = R(3) + 100;
-                BL(0x80069D34u, __destroy_arr_802DCA98);
+                BL(0x80069D34u, hle___destroy_arr);
                 R(3) = R(30);
                 R(4) = 0;
                 BL(0x80069D40u, hle___dt__15NMSndObjectBaseFv);
@@ -5741,7 +5741,7 @@ static void audio_69dd0(GM_CTX) {
                 R(4) = FN_80069B70;
                 R(6) = 4;
                 R(3) = R(3) + 100;
-                BL(0x80069E14u, __destroy_arr_802DCA98);
+                BL(0x80069E14u, hle___destroy_arr);
                 R(3) = R(30);
                 R(4) = 0;
                 BL(0x80069E20u, hle___dt__15NMSndObjectBaseFv);
@@ -5785,7 +5785,7 @@ static void audio_69e50(GM_CTX) {
             R(5) = R(28) - 24784;
             R(6) = 4;
             R(7) = 3;
-            BL(0x80069ED0u, __construct_array_802DC9A0);
+            BL(0x80069ED0u, hle___construct_array);
             R(3) = R(25);
             R(4) = 0;
             R(5) = 1;
@@ -5837,7 +5837,7 @@ static void audio_69f90(GM_CTX) {
         R(4) = FN_80069F30;
         R(6) = 3;
         R(3) = R(3) + 100;
-        BL(0x80069FCCu, __destroy_arr_802DCA98);
+        BL(0x80069FCCu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80069FD8u, hle___dt__15NMSndObjectBaseFv);
@@ -5887,7 +5887,7 @@ static void audio_6a090(GM_CTX) {
                 R(4) = FN_80069F30;
                 R(6) = 3;
                 R(3) = R(3) + 100;
-                BL(0x8006A0D4u, __destroy_arr_802DCA98);
+                BL(0x8006A0D4u, hle___destroy_arr);
                 R(3) = R(30);
                 R(4) = 0;
                 BL(0x8006A0E0u, hle___dt__15NMSndObjectBaseFv);
@@ -7987,7 +7987,7 @@ static void acpy_6c090(GM_CTX) {
     R(5) = 36;
     R(4) = FN_80014200;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);                  /* (a tail call: b) */
+    hle___destroy_arr(ctx, base);                  /* (a tail call: b) */
 }
 
 /* 0x8006C0B0: a leaf (its arguments' fields only) */
@@ -8726,7 +8726,7 @@ static void dcdfile_loadCourseData(GM_CTX) {
     R(3) = R(1) + 8;
     R(4) = STR_80310E00;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x8008E024u, sprintf_802E17DC);
+    BL(0x8008E024u, hle_sprintf);
     R(3) = gm_u32(DVDCLASS);
     R(4) = DSCSTAGE_C_MCDARCNAME;
     R(5) = R(1) + 8;
@@ -8952,7 +8952,7 @@ static void dcd_createInstance(GM_CTX) {
         R(6) = 944;
         R(5) = FN_8008EBA0;
         R(7) = 4;
-        BL(0x8008EB6Cu, __construct_array_802DC9A0);
+        BL(0x8008EB6Cu, hle___construct_array);
         gm_set_u32(DCD_C_M_INSTANCE, R(31));
     }
     R(3) = R(30);
@@ -8990,7 +8990,7 @@ static void dcd_setCourseArcName(GM_CTX) {
             R(4) = FN_8008EBA0;
             R(5) = 944;
             R(6) = 4;
-            BL(0x8008EC20u, __destroy_arr_802DCA98);
+            BL(0x8008EC20u, hle___destroy_arr);
             R(3) = R(31);
             BL(0x8008EC28u, hle___dl__FPv);
         }
@@ -9023,7 +9023,7 @@ static void course_8ec90(GM_CTX) {
     R(5) = R(7) + 1;
     R(6) = R(6) + 1;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    sprintf_802E17DC(ctx, base);                  /* (a tail call: b) */
+    hle_sprintf(ctx, base);                  /* (a tail call: b) */
 }
 
 /* ================================================================== 8008ED70-8008F110: cyuukan */
@@ -9392,7 +9392,7 @@ static void ddyl_cCc_Init(GM_CTX) {
     R(4) = 0;
     gm_set_u32(D_80429EB8, R(3));
     R(5) = rotl32(R(0), 2) & 0xFFFFFFFCu;
-    BL(0x8008F4D0u, memset_800046B4);
+    BL(0x8008F4D0u, hle_memset);
     gm_set_u32(D_80429EB0, R(27));
     NV_R(29, 0);
     NV_R(31, 0);
@@ -9523,7 +9523,7 @@ static void ddyl_InitAsync(GM_CTX) {
             ctx->ctr = R(12);
             { ctx->lr = 0x8008F6ECu; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = R(30);
-            BL(0x8008F6F4u, OSSetStringTable_801B1950);
+            BL(0x8008F6F4u, hle_OSSetStringTable);
         }
         R(3) = gm_u32(D_8042A37C);
         R(12) = gm_u32(R(3));

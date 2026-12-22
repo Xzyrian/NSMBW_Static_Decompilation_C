@@ -152,7 +152,7 @@ static void rd_ctor(GM_CTX) {
     R(4) = D_8077CC50;
     R(5) = D_807797B0;
     R(7) = 4;
-    BL(0x807A4010u, __construct_array_802DC9A0);
+    BL(0x807A4010u, hle___construct_array);
     R(3) = RD_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
     R(8) = RD_STATE_FCT_VT;
@@ -273,7 +273,7 @@ static void rd_dtor(GM_CTX) {
     R(4) = D_807797B0;
     R(5) = 296;
     R(6) = 4;
-    BL(0x807A4238u, __destroy_arr_802DCA98);
+    BL(0x807A4238u, hle___destroy_arr);
     R(3) = R(30) + RD_LAYOUT;
     R(4) = -1;
     BL(0x807A4244u, hle___dt__Q23m2d13EmbedLayout_cFv);

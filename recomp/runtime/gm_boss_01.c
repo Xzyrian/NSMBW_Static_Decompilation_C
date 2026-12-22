@@ -225,7 +225,7 @@ static void ebci_build(GM_CTX) {
         gm_set_u32(R(30) + 3780, R(31));
         gm_set_u32(R(30) + 3784, R(31));
         gm_set_u32(R(30) + 3760, R(8));
-        BL(0x80B1CC44u, __construct_array_802DC9A0);
+        BL(0x80B1CC44u, hle___construct_array);
         R(3) = R(30) + 3932;
         BL(0x80B1CC4Cu, hle_fn_800E8130);
         NV_R(29, R(30) + 3960);
@@ -1078,7 +1078,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80B1DAF4u, PSMTXTrans_801C0BD0);
+    BL(0x80B1DAF4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -1088,7 +1088,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 132);
     FU(3) = FU(1);
-    BL(0x80B1DB1Cu, PSMTXTrans_801C0BD0);
+    BL(0x80B1DB1Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -1102,7 +1102,7 @@ static void ebci_calcModel_da80(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(31) + 136);
     FU(3) = FU(1);
-    BL(0x80B1DB54u, PSMTXTrans_801C0BD0);
+    BL(0x80B1DB54u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -3378,7 +3378,7 @@ static void ebci_dtor(GM_CTX) {
     R(4) = FN_EBCI_STATEIF64F0_DTOR;
     R(5) = 24;
     R(6) = 6;
-    BL(0x80B1FF30u, __destroy_arr_802DCA98);
+    BL(0x80B1FF30u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0xEB0u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -3559,7 +3559,7 @@ static void ebci_stateIf5EC0_dtor(GM_CTX) {
     R(4) = R(3);
     R(12) = R(4) + 8;
     R(3) = gm_u32(R(3) + 4);
-    BL(0x80B201CCu, __ptmf_scall_802DCBFC);
+    BL(0x80B201CCu, hle___ptmf_scall);
 }
 
 /* 0x80B201E0: the unit's static init: its StateIDs (sFStateID_c, __register_global_object) */
@@ -4549,13 +4549,13 @@ static void ebcl_build(GM_CTX) {
         R(3) = R(31) + 3776;
         R(6) = 276;
         R(7) = 2;
-        BL(0x80B214F4u, __construct_array_802DC9A0);
+        BL(0x80B214F4u, hle___construct_array);
         R(3) = R(31) + 4328;
         R(6) = 12;
         R(4) = FN_EBCL_NOOP_215D0;
         R(5) = D_80B1CB60;
         R(7) = 2;
-        BL(0x80B21514u, __construct_array_802DC9A0);
+        BL(0x80B21514u, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -5765,12 +5765,12 @@ static void ebcl_dtor(GM_CTX) {
         R(4) = D_80B1CB60;
         R(6) = 2;
         R(3) = R(3) + 4328;
-        BL(0x80B2296Cu, __destroy_arr_802DCA98);
+        BL(0x80B2296Cu, hle___destroy_arr);
         R(3) = R(30) + 3776;
         R(4) = FN_EBCL_STATEIF7298_DTOR;
         R(5) = 276;
         R(6) = 2;
-        BL(0x80B22984u, __destroy_arr_802DCA98);
+        BL(0x80B22984u, hle___destroy_arr);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;

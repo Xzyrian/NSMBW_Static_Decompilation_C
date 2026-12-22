@@ -275,7 +275,7 @@ static void ebcl_build(GM_CTX) {
         R(6) = 296;
         R(7) = 2;
         gm_set_u32(R(30) + 3776, R(30));
-        BL(0x80B26AA0u, __construct_array_802DC9A0);
+        BL(0x80B26AA0u, hle___construct_array);
         R(3) = EBCL_VTABLE;
         gm_set_u32(R(30) + 96, R(3));
         R(3) = R(30) + 4428;
@@ -283,7 +283,7 @@ static void ebcl_build(GM_CTX) {
         R(5) = FN_EBCL_STATEIF897C_DTOR;
         R(6) = 16;
         R(7) = 3;
-        BL(0x80B26ACCu, __construct_array_802DC9A0);
+        BL(0x80B26ACCu, hle___construct_array);
         R(6) = R(30) + 4476;
         R(3) = D_80350068;
         gm_set_u32(R(30) + 4488, R(3));
@@ -356,7 +356,7 @@ static void ebcl_26c10(GM_CTX) {
         R(4) = D_80B1CF10;
         R(6) = 2;
         R(3) = R(3) + 3780;
-        BL(0x80B26C4Cu, __destroy_arr_802DCA98);
+        BL(0x80B26C4Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80B26C58u, hle_fn_800A8B10);
@@ -3194,13 +3194,13 @@ static void ebcl_dtor(GM_CTX) {
     R(4) = FN_EBCL_STATEIF897C_DTOR;
     R(5) = 16;
     R(6) = 3;
-    BL(0x80B29C78u, __destroy_arr_802DCA98);
+    BL(0x80B29C78u, hle___destroy_arr);
     if (CMPS(R(29), 0) != 0) {
         R(3) = R(29) + 3780;
         R(4) = D_80B1CF10;
         R(5) = 296;
         R(6) = 2;
-        BL(0x80B29C98u, __destroy_arr_802DCA98);
+        BL(0x80B29C98u, hle___destroy_arr);
         R(3) = R(29);
         R(4) = 0;
         BL(0x80B29CA4u, hle_fn_800A8B10);
@@ -7274,13 +7274,13 @@ static void ebcr_build(GM_CTX) {
         R(4) = D_80B215E0;
         R(6) = 276;
         R(7) = 1;
-        BL(0x80B2E634u, __construct_array_802DC9A0);
+        BL(0x80B2E634u, hle___construct_array);
         R(3) = R(31) + 4028;
         R(6) = 296;
         R(4) = FN_EBCL_26BB0;
         R(5) = D_80B1CF10;
         R(7) = 1;
-        BL(0x80B2E654u, __construct_array_802DC9A0);
+        BL(0x80B2E654u, hle___construct_array);
         R(3) = EBCR_VTABLE;
         gm_set_u32(R(31) + 96, R(3));
     }
@@ -7311,12 +7311,12 @@ static void ebcr_2e6c0(GM_CTX) {
         R(4) = D_80B1CF10;
         R(6) = 1;
         R(3) = R(3) + 4028;
-        BL(0x80B2E6FCu, __destroy_arr_802DCA98);
+        BL(0x80B2E6FCu, hle___destroy_arr);
         R(3) = R(30) + 3752;
         R(4) = D_80B21620;
         R(5) = 276;
         R(6) = 1;
-        BL(0x80B2E714u, __destroy_arr_802DCA98);
+        BL(0x80B2E714u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80B2E720u, hle_fn_800A8B10);
@@ -7543,12 +7543,12 @@ static void ebcr_calcModel_ea30(GM_CTX) {
     LFS(2, sp + 44);
     STFS(sp + 36, 0);
     LFS(3, sp + 48);
-    BL(0x80B2EAB0u, PSMTXTrans_801C0BD0);
+    BL(0x80B2EAB0u, hle_PSMTXTrans);
     LFS(3, sp + 36);
     R(3) = sp + 104;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80B2EAC4u, PSMTXTrans_801C0BD0);
+    BL(0x80B2EAC4u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
@@ -7575,7 +7575,7 @@ static void ebcr_calcModel_ea30(GM_CTX) {
     LFS(0, sp + 28);
     FU(2) = FU(1) ^ 0x8000000000000000ull;
     FU(1) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x80B2EB30u, PSMTXTrans_801C0BD0);
+    BL(0x80B2EB30u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -9703,12 +9703,12 @@ static void ebcr_dtor(GM_CTX) {
             R(4) = D_80B1CF10;
             R(6) = 1;
             R(3) = R(3) + 4028;
-            BL(0x80B30FC0u, __destroy_arr_802DCA98);
+            BL(0x80B30FC0u, hle___destroy_arr);
             R(3) = R(30) + 3752;
             R(4) = D_80B21620;
             R(5) = 276;
             R(6) = 1;
-            BL(0x80B30FD8u, __destroy_arr_802DCA98);
+            BL(0x80B30FD8u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80B30FE4u, hle_fn_800A8B10);

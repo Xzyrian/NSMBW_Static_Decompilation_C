@@ -760,7 +760,7 @@ static void py_setChange(GM_CTX, gptr self, uint32_t mode) {
     NV_R(31, self);
     gm_set_u8(self + PY_CHANGE_TYPE, (uint8_t)mode);
     R(12) = R(5) + R(0);
-    BL(0x80141494u, __ptmf_scall_802DCBFC);
+    BL(0x80141494u, hle___ptmf_scall);
     R(3) = self; BL(0x801414A0u, hle_fn_801414C0);                          /* (updateChange) */
     R(3) = self; BL(0x801414A8u, hle_fn_80142030);                          /* (setCcData) */
 }

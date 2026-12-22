@@ -260,13 +260,13 @@ static void df_ctor(GM_CTX) {
     R(4) = R(30) - 13232;
     R(5) = R(31) - 26704;
     R(7) = 5;
-    BL(0x8077CBA4u, __construct_array_802DC9A0);
+    BL(0x8077CBA4u, hle___construct_array);
     R(3) = R(29) + 2004;
     R(4) = R(30) - 13232;
     R(5) = R(31) - 26704;
     R(6) = 296;
     R(7) = 5;
-    BL(0x8077CBBCu, __construct_array_802DC9A0);
+    BL(0x8077CBBCu, hle___construct_array);
     R(3) = DF_STATE_MGR_VT;
     R(9) = STATE_ID_CHK_VT;
     R(8) = DF_STATE_FCT_VT;
@@ -410,12 +410,12 @@ static void df_dtor(GM_CTX) {
     R(4) = R(31) - 26704;
     R(5) = 296;
     R(6) = 5;
-    BL(0x8077CE5Cu, __destroy_arr_802DCA98);
+    BL(0x8077CE5Cu, hle___destroy_arr);
     R(3) = R(29) + 524;
     R(4) = R(31) - 26704;
     R(5) = 296;
     R(6) = 5;
-    BL(0x8077CE70u, __destroy_arr_802DCA98);
+    BL(0x8077CE70u, hle___destroy_arr);
     R(3) = R(29) + DF_LAYOUT;
     R(4) = -1;
     BL(0x8077CE7Cu, hle___dt__Q23m2d13EmbedLayout_cFv);
@@ -4206,7 +4206,7 @@ static void ep_initializeState_StopEndWait(GM_CTX) {
 static void ep_executeState_StopEndWait(GM_CTX) {
     I2_FN(0x80781020u);
     NV_R(31, R(3));
-    BL(0x80781038u, fn_801DFB30);
+    BL(0x80781038u, hle_fn_801DFB30);
     if (CMPS(R(3), 3) == 0) {
         R(0) = 0;
         gm_set_u8(R(31) + 634, (uint8_t)R(0));
@@ -11467,11 +11467,11 @@ static void go_initLayout(GM_CTX) {
     R(3) = sp + 8;
     R(4) = 0;
     R(5) = 100;
-    BL(0x80788970u, memset_800046B4);
+    BL(0x80788970u, hle_memset);
     R(3) = sp + 8;
     R(4) = R(31) + 700;
     R(5) = 99;
-    BL(0x80788980u, strncat_802E1A68);
+    BL(0x80788980u, hle_strncat);
     BL(0x80788984u, hle_fn_800B4600);
     R(0) = R(3) & 0xFFu;
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
@@ -11495,7 +11495,7 @@ static void go_initLayout(GM_CTX) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 712;
                     R(5) = 99;
-                    BL(0x807889B8u, strncat_802E1A68);
+                    BL(0x807889B8u, hle_strncat);
                     skip_20 = 1;
                 }
             }
@@ -11508,14 +11508,14 @@ static void go_initLayout(GM_CTX) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 724;
                     R(5) = 99;
-                    BL(0x807889CCu, strncat_802E1A68);
+                    BL(0x807889CCu, hle_strncat);
                     skip_20 = 1;
                 }
                 if (!skip_20) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 736;
                     R(5) = 99;
-                    BL(0x807889E0u, strncat_802E1A68);
+                    BL(0x807889E0u, hle_strncat);
                     skip_20 = 1;
                 }
             }
@@ -11523,7 +11523,7 @@ static void go_initLayout(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 748;
                 R(5) = 99;
-                BL(0x807889F4u, strncat_802E1A68);
+                BL(0x807889F4u, hle_strncat);
                 skip_20 = 1;
             }
         }
@@ -11531,13 +11531,13 @@ static void go_initLayout(GM_CTX) {
             R(3) = sp + 8;
             R(4) = R(31) + 760;
             R(5) = 99;
-            BL(0x80788A08u, strncat_802E1A68);
+            BL(0x80788A08u, hle_strncat);
         }
     }
     R(3) = sp + 8;
     R(4) = R(31) + 772;
     R(5) = 99;
-    BL(0x80788A18u, strncat_802E1A68);
+    BL(0x80788A18u, hle_strncat);
     R(12) = gm_u32(R(30) + 120);
     R(3) = R(30) + GO_LAYOUT;
     R(4) = sp + 8;
@@ -12384,7 +12384,7 @@ static void go_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */
