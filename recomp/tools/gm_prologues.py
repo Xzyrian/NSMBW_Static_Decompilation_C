@@ -5,6 +5,8 @@ recompiled code in out/. A decompiled function replays it with GM_FN(address) (g
 stack ends up as the PowerPC code leaves it (the game copies stale stack words around)."""
 import re, glob, sys
 RANGES = [(0x80228000, 0x802DC000),
+          # (stage 7 s7-hbm-1: the HOME Menu library - gm_hbm_1.c)
+          (0x80171400, 0x80180020),
           # (stage 7 s7-msl: .init and MSL - gm_msl.c)
           (0x80004000, 0x80006780), (0x802DC69C, 0x802E890C),
           # (stage 7 s7-nand-ipc: CX / NAND / SC and IPC / IOS / ISFS - gm_sdk_nand.c, gm_sdk_ios.c ...)
