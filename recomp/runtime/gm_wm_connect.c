@@ -100,7 +100,7 @@ static void pt_set(GM_CTX) {
     R(5) = PT_NAME_LEN;
     R(29) = R(3);
     R(3) = R(3) + PT_NAME;
-    BL(0x800F2B20u, strncpy_802E19F8);
+    BL(0x800F2B20u, hle_strncpy);
     LFS(0, R(30) + 0);
     STFS(R(29) + PT_POS, 0);
     LFS(0, R(30) + 4);

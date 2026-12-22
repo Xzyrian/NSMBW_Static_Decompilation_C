@@ -250,14 +250,14 @@ static void cv_RouteInfoInit(GM_CTX) {
    keep: the register that takes the first result (28) or none (0) */
 static void cv_open_csv(GM_CTX, gptr sp, uint32_t fmt, uint32_t fmt_sub, const uint32_t ra[4], int keep) {
     R(6) = gm_u32(R(29) + CV_WORLD); R(3) = sp + 16; R(5) = R(31) + fmt; R(4) = FMT_BUF; R(6) += 1; R(7) = R(6);
-    CRCLR6(); BL(ra[0], snprintf_802E16E8);
+    CRCLR6(); BL(ra[0], hle_snprintf);
     R(4) = gm_u32(ARC_NAME_P); R(3) = R(30) + RES_MNG_RES; R(5) = sp + 16; R(6) = sp + 12;
     BL(ra[1], hle_fn_800DF440);
     const int found = CMPS(R(3), 0) != 0;
     if (keep) NV_R(keep, R(3));
     if (found) return;
     R(6) = gm_u32(R(29) + CV_WORLD); R(3) = sp + 16; R(5) = R(31) + fmt_sub; R(4) = FMT_BUF; R(6) += 1; R(7) = R(6);
-    CRCLR6(); BL(ra[2], snprintf_802E16E8);
+    CRCLR6(); BL(ra[2], hle_snprintf);
     R(0) = gm_u32(R(29) + CV_SUBWORLD); R(3) = R(30) + RES_MNG_RES; R(6) = gm_u8(sp + 16 + FMT_SUB_CHAR); R(5) = sp + 16;
     R(0) = (uint32_t)(int8_t)R(0); R(4) = gm_u32(ARC_NAME_P); R(0) = R(6) + R(0);
     gm_set_u8(sp + 16 + FMT_SUB_CHAR, (uint8_t)R(0)); R(6) = sp + 12;
@@ -407,7 +407,7 @@ static void cv_point_or(GM_CTX, uint32_t off, uint32_t bit) {
 }
 /* "anchor<n>" / "anchorx<n>" / "anchory<n>": an anchor digit at sp + a -> the point's parameter */
 static void cv_anchor_digit(GM_CTX, gptr sp, uint32_t a, uint32_t ra) {
-    R(3) = sp + a; BL(ra, atoi_802E2108);
+    R(3) = sp + a; BL(ra, hle_atoi);
     R(0) = gm_u32(R(24) + CV_POINT_NUM); R(0) = PTOFF(R(0)); R(4) = R(24) + R(0);
     gm_set_u8(R(4) + PT_PARAM, (uint8_t)R(3));
 }
@@ -645,7 +645,7 @@ static void cv_ReadAnimeRouteName(GM_CTX) {
         if (CMPS(R(3), 0) == 0) NV_R(27, 1);
         NV_R(30, R(30) + CV_SUB_SIZE); NV_R(26, R(26) + 1);
     }
-    if (CMPS(R(27), 0) == 0) { R(3) = R(28); R(4) = sp + 8; R(5) = ROUTE_NAME_FIELD; BL(0x800F5028u, strncpy_802E19F8); }
+    if (CMPS(R(27), 0) == 0) { R(3) = R(28); R(4) = sp + 8; R(5) = ROUTE_NAME_FIELD; BL(0x800F5028u, hle_strncpy); }
     R(0) = gm_u32(R(25)); R(11) = sp + 64; R(0) += R(31); gm_set_u32(R(25), R(0));
 }
 /* 0x800F5050 ReadAction(csv, pos): the sub-route's action by its (Shift-JIS) name */
@@ -772,7 +772,7 @@ static void cv_addKeyPoint(GM_CTX) {
         R(0) = gm_u8(R(4));
         if (CMPS(R(0), CH_K) == 0) {
             R(0) = gm_u32(R(30) + CV_POINT_NUM); R(5) = POINT_NAME_FIELD; R(0) = PTOFF(R(0)); R(3) = R(30) + R(0); R(3) += PT_NAME;
-            BL(0x800F5494u, strncpy_802E19F8);
+            BL(0x800F5494u, hle_strncpy);
             R(3) = gm_u32(R(30) + CV_POINT_NUM); R(0) = R(3) + 1; gm_set_u32(R(30) + CV_POINT_NUM, R(0));
         }
         NV_R(31, R(31) + 1);
@@ -804,7 +804,7 @@ static void cv_SetRouteInfo(GM_CTX) {
         if (ok) { R(3) = gm_u8(R(29) + RNODE_DIGIT_B); R(0) = (R(3) - CH_ZERO) & 0xFF; ok = CMPU(R(0), 9) <= 0; }
         if (ok) {
             cv_cur_route(GM_PASS, 3); R(4) = R(29); R(5) = ROUTE_NAME_FIELD; R(3) += R(0); R(3) += ROUTE_NAME;
-            BL(0x800F558Cu, strncpy_802E19F8);
+            BL(0x800F558Cu, hle_strncpy);
             cv_cur_route(GM_PASS, 3); R(4) = sp + 24; R(3) += R(0); R(3) += ROUTE_NAME;
             BL(0x800F55A8u, hle_GetStartPointNameFromRouteName__6dWmLibFPCcPc);
             cv_cur_route(GM_PASS, 3); R(4) = sp + 16; R(3) += R(0); R(3) += ROUTE_NAME;
@@ -885,7 +885,7 @@ static void cv_initRouteStruct(GM_CTX) {
     while (CMPS(R(30), R(29)) < 0) {
         GM_LOOP();
         R(0) = gm_u32(R(28) + RT_CHILD); R(4) = 0; R(5) = PT_OPEN_LEN; R(3) = R(0) + R(31);
-        BL(0x800F5A34u, memset_800046B4);
+        BL(0x800F5A34u, hle_memset);
         NV_R(31, R(31) + PT_OPEN_LEN); NV_R(30, R(30) + 1);
     }
     R(3) = 0x20000u; R(4) = 0; R(0) = ROUTE_NSUB_NONE;
@@ -926,7 +926,7 @@ static void cv_appendChildFromSubRoute(GM_CTX) {
             if (CMPS(R(3), 0) != 0) {
                 R(3) = gm_u32(R(30) + RT_CHILD_NUM); R(4) = sp + 8; R(6) = gm_u32(R(30) + RT_CHILD); R(5) = NAME_CMP;
                 R(0) = LSL2(R(3)); R(0) += R(3); R(3) = R(6) + R(0);
-                BL(0x800F5BA4u, strncpy_802E19F8);
+                BL(0x800F5BA4u, hle_strncpy);
                 R(3) = gm_u32(R(30) + RT_CHILD_NUM); R(5) = CH_ZERO; R(4) = gm_u32(R(30) + RT_CHILD); NV_R(31, 1);
                 R(0) = LSL2(R(3)); R(0) += R(3); R(3) = R(4) + R(0); gm_set_u8(R(3) + PT_OPEN_LEN, (uint8_t)R(5));   /* ('0' at the next name) */
                 R(3) = gm_u32(R(30) + RT_CHILD_NUM); R(0) = R(3) + 1; gm_set_u32(R(30) + RT_CHILD_NUM, R(0));
@@ -997,7 +997,7 @@ static void cv_appendChildFromModel(GM_CTX) {
         const int has = CMPS(R(5), 0) != 0;
         R(4) = gm_u32(R(31) + ROUTE_CHILD); R(0) = LSL2(R(3)); R(0) += R(3); R(3) = R(4) + R(0);
         R(4) = has ? R(30) + R(5) : 0;
-        R(5) = PT_OPEN_LEN; BL(0x800F5E14u, strncpy_802E19F8);
+        R(5) = PT_OPEN_LEN; BL(0x800F5E14u, hle_strncpy);
         R(3) = gm_u32(R(31) + ROUTE_CHILD_NUM); R(0) = R(3) + 1; gm_set_u32(R(31) + ROUTE_CHILD_NUM, R(0));
         cv_node_next(GM_PASS, 30, 30);
     }
@@ -1013,12 +1013,12 @@ static void cv_adjustChildInfo(GM_CTX) {
         while (CMPS(R(27), R(30)) < 0) {
             GM_LOOP();
             R(0) = gm_u32(R(26) + RT_CHILD); R(3) = SWAP_BUF; R(5) = PT_OPEN_LEN; R(4) = R(0) + R(31);
-            BL(0x800F5EB0u, strncpy_802E19F8);
+            BL(0x800F5EB0u, hle_strncpy);
             R(3) = R(28) - R(27); R(6) = gm_u32(R(26) + RT_CHILD); R(4) = R(3) - 1; R(5) = PT_OPEN_LEN;
             R(0) = LSL2(R(4)); R(3) = R(6) + R(31); NV_R(29, R(0) + R(4)); R(4) = R(6) + R(29);
-            BL(0x800F5ED4u, strncpy_802E19F8);
+            BL(0x800F5ED4u, hle_strncpy);
             R(0) = gm_u32(R(26) + RT_CHILD); R(4) = SWAP_BUF; R(5) = PT_OPEN_LEN; R(3) = R(0) + R(29);
-            BL(0x800F5EE8u, strncpy_802E19F8);
+            BL(0x800F5EE8u, hle_strncpy);
             NV_R(31, R(31) + PT_OPEN_LEN); NV_R(27, R(27) + 1);
         }
     }

@@ -3208,7 +3208,7 @@ static void gs_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x809196A8u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x809196A8u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 40); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -4890,7 +4890,7 @@ static void mp_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8091B358u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8091B358u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 24); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -5919,7 +5919,7 @@ static void rs_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8091C5F8u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8091C5F8u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 32); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -6335,7 +6335,7 @@ static void w9_queueArcs(GM_CTX) {
         R(6) = R(29) + 1;
         R(4) = 6;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8091CE04u, snprintf_802E16E8);
+        BL(0x8091CE04u, hle_snprintf);
         R(3) = R(30);
         R(4) = R(31) + 16;
         R(5) = sp + 8;
@@ -7251,7 +7251,7 @@ static void w9_doDelete(GM_CTX) {
         R(6) = R(29) + 1;
         R(4) = 6;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8091DD04u, snprintf_802E16E8);
+        BL(0x8091DD04u, hle_snprintf);
         R(3) = R(30) + 4;
         R(4) = sp + 8;
         BL(0x8091DD10u, hle_DVD_FreeFile__FPvPc);
@@ -7418,7 +7418,7 @@ static void w9_setupCamera(GM_CTX) {
         { uint32_t ea_ = sp + 16; FU(0) = ld64(base, ea_); }
         FS(0, F(0) - F(1));
         FS(1, F(0) * F(2));
-        BL(0x8091E008u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8091E008u, hle___cvt_fp2unsigned);
         gm_set_u32(sp + 28, R(3));
         { uint32_t ea_ = (R(31) + 24); FU(1) = ld64(base, ea_); }
         { uint32_t ea_ = sp + 24; FU(0) = ld64(base, ea_); }
@@ -9070,7 +9070,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(4) = R(23);
                 R(3) = sp + 8;
                 R(5) = 32;
-                BL(0x8091FC60u, strncpy_802E19F8);
+                BL(0x8091FC60u, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FC68u, hle_fn_80101C60);
             }
@@ -9081,7 +9081,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(23) + 32;
                 R(5) = 32;
-                BL(0x8091FC84u, strncpy_802E19F8);
+                BL(0x8091FC84u, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FC8Cu, hle_fn_80101C60);
             }
@@ -9092,7 +9092,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(23) + 64;
                 R(5) = 32;
-                BL(0x8091FCA8u, strncpy_802E19F8);
+                BL(0x8091FCA8u, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FCB0u, hle_fn_80101C60);
             }
@@ -9103,7 +9103,7 @@ static void ci_executeState_initStageProc2(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(23) + 96;
                 R(5) = 32;
-                BL(0x8091FCCCu, strncpy_802E19F8);
+                BL(0x8091FCCCu, hle_strncpy);
                 R(3) = sp + 8;
                 BL(0x8091FCD4u, hle_fn_80101C60);
             }
@@ -11720,7 +11720,7 @@ static void mv_ctor(GM_CTX) {
     R(5) = FN_MV_SOUNDHANDLEDTOR;
     R(6) = 4;
     R(7) = 7;
-    BL(0x80922500u, __construct_array_802DC9A0);
+    BL(0x80922500u, hle___construct_array);
     R(3) = R(31);
     R(4) = 0;
     R(5) = 5;
@@ -11773,7 +11773,7 @@ static void mv_stateIfD3D0_dtor(GM_CTX) {
         R(4) = FN_MV_SOUNDHANDLEDTOR;
         R(6) = 7;
         R(3) = R(3) + 100;
-        BL(0x8092260Cu, __destroy_arr_802DCA98);
+        BL(0x8092260Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80922618u, hle___dt__15NMSndObjectBaseFv);
@@ -11797,7 +11797,7 @@ static void mv_stateIfD3A0_dtor(GM_CTX) {
             R(4) = FN_MV_SOUNDHANDLEDTOR;
             R(6) = 7;
             R(3) = R(3) + 100;
-            BL(0x80922690u, __destroy_arr_802DCA98);
+            BL(0x80922690u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x8092269Cu, hle___dt__15NMSndObjectBaseFv);
@@ -11826,7 +11826,7 @@ static void mv_sw_dtor(GM_CTX) {
             R(4) = FN_MV_SOUNDHANDLEDTOR;
             R(6) = 7;
             R(3) = R(3) + 100;
-            BL(0x80922714u, __destroy_arr_802DCA98);
+            BL(0x80922714u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80922720u, hle___dt__15NMSndObjectBaseFv);
@@ -11863,7 +11863,7 @@ static void mv_dtor(GM_CTX) {
                 R(4) = FN_MV_SOUNDHANDLEDTOR;
                 R(5) = 4;
                 R(6) = 7;
-                BL(0x809227ACu, __destroy_arr_802DCA98);
+                BL(0x809227ACu, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = 0;
                 BL(0x809227B8u, hle___dt__15NMSndObjectBaseFv);
@@ -12716,21 +12716,21 @@ static void mv_loadLight(GM_CTX) {
         R(3) = sp + 72;
         R(4) = R(31) + 1364;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x809233F4u, sprintf_802E17DC);
+        BL(0x809233F4u, hle_sprintf);
         R(3) = sp + 8;
         R(4) = R(31) + 1392;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x80923404u, sprintf_802E17DC);
+        BL(0x80923404u, hle_sprintf);
         NV_R(28, R(31) + 1420);
     } else {
         R(3) = sp + 72;
         R(4) = R(31) + 1444;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8092341Cu, sprintf_802E17DC);
+        BL(0x8092341Cu, hle_sprintf);
         R(3) = sp + 8;
         R(4) = R(31) + 1468;
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-        BL(0x8092342Cu, sprintf_802E17DC);
+        BL(0x8092342Cu, hle_sprintf);
     }
     R(4) = 0x80430000u;
     R(3) = R(27);

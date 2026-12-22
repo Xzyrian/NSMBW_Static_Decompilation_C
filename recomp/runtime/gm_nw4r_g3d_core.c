@@ -398,7 +398,7 @@ static void g3d_3d170(GM_CTX) {
     }
 }
 
-/* 0x8023D240: calls fn_802E861C; a 32-byte frame */
+/* 0x8023D240: calls hle_fn_802E861C; a 32-byte frame */
 static void g3d_3d240(GM_CTX) {
     I2_FN(0x8023D240u);
     R(3) = gm_u32(R(3) + 0);
@@ -433,7 +433,7 @@ static void g3d_3d240(GM_CTX) {
                 { uint32_t ea_ = D_0_6; ctx->f[2].u = ld64(base, ea_); }
                 FS(1, F(1) - F(3));
                 FS(1, F(1) / F(0));
-                BL(0x8023D2D4u, fn_802E861C);
+                BL(0x8023D2D4u, hle_fn_802E861C);
                 F(1) = frsp(F(1));
             } else {
                 LFS(1, F_0_E510);

@@ -3496,7 +3496,7 @@ static void bjc_ctor(GM_CTX) {
     gm_set_u32(R(29) + 1580, R(31));
     gm_set_u32(R(29) + 1584, R(31));
     gm_set_u32(R(29) + 1560, R(8));
-    BL(0x807C46A0u, __construct_array_802DC9A0);
+    BL(0x807C46A0u, hle___construct_array);
     R(3) = R(29) + 1636;
     BL(0x807C46A8u, hle_fn_800E8130);
     NV_R(30, R(29) + 1668);
@@ -3649,7 +3649,7 @@ static void bjc_dtor(GM_CTX) {
     R(4) = FN_BJC_STATEIF3A78_DTOR;
     R(5) = 24;
     R(6) = 2;
-    BL(0x807C4990u, __destroy_arr_802DCA98);
+    BL(0x807C4990u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0x618u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -7458,14 +7458,14 @@ static void bkp_build(GM_CTX) {
         R(5) = D_807AF4E0;
         R(7) = 1;
         R(3) = R(3) - 26140;
-        BL(0x807C9574u, __construct_array_802DC9A0);
+        BL(0x807C9574u, hle___construct_array);
         R(3) = R(31) + 0x10000u;
         R(6) = 296;
         R(4) = FN_BKP_C95E0;
         R(7) = 1;
         R(5) = FN_BJC_C4890;
         R(3) = R(3) - 25864;
-        BL(0x807C9598u, __construct_array_802DC9A0);
+        BL(0x807C9598u, hle___construct_array);
         R(3) = R(31) + 0x10000u;
         R(3) = R(3) - 25568;
         BL(0x807C95A4u, hle_fn_800E7BA0);
@@ -7475,7 +7475,7 @@ static void bkp_build(GM_CTX) {
         R(7) = 8;
         R(5) = D_807B4320;
         R(3) = R(3) - 25516;
-        BL(0x807C95C8u, __construct_array_802DC9A0);
+        BL(0x807C95C8u, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -13791,7 +13791,7 @@ static void bkp_dtor(GM_CTX) {
         R(5) = 4;
         R(6) = 8;
         R(3) = R(3) - 25516;
-        BL(0x807CF4E0u, __destroy_arr_802DCA98);
+        BL(0x807CF4E0u, hle___destroy_arr);
         R(3) = R(30) + 0x10000u;
         R(4) = -1;
         R(3) = R(3) - 25568;
@@ -13801,13 +13801,13 @@ static void bkp_dtor(GM_CTX) {
         R(5) = 296;
         R(6) = 1;
         R(3) = R(3) - 25864;
-        BL(0x807CF50Cu, __destroy_arr_802DCA98);
+        BL(0x807CF50Cu, hle___destroy_arr);
         R(3) = R(30) + 0x10000u;
         R(4) = D_807AF4E0;
         R(5) = 276;
         R(6) = 1;
         R(3) = R(3) - 26140;
-        BL(0x807CF528u, __destroy_arr_802DCA98);
+        BL(0x807CF528u, hle___destroy_arr);
         if (CMPS(R(30), 0) != 0) {
             R(3) = R(30);
             R(4) = 0;
@@ -16836,7 +16836,7 @@ static void bkj_d26d0(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x807D27B0: not read further (by use): no calls */

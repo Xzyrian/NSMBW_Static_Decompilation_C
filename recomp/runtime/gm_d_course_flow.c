@@ -1047,7 +1047,7 @@ static void cf_tiltValue(GM_CTX) {
     FMR(31, 1);
     NV_R(31, R(4));
     NV_R(30, R(3));
-    BL(0x800B38FCu, abs_802DE514);
+    BL(0x800B38FCu, hle_abs);
     if (CMPU(R(4) = R(3) & 0xFFFFu, R(31)) >= 0) {
         R(4) = R(4) - R(31);
         R(0) = 0x43300000u;
@@ -1757,32 +1757,32 @@ static void cf_AreaLanguageFolder(GM_CTX) {
     R(4) = 0;
     NV_R(30, R(3));
     R(3) = R(31);
-    BL(0x800B467Cu, memset_800046B4);
+    BL(0x800B467Cu, hle_memset);
     R(3) = R(31);
     R(4) = D_80427B58;
     R(5) = 99;
-    BL(0x800B468Cu, strncat_802E1A68);
+    BL(0x800B468Cu, hle_strncat);
     BL(0x800B4690u, hle_fn_800B4600);   /* cf_languageHBM_c */
     if (CMPS(R(0) = R(3) & 0xFFu, 3) == 0) {
         R(3) = R(31);
         R(4) = D_80427B68;
         R(5) = 99;
-        BL(0x800B46C8u, strncat_802E1A68);
+        BL(0x800B46C8u, hle_strncat);
     } else if (CMPS(R(0), 4) == 0) {
         R(3) = R(31);
         R(4) = D_80427B70;
         R(5) = 99;
-        BL(0x800B46DCu, strncat_802E1A68);
+        BL(0x800B46DCu, hle_strncat);
     } else {
         R(3) = R(31);
         R(4) = D_80427B60;
         R(5) = 99;
-        BL(0x800B46B4u, strncat_802E1A68);
+        BL(0x800B46B4u, hle_strncat);
     }
     R(3) = R(31);
     R(4) = R(30);
     R(5) = 99;
-    BL(0x800B46ECu, strncat_802E1A68);
+    BL(0x800B46ECu, hle_strncat);
 }
 /* 0x800B4710: PlayerEnterCheck__8dGameComFi */
 static void cf_PlayerEnterCheck(GM_CTX) {
@@ -4513,7 +4513,7 @@ static void cf_spline_ct(GM_CTX) {
     R(6) = 12;
     R(4) = FN___ct__7mVec3_cFv;
     R(5) = FN_8000FBF0;
-    BL(0x800E2B34u, __construct_new_array_802DC7E0);
+    BL(0x800E2B34u, hle___construct_new_array);
     R(4) = gm_u16(R(31) + 4);
     R(0) = gm_u8(R(31) + 6);
     gm_set_u32(R(31) + 8, R(3));
@@ -4526,7 +4526,7 @@ static void cf_spline_ct(GM_CTX) {
     R(4) = FN___ct__7mVec3_cFv;
     R(5) = FN_8000FBF0;
     R(6) = 12;
-    BL(0x800E2B68u, __construct_new_array_802DC7E0);
+    BL(0x800E2B68u, hle___construct_new_array);
     R(4) = GM_HA(D_80377DC8);
     gm_set_u32(R(31) + 12, R(3));
     R(3) = D_80377DC8;
@@ -6895,7 +6895,7 @@ static void cf_gm_static_dt(GM_CTX) {
     R(5) = 36;
     R(4) = FN_80014200;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 /* 0x8015A340: Pausewindow_c's build function (PAUSEWINDOW's profile) */
 static void cf_pw_build(GM_CTX) {
@@ -8089,7 +8089,7 @@ static void cf_pw_static_dt(GM_CTX) {
     R(5) = 36;
     R(4) = FN_80014200;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* ================================================================== the entry points (name, the memory it may change) */

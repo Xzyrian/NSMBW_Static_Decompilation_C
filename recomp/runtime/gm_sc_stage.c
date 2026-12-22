@@ -123,7 +123,7 @@ void gmb_sinit36(GM_CTX, uint32_t fn, gptr obj, gptr flt, uint32_t dtor, uint32_
 /* its destructor (a tail call) */
 void gmb_sdtor36(GM_CTX, gptr obj) {
     R(3) = HA(obj); R(4) = 0x80010000u; R(3) = obj; R(5) = 36; R(4) = STATIC_DT; R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* ================================================================== dProf / dScRestartCrsin_c */
@@ -232,7 +232,7 @@ static void sc_names_add(GM_CTX, uint32_t fn, gptr arr, gptr cnt) {
     R(3) += 1; R(0) = i2_rotl(R(3), 1) & 0xFFFFFFFEu; R(3) = R(0) - R(3);
     BL(fn + 0x40, hle___nwa__FUl);
     gm_set_u32(R(31) + R(30), R(3)); R(4) = R(29);
-    BL(fn + 0x4C, strcpy_802E1938);
+    BL(fn + 0x4C, hle_strcpy);
     R(3) = gm_u32(cnt); R(0) = R(3) + 1; gm_set_u32(cnt, R(0));
 }
 /* free a list's copies */
@@ -465,7 +465,7 @@ static void sc_replay_name(GM_CTX) {
         R(0) = LSL2(R(5)); R(5) = R(9) + 36; R(6) = gm_u32(R(5) + R(0)); R(7) = R(4); R(5) = R(9) + 80; R(8) = R(10) + 1; R(4) = 29;
     }
     CR_SETBIT(ctx, 6, 0);                       /* (crclr: no float arguments) */
-    snprintf_802E16E8(ctx, base);
+    hle_snprintf(ctx, base);
 }
 static void sc_count(GM_CTX, gptr c, int32_t n) {
     R(3) = gm_u32(c); R(0) = R(3) + 1; gm_set_u32(c, R(0));

@@ -51,15 +51,15 @@ RT_STATE_FILE                                   /* (game code: its variables are
 static void wl_routePoint(GM_CTX, uint32_t fn, uint32_t off) {
     I2_FN(fn); /* FNADDR 0x800F9270 0x800F92C0 */
     R(6) = R(3); R(5) = 4; NV_R(31, R(4)); R(3) = R(31); R(4) = R(6) + off;
-    BL(fn + 0x28, strncpy_802E19F8);
+    BL(fn + 0x28, hle_strncpy);
     R(0) = 0; gm_set_u8(R(31) + 4, 0);
 }
 /* 0x800F9310 (by use): the route name "R" + start + end */
 static void wl_routeName(GM_CTX) {
     I2_FN(0x800F9310u);
     R(0) = 'R'; NV_R(31, R(5)); R(5) = 4; NV_R(30, R(3)); gm_set_u8(R(3), (uint8_t)R(0)); R(3) += 1;
-    BL(0x800F9340u, strncpy_802E19F8);
-    R(4) = R(31); R(3) = R(30) + 5; R(5) = 4; BL(0x800F9350u, strncpy_802E19F8);
+    BL(0x800F9340u, hle_strncpy);
+    R(4) = R(31); R(3) = R(30) + 5; R(5) = 4; BL(0x800F9350u, hle_strncpy);
     R(0) = 0; gm_set_u8(R(30) + 9, 0);
 }
 /* 0x800F9370 (by use): the point name of world r3's course r4 into r5 ("W1 01", "W1G0", ...);
@@ -107,13 +107,13 @@ static void wl_GetCourseNoFromPointName(GM_CTX) {
     const int w = CMPS(R(0), 'W') == 0;
     NV_R(30, R(3));
     if (w) {
-        R(3) = R(30) + 3; BL(0x800F9560u, atoi_802E2108);
+        R(3) = R(30) + 3; BL(0x800F9560u, hle_atoi);
         R(0) = gm_u8(R(30) + 2); R(4) = EXTSB(R(0)); R(0) = R(4) - '0';
         if (CMPU(R(0), 40) <= 0) {
             const uint32_t c = R(0) + '0';
             R(4) = 0x80320000u; R(0) = LSL2(R(0)); R(4) = NAME_JUMP; R(4) = gm_u32(R(4) + R(0)); ctx->ctr = R(4);
             if (c <= '9') {
-                R(3) = R(30) + 3; BL(0x800F9594u, atoi_802E2108);
+                R(3) = R(30) + 3; BL(0x800F9594u, hle_atoi);
                 R(0) = gm_u32(CRS_0); R(3) += R(0); NV_R(31, R(3) - 1);
             } else switch (c) {
             case 'T': R(0) = gm_u32(CRS_TOWER); NV_R(31, R(3) + R(0)); break;
@@ -148,7 +148,7 @@ static void wl_kinokoPointName(GM_CTX) {
             if (CMPS(R(0), R(29)) == 0) {
                 R(3) = gm_u32(sp + 8); R(4) = OFS_PTR(R(3), 92);
                 R(0) = gm_u32(R(4) + 8); R(3) = R(26); R(4) = CMPS(R(0), 0) != 0 ? R(4) + R(0) : 0;
-                R(5) = 4; BL(0x800F96E0u, strncpy_802E19F8);
+                R(5) = 4; BL(0x800F96E0u, hle_strncpy);
                 R(11) = sp + 48; return;
             }
             R(4) = gm_u32(R(30)); R(3) = R(28); R(5) = gm_u32(R(28) + WM_MAP_CSV); R(6) = sp + 8;
@@ -867,10 +867,10 @@ static void wl_nextRoute(GM_CTX) {
     I2_FN(0x800FB4B0u);
     gptr sp = gm_frame_sp;
     R(6) = 'm'; R(0) = 't'; NV_R(25, R(3)); NV_R(27, R(5)); gm_set_u8(sp + 36, (uint8_t)R(6)); NV_R(26, R(4));
-    R(3) = sp + 38; R(5) = 9; gm_set_u8(sp + 37, (uint8_t)R(0)); BL(0x800FB4ECu, strncpy_802E19F8);
+    R(3) = sp + 38; R(5) = 9; gm_set_u8(sp + 37, (uint8_t)R(0)); BL(0x800FB4ECu, hle_strncpy);
     R(0) = 'a'; NV_R(31, 0); gm_set_u8(sp + 47, (uint8_t)R(0)); R(3) = R(25); R(4) = sp + 36; gm_set_u8(sp + 48, (uint8_t)R(31));
     BL(0x800FB508u, hle_fn_800F11C0);
-    if (CMPS(R(3), 0) != 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB520u, strncpy_802E19F8); R(3) = 1; R(11) = sp + 96; return; }
+    if (CMPS(R(3), 0) != 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB520u, hle_strncpy); R(3) = 1; R(11) = sp + 96; return; }
     gm_set_u8(R(27), (uint8_t)R(31)); NV_R(29, 0); NV_R(30, '0');
     for (;;) {
         gm_set_u8(sp + 48, (uint8_t)R(30)); R(3) = R(25); R(4) = sp + 36; gm_set_u8(sp + 49, (uint8_t)R(31));
@@ -890,7 +890,7 @@ static void wl_nextRoute(GM_CTX) {
                 R(3) = gm_u32(R(25) + 2004); R(4) = R(30); BL(0x800FB5E4u, hle_IsCourseUraClear__6dWmLibFii);
                 if (CMPS(R(3), 0) != 0) { R(0) = gm_u8(sp + 47); R(5) = R(29); R(3) = sp + 24; R(4) = EXTSB(R(0)); BL(0x800FB600u, hle_fn_800FB900); NV_R(28, R(3)); }
             }
-            if (CMPS(R(28), 0) == 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB61Cu, strncpy_802E19F8); }   /* (this numbered route) */
+            if (CMPS(R(28), 0) == 0) { R(3) = R(27); R(4) = sp + 36; R(5) = 14; BL(0x800FB61Cu, hle_strncpy); }   /* (this numbered route) */
             else { R(3) = R(26); R(4) = R(29); R(5) = R(27); BL(0x800FB634u, hle_fn_800FB7F0); }                     /* (the route on from it) */
             R(3) = 1; R(11) = sp + 96; return;
         }
@@ -903,7 +903,7 @@ static void wl_nextRoute(GM_CTX) {
 /* 0x800FB670 (by use): r4 <- the nine letters after a route name's first two */
 static void wl_routeTail(GM_CTX) {
     I2_FN(0x800FB670u);
-    R(6) = R(3); R(5) = 9; NV_R(31, R(4)); R(3) = R(31); R(4) = R(6) + 2; BL(0x800FB698u, strncpy_802E19F8);
+    R(6) = R(3); R(5) = 9; NV_R(31, R(4)); R(3) = R(31); R(4) = R(6) + 2; BL(0x800FB698u, hle_strncpy);
     R(0) = 0; gm_set_u8(R(31) + 9, 0);
 }
 /* the last letter of a route name as its digit (r4: 1 when it is one), r3 = the name */
@@ -934,7 +934,7 @@ static void wl_routeSameEnd(GM_CTX) {
                 R(3) = R(28); R(4) = sp + 24; R(5) = 10; BL(0x800FB774u, hle_strncmp);
                 if (CMPS(R(3), 0) != 0) {
                     R(3) = sp + 16; R(4) = sp + 8; R(5) = 5; BL(0x800FB78Cu, hle_strncmp);
-                    if (CMPS(R(3), 0) == 0) { R(3) = R(30); R(4) = sp + 24; R(5) = 10; BL(0x800FB7A4u, strncpy_802E19F8); break; }
+                    if (CMPS(R(3), 0) == 0) { R(3) = R(30); R(4) = sp + 24; R(5) = 10; BL(0x800FB7A4u, hle_strncpy); break; }
                 }
             }
         }
@@ -962,7 +962,7 @@ static void wl_routeSameStart(GM_CTX) {
             if (CMPS(R(0), R(28)) == 0) {
                 R(3) = sp + 24; R(4) = sp + 8; BL(0x800FB890u, hle_GetStartPointNameFromRouteName__6dWmLibFPCcPc);
                 R(3) = sp + 8; R(4) = sp + 16; R(5) = 5; BL(0x800FB8A0u, hle_strncmp);
-                if (CMPS(R(3), 0) == 0) { R(3) = R(31); R(4) = R(29); R(5) = 14; BL(0x800FB8B8u, strncpy_802E19F8); break; }
+                if (CMPS(R(3), 0) == 0) { R(3) = R(31); R(4) = R(29); R(5) = 14; BL(0x800FB8B8u, hle_strncpy); break; }
             }
         }
         NV_R(27, R(27) + 1);
@@ -975,7 +975,7 @@ static void wl_findRoute(GM_CTX) {
     gptr sp = gm_frame_sp;
     R(6) = 'm'; R(0) = 't'; NV_R(30, R(5)); R(5) = 10; NV_R(29, R(4)); R(4) = R(3); R(3) = sp + 10;
     gm_set_u8(sp + 8, (uint8_t)R(6)); NV_R(31, gm_u32(WM_MAP_P)); gm_set_u8(sp + 9, (uint8_t)R(0));
-    BL(0x800FB944u, strncpy_802E19F8);
+    BL(0x800FB944u, hle_strncpy);
     R(3) = R(30) + '0'; R(0) = 0; gm_set_u8(sp + 19, (uint8_t)R(29)); R(4) = sp + 8; gm_set_u8(sp + 20, (uint8_t)R(3));
     gm_set_u8(sp + 21, 0); wl_routes(GM_PASS, 31); BL(0x800FB970u, hle_fn_800F0170);
 }
@@ -1881,7 +1881,7 @@ GM_HLE_INT (fn_800FD3B0, 0, 0)          { wl_courseDone(GM_PASS); }
 GM_HLE_VOID(fn_800FD500, 0, 0)          { wl_sinit(GM_PASS); }
 GM_HLE_VOID(fn_800FD570, 0, 0)          {
     R(3) = 0x80320000u; R(4) = 0x80010000u; R(3) = WM_STATIC2; R(5) = 36; R(4) = WM_STATIC2_DT; R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=wmlib)

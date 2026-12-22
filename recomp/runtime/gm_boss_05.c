@@ -340,7 +340,7 @@ static void ebl_build(GM_CTX) {
         R(6) = 296;
         R(7) = 2;
         gm_set_u32(R(31) + 3776, R(31));
-        BL(0x80B59F68u, __construct_array_802DC9A0);
+        BL(0x80B59F68u, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -8633,13 +8633,13 @@ static void ebr_build(GM_CTX) {
         R(4) = D_80B215E0;
         R(6) = 276;
         R(7) = 1;
-        BL(0x80B63204u, __construct_array_802DC9A0);
+        BL(0x80B63204u, hle___construct_array);
         R(3) = R(31) + 4028;
         R(6) = 296;
         R(4) = D_80B26BB0;
         R(5) = D_80B1CF10;
         R(7) = 1;
-        BL(0x80B63224u, __construct_array_802DC9A0);
+        BL(0x80B63224u, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -17073,7 +17073,7 @@ static void ebw_6c4d0(GM_CTX) {
     R(3) = R(31);
     R(0) = ((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80B6C584u, __ptmf_scall_802DCBFC);
+    BL(0x80B6C584u, hle___ptmf_scall);
 }
 
 /* 0x80B6C5A0: not read further (by use): calls fn_80006EA0; fields + 736, + 738 */
@@ -17840,7 +17840,7 @@ static void ebw_6d1a0(GM_CTX) {
     R(5) = 36;
     R(4) = FN_EBW_6D1C0;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80B6D1C0: not read further (by use): calls __dl__FPv */
@@ -19128,7 +19128,7 @@ static void ebw_6e620(GM_CTX) {
     R(5) = 36;
     R(4) = FN_EBW_6D1C0;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80B6E640: not read further (by use): calls ebw_72710 */
@@ -23280,7 +23280,7 @@ static void ebw_726f0(GM_CTX) {
     R(5) = 36;
     R(4) = FN_EBW_6D1C0;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x80B72710: not read further (by use): calls ebw_6d200, __construct_array, ebw_6d250 */
@@ -23345,13 +23345,13 @@ static void ebw_72710(GM_CTX) {
     R(5) = R(31) - 13472;
     R(6) = 12;
     R(7) = 8;
-    BL(0x80B72820u, __construct_array_802DC9A0);
+    BL(0x80B72820u, hle___construct_array);
     R(3) = R(28) + 540;
     R(4) = R(30) + 5584;
     R(5) = R(31) - 13472;
     R(6) = 12;
     R(7) = 8;
-    BL(0x80B72838u, __construct_array_802DC9A0);
+    BL(0x80B72838u, hle___construct_array);
     LFS(1, R(29) + 52);
     R(3) = R(28) + 340;
     LFS(2, R(29) + 56);
@@ -23381,12 +23381,12 @@ static void ebw_72890(GM_CTX) {
         R(4) = R(31) - 13472;
         R(6) = 8;
         R(3) = R(3) + 540;
-        BL(0x80B728D0u, __destroy_arr_802DCA98);
+        BL(0x80B728D0u, hle___destroy_arr);
         R(3) = R(29) + 444;
         R(4) = R(31) - 13472;
         R(5) = 12;
         R(6) = 8;
-        BL(0x80B728E4u, __destroy_arr_802DCA98);
+        BL(0x80B728E4u, hle___destroy_arr);
         if (CMPS(R(30), 0) > 0) {
             R(3) = R(29);
             BL(0x80B728F4u, hle___dl__FPv);
@@ -24483,7 +24483,7 @@ static void ebw_73a60(GM_CTX) {
     R(5) = 36;
     R(4) = FN_EBW_6D1C0;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */

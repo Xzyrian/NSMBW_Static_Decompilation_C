@@ -96,7 +96,7 @@ static void rm_read(GM_CTX) {
                         R(0) = ((int32_t)R(0) * 14);
                         R(3) = R(29) + R(0);
                         R(3) = R(3) + 8;
-                        BL(0x800FD6D8u, strncpy_802E19F8);
+                        BL(0x800FD6D8u, hle_strncpy);
                         R(3) = gm_u32(R(29) + 4);
                         R(0) = R(3) + 1;
                         gm_set_u32(R(29) + 4, R(0));

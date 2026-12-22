@@ -218,7 +218,7 @@ static void se_create(GM_CTX) {
     if (!none) {
         gm_set_u32(R(3), SE_VTABLE);
         R(4) = SE_ENT_CTOR; R(5) = SE_ENT_DTOR; R(6) = SE_ENT_SIZE; R(7) = SE_ENTRIES; R(3) += E_ID;
-        BL(0x80103E90u, __construct_array_802DC9A0);
+        BL(0x80103E90u, hle___construct_array);
     }
     R(3) = R(31); BL(0x80103E98u, hle_fn_80104140);
     gm_set_u32(SE_P, R(31)); R(3) = R(31);
@@ -260,7 +260,7 @@ static void se_obj_dtor(GM_CTX) {
     NV_R(31, R(4)); NV_R(30, R(3));
     if (!none) {
         R(4) = SND_HANDLE_DT; R(5) = 8; R(6) = 6; R(3) += SO_HANDLE;
-        BL(0x80104098u, __destroy_arr_802DCA98);
+        BL(0x80104098u, hle___destroy_arr);
         R(3) = R(30); R(4) = 0; BL(0x801040A4u, hle___dt__15NMSndObjectBaseFv);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x801040B4u, hle___dl__FPv); }
     }
@@ -273,7 +273,7 @@ static void se_dtor(GM_CTX) {
     NV_R(31, R(4)); NV_R(30, R(3));
     if (!none) {
         R(4) = SE_ENT_DTOR; R(5) = SE_ENT_SIZE; R(6) = SE_ENTRIES; R(3) += E_ID;
-        BL(0x8010410Cu, __destroy_arr_802DCA98);
+        BL(0x8010410Cu, hle___destroy_arr);
         if (CMPS(R(31), 0) > 0) { R(3) = R(30); BL(0x8010411Cu, hle___dl__FPv); }
     }
     R(3) = R(30);
@@ -293,7 +293,7 @@ static void se_new_2d(GM_CTX, const uint32_t *ra, uint32_t vt) {
     R(3) = 0x80310000u; R(4) = 0x80070000u; R(3) = SO_2D_VT_BASE; R(5) = 0x80070000u;
     gm_set_u32(R(22), R(3));
     R(3) = R(22) + SO_2D_HANDLES; R(4) = SND_2D_HANDLE_CT; R(5) = SND_2D_HANDLE_DT; R(6) = 20; R(7) = 14;
-    BL(ra[2], __construct_array_802DC9A0);
+    BL(ra[2], hle___construct_array);
     R(3) = R(22); R(4) = 0; R(5) = 12; BL(ra[3], hle_SetPlayableSoundCount__Q34nw4r3snd10SoundActorFii);
     R(0) = 14; gm_set_u32(R(22) + SO_COUNT, R(0)); R(0) = 1; R(3) = 0x80330000u;
     gm_set_u32(R(22) + SO_88, R(0)); R(3) = vt; gm_set_u32(R(22), R(3));
@@ -331,7 +331,7 @@ static void se_init(GM_CTX, gptr self) {
             gm_set_u32(R(22), R(23)); R(3) = R(22) + SO_HANDLE; R(4) = R(25) + 25712; R(5) = R(26) + 25744;
             STF(R(22) + SO_VOLUME, 30); R(6) = 8; R(7) = 6; gm_set_u32(R(22) + SO_PRIO, R(24));
             STF(R(22) + SO_108, 30); STF(R(22) + SO_PAN, 31);
-            BL(0x801042C0u, __construct_array_802DC9A0);
+            BL(0x801042C0u, hle___construct_array);
             R(3) = R(22); R(4) = 0; R(5) = 4; BL(0x801042D0u, hle_SetPlayableSoundCount__Q34nw4r3snd10SoundActorFii);
             gm_set_u32(R(22) + SO_COUNT, R(27)); gm_set_u32(R(22) + SO_88, R(28)); gm_set_u32(R(22) + SO_PLY_KIND, R(29));
             gm_set_u32(R(22) + SO_176, R(27)); gm_set_u8(R(22) + SO_180, (uint8_t)R(24)); gm_set_u32(R(22), R(30));
@@ -354,7 +354,7 @@ static void se_init(GM_CTX, gptr self) {
         LF(1, F_ONE); R(5) = 0x80040000u; STF(R(22) + SO_VOLUME, 1); NV_R(30, 0); LF(0, F_ZERO);
         R(3) = R(22) + SO_HANDLE; gm_set_u32(R(22) + SO_PRIO, R(30)); R(4) = SND_HANDLE_CT; R(5) = SND_HANDLE_DT;
         R(6) = 8; STF(R(22) + SO_108, 1); R(7) = 6; STF(R(22) + SO_PAN, 0);
-        BL(0x8010437Cu, __construct_array_802DC9A0);
+        BL(0x8010437Cu, hle___construct_array);
         R(3) = R(22); R(4) = 0; R(5) = 4; BL(0x8010438Cu, hle_SetPlayableSoundCount__Q34nw4r3snd10SoundActorFii);
         R(4) = 6; gm_set_u32(R(22) + SO_COUNT, R(4)); R(0) = 1; R(3) = 0x80320000u; gm_set_u32(R(22) + SO_88, R(0));
         R(0) = 5; R(3) = SO_PLY_VT; gm_set_u32(R(22) + SO_PLY_KIND, R(0)); gm_set_u32(R(22) + SO_176, R(4));
@@ -373,7 +373,7 @@ static void se_init(GM_CTX, gptr self) {
         LF(1, F_ONE); R(5) = 0x80040000u; STF(R(22) + SO_VOLUME, 1); R(0) = 0; LF(0, F_ZERO);
         R(3) = R(22) + SO_HANDLE; gm_set_u32(R(22) + SO_PRIO, R(0)); R(4) = SND_HANDLE_CT; R(5) = SND_HANDLE_DT;
         R(6) = 8; STF(R(22) + SO_108, 1); R(7) = 6; STF(R(22) + SO_PAN, 0);
-        BL(0x8010443Cu, __construct_array_802DC9A0);
+        BL(0x8010443Cu, hle___construct_array);
         R(3) = R(22); R(4) = 0; R(5) = 4; BL(0x8010444Cu, hle_SetPlayableSoundCount__Q34nw4r3snd10SoundActorFii);
         R(0) = 6; gm_set_u32(R(22) + SO_COUNT, R(0)); R(0) = 1; R(3) = 0x80330000u;
         gm_set_u32(R(22) + SO_88, R(0)); R(3) = SO_MAP_VT; gm_set_u32(R(22), R(3));
@@ -861,7 +861,7 @@ GM_HLE_VOID(fn_80105F30, 0, 0)          { R(5) = (uint32_t)(int32_t)(int16_t)R(5
 GM_HLE_VOID(fn_80105F40, 0, 0)          { se_sinit(GM_PASS); }
 GM_HLE_VOID(fn_80105FB0, 0, 0)          {
     R(3) = 0x80320000u; R(4) = 0x80010000u; R(3) = SE_STATIC; R(5) = 36; R(4) = SE_STATIC_DT; R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* ================================================================== self-test (RT_GM_SELFTEST=wmse)

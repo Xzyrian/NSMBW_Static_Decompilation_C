@@ -368,7 +368,7 @@ static void rd_9ca60(GM_CTX) {
     R(6) = 12;
     R(4) = D_8016A2F0;
     R(5) = D_8016A340;
-    BL(0x8089CAA4u, __construct_new_array_802DC7E0);
+    BL(0x8089CAA4u, hle___construct_new_array);
     gm_set_u32(R(30) + 1020, R(3));
 }
 
@@ -1614,7 +1614,7 @@ static void rdc_build(GM_CTX) {
         R(4) = DBG_CTR_C___CT;
         R(5) = DBG_CTR_C___DT;
         R(7) = 5;
-        BL(0x8089E218u, __construct_array_802DC9A0);
+        BL(0x8089E218u, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -3125,7 +3125,7 @@ static void rdc_dtor(GM_CTX) {
         R(4) = DBG_CTR_C___DT;
         R(6) = 5;
         R(3) = R(3) + 1240;
-        BL(0x8089F9ECu, __destroy_arr_802DCA98);
+        BL(0x8089F9ECu, hle___destroy_arr);
         R(3) = R(30) + 1176;
         R(4) = -1;
         BL(0x8089F9F8u, hle___dt__Q23m3d5mdl_cFv);
@@ -5623,7 +5623,7 @@ static void sd_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x808A2ADCu, __construct_array_802DC9A0);
+        BL(0x808A2ADCu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x808A2AE4u, hle_fn_8016A2F0);
         R(3) = R(31) + 1368;
@@ -6165,7 +6165,7 @@ static void sd_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x808A3418u, __destroy_arr_802DCA98);
+            BL(0x808A3418u, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x808A3424u, hle_fn_8016A340);
@@ -6206,7 +6206,7 @@ static void sl_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x808A34DCu, __construct_array_802DC9A0);
+        BL(0x808A34DCu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x808A34E4u, hle_fn_8016A2F0);
         R(3) = R(31) + 1368;
@@ -6732,7 +6732,7 @@ static void sl_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x808A3DE8u, __destroy_arr_802DCA98);
+            BL(0x808A3DE8u, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x808A3DF4u, hle_fn_8016A340);
@@ -6773,7 +6773,7 @@ static void sr_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x808A3EACu, __construct_array_802DC9A0);
+        BL(0x808A3EACu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x808A3EB4u, hle_fn_8016A2F0);
         R(3) = R(31) + 1368;
@@ -7303,7 +7303,7 @@ static void sr_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x808A47C8u, __destroy_arr_802DCA98);
+            BL(0x808A47C8u, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x808A47D4u, hle_fn_8016A340);
@@ -7344,7 +7344,7 @@ static void su_build(GM_CTX) {
         R(4) = D_8016A2F0;
         R(5) = D_8016A340;
         R(7) = 32;
-        BL(0x808A488Cu, __construct_array_802DC9A0);
+        BL(0x808A488Cu, hle___construct_array);
         R(3) = R(31) + 1344;
         BL(0x808A4894u, hle_fn_8016A2F0);
         R(3) = R(31) + 1368;
@@ -7878,7 +7878,7 @@ static void su_dtor(GM_CTX) {
             R(4) = D_8016A340;
             R(5) = 12;
             R(6) = 32;
-            BL(0x808A51A8u, __destroy_arr_802DCA98);
+            BL(0x808A51A8u, hle___destroy_arr);
             R(3) = R(30) + 948;
             R(4) = -1;
             BL(0x808A51B4u, hle_fn_8016A340);

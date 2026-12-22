@@ -5524,11 +5524,11 @@ static void mcc_setup(GM_CTX) {
     R(3) = sp + 8;
     R(4) = 0;
     R(5) = 100;
-    BL(0x8079DFD8u, memset_800046B4);
+    BL(0x8079DFD8u, hle_memset);
     R(3) = sp + 8;
     R(4) = R(31) + 2312;
     R(5) = 99;
-    BL(0x8079DFE8u, strncat_802E1A68);
+    BL(0x8079DFE8u, hle_strncat);
     R(3) = 0x80430000u;
     R(0) = gm_u32(DINFO_C_MGAMEFLAG);
     R(0) = R(0) & 0x40u;
@@ -5548,7 +5548,7 @@ static void mcc_setup(GM_CTX) {
                 R(0) = R(6) & 0xFEu;
                 R(0) = R(0) | 0x1u;
                 gm_set_u8(R(7) + 187, (uint8_t)R(0));
-                BL(0x8079E038u, strncat_802E1A68);
+                BL(0x8079E038u, hle_strncat);
                 skip_5 = 1;
             }
         }
@@ -5565,7 +5565,7 @@ static void mcc_setup(GM_CTX) {
         R(4) = R(3);
         R(3) = sp + 8;
         R(5) = 99;
-        BL(0x8079E06Cu, strncat_802E1A68);
+        BL(0x8079E06Cu, hle_strncat);
     }
     R(3) = 0x80430000u;
     R(4) = R(31) + 2344;
@@ -10859,7 +10859,7 @@ static void oc_destroyForceList(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* ================================================================== entry points */

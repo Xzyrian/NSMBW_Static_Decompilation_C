@@ -662,7 +662,7 @@ static void wp_procStep(GM_CTX) {
         R(3) = R(29);
         R(0) = ((int32_t)R(0) * 12);
         R(12) = R(4) + R(0);
-        BL(0x80903184u, __ptmf_scall_802DCBFC);
+        BL(0x80903184u, hle___ptmf_scall);
     }
     R(3) = R(31);
     BL(0x80903190u, hle_GetCutName__11dCsSeqMng_cFv);
@@ -1111,7 +1111,7 @@ static void wp_buildRoute(GM_CTX) {
     R(0) = R(0) + R(6);
     gm_set_u32(R(29) + 16, R(3));
     R(3) = R(7) + R(0);
-    BL(0x809037A8u, strncpy_802E19F8);
+    BL(0x809037A8u, hle_strncpy);
     R(3) = R(31);
     R(4) = R(29);
     BL(0x809037B4u, hle_fn_800F5E60);
@@ -1124,7 +1124,7 @@ static void wp_buildRoute(GM_CTX) {
     R(0) = R(0) + R(6);
     gm_set_u32(R(29) + 16, R(3));
     R(3) = R(7) + R(0);
-    BL(0x809037DCu, strncpy_802E19F8);
+    BL(0x809037DCu, hle_strncpy);
     R(3) = gm_u32(R(28) + 668);
     R(4) = R(29);
     R(5) = R(30);
@@ -1175,7 +1175,7 @@ static void wp_buildRouteTo(GM_CTX) {
     R(0) = R(0) + R(6);
     gm_set_u32(R(31) + 16, R(3));
     R(3) = R(7) + R(0);
-    BL(0x809038C4u, strncpy_802E19F8);
+    BL(0x809038C4u, hle_strncpy);
     R(3) = R(30);
     R(4) = R(31);
     BL(0x809038D0u, hle_fn_800F5E60);
@@ -1188,7 +1188,7 @@ static void wp_buildRouteTo(GM_CTX) {
     R(0) = R(0) + R(6);
     gm_set_u32(R(31) + 16, R(3));
     R(3) = R(7) + R(0);
-    BL(0x809038F8u, strncpy_802E19F8);
+    BL(0x809038F8u, hle_strncpy);
     NV_R(30, gm_u32(R(31) + 12));
     NV_R(29, 0);
     NV_R(31, 0x80990000u);
@@ -10280,7 +10280,7 @@ static void wp_vf70(GM_CTX) {
     R(4) = R(3);
     R(3) = sp + 8;
     R(5) = 5;
-    BL(0x8090BFC8u, strncpy_802E19F8);
+    BL(0x8090BFC8u, hle_strncpy);
     R(4) = gm_u32(R(26) - 24180);
     R(3) = sp + 16;
     R(5) = sp + 8;

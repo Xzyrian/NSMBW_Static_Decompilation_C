@@ -286,7 +286,7 @@ static void en_execute(GM_CTX) {
     if (!run) { R(3) = gm_u32(CS_SEQ_MNG_P); BL(0x800F783Cu, hle_GetCutName__11dCsSeqMng_cFv); run = CMPS(R(3), CUT_87) == 0; }
     if (run) {
         R(0) = gm_u32(R(30) + EN_PROC); R(4) = PROC_TBL; R(3) = R(30); R(0) = (uint32_t)((int32_t)R(0) * PTMF_SIZE);
-        R(12) = R(4) + R(0); BL(0x800F7860u, __ptmf_scall_802DCBFC);
+        R(12) = R(4) + R(0); BL(0x800F7860u, hle___ptmf_scall);
     }
     R(3) = R(30); VCALL(0x800F7878u, VT_CALC_EFFECT);
     R(3) = R(30); VCALL(0x800F788Cu, VT_CALC);

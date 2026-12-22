@@ -899,7 +899,7 @@ static void jcfjcd_f550(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x8080F630: not read further (by use): no calls */
@@ -4550,7 +4550,7 @@ static void jf_build(GM_CTX) {
         gm_set_u32(R(27) + 288, R(30));
         gm_set_u32(R(27) + 292, R(30));
         gm_set_u32(R(29) + 96, R(8));
-        BL(0x80813878u, __construct_array_802DC9A0);
+        BL(0x80813878u, hle___construct_array);
         gm_set_u32(R(29) + 1820, R(30));
         gm_set_u32(R(29) + 1824, R(30));
         R(4) = JF_MEMBER_VT_0758;
@@ -6254,7 +6254,7 @@ static void jf_dtor(GM_CTX) {
     R(4) = D_8076F390;
     R(5) = 12;
     R(6) = 2;
-    BL(0x80815288u, __destroy_arr_802DCA98);
+    BL(0x80815288u, hle___destroy_arr);
     if (CMPS(R(29), 0) != 0) {
         { uint32_t a_ = R(29); R(31) = a_ + 0x5B0u; ctx->xer_ca = R(31) < a_; }
         CR0(ctx, R(31));
@@ -7503,7 +7503,7 @@ static void kfad_ctor(GM_CTX) {
     gm_set_u32(R(28) + 1780, R(30));
     gm_set_u32(R(28) + 1784, R(30));
     gm_set_u32(R(28) + 1760, R(8));
-    BL(0x80816EC4u, __construct_array_802DC9A0);
+    BL(0x80816EC4u, hle___construct_array);
     NV_R(29, R(28) + 1860);
     R(3) = R(29);
     BL(0x80816ED0u, hle___ct__Q23EGG6EffectFv);
@@ -7536,7 +7536,7 @@ static void kfad_dtor(GM_CTX) {
     R(4) = D_807F3230;
     R(5) = 24;
     R(6) = 3;
-    BL(0x80816F54u, __destroy_arr_802DCA98);
+    BL(0x80816F54u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0x6E0u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -9194,7 +9194,7 @@ static void kfcd_ctor(GM_CTX) {
     gm_set_u32(R(31) + 1624, R(25));
     gm_set_u32(R(31) + 1628, R(25));
     gm_set_u32(R(31) + 1604, R(28));
-    BL(0x80818E34u, __construct_array_802DC9A0);
+    BL(0x80818E34u, hle___construct_array);
     R(3) = R(31) + 1704;
     BL(0x80818E3Cu, hle_fn_800E8130);
     R(8) = R(31) + 1728;
@@ -9211,7 +9211,7 @@ static void kfcd_ctor(GM_CTX) {
     gm_set_u32(R(31) + 1748, R(25));
     gm_set_u32(R(31) + 1752, R(25));
     gm_set_u32(R(31) + 1728, R(28));
-    BL(0x80818E78u, __construct_array_802DC9A0);
+    BL(0x80818E78u, hle___construct_array);
     R(3) = R(31) + 1924;
     BL(0x80818E80u, hle_fn_800E8130);
     NV_R(24, R(31) + 1948);
@@ -9241,7 +9241,7 @@ static void kfcd_ctor(GM_CTX) {
     gm_set_u32(R(26) + 104, R(25));
     STFS(R(26) + 108, 1);
     STFS(R(26) + 112, 0);
-    BL(0x80818F00u, __construct_array_802DC9A0);
+    BL(0x80818F00u, hle___construct_array);
     R(3) = R(26);
     R(4) = 0;
     R(5) = 4;
@@ -9294,7 +9294,7 @@ static void kfcd_stateIf1998_dtor(GM_CTX) {
         R(4) = FN_KFCD_18F70;
         R(6) = 6;
         R(3) = R(3) + 116;
-        BL(0x8081900Cu, __destroy_arr_802DCA98);
+        BL(0x8081900Cu, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80819018u, hle___dt__15NMSndObjectBaseFv);
@@ -9322,7 +9322,7 @@ static void kfcd_stateIf1958_dtor(GM_CTX) {
             R(4) = FN_KFCD_18F70;
             R(6) = 6;
             R(3) = R(3) + 116;
-            BL(0x80819094u, __destroy_arr_802DCA98);
+            BL(0x80819094u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x808190A0u, hle___dt__15NMSndObjectBaseFv);
@@ -9356,7 +9356,7 @@ static void kfcd_dtor(GM_CTX) {
                 R(4) = FN_KFCD_18F70;
                 R(5) = 8;
                 R(6) = 6;
-                BL(0x80819120u, __destroy_arr_802DCA98);
+                BL(0x80819120u, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = 0;
                 BL(0x8081912Cu, hle___dt__15NMSndObjectBaseFv);
@@ -9378,7 +9378,7 @@ static void kfcd_dtor(GM_CTX) {
     R(4) = D_807F3230;
     R(5) = 24;
     R(6) = 7;
-    BL(0x80819164u, __destroy_arr_802DCA98);
+    BL(0x80819164u, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0x6C0u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -9398,7 +9398,7 @@ static void kfcd_dtor(GM_CTX) {
     R(4) = D_807F3230;
     R(5) = 24;
     R(6) = 3;
-    BL(0x808191ACu, __destroy_arr_802DCA98);
+    BL(0x808191ACu, hle___destroy_arr);
     { uint32_t a_ = R(29); R(31) = a_ + 0x644u; ctx->xer_ca = R(31) < a_; }
     CR0(ctx, R(31));
     if (!CR_BIT(ctx, 2)) {

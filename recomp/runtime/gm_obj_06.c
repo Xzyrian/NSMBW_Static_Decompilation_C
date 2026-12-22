@@ -2992,7 +2992,7 @@ static void ice_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 2;
-        BL(0x80800DA8u, __construct_array_802DC9A0);
+        BL(0x80800DA8u, hle___construct_array);
         gm_set_u32(R(30) + 1136, R(31));
         R(3) = D_803295D8;
         gm_set_u32(R(30) + 1140, R(3));
@@ -3684,7 +3684,7 @@ static void ice_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(5) = 64;
         R(6) = 2;
-        BL(0x80801944u, __destroy_arr_802DCA98);
+        BL(0x80801944u, hle___destroy_arr);
         R(3) = R(30) + 976;
         R(4) = -1;
         BL(0x80801950u, hle___dt__16dHeapAllocator_cFv);
@@ -3853,7 +3853,7 @@ static void in_build(GM_CTX) {
         gm_set_u32(R(29) + 1348, R(30));
         R(6) = 340;
         R(7) = 10;
-        BL(0x80801DACu, __construct_array_802DC9A0);
+        BL(0x80801DACu, hle___construct_array);
         R(3) = R(29) + 4764;
         BL(0x80801DB4u, hle___ct__21RideableActorColliderFv);
         NV_R(28, R(29) + 4856);
@@ -5514,7 +5514,7 @@ static void in_dtor(GM_CTX) {
     R(4) = FN_IN_1EF0;
     R(5) = 340;
     R(6) = 10;
-    BL(0x80803A40u, __destroy_arr_802DCA98);
+    BL(0x80803A40u, hle___destroy_arr);
     R(3) = R(29) + 1164;
     R(4) = -1;
     BL(0x80803A4Cu, hle___dt__13ActivePhysicsFv);
@@ -12155,7 +12155,7 @@ static void jcb_ae20(GM_CTX) {
     R(5) = 36;
     R(4) = FORCE_LIST_DTOR;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x8080AF00: not read further (by use): no calls */
@@ -12706,7 +12706,7 @@ static void jcc_bb00(GM_CTX) {
     if (CMPS(R(30), 0) != 0) {
         NV_R(31, JCC_RO_77F0);
         LFS(1, R(31) + 128);
-        BL(0x8080BB80u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8080BB80u, hle___cvt_fp2unsigned);
         BL(0x8080BB84u, hle_rndInt__8dGameComFUl);
         R(0) = 0x43300000u;
         gm_set_u32(sp + 12, R(3));
@@ -12723,7 +12723,7 @@ static void jcc_bb00(GM_CTX) {
     } else {
         NV_R(31, JCC_RO_77F0);
         LFS(1, R(31) + 136);
-        BL(0x8080BBC8u, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8080BBC8u, hle___cvt_fp2unsigned);
         BL(0x8080BBCCu, hle_rndInt__8dGameComFUl);
         R(0) = 0x43300000u;
         gm_set_u32(sp + 28, R(3));

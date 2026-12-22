@@ -2121,7 +2121,7 @@ static void snd_96b30(GM_CTX) {
             R(3) = (int32_t)R(7) * (int32_t)R(3);
             R(4) = (int32_t)R(4) * 1000;
             R(3) = R(0) + R(3);
-            BL(0x80196B78u, __div2u_802DCDD8);
+            BL(0x80196B78u, hle___div2u);
             R(3) = R(4);
             return;
         }
@@ -2208,7 +2208,7 @@ static void snd_96bd0(GM_CTX) {
                     { uint32_t ea_ = (R(1) + 56); ctx->f[1].u = ld64(base, ea_); }
                     FS(1, F(1) - F(2));
                     FS(1, F(0) * F(1));
-                    BL(0x80196CC8u, __cvt_fp2unsigned_802DCC4C);
+                    BL(0x80196CC8u, hle___cvt_fp2unsigned);
                     R(0) = (int32_t)R(3) * 1000;
                     R(4) = GM_HA(D_88888889);
                     R(3) = R(1) + 16;
@@ -2275,7 +2275,7 @@ static void snd_96bd0(GM_CTX) {
                     { uint32_t ea_ = (R(1) + 56); ctx->f[1].u = ld64(base, ea_); }
                     FS(1, F(1) - F(2));
                     FS(1, F(0) / F(1));
-                    BL(0x80196DC0u, __cvt_fp2unsigned_802DCC4C);
+                    BL(0x80196DC0u, hle___cvt_fp2unsigned);
                     NV_R(30, R(3));
                     R(3) = R(1) + 12;
                     BL(0x80196DCCu, hle_DetachSound__Q34nw4r3snd14SeqSoundHandleFv);
@@ -4424,7 +4424,7 @@ static void snd_98bb0(GM_CTX) {
             R(4) = FN_80069A00;
             R(6) = 14;
             R(3) = R(3) + 100;
-            BL(0x80198BF0u, __destroy_arr_802DCA98);
+            BL(0x80198BF0u, hle___destroy_arr);
             R(3) = R(30);
             R(4) = 0;
             BL(0x80198BFCu, hle___dt__15NMSndObjectBaseFv);

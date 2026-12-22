@@ -179,7 +179,7 @@ static uint32_t mj_getDeathCountSwitch(GM_CTX, gptr self) { R(3) = gm_u8(self + 
 static void mj_initialize(GM_CTX, gptr self) {
     I2_FN(0x800CDED0u);
     R(4) = 0; R(5) = MJ_SIZE; NV_R(29, self);
-    BL(0x800CDEF8u, memset_800046B4);
+    BL(0x800CDEF8u, hle_memset);
     R(0) = gm_u8(R(29) + MJ_GAME_COMPLETION); R(4) = MJ_REV_MAJOR; R(3) = 0;
     gm_set_u8(R(29) + MJ_REVISION, MJ_REV_MAJOR);
     R(0) |= COMPLETION_EMPTY; NV_R(31, 0);
@@ -238,7 +238,7 @@ static void mj_versionUpdate(GM_CTX, gptr self) {
 static void mh_initialize(GM_CTX, gptr self) {
     I2_FN(0x800CE580u);
     R(4) = 0; R(5) = MH_SIZE; NV_R(31, self);
-    BL(0x800CE5A0u, memset_800046B4);
+    BL(0x800CE5A0u, hle_memset);
     R(0) = gm_u8(GAME_ID_P); R(5) = GAME_ID_P;
     gm_set_u8(R(31) + MH_GAME_ID, (uint8_t)R(0));
     R(3) = MJ_REV_MAJOR; R(0) = 0;

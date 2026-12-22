@@ -396,7 +396,7 @@ static void dc_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 3;
-        BL(0x807E3BD4u, __construct_array_802DC9A0);
+        BL(0x807E3BD4u, hle___construct_array);
         R(3) = R(31) + 1236;
         BL(0x807E3BDCu, hle___ct__9dBg_ctr_cFv);
     }
@@ -1343,7 +1343,7 @@ static void dc_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(5) = 64;
         R(6) = 3;
-        BL(0x807E4AE8u, __destroy_arr_802DCA98);
+        BL(0x807E4AE8u, hle___destroy_arr);
         R(3) = R(30) + 984;
         R(4) = -1;
         BL(0x807E4AF4u, hle___dt__16dHeapAllocator_cFv);
@@ -1747,7 +1747,7 @@ static void ek_build(GM_CTX) {
         R(5) = D_8016A340;
         R(6) = 12;
         R(7) = 15;
-        BL(0x807E5434u, __construct_array_802DC9A0);
+        BL(0x807E5434u, hle___construct_array);
         R(3) = R(31) + 1228;
         BL(0x807E543Cu, hle___ct__18StandOnTopColliderFv);
     }
@@ -2961,7 +2961,7 @@ static void ek_dtor(GM_CTX) {
         R(4) = D_8016A340;
         R(5) = 12;
         R(6) = 15;
-        BL(0x807E684Cu, __destroy_arr_802DCA98);
+        BL(0x807E684Cu, hle___destroy_arr);
         R(3) = R(30) + 976;
         R(4) = -1;
         BL(0x807E6858u, hle___dt__16dHeapAllocator_cFv);
@@ -8204,7 +8204,7 @@ static void fde_build(GM_CTX) {
         R(5) = D_807BE190;
         R(6) = 116;
         R(7) = 8;
-        BL(0x807ECBBCu, __construct_array_802DC9A0);
+        BL(0x807ECBBCu, hle___construct_array);
         R(3) = R(29) + 1908;
         BL(0x807ECBC4u, hle___ct__16dHeapAllocator_cFv);
         R(3) = R(29) + 1936;
@@ -8219,7 +8219,7 @@ static void fde_build(GM_CTX) {
         R(4) = FN_FDE_ECC60;
         R(5) = FN_FDE_ECCA0;
         R(7) = 8;
-        BL(0x807ECC00u, __construct_array_802DC9A0);
+        BL(0x807ECC00u, hle___construct_array);
         NV_R(30, 0x80080000u);
         NV_R(31, 0x80080000u);
         R(3) = R(29) + 3124;
@@ -8227,13 +8227,13 @@ static void fde_build(GM_CTX) {
         R(4) = R(30) - 2144;
         R(5) = R(31) - 2032;
         R(7) = 24;
-        BL(0x807ECC20u, __construct_array_802DC9A0);
+        BL(0x807ECC20u, hle___construct_array);
         R(3) = R(29) + 8596;
         R(4) = R(30) - 2144;
         R(5) = R(31) - 2032;
         R(6) = 228;
         R(7) = 24;
-        BL(0x807ECC38u, __construct_array_802DC9A0);
+        BL(0x807ECC38u, hle___construct_array);
     }
     NV_R(31, gm_u32(sp + 28));
     R(3) = R(29);
@@ -10300,17 +10300,17 @@ static void fde_dtor(GM_CTX) {
         R(4) = R(31) - 2032;
         R(6) = 24;
         R(3) = R(3) + 8596;
-        BL(0x807EE950u, __destroy_arr_802DCA98);
+        BL(0x807EE950u, hle___destroy_arr);
         R(3) = R(29) + 3124;
         R(4) = R(31) - 2032;
         R(5) = 228;
         R(6) = 24;
-        BL(0x807EE964u, __destroy_arr_802DCA98);
+        BL(0x807EE964u, hle___destroy_arr);
         R(3) = R(29) + 2036;
         R(4) = FN_FDE_ECCA0;
         R(5) = 136;
         R(6) = 8;
-        BL(0x807EE97Cu, __destroy_arr_802DCA98);
+        BL(0x807EE97Cu, hle___destroy_arr);
         R(3) = R(29) + 1972;
         R(4) = -1;
         BL(0x807EE988u, hle___dt__Q23m3d5mdl_cFv);
@@ -10324,7 +10324,7 @@ static void fde_dtor(GM_CTX) {
         R(4) = D_807BE190;
         R(5) = 116;
         R(6) = 8;
-        BL(0x807EE9B8u, __destroy_arr_802DCA98);
+        BL(0x807EE9B8u, hle___destroy_arr);
         R(3) = R(29);
         R(4) = 0;
         BL(0x807EE9C4u, hle___dt__13dActorState_cFv);
@@ -10982,13 +10982,13 @@ static void fhd_build(GM_CTX) {
         R(5) = R(31) - 2032;
         R(6) = 228;
         R(7) = 3;
-        BL(0x807EF80Cu, __construct_array_802DC9A0);
+        BL(0x807EF80Cu, hle___construct_array);
         R(3) = R(29) + 1664;
         R(4) = R(30) - 2144;
         R(5) = R(31) - 2032;
         R(6) = 228;
         R(7) = 3;
-        BL(0x807EF824u, __construct_array_802DC9A0);
+        BL(0x807EF824u, hle___construct_array);
         R(3) = R(29) + 2348;
         BL(0x807EF82Cu, hle_fn_800DB6F0);
         R(3) = R(29) + 2464;
@@ -12138,12 +12138,12 @@ static void fhd_dtor(GM_CTX) {
         R(4) = R(31) - 2032;
         R(5) = 228;
         R(6) = 3;
-        BL(0x807F0ACCu, __destroy_arr_802DCA98);
+        BL(0x807F0ACCu, hle___destroy_arr);
         R(3) = R(29) + 980;
         R(4) = R(31) - 2032;
         R(5) = 228;
         R(6) = 3;
-        BL(0x807F0AE0u, __destroy_arr_802DCA98);
+        BL(0x807F0AE0u, hle___destroy_arr);
         R(3) = R(29);
         R(4) = 0;
         BL(0x807F0AECu, hle___dt__13dActorState_cFv);

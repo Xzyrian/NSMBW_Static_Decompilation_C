@@ -2524,7 +2524,7 @@ static void kl_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A4A6BCu, __destroy_arr_802DCA98);
+    BL(0x80A4A6BCu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -5938,7 +5938,7 @@ static void kh_build(GM_CTX) {
         R(4) = D_80169CD0;
         R(5) = D_80169D20;
         R(7) = 16;
-        BL(0x80A4E024u, __construct_array_802DC9A0);
+        BL(0x80A4E024u, hle___construct_array);
         NV_R(30, R(29) + 2572);
         R(3) = R(30);
         BL(0x80A4E030u, hle___ct__Q23m3d6fanm_cFv);
@@ -5954,13 +5954,13 @@ static void kh_build(GM_CTX) {
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(7) = 16;
-        BL(0x80A4E064u, __construct_array_802DC9A0);
+        BL(0x80A4E064u, hle___construct_array);
         R(3) = R(29) + 3216;
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(6) = 12;
         R(7) = 16;
-        BL(0x80A4E07Cu, __construct_array_802DC9A0);
+        BL(0x80A4E07Cu, hle___construct_array);
     }
     R(3) = R(29);
 }
@@ -6052,7 +6052,7 @@ static void kh_buildKiller(GM_CTX) {
         R(4) = D_80169CD0;
         R(5) = D_80169D20;
         R(7) = 16;
-        BL(0x80A4E1D4u, __construct_array_802DC9A0);
+        BL(0x80A4E1D4u, hle___construct_array);
         NV_R(30, R(29) + 2572);
         R(3) = R(30);
         BL(0x80A4E1E0u, hle___ct__Q23m3d6fanm_cFv);
@@ -6068,13 +6068,13 @@ static void kh_buildKiller(GM_CTX) {
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(7) = 16;
-        BL(0x80A4E214u, __construct_array_802DC9A0);
+        BL(0x80A4E214u, hle___construct_array);
         R(3) = R(29) + 3216;
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(6) = 12;
         R(7) = 16;
-        BL(0x80A4E22Cu, __construct_array_802DC9A0);
+        BL(0x80A4E22Cu, hle___construct_array);
     }
     R(3) = R(29);
 }
@@ -6166,7 +6166,7 @@ static void kh_buildSlide(GM_CTX) {
         R(4) = D_80169CD0;
         R(5) = D_80169D20;
         R(7) = 16;
-        BL(0x80A4E384u, __construct_array_802DC9A0);
+        BL(0x80A4E384u, hle___construct_array);
         NV_R(30, R(29) + 2572);
         R(3) = R(30);
         BL(0x80A4E390u, hle___ct__Q23m3d6fanm_cFv);
@@ -6182,13 +6182,13 @@ static void kh_buildSlide(GM_CTX) {
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(7) = 16;
-        BL(0x80A4E3C4u, __construct_array_802DC9A0);
+        BL(0x80A4E3C4u, hle___construct_array);
         R(3) = R(29) + 3216;
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(6) = 12;
         R(7) = 16;
-        BL(0x80A4E3DCu, __construct_array_802DC9A0);
+        BL(0x80A4E3DCu, hle___construct_array);
     }
     R(3) = R(29);
 }
@@ -8867,12 +8867,12 @@ static void kh_dtor(GM_CTX) {
         R(4) = D_809A2EE0;
         R(6) = 16;
         R(3) = R(3) + 3216;
-        BL(0x80A50BF0u, __destroy_arr_802DCA98);
+        BL(0x80A50BF0u, hle___destroy_arr);
         R(3) = R(29) + 3000;
         R(4) = D_809A2EE0;
         R(5) = 12;
         R(6) = 16;
-        BL(0x80A50C04u, __destroy_arr_802DCA98);
+        BL(0x80A50C04u, hle___destroy_arr);
         R(3) = R(29) + 2656;
         R(4) = -1;
         BL(0x80A50C10u, hle___dt__9dBg_ctr_cFv);
@@ -8887,7 +8887,7 @@ static void kh_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(5) = 64;
         R(6) = 16;
-        BL(0x80A50C38u, __destroy_arr_802DCA98);
+        BL(0x80A50C38u, hle___destroy_arr);
         R(3) = R(29) + 1484;
         R(4) = -1;
         BL(0x80A50C44u, hle___dt__Q23m3d5mdl_cFv);
@@ -9122,7 +9122,7 @@ static void kk_build(GM_CTX) {
         R(4) = D_8006CF40;
         R(5) = D_8006CFA0;
         R(7) = 15;
-        BL(0x80A51198u, __construct_array_802DC9A0);
+        BL(0x80A51198u, hle___construct_array);
     }
     R(3) = R(30);
 }
@@ -10401,7 +10401,7 @@ static void kk_dtor(GM_CTX) {
         R(4) = D_8006CFA0;
         R(6) = 15;
         R(3) = R(3) + 2316;
-        BL(0x80A525F0u, __destroy_arr_802DCA98);
+        BL(0x80A525F0u, hle___destroy_arr);
         R(3) = R(29) + 2088;
         R(4) = -1;
         BL(0x80A525FCu, hle___dt__13ActivePhysicsFv);
@@ -10957,7 +10957,7 @@ static void kpn_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 5;
-        BL(0x80A53160u, __construct_array_802DC9A0);
+        BL(0x80A53160u, hle___construct_array);
         R(3) = R(28) + 1668;
         BL(0x80A53168u, hle___ct__Q23m3d5mdl_cFv);
         R(3) = R(28) + 1732;
@@ -11002,13 +11002,13 @@ static void kpn_build(GM_CTX) {
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(7) = 5;
-        BL(0x80A53214u, __construct_array_802DC9A0);
+        BL(0x80A53214u, hle___construct_array);
         R(3) = R(28) + 2300;
         R(4) = D_809D2930;
         R(5) = D_809A2EE0;
         R(6) = 12;
         R(7) = 5;
-        BL(0x80A5322Cu, __construct_array_802DC9A0);
+        BL(0x80A5322Cu, hle___construct_array);
     }
     R(3) = R(28);
 }
@@ -11501,7 +11501,7 @@ static void kpn_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A53A80u, __destroy_arr_802DCA98);
+    BL(0x80A53A80u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -13343,12 +13343,12 @@ static void kpn_dtor(GM_CTX) {
         R(4) = D_809A2EE0;
         R(6) = 5;
         R(3) = R(3) + 2300;
-        BL(0x80A55860u, __destroy_arr_802DCA98);
+        BL(0x80A55860u, hle___destroy_arr);
         R(3) = R(29) + 2240;
         R(4) = D_809A2EE0;
         R(5) = 12;
         R(6) = 5;
-        BL(0x80A55874u, __destroy_arr_802DCA98);
+        BL(0x80A55874u, hle___destroy_arr);
         R(3) = R(29) + 1984;
         R(4) = -1;
         BL(0x80A55880u, hle___dt__13ActivePhysicsFv);
@@ -13378,7 +13378,7 @@ static void kpn_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(5) = 64;
         R(6) = 5;
-        BL(0x80A558E4u, __destroy_arr_802DCA98);
+        BL(0x80A558E4u, hle___destroy_arr);
         R(3) = R(29) + 1316;
         R(4) = -1;
         BL(0x80A558F0u, hle___dt__16dHeapAllocator_cFv);
@@ -14186,7 +14186,7 @@ static void kb_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A56750u, __destroy_arr_802DCA98);
+    BL(0x80A56750u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -17184,7 +17184,7 @@ static void lbn_f9AD0(GM_CTX) {
     R(0) = gm_u8(R(3) + 840);
     R(0) = (uint32_t)((int32_t)R(0) * 12);
     R(12) = R(4) + R(0);
-    BL(0x80A59AF4u, __ptmf_scall_802DCBFC);
+    BL(0x80A59AF4u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
 }
 
@@ -18125,7 +18125,7 @@ static void lkb_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A5AD80u, __destroy_arr_802DCA98);
+    BL(0x80A5AD80u, hle___destroy_arr);
     R(3) = R(31);
 }
 

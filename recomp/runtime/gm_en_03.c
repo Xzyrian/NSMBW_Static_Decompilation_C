@@ -4940,7 +4940,7 @@ static void ebhp_c3ea0(GM_CTX) {
     R(5) = 36;
     R(4) = FN_EBHP_C3EC0;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x809C3EC0: not read further (by use): calls __dl__FPv */
@@ -11053,7 +11053,7 @@ static void eb3_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809CACF4u, __destroy_arr_802DCA98);
+    BL(0x809CACF4u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11594,10 +11594,10 @@ static void eb3_executeState_Turn(GM_CTX) {
     R(0) = R(6) + R(0);
     st16(base, (R(29) + AC_ANGLE_Y), R(0));
     R(3) = R(30);
-    BL(0x809CB608u, abs_802DE514);
+    BL(0x809CB608u, hle_abs);
     NV_R(31, R(3));
     R(3) = (int16_t)ld16(base, (R(29) + AC_ANGLE_Y));
-    BL(0x809CB614u, abs_802DE514);
+    BL(0x809CB614u, hle_abs);
     if (CMPS(R(3), R(31)) >= 0) {
         st16(base, (R(29) + AC_ANGLE_Y), R(30));
         R(3) = R(29);
@@ -15375,7 +15375,7 @@ static void ebb_sinit(GM_CTX) {
     R(4) = FN_EBB_CFB30;
     R(5) = FN_EBB_STATEIFEA34_DTOR;
     R(7) = 6;
-    BL(0x809CF9B4u, __construct_array_802DC9A0);
+    BL(0x809CF9B4u, hle___construct_array);
     R(5) = R(31) + 40;
     R(4) = FN_EBB_CFBE0;
     R(3) = 0;
@@ -15494,7 +15494,7 @@ static void ebb_cfbe0(GM_CTX) {
     R(5) = 40;
     R(4) = FN_EBB_STATEIFEA34_DTOR;
     R(6) = 6;
-    __destroy_arr_802DCA98(ctx, base); return;
+    hle___destroy_arr(ctx, base); return;
 }
 
 /* 0x809CFCC0: not read further (by use): no calls */

@@ -938,7 +938,7 @@ static void kk_ctor(GM_CTX) {
     gm_set_u32(R(27) + KK_LIGHT_NO, R(0));
     gm_set_u32(R(27) + KK_SHELL_LIGHT_NO, R(0));
     gm_set_u32(R(27) + KK_EF_NAMES, R(29));
-    BL(0x800A8A20u, __construct_array_802DC9A0);
+    BL(0x800A8A20u, hle___construct_array);
     LFS(2, R(27) + KK_POS);
     R(0) = ENEMY_TOTAL_SCORE;
     LFS(1, R(27) + KK_POS_Y);
@@ -987,7 +987,7 @@ static void kk_dtor(GM_CTX) {
         R(4) = VT_KK;
         gm_set_u32(R(3) + KK_VTABLE, R(4));
         R(3) = R(3) + KK_WAND_CC; BL(0x800A8B4Cu, hle_removeFromList__13ActivePhysicsFv);
-        R(3) = R(29) + KK_EFS; R(4) = LEVEL_EFFECT_DTOR; R(5) = EF_SIZE; R(6) = 3; BL(0x800A8B64u, __destroy_arr_802DCA98);
+        R(3) = R(29) + KK_EFS; R(4) = LEVEL_EFFECT_DTOR; R(5) = EF_SIZE; R(6) = 3; BL(0x800A8B64u, hle___destroy_arr);
         ADDIC(31, 29, KK_EF_DAMAGE);
         if (CMPS(R(31), 0) != 0 &&
             (R(3) = R(31), R(4) = LEVEL_EFFECT_VT, gm_set_u32(R(31), R(4)), BL(0x800A8B80u, hle_cleanup__Q23mEf13levelEffect_cFv), CMPS(R(31), 0) != 0)) {
@@ -1152,7 +1152,7 @@ static void kk_getWand(GM_CTX) {
     NV_R(30, R(3));
     R(3) = R(4) + KK_MDL; BL(0x800A9004u, hle_fn_80168400);
     R(3) = R(31); VCALL(0x800A9018u, R(31), KK_VTABLE, VT_KK_WAND_JOINT);
-    BL(0x800A901Cu, __cvt_fp2unsigned_802DCC4C);
+    BL(0x800A901Cu, hle___cvt_fp2unsigned);
     R(4) = R(3); R(3) = R(31) + KK_MDL; R(5) = sp + 24; BL(0x800A902Cu, hle_getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f);
     R(4) = R(31); R(3) = sp + 8; VCALL(0x800A9044u, R(31), KK_VTABLE, VT_KK_WAND_OFFSET);
     R(5) = R(30); R(3) = sp + 24; R(4) = sp + 8; BL(0x800A9054u, hle_PSMTXMultVec);

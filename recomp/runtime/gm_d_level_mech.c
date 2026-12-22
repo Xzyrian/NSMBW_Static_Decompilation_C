@@ -33,7 +33,7 @@ static void lf_800bbd10(GM_CTX) {
     R(5) = 36;
     R(4) = R(4) + 16896;
     R(6) = 1;
-    __destroy_arr_802DCA98(ctx, base);
+    hle___destroy_arr(ctx, base);
 }
 
 /* 0x800BBD30: (by use) */
@@ -1058,7 +1058,7 @@ static void lf_800bd110(GM_CTX) {
             R(3) = sp + 16;
             R(4) = R(4) + 23968;
             R(5) = 32;
-            BL(0x800BD174u, strncpy_802E19F8);
+            BL(0x800BD174u, hle_strncpy);
             R(0) = 1;
         }
     } else {
@@ -1066,7 +1066,7 @@ static void lf_800bd110(GM_CTX) {
         R(3) = sp + 16;
         R(4) = R(4) + 23948;
         R(5) = 32;
-        BL(0x800BD158u, strncpy_802E19F8);
+        BL(0x800BD158u, hle_strncpy);
         R(0) = 1;
     }
     if (CMPS(R(0), 0) != 0) {
@@ -1122,21 +1122,21 @@ static void lf_800bd210(GM_CTX) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 312;
                     R(5) = 32;
-                    BL(0x800BD2A8u, strncpy_802E19F8);
+                    BL(0x800BD2A8u, hle_strncpy);
                     NV_R(30, 1);
                 }
             } else {
                 R(3) = sp + 8;
                 R(4) = R(31) + 296;
                 R(5) = 32;
-                BL(0x800BD290u, strncpy_802E19F8);
+                BL(0x800BD290u, hle_strncpy);
                 NV_R(30, 1);
             }
         } else {
             R(3) = sp + 8;
             R(4) = R(31) + 284;
             R(5) = 32;
-            BL(0x800BD278u, strncpy_802E19F8);
+            BL(0x800BD278u, hle_strncpy);
             NV_R(30, 1);
         }
         if (CMPS(R(30), 0) != 0) {
@@ -1173,7 +1173,7 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(13) - 31384;
                                             R(5) = 32;
-                                            BL(0x800BD3C8u, strncpy_802E19F8);
+                                            BL(0x800BD3C8u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     } else {
@@ -1181,7 +1181,7 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 348;
                                             R(5) = 32;
-                                            BL(0x800BD3F8u, strncpy_802E19F8);
+                                            BL(0x800BD3F8u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     }
@@ -1189,7 +1189,7 @@ static void lf_800bd210(GM_CTX) {
                                     R(3) = sp + 8;
                                     R(4) = R(31) + 332;
                                     R(5) = 32;
-                                    BL(0x800BD3E0u, strncpy_802E19F8);
+                                    BL(0x800BD3E0u, hle_strncpy);
                                     NV_R(30, 1);
                                 }
                             } else {
@@ -1199,7 +1199,7 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 376;
                                             R(5) = 32;
-                                            BL(0x800BD428u, strncpy_802E19F8);
+                                            BL(0x800BD428u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     } else {
@@ -1207,13 +1207,13 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 412;
                                             R(5) = 32;
-                                            BL(0x800BD458u, strncpy_802E19F8);
+                                            BL(0x800BD458u, hle_strncpy);
                                             NV_R(30, 1);
                                         } else {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 432;
                                             R(5) = 32;
-                                            BL(0x800BD470u, strncpy_802E19F8);
+                                            BL(0x800BD470u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     }
@@ -1221,7 +1221,7 @@ static void lf_800bd210(GM_CTX) {
                                     R(3) = sp + 8;
                                     R(4) = R(31) + 392;
                                     R(5) = 32;
-                                    BL(0x800BD440u, strncpy_802E19F8);
+                                    BL(0x800BD440u, hle_strncpy);
                                     NV_R(30, 1);
                                 }
                             }
@@ -1229,7 +1229,7 @@ static void lf_800bd210(GM_CTX) {
                             R(3) = sp + 8;
                             R(4) = R(31) + 360;
                             R(5) = 32;
-                            BL(0x800BD410u, strncpy_802E19F8);
+                            BL(0x800BD410u, hle_strncpy);
                             NV_R(30, 1);
                         }
                     } else {
@@ -1241,7 +1241,7 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 472;
                                             R(5) = 32;
-                                            BL(0x800BD4A0u, strncpy_802E19F8);
+                                            BL(0x800BD4A0u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     }
@@ -1249,7 +1249,7 @@ static void lf_800bd210(GM_CTX) {
                                     R(3) = sp + 8;
                                     R(4) = R(31) + 492;
                                     R(5) = 32;
-                                    BL(0x800BD4B8u, strncpy_802E19F8);
+                                    BL(0x800BD4B8u, hle_strncpy);
                                     NV_R(30, 1);
                                 }
                             } else {
@@ -1259,7 +1259,7 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 520;
                                             R(5) = 32;
-                                            BL(0x800BD4E8u, strncpy_802E19F8);
+                                            BL(0x800BD4E8u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     } else {
@@ -1267,7 +1267,7 @@ static void lf_800bd210(GM_CTX) {
                                             R(3) = sp + 8;
                                             R(4) = R(31) + 552;
                                             R(5) = 32;
-                                            BL(0x800BD518u, strncpy_802E19F8);
+                                            BL(0x800BD518u, hle_strncpy);
                                             NV_R(30, 1);
                                         }
                                     }
@@ -1275,7 +1275,7 @@ static void lf_800bd210(GM_CTX) {
                                     R(3) = sp + 8;
                                     R(4) = R(31) + 536;
                                     R(5) = 32;
-                                    BL(0x800BD500u, strncpy_802E19F8);
+                                    BL(0x800BD500u, hle_strncpy);
                                     NV_R(30, 1);
                                 }
                             }
@@ -1283,7 +1283,7 @@ static void lf_800bd210(GM_CTX) {
                             R(3) = sp + 8;
                             R(4) = R(31) + 508;
                             R(5) = 32;
-                            BL(0x800BD4D0u, strncpy_802E19F8);
+                            BL(0x800BD4D0u, hle_strncpy);
                             NV_R(30, 1);
                         }
                     }
@@ -1291,7 +1291,7 @@ static void lf_800bd210(GM_CTX) {
                     R(3) = sp + 8;
                     R(4) = R(31) + 452;
                     R(5) = 32;
-                    BL(0x800BD488u, strncpy_802E19F8);
+                    BL(0x800BD488u, hle_strncpy);
                     NV_R(30, 1);
                 }
                 if (CMPS(R(30), 0) != 0) {
@@ -1333,7 +1333,7 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(13) - 31384;
                                         R(5) = 32;
-                                        BL(0x800BD3C8u, strncpy_802E19F8);
+                                        BL(0x800BD3C8u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 } else {
@@ -1341,7 +1341,7 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 348;
                                         R(5) = 32;
-                                        BL(0x800BD3F8u, strncpy_802E19F8);
+                                        BL(0x800BD3F8u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 }
@@ -1349,7 +1349,7 @@ static void lf_800bd210(GM_CTX) {
                                 R(3) = sp + 8;
                                 R(4) = R(31) + 332;
                                 R(5) = 32;
-                                BL(0x800BD3E0u, strncpy_802E19F8);
+                                BL(0x800BD3E0u, hle_strncpy);
                                 NV_R(30, 1);
                             }
                         } else {
@@ -1359,7 +1359,7 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 376;
                                         R(5) = 32;
-                                        BL(0x800BD428u, strncpy_802E19F8);
+                                        BL(0x800BD428u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 } else {
@@ -1367,13 +1367,13 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 412;
                                         R(5) = 32;
-                                        BL(0x800BD458u, strncpy_802E19F8);
+                                        BL(0x800BD458u, hle_strncpy);
                                         NV_R(30, 1);
                                     } else {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 432;
                                         R(5) = 32;
-                                        BL(0x800BD470u, strncpy_802E19F8);
+                                        BL(0x800BD470u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 }
@@ -1381,7 +1381,7 @@ static void lf_800bd210(GM_CTX) {
                                 R(3) = sp + 8;
                                 R(4) = R(31) + 392;
                                 R(5) = 32;
-                                BL(0x800BD440u, strncpy_802E19F8);
+                                BL(0x800BD440u, hle_strncpy);
                                 NV_R(30, 1);
                             }
                         }
@@ -1389,7 +1389,7 @@ static void lf_800bd210(GM_CTX) {
                         R(3) = sp + 8;
                         R(4) = R(31) + 360;
                         R(5) = 32;
-                        BL(0x800BD410u, strncpy_802E19F8);
+                        BL(0x800BD410u, hle_strncpy);
                         NV_R(30, 1);
                     }
                 } else {
@@ -1401,7 +1401,7 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 472;
                                         R(5) = 32;
-                                        BL(0x800BD4A0u, strncpy_802E19F8);
+                                        BL(0x800BD4A0u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 }
@@ -1409,7 +1409,7 @@ static void lf_800bd210(GM_CTX) {
                                 R(3) = sp + 8;
                                 R(4) = R(31) + 492;
                                 R(5) = 32;
-                                BL(0x800BD4B8u, strncpy_802E19F8);
+                                BL(0x800BD4B8u, hle_strncpy);
                                 NV_R(30, 1);
                             }
                         } else {
@@ -1419,7 +1419,7 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 520;
                                         R(5) = 32;
-                                        BL(0x800BD4E8u, strncpy_802E19F8);
+                                        BL(0x800BD4E8u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 } else {
@@ -1427,7 +1427,7 @@ static void lf_800bd210(GM_CTX) {
                                         R(3) = sp + 8;
                                         R(4) = R(31) + 552;
                                         R(5) = 32;
-                                        BL(0x800BD518u, strncpy_802E19F8);
+                                        BL(0x800BD518u, hle_strncpy);
                                         NV_R(30, 1);
                                     }
                                 }
@@ -1435,7 +1435,7 @@ static void lf_800bd210(GM_CTX) {
                                 R(3) = sp + 8;
                                 R(4) = R(31) + 536;
                                 R(5) = 32;
-                                BL(0x800BD500u, strncpy_802E19F8);
+                                BL(0x800BD500u, hle_strncpy);
                                 NV_R(30, 1);
                             }
                         }
@@ -1443,7 +1443,7 @@ static void lf_800bd210(GM_CTX) {
                         R(3) = sp + 8;
                         R(4) = R(31) + 508;
                         R(5) = 32;
-                        BL(0x800BD4D0u, strncpy_802E19F8);
+                        BL(0x800BD4D0u, hle_strncpy);
                         NV_R(30, 1);
                     }
                 }
@@ -1451,7 +1451,7 @@ static void lf_800bd210(GM_CTX) {
                 R(3) = sp + 8;
                 R(4) = R(31) + 452;
                 R(5) = 32;
-                BL(0x800BD488u, strncpy_802E19F8);
+                BL(0x800BD488u, hle_strncpy);
                 NV_R(30, 1);
             }
             if (CMPS(R(30), 0) != 0) {
@@ -4910,7 +4910,7 @@ static void lf_800c0d70(GM_CTX) {
     R(4) = R(4) - 2048;
     R(5) = R(5) + 28144;
     R(7) = 7;
-    BL(0x800C0DA4u, __construct_array_802DC9A0);
+    BL(0x800C0DA4u, hle___construct_array);
     R(3) = 0x80310000u;
     NV_R(25, 0x80310000u);
     NV_R(24, (R(22) + 112));
@@ -16006,7 +16006,7 @@ static void ws_800ee2b0(GM_CTX) {
         R(4) = R(4) - 7216;
         R(5) = 72;
         R(6) = 16;
-        BL(0x800EE364u, __destroy_arr_802DCA98);
+        BL(0x800EE364u, hle___destroy_arr);
         R(3) = R(28) + 156;
         R(4) = (uint32_t)-1;
         BL(0x800EE370u, hle___dt__Q23m3d11anmTexSrt_cFv);
@@ -16173,14 +16173,14 @@ static void ws_800ee610(GM_CTX) {
     R(3) = sp + 48;
     R(6) = R(6) + 1;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x800EE648u, snprintf_802E16E8);
+    BL(0x800EE648u, hle_snprintf);
     R(6) = gm_u32(R(30) + 2004);
     R(3) = sp + 32;
     R(4) = 16;
     R(5) = R(13) - 28304;
     R(6) = R(6) + 1;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x800EE664u, snprintf_802E16E8);
+    BL(0x800EE664u, hle_snprintf);
     R(3) = gm_u32(R(13) - 22088);
     R(5) = 0x80320000u;
     R(5) = R(5) - 17736;
@@ -16248,7 +16248,7 @@ static void ws_800ee610(GM_CTX) {
     R(4) = 16;
     R(5) = R(13) - 28296;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-    BL(0x800EE78Cu, snprintf_802E16E8);
+    BL(0x800EE78Cu, hle_snprintf);
     R(0) = gm_u32(R(30) + 3048);
     if (CMPS(R(0), 0) < 0) {
         LFS(1, R(2) - 25008);
@@ -17013,7 +17013,7 @@ static void ws_800ef430(GM_CTX) {
             R(5) = R(29) - 17684;
             R(4) = 9;
             CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
-            BL(0x800EF498u, snprintf_802E16E8);
+            BL(0x800EF498u, hle_snprintf);
             gm_set_u8(sp + 16, R(30));
             R(5) = R(26) + 8;
             R(3) = gm_u32(R(13) - 21524);
@@ -18663,7 +18663,7 @@ static void ws_800f11f0(GM_CTX) {
             R(0) = (uint32_t)((int32_t)R(0) * 72);
             R(3) = R(30) + R(0);
             R(3) = R(3) + 200;
-            BL(0x800F1328u, strncpy_802E19F8);
+            BL(0x800F1328u, hle_strncpy);
             R(3) = R(31);
             BL(0x800F1330u, strlen_802DC69C);
             R(0) = gm_u32(R(30) + 1996);
@@ -18763,7 +18763,7 @@ static void ws_800f1390(GM_CTX) {
             R(0) = (uint32_t)((int32_t)R(0) * 20);
             R(3) = R(31) + R(0);
             R(3) = R(3) + 1672;
-            BL(0x800F14DCu, strncpy_802E19F8);
+            BL(0x800F14DCu, hle_strncpy);
             R(3) = R(27);
             BL(0x800F14E4u, strlen_802DC69C);
             R(0) = gm_u32(R(31) + 2000);
@@ -18863,7 +18863,7 @@ static void ws_800f1550(GM_CTX) {
             R(0) = (uint32_t)((int32_t)R(0) * 20);
             R(3) = R(31) + R(0);
             R(3) = R(3) + 1352;
-            BL(0x800F169Cu, strncpy_802E19F8);
+            BL(0x800F169Cu, hle_strncpy);
             R(3) = R(27);
             BL(0x800F16A4u, strlen_802DC69C);
             R(0) = gm_u32(R(31) + 1992);

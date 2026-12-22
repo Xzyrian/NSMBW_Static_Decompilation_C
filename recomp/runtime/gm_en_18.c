@@ -2701,7 +2701,7 @@ static void wpk_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80ABDDA0u, __destroy_arr_802DCA98);
+    BL(0x80ABDDA0u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -3002,7 +3002,7 @@ static void wpk_initializeState_AttackSt(GM_CTX) {
     { uint32_t ea_ = sp + 16; st64(base, ea_, FU(0)); }
     R(3) = (uint32_t)gm_s16(R(3) + R(0));
     NV_R(30, gm_u32(sp + 20));
-    BL(0x80ABE25Cu, abs_802DE514);
+    BL(0x80ABE25Cu, hle_abs);
     R(0) = divw((int32_t)R(3), (int32_t)R(30));
     LFS(0, WPK_RO_5194);
     STFS(R(29) + AC_SPEED_X, 0);
@@ -3189,7 +3189,7 @@ static void wpk_initializeState_AttackEd(GM_CTX) {
     { uint32_t ea_ = sp + 16; st64(base, ea_, FU(0)); }
     R(3) = (uint32_t)gm_s16(R(3) + R(0));
     NV_R(31, gm_u32(sp + 20));
-    BL(0x80ABE598u, abs_802DE514);
+    BL(0x80ABE598u, hle_abs);
     R(0) = divw((int32_t)R(3), (int32_t)R(31));
     gm_set_u16(R(30) + 1488, R(0));
 }
@@ -4547,13 +4547,13 @@ static void ww_fFFC0(GM_CTX) {
     gm_set_u16(R(3) + AC_ANGLE_Y, R(0));
     STFS(R(3) + AC_POS_Z, 0);
     R(3) = (uint32_t)(int16_t)R(0);
-    BL(0x80AC0018u, abs_802DE514);
+    BL(0x80AC0018u, hle_abs);
     R(0) = gm_u8(R(29) + 840);
     NV_R(31, WW_RO_5264);
     NV_R(30, (uint32_t)(int16_t)R(3));
     R(0) = rotl32(R(0), 1) & 0xFFFFFFFEu;
     R(3) = (uint32_t)gm_s16(R(31) + R(0));
-    BL(0x80AC0030u, abs_802DE514);
+    BL(0x80AC0030u, hle_abs);
     R(0) = (uint32_t)(int16_t)R(3);
     cr_cmp_s(ctx, 0, (int32_t)R(30), (int32_t)R(0));
     if (!CR_BIT(ctx, 0)) {
@@ -4822,7 +4822,7 @@ static void ww_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AC053Cu, __destroy_arr_802DCA98);
+    BL(0x80AC053Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -9042,7 +9042,7 @@ static void wpp_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AC5310u, __destroy_arr_802DCA98);
+    BL(0x80AC5310u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -9771,7 +9771,7 @@ static void wtp_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80AC6140u, __destroy_arr_802DCA98);
+    BL(0x80AC6140u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -11356,7 +11356,7 @@ static void wst_callback_7EA0(GM_CTX) {
             R(3) = R(30);
             R(4) = R(31);
             R(12) = R(30) + 1320;
-            BL(0x80AC7EE4u, __ptmf_scall_802DCBFC);
+            BL(0x80AC7EE4u, hle___ptmf_scall);
             R(0) = R(0) | 0x0u;
         } else {
             cr_cmp_u(ctx, 0, R(0), 0x3u);

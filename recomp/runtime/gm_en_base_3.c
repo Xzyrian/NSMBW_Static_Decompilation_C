@@ -8502,10 +8502,10 @@ static void togezo_turnProc(GM_CTX) {
     R(0) = R(7) + R(0);
     gm_set_u16(R(3) + 258, R(0));
     R(3) = R(30);
-    BL(0x8003E578u, abs_802DE514);
+    BL(0x8003E578u, hle_abs);
     NV_R(31, R(3));
     R(3) = (uint32_t)(int16_t)gm_u16(R(29) + 258);
-    BL(0x8003E584u, abs_802DE514);
+    BL(0x8003E584u, hle_abs);
     if (CMPS(R(3), R(31)) < 0) {
         R(3) = 0;
     } else {
@@ -8665,7 +8665,7 @@ static void togezo_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = FN_D_ICE_INFO_DT;
     R(6) = 1;
-    BL(0x8003E82Cu, __destroy_arr_802DCA98);
+    BL(0x8003E82Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -8689,7 +8689,7 @@ static void togezo_pipoRolling(GM_CTX) {
     }
     NV_R(31, (uint32_t)(int16_t)gm_u16(R(3) + 2188));
     R(3) = R(31);
-    BL(0x8003E8ACu, abs_802DE514);
+    BL(0x8003E8ACu, hle_abs);
     if (CMPS(R(3), R(30)) <= 0) {
         R(0) = 0;
         gm_set_u16(R(29) + 2188, R(0));
@@ -11010,7 +11010,7 @@ static void liftdown_dtor_daLiftDownOnBase_c(GM_CTX) {
         R(4) = FN_8016A340;
         R(5) = 12;
         R(6) = 32;
-        BL(0x80042428u, __destroy_arr_802DCA98);
+        BL(0x80042428u, hle___destroy_arr);
         R(3) = R(30) + 948;
         R(4) = -1;
         BL(0x80042434u, hle_fn_8016A340);
@@ -12666,19 +12666,19 @@ static void dokan_dtor_daObjDokan_c_45650(GM_CTX) {
         R(4) = FN_M3D_ANM_TEX_SRT_C_DT;
         R(5) = 44;
         R(6) = 2;
-        BL(0x80045698u, __destroy_arr_802DCA98);
+        BL(0x80045698u, hle___destroy_arr);
         R(4) = GM_HA(FN_M3D_ANM_TEX_PAT_C_DT);
         R(3) = R(30) + 1076;
         R(4) = FN_M3D_ANM_TEX_PAT_C_DT;
         R(5) = 44;
         R(6) = 2;
-        BL(0x800456B0u, __destroy_arr_802DCA98);
+        BL(0x800456B0u, hle___destroy_arr);
         R(4) = GM_HA(FN_M3D_MDL_C_DT);
         R(3) = R(30) + 948;
         R(4) = FN_M3D_MDL_C_DT;
         R(5) = 64;
         R(6) = 2;
-        BL(0x800456C8u, __destroy_arr_802DCA98);
+        BL(0x800456C8u, hle___destroy_arr);
         R(3) = R(30) + 916;
         R(4) = -1;
         BL(0x800456D4u, hle___dt__16dHeapAllocator_cFv);

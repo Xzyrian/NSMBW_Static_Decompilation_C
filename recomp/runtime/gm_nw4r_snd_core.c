@@ -11190,7 +11190,7 @@ static void nsnd_73dd0(GM_CTX) {
     R(11) = R(1) + 112;
 }
 
-/* 0x802741E0: calls PSVECMag, fn_802E861C; a 64-byte frame */
+/* 0x802741E0: calls PSVECMag, hle_fn_802E861C; a 64-byte frame */
 static void nsnd_741e0(GM_CTX) {
     I2_FN(0x802741E0u);
     { uint32_t ea_ = (R(5) + 0); psq_l(ctx, base, 2, ea_, 0, 0); }

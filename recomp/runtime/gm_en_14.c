@@ -1318,7 +1318,7 @@ static void opt_build(GM_CTX) {
         R(4) = D_80A77D30;
         R(5) = D_80A77EA0;
         R(7) = 2;
-        BL(0x80A7AC6Cu, __construct_array_802DC9A0);
+        BL(0x80A7AC6Cu, hle___construct_array);
         R(3) = OPT_VTABLE;
         gm_set_u32(R(30) + FB_VTABLE, R(3));
     }
@@ -1346,7 +1346,7 @@ static void opt_dtor(GM_CTX) {
                 R(4) = D_80A77EA0;
                 R(5) = 8848;
                 R(6) = 2;
-                BL(0x80A7ACFCu, __destroy_arr_802DCA98);
+                BL(0x80A7ACFCu, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = -1;
                 BL(0x80A7AD08u, hle___dt__16dHeapAllocator_cFv);
@@ -2982,10 +2982,10 @@ static void owg_executeState_Open(GM_CTX) {
     R(0) = R(6) + R(0);
     gm_set_u16(R(3) + 1366, R(0));
     R(3) = R(30);
-    BL(0x80A7C8A8u, abs_802DE514);
+    BL(0x80A7C8A8u, hle_abs);
     NV_R(31, R(3));
     R(3) = (uint32_t)gm_s16(R(28) + 1366);
-    BL(0x80A7C8B4u, abs_802DE514);
+    BL(0x80A7C8B4u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), (int32_t)R(31));
     if (!CR_BIT(ctx, 0)) {
         gm_set_u16(R(28) + 1366, R(30));
@@ -3076,10 +3076,10 @@ static void owg_executeState_Close(GM_CTX) {
     R(0) = R(6) + R(0);
     gm_set_u16(R(3) + 1366, R(0));
     R(3) = R(30);
-    BL(0x80A7CA48u, abs_802DE514);
+    BL(0x80A7CA48u, hle_abs);
     NV_R(31, R(3));
     R(3) = (uint32_t)gm_s16(R(28) + 1366);
-    BL(0x80A7CA54u, abs_802DE514);
+    BL(0x80A7CA54u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), (int32_t)R(31));
     if (!CR_BIT(ctx, 0)) {
         gm_set_u16(R(28) + 1366, R(30));
@@ -3831,7 +3831,7 @@ static void poc_execute(GM_CTX) {
 static void poc_draw(GM_CTX) {
     I2_FN(0x80A7D750u);
     R(12) = R(3) + 1596;
-    BL(0x80A7D764u, __ptmf_scall_802DCBFC);
+    BL(0x80A7D764u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(3) = 1;
 }
@@ -3918,7 +3918,7 @@ static void poc_fD860(GM_CTX) {
     R(4) = D_80A77D30;
     R(5) = D_80A77EA0;
     R(7) = 2;
-    BL(0x80A7D8BCu, __construct_array_802DC9A0);
+    BL(0x80A7D8BCu, hle___construct_array);
     R(0) = 0;
     gm_set_u32(R(30) + 1316, R(0));
     R(3) = R(30);
@@ -4224,7 +4224,7 @@ static void poc_dtor(GM_CTX) {
             R(4) = D_80A77EA0;
             R(5) = 8848;
             R(6) = 2;
-            BL(0x80A7DDD8u, __destroy_arr_802DCA98);
+            BL(0x80A7DDD8u, hle___destroy_arr);
             R(3) = R(31);
             R(4) = -1;
             BL(0x80A7DDE4u, hle___dt__16dHeapAllocator_cFv);
@@ -4437,7 +4437,7 @@ static void pot_dtor(GM_CTX) {
                 R(4) = D_80A77EA0;
                 R(5) = 8848;
                 R(6) = 2;
-                BL(0x80A7E2DCu, __destroy_arr_802DCA98);
+                BL(0x80A7E2DCu, hle___destroy_arr);
                 R(3) = R(31);
                 R(4) = -1;
                 BL(0x80A7E2E8u, hle___dt__16dHeapAllocator_cFv);
@@ -5357,10 +5357,10 @@ static void pbh_fF2D0(GM_CTX) {
     R(0) = R(7) + R(0);
     gm_set_u16(R(3) + 2018, R(0));
     R(3) = R(29);
-    BL(0x80A7F324u, abs_802DE514);
+    BL(0x80A7F324u, hle_abs);
     NV_R(30, R(3));
     R(3) = (uint32_t)gm_s16(R(31) + 2018);
-    BL(0x80A7F330u, abs_802DE514);
+    BL(0x80A7F330u, hle_abs);
     cr_cmp_s(ctx, 0, (int32_t)R(3), (int32_t)R(30));
     if (!CR_BIT(ctx, 0)) {
         gm_set_u16(R(31) + 2018, R(29));
@@ -7932,7 +7932,7 @@ static void pku_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A82050u, __destroy_arr_802DCA98);
+    BL(0x80A82050u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -15449,7 +15449,7 @@ static void pk_CreateIceActors(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x80A89D8Cu, __destroy_arr_802DCA98);
+    BL(0x80A89D8Cu, hle___destroy_arr);
     R(3) = R(31);
 }
 

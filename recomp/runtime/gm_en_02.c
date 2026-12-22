@@ -1111,7 +1111,7 @@ static void ebh_b2e50(GM_CTX) {
     R(6) = 28;
     R(5) = FN_EBH_B2EC0;
     R(7) = 400;
-    BL(0x809B2E94u, __construct_new_array_802DC7E0);
+    BL(0x809B2E94u, hle___construct_new_array);
     gm_set_u32(R(31) + 2348, R(3));
 }
 
@@ -2099,7 +2099,7 @@ static void ebi_build(GM_CTX) {
         R(4) = DBG_CTR_C___CT;
         R(5) = DBG_CTR_C___DT;
         R(7) = 4;
-        BL(0x809B42B4u, __construct_array_802DC9A0);
+        BL(0x809B42B4u, hle___construct_array);
         NV_R(29, R(30) + 2332);
         R(3) = R(29);
         BL(0x809B42C0u, hle___ct__Q23m3d6fanm_cFv);
@@ -3511,7 +3511,7 @@ static void ebi_dtor(GM_CTX) {
         R(4) = DBG_CTR_C___DT;
         R(5) = 228;
         R(6) = 4;
-        BL(0x809B5B28u, __destroy_arr_802DCA98);
+        BL(0x809B5B28u, hle___destroy_arr);
         R(3) = R(30) + 1352;
         R(4) = -1;
         BL(0x809B5B34u, hle___dt__Q23m3d5mdl_cFv);
@@ -5748,7 +5748,7 @@ static void eb_build(GM_CTX) {
         R(5) = D_80169D20;
         R(6) = 64;
         R(7) = 5;
-        BL(0x809B8978u, __construct_array_802DC9A0);
+        BL(0x809B8978u, hle___construct_array);
     }
     R(3) = R(31);
 }
@@ -6529,7 +6529,7 @@ static void eb_dtor(GM_CTX) {
         R(4) = D_80169D20;
         R(6) = 5;
         R(3) = R(3) + 1720;
-        BL(0x809B966Cu, __destroy_arr_802DCA98);
+        BL(0x809B966Cu, hle___destroy_arr);
         R(3) = R(30) + 1688;
         R(4) = -1;
         BL(0x809B9678u, hle___dt__16dHeapAllocator_cFv);
@@ -9331,7 +9331,7 @@ static void enb_createIceActor(GM_CTX) {
     R(5) = 60;
     R(4) = D_809AE280;
     R(6) = 1;
-    BL(0x809BCD60u, __destroy_arr_802DCA98);
+    BL(0x809BCD60u, hle___destroy_arr);
     R(3) = R(31);
 }
 
@@ -10355,7 +10355,7 @@ static void enbm_dtor(GM_CTX) {
         R(4) = D_809A2F20;
         R(5) = 8;
         R(6) = 7;
-        BL(0x809BE200u, __destroy_arr_802DCA98);
+        BL(0x809BE200u, hle___destroy_arr);
     }
     R(3) = R(28);
     R(4) = 0;
@@ -10582,7 +10582,7 @@ static void ebp_be5f0(GM_CTX) {
     gptr sp = gm_frame_sp;
     NV_R(31, R(3));
     LFS(1, R(3) + 1452);
-    BL(0x809BE60Cu, __cvt_fp2unsigned_802DCC4C);
+    BL(0x809BE60Cu, hle___cvt_fp2unsigned);
     R(4) = 0x80430000u;
     R(0) = 0x43300000u;
     R(5) = gm_u32(DSCSTAGE_C_M_EXEFRAME);

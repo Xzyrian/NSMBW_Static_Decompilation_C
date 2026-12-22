@@ -10584,7 +10584,7 @@ static void egg_da9c0(GM_CTX) {
     R(3) = R(30);
 }
 
-/* 0x802DAD20: calls fn_802DBFB0, fn_80289070, PSMTXInverse, PSMTXMultVec, fn_802E8608, atan2; a
+/* 0x802DAD20: calls fn_802DBFB0, fn_80289070, PSMTXInverse, PSMTXMultVec, hle_fn_802E8608, atan2; a
  * 128-byte frame */
 static void egg_dad20(GM_CTX) {
     I2_FN(0x802DAD20u);
@@ -10622,7 +10622,7 @@ static void egg_dad20(GM_CTX) {
 }
 
 /* 0x802DADD0: calls fn_802DBFB0, fn_80289070, fn_802382B0, PSMTXMultVec, PSVECNormalize,
- * PSMTXInverse, fn_802E8608, atan2; a 192-byte frame */
+ * PSMTXInverse, hle_fn_802E8608, atan2; a 192-byte frame */
 static void egg_dadd0(GM_CTX) {
     I2_FN(0x802DADD0u);
     NV_R(29, R(3));

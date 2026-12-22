@@ -317,7 +317,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define D_CC008000                           0xCC008000u /* (by use) */
 
 /* ================================================================== m3d::anmChr_c's unit (by use: the animated-model helpers the world map's actors use) */
-/* 0x800F1920 fn_800F1920 (by use); calls __destroy_arr_802DCA98 */
+/* 0x800F1920 fn_800F1920 (by use); calls hle___destroy_arr */
 static void anm_f1920(GM_CTX) {
     R(3) = 0x80320000u;
     R(4) = 0x80010000u;
@@ -327,7 +327,7 @@ static void anm_f1920(GM_CTX) {
     R(6) = 1;
     hle___destroy_arr(ctx, base); return;
 }
-/* 0x800F1940 fn_800F1940 (by use); calls strncpy_802E19F8 */
+/* 0x800F1940 fn_800F1940 (by use); calls hle_strncpy */
 static void anm_f1940(GM_CTX) {
     I2_FN(0x800F1940u);
     R(5) = 10;
@@ -467,7 +467,7 @@ static void anm_f1be0(GM_CTX) {
     R(3) = gm_u32(R(3) + 12);
     hle_fn_800F22F0(ctx, base); return;
 }
-/* 0x800F1BF0 fn_800F1BF0 (by use); calls __ct__Q23m3d6fanm_cFv, strncpy_802E19F8 */
+/* 0x800F1BF0 fn_800F1BF0 (by use); calls __ct__Q23m3d6fanm_cFv, hle_strncpy */
 static void anm_f1bf0(GM_CTX) {
     I2_FN(0x800F1BF0u);
     R(31) = R(3) + 88;
@@ -896,7 +896,7 @@ static void anm_sinit(GM_CTX) {
     gm_set_u32(D_8042A118, R(0));
 }
 /* ================================================================== the unit after it (no names; by use: model / animation helpers the world map calls) */
-/* 0x800F2370 fn_800F2370 (by use); calls __destroy_arr_802DCA98 */
+/* 0x800F2370 fn_800F2370 (by use); calls hle___destroy_arr */
 static void wmu_f2370(GM_CTX) {
     R(3) = 0x80320000u;
     R(4) = 0x80010000u;
@@ -1083,7 +1083,7 @@ static void wmu_sinit(GM_CTX) {
     R(0) = gm_u32(D_8042CF84);
     gm_set_u32(D_8042A120, R(0));
 }
-/* 0x800F26F0 fn_800F26F0 (by use); calls __destroy_arr_802DCA98 */
+/* 0x800F26F0 fn_800F26F0 (by use); calls hle___destroy_arr */
 static void wmu_f26f0(GM_CTX) {
     R(3) = 0x80320000u;
     R(4) = 0x80010000u;
@@ -1857,7 +1857,7 @@ static void dvderr_079b0(GM_CTX) {
     R(3) = D_804290A8;
 }
 /* 0x801079E0 fn_801079E0 (by use); calls fn_80107AB0, strlen_802DC69C, __nwa__FUl_802B9250,
- * memset_800046B4, snprintf_802E16E8 */
+ * hle_memset, hle_snprintf */
 static void dvderr_079e0(GM_CTX) {
     I2_FN(0x801079E0u);
     gptr f = gm_frame_sp;
@@ -2466,7 +2466,7 @@ static void reset_08470(GM_CTX) {
 static void reset_084d0(GM_CTX) {
 }
 /* 0x801084E0 fn_801084E0 (by use); calls fn_80108EA0, fn_80108EF0, GetInstance__Q24dHbm8Manage_cFv,
- * fn_80108660, __ptmf_scall_802DCBFC, fn_80108D80, fn_80108BE0, fn_80108BF0 */
+ * fn_80108660, hle___ptmf_scall, fn_80108D80, fn_80108BE0, fn_80108BF0 */
 static void reset_084e0(GM_CTX) {
     I2_FN(0x801084E0u);
     R(31) = R(3);
@@ -3342,7 +3342,7 @@ static void hbm_GetInstance(GM_CTX) {
     R(3) = gm_u32(D_8042A2B4);
 }
 /* 0x80109350 fn_80109350 (by use); calls __ct__Q24dDvd8loader_cFv, fn_80109950, fn_80109A40,
- * memset_800046B4, fn_80109A50, fn_80109AD0, fn_80109AE0, fn_80109AF0 ... */
+ * hle_memset, fn_80109A50, fn_80109AD0, fn_80109AE0, fn_80109AF0 ... */
 static void hbm_09350(GM_CTX) {
     I2_FN(0x80109350u);
     R(31) = R(4);
@@ -3613,7 +3613,7 @@ static void hbm_09780(GM_CTX) {
     BL(0x801097D4u, hle_SetProjectionGX__Q23EGG6ScreenCFv);
 }
 /* 0x801097F0 DrawIcon__Q24dHbm8Manage_cFv (the symbol map's name); calls
- * __cvt_fp2unsigned_802DCC4C, __ct__Q23EGG6ScreenFv, SetProjectionGX__Q23EGG6ScreenCFv,
+ * hle___cvt_fp2unsigned, __ct__Q23EGG6ScreenFv, SetProjectionGX__Q23EGG6ScreenCFv,
  * fn_802C17E0, hle_fn_802C2300, hle_fn_802D1850, fn_802C2F70 */
 static void hbm_DrawIcon(GM_CTX) {
     I2_FN(0x801097F0u);
@@ -3697,7 +3697,7 @@ static void hbm_DrawIcon(GM_CTX) {
         BL(0x80109934u, hle_fn_802C2F70);
     }
 }
-/* 0x80109950 fn_80109950 (by use); calls memset_800046B4, __nwa__FUlPQ23EGG4Heapi_802B9270 */
+/* 0x80109950 fn_80109950 (by use); calls hle_memset, __nwa__FUlPQ23EGG4Heapi_802B9270 */
 static void hbm_09950(GM_CTX) {
     I2_FN(0x80109950u);
     gptr f = gm_frame_sp;
@@ -3750,14 +3750,14 @@ static void hbm_09950(GM_CTX) {
     FS(0, F(1) / F(0));
     STFS(R(30) + 212, 0);
 }
-/* 0x80109A40 fn_80109A40 (by use); calls memset_800046B4 */
+/* 0x80109A40 fn_80109A40 (by use); calls hle_memset */
 static void hbm_09a40(GM_CTX) {
     R(4) = 0;
     R(5) = 64;
     R(3) = R(3) + 224;
     hle_memset(ctx, base); return;
 }
-/* 0x80109A50 fn_80109A50 (by use); calls GetLanguageHBM__8dGameComFv_800B4610, snprintf_802E16E8 */
+/* 0x80109A50 fn_80109A50 (by use); calls GetLanguageHBM__8dGameComFv_800B4610, hle_snprintf */
 static void hbm_09a50(GM_CTX) {
     I2_FN(0x80109A50u);
     R(30) = R(3);
