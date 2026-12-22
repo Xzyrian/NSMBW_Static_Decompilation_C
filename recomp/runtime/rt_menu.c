@@ -934,9 +934,23 @@ static void update_screen(void) {
     if (dark > 0) ui_rect(0, 0, 640, 480, with_alpha(0x00000000u, dark));
 }
 
+/* The HOME Menu is a pause screen on the PC (gm_d_boot.c hbm_paused: its Wii Menu / Reset / Wii Remote Settings
+   buttons hidden): "Paused" in the middle of the window while it is open. The game thread says so every frame the
+   menu draws; the text goes when it has not said so for a few frames. Drawn only: the game never sees it. */
+#define HBM_PAUSED_FRAMES   3                       /* frames without the menu: the text goes */
+#define HBM_PAUSED_SIZE     56
+static volatile uint64_t hbm_paused_at RT_LOCAL;    /* g_frames_presented when the menu last drew (0: never) */
+void menu_hbm_paused(void) { hbm_paused_at = g_frames_presented + 1; }
+static void hbm_paused_draw(void) {
+    const uint64_t at = hbm_paused_at;
+    if (!at || g_frames_presented + 1 - at > HBM_PAUSED_FRAMES) return;
+    gtext_centered(320, 240 - HBM_PAUSED_SIZE / 2.0f, HBM_PAUSED_SIZE, "Paused", 0xFFFFFFFFu);
+}
+
 void menu_draw(void) {
     font_ensure();                                   /* (here: the thread with the GL context) */
     void discord_frame(void); discord_frame();       /* rt_discord.c: Discord rich presence */
+    hbm_paused_draw();
     update_screen();
     if (update_screen_active() || ov == OV_CLOSED) return;
     float t = fade_t();

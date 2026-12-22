@@ -3574,6 +3574,7 @@ static void hbm_Calculate(GM_CTX) {
 }
 /* 0x80109730 DrawMenu__Q24dHbm8Manage_cFv (the symbol map's name); calls fn_801092E0, fn_80109780,
  * hle_fn_80174FA0 */
+static void hbm_paused(GM_CTX);                     /* (the port's HOME Menu: below, with RT_TEST_HBM) */
 static void hbm_DrawMenu(GM_CTX) {
     I2_FN(0x80109730u);
     gptr f = gm_frame_sp;
@@ -3586,6 +3587,7 @@ static void hbm_DrawMenu(GM_CTX) {
         BL(0x80109760u, hle_fn_801092E0);
         R(3) = R(31);
         BL(0x80109768u, hle_fn_80109780);
+        hbm_paused(GM_PASS);                        /* (the port's HOME Menu: its buttons hidden, "Paused") */
         BL(0x8010976Cu, hle_fn_80174FA0);
     }
 }
@@ -3932,10 +3934,10 @@ static void hbm_09c80(GM_CTX) {
 /* RT_TEST_HBM=1 (testing, tools/ab_inputs: with an input that presses HOME, hm_home_pause.txt): the first time the
    HOME Menu is open, the first Wii Remote's pointer and buttons come from here until the menu has closed. The
    pointer goes over the whole screen once (onto and off every button), then to each button of HBM_TEST in turn - found
-   by trying the screen until the menu says that its pane is pointed at - and presses A there: the Wii Remote
-   settings (volume down and up to both ends, rumble off and on, back), Reset's and the Wii Menu's questions answered
-   No, close. Never the question's Yes; a main button only if it asks first; not the reconnect button (it drops the
-   Remotes). It writes the KPADStatus the library is about to read and calls nothing; it is outside the library's
+   by trying the screen until the menu says that its pane is pointed at - and presses A there: close, the only button
+   the port's menu has (hbm_paused hides the others; before that, the Wii Remote settings and the two main buttons'
+   questions answered No were pressed here too).
+   It writes the KPADStatus the library is about to read and calls nothing; it is outside the library's
    own functions, so an `orig:` list of those has the same input. Inert without the variable. */
 #define HBM_TEST_INSTANCE   0x80377FB8u     /* the HomeButton (gm_hbm_1.c) */
 #define HBM_TEST_MODE       0               /* its mode: 0 the menu, 1 the settings, 2 a question */
@@ -3967,15 +3969,40 @@ static int hbm_test_pointed(GM_CTX, gptr hb, const char *name) {    /* Remote 1 
     }
     return 0;
 }
+/* The port's HOME Menu: a pause screen. Wii Menu, Reset, the Wii Remote Settings and the batteries (the bar under
+   them) lead to what a PC cannot do (a hot reset, the system menu, the Remotes' own settings: s7-os's open item), so
+   their panes are hidden - before the menu reads the pointer and before it draws, every frame, since its animations
+   could show them again. A hidden pane's button is neither pointed at nor pressed (PaneComponent::isVisible, the
+   first thing Component::update asks), so the menu's own code never reaches them. Close (the top bar) and the HOME
+   button still close it; rt_menu.c draws "Paused" in the middle of the window while it is open (menu_hbm_paused).
+   Only the panes' visible flag is written: the same in a native run and in a PowerPC one. */
+#define HBM_PANE_FLAGS      207             /* nw4hbm::lyt::Pane: its flags, bit 0 visible */
+static void hbm_paused(GM_CTX) {
+    static const char *const HIDDEN[] = { "N_btnL_00", "B_btnL_00", "N_btnL_01", "B_btnL_01", "bar_10" };
+    (void)ctx;
+    const gptr hb = gm_u32(HBM_TEST_INSTANCE);
+    if (!hb || !gm_u32(hb + HBM_TEST_PANES)) return;
+    menu_hbm_paused();
+    const gptr list = gm_u32(hb + HBM_TEST_PANES) + 24;
+    const uint32_t link = gm_u16(list + 10);
+    int n = gm_u16(list + 8);
+    for (gptr e = gm_u32(list); e && n > 0; e = gm_u32(e + link + 4), n--) {
+        const gptr pane = gm_u32(e);
+        if (!pane) continue;
+        for (unsigned k = 0; k < sizeof HIDDEN / sizeof *HIDDEN; k++) {
+            const char *name = HIDDEN[k];
+            int i = 0;
+            while (i < 16 && name[i] && gm_u8(pane + HBM_TEST_PANE_NAME + i) == (uint8_t)name[i]) i++;
+            if (!name[i] && (i == 16 || !gm_u8(pane + HBM_TEST_PANE_NAME + i))) {
+                gm_set_u8(pane + HBM_PANE_FLAGS, gm_u8(pane + HBM_PANE_FLAGS) & ~1u);
+                break;
+            }
+        }
+    }
+}
 static void hbm_test_input(GM_CTX, gptr data) {
     static const struct { const char *pane; int presses, mode, asks; } HBM_TEST[] = {   /* asks: the main button's number, -1 none */
-        { "B_bar_10", 1, 0, -1 },                                           /* the Wii Remote settings */
-        { "B_optnBtn_00", 11, 1, -1 }, { "B_optnBtn_01", 11, 1, -1 },       /* the volume, down and up */
-        { "B_optnBtn_11", 1, 1, -1 }, { "B_optnBtn_10", 1, 1, -1 },         /* the rumble, off and on */
-        { "B_bar_10", 1, 1, -1 },                                           /* back */
-        { "B_btnL_01", 1, 0, 1 }, { "B_BtnB", 1, 2, -1 },                   /* a main button, No */
-        { "B_btnL_00", 1, 0, 0 }, { "B_BtnB", 1, 2, -1 },
-        { "B_btn_00", 1, 0, -1 },                                           /* close */
+        { "B_btn_00", 1, 0, -1 },                                           /* close (the port's menu has no other button: hbm_paused) */
     };
     enum { STEPS = sizeof HBM_TEST / sizeof *HBM_TEST };
     static const char *e RT_LOCAL; static int init RT_LOCAL;
@@ -4016,6 +4043,7 @@ static void hbm_09d10(GM_CTX) {
     R(30) = R(3);
     BL(0x80109D2Cu, hle_fn_80175140);
     R(3) = R(30) + 224;
+    hbm_paused(GM_PASS);                            /* (the port's HOME Menu: its buttons hidden before it reads the pointer) */
     hbm_test_input(GM_PASS, R(30) + 224);           /* (RT_TEST_HBM: inert without it) */
     BL(0x80109D34u, hle_fn_80174F60);
     cr_cmp_s(ctx, 1, (int32_t)R(3), 0);

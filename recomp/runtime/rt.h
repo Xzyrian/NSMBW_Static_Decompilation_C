@@ -99,6 +99,7 @@ void gx_set_render_scale(int s);                        /* internal resolution, 
 /* the port's screens over the game (rt_menu.c) */
 uint32_t menu_filter_buttons(uint32_t b);               /* raw remote/keyboard buttons -> what the game sees */
 void menu_draw(void);                                   /* overlay, called by the renderer before each swap */
+void menu_hbm_paused(void);                             /* the HOME Menu is open this frame: "Paused" over it (gm_d_boot.c) */
 void menu_options_key(void);                            /* F1: the Options menu (any thread) */
 void menu_pause_field(void);                            /* a video field (rt_hw.c): the Options menu, the game paused under it */
 void ui_rect(float x, float y, float w, float h, uint32_t rgba);         /* 640x480 virtual screen */
