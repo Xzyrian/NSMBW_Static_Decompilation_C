@@ -1744,7 +1744,7 @@ static void cf_languageHBM_c(GM_CTX) {
 /* 0x800B4610: GetLanguageHBM__8dGameComFv */
 static void cf_GetLanguageHBM(GM_CTX) {
     I2_FN(0x800B4610u);
-    BL(0x800B4620u, SCGetLanguage_801DD320);
+    BL(0x800B4620u, hle_SCGetLanguage);
     if (CMPU(R(0) = R(3) & 0xFFu, 3) != 0 && CMPU(R(0), 4) != 0) {
         R(3) = 1;
     }
