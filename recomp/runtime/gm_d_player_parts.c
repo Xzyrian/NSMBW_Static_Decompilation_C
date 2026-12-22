@@ -4255,7 +4255,7 @@ static void pause_request(GM_CTX) {
     gm_set_u8(PAUSE_STOP, (uint8_t)R(0));
     gm_set_u32(R(30) + PA_PLAYER, R(31));
     R(3) = gm_u32(SND_AUDIO_MGR_P); BL(0x800D1234u, hle_startSystemSe__11SndAudioMgrFUiUl);
-    R(3) = 1; BL(0x800D123Cu, VIEnableDimming_801BE2F0);
+    R(3) = 1; BL(0x800D123Cu, hle_VIEnableDimming);
 }
 
 /* 0x800D1260: (by use) may someone pause now, and does someone */

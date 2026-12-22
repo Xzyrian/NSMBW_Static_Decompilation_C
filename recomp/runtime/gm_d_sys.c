@@ -8752,7 +8752,7 @@ static void sys_de970(GM_CTX) {
         R(0) = gm_u8(R(3) + 8);
         if (CMPS(R(0), 0) == 0) {
             for (;;) {
-                BL(0x800DE9A8u, VIWaitForRetrace_801BCCF0);
+                BL(0x800DE9A8u, hle_VIWaitForRetrace);
                 R(3) = gm_u32(R(30) + 36);
                 R(0) = gm_u8(R(3) + 8);
                 if (CMPS(R(0), 0) != 0) break;

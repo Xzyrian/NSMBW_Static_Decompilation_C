@@ -31,6 +31,8 @@ RANGES = [(0x80228000, 0x802DC000),
           (0x8014A6F0, 0x8015F4F0), (0x800D1500, 0x800D8400), (0x800CAA10, 0x800CCA40), (0x800F32F0, 0x80106DF0),
           # (track A: the OS library's functions that stay, gm_os.c)
           (0x801A9000, 0x801BB000),
+          # (stage 7 s7-audio-video: AI / ARC / AX / AXFX and SI / DB / VI - gm_sdk_av.c)
+          (0x8019F0B0, 0x801A9000), (0x801BB000, 0x801C04D0),
           # (stage 6: daPyMng_c, the game's player manager - gm_py_mng.c)
           (0x8005E9A0, 0x80061420),
           # (stage 6: dMj2dGame_c / dMj2dHeader_c, the save data - gm_mj2d.c)
