@@ -4207,7 +4207,7 @@ static void ep_initializeState_StopEndWait(GM_CTX) {
 static void ep_executeState_StopEndWait(GM_CTX) {
     I2_FN(0x80781020u);
     NV_R(31, R(3));
-    BL(0x80781038u, fn_801DFB30);
+    BL(0x80781038u, hle_fn_801DFB30);
     if (CMPS(R(3), 3) == 0) {
         R(0) = 0;
         gm_set_u8(R(31) + 634, (uint8_t)R(0));
