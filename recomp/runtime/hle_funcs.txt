@@ -38032,3 +38032,37 @@ fn_80194760
 fn_801948B0
 fn_801948C0
 fn_801948D0
+
+# track B (stage 7): s7-nw4r-rest - nw4r::db: DirectPrint, the console, the exception (Exception_Init, its
+# thread, Exception_Printf_, the context report) and the map files: 0x80233260-0x80235F40 (gm_nw4r_db.c)
+fn_80233260
+fn_80233290
+fn_80233460
+fn_80233480
+fn_80233570
+fn_802336D0
+fn_802337B0
+fn_80233C60
+fn_80233D10
+fn_80233EC0
+fn_80233EF0
+fn_802340A0
+fn_80234120
+fn_802344E0
+fn_802345C0
+fn_80234630
+fn_80234860
+Exception_Printf___Q24nw4r2dbFPCce
+fn_80234B60
+fn_80234F40
+fn_80235180
+fn_802352A0
+MapFile_Unregist__Q24nw4r2dbFPQ34nw4r2db7MapFile
+fn_802357F0
+fn_80235800
+fn_80235820
+fn_80235940
+fn_80235A10
+fn_80235AE0
+fn_80235DC0
+fn_80235EB0

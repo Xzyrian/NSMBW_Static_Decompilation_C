@@ -119016,7 +119016,8 @@ E(fn_80233110, 4) { tagproc_statics_init_33110(GM_PASS); }
 E(fn_802331A0, 4) { directprint_init_331a0(GM_PASS); }
 E(fn_802356B0, 4) { exception_set_callback_356b0(GM_PASS); }
 E(fn_802356D0, 4) { exception_set_840_356d0(GM_PASS); }
-E(Exception_SetDisplayInfo__Q24nw4r2dbFUs, 4) { exception_set_display_info_356f0(GM_PASS); }
+void gm_nw4r_db_test(ppc_context *ctx, uint8_t *base);   /* (gm_nw4r_db.c: RT_TEST_NW4RDB, after the call) */
+E(Exception_SetDisplayInfo__Q24nw4r2dbFUs, 4) { exception_set_display_info_356f0(GM_PASS); gm_nw4r_db_test(GM_PASS); }
 E(MapFile_RegistOnDvd__Q24nw4r2dbFPvPCcPC12OSModuleInfo, 4) { mapfile_regist_on_dvd_35710(GM_PASS); }
 E(FrSqrt__Q24nw4r4mathFf, 4) { math_frsqrt_37ba0(GM_PASS); }
 E(SinCosFIdx__Q24nw4r4mathFPfPff, 4) { math_sincos_fidx_37ca0(GM_PASS); }

@@ -9376,8 +9376,8 @@ static void egg_d7170(GM_CTX) {
     }
 }
 
-/* 0x802D71F0: calls OSReport, OSEnableInterrupts, fn_801ED3A0, fn_802D7170, fn_802345C0,
- * fn_802340A0; virtual calls; a 208-byte frame */
+/* 0x802D71F0: calls OSReport, OSEnableInterrupts, fn_801ED3A0, fn_802D7170, hle_fn_802345C0,
+ * hle_fn_802340A0; virtual calls; a 208-byte frame */
 static void egg_d71f0(GM_CTX) {
     I2_FN(0x802D71F0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -9526,7 +9526,7 @@ static void egg_d71f0(GM_CTX) {
 
 /* ================================================================== EGG::Exception */
 
-/* 0x802D74C0: calls fn_80233EC0, EGG::Heap::free, fn_802357F0, __dl__FPv; a 16-byte frame */
+/* 0x802D74C0: calls hle_fn_80233EC0, EGG::Heap::free, hle_fn_802357F0, __dl__FPv; a 16-byte frame */
 static void egg_d74c0(GM_CTX) {
     I2_FN(0x802D74C0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
