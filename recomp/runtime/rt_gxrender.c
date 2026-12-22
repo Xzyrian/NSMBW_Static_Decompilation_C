@@ -781,7 +781,7 @@ static inline int cmpf(int f, int a, int ref) {
 #define FILTERS_MAX 32
 #define FILTER_MARK 0x4DF17E00u                 /* ... + the filter's number, from 1 */
 static struct { mod_filter f; mod_palette p; } filters[FILTERS_MAX];     /* (p.count 0: f's two colours) */
-static static int nfilters, filter_now;
+static int nfilters, filter_now;
 extern uint32_t g_gx_state_gen;
 uint32_t gx_filter_add(const mod_filter *f) {
     if (!f || nfilters == FILTERS_MAX) return 0;
@@ -794,6 +794,11 @@ uint32_t gx_filter_add_palette(const mod_palette *p) {
     uint32_t c = gx_filter_add(&(mod_filter){ .pixel = p->pixel });
     if (c) filters[nfilters - 1].p = *p;
     return c;
+}
+/* The internal resolution, or the next one at which every filter's pixels are whole: at 1x, pixels of 2.5 would be 2 and 3 wide by turns */
+static int filter_scale(int s) {
+    for (int k = s; k <= 8; k++) { int ok = 1; for (int i = 0; i < nfilters; i++) ok &= filters[i].f.pixel * k % 100 == 0; if (ok) return k; }
+    return s;
 }
 void gx_filter_end(void) { if (filter_now) { filter_now = 0; g_gx_state_gen++; } }
 void gx_render_tev_reg(int reg, uint32_t v) {

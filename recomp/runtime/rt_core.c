@@ -1236,7 +1236,7 @@ int main(int argc, char **argv) {
     if (disc_init()) rt_fatal("cannot open disc files in %s", g_disc);
     setup_low_memory();
     hw_init(); ios_init(); gx_init();
-    mods_load_code();                              /* (the mods' plugins, everything they can use being there) */
+    mods_load_code(); gx_set_render_scale(rt_setting("render_scale", 2));                              /* (the mods' plugins, everything they can use being there) */
     /* the guest's main thread runs on a fiber of its own (rt_state.c: its stack is part of a
        save state); main's stack stays the host fiber, where save states are loaded */
     plat_fiber_main();

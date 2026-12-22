@@ -2011,6 +2011,7 @@ static void gl_overlay_efb(int sx, int sy, int w, int h) {
 /* change the internal resolution while running (options menu) */
 static void gl_set_scale(int s) {
     if (s < 1) s = 1; if (s > 8) s = 8;
+    s = filter_scale(s);
     if (s == gl_scale) return;
     gl_flush();
     gl_scale = s;
@@ -2018,6 +2019,9 @@ static void gl_set_scale(int s) {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, SW, SH, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
     glBindRenderbuffer(GL_RENDERBUFFER, gl_depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, SW, SH);
     glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH);
+    /* (new memory: as at the start, nothing in it) */
+    glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1); glDepthMask(1); glClearColor(0, 0, 0, 0); glClearDepth(1.0);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); glEnable(GL_SCISSOR_TEST);
     while (ngc) gc_remove(0);                          /* EFB copy textures are sized by the scale */
     if (gc_prog) { glUseProgram(gc_prog); gl_bound_prog = gc_prog; glUniform1i(gc_u_h, SH); }
     gls.valid = 0; gl_cur_ok = 0;

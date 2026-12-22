@@ -74,7 +74,8 @@ typedef struct {
 typedef struct mod_call mod_call;
 typedef void (*mod_hook_fn)(void *user, mod_call *call);       /* game */
 
-#define MOD_PIXEL(size) (-(int)((size) * 100 + 0.5))   /* API 7: a filter's pixel size that isn't whole, as MOD_PIXEL(2.5) */
+#define MOD_PIXEL(size) (-(int)((size) * 100 + 0.5))   /* API 7: a filter's pixel size that isn't whole, as MOD_PIXEL(2.5). The internal
+                                                           resolution goes up to one where such pixels are all the same size: 2x, 4x ... for 2.5 */
 typedef struct mod_filter {
     int pixel;                                  /* the size of its pixels, in the game's own (the picture is 640 x 480): 2-16, or MOD_PIXEL */
     uint8_t dark[3], light[3];                  /* red, green, blue: black becomes dark, white light, the rest lies in between */
