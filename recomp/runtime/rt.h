@@ -57,6 +57,7 @@ void gx_init(void);
 /* disc */
 int disc_init(void);
 int disc_read(uint64_t part_offset, uint32_t dst, uint32_t len);   /* data-partition space */
+void disc_host_path(const char *path, char *out, size_t cap);      /* a disc file ("US/...") on the PC: a mod's or the disc's */
 
 /* platform */
 /* save states (rt_state.c). The variables of a file with RT_STATE_FILE (after its #includes)

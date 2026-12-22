@@ -1,0 +1,56 @@
+# Mods
+
+A mod is a folder in the game's `mods/` folder. The game itself only has the loader: it finds the
+mods, puts their files on the disc and loads their code (`runtime/rt_mods.c`). The Mods menu is a
+mod like any other, from the ModLib project; without it, `mods/mods.toml` can be edited by hand.
+
+    game/mods/
+      mods.toml              the order (first = most important) and which are off
+      my-mod/
+        mod.toml             what the mod is
+        files/               the disc's files/ again: Stage/01-01.arc, Layout/..., Sound/...
+        textures/            HD textures, named as Dolphin names them
+        plugin.dll           code
+
+A mod needs at least one of `files/`, `textures/` and `plugin.dll`. A new mod is on, after the
+others. Changes count from the next start of the game.
+
+## mod.toml
+
+Every line is optional.
+
+    id = "my-mod"                    # the folder's name if left out
+    name = "My Mod"
+    version = "1.0"
+    authors = ["Somebody"]
+    description = "What it does."
+    api = 1                          # the mod API the code needs
+    requires = ["other-mod"]         # ids: doesn't run without them
+    conflicts = ["third-mod"]        # ids: doesn't run together with them
+    safe_start = true                # for mod managers, see below
+
+## Files
+
+A file replaces the disc's file of the same path (upper and lower case are the same), whatever its
+size, or is added. Where two mods have the same file, the one that comes first in the order wins.
+The new file list is made at start (`rt_disc.c` overlay), so the game finds everything by its path
+as usual. Left out: `rels/`, because the game's code is in the exe.
+
+The Wii's limits still hold: a file has to fit the memory the game sets aside for it.
+
+## Code
+
+`plugin.dll` exports `nsmbw_mod_init` and uses what the game hands it: `runtime/mod_api.h` says
+what there is. API 1 has a screen in the Options menu, drawing, the game's memory, a call every
+frame, and managing the mods. It can't replace the game's functions yet.
+
+A plugin is a normal program part with everything your account can do on the PC. Only use ones you trust.
+
+## When something goes wrong
+
+- The game crashed while starting with mods (before about 10 seconds): the next start runs only the
+  mods with `safe_start = true`, so the Mods menu can turn the bad one off. If that one crashes too,
+  the start after it runs none.
+- `mods = 0` in `settings.ini` starts without mods.
+- `nsmbw_log.txt` has a `[mods]` line for each mod that is on, and why another isn't.
+- Deterministic runs (recordings, the A/B tests) have no mods, unless `RT_MODS=1` is set.

@@ -1,0 +1,17 @@
+/* rt_mods.h - the mods in game/mods, for the rest of the runtime (rt_mods.c) */
+#pragma once
+#include <stdint.h>
+#include "mod_api.h"
+void mods_init(void);                                     /* at start, before the disc: which mods run */
+/* every file the running mods put on the disc, the most important mod's first */
+typedef void (*mods_file_fn)(const char *disc_path, const char *host_path, uint32_t size, int mod);
+void mods_each_file(mods_file_fn fn);
+int  mods_running(void);
+void mods_overlap(int mod, int first, int files);         /* mod has that many files that `first` has too */
+void mods_each_textures(void (*fn)(const char *dir));     /* the running mods' textures/ folders, the most important first */
+void mods_load_code(void);                                /* the plugins, once the game is set up */
+void mods_field(void);                                    /* game thread, every video field */
+void mods_started(void);                                  /* this start went well (or ended on purpose) */
+int  mods_screens(void);                                  /* the plugins' screens: rows of the Options menu */
+const mod_screen *mods_screen(int i);
+void menu_mod_host(mod_host *h);                          /* rt_menu.c fills in the drawing */
