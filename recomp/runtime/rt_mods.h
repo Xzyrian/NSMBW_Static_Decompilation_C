@@ -2,6 +2,8 @@
 #pragma once
 #include <stdint.h>
 #include "mod_api.h"
+
+uint32_t gx_filter_add(const mod_filter *f);           /* rt_gxrender.c */
 void mods_init(void);                                     /* at start, before the disc: which mods run */
 /* every file the running mods put on the disc, the most important mod's first */
 typedef void (*mods_file_fn)(const char *disc_path, const char *host_path, const uint8_t *data, uint32_t size, int mod);   /* data: a file in a .arc mod (host_path: the .arc), else NULL */

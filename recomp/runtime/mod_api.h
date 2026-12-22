@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 4                       /* 2: hooks, 3: share, 4: for a mod updater */
+#define MOD_API_VERSION 5                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters */
 #define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
 #define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
@@ -73,6 +73,12 @@ typedef struct {
  * from 0. Pointers are Wii addresses: host->memory. */
 typedef struct mod_call mod_call;
 typedef void (*mod_hook_fn)(void *user, mod_call *call);       /* game */
+
+typedef struct mod_filter {
+    int pixel;                                  /* the size of its pixels, in the game's own (the picture is 640 x 480): 2-16 */
+    uint8_t dark[3], light[3];                  /* red, green, blue: black becomes dark, white light, the rest lies in between */
+    uint8_t strength;                           /* how much of that: 0 the model's own colours, 255 only these */
+} mod_filter;
 
 typedef struct mod_host {
     uint32_t api;                               /* the game's MOD_API_VERSION */
@@ -137,6 +143,12 @@ typedef struct mod_host {
     const char *(*mods_dir)(void);                             /* game/mods. A new version goes to <mods_dir>/.new/<folder>, whole, and then an
                                                                   empty file <mods_dir>/.new/<folder>.ready: it takes the mod's place at the next
                                                                   start, before anything is loaded; the version before it stays in .old */
+
+    /* API 5. A filter over some of the game's 3D models: big pixels, other colours. Only from nsmbw_mod_init.
+     * Gives the colour (0xRRGGBBAA) that marks a material for it, 0 if there can be no more. Every material
+     * whose konst colour 0 is that (ResMatTevColor::GXSetTevKColor) is drawn with the filter; for models
+     * that don't use konst colour 0 themselves. OpenGL only */
+    uint32_t    (*add_filter)(mod_self *self, const struct mod_filter *f);
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

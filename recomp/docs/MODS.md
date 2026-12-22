@@ -73,6 +73,8 @@ the arguments, run the original or not, and change the result.
 - Several mods can hook the same function: the first in the order runs first, and its
   `original` runs the next one's.
 - Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 5: `add_filter` draws chosen 3D models with big pixels and other colours. It gives a colour; every
+  material whose konst colour 0 is that gets the filter. OpenGL only, `runtime/rt_gxgl.inc` (flt_draw).
 - API 4: what a mod updater needs. New versions wait in `mods/.new` and take their place at the next
   start, before anything is loaded; the version before stays in `mods/.old`.
 - API 3: `share` and `shared` let mods find each other, such as a menu that lists what others add.

@@ -808,6 +808,7 @@ typedef struct {
     gluni u;
     GLuint tex[12], smp[12];       /* units 0-7: TEV stages, 8-11: indirect maps */
     int blend, eq; GLenum sf, df, sfa, dfa; int bconst, dstconst_en; int cmask; int zen, zfn, zupd; int cull; int sc[4];
+    int filter;                    /* a mod's (filters[] + 1), 0 none */
 } glstate;
 
 static glstate gl_cur, gl_bst;          /* current draw state / state of the pending batch */
@@ -1074,7 +1075,12 @@ static void gl_state_raster(glstate *st) {
     setup_scissor();
     st->sc[0] = scissor_l; st->sc[1] = EFB_H - 1 - scissor_b; st->sc[2] = scissor_r - scissor_l + 1; st->sc[3] = scissor_b - scissor_t + 1;
     if (st->sc[2] < 0) st->sc[2] = 0; if (st->sc[3] < 0) st->sc[3] = 0;
+    st->filter = st->zen ? filter_now : 0;                      /* (it goes by depth what is covered) */
 }
+/* EFB coordinates in the framebuffer drawn into: the EFB's own, or a filter's (FLT_SAMPLES to one of its pixels) */
+#define FLT_SAMPLES 4
+static int flt_px;                                              /* the filter's pixel size while its models are drawn, else 0 */
+static int fbx(int v) { return flt_px ? v * FLT_SAMPLES / flt_px : v * gl_scale; }
 
 static void gl_apply_raster(const glstate *st) {
     if (!gls.valid || st->blend != gls.blend) { if (st->blend) glEnable(GL_BLEND); else glDisable(GL_BLEND); gls.blend = st->blend; }
@@ -1092,7 +1098,7 @@ static void gl_apply_raster(const glstate *st) {
         else { glEnable(GL_CULL_FACE); glCullFace(st->cull == 1 ? GL_BACK : st->cull == 2 ? GL_FRONT : GL_FRONT_AND_BACK); }
         gls.cull = st->cull;
     }
-    if (!gls.valid || memcmp(st->sc, gls.sc, sizeof st->sc)) { glScissor(st->sc[0] * gl_scale, st->sc[1] * gl_scale, st->sc[2] * gl_scale, st->sc[3] * gl_scale); memcpy(gls.sc, st->sc, sizeof st->sc); }
+    if (!gls.valid || memcmp(st->sc, gls.sc, sizeof st->sc)) { glScissor(fbx(st->sc[0]), fbx(st->sc[1]), fbx(st->sc[2]), fbx(st->sc[3])); memcpy(gls.sc, st->sc, sizeof st->sc); }
     gls.valid = 1;
 }
 
@@ -1311,6 +1317,78 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
     enabled_tex = ntex;
     glDrawElements(GL_TRIANGLES, (GLsizei)q->icount, GL_UNSIGNED_INT, (const void *)(uintptr_t)(ibase + q->ioff * 4));
 }
+/* ---- mods' filters: the models are drawn into a picture of their own, FLT_SAMPLES x FLT_SAMPLES samples
+ * to one of the filter's pixels; then those go into the EFB, each with the average colour and the nearest
+ * depth of its samples if the model covers half of it. So what is in front of the model stays in front */
+static GLuint flt_fbo, flt_color, flt_depth, flt_prog; static GLint flt_u_px, flt_u_dark, flt_u_light; static int flt_state;
+#define FLT_W (EFB_W * FLT_SAMPLES)
+#define FLT_H (EFB_H * FLT_SAMPLES)
+static int flt_init(void) {
+    static const char *vs = "#version 330 core\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }\n";
+    static const char *fs = "#version 330 core\nuniform sampler2D uC, uZ; uniform ivec4 uPx, uDark, uLight; out vec4 o;\n"
+        "void main() {\n"
+        "  ivec2 b = ivec2(gl_FragCoord.xy) / uPx.x * 4; vec4 s = vec4(0.0); float z = 1.0; int n = 0;\n"
+        "  for (int i = 0; i < 16; i++) { ivec2 p = b + ivec2(i & 3, i >> 2); float d = texelFetch(uZ, p, 0).r; if (d < 1.0) { s += texelFetch(uC, p, 0); z = min(z, d); n++; } }\n"
+        "  if (n < 8) discard;\n"
+        "  s /= float(n);\n"
+        "  vec3 c = mix(vec3(uDark.rgb), vec3(uLight.rgb), dot(s.rgb, vec3(0.299, 0.587, 0.114))) / 255.0;\n"
+        "  o = vec4(mix(s.rgb, c, float(uDark.a) / 255.0), s.a); gl_FragDepth = z;\n}\n";
+    GLuint v = gl_compile(GL_VERTEX_SHADER, vs), f = gl_compile(GL_FRAGMENT_SHADER, fs); GLint ok = 0;
+    if (!v || !f) return 0;
+    flt_prog = glCreateProgram(); glAttachShader(flt_prog, v); glAttachShader(flt_prog, f); glLinkProgram(flt_prog);
+    glGetProgramiv(flt_prog, GL_LINK_STATUS, &ok); if (!ok) return 0;
+    glUseProgram(flt_prog); gl_bound_prog = flt_prog;
+    glUniform1i(glGetUniformLocation(flt_prog, "uC"), 13); glUniform1i(glGetUniformLocation(flt_prog, "uZ"), 12);
+    flt_u_px = glGetUniformLocation(flt_prog, "uPx"); flt_u_dark = glGetUniformLocation(flt_prog, "uDark"); flt_u_light = glGetUniformLocation(flt_prog, "uLight");
+    glGenTextures(1, &flt_color); glGenTextures(1, &flt_depth);
+    for (int i = 0; i < 2; i++) {
+        gl_unit(12 + i); glBindTexture(GL_TEXTURE_2D, i ? flt_color : flt_depth); bound_tex[12 + i] = i ? flt_color : flt_depth;
+        if (i) glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, FLT_W / 2, FLT_H / 2, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+        else glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, FLT_W / 2, FLT_H / 2, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    }
+    glGenFramebuffers(1, &flt_fbo); glBindFramebuffer(GL_FRAMEBUFFER, flt_fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, flt_color, 0);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, flt_depth, 0);
+    ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); gls.valid = 0;
+    return ok;
+}
+/* the queued batches i .. n-1 (one filter), their vertices at v and indices at x in the ring buffers */
+static void flt_draw(int i, int n, size_t v, size_t x) {
+    const mod_filter *f = &filters[qb[i].st.filter - 1]; int cmask = qb[i].st.cmask;
+    int px = f->pixel;                                          /* (2 or more: the picture has room for that) */
+    /* where they are on the screen, in EFB pixels: only that much is cleared and looked at */
+    float x0 = EFB_W, y0 = EFB_H, x1 = 0, y1 = 0;
+    for (int k = i; k < n; k++) {
+        size_t stride = 24 + 12 * (size_t)qb[k].st.ntex;
+        for (size_t j = 0; j < qb[k].icount; j++) {
+            float p[4]; memcpy(p, bvbuf + qb[k].voff + bibuf[qb[k].ioff + j] * stride, sizeof p);
+            if (p[3] <= 0) { x0 = y0 = 0; x1 = EFB_W; y1 = EFB_H; continue; }
+            float a = (p[0] / p[3] + 1) * (EFB_W / 2.0f), b = (p[1] / p[3] + 1) * (EFB_H / 2.0f);
+            if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b;
+        }
+    }
+    if (!(x1 > 0 && y1 > 0 && x0 < EFB_W && y0 < EFB_H)) return;
+    int l = x0 <= 0 ? 0 : (int)x0 / px * px, t = y0 <= 0 ? 0 : (int)y0 / px * px;
+    int r = x1 >= EFB_W ? EFB_W : ((int)x1 / px + 1) * px, b = y1 >= EFB_H ? EFB_H : ((int)y1 / px + 1) * px;
+    glBindFramebuffer(GL_FRAMEBUFFER, flt_fbo); flt_px = px; gls.valid = 0;
+    glViewport(0, 0, fbx(EFB_W), fbx(EFB_H)); glScissor(fbx(l), fbx(t), fbx(r - l) + FLT_SAMPLES, fbx(b - t) + FLT_SAMPLES);
+    glColorMask(1, 1, 1, 1); glDepthMask(1); glClearColor(0, 0, 0, 0); glClearDepth(1.0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    for (int k = i; k < n; k++) gl_submit(&qb[k], v, x);
+    flt_px = 0; gls.valid = 0;
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH); glScissor(l * gl_scale, t * gl_scale, (r - l) * gl_scale, (b - t) * gl_scale);
+    glDisable(GL_BLEND); glDisable(GL_CULL_FACE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(1);
+    glColorMask(cmask & 1, cmask & 1, cmask & 1, (cmask >> 1) & 1);
+    glUseProgram(flt_prog); gl_bound_prog = flt_prog;
+    if (bound_tex[12] != flt_depth) { gl_unit(12); glBindTexture(GL_TEXTURE_2D, flt_depth); bound_tex[12] = flt_depth; }
+    if (bound_tex[13] != flt_color) { gl_unit(13); glBindTexture(GL_TEXTURE_2D, flt_color); bound_tex[13] = flt_color; }
+    GLint p[4] = {px * gl_scale}, dark[4] = {f->dark[0], f->dark[1], f->dark[2], f->strength}, light[4] = {f->light[0], f->light[1], f->light[2]};
+    glUniform4iv(flt_u_px, 1, p); glUniform4iv(flt_u_dark, 1, dark); glUniform4iv(flt_u_light, 1, light);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
+
 uint64_t g_perf_sync_ns;                           /* sync time (counted as draws; enclosing timers leave it out) */
 uint32_t g_perf_syncs;
 /* The vertices and the indices go through a ring buffer each. A part of one is written again only
@@ -1360,7 +1438,13 @@ static void gl_flush(void) {
     if (g_perf_on) gpu_frame_begin();
     extern uint64_t g_perf_xform_ns; g_perf_xform_ns += t1 - t0;
     size_t ilen = bilen * 4, voff = ring_write(&vring, bvbuf, bvlen), ioff = ring_write(&iring, bibuf, ilen);   /* one upload of each */
-    for (int i = 0; i < nqb; i++) gl_submit(&qb[i], voff, ioff);
+    for (int i = 0; i < nqb; i++) {
+        int fl = qb[i].st.filter, n = i + 1;
+        if (fl && !flt_state) { flt_state = flt_init() ? 1 : -1; if (flt_state < 0) rt_log("gl", "mods' filters don't work with this driver"); }
+        if (!fl || flt_state < 0) { gl_submit(&qb[i], voff, ioff); continue; }
+        while (n < nqb && qb[n].st.filter == fl) n++;
+        flt_draw(i, n, voff, ioff); i = n - 1;
+    }
     ring_drawn(&vring, bvlen); ring_drawn(&iring, ilen);
     g_perf_batches += (uint32_t)nqb; g_perf_syncs++;
     nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; arena_reset();
