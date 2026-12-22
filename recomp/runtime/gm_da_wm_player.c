@@ -6971,7 +6971,7 @@ static void wp_routeDist(GM_CTX) {
                 }
                 if (CMPS(R(0), 0) == 0) {
                     R(3) = sp + 92;
-                    BL(0x8090901Cu, PSVECMag_801C14C0);
+                    BL(0x8090901Cu, hle_PSVECMag);
                     FU(31) = FU(1);
                     LFS(3, sp + 92);
                     LFS(2, sp + 80);
@@ -6985,7 +6985,7 @@ static void wp_routeDist(GM_CTX) {
                     FS(1, F(3) * F(1));
                     FS(0, F(2) + F(0));
                     FS(30, F(1) + F(0));
-                    BL(0x80909054u, PSVECMag_801C14C0);
+                    BL(0x80909054u, hle_PSVECMag);
                     FS(0, F(30) / F(31));
                     FS(1, F(0) / F(1));
                     return;
@@ -7024,7 +7024,7 @@ static void wp_enemyNear(GM_CTX) {
         STFS(sp + 8, 2);
         STFS(sp + 16, 1);
         STFS(sp + 12, 0);
-        BL(0x80909100u, fn_801C1650);
+        BL(0x80909100u, hle_fn_801C1650);
         BL(0x80909104u, sqrt__Q23EGG7Math_f_Ff_802BE470);
         R(12) = gm_u32(R(31) + 96);
         FU(31) = FU(1);
@@ -8957,7 +8957,7 @@ static void cs_execute(GM_CTX) {
         STFS(sp + 80, 1);
         STFS(sp + 84, 6);
         STFS(sp + 88, 5);
-        BL(0x8090AC64u, PSVECMag_801C14C0);
+        BL(0x8090AC64u, hle_PSVECMag);
         LFS(0, R(31) + 392);
         cr_fcmp(ctx, 0, F(1), F(0));
         R(0) = ctx->cr;
@@ -9553,7 +9553,7 @@ static void cs_execute(GM_CTX) {
         R(4) = gm_u32(R(3) + 668);
         R(3) = R(4) + 12;
         R(4) = R(4) + 48;
-        BL(0x8090B470u, fn_801C1650);
+        BL(0x8090B470u, hle_fn_801C1650);
         BL(0x8090B474u, sqrt__Q23EGG7Math_f_Ff_802BE470);
         LFS(0, R(31) + 236);
         cr_fcmp(ctx, 0, F(1), F(0));

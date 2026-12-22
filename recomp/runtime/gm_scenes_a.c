@@ -1654,7 +1654,7 @@ static void gs_GameSetupDrawFuncv(GM_CTX) {
     I2_FN(0x809179A0u);
     BL(0x809179B4u, hle_SetupLYTDrawing__Fv);
     BL(0x809179B8u, hle_fn_800067B0);
-    BL(0x809179BCu, GXDrawDone_801C4EA0);
+    BL(0x809179BCu, hle_GXDrawDone);
     BL(0x809179C0u, hle_RemoveAllFromScnRoot__Fv);
     BL(0x809179C4u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -3947,7 +3947,7 @@ static void mp_drawScene(GM_CTX) {
     I2_FN(0x8091A330u);
     BL(0x8091A340u, hle_SetupLYTDrawing__Fv);
     BL(0x8091A344u, hle_fn_800067B0);
-    BL(0x8091A348u, GXDrawDone_801C4EA0);
+    BL(0x8091A348u, hle_GXDrawDone);
     BL(0x8091A34Cu, hle_RemoveAllFromScnRoot__Fv);
     BL(0x8091A350u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -5276,7 +5276,7 @@ static void rs_drawScene(GM_CTX) {
     I2_FN(0x8091BA90u);
     BL(0x8091BAA0u, hle_SetupLYTDrawing__Fv);
     BL(0x8091BAA4u, hle_fn_800067B0);
-    BL(0x8091BAA8u, GXDrawDone_801C4EA0);
+    BL(0x8091BAA8u, hle_GXDrawDone);
     BL(0x8091BAACu, hle_RemoveAllFromScnRoot__Fv);
     BL(0x8091BAB0u, hle_Reset3DState__Fv);
     R(3) = 1;
@@ -6211,7 +6211,7 @@ static void w9_drawScene(GM_CTX) {
     I2_FN(0x8091CBB0u);
     BL(0x8091CBC4u, hle_SetupLYTDrawing__Fv);
     BL(0x8091CBC8u, hle_fn_800067B0);
-    BL(0x8091CBCCu, GXDrawDone_801C4EA0);
+    BL(0x8091CBCCu, hle_GXDrawDone);
     BL(0x8091CBD0u, hle_RemoveAllFromScnRoot__Fv);
     BL(0x8091CBD4u, hle_Reset3DState__Fv);
     R(3) = 1;

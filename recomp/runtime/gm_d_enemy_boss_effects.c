@@ -1405,7 +1405,7 @@ static void ea_piece_mdl(GM_CTX, gptr sp, const uint32_t *ra, gptr mtx, gptr pos
     for (int k = 0; k < 3; k++) { R(0) = (uint32_t)(int32_t)gm_s16(ang[k]); gm_set_u16(sp + 20 + 2 * k, (uint16_t)R(0)); }
     BL(ra[0], hle_fn_80064AF0);
     LFS(3, sp + 36); LFS(2, sp + 32); LFS(1, sp + 28);
-    R(3) = mtx; BL(ra[1], PSMTXTrans_801C0BD0);
+    R(3) = mtx; BL(ra[1], hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22); gm_set_u16(sp + 16, (uint16_t)R(0));
     R(3) = mtx; R(4) = sp + 16; BL(ra[2], hle_applyRotationY__4mMtxFPs);
     R(0) = gm_u16(sp + 20); gm_set_u16(sp + 12, (uint16_t)R(0));
@@ -3374,8 +3374,8 @@ static void fx_drawGroup(GM_CTX) {
         R(6) = 0;
         R(0) = gm_u32(sp + 12);
         R(5) = R(0) & 0xFFFFu; BL(0x80093ED0u, hle_fn_801693F0);
-        BL(0x80093ED4u, GXPixModeSync_801C4F70);
-        BL(0x80093ED8u, GXInvalidateTexAll_801C76C0);
+        BL(0x80093ED4u, hle_GXPixModeSync);
+        BL(0x80093ED8u, hle_GXInvalidateTexAll);
         R(4) = R(29); R(3) = FX_COPY_VTX; BL(0x80093EE4u, hle_fn_80094660);
     }
     R(3) = R(29); R(4) = R(30); R(5) = R(31); BL(0x80093EF4u, hle_fn_8016C850);
@@ -3401,8 +3401,8 @@ static void fx_copy_screen(GM_CTX, gptr tmp, uint32_t ra_ratio, uint32_t ra_copy
     R(3) = FX_COPY_TEX; R(4) = 0; R(6) = 0;
     st64(base, tmp, FU(0));
     R(0) = gm_u32(tmp + 4); R(5) = R(0) & 0xFFFFu; BL(ra_copy, hle_fn_801693F0);
-    BL(ra_sync, GXPixModeSync_801C4F70);
-    BL(ra_inval, GXInvalidateTexAll_801C76C0);
+    BL(ra_sync, hle_GXPixModeSync);
+    BL(ra_inval, hle_GXInvalidateTexAll);
 }
 /* the drawing state's defaults (nw4r::ef::DrawInfo by use, at info: two matrices before it) */
 static void fx_draw_info(GM_CTX, gptr info) {
@@ -3417,25 +3417,25 @@ static void fx_draw_info(GM_CTX, gptr info) {
 static void fx_render_2d(GM_CTX, gptr sp) {
     static const uint8_t regs[CTX_MTX_WORDS] = { 29, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 0 };
     const gptr mtx = sp + 136, screen = sp + 184, ortho = sp + 88, proj = sp + 24;
-    R(3) = mtx; BL(0x8009412Cu, PSMTXIdentity_801C04D0);
+    R(3) = mtx; BL(0x8009412Cu, hle_PSMTXIdentity);
     LFS(1, FX_F_0);
     STFS(sp + 12, 1); STFS(sp + 16, 1); STFS(sp + 20, 1);
-    R(3) = mtx; R(4) = R(3); FMR(2, 1); FMR(3, 1); BL(0x80094150u, PSMTXTransApply_801C0C10);
+    R(3) = mtx; R(4) = R(3); FMR(2, 1); FMR(3, 1); BL(0x80094150u, hle_PSMTXTransApply);
     eb_copy_words(GM_PASS, sp + 320, mtx, regs, CTX_MTX_WORDS);
     BL(0x800941B4u, hle_GetAspectRatio__8dGameComFv);
     R(0) = R(3) & 0xFFu;
     LFS(31, CMPS(R(0), 0) == 0 ? FX_F_320 : FX_F_416); LFS(30, FX_F_228);                                      /* half the screen */
     LFS(5, FX_F_0_5); LFS(6, FX_F_M0_5);
     FMR(1, 30); FMR(4, 31); FMR(7, 5); FMR(8, 5); FNEG(2, 30); FNEG(3, 31);
-    R(3) = ortho; BL(0x800941F8u, fn_801C10D0);
+    R(3) = ortho; BL(0x800941F8u, hle_fn_801C10D0);
     eb_copy_words(GM_PASS, sp + 368, ortho, regs, CTX_MTX_WORDS);
     BL(0x8009425Cu, hle_GetAspectRatio__8dGameComFv);
     R(0) = R(3) & 0xFFu;
     if (CMPS(R(0), 0) == 0) {
-        R(3) = proj; BL(0x8009426Cu, PSMTXIdentity_801C04D0);
+        R(3) = proj; BL(0x8009426Cu, hle_PSMTXIdentity);
         LFS(5, FX_F_1000); LFS(6, FX_F_M1000);
         FMR(1, 30); FMR(4, 31); FNEG(2, 30); FNEG(3, 31);
-        R(3) = proj; BL(0x8009428Cu, C_MTXOrtho_801C1350);
+        R(3) = proj; BL(0x8009428Cu, hle_C_MTXOrtho);
         R(3) = proj; R(4) = 1; BL(0x80094298u, hle_GXSetProjection);
         return;
     }
@@ -3472,8 +3472,8 @@ static void fx_RenderEffects(GM_CTX) {
     if (CMPS(R(3), 0) == 0) return;
     R(0) = gm_u8(FX_FIRST_CALC);
     if (CMPS(R(0), 0) == 0) return;
-    R(3) = sp + 320; BL(0x80093F64u, PSMTXIdentity_801C04D0);
-    R(3) = sp + 368; BL(0x80093F6Cu, PSMTXIdentity_801C04D0);
+    R(3) = sp + 320; BL(0x80093F64u, hle_PSMTXIdentity);
+    R(3) = sp + 368; BL(0x80093F6Cu, hle_PSMTXIdentity);
     fx_draw_info(GM_PASS, sp + 416);
     BL(0x80093FD8u, hle_fn_80164B30);
     CMPU(R(31), FX_GROUPS - 1);
@@ -3637,7 +3637,7 @@ static void fx_screenTexMtx(GM_CTX) {
         FNEG(2, 4);
         FNEG(3, 3);
         FS(4, F(5) * F(0));
-        BL(0x80094858u, fn_801C10D0);
+        BL(0x80094858u, hle_fn_801C10D0);
         fx_copy_mtx(GM_PASS, R(31) + 48, sp + 24);
     } else {
         LFS(30, FX_F_0_5);
@@ -3690,7 +3690,7 @@ static void fx_screenTexMtx(GM_CTX) {
         FMR(6, 31);
         FMR(7, 30);
         FMR(8, 29);
-        BL(0x80094780u, fn_801C10D0);
+        BL(0x80094780u, hle_fn_801C10D0);
         fx_copy_mtx(GM_PASS, R(31) + 48, sp + 72);
     }
 }
@@ -4225,7 +4225,7 @@ static void jr_calcMdl(GM_CTX) {
     LFS(1, R(3) + JR_POS);
     LFS(2, R(3) + JR_POS_Y);
     LFS(3, R(3) + JR_POS_Z);
-    R(3) = R(3) + JR_MATRIX; BL(0x8009B5C8u, PSMTXTrans_801C0BD0);
+    R(3) = R(3) + JR_MATRIX; BL(0x8009B5C8u, hle_PSMTXTrans);
     R(0) = gm_u16(R(31) + JR_ANGLE_Y);
     R(3) = R(31) + JR_MATRIX;
     gm_set_u16(sp + 16, (uint16_t)R(0));
@@ -4234,7 +4234,7 @@ static void jr_calcMdl(GM_CTX) {
     R(3) = sp + 96;
     LFS(2, F_16_JR);
     FMR(3, 1);
-    BL(0x8009B5F0u, PSMTXTrans_801C0BD0);
+    BL(0x8009B5F0u, hle_PSMTXTrans);
     R(3) = R(31) + JR_MATRIX; R(4) = sp + 96; R(5) = R(3); BL(0x8009B600u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + JR_ANGLE_X);
     R(3) = R(31) + JR_MATRIX;
@@ -4244,7 +4244,7 @@ static void jr_calcMdl(GM_CTX) {
     R(3) = sp + 48;
     LFS(2, F_M16);
     FMR(3, 1);
-    BL(0x8009B628u, PSMTXTrans_801C0BD0);
+    BL(0x8009B628u, hle_PSMTXTrans);
     R(3) = R(31) + JR_MATRIX; R(4) = sp + 48; R(5) = R(3); BL(0x8009B638u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + JR_ANGLE_Z);
     R(3) = R(31) + JR_MATRIX;
@@ -4264,7 +4264,7 @@ static void jr_calcMdl(GM_CTX) {
         STFS(sp + 36, 2);
         STFS(sp + 40, 3);
         FILLF(sp + 20, 0, 3);
-        BL(0x8009B6B0u, PSMTXTrans_801C0BD0);
+        BL(0x8009B6B0u, hle_PSMTXTrans);
         R(3) = R(31) + JR_AURA_MDL; R(4) = sp + 144; BL(0x8009B6BCu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
         R(3) = R(31) + JR_AURA_MDL; R(4) = sp + 20; BL(0x8009B6C8u, hle_setScale__Q23m3d5mdl_cFP7Point3d);
     }
@@ -6224,7 +6224,7 @@ static void cl_calcMdl(GM_CTX) {
     LFS(1, R(3) + CL_POS);
     LFS(2, R(3) + CL_POS_Y);
     LFS(3, R(3) + CL_POS_Z);
-    R(3) = R(3) + CL_MATRIX; BL(0x800A3738u, PSMTXTrans_801C0BD0);
+    R(3) = R(3) + CL_MATRIX; BL(0x800A3738u, hle_PSMTXTrans);
     R(0) = gm_u16(R(31) + CL_ANGLE_X);
     R(3) = R(31) + CL_MATRIX;
     gm_set_u16(sp + 16, (uint16_t)R(0));
@@ -6233,7 +6233,7 @@ static void cl_calcMdl(GM_CTX) {
     R(3) = sp + 72;
     LFS(2, R(31) + CL_PIVOT_Y);
     FMR(3, 1);
-    BL(0x800A3760u, PSMTXTrans_801C0BD0);
+    BL(0x800A3760u, hle_PSMTXTrans);
     R(3) = R(31) + CL_MATRIX; R(4) = sp + 72; R(5) = R(3); BL(0x800A3770u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Z);
     R(3) = R(31) + CL_MATRIX;
@@ -6244,7 +6244,7 @@ static void cl_calcMdl(GM_CTX) {
     LFS(1, F_0_CL);
     FNEG(2, 0);
     FMR(3, 1);
-    BL(0x800A379Cu, PSMTXTrans_801C0BD0);
+    BL(0x800A379Cu, hle_PSMTXTrans);
     R(3) = R(31) + CL_MATRIX; R(4) = sp + 24; R(5) = R(3); BL(0x800A37ACu, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Y);
     R(3) = R(31) + CL_MATRIX;
@@ -6721,7 +6721,7 @@ static void cl_getSeatMtx(GM_CTX) {
     LFS(2, R(31) + CL_POS_Y);
     STFS(sp + 28, 0);
     LFS(3, R(31) + CL_POS_Z);
-    BL(0x800A4304u, PSMTXTrans_801C0BD0);
+    BL(0x800A4304u, hle_PSMTXTrans);
     R(0) = gm_u16(R(31) + CL_ANGLE_X);
     R(3) = R(30);
     gm_set_u16(sp + 16, (uint16_t)R(0));
@@ -6730,7 +6730,7 @@ static void cl_getSeatMtx(GM_CTX) {
     R(3) = sp + 128;
     LFS(2, R(31) + CL_PIVOT_Y);
     FMR(3, 1);
-    BL(0x800A432Cu, PSMTXTrans_801C0BD0);
+    BL(0x800A432Cu, hle_PSMTXTrans);
     R(3) = R(30); R(5) = R(30); R(4) = sp + 128; BL(0x800A433Cu, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Z);
     R(3) = R(30);
@@ -6741,7 +6741,7 @@ static void cl_getSeatMtx(GM_CTX) {
     LFS(1, F_0_CL);
     FNEG(2, 0);
     FMR(3, 1);
-    BL(0x800A4368u, PSMTXTrans_801C0BD0);
+    BL(0x800A4368u, hle_PSMTXTrans);
     R(3) = R(30); R(5) = R(30); R(4) = sp + 80; BL(0x800A4378u, hle_PSMTXConcat);
     R(0) = gm_u16(R(31) + CL_ANGLE_Y);
     R(3) = R(30);
@@ -6751,7 +6751,7 @@ static void cl_getSeatMtx(GM_CTX) {
     R(3) = sp + 32;
     LFS(2, sp + 24);
     LFS(3, sp + 28);
-    BL(0x800A43A0u, PSMTXTrans_801C0BD0);
+    BL(0x800A43A0u, hle_PSMTXTrans);
     R(3) = R(30); R(5) = R(30); R(4) = sp + 32; BL(0x800A43B0u, hle_PSMTXConcat);
 }
 

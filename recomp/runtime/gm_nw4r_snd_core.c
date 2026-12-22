@@ -11208,7 +11208,7 @@ static void nsnd_741e0(GM_CTX) {
     { double a_ = frsp(F(2) - F(1)), b_ = frsp(ctx->ps1[2] - ctx->ps1[1]); F(0) = a_; ctx->ps1[0] = b_; }
     R(3) = R(8);
     { uint32_t ea_ = (R(8) + 8); psq_st(ctx, base, 0, ea_, 1, 0); }
-    BL(0x80274234u, PSVECMag_801C14C0);
+    BL(0x80274234u, hle_PSVECMag);
     R(3) = gm_u8(R(28) + 29);
     R(0) = 0x43300000u;
     gm_set_u32(R(1) + 24, R(0));
@@ -11278,9 +11278,9 @@ static void nsnd_74320(GM_CTX) {
     NV_R(31, R(8));
     R(3) = R(28);
     R(5) = R(1) + 8;
-    BL(0x80274390u, PSMTXMultVec_801C1160);
+    BL(0x80274390u, hle_PSMTXMultVec);
     R(3) = R(1) + 8;
-    BL(0x80274398u, PSVECMag_801C14C0);
+    BL(0x80274398u, hle_PSVECMag);
     ctx->f[25].u = ctx->f[1].u;
     LFS(27, R(27) + 32);
     LFS(26, R(28) + 72);
@@ -11342,7 +11342,7 @@ static void nsnd_74480(GM_CTX) {
         { uint32_t ea_ = (R(4) + 56); psq_l(ctx, base, 0, ea_, 1, 0); }
         { double a_ = frsp(F(1) - F(0)), b_ = frsp(ctx->ps1[1] - ctx->ps1[0]); F(0) = a_; ctx->ps1[0] = b_; }
         { uint32_t ea_ = (R(31) + 8); psq_st(ctx, base, 0, ea_, 1, 0); }
-        BL(0x80274508u, PSVECMag_801C14C0);
+        BL(0x80274508u, hle_PSVECMag);
         LFS(0, F_0_EA40);
         cr_fcmp(ctx, 0, F(1), F(0));
         if (CR_BIT(ctx, 1)) {
@@ -11368,10 +11368,10 @@ static void nsnd_74480(GM_CTX) {
         FS(30, F(1) * F(0));
         if (!CR_BIT(ctx, 1)) {
             R(3) = R(29) + 12;
-            BL(0x802745B0u, PSVECMag_801C14C0);
+            BL(0x802745B0u, hle_PSVECMag);
             ctx->f[29].u = ctx->f[1].u ^ 0x8000000000000000ull;
             R(3) = R(28) + 60;
-            BL(0x802745BCu, PSVECMag_801C14C0);
+            BL(0x802745BCu, hle_PSVECMag);
         } else {
             R(3) = R(1) + 8;
             { uint32_t ea_ = (R(29) + 16); psq_l(ctx, base, 1, ea_, 0, 0); }
@@ -11427,7 +11427,7 @@ static void nsnd_74630(GM_CTX) {
     { uint32_t ea_ = (R(3) + 0); psq_st(ctx, base, 0, ea_, 0, 0); }
     { double a_ = frsp(F(2) - F(1)), b_ = frsp(ctx->ps1[2] - ctx->ps1[1]); F(0) = a_; ctx->ps1[0] = b_; }
     { uint32_t ea_ = (R(3) + 8); psq_st(ctx, base, 0, ea_, 1, 0); }
-    BL(0x80274674u, PSVECMag_801C14C0);
+    BL(0x80274674u, hle_PSVECMag);
     LFS(0, R(30) + 76);
     LFS(3, F_0_EA40);
     cr_fcmp(ctx, 0, F(1), F(0));
@@ -11738,7 +11738,7 @@ static void nsnd_74b90(GM_CTX) {
         STFS(R(1) + 8, 1);
         STFS(R(1) + 12, 0);
         STFS(R(1) + 16, 2);
-        BL(0x80274C04u, PSVECMag_801C14C0);
+        BL(0x80274C04u, hle_PSVECMag);
         cr_fcmp(ctx, 0, F(1), F(31));
         if (CR_BIT(ctx, 1)) {
             FS(2, F(31) / F(1));
@@ -11750,7 +11750,7 @@ static void nsnd_74b90(GM_CTX) {
             STFS(R(1) + 16, 0);
         }
         R(3) = R(1) + 8;
-        BL(0x80274C30u, PSVECMag_801C14C0);
+        BL(0x80274C30u, hle_PSVECMag);
         LFS(2, R(29) + 0);
         LFS(0, R(29) + 8);
         FS(3, F(2) * F(1));
@@ -11773,7 +11773,7 @@ static void nsnd_74b90(GM_CTX) {
     F(0) = frsp(F(1));
     R(3) = R(1) + 20;
     STFS(R(30) + 0, 0);
-    BL(0x80274C78u, PSVECMag_801C14C0);
+    BL(0x80274C78u, hle_PSVECMag);
     FS(0, F(1) / F(31));
     STFS(R(31) + 0, 0);
 }

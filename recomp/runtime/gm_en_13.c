@@ -2205,7 +2205,7 @@ static void mm_fB1B0(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A6B218u, PSMTXTrans_801C0BD0);
+    BL(0x80A6B218u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -2785,7 +2785,7 @@ static void mm_fBC50(GM_CTX) {
     R(3) = sp + 8;
     LFS(3, MM_RO_32AC);
     FU(2) = FU(1);
-    BL(0x80A6BC98u, PSMTXTrans_801C0BD0);
+    BL(0x80A6BC98u, hle_PSMTXTrans);
     R(3) = sp + 56;
     R(4) = sp + 8;
     R(5) = R(3);
@@ -5249,7 +5249,7 @@ static void ms_draw(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 40);
     LFS(1, sp + 36);
-    BL(0x80A6E804u, PSMTXTrans_801C0BD0);
+    BL(0x80A6E804u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 18);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 12, R(0));
@@ -5259,7 +5259,7 @@ static void ms_draw(GM_CTX) {
     R(3) = sp + 96;
     LFS(2, MS_RO_33D4);
     FU(3) = FU(1);
-    BL(0x80A6E82Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A6E82Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 96;
     R(5) = R(3);
@@ -5273,7 +5273,7 @@ static void ms_draw(GM_CTX) {
     R(3) = sp + 48;
     LFS(2, MS_RO_33E0);
     FU(3) = FU(1);
-    BL(0x80A6E864u, PSMTXTrans_801C0BD0);
+    BL(0x80A6E864u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 48;
     R(5) = R(3);
@@ -9246,7 +9246,7 @@ static void nk_vf310(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 44);
     LFS(3, sp + 48);
-    BL(0x80A7318Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A7318Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);

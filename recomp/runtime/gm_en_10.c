@@ -1421,7 +1421,7 @@ static void jd_f8F10(GM_CTX) {
             R(3) = sp + 128;
             LFS(2, sp + 44);
             LFS(3, sp + 48);
-            BL(0x80A38FB4u, PSMTXTrans_801C0BD0);
+            BL(0x80A38FB4u, hle_PSMTXTrans);
             R(3) = R(31);
             BL(0x80A38FBCu, hle_fn_80056E30);
             R(4) = R(3);
@@ -1454,7 +1454,7 @@ static void jd_f8F10(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 68);
     LFS(1, sp + 64);
-    BL(0x80A39030u, PSMTXTrans_801C0BD0);
+    BL(0x80A39030u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -3329,7 +3329,7 @@ static void jp_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x80A3B1B8u, PSMTXTrans_801C0BD0);
+    BL(0x80A3B1B8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -5592,7 +5592,7 @@ static void kth_draw(GM_CTX) {
                 R(3) = R(26) + 124;
                 LFS(2, sp + 44);
                 LFS(1, sp + 40);
-                BL(0x80A3D9BCu, PSMTXTrans_801C0BD0);
+                BL(0x80A3D9BCu, hle_PSMTXTrans);
                 R(0) = gm_u16(sp + 34);
                 R(3) = R(26) + 124;
                 gm_set_u16(sp + 28, R(0));
@@ -5602,7 +5602,7 @@ static void kth_draw(GM_CTX) {
                 R(3) = sp + 104;
                 LFS(2, KTH_RO_1CDC);
                 FU(3) = FU(1);
-                BL(0x80A3D9E4u, PSMTXTrans_801C0BD0);
+                BL(0x80A3D9E4u, hle_PSMTXTrans);
                 R(3) = R(26) + 124;
                 R(4) = sp + 104;
                 R(5) = R(3);
@@ -5616,7 +5616,7 @@ static void kth_draw(GM_CTX) {
                 R(3) = sp + 56;
                 LFS(2, KTH_RO_1CD4);
                 FU(3) = FU(1);
-                BL(0x80A3DA1Cu, PSMTXTrans_801C0BD0);
+                BL(0x80A3DA1Cu, hle_PSMTXTrans);
                 R(3) = R(26) + 124;
                 R(4) = sp + 56;
                 R(5) = R(3);
@@ -5686,7 +5686,7 @@ static void kth_draw(GM_CTX) {
             R(3) = R(26) + 124;
             LFS(2, sp + 44);
             LFS(1, sp + 40);
-            BL(0x80A3DB28u, PSMTXTrans_801C0BD0);
+            BL(0x80A3DB28u, hle_PSMTXTrans);
             R(0) = gm_u16(sp + 36);
             R(3) = R(26) + 124;
             gm_set_u16(sp + 16, R(0));
@@ -6897,7 +6897,7 @@ static void knb_fEDB0(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x80A3EE1Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A3EE1Cu, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 34);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 28, R(0));
@@ -6908,7 +6908,7 @@ static void knb_fEDB0(GM_CTX) {
     LFS(1, KNB_RO_1E0C);
     R(3) = sp + 104;
     FU(3) = FU(1);
-    BL(0x80A3EE48u, PSMTXTrans_801C0BD0);
+    BL(0x80A3EE48u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
@@ -6923,7 +6923,7 @@ static void knb_fEDB0(GM_CTX) {
     LFS(1, KNB_RO_1E0C);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     FU(3) = FU(1);
-    BL(0x80A3EE84u, PSMTXTrans_801C0BD0);
+    BL(0x80A3EE84u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -6987,7 +6987,7 @@ static void knb_fEDB0(GM_CTX) {
         R(3) = R(30) + 124;
         LFS(2, sp + 44);
         LFS(1, sp + 40);
-        BL(0x80A3EF84u, PSMTXTrans_801C0BD0);
+        BL(0x80A3EF84u, hle_PSMTXTrans);
         R(0) = gm_u16(sp + 34);
         R(3) = R(30) + 124;
         gm_set_u16(sp + 16, R(0));
@@ -8440,7 +8440,7 @@ static void knt_f0A90(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A40AF8u, PSMTXTrans_801C0BD0);
+    BL(0x80A40AF8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -9271,7 +9271,7 @@ static void kr_f1930(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A4199Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A4199Cu, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -9282,7 +9282,7 @@ static void kr_f1930(GM_CTX) {
     LFS(1, KR_RO_1FD4);
     R(3) = sp + 88;
     FU(3) = FU(1);
-    BL(0x80A419C8u, PSMTXTrans_801C0BD0);
+    BL(0x80A419C8u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -9302,7 +9302,7 @@ static void kr_f1930(GM_CTX) {
     LFS(1, KR_RO_1FD4);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     FU(3) = FU(1);
-    BL(0x80A41A18u, PSMTXTrans_801C0BD0);
+    BL(0x80A41A18u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -9379,7 +9379,7 @@ static void kr_f1AE0(GM_CTX) {
         R(3) = R(26) + 124;
         LFS(2, sp + 32);
         LFS(1, sp + 28);
-        BL(0x80A41B60u, PSMTXTrans_801C0BD0);
+        BL(0x80A41B60u, hle_PSMTXTrans);
         R(0) = gm_u16(sp + 22);
         R(3) = R(26) + 124;
         gm_set_u16(sp + 16, R(0));
@@ -12340,7 +12340,7 @@ static void krh_f4EC0(GM_CTX) {
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
     STFS(sp + 32, 2);
-    BL(0x80A44F1Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A44F1Cu, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -12351,7 +12351,7 @@ static void krh_f4EC0(GM_CTX) {
     LFS(1, KRH_RO_2110);
     R(3) = sp + 88;
     FU(3) = FU(1);
-    BL(0x80A44F48u, PSMTXTrans_801C0BD0);
+    BL(0x80A44F48u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -12366,7 +12366,7 @@ static void krh_f4EC0(GM_CTX) {
     LFS(1, KRH_RO_2110);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     FU(3) = FU(1);
-    BL(0x80A44F84u, PSMTXTrans_801C0BD0);
+    BL(0x80A44F84u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -14316,7 +14316,7 @@ static void krp_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(3, sp + 36);
-    BL(0x80A47238u, PSMTXTrans_801C0BD0);
+    BL(0x80A47238u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));

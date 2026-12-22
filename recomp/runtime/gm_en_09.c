@@ -996,7 +996,7 @@ static void ei_execute(GM_CTX) {
         R(3) = R(30) + 124;
         LFS(2, sp + 40);
         LFS(1, sp + 36);
-        BL(0x80A27590u, PSMTXTrans_801C0BD0);
+        BL(0x80A27590u, hle_PSMTXTrans);
         R(0) = ld16(base, sp + 18);
         R(3) = R(30) + 124;
         st16(base, sp + 8, R(0));
@@ -1150,7 +1150,7 @@ static void ei_draw(GM_CTX) {
         R(3) = sp + 32;
         LFS(2, sp + 24);
         LFS(1, sp + 20);
-        BL(0x80A277E8u, PSMTXTrans_801C0BD0);
+        BL(0x80A277E8u, hle_PSMTXTrans);
         R(0) = ld16(base, sp + 14);
         R(3) = R(25) + 124;
         st16(base, sp + 8, R(0));
@@ -6987,7 +6987,7 @@ static void eii_calcModel_d9d0(GM_CTX) {
     R(3) = R(3) + 124;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x80A2DA68u, PSMTXTrans_801C0BD0);
+    BL(0x80A2DA68u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -8017,12 +8017,12 @@ static void ejf_calcModel_ed10(GM_CTX) {
     R(3) = sp + 104;
     LFS(2, sp + 48);
     LFS(1, sp + 44);
-    BL(0x80A2ED64u, PSMTXTrans_801C0BD0);
+    BL(0x80A2ED64u, hle_PSMTXTrans);
     LFS(3, R(30) + 380);
     R(3) = sp + 56;
     LFS(2, R(30) + 376);
     LFS(1, R(30) + 372);
-    BL(0x80A2ED78u, PSMTXTrans_801C0BD0);
+    BL(0x80A2ED78u, hle_PSMTXTrans);
     R(3) = R(30) + 32;
     R(4) = sp + 104;
     BL(0x80A2ED84u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -8691,7 +8691,7 @@ static void ejf_calcModel_f790(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A2F800u, PSMTXTrans_801C0BD0);
+    BL(0x80A2F800u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 20);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -12959,7 +12959,7 @@ static void ej_calcModel_4890(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x80A3493Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A3493Cu, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -15618,7 +15618,7 @@ static void ejb_calcModel_7560(GM_CTX) {
     R(3) = R(31) + 1988;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x80A375D4u, PSMTXTrans_801C0BD0);
+    BL(0x80A375D4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 1988;
     st16(base, sp + 16, R(0));

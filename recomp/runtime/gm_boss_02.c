@@ -7543,12 +7543,12 @@ static void ebcr_calcModel_ea30(GM_CTX) {
     LFS(2, sp + 44);
     STFS(sp + 36, 0);
     LFS(3, sp + 48);
-    BL(0x80B2EAB0u, PSMTXTrans_801C0BD0);
+    BL(0x80B2EAB0u, hle_PSMTXTrans);
     LFS(3, sp + 36);
     R(3) = sp + 104;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80B2EAC4u, PSMTXTrans_801C0BD0);
+    BL(0x80B2EAC4u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
@@ -7575,7 +7575,7 @@ static void ebcr_calcModel_ea30(GM_CTX) {
     LFS(0, sp + 28);
     FU(2) = FU(1) ^ 0x8000000000000000ull;
     FU(1) = FU(0) ^ 0x8000000000000000ull;
-    BL(0x80B2EB30u, PSMTXTrans_801C0BD0);
+    BL(0x80B2EB30u, hle_PSMTXTrans);
     R(3) = R(31) + 124;
     R(4) = sp + 56;
     R(5) = R(3);

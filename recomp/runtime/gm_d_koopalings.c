@@ -1155,7 +1155,7 @@ static void kk_getWand(GM_CTX) {
     BL(0x800A901Cu, __cvt_fp2unsigned_802DCC4C);
     R(4) = R(3); R(3) = R(31) + KK_MDL; R(5) = sp + 24; BL(0x800A902Cu, hle_getMatrixForNode__Q23m3d5mdl_cFUiPA3_A4_f);
     R(4) = R(31); R(3) = sp + 8; VCALL(0x800A9044u, R(31), KK_VTABLE, VT_KK_WAND_OFFSET);
-    R(5) = R(30); R(3) = sp + 24; R(4) = sp + 8; BL(0x800A9054u, PSMTXMultVec_801C1160);
+    R(5) = R(30); R(3) = sp + 24; R(4) = sp + 8; BL(0x800A9054u, hle_PSMTXMultVec);
 }
 
 /* 0x800A9070: (by use) 0, 18, 0 */
@@ -4480,7 +4480,7 @@ static void ik_pullRate(GM_CTX) {
     STFV(sp + 32, 3, 4, 5);
     STFV(sp + 20, 6, 7, 8);
     STFV(sp + 8, 2, 0, 1);
-    BL(0x800B9650u, PSVECMag_801C14C0);
+    BL(0x800B9650u, hle_PSVECMag);
     FMR(31, 1);
     R(3) = R(31); BL(0x800B965Cu, hle_fn_800B9570);
     FS(1, F(31) / F(1));
@@ -4540,7 +4540,7 @@ static void ik_slack(GM_CTX) {
     FNEG(0, 0);
     FS(2, F(0) * F(28));
     FS(3, F(0) * F(26));
-    BL(0x800B97B4u, PSMTXTrans_801C0BD0);
+    BL(0x800B97B4u, hle_PSMTXTrans);
     R(3) = sp + 256; R(4) = sp + 208; R(5) = R(3); BL(0x800B97C4u, hle_PSMTXConcat);
     R(3) = sp + 256; R(4) = sp + 72; BL(0x800B97D0u, hle_fn_8016F130);
     LFS(0, sp + 104);
@@ -4596,7 +4596,7 @@ static void ik_slack(GM_CTX) {
                 R(3) = sp + 160;
                 FS(2, F(0) * F(25));
                 FS(3, F(0) * F(26));
-                BL(0x800B98DCu, PSMTXTrans_801C0BD0);
+                BL(0x800B98DCu, hle_PSMTXTrans);
                 R(3) = sp + 256; R(4) = sp + 160; R(5) = R(3); BL(0x800B98ECu, hle_PSMTXConcat);
                 R(3) = sp + 256; R(4) = sp + 72; BL(0x800B98F8u, hle_fn_8016F130);
                 LFS(1, sp + 68);
@@ -4620,7 +4620,7 @@ static void ik_slack(GM_CTX) {
                 FNEG(3, 29);
                 R(3) = sp + 112;
                 FMR(2, 1);
-                BL(0x800B9958u, PSMTXTrans_801C0BD0);
+                BL(0x800B9958u, hle_PSMTXTrans);
                 R(3) = sp + 256; R(4) = sp + 112; R(5) = R(3); BL(0x800B9968u, hle_PSMTXConcat);
                 R(3) = sp + 256; R(4) = sp + 72; BL(0x800B9974u, hle_fn_8016F130);
                 NV_R(29, 1);
@@ -4805,7 +4805,7 @@ static void ik_follow(GM_CTX) {
         STFS(sp + 36, 2);
         STFS(sp + 32, 0);
         STFV(sp + 80, 0, 2, 3);
-        BL(0x800B9D30u, PSVECMag_801C14C0);
+        BL(0x800B9D30u, hle_PSVECMag);
         FS(4, F(24) / F(1));
         LFS(3, sp + 88);
         LFS(2, sp + 84);
@@ -4984,7 +4984,7 @@ static void ik_trail(GM_CTX) {
         STFV(sp + 128, 2, 1, 0);
         STFV(sp + 56, 28, 4, 3);
         STFV(sp + 116, 28, 4, 3);
-        BL(0x800BA13Cu, PSVECMag_801C14C0);
+        BL(0x800BA13Cu, hle_PSVECMag);
         FS(4, F(31) / F(1));
         LFS(3, sp + 124);
         LFS(2, sp + 120);
@@ -5036,7 +5036,7 @@ static void ik_executeState_Ready(GM_CTX) {
     R(3) = sp + 8;
     LFV(R(4) + IO_STAKE, 0, 1, 2);
     STFV(sp + 8, 0, 1, 2);
-    BL(0x800BA278u, PSVECMag_801C14C0);
+    BL(0x800BA278u, hle_PSVECMag);
     LFS(0, F_0_IK);
     if (FGT(F(1), F(0))) {
         R(3) = R(31); BL(0x800BA28Cu, hle_fn_800B96A0);
@@ -5686,7 +5686,7 @@ static void wk_pullRate(GM_CTX) {
     STFV(sp + 32, 6, 7, 8);
     STFV(sp + 8, 9, 10, 11);
     STFV(sp + 20, 2, 1, 0);
-    BL(0x800E90E8u, PSVECMag_801C14C0);
+    BL(0x800E90E8u, hle_PSVECMag);
     FMR(31, 1);
     R(3) = R(31); BL(0x800E90F4u, hle_fn_800E9020);
     FS(1, F(31) / F(1));
@@ -5745,7 +5745,7 @@ static void wk_slack(GM_CTX) {
     FNEG(0, 0);
     FS(2, F(0) * F(28));
     FS(3, F(0) * F(26));
-    BL(0x800E9258u, PSMTXTrans_801C0BD0);
+    BL(0x800E9258u, hle_PSMTXTrans);
     R(3) = sp + 264; R(4) = sp + 216; R(5) = R(3); BL(0x800E9268u, hle_PSMTXConcat);
     R(3) = sp + 264; R(4) = sp + 84; BL(0x800E9274u, hle_fn_8016F130);
     LFS(0, sp + 116);
@@ -5803,7 +5803,7 @@ static void wk_slack(GM_CTX) {
                 R(3) = sp + 168;
                 FS(2, F(0) * F(25));
                 FS(3, F(0) * F(26));
-                BL(0x800E938Cu, PSMTXTrans_801C0BD0);
+                BL(0x800E938Cu, hle_PSMTXTrans);
                 R(3) = sp + 264; R(4) = sp + 168; R(5) = R(3); BL(0x800E939Cu, hle_PSMTXConcat);
                 R(3) = sp + 264; R(4) = sp + 84; BL(0x800E93A8u, hle_fn_8016F130);
                 LFS(1, sp + 80);
@@ -5827,7 +5827,7 @@ static void wk_slack(GM_CTX) {
                 FNEG(3, 29);
                 R(3) = sp + 120;
                 FMR(2, 1);
-                BL(0x800E9408u, PSMTXTrans_801C0BD0);
+                BL(0x800E9408u, hle_PSMTXTrans);
                 R(3) = sp + 264; R(4) = sp + 120; R(5) = R(3); BL(0x800E9418u, hle_PSMTXConcat);
                 R(3) = sp + 264; R(4) = sp + 84; BL(0x800E9424u, hle_fn_8016F130);
                 NV_R(28, 1);
@@ -6008,7 +6008,7 @@ static void wk_follow(GM_CTX) {
         STFS(sp + 36, 2);
         STFS(sp + 32, 0);
         STFV(sp + 92, 0, 2, 3);
-        BL(0x800E97E8u, PSVECMag_801C14C0);
+        BL(0x800E97E8u, hle_PSVECMag);
         FS(4, F(24) / F(1));
         LFS(3, sp + 100);
         LFS(2, sp + 96);
@@ -6191,7 +6191,7 @@ static void wk_trail(GM_CTX) {
         STFV(sp + 128, 2, 1, 0);
         STFV(sp + 56, 28, 4, 3);
         STFV(sp + 116, 28, 4, 3);
-        BL(0x800E9C04u, PSVECMag_801C14C0);
+        BL(0x800E9C04u, hle_PSVECMag);
         FS(4, F(31) / F(1));
         LFS(3, sp + 124);
         LFS(2, sp + 120);
@@ -6243,7 +6243,7 @@ static void wk_executeState_Ready(GM_CTX) {
     R(3) = sp + 8;
     LFV(R(4) + WO_STAKE, 0, 1, 2);
     STFV(sp + 8, 0, 1, 2);
-    BL(0x800E9D48u, PSVECMag_801C14C0);
+    BL(0x800E9D48u, hle_PSVECMag);
     LFS(0, F_0_WK);
     if (FGT(F(1), F(0))) {
         R(3) = R(31); BL(0x800E9D5Cu, hle_fn_800E9130);

@@ -300,7 +300,7 @@ static void kb_16a580(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808D7D7Cu, PSMTXTrans_801C0BD0);
+    BL(0x808D7D7Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -1393,7 +1393,7 @@ static void kn_16b890(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808D908Cu, PSMTXTrans_801C0BD0);
+    BL(0x808D908Cu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -3167,7 +3167,7 @@ static void kj_16d6d0(GM_CTX) {
     gm_set_u16(sp + 20, R(5));
     gm_set_u16(sp + 22, R(4));
     gm_set_u16(sp + 24, R(0));
-    BL(0x808DAECCu, PSMTXTrans_801C0BD0);
+    BL(0x808DAECCu, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -3539,7 +3539,7 @@ static void kj_16d910(GM_CTX) {
             BL(0x808DB4D8u, hle_fn_800F6CD0);
             R(3) = R(30) + 172;
             R(4) = R(30) + 836;
-            BL(0x808DB4E4u, fn_801C1650);
+            BL(0x808DB4E4u, hle_fn_801C1650);
             BL(0x808DB4E8u, sqrt__Q23EGG7Math_f_Ff_802BE470);
             if ((cr_fcmp(ctx, 0, ctx->f[1].d, ctx->f[31].d), CR_BIT(ctx, 1))) {
                 R(4) = gm_u32(R(30) + 860);
@@ -4545,7 +4545,7 @@ static void sh_16ed40(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(3, sp + 36);
-    BL(0x808DC584u, PSMTXTrans_801C0BD0);
+    BL(0x808DC584u, hle_PSMTXTrans);
     R(6) = gm_u16(sp + 24);
     R(3) = R(31) + 124;
     R(7) = gm_u16(sp + 22);
@@ -5638,7 +5638,7 @@ static void sh_16ffd0(GM_CTX) {
     BL(0x808DD7BCu, hle_fn_80103C80);
     R(3) = sp + 20;
     R(4) = R(30) + 172;
-    BL(0x808DD7C8u, fn_801C1650);
+    BL(0x808DD7C8u, hle_fn_801C1650);
     BL(0x808DD7CCu, sqrt__Q23EGG7Math_f_Ff_802BE470);
     R(3) = 0x80940000u;
     LFS(0, R(3) - 14028);
@@ -6399,7 +6399,7 @@ static void sh_170c70(GM_CTX) {
     }
     R(3) = sp + 20;
     R(4) = sp + 8;
-    BL(0x808DE4CCu, fn_801C1650);
+    BL(0x808DE4CCu, hle_fn_801C1650);
     BL(0x808DE4D0u, sqrt__Q23EGG7Math_f_Ff_802BE470);
     R(3) = 0x80940000u;
     LFS(0, R(3) - 13860);

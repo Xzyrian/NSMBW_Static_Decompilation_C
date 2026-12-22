@@ -723,13 +723,13 @@ static void en_draw(GM_CTX) {
     R(3) = R(3) + 124;
     FS(2, F(4) + F(2));
     FS(1, F(0) + F(1));
-    BL(0x809F5EE4u, PSMTXTrans_801C0BD0);
+    BL(0x809F5EE4u, hle_PSMTXTrans);
     NV_R(31, 0x80AD0000u);
     LFS(2, R(30) + 212);
     LFS(1, F_0_FA48);
     R(3) = sp + 72;
     FU(3) = FU(1);
-    BL(0x809F5EFCu, PSMTXTrans_801C0BD0);
+    BL(0x809F5EFCu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 72;
     R(5) = R(3);
@@ -744,7 +744,7 @@ static void en_draw(GM_CTX) {
     LFS(1, R(31) - 1464);
     FU(2) = FU(0) ^ 0x8000000000000000ull;
     FU(3) = FU(1);
-    BL(0x809F5F38u, PSMTXTrans_801C0BD0);
+    BL(0x809F5F38u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 24;
     R(5) = R(3);
@@ -2378,7 +2378,7 @@ static void ee_draw(GM_CTX) {
     st16(base, sp + 20, R(5));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x809F7E34u, PSMTXTrans_801C0BD0);
+    BL(0x809F7E34u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 1468;
     st16(base, sp + 16, R(0));
@@ -3347,7 +3347,7 @@ static void enf_calcModel_9240(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x809F92A8u, PSMTXTrans_801C0BD0);
+    BL(0x809F92A8u, hle_PSMTXTrans);
     R(3) = R(31) + 1348;
     R(4) = R(31) + 124;
     BL(0x809F92B4u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -4362,7 +4362,7 @@ static void ef2_calcModel_a460(GM_CTX) {
     R(3) = sp + 24;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x809FA4B0u, PSMTXTrans_801C0BD0);
+    BL(0x809FA4B0u, hle_PSMTXTrans);
     R(3) = R(31) + FB_PARAM;
     R(4) = sp + 24;
     BL(0x809FA4BCu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -4864,7 +4864,7 @@ static void ef2_calcModel_ac80(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809FACECu, PSMTXTrans_801C0BD0);
+    BL(0x809FACECu, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -7848,7 +7848,7 @@ static void efi_calcModel_e300(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809FE368u, PSMTXTrans_801C0BD0);
+    BL(0x809FE368u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -8293,7 +8293,7 @@ static void ef3_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x809FED04u, PSMTXTrans_801C0BD0);
+    BL(0x809FED04u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -9753,7 +9753,7 @@ static void eg_450(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A004E4u, PSMTXTrans_801C0BD0);
+    BL(0x80A004E4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -9763,7 +9763,7 @@ static void eg_450(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 80);
     FU(3) = FU(1);
-    BL(0x80A0050Cu, PSMTXTrans_801C0BD0);
+    BL(0x80A0050Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -9777,7 +9777,7 @@ static void eg_450(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(31) + 88);
     FU(3) = FU(1);
-    BL(0x80A00544u, PSMTXTrans_801C0BD0);
+    BL(0x80A00544u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -11495,7 +11495,7 @@ static void egn_draw(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80A026D4u, PSMTXTrans_801C0BD0);
+    BL(0x80A026D4u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(30) + 124;
     st16(base, sp + 16, R(0));
@@ -11505,7 +11505,7 @@ static void egn_draw(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, R(31) + 20);
     FU(3) = FU(1);
-    BL(0x80A026FCu, PSMTXTrans_801C0BD0);
+    BL(0x80A026FCu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -11519,7 +11519,7 @@ static void egn_draw(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, R(31) + 24);
     FU(3) = FU(1);
-    BL(0x80A02734u, PSMTXTrans_801C0BD0);
+    BL(0x80A02734u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);

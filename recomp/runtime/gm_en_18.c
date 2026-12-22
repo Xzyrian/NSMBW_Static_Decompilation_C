@@ -2215,7 +2215,7 @@ static void wpk_fD540(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80ABD5B4u, PSMTXTrans_801C0BD0);
+    BL(0x80ABD5B4u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -2225,7 +2225,7 @@ static void wpk_fD540(GM_CTX) {
     R(3) = sp + 88;
     LFS(2, WPK_RO_517C);
     FU(3) = FU(1);
-    BL(0x80ABD5DCu, PSMTXTrans_801C0BD0);
+    BL(0x80ABD5DCu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -2239,7 +2239,7 @@ static void wpk_fD540(GM_CTX) {
     R(3) = sp + 40;
     LFS(2, WPK_RO_51A0);
     FU(3) = FU(1);
-    BL(0x80ABD614u, PSMTXTrans_801C0BD0);
+    BL(0x80ABD614u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -4434,13 +4434,13 @@ static void ww_fFD70(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(1, sp + 28);
     LFS(31, WW_RO_5330);
-    BL(0x80ABFDECu, PSMTXTrans_801C0BD0);
+    BL(0x80ABFDECu, hle_PSMTXTrans);
     NV_R(31, 0x80AD0000u);
     FU(3) = FU(31);
     LFS(1, WW_RO_5238);
     R(3) = sp + 88;
     FU(2) = FU(1);
-    BL(0x80ABFE04u, PSMTXTrans_801C0BD0);
+    BL(0x80ABFE04u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 88;
     R(5) = R(3);
@@ -4459,7 +4459,7 @@ static void ww_fFD70(GM_CTX) {
     FU(3) = FU(31) ^ 0x8000000000000000ull;
     R(3) = sp + 40;
     FU(2) = FU(1);
-    BL(0x80ABFE50u, PSMTXTrans_801C0BD0);
+    BL(0x80ABFE50u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 40;
     R(5) = R(3);
@@ -4511,7 +4511,7 @@ static void ww_fFEF0(GM_CTX) {
     R(5) = R(31) + 1576;
     STFS(sp + 12, 0);
     STFS(sp + 16, 0);
-    BL(0x80ABFF54u, PSMTXMultVec_801C1160);
+    BL(0x80ABFF54u, hle_PSMTXMultVec);
 }
 
 /* 0x80ABFF70: (by use) 1 call to the row's own */
@@ -7137,7 +7137,7 @@ static void wwp_f2EC0(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x80AC2F1Cu, PSMTXTrans_801C0BD0);
+    BL(0x80AC2F1Cu, hle_PSMTXTrans);
     R(3) = R(31) + 1348;
     R(4) = R(31) + 124;
     BL(0x80AC2F28u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -7169,7 +7169,7 @@ static void wwp_f2EC0(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x80AC2F9Cu, PSMTXTrans_801C0BD0);
+    BL(0x80AC2F9Cu, hle_PSMTXTrans);
     R(3) = R(31) + 1360;
     R(4) = R(31) + 124;
     BL(0x80AC2FA8u, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -7823,7 +7823,7 @@ static void bh_f3B70(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80AC3BD8u, PSMTXTrans_801C0BD0);
+    BL(0x80AC3BD8u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -8619,7 +8619,7 @@ static void wbb_f49D0(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80AC4A38u, PSMTXTrans_801C0BD0);
+    BL(0x80AC4A38u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -8929,7 +8929,7 @@ static void wpp_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x80AC5130u, PSMTXTrans_801C0BD0);
+    BL(0x80AC5130u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -9591,7 +9591,7 @@ static void wtp_f5D80(GM_CTX) {
     R(3) = R(30) + 124;
     LFS(2, sp + 44);
     LFS(1, sp + 40);
-    BL(0x80AC5DF4u, PSMTXTrans_801C0BD0);
+    BL(0x80AC5DF4u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(30) + 124;
     gm_set_u16(sp + 16, R(0));
@@ -9601,7 +9601,7 @@ static void wtp_f5D80(GM_CTX) {
     R(3) = sp + 104;
     LFS(2, WTP_RO_55C4);
     FU(3) = FU(1);
-    BL(0x80AC5E1Cu, PSMTXTrans_801C0BD0);
+    BL(0x80AC5E1Cu, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 104;
     R(5) = R(3);
@@ -9615,7 +9615,7 @@ static void wtp_f5D80(GM_CTX) {
     R(3) = sp + 56;
     LFS(2, WTP_RO_55DC);
     FU(3) = FU(1);
-    BL(0x80AC5E54u, PSMTXTrans_801C0BD0);
+    BL(0x80AC5E54u, hle_PSMTXTrans);
     R(3) = R(30) + 124;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -11754,7 +11754,7 @@ static void wb_draw(GM_CTX) {
     LFS(3, sp + 36);
     FS(2, F(2) + F(0));
     LFS(1, sp + 28);
-    BL(0x80AC8584u, PSMTXTrans_801C0BD0);
+    BL(0x80AC8584u, hle_PSMTXTrans);
     R(0) = gm_u16(sp + 22);
     R(3) = R(31) + 124;
     gm_set_u16(sp + 16, R(0));

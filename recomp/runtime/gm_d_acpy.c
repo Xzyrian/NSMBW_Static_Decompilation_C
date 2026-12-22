@@ -3959,7 +3959,7 @@ static void py_executeState_CannonJump(GM_CTX) {
         STFS(sp + 12, 3);
         STFS(sp + 8, 1);
         STFS(sp + 16, 0);
-        BL(0x8012A514u, PSVECMag_801C14C0);
+        BL(0x8012A514u, hle_PSVECMag);
         LFS(0, F_8);
         cr_fcmp(ctx, 0, F(1), F(0));
         CR_SETBIT(ctx, 2, (CR_BIT(ctx, 1) | CR_BIT(ctx, 2)));
@@ -7475,7 +7475,7 @@ static void py_getLiftUpPos(GM_CTX) {
     R(3) = sp + 96;
     LFS(1, F_5);
     FU(3) = FU(2);
-    BL(0x8012E000u, PSMTXTrans_801C0BD0);
+    BL(0x8012E000u, hle_PSMTXTrans);
     R(3) = sp + 144;
     R(4) = sp + 96;
     R(5) = R(3);
@@ -7495,7 +7495,7 @@ static void py_getLiftUpPos(GM_CTX) {
     R(3) = sp + 48;
     LFS(1, F_5);
     FU(3) = FU(2);
-    BL(0x8012E050u, PSMTXTrans_801C0BD0);
+    BL(0x8012E050u, hle_PSMTXTrans);
     R(3) = sp + 144;
     R(4) = sp + 48;
     R(5) = R(3);
@@ -11223,7 +11223,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         FU(30) = FU(31);
         LFS(2, R(29) + PL_POS_Y);
         LFS(3, R(29) + PL_POS_Z);
-        BL(0x80131F90u, PSMTXTrans_801C0BD0);
+        BL(0x80131F90u, hle_PSMTXTrans);
         R(0) = gm_u16(R(29) + AC_ANGLE_Y);
         R(3) = sp + 232;
         gm_set_u16(sp + 16, R(0));
@@ -11233,7 +11233,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         R(3) = sp + 184;
         LFS(2, F_8);
         FU(3) = FU(1);
-        BL(0x80131FB8u, PSMTXTrans_801C0BD0);
+        BL(0x80131FB8u, hle_PSMTXTrans);
         R(3) = sp + 232;
         R(4) = sp + 184;
         R(5) = R(3);
@@ -11248,7 +11248,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         R(3) = sp + 136;
         LFS(2, F_8);
         FU(3) = FU(1);
-        BL(0x80131FF4u, PSMTXTrans_801C0BD0);
+        BL(0x80131FF4u, hle_PSMTXTrans);
         R(3) = sp + 232;
         R(4) = sp + 136;
         R(5) = R(3);
@@ -11262,7 +11262,7 @@ static void py_calcPenguinSwimGroundRev(GM_CTX) {
         R(3) = sp + 88;
         LFS(3, F_20);
         FU(2) = FU(1);
-        BL(0x8013202Cu, PSMTXTrans_801C0BD0);
+        BL(0x8013202Cu, hle_PSMTXTrans);
         R(3) = sp + 232;
         R(4) = sp + 88;
         R(5) = R(3);
@@ -12580,7 +12580,7 @@ static void py_VineActionAttack(GM_CTX) {
             R(3) = sp + 24;
             LFS(1, F_3);
             FU(3) = FU(2);
-            BL(0x80133360u, PSMTXTrans_801C0BD0);
+            BL(0x80133360u, hle_PSMTXTrans);
             R(3) = sp + 72;
             R(4) = sp + 24;
             R(5) = R(3);
@@ -20037,7 +20037,7 @@ static void py_setYoshiBackPos(GM_CTX) {
         R(3) = sp + 24;
         LFS(2, F_M5);
         FU(3) = FU(1);
-        BL(0x8013AB48u, PSMTXTrans_801C0BD0);
+        BL(0x8013AB48u, hle_PSMTXTrans);
         R(3) = sp + 72;
         R(4) = sp + 24;
         R(5) = R(3);
@@ -20199,7 +20199,7 @@ static void py_setEatSpitOut(GM_CTX) {
         R(3) = sp + 64;
         LFS(1, F_10);
         FU(3) = FU(2);
-        BL(0x8013AEACu, PSMTXTrans_801C0BD0);
+        BL(0x8013AEACu, hle_PSMTXTrans);
         R(3) = sp + 112;
         R(4) = sp + 64;
         R(5) = R(3);
@@ -20961,7 +20961,7 @@ static void py_createFireBall(GM_CTX) {
     R(3) = sp + 56;
     LFS(1, F_M1);
     FU(3) = FU(2);
-    BL(0x8013BBECu, PSMTXTrans_801C0BD0);
+    BL(0x8013BBECu, hle_PSMTXTrans);
     R(3) = sp + 104;
     R(4) = sp + 56;
     R(5) = R(3);
@@ -27174,7 +27174,7 @@ static void py_setCcData(GM_CTX) {
             R(3) = sp + 48;
             LFS(2, F_M4);
             FU(3) = FU(1);
-            BL(0x80142308u, PSMTXTrans_801C0BD0);
+            BL(0x80142308u, hle_PSMTXTrans);
             R(3) = sp + 192;
             R(4) = sp + 48;
             R(5) = R(3);
@@ -27259,7 +27259,7 @@ static void py_setCcData(GM_CTX) {
         R(3) = sp + 144;
         LFS(1, F_2);
         FU(3) = FU(2);
-        BL(0x8014215Cu, PSMTXTrans_801C0BD0);
+        BL(0x8014215Cu, hle_PSMTXTrans);
         R(3) = sp + 240;
         R(4) = sp + 144;
         R(5) = R(3);
@@ -27294,7 +27294,7 @@ static void py_setCcData(GM_CTX) {
         R(3) = sp + 96;
         LFS(2, F_M4);
         FU(3) = FU(1);
-        BL(0x801421E8u, PSMTXTrans_801C0BD0);
+        BL(0x801421E8u, hle_PSMTXTrans);
         R(3) = sp + 240;
         R(4) = sp + 96;
         R(5) = R(3);
@@ -30637,7 +30637,7 @@ static void py_calcModel(GM_CTX) {
         FU(2) = FU(31);
         LFS(3, F_0);
         R(3) = sp + 320;
-        BL(0x801457A4u, PSMTXTrans_801C0BD0);
+        BL(0x801457A4u, hle_PSMTXTrans);
         R(3) = sp + 368;
         R(4) = sp + 320;
         R(5) = R(3);
@@ -30656,7 +30656,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 272;
         LFS(3, F_15);
         FU(2) = FU(1);
-        BL(0x801457F0u, PSMTXTrans_801C0BD0);
+        BL(0x801457F0u, hle_PSMTXTrans);
         R(3) = sp + 368;
         R(4) = sp + 272;
         R(5) = R(3);
@@ -30668,7 +30668,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 224;
         LFS(2, sp + 104);
         LFS(3, sp + 108);
-        BL(0x80145820u, PSMTXScale_801C0C60);
+        BL(0x80145820u, hle_PSMTXScale);
         R(3) = sp + 368;
         R(4) = sp + 224;
         R(5) = R(3);
@@ -30677,7 +30677,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 176;
         LFS(3, F_M15);
         FU(2) = FU(1);
-        BL(0x80145844u, PSMTXTrans_801C0BD0);
+        BL(0x80145844u, hle_PSMTXTrans);
         R(3) = sp + 368;
         R(4) = sp + 176;
         R(5) = R(3);
@@ -30689,7 +30689,7 @@ static void py_calcModel(GM_CTX) {
         R(3) = sp + 128;
         LFS(2, sp + 92);
         LFS(3, sp + 96);
-        BL(0x80145874u, PSMTXScale_801C0C60);
+        BL(0x80145874u, hle_PSMTXScale);
         R(3) = sp + 368;
         R(4) = sp + 128;
         R(5) = R(3);

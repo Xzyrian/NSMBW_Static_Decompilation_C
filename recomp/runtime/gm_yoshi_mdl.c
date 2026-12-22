@@ -521,7 +521,7 @@ static void ym_calc(GM_CTX) {
     R(3) = sp + 8;
     LFS(2, F_M16);
     FU(3) = FU(1);
-    BL(0x800FE7B0u, PSMTXTrans_801C0BD0);
+    BL(0x800FE7B0u, hle_PSMTXTrans);
     R(3) = sp + 56;
     R(4) = sp + 8;
     R(5) = R(3);
@@ -1154,7 +1154,7 @@ static void ym_cb_execC(GM_CTX) {
                 FU(3) = FU(1);
                 STFS(sp + 24, 1);
                 STFS(sp + 28, 1);
-                BL(0x800FF4DCu, PSMTXScale_801C0C60);
+                BL(0x800FF4DCu, hle_PSMTXScale);
                 R(3) = sp + 144;
                 R(4) = sp + 48;
                 R(5) = R(3);
@@ -1232,7 +1232,7 @@ static void ym_cb_execC(GM_CTX) {
         R(3) = sp + 96;
         LFS(2, sp + 36);
         LFS(3, sp + 40);
-        BL(0x800FF460u, PSMTXTrans_801C0BD0);
+        BL(0x800FF460u, hle_PSMTXTrans);
         R(3) = sp + 144;
         R(4) = sp + 96;
         R(5) = R(3);
@@ -1265,7 +1265,7 @@ static void ym_cb_execC(GM_CTX) {
                 BL(0x800FF564u, hle_PSMTXCopy);
             } else {
                 R(3) = gm_u32(R(31) + 0);
-                BL(0x800FF570u, PSMTXIdentity_801C04D0);
+                BL(0x800FF570u, hle_PSMTXIdentity);
             }
         }
     }
@@ -1443,7 +1443,7 @@ static void ym_tongue(GM_CTX) {
             FS(0, F(1) - F(0));
             STFS(sp + 16, 2);
             STFS(sp + 12, 0);
-            BL(0x800FF85Cu, PSVECMag_801C14C0);
+            BL(0x800FF85Cu, hle_PSVECMag);
             FS(30, F(30) + F(1));
             LFS(1, F_0);
             R(3) = sp + 160;
@@ -1453,12 +1453,12 @@ static void ym_tongue(GM_CTX) {
             FS(0, F(2) * F(0));
             FS(0, F(31) * F(0));
             FS(2, F(0) / F(29));
-            BL(0x800FF884u, PSMTXTrans_801C0BD0);
+            BL(0x800FF884u, hle_PSMTXTrans);
             LFS(1, F_0);
             R(3) = sp + 64;
             FU(2) = FU(1);
             FU(3) = FU(1);
-            BL(0x800FF898u, PSMTXScale_801C0C60);
+            BL(0x800FF898u, hle_PSMTXScale);
             R(3) = sp + 160;
             R(4) = sp + 64;
             R(5) = R(3);
@@ -1629,7 +1629,7 @@ static void ym_tongueMtx(GM_CTX) {
             STFS(sp + 16, 3);
             STFS(sp + 8, 1);
             STFS(sp + 12, 2);
-            BL(0x800FFB74u, PSMTXTrans_801C0BD0);
+            BL(0x800FFB74u, hle_PSMTXTrans);
             LFS(1, sp + 72);
             R(3) = R(30);
             LFS(0, sp + 76);

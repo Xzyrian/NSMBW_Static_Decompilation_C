@@ -7474,7 +7474,7 @@ static void yo_layEgg(GM_CTX) {
         R(3) = sp + 24;
         LFS(1, F_NEG_10);
         FMR(3, 2);
-        BL(0x80150590u, PSMTXTrans_801C0BD0);
+        BL(0x80150590u, hle_PSMTXTrans);
         R(3) = sp + 72;
         R(4) = sp + 24;
         R(5) = R(3);
@@ -8625,7 +8625,7 @@ static void yo_setMouthCc(GM_CTX) {
     R(3) = sp + 24;
     LFS(2, F_3_DAA0);
     LFS(3, F_0_DA18);
-    BL(0x80151C74u, PSMTXTrans_801C0BD0);
+    BL(0x80151C74u, hle_PSMTXTrans);
     R(3) = sp + 72;
     R(4) = sp + 24;
     R(5) = R(3);

@@ -5934,7 +5934,7 @@ static void utm_394e0(GM_CTX) {
     gm_set_u32(R(1) + 44, R(6));
     gm_set_u32(R(1) + 48, R(5));
     gm_set_u32(R(1) + 52, R(0));
-    BL(0x802395BCu, PSVECNormalize_801C1470);
+    BL(0x802395BCu, hle_PSVECNormalize);
     R(4) = R(29);
     R(3) = R(1) + 32;
     R(5) = R(1) + 12;

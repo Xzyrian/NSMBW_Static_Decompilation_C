@@ -4100,7 +4100,7 @@ static void as_calcModel(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x807B7CE8u, PSMTXTrans_801C0BD0);
+    BL(0x807B7CE8u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -4858,7 +4858,7 @@ static void aw_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 12);
     LFS(1, sp + 8);
-    BL(0x807B8BA0u, PSMTXTrans_801C0BD0);
+    BL(0x807B8BA0u, hle_PSMTXTrans);
     R(3) = R(31) + 948;
     R(4) = R(31) + 124;
     BL(0x807B8BACu, hle_setDrawMatrix__Q23m3d5mdl_cFPA3_A4_Cf);
@@ -5787,7 +5787,7 @@ static void btk_calcModel(GM_CTX) {
     LFS(1, R(31) + AC_POS_X);
     LFS(2, R(31) + AC_POS_Y);
     LFS(3, R(31) + AC_POS_Z);
-    BL(0x807B9CD8u, PSMTXTrans_801C0BD0);
+    BL(0x807B9CD8u, hle_PSMTXTrans);
     R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
     R(3) = sp + 72;
     st16(base, sp + 16, R(0));
@@ -5999,7 +5999,7 @@ static void btk_getLookatPos(GM_CTX) {
     R(3) = sp + 16;
     LFS(2, F_M4);
     FU(3) = FU(1);
-    BL(0x807BA044u, PSMTXTrans_801C0BD0);
+    BL(0x807BA044u, hle_PSMTXTrans);
     R(3) = sp + 64;
     R(4) = sp + 16;
     R(5) = R(3);
@@ -6172,7 +6172,7 @@ static void bti_draw(GM_CTX) {
     R(3) = R(3) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x807BA350u, PSMTXTrans_801C0BD0);
+    BL(0x807BA350u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 20);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -6804,7 +6804,7 @@ static void bn_draw(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x807BAF98u, PSMTXTrans_801C0BD0);
+    BL(0x807BAF98u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -7790,7 +7790,7 @@ static void ib_calcModel(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x807BC248u, PSMTXTrans_801C0BD0);
+    BL(0x807BC248u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -9656,7 +9656,7 @@ static void bsh_calcModel(GM_CTX) {
     st16(base, sp + 20, R(6));
     st16(base, sp + 22, R(4));
     st16(base, sp + 24, R(0));
-    BL(0x807BE428u, PSMTXTrans_801C0BD0);
+    BL(0x807BE428u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 20);
     R(3) = R(29) + 124;
     st16(base, sp + 16, R(0));
@@ -10718,7 +10718,7 @@ static void cr_calcModel(GM_CTX) {
     R(3) = R(31) + 124;
     LFS(2, sp + 32);
     LFS(1, sp + 28);
-    BL(0x807BF928u, PSMTXTrans_801C0BD0);
+    BL(0x807BF928u, hle_PSMTXTrans);
     R(0) = ld16(base, sp + 22);
     R(3) = R(31) + 124;
     st16(base, sp + 16, R(0));
@@ -11425,7 +11425,7 @@ static void blt_draw(GM_CTX) {
         R(3) = R(31) + 124;
         LFS(2, sp + 16);
         LFS(3, sp + 20);
-        BL(0x807C0788u, PSMTXTrans_801C0BD0);
+        BL(0x807C0788u, hle_PSMTXTrans);
         R(0) = ld16(base, (R(31) + AC_ANGLE_Z));
         R(3) = R(31) + 124;
         st16(base, sp + 8, R(0));
