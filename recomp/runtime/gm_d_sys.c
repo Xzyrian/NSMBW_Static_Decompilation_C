@@ -9538,7 +9538,7 @@ static void sys_e4b60(GM_CTX) {
     I2_FN(0x800E4B60u); gptr f = gm_frame_sp;
     R(0) = ctx->lr;
     NV_R(29, R(3));
-    BL(0x800E4B80u, DVDInit_801CAD30);
+    BL(0x800E4B80u, hle_DVDInit);
     BL(0x800E4B84u, SCInit_801DB840);
     R(12) = gm_u32(R(29) + 0);
     R(3) = R(29);

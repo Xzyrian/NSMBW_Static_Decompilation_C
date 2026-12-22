@@ -248,7 +248,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 /* ================================================================== the DVD / debugger stubs */
 /* 0x80006780 DVDDiskCheck - 4 bytes; calls fn_801D0CF0 */
 static void stub_06780(GM_CTX) {
-    fn_801D0CF0(ctx, base);
+    hle_fn_801D0CF0(ctx, base);
 }
 
 /* ================================================================== m2d::EmbedLayoutBase_c, nsmbw::ArcResourceAccessor (d_2d.cpp) */

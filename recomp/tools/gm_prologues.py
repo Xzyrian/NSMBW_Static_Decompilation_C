@@ -29,6 +29,8 @@ RANGES = [(0x80228000, 0x802DC000),
           (0x80B1CA50, 0x80B74000),
           # (instance 2: the player family and the world map in the DOL: gm_pf_family.c, gm_wmc_worldmap.c)
           (0x8014A6F0, 0x8015F4F0), (0x800D1500, 0x800D8400), (0x800CAA10, 0x800CCA40), (0x800F32F0, 0x80106DF0),
+          # (stage 7 s7-dvd-mem: DVD, MEM, DSP, ES - gm_sdk_dvd_mem.c)
+          (0x801CA680, 0x801D6850),
           # (stage 7 s7-wpad: WPAD / KPAD / WUD above the port's boundary - gm_sdk_wpad.c)
           (0x801DFB20, 0x801F6A00),
           # (track A: the OS library's functions that stay, gm_os.c)
