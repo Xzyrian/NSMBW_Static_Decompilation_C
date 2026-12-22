@@ -14,4 +14,8 @@ void mods_field(void);                                    /* game thread, every 
 void mods_started(void);                                  /* this start went well (or ended on purpose) */
 int  mods_screens(void);                                  /* the plugins' screens: rows of the Options menu */
 const mod_screen *mods_screen(int i);
+void modhook_host(mod_host *h, const char *(*id_of)(const mod_self *));   /* rt_modhook.c fills in the hooks */
+void modhook_mark(void);                                  /* the hooks added from here on ... */
+void modhook_undo(void);                                  /* ... taken back (a mod that failed) */
+void modhook_done(void);                                  /* no more hooks: written into the game */
 void menu_mod_host(mod_host *h);                          /* rt_menu.c fills in the drawing */

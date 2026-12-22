@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 1
+#define MOD_API_VERSION 2                       /* 2: hooks */
 #define MOD_OK 0
 #ifdef _WIN32
 #define MOD_EXPORT __declspec(dllexport)
@@ -63,6 +63,16 @@ typedef struct {
     const char *problem;                        /* why it can't run (MOD_CANT_RUN), or what to know about it; "" = fine */
 } mod_entry;
 
+/* ---- hooks (API 2): a mod's function in the place of a game function ----
+ * The hook gets the call the game makes: it can look at and change the arguments, run the original
+ * (host->original) or not, and change the result. So code before the original, after it and instead
+ * of it are all the same thing. With several mods on one function, the first one in the order runs
+ * first, and its host->original runs the next one's.
+ * Integer and pointer arguments count from 0 (a method's object is argument 0), floats separately
+ * from 0. Pointers are Wii addresses: host->memory. */
+typedef struct mod_call mod_call;
+typedef void (*mod_hook_fn)(void *user, mod_call *call);       /* game */
+
 typedef struct mod_host {
     uint32_t api;                               /* the game's MOD_API_VERSION */
     uint32_t size;                              /* sizeof(mod_host) in the game */
@@ -101,6 +111,17 @@ typedef struct mod_host {
     const char *(*mods_notice)(void);                          /* about this start ("the game closed while starting with these mods, ..."), or "" */
     void (*mods_open_folder)(void);                            /* game/mods in the file manager */
     void (*restart_game)(void);                                /* doesn't return */
+
+    /* API 2. Game functions: names as in the port's config/symbols.txt (and config/d_...NP/symbols.txt) */
+    uint32_t (*find)(const char *name);                        /* a function's address, 0 = none of that name */
+    int      (*hook)(mod_self *self, uint32_t function, mod_hook_fn fn, void *user);   /* only from nsmbw_mod_init; 1 = hooked */
+    void     (*original)(mod_call *call);                      /* the next hook, or the game's own function */
+    uint32_t (*arg)(mod_call *call, int i);        void (*set_arg)(mod_call *call, int i, uint32_t v);     /* 0-7 */
+    float    (*arg_f)(mod_call *call, int i);      void (*set_arg_f)(mod_call *call, int i, float v);      /* 0-7 */
+    uint32_t (*result)(mod_call *call);            void (*set_result)(mod_call *call, uint32_t v);         /* after original, or instead of it */
+    float    (*result_f)(mod_call *call);          void (*set_result_f)(mod_call *call, float v);
+    /* call a game function from a hook: n arguments (0-8), its integer result. The hooked call's arguments stay as they are */
+    uint32_t (*call)(mod_call *call, uint32_t function, int n, const uint32_t *args);
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

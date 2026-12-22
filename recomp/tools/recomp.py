@@ -576,8 +576,9 @@ class Recompiler:
             h.write('#pragma once\n#include "ppc_context.h"\n')
             table = [(a, self.ident[a], n, s) for a, s, n, _ in self.funcs]
             for a, s, n, _ in self.funcs:
-                h.write(f'void {self.body_ident[a]}(ppc_context *ctx, uint8_t *base);\n')
-                if self.body_ident[a] != self.ident[a]: h.write(f'void {self.ident[a]}(ppc_context *ctx, uint8_t *base);\n')
+                # (PPC_HOOKABLE on the name the game calls: mods can hook it, runtime/rt_modhook.c)
+                if self.body_ident[a] != self.ident[a]: h.write(f'void {self.body_ident[a]}(ppc_context *ctx, uint8_t *base);\n')
+                h.write(f'PPC_HOOKABLE void {self.ident[a]}(ppc_context *ctx, uint8_t *base);\n')
             table.sort()
             h.write('typedef struct { uint32_t addr; ppc_func fn; } ppc_func_entry;\n')
             h.write('extern const ppc_func_entry ppc_func_table[];\nextern const uint32_t ppc_func_count;\n')

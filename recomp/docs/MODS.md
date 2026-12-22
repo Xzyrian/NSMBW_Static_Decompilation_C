@@ -42,7 +42,28 @@ The Wii's limits still hold: a file has to fit the memory the game sets aside fo
 
 `plugin.dll` exports `nsmbw_mod_init` and uses what the game hands it: `runtime/mod_api.h` says
 what there is. API 1 has a screen in the Options menu, drawing, the game's memory, a call every
-frame, and managing the mods. It can't replace the game's functions yet.
+frame, and managing the mods. API 2 adds hooks.
+
+### Hooks
+
+A hook is a function of the mod that gets the calls of a game function: it can look at and change
+the arguments, run the original or not, and change the result.
+
+    static const mod_host *host;
+    static void fire_ok(void *user, mod_call *call) {
+        host->original(call);
+        if (host->result(call)) host->log(user, "a fireball");
+    }
+    /* in nsmbw_mod_init */
+    host->hook(self, host->find("isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e"), fire_ok, self);
+
+- Names are those in `config/symbols.txt` and `config/d_...NP/symbols.txt`; an address works too.
+- Several mods can hook the same function: the first in the order runs first, and its
+  `original` runs the next one's.
+- Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- Where a native file calls one of its own static helpers instead of the `hle_` function, the hook
+  doesn't get that call.
+- How it works: `runtime/rt_modhook.c`.
 
 A plugin is a normal program part with everything your account can do on the PC. Only use ones you trust.
 

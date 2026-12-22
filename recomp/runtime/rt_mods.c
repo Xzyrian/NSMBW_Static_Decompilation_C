@@ -197,6 +197,7 @@ static int read_folder(struct mod_self **l) {
             snprintf(m->folder, sizeof m->folder, "%s", de->d_name); snprintf(m->id, sizeof m->id, "%s", de->d_name); snprintf(m->name, sizeof m->name, "%s", de->d_name);
             problem(m, 1, "A zip file: unpack it into a folder of its own in mods");
         }
+        else if (!nrun && !run_order && strncmp(de->d_name, "mods.toml", 9)) rt_log("mods", "%s is not used: a mod is a folder of its own in mods", de->d_name);   /* (said once, at the start) */
     }
     closedir(d);
     qsort(l, (size_t)n, sizeof *l, by_folder);
@@ -422,6 +423,7 @@ static nsmbw_mod_init_fn plugin_open(const char *path, char *why, size_t cap) {
     if (!f) snprintf(why, cap, PLUGIN_FILE " has no nsmbw_mod_init");
     return f;
 }
+static const char *mod_id(const mod_self *m) { return m->id; }
 void mods_load_code(void) {
     static mod_host host;
     host = (mod_host){ .api = MOD_API_VERSION, .size = sizeof(mod_host),
@@ -429,19 +431,21 @@ void mods_load_code(void) {
         .mods_scan = host_scan, .mods_count = host_count, .mods_get = host_get, .mods_set_on = host_set_on, .mods_move = host_move,
         .mods_changed = host_changed, .mods_save = host_save, .mods_discard = host_discard, .mods_notice = host_notice,
         .mods_open_folder = host_open_folder, .restart_game = host_restart };
-    menu_mod_host(&host);
+    menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {
         struct mod_self *m = run[i]; if (!m->has_code) continue;
         char p[MOD_PATH + 16], why[200] = ""; snprintf(p, sizeof p, "%s/" PLUGIN_FILE, m->path);
         nsmbw_mod_init_fn f = plugin_open(p, why, sizeof why);
         if (f) {
-            int s0 = nscreens, f0 = nframe_fns, r = f(&host, m);
+            int s0 = nscreens, f0 = nframe_fns; modhook_mark();
+            int r = f(&host, m);
             if (r == MOD_OK) { rt_log("mods", "%s: code loaded", m->id); continue; }
-            nscreens = s0; nframe_fns = f0;                 /* (nothing of it is called again) */
+            nscreens = s0; nframe_fns = f0; modhook_undo();                 /* (nothing of it is called again) */
             snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);
         }
         m->running = 0; problem(m, 1, "%s", why); rt_log("mods", "%s: %s", m->id, why);
     }
+    modhook_done();
 }
 void mods_field(void) {
     if (marker_up && g_frames_presented >= START_OK_FRAMES) mods_started();
