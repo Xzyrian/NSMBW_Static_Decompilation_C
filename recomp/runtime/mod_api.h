@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 5                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters */
+#define MOD_API_VERSION 6                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette */
 #define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
 #define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
@@ -79,6 +79,14 @@ typedef struct mod_filter {
     uint8_t dark[3], light[3];                  /* red, green, blue: black becomes dark, white light, the rest lies in between */
     uint8_t strength;                           /* how much of that: 0 the model's own colours, 255 only these */
 } mod_filter;
+
+typedef struct mod_palette {
+    int pixel;                                  /* as above */
+    uint8_t weight[3];                          /* how much red, green and blue count for a pixel's brightness: 77, 150, 29 is as the eye
+                                                   sees it. (white is always 255) */
+    uint8_t count;                              /* tones: 1-8, */
+    struct { uint8_t from, color[3]; } tone[8]; /* from dark to light: the brightness it starts at (the first: 0), red, green, blue */
+} mod_palette;
 
 typedef struct mod_host {
     uint32_t api;                               /* the game's MOD_API_VERSION */
@@ -149,6 +157,9 @@ typedef struct mod_host {
      * whose konst colour 0 is that (ResMatTevColor::GXSetTevKColor) is drawn with the filter; for models
      * that don't use konst colour 0 themselves. OpenGL only */
     uint32_t    (*add_filter)(mod_self *self, const struct mod_filter *f);
+
+    /* API 6. The same with a palette: every pixel becomes one of its colours, by how bright it is */
+    uint32_t    (*add_palette_filter)(mod_self *self, const struct mod_palette *p);
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

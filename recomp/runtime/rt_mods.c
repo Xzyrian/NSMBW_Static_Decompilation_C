@@ -547,6 +547,11 @@ static uint32_t host_add_filter(mod_self *self, const mod_filter *f) {
     if (!c) rt_log("mods", "%s: can't add a filter", self->id);
     return c;
 }
+static uint32_t host_add_palette_filter(mod_self *self, const mod_palette *p) {
+    uint32_t c = starting ? gx_filter_add_palette(p) : 0;
+    if (!c) rt_log("mods", "%s: can't add a palette filter", self->id);
+    return c;
+}
 void mods_load_code(void) {
     static mod_host host;
     host = (mod_host){ .api = MOD_API_VERSION, .size = sizeof(mod_host),
@@ -556,7 +561,8 @@ void mods_load_code(void) {
         .mods_open_folder = host_open_folder, .restart_game = host_restart,
         .share = host_share, .shared = host_shared,
         .mods_value = host_value, .mods_folder = host_mod_folder, .mods_dir = host_mods_dir,
-        .add_filter = host_add_filter };
+        .add_filter = host_add_filter,
+        .add_palette_filter = host_add_palette_filter };
     starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {

@@ -1320,19 +1320,25 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
 /* ---- mods' filters: the models are drawn into a picture of their own, FLT_SAMPLES x FLT_SAMPLES samples
  * to one of the filter's pixels; then those go into the EFB, each with the average colour and the nearest
  * depth of its samples if the model covers half of it. So what is in front of the model stays in front */
-static GLuint flt_fbo, flt_color, flt_depth, flt_prog; static GLint flt_u_px, flt_u_dark, flt_u_light; static int flt_state;
+static GLuint flt_fbo, flt_color, flt_depth, flt_prog; static GLint flt_u_px, flt_u_dark, flt_u_light, flt_u_weight, flt_u_tone; static int flt_state;
 #define FLT_W (EFB_W * FLT_SAMPLES)
 #define FLT_H (EFB_H * FLT_SAMPLES)
 static int flt_init(void) {
     static const char *vs = "#version 330 core\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }\n";
-    static const char *fs = "#version 330 core\nuniform sampler2D uC, uZ; uniform ivec4 uPx, uDark, uLight; out vec4 o;\n"
+    static const char *fs = "#version 330 core\nuniform sampler2D uC, uZ; uniform ivec4 uPx, uDark, uLight, uWeight, uTone[8]; out vec4 o;\n"
         "void main() {\n"
         "  ivec2 b = ivec2(gl_FragCoord.xy) / uPx.x * 4; vec4 s = vec4(0.0); float z = 1.0; int n = 0;\n"
         "  for (int i = 0; i < 16; i++) { ivec2 p = b + ivec2(i & 3, i >> 2); float d = texelFetch(uZ, p, 0).r; if (d < 1.0) { s += texelFetch(uC, p, 0); z = min(z, d); n++; } }\n"
         "  if (n < 8) discard;\n"
         "  s /= float(n);\n"
         "  vec3 c = mix(vec3(uDark.rgb), vec3(uLight.rgb), dot(s.rgb, vec3(0.299, 0.587, 0.114))) / 255.0;\n"
-        "  o = vec4(mix(s.rgb, c, float(uDark.a) / 255.0), s.a); gl_FragDepth = z;\n}\n";
+        "  c = mix(s.rgb, c, float(uDark.a) / 255.0);\n"
+        "  if (uWeight.a > 0) {\n"                                 /* a palette */
+        "    float l = dot(s.rgb, vec3(uWeight.rgb)) / float(uWeight.r + uWeight.g + uWeight.b) * 255.0; int t = 0;\n"
+        "    for (int i = 1; i < uWeight.a; i++) if (l >= float(uTone[i].x)) t = i;\n"
+        "    c = vec3(uTone[t].yzw) / 255.0;\n"
+        "  }\n"
+        "  o = vec4(c, s.a); gl_FragDepth = z;\n}\n";
     GLuint v = gl_compile(GL_VERTEX_SHADER, vs), f = gl_compile(GL_FRAGMENT_SHADER, fs); GLint ok = 0;
     if (!v || !f) return 0;
     flt_prog = glCreateProgram(); glAttachShader(flt_prog, v); glAttachShader(flt_prog, f); glLinkProgram(flt_prog);
@@ -1340,6 +1346,7 @@ static int flt_init(void) {
     glUseProgram(flt_prog); gl_bound_prog = flt_prog;
     glUniform1i(glGetUniformLocation(flt_prog, "uC"), 13); glUniform1i(glGetUniformLocation(flt_prog, "uZ"), 12);
     flt_u_px = glGetUniformLocation(flt_prog, "uPx"); flt_u_dark = glGetUniformLocation(flt_prog, "uDark"); flt_u_light = glGetUniformLocation(flt_prog, "uLight");
+    flt_u_weight = glGetUniformLocation(flt_prog, "uWeight"); flt_u_tone = glGetUniformLocation(flt_prog, "uTone");
     glGenTextures(1, &flt_color); glGenTextures(1, &flt_depth);
     for (int i = 0; i < 2; i++) {
         gl_unit(12 + i); glBindTexture(GL_TEXTURE_2D, i ? flt_color : flt_depth); bound_tex[12 + i] = i ? flt_color : flt_depth;
@@ -1357,7 +1364,7 @@ static int flt_init(void) {
 }
 /* the queued batches i .. n-1 (one filter), their vertices at v and indices at x in the ring buffers */
 static void flt_draw(int i, int n, size_t v, size_t x) {
-    const mod_filter *f = &filters[qb[i].st.filter - 1]; int cmask = qb[i].st.cmask;
+    const mod_filter *f = &filters[qb[i].st.filter - 1].f; const mod_palette *pal = &filters[qb[i].st.filter - 1].p; int cmask = qb[i].st.cmask;
     int px = f->pixel;                                          /* (2 or more: the picture has room for that) */
     /* where they are on the screen, in EFB pixels: only that much is cleared and looked at */
     float x0 = EFB_W, y0 = EFB_H, x1 = 0, y1 = 0;
@@ -1386,6 +1393,9 @@ static void flt_draw(int i, int n, size_t v, size_t x) {
     if (bound_tex[13] != flt_color) { gl_unit(13); glBindTexture(GL_TEXTURE_2D, flt_color); bound_tex[13] = flt_color; }
     GLint p[4] = {px * gl_scale}, dark[4] = {f->dark[0], f->dark[1], f->dark[2], f->strength}, light[4] = {f->light[0], f->light[1], f->light[2]};
     glUniform4iv(flt_u_px, 1, p); glUniform4iv(flt_u_dark, 1, dark); glUniform4iv(flt_u_light, 1, light);
+    GLint weight[4] = {pal->weight[0], pal->weight[1], pal->weight[2], pal->count}, tone[32];
+    for (int k = 0; k < 8; k++) { tone[4 * k] = pal->tone[k].from; for (int j = 0; j < 3; j++) tone[4 * k + 1 + j] = pal->tone[k].color[j]; }
+    glUniform4iv(flt_u_weight, 1, weight); glUniform4iv(flt_u_tone, 8, tone);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 

@@ -780,12 +780,19 @@ static inline int cmpf(int f, int a, int ref) {
  * loaded (gx_filter_end, from rt_gx.c): the 2D code, which leaves konst colours alone, sets its shader first */
 #define FILTERS_MAX 32
 #define FILTER_MARK 0x4DF17E00u                 /* ... + the filter's number, from 1 */
-static mod_filter filters[FILTERS_MAX]; static int nfilters, filter_now;
+static struct { mod_filter f; mod_palette p; } filters[FILTERS_MAX];     /* (p.count 0: f's two colours) */
+static static int nfilters, filter_now;
 extern uint32_t g_gx_state_gen;
 uint32_t gx_filter_add(const mod_filter *f) {
     if (!f || nfilters == FILTERS_MAX) return 0;
-    filters[nfilters] = *f; int *px = &filters[nfilters].pixel; *px = *px < 2 ? 2 : *px > 16 ? 16 : *px;
+    filters[nfilters].f = *f; int *px = &filters[nfilters].f.pixel; *px = *px < 2 ? 2 : *px > 16 ? 16 : *px;
     return FILTER_MARK + (uint32_t)++nfilters;
+}
+uint32_t gx_filter_add_palette(const mod_palette *p) {
+    if (!p || p->count < 1 || p->count > 8 || !(p->weight[0] + p->weight[1] + p->weight[2])) return 0;
+    uint32_t c = gx_filter_add(&(mod_filter){ .pixel = p->pixel });
+    if (c) filters[nfilters - 1].p = *p;
+    return c;
 }
 void gx_filter_end(void) { if (filter_now) { filter_now = 0; g_gx_state_gen++; } }
 void gx_render_tev_reg(int reg, uint32_t v) {
