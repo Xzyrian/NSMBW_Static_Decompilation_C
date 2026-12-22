@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 2                       /* 2: hooks */
+#define MOD_API_VERSION 3                       /* 2: hooks, 3: share */
 #define MOD_OK 0
 #ifdef _WIN32
 #define MOD_EXPORT __declspec(dllexport)
@@ -122,6 +122,13 @@ typedef struct mod_host {
     float    (*result_f)(mod_call *call);          void (*set_result_f)(mod_call *call, float v);
     /* call a game function from a hook: n arguments (0-8), its integer result. The hooked call's arguments stay as they are */
     uint32_t (*call)(mod_call *call, uint32_t function, int n, const uint32_t *args);
+
+    /* API 3. Mods for other mods: a mod shares something under a name both know ("powerup/1"), another
+     * one goes through everything shared under it, in the mods' order: shared(name, 0), (name, 1) ... until NULL.
+     * What it points to stays the sharing mod's. Mods start one after the other, so look from
+     * on_frame or a hook on, not in nsmbw_mod_init */
+    int         (*share)(mod_self *self, const char *name, const void *what);        /* only from nsmbw_mod_init; 1 = shared */
+    const void *(*shared)(const char *name, int i);
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

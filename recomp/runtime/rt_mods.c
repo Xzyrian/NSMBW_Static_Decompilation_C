@@ -37,6 +37,8 @@ extern uint64_t g_frames_presented;
 #define FRAME_FNS_MAX   64
 #define DEPTH_MAX       16              /* folders in folders under files/ */
 #define TOML_MAX        (256 << 10)
+#define SHARES_MAX  256
+#define ARC_MOD_MAX (512 << 20)         /* bytes */
 #define START_OK_FRAMES 600             /* this many frames shown: the start went well */
 
 typedef struct { char s[MOD_LIST_MAX][64]; int n; } id_list;
@@ -50,6 +52,7 @@ struct mod_self {
     int api, safe_start;
     id_list requires, conflicts;
     int has_files, has_textures, has_code;
+    uint8_t *arc; uint32_t arc_size;    /* a .arc mod: the file (`path`), read when it runs */
     int on, running;
 };
 static struct mod_self *list[MODS_MAX]; static int nlist;       /* as a mod manager sees and changes it */
@@ -168,6 +171,48 @@ static struct mod_self *read_mod(const char *folder) {
     m->on = 1;                                /* (a mod that was just put there is on) */
     return m;
 }
+/* a mod in one .arc file, as mods for the Wii game have it: an archive whose top folders are the disc's */
+static uint8_t *read_arc(const char *path, uint32_t *size) {
+    struct stat st; if (stat(path, &st) || st.st_size <= 0 || st.st_size > ARC_MOD_MAX) return NULL;
+    FILE *f = fopen(path, "rb"); if (!f) return NULL;
+    uint8_t *d = malloc((size_t)st.st_size); size_t n = d ? fread(d, 1, (size_t)st.st_size, f) : 0; fclose(f);
+    if (n != (size_t)st.st_size || !arc_entries(d, n)) { free(d); return NULL; }
+    *size = (uint32_t)n; return d;
+}
+static uint32_t arc32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+static void walk_arc(const struct mod_self *m, uint32_t i, uint32_t end, const char *dir, int depth, int mod, mods_file_fn fn) {
+    const uint8_t *t = m->arc + arc32(m->arc + 4); const char *names = (const char *)t + arc32(t + 8) * 12; char p[600];
+    while (i < end) {
+        const uint8_t *e = t + i * 12; const char *name = names + (arc32(e) & 0xFFFFFF); uint32_t next = e[0] ? arc32(e + 8) : i + 1;
+        int dot = !strcmp(name, ".");
+        if (!dot && (!name[0] || strchr(name, '/') || strchr(name, '\\') || !strcmp(name, "..") || snprintf(p, sizeof p, "%s/%s", dir, name) >= (int)sizeof p)) { rt_log("mods", "%s: left out, a name in it can't be used", m->id); i = next; continue; }
+        if (e[0]) { if (depth < DEPTH_MAX) walk_arc(m, i + 1, next, dot ? dir : p, depth + 1, mod, fn); }
+        else if (!dot) fn(p + 1, m->path, m->arc + arc32(e + 4), arc32(e + 8), mod);
+        i = next;
+    }
+}
+static int arc_code, arc_disc;
+static void look_at_arc(const char *path, const char *host, const uint8_t *data, uint32_t size, int mod) {
+    static const char *const top[] = { "Effect/", "Env/", "HomeButton2/", "Layout/", "MovieDemo/", "Object/", "Replay/", "Sound/", "Stage/", "WorldMap/", "US/", "EU/", "JP/", "KR/", "TW/" };
+    (void)host; (void)data; (void)size; (void)mod;
+    char s[16]; snprintf(s, sizeof s, "%.*s", (int)strcspn(path, "/") + 1, path);
+    arc_code |= same_nocase(s, "rels/") || same_nocase(s, "code/");
+    for (size_t i = 0; i < sizeof top / sizeof *top; i++) arc_disc |= same_nocase(s, top[i]);
+}
+static struct mod_self *read_arc_mod(const char *file) {
+    struct mod_self *m = calloc(1, sizeof *m); if (!m) return NULL;
+    snprintf(m->folder, sizeof m->folder, "%s", file); snprintf(m->id, sizeof m->id, "%s", file);
+    for (char *c = m->id; *c; c++) if (*c == '"' || *c == '\\' || (uint8_t)*c < ' ') *c = '_';
+    snprintf(m->name, sizeof m->name, "%.*s", (int)strlen(file) - 4, file);
+    m->on = 1; m->has_files = 1;
+    if (snprintf(m->path, sizeof m->path, "%s/%s", mods_dir, file) >= (int)sizeof m->path || strlen(file) >= sizeof m->id) { problem(m, 1, "The file's name is too long"); return m; }
+    if (!(m->arc = read_arc(m->path, &m->arc_size))) { problem(m, 1, "Can't be read as a .arc archive"); return m; }
+    arc_code = arc_disc = 0; const uint8_t *t = m->arc + arc32(m->arc + 4); walk_arc(m, 1, arc32(t + 8), "", 0, 0, look_at_arc);
+    if (arc_code) problem(m, 1, "Has code made for the Wii game, which can't run in this version");
+    else if (!arc_disc) problem(m, 1, "Not a mod but a file of the game: it goes into a mod's folder, such as my-mod/files/Object");
+    free(m->arc); m->arc = NULL;                /* (mods_init reads it again if it runs) */
+    return m;
+}
 static int by_folder(const void *a, const void *b) { return strcmp((*(struct mod_self *const *)a)->folder, (*(struct mod_self *const *)b)->folder); }
 static int find_id(struct mod_self **l, int n, const char *id) { for (int i = 0; i < n; i++) if (same_nocase(l[i]->id, id)) return i; return -1; }
 static void move_to(struct mod_self **l, int from, int to) {
@@ -197,6 +242,7 @@ static int read_folder(struct mod_self **l) {
             snprintf(m->folder, sizeof m->folder, "%s", de->d_name); snprintf(m->id, sizeof m->id, "%s", de->d_name); snprintf(m->name, sizeof m->name, "%s", de->d_name);
             problem(m, 1, "A zip file: unpack it into a folder of its own in mods");
         }
+        else if (len > 4 && same_nocase(de->d_name + len - 4, ".arc")) { if ((l[n] = read_arc_mod(de->d_name))) n++; }
         else if (!nrun && !run_order && strncmp(de->d_name, "mods.toml", 9)) rt_log("mods", "%s is not used: a mod is a folder of its own in mods", de->d_name);   /* (said once, at the start) */
     }
     closedir(d);
@@ -269,6 +315,7 @@ void mods_init(void) {
         struct mod_self *m = all[i];
         if (m->problem[0]) rt_log("mods", "%s: %s", m->id, m->problem);
         if (!m->on || m->broken) continue;
+        if (!m->has_textures && !m->has_code && same_nocase(m->path + strlen(m->path) - 4, ".arc") && !is_dir(m->path) && !(m->arc = read_arc(m->path, &m->arc_size))) continue;
         m->running = 1; run[nrun++] = m;
         rt_log("mods", "on: %s (%s %s)%s%s%s", m->id, m->name, m->version, m->has_files ? " files" : "", m->has_textures ? " textures" : "", m->has_code ? " code" : "");
     }
@@ -297,13 +344,14 @@ static void walk_files(const char *host, const char *disc, int depth, int mod, m
         if (snprintf(h, sizeof h, "%s/%s", host, de->d_name) >= (int)sizeof h || snprintf(p, sizeof p, "%s/%s", disc, de->d_name) >= (int)sizeof p) { rt_log("mods", "%s: path too long: %s", run[mod]->id, de->d_name); continue; }
         if (stat(h, &st)) continue;
         if (S_ISDIR(st.st_mode)) { if (depth < DEPTH_MAX) walk_files(h, p, depth + 1, mod, fn); }
-        else fn(p + 1, h, (uint32_t)st.st_size, mod);
+        else fn(p + 1, h, NULL, (uint32_t)st.st_size, mod);
     }
     closedir(d);
 }
 void mods_each_file(mods_file_fn fn) {
     char p[MOD_PATH + 16];
-    for (int i = 0; i < nrun; i++) if (run[i]->has_files) { snprintf(p, sizeof p, "%s/files", run[i]->path); walk_files(p, "", 0, i, fn); }
+    for (int i = 0; i < nrun; i++) if (run[i]->arc) walk_arc(run[i], 1, arc32(run[i]->arc + arc32(run[i]->arc + 4) + 8), "", 0, i, fn);
+        else if (run[i]->has_files) { snprintf(p, sizeof p, "%s/files", run[i]->path); walk_files(p, "", 0, i, fn); }
 }
 void mods_each_textures(void (*fn)(const char *dir)) {
     char p[MOD_PATH + 16];
@@ -424,28 +472,41 @@ static nsmbw_mod_init_fn plugin_open(const char *path, char *why, size_t cap) {
     return f;
 }
 static const char *mod_id(const mod_self *m) { return m->id; }
+/* what mods share with each other: added in the mods' order, as they start in it */
+static struct { char name[64]; const void *what; } shares[SHARES_MAX]; static int nshares, starting;
+static int host_share(mod_self *self, const char *name, const void *what) {
+    if (!starting || !name || !what || strlen(name) >= sizeof shares->name || nshares >= SHARES_MAX) { rt_log("mods", "%s: can't share %s", self->id, name ? name : "(no name)"); return 0; }
+    snprintf(shares[nshares].name, sizeof shares->name, "%s", name); shares[nshares++].what = what;
+    return 1;
+}
+static const void *host_shared(const char *name, int i) {
+    for (int k = 0; k < nshares; k++) if (!strcmp(shares[k].name, name) && i-- == 0) return shares[k].what;
+    return NULL;
+}
 void mods_load_code(void) {
     static mod_host host;
     host = (mod_host){ .api = MOD_API_VERSION, .size = sizeof(mod_host),
         .log = host_log, .folder = host_folder, .game_version = rt_version, .memory = host_memory, .on_frame = host_on_frame, .add_screen = host_add_screen,
         .mods_scan = host_scan, .mods_count = host_count, .mods_get = host_get, .mods_set_on = host_set_on, .mods_move = host_move,
         .mods_changed = host_changed, .mods_save = host_save, .mods_discard = host_discard, .mods_notice = host_notice,
-        .mods_open_folder = host_open_folder, .restart_game = host_restart };
+        .mods_open_folder = host_open_folder, .restart_game = host_restart,
+        .share = host_share, .shared = host_shared };
+    starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {
         struct mod_self *m = run[i]; if (!m->has_code) continue;
         char p[MOD_PATH + 16], why[200] = ""; snprintf(p, sizeof p, "%s/" PLUGIN_FILE, m->path);
         nsmbw_mod_init_fn f = plugin_open(p, why, sizeof why);
         if (f) {
-            int s0 = nscreens, f0 = nframe_fns; modhook_mark();
+            int s0 = nscreens, f0 = nframe_fns, h0 = nshares; modhook_mark();
             int r = f(&host, m);
             if (r == MOD_OK) { rt_log("mods", "%s: code loaded", m->id); continue; }
-            nscreens = s0; nframe_fns = f0; modhook_undo();                 /* (nothing of it is called again) */
+            nscreens = s0; nframe_fns = f0; nshares = h0; modhook_undo();                 /* (nothing of it is called again) */
             snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);
         }
         m->running = 0; problem(m, 1, "%s", why); rt_log("mods", "%s: %s", m->id, why);
     }
-    modhook_done();
+    modhook_done(); starting = 0;
 }
 void mods_field(void) {
     if (marker_up && g_frames_presented >= START_OK_FRAMES) mods_started();

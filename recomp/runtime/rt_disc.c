@@ -7,7 +7,7 @@
 #include "rt_perf.h"
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
-typedef struct { uint64_t off; uint32_t size; char path[512]; FILE *fp; uint8_t *volatile mem; int stream; } disc_file;
+typedef struct { uint64_t off; uint32_t size; char path[512]; FILE *fp; uint8_t *volatile mem; int stream, made; } disc_file;   /* made: only in memory (path: where it is from) */
 static disc_file *files RT_LOCAL; static int nfiles RT_LOCAL;
 
 static int cmp_off(const void *a, const void *b) {
@@ -111,6 +111,8 @@ static void disc_preload_start(void) {
 typedef struct fst_node {
     const char *name; int dir; uint32_t words, size;    /* words: the offset in 4-byte words */
     int mod;                                    /* the mod it is from, -1 the disc's */
+    struct ov_part *parts, *last_part;          /* an archive's: the mods' files inside it */
+    const uint8_t *data; const char *host;      /* (arc_build) where a mod's file in an archive is */
     struct fst_node *kids, *last, *next;
     uint32_t index, end;                        /* (when written) */
 } fst_node;
@@ -139,7 +141,35 @@ static int same_name(const char *a, const char *b, size_t n) {
     }
     return a[n] == 0;
 }
-static void overlay_file(const char *path, const char *host, uint32_t size, int mod) {
+/* ---- files inside the disc's archives (.arc, "U8": the same tree as the FST, offsets in bytes) ----
+   A folder named like an archive (files/Layout/stockItem/stockItem.arc/arc/timg/new.tpl) doesn't
+   replace it: its files go into it. The archive is made again in memory, at the start. */
+typedef struct ov_part { const char *path, *host; const uint8_t *data; uint32_t size; int mod; struct ov_part *next; } ov_part;
+#define ARC_MAGIC 0x55AA382Du
+#define ARC_ALIGN 32u
+uint32_t arc_entries(const uint8_t *d, size_t size) {
+    if (size < 0x20 + 12 || be32(d) != ARC_MAGIC) return 0;
+    uint64_t root = be32(d + 4); if (root + 12 > size || !d[root]) return 0;
+    uint64_t n = be32(d + root + 8), names = root + n * 12; if (!n || names >= size) return 0;
+    uint32_t end[64]; int depth = 0; end[0] = (uint32_t)n;
+    for (uint64_t i = 0; i < n; i++) {
+        const uint8_t *e = d + root + i * 12; uint64_t name = names + (be32(e) & 0xFFFFFF), a = be32(e + 4), b = be32(e + 8);
+        if (name >= size || !memchr(d + name, 0, size - name)) return 0;
+        while (i && i >= end[depth]) depth--;
+        if (e[0]) { if (b <= i || b > end[depth] || depth >= 63) return 0; if (i) end[++depth] = (uint32_t)b; }
+        else if (a + b > size) return 0;
+    }
+    return (uint32_t)n;
+}
+static char *copy_text(const char *s, size_t n) { char *c = malloc(n + 1); if (!c) rt_fatal("out of memory (mods)"); memcpy(c, s, n); c[n] = 0; return c; }
+static int is_arc_name(const char *s, size_t n) { return n > 4 && same_name(".arc", s + n - 4, 4); }
+static void add_part(fst_node *arc, const char *inner, const char *host, const uint8_t *data, uint32_t size, int mod) {
+    ov_part *p = calloc(1, sizeof *p); if (!p) rt_fatal("out of memory (mods)");
+    *p = (ov_part){ copy_text(inner, strlen(inner)), copy_text(host, strlen(host)), data, size, mod, NULL };
+    if (arc->last_part) arc->last_part->next = p; else arc->parts = p;
+    arc->last_part = p;
+}
+static void overlay_file(const char *path, const char *host, const uint8_t *data, uint32_t size, int mod) {
     fst_node *dir = ov_root, *n = NULL;
     if (same_name("rels/", path, 5)) {          /* (the game's code is in the exe: other code's data would not fit it) */
         static int said RT_LOCAL; if (!said++) rt_log("mods", "%s: left out - the game's code can't be replaced as a file", host);
@@ -149,21 +179,24 @@ static void overlay_file(const char *path, const char *host, uint32_t size, int 
     for (const char *p = path; ; ) {
         size_t len = strcspn(p, "/"); int is_dir = p[len] == '/';
         for (n = dir->kids; n && !same_name(n->name, p, len); n = n->next) {}
+        if (is_dir && is_arc_name(p, len) && (!n || !n->dir)) {
+            if (!n) { n = node_new(dir, copy_text(p, len), 0); n->mod = mod; ov_added++; }      /* (an archive the disc doesn't have) */
+            add_part(n, p + len + 1, host, data, size, mod);
+            return;
+        }
         if (n && n->dir != is_dir) { rt_log("mods", "%s: left out - the disc has a %s of that name", host, n->dir ? "folder" : "file"); return; }
         if (!n) {
-            char *name = malloc(len + 1); if (!name) rt_fatal("out of memory (mods)");
-            memcpy(name, p, len); name[len] = 0;
-            n = node_new(dir, name, is_dir);
+            n = node_new(dir, copy_text(p, len), is_dir);
             if (!is_dir) ov_added++;
         } else if (!is_dir) {
-            if (n->mod >= 0) { if (n->mod != mod) ov_overlaps[mod * mods_running() + n->mod]++; return; }   /* (a more important mod's) */
+            if (n->mod >= 0 && (n->size || n->words)) { if (n->mod != mod) ov_overlaps[mod * mods_running() + n->mod]++; return; }   /* (a more important mod's) */
             ov_replaced++;
         }
         if (!is_dir) break;
         dir = n; p += len + 1;
     }
     n->mod = mod; n->words = (uint32_t)(ov_end >> 2); n->size = size;
-    add(ov_end, size, host);
+    add(ov_end, size, host); files[nfiles - 1].mem = (uint8_t *)data; files[nfiles - 1].made = data != NULL;
     ov_end = (ov_end + size + 2 * MOD_FILE_ALIGN - 1) & ~(uint64_t)(MOD_FILE_ALIGN - 1);
 }
 static void put32(uint8_t *p, uint32_t v) { p[0] = v >> 24; p[1] = v >> 16; p[2] = v >> 8; p[3] = v; }
@@ -178,6 +211,64 @@ static void tree_write(const fst_node *n, uint32_t parent, uint8_t *fst, char *n
     put32(e + 4, n->dir ? parent : n->words); put32(e + 8, n->dir ? n->end : n->size);
     for (const fst_node *k = n->kids; k; k = k->next) tree_write(k, n->index, fst, names, at);
 }
+/* an archive with the mods' files in it. The mods' order counts as for whole files: `n` can be another mod's archive */
+static void arc_put(fst_node *root, const ov_part *part, const fst_node *arc) {
+    fst_node *dir = root, *n = NULL;
+    if (root->kids && !root->kids->next && root->kids->dir && !strcmp(root->kids->name, ".")) dir = root->kids;
+    const char *p = part->path; if (p[0] == '.' && p[1] == '/') p += 2;
+    for (;;) {
+        size_t len = strcspn(p, "/"); int is_dir = p[len] == '/';
+        for (n = dir->kids; n && !same_name(n->name, p, len); n = n->next) {}
+        if (n && n->dir != is_dir) { rt_log("mods", "%s: left out - %s has a %s of that name", part->host, arc->name, n->dir ? "folder" : "file"); return; }
+        if (!n) n = node_new(dir, copy_text(p, len), is_dir);
+        else if (!is_dir) {
+            int from = n->mod >= 0 ? n->mod : arc->mod;
+            if (from >= 0 && from <= part->mod) { if (from != part->mod) { ov_overlaps[part->mod * mods_running() + from]++; return; } if (n->mod >= 0) return; }
+        }
+        if (!is_dir) break;
+        dir = n; p += len + 1;
+    }
+    n->mod = part->mod; n->data = part->data; n->host = part->host; n->size = part->size;
+}
+static void arc_place(fst_node *n, const uint8_t *old, uint64_t *at) {
+    if (!n->dir) { if (n->mod < 0) n->data = old + n->words; *at = (*at + ARC_ALIGN - 1) & ~(uint64_t)(ARC_ALIGN - 1); n->words = (uint32_t)*at; *at += n->size; }
+    for (fst_node *k = n->kids; k; k = k->next) arc_place(k, old, at);
+}
+static void arc_fill(const fst_node *n, uint8_t *out) {
+    if (!n->dir) {
+        uint8_t *m = n->data ? NULL : read_whole(n->host, n->size, 0);
+        if (n->data || m) memcpy(out + n->words, n->data ? n->data : m, n->size);
+        else rt_log("mods", "%s can't be read", n->host);
+        free(m);
+    }
+    for (const fst_node *k = n->kids; k; k = k->next) arc_fill(k, out);
+}
+static void tree_free(fst_node *n) { for (fst_node *k = n->kids, *next; k; k = next) { next = k->next; tree_free(k); } free(n); }   /* (not the names: some are the archive's) */
+static void arc_build(fst_node *n) {
+    disc_file *f = NULL; uint8_t *old = NULL; const uint8_t *base = NULL;
+    if (n->words || n->size) {
+        for (int i = 0; i < nfiles && !f; i++) if (files[i].off == (uint64_t)n->words << 2 && files[i].size == n->size) f = &files[i];
+        base = f ? f->mem : NULL; if (f && !base) base = old = read_whole(f->path, f->size, 0);
+        if (!base || !arc_entries(base, n->size)) { rt_log("mods", "%s: the mods' files for it are left out - it can't be read as an archive", n->name); free(old); return; }
+    }
+    fst_node *root = node_new(NULL, "", 1); int count = 0;
+    if (base) { const uint8_t *t = base + be32(base + 4); uint32_t e = be32(t + 8); tree_read(t, (const char *)t + e * 12, 1, e, root); }
+    for (const ov_part *p = n->parts; p; p = p->next, count++) arc_put(root, p, n);
+    uint32_t entries = 0, chars = 0, at = 0; tree_count(root, &entries, &chars);
+    uint32_t head = entries * 12 + chars; uint64_t start = (0x20 + (uint64_t)head + ARC_ALIGN - 1) & ~(uint64_t)(ARC_ALIGN - 1), end = start;
+    arc_place(root, base, &end);
+    uint8_t *out = end < 0x7FFFFFFF ? calloc(1, (size_t)end) : NULL; if (!out) rt_fatal("out of memory (mods)");
+    put32(out, ARC_MAGIC); put32(out + 4, 0x20); put32(out + 8, head); put32(out + 12, (uint32_t)start);
+    tree_write(root, 0, out + 0x20, (char *)out + 0x20 + entries * 12, &at);
+    arc_fill(root, out);
+    rt_log("mods", "%s: %d file(s) of mods go into it (%u -> %u bytes)", n->name, count, n->size, (uint32_t)end);
+    if (base && n->mod < 0) ov_replaced++;
+    n->mod = n->parts->mod; n->words = (uint32_t)(ov_end >> 2); n->size = (uint32_t)end;
+    add(ov_end, n->size, n->name); files[nfiles - 1].mem = out; files[nfiles - 1].made = 1;
+    ov_end = (ov_end + end + 2 * MOD_FILE_ALIGN - 1) & ~(uint64_t)(MOD_FILE_ALIGN - 1);
+    tree_free(root); free(old);
+}
+static void arcs_build(fst_node *n) { if (n->parts) arc_build(n); for (fst_node *k = n->kids; k; k = k->next) arcs_build(k); }
 /* the FST with the mods' files (their files in the table), or fst itself when they have none */
 static uint8_t *overlay(uint8_t *fst, uint32_t *len) {
     int mods = mods_running(); if (!mods) return fst;
@@ -188,6 +279,7 @@ static uint8_t *overlay(uint8_t *fst, uint32_t *len) {
     ov_end = (ov_end + 2 * MOD_FILE_ALIGN - 1) & ~(uint64_t)(MOD_FILE_ALIGN - 1);
     ov_overlaps = calloc((size_t)mods * mods, sizeof *ov_overlaps); if (!ov_overlaps) rt_fatal("out of memory (mods)");
     mods_each_file(overlay_file);
+    arcs_build(ov_root);
     for (int m = 0; m < mods; m++) for (int f = 0; f < mods; f++) if (ov_overlaps[m * mods + f]) mods_overlap(m, f, ov_overlaps[m * mods + f]);
     if (!ov_replaced && !ov_added) return fst;
     uint32_t entries = 0, chars = 0, at = 0;
@@ -207,7 +299,7 @@ void disc_host_path(const char *path, char *out, size_t cap) {
         n = k; if (!p[len]) break;
         p += len + 1;
     }
-    if (n && n->mod >= 0) for (int i = 0; i < nfiles; i++) if (files[i].off == (uint64_t)n->words << 2 && files[i].size == n->size) { snprintf(out, cap, "%s", files[i].path); return; }
+    if (n && n->mod >= 0) for (int i = 0; i < nfiles; i++) if (files[i].off == (uint64_t)n->words << 2 && files[i].size == n->size && !files[i].made) { snprintf(out, cap, "%s", files[i].path); return; }
     snprintf(out, cap, "%s/files/%s", g_disc, path);
 }
 

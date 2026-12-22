@@ -36,6 +36,15 @@ size, or is added. Where two mods have the same file, the one that comes first i
 The new file list is made at start (`rt_disc.c` overlay), so the game finds everything by its path
 as usual. Left out: `rels/`, because the game's code is in the exe.
 
+A folder named like an archive of the disc changes only what is in it. This adds a picture to the
+item menu, and any number of mods can each add their own:
+
+    files/Layout/stockItem/stockItem.arc/arc/timg/im_new_00.tpl
+
+A mod can also be one `.arc` file right in `mods/`, as mods for the Wii game have it: an archive with
+the disc's folders (`Layout/`, `Object/`, `Stage/` ...) in it. One with code for the Wii game
+(`rels/`, `code/`) doesn't run: that code can't work here, and its files alone would not fit the game.
+
 The Wii's limits still hold: a file has to fit the memory the game sets aside for it.
 
 ## Code
@@ -61,6 +70,7 @@ the arguments, run the original or not, and change the result.
 - Several mods can hook the same function: the first in the order runs first, and its
   `original` runs the next one's.
 - Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 3: `share` and `shared` let mods find each other, such as a menu that lists what others add.
 - Where a native file calls one of its own static helpers instead of the `hle_` function, the hook
   doesn't get that call.
 - How it works: `runtime/rt_modhook.c`.
