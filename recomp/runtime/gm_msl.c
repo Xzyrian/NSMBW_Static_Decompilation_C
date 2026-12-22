@@ -49,7 +49,7 @@ RT_STATE_FILE                                   /* (library code: its variables 
 #define _BSS_INIT_INFO                   0x8000669Cu /* _bss_init_info */
 #define D_8000675C                       0x8000675Cu /* (init, by use) */
 #define FN___STRINGWRITE                 0x802E14F4u /* __StringWrite (a function pointer) */
-#define FN_802E18B0                      0x802E18B0u /* fn_802E18B0 (a function pointer) */
+#define FN_802E18B0                      0x802E18B0u /* hle_fn_802E18B0 (a function pointer) */
 #define FN_INITMETROTRK                  0x802E9300u /* InitMetroTRK (a function pointer) */
 #define D_802FD338                       0x802FD338u /* (rodata, by use) */
 #define D_802FD338_8                     0x802FD340u /* D_802FD338 + 0x8 */
@@ -267,8 +267,8 @@ static void init_start(GM_CTX) {
             }
         }
     }
-    BL(0x80004170u, DBInit_801BB930);
-    BL(0x80004174u, OSInit_801AA800);
+    BL(0x80004170u, hle_DBInit);
+    BL(0x80004174u, hle_OSInit);
     R(4) = D_800030E6;
     R(3) = gm_u16(D_800030E6);
     R(5) = R(3) & 0x8000u;
@@ -284,11 +284,11 @@ static void init_start(GM_CTX) {
     BL(0x8000419Cu, hle___get_debug_bba);
     cr_cmp_u(ctx, 0, R(3), 0x1u);
     if (CR_BIT(ctx, 2)) BL(0x800041A8u, InitMetroTRK_BBA_802E9398);
-    BL(0x800041ACu, __init_user_801B8970);
+    BL(0x800041ACu, hle___init_user);
     R(3) = R(14);
     R(4) = R(15);
     BL(0x800041B8u, hle_main);
-    exit_801B89E0(ctx, base);
+    hle_exit(ctx, base);
 }
 
 /* 0x800041C0 __init_registers - __init_registers: r0 / r3-r31 cleared, the stack pointer and the two small-data bases set
@@ -380,9 +380,9 @@ static void init_hardware(GM_CTX) {
     R(0) = R(0) | 0x2000u;
     ctx->msr = R(0);
     NV_R(31, ctx->lr);
-    BL(0x80004314u, __OSPSInit_801AB150);
-    BL(0x80004318u, __OSFPRInit_801A9D40);
-    BL(0x8000431Cu, __OSCacheInit_801AC990);
+    BL(0x80004314u, hle___OSPSInit);
+    BL(0x80004318u, hle___OSFPRInit);
+    BL(0x8000431Cu, hle___OSCacheInit);
     ctx->lr = R(31);
 }
 
@@ -1031,7 +1031,7 @@ static void msl_memchr(GM_CTX) {
 }
 
 /* 0x802DF3B4 fn_802DF3B4 - __fpclassifyf(f1) (by use): 1 NaN, 2 infinite, 3 zero, 4 normal, 5 subnormal
-   called by: fn_802352A0, fn_80292C90, gm_nw4r_g3d.c */
+   called by: hle_fn_802352A0, fn_80292C90, gm_nw4r_g3d.c */
 static void msl_fpclassifyf(GM_CTX) {
     GM_FN(0x802DF3B4u);   /* (no LR saved: r0 stays as the body leaves it) */
     STFS(R(1) + 8, 1);
@@ -3791,7 +3791,7 @@ static void msl_strncpy(GM_CTX) {
 }
 
 /* 0x802E1A3C _Z6strcatPKcS0_ - strcat(dst, src)
-   called by: fn_80175510, fn_801D8E20, fn_802B78F0, gm_nw4r_g3d.c */
+   called by: hle_fn_80175510, hle_fn_801D8E20, fn_802B78F0, gm_nw4r_g3d.c */
 static void msl_strcat(GM_CTX) {
     R(4) = R(4) - 1;
     R(5) = R(3) - 1;
@@ -3846,7 +3846,7 @@ static void msl_strncat(GM_CTX) {
 }
 
 /* 0x802E1C10 strchr - strchr(s, c): the first c, or 0
-   called by: __pformatter, fn_80233570, gm_d_enemy_boss_effects.c, gm_d_koopalings.c, gm_d_player_parts.c, gm_da_wm_kinoko.c, ... (28 in all) */
+   called by: __pformatter, hle_fn_80233570, gm_d_enemy_boss_effects.c, gm_d_koopalings.c, gm_d_player_parts.c, gm_da_wm_kinoko.c, ... (28 in all) */
 static void msl_strchr(GM_CTX) {
     R(3) = R(3) - 1;
     R(0) = R(4) & 0xFFu;
@@ -5677,7 +5677,7 @@ static void m_kernel_tan(GM_CTX) {
 }
 
 /* 0x802E7C14 atan - atan(x) (fdlibm s_atan)
-   called by: fn_801E55C0, fn_802E4C04 */
+   called by: hle_fn_801E55C0, fn_802E4C04 */
 static void m_atan(GM_CTX) {
     GM_FN(0x802E7C14u);   /* (no LR saved: r0 stays as the body leaves it) */
     R(0) = 0x44100000u;
@@ -6191,7 +6191,7 @@ static void m_acos(GM_CTX) {
 }
 
 /* 0x802E861C fn_802E861C - pow(x, y) (by use): __ieee754_pow, a tail call
-   called by: fn_80106620, fn_80193220, fn_801A4180, fn_801A5280, fn_801A73E0, fn_801A8150, ... (14 in all) */
+   called by: fn_80106620, hle_fn_80193220, hle_fn_801A4180, fn_801A5280, fn_801A73E0, fn_801A8150, ... (14 in all) */
 static void m_pow(GM_CTX) {
     hle_fn_802E55A4(ctx, base);
 }
@@ -6200,7 +6200,7 @@ static void m_pow(GM_CTX) {
 /* ================================================================== MSL C after libm: the case-blind compare (0x802E886C-0x802E890C) */
 
 /* 0x802E886C fn_802E886C - stricmp(a, b) (by use): compared through the C locale's lower-case map
-   called by: fn_8017DFE0, fn_802B6410, gm_nw4r_g3d.c */
+   called by: hle_fn_8017DFE0, fn_802B6410, gm_nw4r_g3d.c */
 static void msl_stricmp(GM_CTX) {
     R(5) = D_80350E30;
     R(6) = gm_u32(D_80350E30_38);

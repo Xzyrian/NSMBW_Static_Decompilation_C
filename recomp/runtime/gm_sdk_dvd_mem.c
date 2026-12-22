@@ -45,7 +45,7 @@ RT_STATE_FILE                                   /* (game code: its variables are
 #define FN_LOWCALLBACK                     0x801D0970u /* lowCallback (a function pointer) */
 #define FN_801D0C00                        0x801D0C00u /* fn_801D0C00 (a function pointer) */
 #define FN_801D0C20                        0x801D0C20u /* fn_801D0C20 (a function pointer) */
-#define FN_801D1060                        0x801D1060u /* fn_801D1060 (a function pointer) */
+#define FN_801D1060                        0x801D1060u /* hle_fn_801D1060 (a function pointer) */
 #define __DVDDEVICEERRORMESSAGE            0x802F6B18u /* __DVDDeviceErrorMessage */
 #define __DVDDEVICEERRORMESSAGE_4          0x802F6B1Cu /* __DVDDEVICEERRORMESSAGE + 0x4 */
 #define STR_DVDFS_PATH_PANIC               0x80341580u /* "DVDConvertEntrynumToPath(possibly DVDOpen or DVDChangeDir or DVDOpenDir): ..." */
@@ -500,7 +500,7 @@ static void dvd_init(GM_CTX) {
     R(0) = gm_u32(DVDINITIALIZED);
     if (CMPS(R(0), 0) == 0) {
         R(3) = gm_u32(__DVDVERSION);
-        BL(0x801CAD58u, OSRegisterVersion_801AB1C0);
+        BL(0x801CAD58u, hle_OSRegisterVersion);
         R(0) = 1;
         gm_set_u32(DVDINITIALIZED, R(0));
         BL(0x801CAD64u, hle_DVDLowInit);
@@ -530,7 +530,7 @@ static void dvd_init(GM_CTX) {
                 BL(0x801CADCCu, hle_ESP_CloseLib);
             }
         }
-        BL(0x801CADD0u, __DVDFSInit_801CA650);
+        BL(0x801CADD0u, hle___DVDFSInit);
         BL(0x801CADD4u, hle___DVDClearWaitingQueue);
         R(0) = GM_HA(OS_APP_TYPE_LOW);
         R(3) = 0;
@@ -555,7 +555,7 @@ static void dvd_init(GM_CTX) {
         R(4) = 0;
         R(3) = __ERRORINFO;
         R(5) = 128;
-        BL(0x801CAE34u, memset_800046B4);
+        BL(0x801CAE34u, hle_memset);
         NV_R(30, GM_HA(OS_APP_TYPE_LOW));
         R(3) = __ERRORINFO;
         R(4) = R(30);
@@ -578,7 +578,7 @@ static void dvd_init(GM_CTX) {
 static void dvd_get_command_block_status(GM_CTX) {
     I2_FN(0x801CEE90u);
     NV_R(29, R(3));
-    BL(0x801CEEB0u, OSDisableInterrupts_801B1140);
+    BL(0x801CEEB0u, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(29) + 12);
     NV_R(30, R(3));
     if (CMPS(R(0), 3) != 0) {
@@ -619,7 +619,7 @@ static void dvd_get_command_block_status(GM_CTX) {
    for the dummy block); interrupts off around it */
 static void dvd_get_drive_status(GM_CTX) {
     I2_FN(0x801CEF60u);
-    BL(0x801CEF78u, OSDisableInterrupts_801B1140);
+    BL(0x801CEF78u, hle_OSDisableInterrupts);
     R(0) = gm_u32(FATALERRORFLAG);
     NV_R(31, R(3));
     if (CMPS(R(0), 0) == 0) {
@@ -797,7 +797,7 @@ static void dvd_cancel_async(GM_CTX) {
     I2_FN(0x801CF060u);
     NV_R(30, R(4));
     NV_R(29, R(3));
-    BL(0x801CF084u, OSDisableInterrupts_801B1140);
+    BL(0x801CF084u, hle_OSDisableInterrupts);
     R(4) = gm_u32(R(29) + CB_STATE);
     NV_R(31, R(3));
     R(0) = R(4) + 1;
@@ -819,7 +819,7 @@ static void dvd_cancel_async(GM_CTX) {
 /* 0x801CF490: (by use) OSWakeupThread(&__DVDThreadQueue), a tail call */
 static void dvd_wakeup_thread_queue(GM_CTX) {
     R(3) = __DVDTHREADQUEUE;
-    fn_801B5D80(ctx, base);
+    hle_fn_801B5D80(ctx, base);
 }
 
 /* 0x801CFA70: __DVDClearWaitingQueue: the four priority queues' heads point at themselves */
@@ -843,7 +843,7 @@ static void dvd_clear_waiting_queue(GM_CTX) {
 static void dvd_set_auto_fatal_messaging(GM_CTX) {
     I2_FN(0x801D08D0u);
     NV_R(31, R(3));
-    BL(0x801D08E8u, OSDisableInterrupts_801B1140);
+    BL(0x801D08E8u, hle_OSDisableInterrupts);
     R(5) = gm_u32(FATALFUNC);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     R(4) = 0;
@@ -872,7 +872,7 @@ static void dvd_check_device(GM_CTX) {
     R(0) = R(3) + 0xF8000000u;
     if (CMPU(R(0), 0x0u) != 0) {
         R(3) = R(1) + 16;
-        BL(0x801D09BCu, __OSGetIOSRev_801A9E70);
+        BL(0x801D09BCu, hle___OSGetIOSRev);
         R(0) = gm_u8(R(1) + 17);
         if (CMPU(R(0), 0x1Eu) >= 0) {
             if (CMPU(R(0), 0xFEu) < 0) {
@@ -1003,22 +1003,22 @@ static void dvd_check_device(GM_CTX) {
                 }
                 NV_R(30, gm_u32(FATAL_FG_COLOR));
                 NV_R(31, 0);
-                BL(0x801D0B6Cu, SCGetLanguage_801DD320);
+                BL(0x801D0B6Cu, hle_SCGetLanguage);
                 R(0) = R(3) & 0xFFu;
                 CR0(ctx, R(0));
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = 0;
-                    BL(0x801D0B88u, OSSetFontEncode_801B00F0);
+                    BL(0x801D0B88u, hle_OSSetFontEncode);
                 } else {
                     R(3) = 1;
-                    BL(0x801D0B7Cu, OSSetFontEncode_801B00F0);
+                    BL(0x801D0B7Cu, hle_OSSetFontEncode);
                 }
                 NV_R(29, 0x802F0000u);
                 NV_R(29, __DVDDEVICEERRORMESSAGE);
-                BL(0x801D0B94u, SCGetLanguage_801DD320);
+                BL(0x801D0B94u, hle_SCGetLanguage);
                 R(0) = R(3) & 0xFFu;
                 if (CMPU(R(0), 0x6u) <= 0) {
-                    BL(0x801D0BACu, SCGetLanguage_801DD320);
+                    BL(0x801D0BACu, hle_SCGetLanguage);
                     R(0) = rotl32(R(3), 2) & 0x3FCu;
                     R(5) = gm_u32(R(29) + R(0));
                 } else {
@@ -1139,7 +1139,7 @@ static void bca_mismatch(GM_CTX) {
     R(4) = R(4) + R(5);
     R(6) = (int32_t)R(6) * (int32_t)R(8);
     R(5) = R(4) + R(0);
-    BL(0x801D0ED0u, OSSetAlarm_801AB540);
+    BL(0x801D0ED0u, hle_OSSetAlarm);
 }
 enum { BCA_READ, BCA_FATAL, BCA_FATAL_RESET };
 /* the read, the error requested and the read again as long as the error says so */
@@ -1185,7 +1185,7 @@ static void dvd_check_bca(GM_CTX) {
         R(4) = BCA_FILL;
         R(3) = BCA_BUFFER;
         R(5) = BCA_SIZE;
-        BL(0x801D0EE4u, memset_800046B4);
+        BL(0x801D0EE4u, hle_memset);
         R(3) = BCA_BUFFER;
         R(4) = BCA_SIZE;
         BL(0x801D0EF0u, hle_DCStoreRange);
@@ -1352,7 +1352,7 @@ static void dvd_low_init(GM_CTX) {
     R(3) = gm_u32(DI_PATH_BUFFER);
     R(4) = STR_DEV_DI;
     R(5) = 32;
-    BL(0x801D13E8u, strncpy_802E19F8);
+    BL(0x801D13E8u, hle_strncpy);
     R(3) = gm_u32(DI_PATH_BUFFER);
     R(4) = 0;
     BL(0x801D13F4u, hle_IOS_Open);
@@ -1875,14 +1875,14 @@ static void mem_init_heap_head(GM_CTX) {
         R(3) = MEM_ROOT_LIST;
         BL(0x801D3A18u, hle_fn_801D55C0);
         R(3) = MEM_ROOT_MUTEX;
-        BL(0x801D3A24u, OSInitMutex_801B2E20);
+        BL(0x801D3A24u, hle_OSInitMutex);
         R(0) = 1;
         gm_set_u32(MEM_ROOT_LIST_READY, R(0));
     }
     R(3) = R(27) + 32;
-    BL(0x801D3A34u, OSInitMutex_801B2E20);
+    BL(0x801D3A34u, hle_OSInitMutex);
     R(3) = MEM_ROOT_MUTEX;
-    BL(0x801D3A40u, OSLockMutex_801B2E60);
+    BL(0x801D3A40u, hle_OSLockMutex);
     NV_R(31, GM_HA(MEM_ROOT_LIST));
     NV_R(30, 0);
     NV_R(28, MEM_ROOT_LIST);
@@ -1953,7 +1953,7 @@ static void mem_init_heap_head(GM_CTX) {
     R(4) = R(27);
     BL(0x801D3B5Cu, hle_fn_801D55E0);
     R(3) = MEM_ROOT_MUTEX;
-    BL(0x801D3B68u, OSUnlockMutex_801B2F40);
+    BL(0x801D3B68u, hle_OSUnlockMutex);
     R(11) = R(1) + 32;
 }
 
@@ -1964,7 +1964,7 @@ static void mem_finalize_heap(GM_CTX) {
     R(4) = GM_HA(MEM_ROOT_MUTEX);
     NV_R(27, R(3));
     R(3) = MEM_ROOT_MUTEX;
-    BL(0x801D3BA4u, OSLockMutex_801B2E60);
+    BL(0x801D3BA4u, hle_OSLockMutex);
     NV_R(31, GM_HA(MEM_ROOT_MUTEX));
     NV_R(30, 0);
     NV_R(28, MEM_ROOT_LIST);
@@ -2035,7 +2035,7 @@ static void mem_finalize_heap(GM_CTX) {
     R(4) = R(27);
     BL(0x801D3CC0u, hle_fn_801D5650);
     R(3) = MEM_ROOT_MUTEX;
-    BL(0x801D3CCCu, OSUnlockMutex_801B2F40);
+    BL(0x801D3CCCu, hle_OSUnlockMutex);
     R(0) = 0;
     gm_set_u32(R(27) + 0, R(0));
     R(11) = R(1) + 32;
@@ -2236,7 +2236,7 @@ static void mem_alloc_used_block_from_free_block(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31);
         R(4) = 0;
-        BL(0x801D3FC4u, memset_800046B4);
+        BL(0x801D3FC4u, hle_memset);
     }
     R(5) = 0;
     R(4) = R(29) + 16;
@@ -2522,7 +2522,7 @@ static void mem_alloc_from_exp_heap_ex(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D44ACu, OSLockMutex_801B2E60);
+        BL(0x801D44ACu, hle_OSLockMutex);
     }
     if (CMPS(R(31), 0) < 0) {
         R(3) = R(29);
@@ -2541,7 +2541,7 @@ static void mem_alloc_from_exp_heap_ex(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(29) + 32;
-        BL(0x801D44F0u, OSUnlockMutex_801B2F40);
+        BL(0x801D44F0u, hle_OSUnlockMutex);
     }
     R(3) = R(31);
 }
@@ -2564,7 +2564,7 @@ static void mem_resize_for_mblock_exp_heap(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(3) + 32;
-            BL(0x801D4564u, OSLockMutex_801B2E60);
+            BL(0x801D4564u, hle_OSLockMutex);
         }
         NV_R(26, gm_u32(R(30) + 4));
         if (CMPU(R(29), R(26)) <= 0) {
@@ -2654,7 +2654,7 @@ static void mem_resize_for_mblock_exp_heap(GM_CTX) {
                     CR0(ctx, R(0));
                     if (!CR_BIT(ctx, 2)) {
                         R(4) = 0;
-                        BL(0x801D46A8u, memset_800046B4);
+                        BL(0x801D46A8u, hle_memset);
                     }
                 } else {
                     go1 = 1;
@@ -2666,7 +2666,7 @@ static void mem_resize_for_mblock_exp_heap(GM_CTX) {
                 CR0(ctx, R(0));
                 if (!CR_BIT(ctx, 2)) {
                     R(3) = R(27) + 32;
-                    BL(0x801D45C4u, OSUnlockMutex_801B2F40);
+                    BL(0x801D45C4u, hle_OSUnlockMutex);
                 }
                 R(3) = 0;
                 R(11) = R(1) + 48;
@@ -2678,7 +2678,7 @@ static void mem_resize_for_mblock_exp_heap(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(27) + 32;
-            BL(0x801D46F0u, OSUnlockMutex_801B2F40);
+            BL(0x801D46F0u, hle_OSUnlockMutex);
         }
         R(3) = gm_u32(R(30) + 4);
     } else {
@@ -2699,7 +2699,7 @@ static void mem_free_to_exp_heap(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(3) + 32;
-            BL(0x801D4748u, OSLockMutex_801B2E60);
+            BL(0x801D4748u, hle_OSLockMutex);
         }
         R(0) = gm_u16(R(31) - 14);
         R(6) = R(31) - 16;
@@ -2730,7 +2730,7 @@ static void mem_free_to_exp_heap(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(30) + 32;
-            BL(0x801D47BCu, OSUnlockMutex_801B2F40);
+            BL(0x801D47BCu, hle_OSUnlockMutex);
         }
     }
 }
@@ -2745,7 +2745,7 @@ static void mem_get_total_free_size_for_exp_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D4810u, OSLockMutex_801B2E60);
+        BL(0x801D4810u, hle_OSLockMutex);
     }
     R(3) = gm_u32(R(30) + 60);
     for (;;) {
@@ -2760,7 +2760,7 @@ static void mem_get_total_free_size_for_exp_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + 32;
-        BL(0x801D4840u, OSUnlockMutex_801B2F40);
+        BL(0x801D4840u, hle_OSUnlockMutex);
     }
     R(3) = R(31);
 }
@@ -2778,7 +2778,7 @@ static void mem_get_allocatable_size_for_exp_heap_ex(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D489Cu, OSLockMutex_801B2E60);
+        BL(0x801D489Cu, hle_OSLockMutex);
     }
     R(0) = R(31) - 1;
     R(6) = gm_u32(R(30) + 60);
@@ -2814,7 +2814,7 @@ static void mem_get_allocatable_size_for_exp_heap_ex(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + 32;
-        BL(0x801D4918u, OSUnlockMutex_801B2F40);
+        BL(0x801D4918u, hle_OSUnlockMutex);
     }
     R(3) = R(29);
 }
@@ -2825,7 +2825,7 @@ static void mem_use_margin_of_alignment_for_exp_heap(GM_CTX) {
     I2_FN(0x801D4940u);
     NV_R(30, R(4));
     NV_R(29, R(3));
-    BL(0x801D4964u, OSDisableInterrupts_801B1140);
+    BL(0x801D4964u, hle_OSDisableInterrupts);
     R(0) = gm_u16(R(29) + 78);
     NV_R(31, R(0) & 0x1u);
     R(0) = (rotl32(R(30), 0) & 0x1u) | (R(0) & ~0x1u);
@@ -2840,7 +2840,7 @@ static void mem_set_group_id_for_exp_heap(GM_CTX) {
     I2_FN(0x801D49A0u);
     NV_R(30, R(4));
     NV_R(29, R(3));
-    BL(0x801D49C4u, OSDisableInterrupts_801B1140);
+    BL(0x801D49C4u, hle_OSDisableInterrupts);
     NV_R(31, gm_u16(R(29) + 76));
     gm_set_u16(R(29) + 76, R(30));
     BL(0x801D49D0u, hle_OSRestoreInterrupts);
@@ -2858,7 +2858,7 @@ static void mem_visit_allocated_for_exp_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D4A2Cu, OSLockMutex_801B2E60);
+        BL(0x801D4A2Cu, hle_OSLockMutex);
     }
     NV_R(31, gm_u32(R(28) + 68));
     for (;;) {
@@ -2877,7 +2877,7 @@ static void mem_visit_allocated_for_exp_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(28) + 32;
-        BL(0x801D4A6Cu, OSUnlockMutex_801B2F40);
+        BL(0x801D4A6Cu, hle_OSUnlockMutex);
     }
 }
 
@@ -2940,7 +2940,7 @@ static void mem_alloc_from_frm_heap_ex(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D4C8Cu, OSLockMutex_801B2E60);
+        BL(0x801D4C8Cu, hle_OSLockMutex);
     }
     if (CMPS(R(29), 0) < 0) {
         R(5) = gm_u32(R(31) + 64);
@@ -2957,7 +2957,7 @@ static void mem_alloc_from_frm_heap_ex(GM_CTX) {
             if (!CR_BIT(ctx, 2)) {
                 R(3) = R(29);
                 R(4) = 0;
-                BL(0x801D4D28u, memset_800046B4);
+                BL(0x801D4D28u, hle_memset);
             }
             gm_set_u32(R(31) + 64, R(29));
         } else {
@@ -2979,7 +2979,7 @@ static void mem_alloc_from_frm_heap_ex(GM_CTX) {
             CR0(ctx, R(0));
             if (!CR_BIT(ctx, 2)) {
                 R(4) = 0;
-                BL(0x801D4CDCu, memset_800046B4);
+                BL(0x801D4CDCu, hle_memset);
             }
             gm_set_u32(R(31) + 60, R(30));
         } else {
@@ -2991,7 +2991,7 @@ static void mem_alloc_from_frm_heap_ex(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(31) + 32;
-        BL(0x801D4D40u, OSUnlockMutex_801B2F40);
+        BL(0x801D4D40u, hle_OSUnlockMutex);
     }
     R(3) = R(29);
 }
@@ -3007,7 +3007,7 @@ static void mem_free_to_frm_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D4D90u, OSLockMutex_801B2E60);
+        BL(0x801D4D90u, hle_OSLockMutex);
     }
     R(0) = R(31) & 0x1u;
     CR0(ctx, R(0));
@@ -3036,7 +3036,7 @@ static void mem_free_to_frm_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + 32;
-        BL(0x801D4DE8u, OSUnlockMutex_801B2F40);
+        BL(0x801D4DE8u, hle_OSUnlockMutex);
     }
 }
 
@@ -3048,7 +3048,7 @@ static void mem_get_allocatable_size_for_frm_heap_ex(GM_CTX) {
     NV_R(31, R(0) ^R(4));
     NV_R(31, R(31) - R(0));
     NV_R(30, R(3));
-    BL(0x801D4E28u, OSDisableInterrupts_801B1140);
+    BL(0x801D4E28u, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(30) + 60);
     R(4) = R(31) - 1;
     R(5) = ~(R(4) | R(4));
@@ -3076,7 +3076,7 @@ static void mem_record_state_for_frm_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D4EB0u, OSLockMutex_801B2E60);
+        BL(0x801D4EB0u, hle_OSLockMutex);
     }
     NV_R(29, gm_u32(R(27) + 60));
     R(0) = gm_u32(R(27) + 64);
@@ -3091,7 +3091,7 @@ static void mem_record_state_for_frm_heap(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(29);
             R(4) = 0;
-            BL(0x801D4EF0u, memset_800046B4);
+            BL(0x801D4EF0u, hle_memset);
         }
         gm_set_u32(R(27) + 60, R(30));
     } else {
@@ -3114,7 +3114,7 @@ static void mem_record_state_for_frm_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(27) + 32;
-        BL(0x801D4F38u, OSUnlockMutex_801B2F40);
+        BL(0x801D4F38u, hle_OSUnlockMutex);
     }
     R(11) = R(1) + 32;
     R(3) = R(30);
@@ -3130,7 +3130,7 @@ static void mem_adjust_frm_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D504Cu, OSLockMutex_801B2E60);
+        BL(0x801D504Cu, hle_OSLockMutex);
     }
     R(3) = gm_u32(R(30) + 64);
     R(0) = gm_u32(R(30) + 28);
@@ -3149,7 +3149,7 @@ static void mem_adjust_frm_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + 32;
-        BL(0x801D5088u, OSUnlockMutex_801B2F40);
+        BL(0x801D5088u, hle_OSUnlockMutex);
     }
     R(3) = R(31);
 }
@@ -3277,7 +3277,7 @@ static void mem_alloc_from_unit_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(3) + 32;
-        BL(0x801D533Cu, OSLockMutex_801B2E60);
+        BL(0x801D533Cu, hle_OSLockMutex);
     }
     NV_R(31, gm_u32(R(30) + 60));
     if (CMPS(R(31), 0) != 0) {
@@ -3289,7 +3289,7 @@ static void mem_alloc_from_unit_heap(GM_CTX) {
     CR0(ctx, R(0));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(30) + 32;
-        BL(0x801D5364u, OSUnlockMutex_801B2F40);
+        BL(0x801D5364u, hle_OSUnlockMutex);
     }
     if (CMPS(R(31), 0) != 0) {
         R(0) = gm_u32(R(30) + 56);
@@ -3299,7 +3299,7 @@ static void mem_alloc_from_unit_heap(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(31);
             R(4) = 0;
-            BL(0x801D5388u, memset_800046B4);
+            BL(0x801D5388u, hle_memset);
         }
     }
     R(3) = R(31);
@@ -3317,7 +3317,7 @@ static void mem_free_to_unit_heap(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(3) + 32;
-            BL(0x801D53E8u, OSLockMutex_801B2E60);
+            BL(0x801D53E8u, hle_OSLockMutex);
         }
         R(0) = gm_u32(R(30) + 60);
         gm_set_u32(R(31) + 0, R(0));
@@ -3327,7 +3327,7 @@ static void mem_free_to_unit_heap(GM_CTX) {
         CR0(ctx, R(0));
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(30) + 32;
-            BL(0x801D5408u, OSUnlockMutex_801B2F40);
+            BL(0x801D5408u, hle_OSUnlockMutex);
         }
     }
 }
@@ -3501,7 +3501,7 @@ static void dsp_check_init(GM_CTX) {
 static void dsp_add_task(GM_CTX) {
     I2_FN(0x801D5810u);
     NV_R(30, R(3));
-    BL(0x801D582Cu, OSDisableInterrupts_801B1140);
+    BL(0x801D582Cu, hle_OSDisableInterrupts);
     NV_R(31, R(3));
     R(3) = R(30);
     BL(0x801D5838u, hle_fn_801D6100);

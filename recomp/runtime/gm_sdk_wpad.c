@@ -347,7 +347,7 @@ static void wpad_WPADGetRadioSensitivity(GM_CTX) {
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801DFB64u, OSDisableInterrupts_801B1140);
+    BL(0x801DFB64u, hle_OSDisableInterrupts);
     NV_R(31, gm_u8(R(31) + 2435));
     BL(0x801DFB6Cu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -356,7 +356,7 @@ static void wpad_WPADGetRadioSensitivity(GM_CTX) {
 /* 0x801DFB90 WPADGetSpeakerVolume - called by: fn_801EE230 */
 static void wpad_WPADGetSpeakerVolume(GM_CTX) {
     I2_FN(0x801DFB90u);
-    BL(0x801DFBA4u, OSDisableInterrupts_801B1140);
+    BL(0x801DFBA4u, hle_OSDisableInterrupts);
     NV_R(31, gm_u8(D_8042AABC));
     BL(0x801DFBACu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -392,13 +392,13 @@ static void wpad_dfc40(GM_CTX) {
     NV_R(30, rotl32(R(3), 2) & 0xFFFFFFFCu);
     NV_R(29, gm_u32(R(31) + R(30)));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x801DFC94u, OSDisableInterrupts_801B1140);
+        BL(0x801DFC94u, hle_OSDisableInterrupts);
         NV_R(29, gm_u32(R(29) + 2236));
         BL(0x801DFC9Cu, hle_OSRestoreInterrupts);
         cr_cmp_s(ctx, 0, (int32_t)R(29), -1);
         if (!CR_BIT(ctx, 2)) {
             NV_R(30, gm_u32(R(31) + R(30)));
-            BL(0x801DFCACu, OSDisableInterrupts_801B1140);
+            BL(0x801DFCACu, hle_OSDisableInterrupts);
             NV_R(30, gm_u8(R(30) + 2243));
             BL(0x801DFCB4u, hle_OSRestoreInterrupts);
             R(3) = R(30);
@@ -408,7 +408,7 @@ static void wpad_dfc40(GM_CTX) {
                 R(3) = R(1) + 8;
                 R(4) = 0;
                 R(5) = 6;
-                BL(0x801DFCE8u, memset_800046B4);
+                BL(0x801DFCE8u, hle_memset);
             } else {
                 R(4) = R(3);
                 R(3) = R(1) + 8;
@@ -438,7 +438,7 @@ static void wpad_dfd10(GM_CTX) {
     NV_R(30, rotl32(R(3), 2) & 0xFFFFFFFCu);
     NV_R(28, gm_u32(R(31) + R(30)));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x801DFD48u, OSDisableInterrupts_801B1140);
+        BL(0x801DFD48u, hle_OSDisableInterrupts);
         R(0) = 0;
         gm_set_u8(R(28) + 352, R(0));
         NV_R(29, R(3));
@@ -447,17 +447,17 @@ static void wpad_dfd10(GM_CTX) {
         R(0) = gm_u32(R(28) + 360);
         R(3) = gm_u32(R(28) + 356);
         R(5) = (int32_t)R(0) * 48;
-        BL(0x801DFD6Cu, memset_800046B4);
+        BL(0x801DFD6Cu, hle_memset);
         R(3) = R(29);
         BL(0x801DFD74u, hle_OSRestoreInterrupts);
         NV_R(29, gm_u32(R(31) + R(30)));
-        BL(0x801DFD7Cu, OSDisableInterrupts_801B1140);
+        BL(0x801DFD7Cu, hle_OSDisableInterrupts);
         NV_R(29, gm_u32(R(29) + 2236));
         BL(0x801DFD84u, hle_OSRestoreInterrupts);
         cr_cmp_s(ctx, 0, (int32_t)R(29), -1);
         if (!CR_BIT(ctx, 2)) {
             NV_R(29, gm_u32(R(31) + R(30)));
-            BL(0x801DFD94u, OSDisableInterrupts_801B1140);
+            BL(0x801DFD94u, hle_OSDisableInterrupts);
             NV_R(29, gm_u8(R(29) + 2243));
             BL(0x801DFD9Cu, hle_OSRestoreInterrupts);
             R(3) = R(29);
@@ -467,7 +467,7 @@ static void wpad_dfd10(GM_CTX) {
                 R(3) = R(1) + 8;
                 R(4) = 0;
                 R(5) = 6;
-                BL(0x801DFDD0u, memset_800046B4);
+                BL(0x801DFDD0u, hle_memset);
             } else {
                 R(4) = R(3);
                 R(3) = R(1) + 8;
@@ -490,7 +490,7 @@ static void wpad_dfe00(GM_CTX) {
     NV_R(26, R(4));
     NV_R(29, gm_u32(R(5) + R(0)));
     if (!CR_BIT(ctx, 2)) {
-        BL(0x801DFE38u, OSDisableInterrupts_801B1140);
+        BL(0x801DFE38u, hle_OSDisableInterrupts);
         R(4) = cntlzw(R(26));
         R(0) = 0;
         R(4) = rotl32(R(4), 27) & 0x7FFFFFFu;
@@ -553,9 +553,9 @@ static void wpad_dfe00(GM_CTX) {
         gm_set_u32(R(1) + 596, R(3));
         gm_set_u32(R(1) + 600, R(0));
         gm_set_u32(R(1) + 604, R(12));
-        BL(0x801DFF44u, OSDisableInterrupts_801B1140);
+        BL(0x801DFF44u, hle_OSDisableInterrupts);
         NV_R(30, R(3));
-        BL(0x801DFF4Cu, OSDisableInterrupts_801B1140);
+        BL(0x801DFF4Cu, hle_OSDisableInterrupts);
         R(4) = gm_u8(R(29) + 352);
         R(0) = gm_u8(R(29) + 353);
         R(0) = R(0) - R(4);
@@ -578,7 +578,7 @@ static void wpad_dfe00(GM_CTX) {
             R(0) = (uint32_t)(int8_t)R(0);
             R(0) = (int32_t)R(0) * 48;
             R(3) = R(3) + R(0);
-            BL(0x801DFFACu, memset_800046B4);
+            BL(0x801DFFACu, hle_memset);
             R(0) = gm_u8(R(29) + 353);
             R(4) = R(1) + 560;
             R(3) = gm_u32(R(29) + 356);
@@ -634,9 +634,9 @@ static void wpad_dfe00(GM_CTX) {
         gm_set_u32(R(1) + 500, R(3));
         gm_set_u32(R(1) + 504, R(0));
         gm_set_u32(R(1) + 508, R(12));
-        BL(0x801E0080u, OSDisableInterrupts_801B1140);
+        BL(0x801E0080u, hle_OSDisableInterrupts);
         NV_R(30, R(3));
-        BL(0x801E0088u, OSDisableInterrupts_801B1140);
+        BL(0x801E0088u, hle_OSDisableInterrupts);
         R(4) = gm_u8(R(29) + 352);
         R(0) = gm_u8(R(29) + 353);
         R(0) = R(0) - R(4);
@@ -659,7 +659,7 @@ static void wpad_dfe00(GM_CTX) {
             R(0) = (uint32_t)(int8_t)R(0);
             R(0) = (int32_t)R(0) * 48;
             R(3) = R(3) + R(0);
-            BL(0x801E00E8u, memset_800046B4);
+            BL(0x801E00E8u, hle_memset);
             R(0) = gm_u8(R(29) + 353);
             R(4) = R(1) + 464;
             R(3) = gm_u32(R(29) + 356);
@@ -731,9 +731,9 @@ static void wpad_dfe00(GM_CTX) {
         gm_set_u32(R(1) + 404, R(12));
         gm_set_u32(R(1) + 408, R(3));
         gm_set_u32(R(1) + 412, R(0));
-        BL(0x801E01FCu, OSDisableInterrupts_801B1140);
+        BL(0x801E01FCu, hle_OSDisableInterrupts);
         NV_R(30, R(3));
-        BL(0x801E0204u, OSDisableInterrupts_801B1140);
+        BL(0x801E0204u, hle_OSDisableInterrupts);
         R(4) = gm_u8(R(29) + 352);
         R(0) = gm_u8(R(29) + 353);
         R(0) = R(0) - R(4);
@@ -756,7 +756,7 @@ static void wpad_dfe00(GM_CTX) {
             R(0) = (uint32_t)(int8_t)R(0);
             R(0) = (int32_t)R(0) * 48;
             R(3) = R(3) + R(0);
-            BL(0x801E0264u, memset_800046B4);
+            BL(0x801E0264u, hle_memset);
             R(0) = gm_u8(R(29) + 353);
             R(4) = R(1) + 368;
             R(3) = gm_u32(R(29) + 356);
@@ -828,9 +828,9 @@ static void wpad_dfe00(GM_CTX) {
         gm_set_u32(R(1) + 308, R(12));
         gm_set_u32(R(1) + 312, R(3));
         gm_set_u32(R(1) + 316, R(0));
-        BL(0x801E0378u, OSDisableInterrupts_801B1140);
+        BL(0x801E0378u, hle_OSDisableInterrupts);
         NV_R(30, R(3));
-        BL(0x801E0380u, OSDisableInterrupts_801B1140);
+        BL(0x801E0380u, hle_OSDisableInterrupts);
         R(4) = gm_u8(R(29) + 352);
         R(0) = gm_u8(R(29) + 353);
         R(0) = R(0) - R(4);
@@ -853,7 +853,7 @@ static void wpad_dfe00(GM_CTX) {
             R(0) = (uint32_t)(int8_t)R(0);
             R(0) = (int32_t)R(0) * 48;
             R(3) = R(3) + R(0);
-            BL(0x801E03E0u, memset_800046B4);
+            BL(0x801E03E0u, hle_memset);
             R(0) = gm_u8(R(29) + 353);
             R(4) = R(1) + 272;
             R(3) = gm_u32(R(29) + 356);
@@ -923,9 +923,9 @@ static void wpad_dfe00(GM_CTX) {
         gm_set_u32(R(1) + 212, R(12));
         gm_set_u32(R(1) + 216, R(3));
         gm_set_u32(R(1) + 220, R(0));
-        BL(0x801E04ECu, OSDisableInterrupts_801B1140);
+        BL(0x801E04ECu, hle_OSDisableInterrupts);
         NV_R(26, R(3));
-        BL(0x801E04F4u, OSDisableInterrupts_801B1140);
+        BL(0x801E04F4u, hle_OSDisableInterrupts);
         R(4) = gm_u8(R(29) + 352);
         R(0) = gm_u8(R(29) + 353);
         R(0) = R(0) - R(4);
@@ -948,7 +948,7 @@ static void wpad_dfe00(GM_CTX) {
             R(0) = (uint32_t)(int8_t)R(0);
             R(0) = (int32_t)R(0) * 48;
             R(3) = R(3) + R(0);
-            BL(0x801E0554u, memset_800046B4);
+            BL(0x801E0554u, hle_memset);
             R(0) = gm_u8(R(29) + 353);
             R(4) = R(1) + 176;
             R(3) = gm_u32(R(29) + 356);
@@ -1003,9 +1003,9 @@ static void wpad_dfe00(GM_CTX) {
         gm_set_u32(R(1) + 116, R(0));
         gm_set_u32(R(1) + 120, R(11));
         gm_set_u32(R(1) + 124, R(11));
-        BL(0x801E0620u, OSDisableInterrupts_801B1140);
+        BL(0x801E0620u, hle_OSDisableInterrupts);
         NV_R(26, R(3));
-        BL(0x801E0628u, OSDisableInterrupts_801B1140);
+        BL(0x801E0628u, hle_OSDisableInterrupts);
         R(4) = gm_u8(R(29) + 352);
         R(0) = gm_u8(R(29) + 353);
         R(0) = R(0) - R(4);
@@ -1028,7 +1028,7 @@ static void wpad_dfe00(GM_CTX) {
             R(0) = (uint32_t)(int8_t)R(0);
             R(0) = (int32_t)R(0) * 48;
             R(3) = R(3) + R(0);
-            BL(0x801E0688u, memset_800046B4);
+            BL(0x801E0688u, hle_memset);
             R(0) = gm_u8(R(29) + 353);
             R(4) = R(1) + 80;
             R(3) = gm_u32(R(29) + 356);
@@ -1175,7 +1175,7 @@ static void wpad_e0820(GM_CTX) {
                 { ctx->lr = 0x801E0B0Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
             }
             for (;;) {
-                BL(0x801E0BE8u, OSDisableInterrupts_801B1140);
+                BL(0x801E0BE8u, hle_OSDisableInterrupts);
                 R(4) = gm_u8(R(29) + 352);
                 R(0) = gm_u8(R(29) + 353);
                 R(0) = R(0) - R(4);
@@ -1189,7 +1189,7 @@ static void wpad_e0820(GM_CTX) {
                 BL(0x801E0C0Cu, hle_OSRestoreInterrupts);
                 cr_cmp_s(ctx, 0, (int32_t)R(27), 0);
                 if (!CR_BIT(ctx, 2)) {
-                    BL(0x801E0C20u, OSDisableInterrupts_801B1140);
+                    BL(0x801E0C20u, hle_OSDisableInterrupts);
                     R(0) = gm_u8(R(29) + 352);
                     NV_R(27, R(3));
                     R(4) = gm_u32(R(29) + 356);
@@ -1216,9 +1216,9 @@ static void wpad_e0820(GM_CTX) {
                     ctx->ctr = R(12);
                     { ctx->lr = 0x801E0B4Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
                 }
-                BL(0x801E0B50u, OSDisableInterrupts_801B1140);
+                BL(0x801E0B50u, hle_OSDisableInterrupts);
                 NV_R(27, R(3));
-                BL(0x801E0B58u, OSDisableInterrupts_801B1140);
+                BL(0x801E0B58u, hle_OSDisableInterrupts);
                 R(4) = gm_u8(R(29) + 352);
                 R(0) = gm_u8(R(29) + 353);
                 R(0) = R(0) - R(4);
@@ -1239,7 +1239,7 @@ static void wpad_e0820(GM_CTX) {
                     R(0) = (uint32_t)(int8_t)R(0);
                     R(0) = (int32_t)R(0) * 48;
                     R(3) = R(3) + R(0);
-                    BL(0x801E0BB0u, memset_800046B4);
+                    BL(0x801E0BB0u, hle_memset);
                     R(0) = gm_u8(R(29) + 352);
                     R(3) = R(27);
                     R(4) = gm_u32(R(29) + 360);
@@ -1387,9 +1387,9 @@ static void wpad_e0820(GM_CTX) {
             gm_set_u32(R(1) + 100, R(12));
             gm_set_u32(R(1) + 104, R(3));
             gm_set_u32(R(1) + 108, R(0));
-            BL(0x801E09F8u, OSDisableInterrupts_801B1140);
+            BL(0x801E09F8u, hle_OSDisableInterrupts);
             NV_R(30, R(3));
-            BL(0x801E0A00u, OSDisableInterrupts_801B1140);
+            BL(0x801E0A00u, hle_OSDisableInterrupts);
             R(4) = gm_u8(R(29) + 352);
             R(0) = gm_u8(R(29) + 353);
             R(0) = R(0) - R(4);
@@ -1412,7 +1412,7 @@ static void wpad_e0820(GM_CTX) {
                 R(0) = (uint32_t)(int8_t)R(0);
                 R(0) = (int32_t)R(0) * 48;
                 R(3) = R(3) + R(0);
-                BL(0x801E0A60u, memset_800046B4);
+                BL(0x801E0A60u, hle_memset);
                 R(0) = gm_u8(R(29) + 353);
                 R(4) = R(1) + 64;
                 R(3) = gm_u32(R(29) + 356);
@@ -1438,7 +1438,7 @@ static void wpad_e0820(GM_CTX) {
                 R(3) = R(30);
                 BL(0x801E0A3Cu, hle_OSRestoreInterrupts);
             }
-            BL(0x801E0AB8u, fn_801BE470);
+            BL(0x801E0AB8u, hle_fn_801BE470);
         }
     }
     R(11) = R(1) + 192;
@@ -1470,7 +1470,7 @@ static void wpad_e0d30(GM_CTX) {
     NV_R(31, R(5));
     NV_R(29, R(4));
     NV_R(30, gm_u32(R(6) + R(0)));
-    BL(0x801E0D64u, OSDisableInterrupts_801B1140);
+    BL(0x801E0D64u, hle_OSDisableInterrupts);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     if (!CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
@@ -1527,7 +1527,7 @@ static void wpad_e0e40(GM_CTX) {
     NV_R(29, rotl32(R(3), 2) & 0xFFFFFFFCu);
     NV_R(28, R(3));
     NV_R(30, gm_u32(R(31) + R(29)));
-    BL(0x801E0E74u, OSDisableInterrupts_801B1140);
+    BL(0x801E0E74u, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(30) + 2236));
     BL(0x801E0E7Cu, hle_OSRestoreInterrupts);
     cr_cmp_s(ctx, 0, (int32_t)R(30), -1);
@@ -1536,12 +1536,12 @@ static void wpad_e0e40(GM_CTX) {
         R(4) = 0;
         BL(0x801E0E90u, hle_fn_801F62D0);
         NV_R(31, gm_u32(R(31) + R(29)));
-        BL(0x801E0E98u, OSDisableInterrupts_801B1140);
+        BL(0x801E0E98u, hle_OSDisableInterrupts);
         NV_R(30, gm_u32(R(31) + 2236));
         BL(0x801E0EA0u, hle_OSRestoreInterrupts);
         cr_cmp_s(ctx, 0, (int32_t)R(30), -1);
         if (!CR_BIT(ctx, 2)) {
-            BL(0x801E0EACu, OSDisableInterrupts_801B1140);
+            BL(0x801E0EACu, hle_OSDisableInterrupts);
             R(0) = gm_u8(R(31) + 2438);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
             if (CR_BIT(ctx, 2)) {
@@ -1563,7 +1563,7 @@ static void wpad_e0e40(GM_CTX) {
 static void wpad_WPADSetSpeakerVolume(GM_CTX) {
     I2_FN(0x801E0F00u);
     NV_R(31, R(3));
-    BL(0x801E0F18u, OSDisableInterrupts_801B1140);
+    BL(0x801E0F18u, hle_OSDisableInterrupts);
     gm_set_u8(D_8042AABE, R(31));
     BL(0x801E0F20u, hle_OSRestoreInterrupts);
 }
@@ -1575,7 +1575,7 @@ static void wpad_WPADProbe(GM_CTX) {
     R(5) = D_8039E330;
     NV_R(30, R(4));
     NV_R(31, gm_u32(R(5) + R(0)));
-    BL(0x801E0F6Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E0F6Cu, hle_OSDisableInterrupts);
     cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u8(R(31) + 2241);
@@ -1615,7 +1615,7 @@ static void wpad_e0fd0(GM_CTX) {
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
         BL(0x801E1028u, hle_OSReport);
     }
-    BL(0x801E102Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E102Cu, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(31) + 2216));
     gm_set_u32(R(31) + 2216, R(29));
     BL(0x801E1038u, hle_OSRestoreInterrupts);
@@ -1639,7 +1639,7 @@ static void wpad_e1060(GM_CTX) {
         CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
         BL(0x801E10B8u, hle_OSReport);
     }
-    BL(0x801E10BCu, OSDisableInterrupts_801B1140);
+    BL(0x801E10BCu, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(31) + 2212));
     gm_set_u32(R(31) + 2212, R(29));
     BL(0x801E10C8u, hle_OSRestoreInterrupts);
@@ -1653,7 +1653,7 @@ static void wpad_e10f0(GM_CTX) {
     R(5) = D_8039E330;
     NV_R(29, R(4));
     NV_R(31, gm_u32(R(5) + R(0)));
-    BL(0x801E1120u, OSDisableInterrupts_801B1140);
+    BL(0x801E1120u, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(31) + 2208));
     gm_set_u32(R(31) + 2208, R(29));
     BL(0x801E112Cu, hle_OSRestoreInterrupts);
@@ -1666,7 +1666,7 @@ static void wpad_WPADIsDpdEnabled(GM_CTX) {
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E1174u, OSDisableInterrupts_801B1140);
+    BL(0x801E1174u, hle_OSDisableInterrupts);
     NV_R(31, gm_u32(R(31) + 2232));
     BL(0x801E117Cu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -1679,7 +1679,7 @@ static void wpad_e11a0(GM_CTX) {
     R(5) = D_8039E330;
     NV_R(27, R(4));
     NV_R(31, gm_u32(R(5) + R(0)));
-    BL(0x801E11CCu, OSDisableInterrupts_801B1140);
+    BL(0x801E11CCu, hle_OSDisableInterrupts);
     NV_R(29, gm_u32(R(31) + 2268));
     NV_R(30, gm_u32(R(31) + 2236));
     NV_R(28, gm_u32(R(31) + 2232));
@@ -1699,7 +1699,7 @@ static void wpad_e11a0(GM_CTX) {
                 if (CR_BIT(ctx, 2)) {
                     R(3) = 0 - 2;
                 } else {
-                    BL(0x801E122Cu, OSDisableInterrupts_801B1140);
+                    BL(0x801E122Cu, hle_OSDisableInterrupts);
                     gm_set_u32(R(31) + 2232, R(27));
                     BL(0x801E1234u, hle_OSRestoreInterrupts);
                     R(3) = 0;
@@ -1742,7 +1742,7 @@ static void wpad_e12c0(GM_CTX) {
     NV_R(30, gm_u32(R(6) + R(0)));
     NV_R(31, R(4));
     NV_R(29, R(5));
-    BL(0x801E12F4u, OSDisableInterrupts_801B1140);
+    BL(0x801E12F4u, hle_OSDisableInterrupts);
     NV_R(27, gm_u32(R(30) + 2268));
     NV_R(26, gm_u32(R(30) + 2236));
     NV_R(25, gm_u8(R(30) + 2444));
@@ -1755,7 +1755,7 @@ static void wpad_e12c0(GM_CTX) {
         } else {
             cr_cmp_s(ctx, 0, (int32_t)R(25), 0);
             if (CR_BIT(ctx, 2)) {
-                BL(0x801E1328u, OSDisableInterrupts_801B1140);
+                BL(0x801E1328u, hle_OSDisableInterrupts);
                 NV_R(27, 1);
                 gm_set_u8(R(30) + 2444, R(27));
                 gm_set_u32(R(30) + 2440, R(29));
@@ -1789,9 +1789,9 @@ static void wpad_e12c0(GM_CTX) {
                 gm_set_u32(R(1) + 92, R(0));
                 gm_set_u32(R(1) + 96, R(31));
                 gm_set_u32(R(1) + 100, R(11));
-                BL(0x801E13B4u, OSDisableInterrupts_801B1140);
+                BL(0x801E13B4u, hle_OSDisableInterrupts);
                 NV_R(31, R(3));
-                BL(0x801E13BCu, OSDisableInterrupts_801B1140);
+                BL(0x801E13BCu, hle_OSDisableInterrupts);
                 R(4) = gm_u8(R(30) + 352);
                 R(0) = gm_u8(R(30) + 353);
                 R(0) = R(0) - R(4);
@@ -1814,7 +1814,7 @@ static void wpad_e12c0(GM_CTX) {
                     R(0) = (uint32_t)(int8_t)R(0);
                     R(0) = (int32_t)R(0) * 48;
                     R(3) = R(3) + R(0);
-                    BL(0x801E1420u, memset_800046B4);
+                    BL(0x801E1420u, hle_memset);
                     R(0) = gm_u8(R(30) + 353);
                     R(4) = R(1) + 56;
                     R(3) = gm_u32(R(30) + 356);
@@ -1845,7 +1845,7 @@ static void wpad_e12c0(GM_CTX) {
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (CR_BIT(ctx, 2)) {
                     NV_R(26, 0 - 2);
-                    BL(0x801E1490u, OSDisableInterrupts_801B1140);
+                    BL(0x801E1490u, hle_OSDisableInterrupts);
                     R(0) = 0;
                     gm_set_u8(R(30) + 2444, R(0));
                     gm_set_u32(R(30) + 2440, R(0));
@@ -1880,7 +1880,7 @@ static void wpad_WPADControlMotor(GM_CTX) {
     R(5) = D_8039E330;
     NV_R(30, R(4));
     NV_R(31, gm_u32(R(5) + R(0)));
-    BL(0x801E150Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E150Cu, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(31) + 2236);
     cr_cmp_s(ctx, 0, (int32_t)R(0), -1);
     if (!CR_BIT(ctx, 2)) {
@@ -1933,7 +1933,7 @@ static void wpad_WPADControlMotor(GM_CTX) {
 static void wpad_WPADEnableMotor(GM_CTX) {
     I2_FN(0x801E15B0u);
     NV_R(31, R(3));
-    BL(0x801E15C8u, OSDisableInterrupts_801B1140);
+    BL(0x801E15C8u, hle_OSDisableInterrupts);
     gm_set_u32(D_8042AAB8, R(31));
     BL(0x801E15D0u, hle_OSRestoreInterrupts);
 }
@@ -1941,7 +1941,7 @@ static void wpad_WPADEnableMotor(GM_CTX) {
 /* 0x801E15F0 WPADIsMotorEnabled - called by: fn_801769B0 */
 static void wpad_WPADIsMotorEnabled(GM_CTX) {
     I2_FN(0x801E15F0u);
-    BL(0x801E1604u, OSDisableInterrupts_801B1140);
+    BL(0x801E1604u, hle_OSDisableInterrupts);
     NV_R(31, gm_u32(D_8042AAB8));
     BL(0x801E160Cu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -1956,7 +1956,7 @@ static void wpad_e1630(GM_CTX) {
     NV_R(30, gm_u32(R(6) + R(0)));
     NV_R(26, R(4));
     NV_R(29, R(5));
-    BL(0x801E1664u, OSDisableInterrupts_801B1140);
+    BL(0x801E1664u, hle_OSDisableInterrupts);
     NV_R(31, gm_u32(R(30) + 2236));
     NV_R(27, gm_u32(R(30) + 2268));
     BL(0x801E1670u, hle_OSRestoreInterrupts);
@@ -1993,9 +1993,9 @@ static void wpad_e1630(GM_CTX) {
             gm_set_u32(R(1) + 92, R(3));
             gm_set_u32(R(1) + 96, R(0));
             gm_set_u32(R(1) + 100, R(29));
-            BL(0x801E1700u, OSDisableInterrupts_801B1140);
+            BL(0x801E1700u, hle_OSDisableInterrupts);
             NV_R(31, R(3));
-            BL(0x801E1708u, OSDisableInterrupts_801B1140);
+            BL(0x801E1708u, hle_OSDisableInterrupts);
             R(4) = gm_u8(R(30) + 352);
             R(0) = gm_u8(R(30) + 353);
             R(0) = R(0) - R(4);
@@ -2018,7 +2018,7 @@ static void wpad_e1630(GM_CTX) {
                 R(0) = (uint32_t)(int8_t)R(0);
                 R(0) = (int32_t)R(0) * 48;
                 R(3) = R(3) + R(0);
-                BL(0x801E176Cu, memset_800046B4);
+                BL(0x801E176Cu, hle_memset);
                 R(0) = gm_u8(R(30) + 353);
                 R(4) = R(1) + 56;
                 R(3) = gm_u32(R(30) + 356);
@@ -2077,7 +2077,7 @@ static void wpad_WPADSaveConfig(GM_CTX) {
     BL(0x801E1840u, SCCheckStatus_801DB8E0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
-        BL(0x801E1854u, OSDisableInterrupts_801B1140);
+        BL(0x801E1854u, hle_OSDisableInterrupts);
         R(4) = gm_u32(D_8042AAB8);
         NV_R(30, gm_u8(D_8042AAB7));
         R(0) = (uint32_t)-(int32_t)R(4);
@@ -2116,7 +2116,7 @@ static void wpad_e18d0(GM_CTX) {
     R(5) = D_8039E330;
     NV_R(29, R(4));
     NV_R(31, gm_u32(R(5) + R(0)));
-    BL(0x801E1900u, OSDisableInterrupts_801B1140);
+    BL(0x801E1900u, hle_OSDisableInterrupts);
     R(0) = gm_u8(R(31) + 2248);
     NV_R(30, R(3));
     R(3) = gm_u32(R(31) + 2232);
@@ -2180,7 +2180,7 @@ static void wpad_e19c0(GM_CTX) {
     NV_R(31, R(4));
     NV_R(28, gm_u32(R(6) + R(0)));
     NV_R(26, R(5));
-    BL(0x801E19F0u, OSDisableInterrupts_801B1140);
+    BL(0x801E19F0u, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(28) + 2236);
     NV_R(27, R(3));
     NV_R(30, 0 - 4);
@@ -2229,7 +2229,7 @@ static void wpad_e19c0(GM_CTX) {
         R(5) = (int32_t)R(29) * (int32_t)R(26);
         R(3) = R(31);
         R(4) = 0;
-        BL(0x801E1A7Cu, memset_800046B4);
+        BL(0x801E1A7Cu, hle_memset);
         cr_cmp_u(ctx, 0, R(26), 0x0u);
         R(3) = R(26);
         R(4) = 0;
@@ -2311,7 +2311,7 @@ static void wpad_e1b70(GM_CTX) {
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E1B94u, OSDisableInterrupts_801B1140);
+    BL(0x801E1B94u, hle_OSDisableInterrupts);
     R(0) = gm_u8(R(31) + 2248);
     R(0) = cntlzw(R(0));
     R(0) = rotl32(R(0), 27) & 0xFFu;
@@ -2396,7 +2396,7 @@ static void wpad_e1c90(GM_CTX) {
     R(4) = D_8039E330;
     NV_R(29, R(3));
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E1CC0u, OSDisableInterrupts_801B1140);
+    BL(0x801E1CC0u, hle_OSDisableInterrupts);
     R(0) = gm_u8(R(31) + 2248);
     NV_R(30, R(3));
     R(3) = gm_u32(R(31) + 2232);
@@ -2484,7 +2484,7 @@ static void wpad_e1dd0(GM_CTX) {
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E1DF4u, OSDisableInterrupts_801B1140);
+    BL(0x801E1DF4u, hle_OSDisableInterrupts);
     NV_R(31, gm_u32(R(31) + 2108));
     BL(0x801E1DFCu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -2505,7 +2505,7 @@ static void wpad_e1e20(GM_CTX) {
     gm_set_u16(R(1) + 48, R(8));
     NV_R(28, R(5));
     gm_set_u8(R(1) + 50, R(7));
-    BL(0x801E1E6Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E1E6Cu, hle_OSDisableInterrupts);
     NV_R(29, gm_u32(R(31) + 2108));
     NV_R(26, gm_u32(R(31) + 2236));
     NV_R(30, gm_u32(R(31) + 2268));
@@ -2556,9 +2556,9 @@ static void wpad_e1e20(GM_CTX) {
                             gm_set_u32(R(1) + 332, R(3));
                             gm_set_u32(R(1) + 336, R(0));
                             gm_set_u32(R(1) + 340, R(28));
-                            BL(0x801E3018u, OSDisableInterrupts_801B1140);
+                            BL(0x801E3018u, hle_OSDisableInterrupts);
                             NV_R(30, R(3));
-                            BL(0x801E3020u, OSDisableInterrupts_801B1140);
+                            BL(0x801E3020u, hle_OSDisableInterrupts);
                             R(4) = gm_u8(R(31) + 352);
                             R(0) = gm_u8(R(31) + 353);
                             R(0) = R(0) - R(4);
@@ -2581,7 +2581,7 @@ static void wpad_e1e20(GM_CTX) {
                                 R(0) = (uint32_t)(int8_t)R(0);
                                 R(0) = (int32_t)R(0) * 48;
                                 R(3) = R(3) + R(0);
-                                BL(0x801E3084u, memset_800046B4);
+                                BL(0x801E3084u, hle_memset);
                                 R(0) = gm_u8(R(31) + 353);
                                 R(4) = R(1) + 296;
                                 R(3) = gm_u32(R(31) + 356);
@@ -2648,9 +2648,9 @@ static void wpad_e1e20(GM_CTX) {
                                 gm_set_u32(R(1) + 236, R(3));
                                 gm_set_u32(R(1) + 240, R(0));
                                 gm_set_u32(R(1) + 244, R(28));
-                                BL(0x801E316Cu, OSDisableInterrupts_801B1140);
+                                BL(0x801E316Cu, hle_OSDisableInterrupts);
                                 NV_R(30, R(3));
-                                BL(0x801E3174u, OSDisableInterrupts_801B1140);
+                                BL(0x801E3174u, hle_OSDisableInterrupts);
                                 R(4) = gm_u8(R(31) + 352);
                                 R(0) = gm_u8(R(31) + 353);
                                 R(0) = R(0) - R(4);
@@ -2673,7 +2673,7 @@ static void wpad_e1e20(GM_CTX) {
                                     R(0) = (uint32_t)(int8_t)R(0);
                                     R(0) = (int32_t)R(0) * 48;
                                     R(3) = R(3) + R(0);
-                                    BL(0x801E31D8u, memset_800046B4);
+                                    BL(0x801E31D8u, hle_memset);
                                     R(0) = gm_u8(R(31) + 353);
                                     R(4) = R(1) + 200;
                                     R(3) = gm_u32(R(31) + 356);
@@ -2758,9 +2758,9 @@ static void wpad_e1e20(GM_CTX) {
                                     gm_set_u32(R(1) + 92, R(4));
                                     gm_set_u32(R(1) + 96, R(3));
                                     gm_set_u32(R(1) + 100, R(0));
-                                    BL(0x801E3308u, OSDisableInterrupts_801B1140);
+                                    BL(0x801E3308u, hle_OSDisableInterrupts);
                                     NV_R(30, R(3));
-                                    BL(0x801E3310u, OSDisableInterrupts_801B1140);
+                                    BL(0x801E3310u, hle_OSDisableInterrupts);
                                     R(4) = gm_u8(R(31) + 352);
                                     R(0) = gm_u8(R(31) + 353);
                                     R(0) = R(0) - R(4);
@@ -2783,7 +2783,7 @@ static void wpad_e1e20(GM_CTX) {
                                         R(0) = (uint32_t)(int8_t)R(0);
                                         R(0) = (int32_t)R(0) * 48;
                                         R(3) = R(3) + R(0);
-                                        BL(0x801E3374u, memset_800046B4);
+                                        BL(0x801E3374u, hle_memset);
                                         R(0) = gm_u8(R(31) + 353);
                                         R(4) = R(1) + 56;
                                         R(3) = gm_u32(R(31) + 356);
@@ -2824,9 +2824,9 @@ static void wpad_e1e20(GM_CTX) {
                     }
                 }
                 if (go1) {
-                    BL(0x801E25E0u, OSDisableInterrupts_801B1140);
+                    BL(0x801E25E0u, hle_OSDisableInterrupts);
                     NV_R(29, R(3));
-                    BL(0x801E25E8u, OSDisableInterrupts_801B1140);
+                    BL(0x801E25E8u, hle_OSDisableInterrupts);
                     R(4) = gm_u8(R(31) + 352);
                     R(0) = gm_u8(R(31) + 353);
                     R(0) = R(0) - R(4);
@@ -2873,9 +2873,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 1004, R(3));
                         gm_set_u32(R(1) + 1008, R(0));
                         gm_set_u32(R(1) + 1012, R(12));
-                        BL(0x801E269Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E269Cu, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E26A4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E26A4u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -2898,7 +2898,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2704u, memset_800046B4);
+                            BL(0x801E2704u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 968;
                             R(3) = gm_u32(R(31) + 356);
@@ -2954,9 +2954,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 908, R(3));
                         gm_set_u32(R(1) + 912, R(0));
                         gm_set_u32(R(1) + 916, R(12));
-                        BL(0x801E27D4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E27D4u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E27DCu, OSDisableInterrupts_801B1140);
+                        BL(0x801E27DCu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -2979,7 +2979,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E283Cu, memset_800046B4);
+                            BL(0x801E283Cu, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 872;
                             R(3) = gm_u32(R(31) + 356);
@@ -3053,9 +3053,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 764, R(4));
                         gm_set_u32(R(1) + 768, R(3));
                         gm_set_u32(R(1) + 772, R(0));
-                        BL(0x801E2954u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2954u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E295Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E295Cu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3078,7 +3078,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E29BCu, memset_800046B4);
+                            BL(0x801E29BCu, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 728;
                             R(3) = gm_u32(R(31) + 356);
@@ -3153,9 +3153,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 668, R(4));
                         gm_set_u32(R(1) + 672, R(3));
                         gm_set_u32(R(1) + 676, R(0));
-                        BL(0x801E2AD8u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2AD8u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E2AE0u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2AE0u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3178,7 +3178,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2B40u, memset_800046B4);
+                            BL(0x801E2B40u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 632;
                             R(3) = gm_u32(R(31) + 356);
@@ -3253,9 +3253,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 620, R(4));
                         gm_set_u32(R(1) + 624, R(3));
                         gm_set_u32(R(1) + 628, R(0));
-                        BL(0x801E2C5Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E2C5Cu, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E2C64u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2C64u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3278,7 +3278,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2CC4u, memset_800046B4);
+                            BL(0x801E2CC4u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 584;
                             R(3) = gm_u32(R(31) + 356);
@@ -3333,9 +3333,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 524, R(3));
                         gm_set_u32(R(1) + 528, R(0));
                         gm_set_u32(R(1) + 532, R(12));
-                        BL(0x801E2D90u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2D90u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E2D98u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2D98u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3358,7 +3358,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2DF8u, memset_800046B4);
+                            BL(0x801E2DF8u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 488;
                             R(3) = gm_u32(R(31) + 356);
@@ -3413,9 +3413,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 428, R(0));
                         gm_set_u32(R(1) + 432, R(11));
                         gm_set_u32(R(1) + 436, R(28));
-                        BL(0x801E2EC4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2EC4u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E2ECCu, OSDisableInterrupts_801B1140);
+                        BL(0x801E2ECCu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3438,7 +3438,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2F2Cu, memset_800046B4);
+                            BL(0x801E2F2Cu, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 392;
                             R(3) = gm_u32(R(31) + 356);
@@ -3477,9 +3477,9 @@ static void wpad_e1e20(GM_CTX) {
             } else {
                 cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
                 if (!CR_BIT(ctx, 2)) {
-                    BL(0x801E1EB0u, OSDisableInterrupts_801B1140);
+                    BL(0x801E1EB0u, hle_OSDisableInterrupts);
                     NV_R(29, R(3));
-                    BL(0x801E1EB8u, OSDisableInterrupts_801B1140);
+                    BL(0x801E1EB8u, hle_OSDisableInterrupts);
                     R(4) = gm_u8(R(31) + 352);
                     R(0) = gm_u8(R(31) + 353);
                     R(0) = R(0) - R(4);
@@ -3526,9 +3526,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 1484, R(3));
                         gm_set_u32(R(1) + 1488, R(0));
                         gm_set_u32(R(1) + 1492, R(12));
-                        BL(0x801E1F6Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E1F6Cu, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E1F74u, OSDisableInterrupts_801B1140);
+                        BL(0x801E1F74u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3551,7 +3551,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E1FD4u, memset_800046B4);
+                            BL(0x801E1FD4u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 1448;
                             R(3) = gm_u32(R(31) + 356);
@@ -3625,9 +3625,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 1340, R(4));
                         gm_set_u32(R(1) + 1344, R(3));
                         gm_set_u32(R(1) + 1348, R(0));
-                        BL(0x801E20ECu, OSDisableInterrupts_801B1140);
+                        BL(0x801E20ECu, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E20F4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E20F4u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3650,7 +3650,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2154u, memset_800046B4);
+                            BL(0x801E2154u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 1304;
                             R(3) = gm_u32(R(31) + 356);
@@ -3724,9 +3724,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 1244, R(4));
                         gm_set_u32(R(1) + 1248, R(3));
                         gm_set_u32(R(1) + 1252, R(0));
-                        BL(0x801E226Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E226Cu, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E2274u, OSDisableInterrupts_801B1140);
+                        BL(0x801E2274u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3749,7 +3749,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E22D4u, memset_800046B4);
+                            BL(0x801E22D4u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 1208;
                             R(3) = gm_u32(R(31) + 356);
@@ -3804,9 +3804,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 1196, R(3));
                         gm_set_u32(R(1) + 1200, R(0));
                         gm_set_u32(R(1) + 1204, R(12));
-                        BL(0x801E23A0u, OSDisableInterrupts_801B1140);
+                        BL(0x801E23A0u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E23A8u, OSDisableInterrupts_801B1140);
+                        BL(0x801E23A8u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3829,7 +3829,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E2408u, memset_800046B4);
+                            BL(0x801E2408u, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 1160;
                             R(3) = gm_u32(R(31) + 356);
@@ -3884,9 +3884,9 @@ static void wpad_e1e20(GM_CTX) {
                         gm_set_u32(R(1) + 1100, R(0));
                         gm_set_u32(R(1) + 1104, R(11));
                         gm_set_u32(R(1) + 1108, R(28));
-                        BL(0x801E24D4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E24D4u, hle_OSDisableInterrupts);
                         NV_R(30, R(3));
-                        BL(0x801E24DCu, OSDisableInterrupts_801B1140);
+                        BL(0x801E24DCu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(31) + 352);
                         R(0) = gm_u8(R(31) + 353);
                         R(0) = R(0) - R(4);
@@ -3909,7 +3909,7 @@ static void wpad_e1e20(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E253Cu, memset_800046B4);
+                            BL(0x801E253Cu, hle_memset);
                             R(0) = gm_u8(R(31) + 353);
                             R(4) = R(1) + 1064;
                             R(3) = gm_u32(R(31) + 356);
@@ -3967,7 +3967,7 @@ static void wpad_e1e20(GM_CTX) {
 /* 0x801E3420 fn_801E3420 - called by: fn_80176410, fn_802D66B0, fn_802D6A00, gm_nw4r_g3d.c */
 static void wpad_e3420(GM_CTX) {
     I2_FN(0x801E3420u);
-    BL(0x801E3434u, OSDisableInterrupts_801B1140);
+    BL(0x801E3434u, hle_OSDisableInterrupts);
     NV_R(31, gm_u8(D_8042AAB7));
     BL(0x801E343Cu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -3977,7 +3977,7 @@ static void wpad_e3420(GM_CTX) {
 static void wpad_e3460(GM_CTX) {
     I2_FN(0x801E3460u);
     NV_R(31, R(3));
-    BL(0x801E3478u, OSDisableInterrupts_801B1140);
+    BL(0x801E3478u, hle_OSDisableInterrupts);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     R(0) = R(31);
     if (CR_BIT(ctx, 2)) R(0) = 0;
@@ -3993,13 +3993,13 @@ static void wpad_IsBusyStream(GM_CTX) {
     NV_R(25, rotl32(R(3), 2) & 0xFFFFFFFCu);
     NV_R(27, D_8039E330);
     NV_R(30, gm_u32(R(27) + R(25)));
-    BL(0x801E34D8u, OSDisableInterrupts_801B1140);
+    BL(0x801E34D8u, hle_OSDisableInterrupts);
     NV_R(29, gm_u8(R(30) + 2253));
     NV_R(31, R(3));
     NV_R(28, gm_u8(R(30) + 2241));
     BL(0x801E34E8u, hle_WUDGetBufferStatus);
     NV_R(26, R(3));
-    BL(0x801E34F0u, OSDisableInterrupts_801B1140);
+    BL(0x801E34F0u, hle_OSDisableInterrupts);
     R(4) = gm_u8(R(30) + 352);
     R(0) = gm_u8(R(30) + 353);
     R(0) = R(0) - R(4);
@@ -4012,7 +4012,7 @@ static void wpad_IsBusyStream(GM_CTX) {
     }
     BL(0x801E3514u, hle_OSRestoreInterrupts);
     NV_R(23, gm_u32(R(27) + R(25)));
-    BL(0x801E351Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E351Cu, hle_OSDisableInterrupts);
     NV_R(22, gm_u32(R(23) + 2236));
     NV_R(23, gm_u8(R(23) + 2243));
     BL(0x801E3528u, hle_OSRestoreInterrupts);
@@ -4022,7 +4022,7 @@ static void wpad_IsBusyStream(GM_CTX) {
         BL(0x801E3538u, hle_fn_801F61C0);
     }
     NV_R(22, gm_u32(R(27) + R(25)));
-    BL(0x801E3540u, OSDisableInterrupts_801B1140);
+    BL(0x801E3540u, hle_OSDisableInterrupts);
     NV_R(23, gm_u32(R(22) + 2236));
     NV_R(22, gm_u8(R(22) + 2243));
     BL(0x801E354Cu, hle_OSRestoreInterrupts);
@@ -4078,7 +4078,7 @@ static void wpad_WPADCanSendStreamData(GM_CTX) {
     R(4) = D_8039E330;
     NV_R(29, R(3));
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E3620u, OSDisableInterrupts_801B1140);
+    BL(0x801E3620u, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(31) + 2236));
     NV_R(31, gm_u32(R(31) + 2268));
     BL(0x801E362Cu, hle_OSRestoreInterrupts);
@@ -4107,7 +4107,7 @@ static void wpad_e3680(GM_CTX) {
     NV_R(31, gm_u32(R(6) + R(0)));
     NV_R(27, R(4));
     NV_R(28, R(5));
-    BL(0x801E36B4u, OSDisableInterrupts_801B1140);
+    BL(0x801E36B4u, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(31) + 2236));
     NV_R(29, gm_u32(R(31) + 2268));
     BL(0x801E36C0u, hle_OSRestoreInterrupts);
@@ -4155,9 +4155,9 @@ static void wpad_e3680(GM_CTX) {
                 gm_set_u32(R(1) + 92, R(4));
                 gm_set_u32(R(1) + 96, R(3));
                 gm_set_u32(R(1) + 100, R(0));
-                BL(0x801E378Cu, OSDisableInterrupts_801B1140);
+                BL(0x801E378Cu, hle_OSDisableInterrupts);
                 NV_R(30, R(3));
-                BL(0x801E3794u, OSDisableInterrupts_801B1140);
+                BL(0x801E3794u, hle_OSDisableInterrupts);
                 R(4) = gm_u8(R(31) + 352);
                 R(0) = gm_u8(R(31) + 353);
                 R(0) = R(0) - R(4);
@@ -4180,7 +4180,7 @@ static void wpad_e3680(GM_CTX) {
                     R(0) = (uint32_t)(int8_t)R(0);
                     R(0) = (int32_t)R(0) * 48;
                     R(3) = R(3) + R(0);
-                    BL(0x801E37F8u, memset_800046B4);
+                    BL(0x801E37F8u, hle_memset);
                     R(0) = gm_u8(R(31) + 353);
                     R(4) = R(1) + 56;
                     R(3) = gm_u32(R(31) + 356);
@@ -4210,7 +4210,7 @@ static void wpad_e3680(GM_CTX) {
                 }
                 cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
                 if (!CR_BIT(ctx, 2)) {
-                    BL(0x801E3864u, OSDisableInterrupts_801B1140);
+                    BL(0x801E3864u, hle_OSDisableInterrupts);
                     R(4) = gm_u8(R(31) + 2255);
                     R(0) = R(4) + 1;
                     gm_set_u8(R(31) + 2255, R(0));
@@ -4234,7 +4234,7 @@ static void wpad_e3680(GM_CTX) {
 /* 0x801E3890 fn_801E3890 - called by: fn_801EDAF0 */
 static void wpad_e3890(GM_CTX) {
     I2_FN(0x801E3890u);
-    BL(0x801E38A4u, OSDisableInterrupts_801B1140);
+    BL(0x801E38A4u, hle_OSDisableInterrupts);
     NV_R(31, gm_u8(D_8042AABD));
     BL(0x801E38ACu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -4246,7 +4246,7 @@ static void wpad_e38d0(GM_CTX) {
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E38F4u, OSDisableInterrupts_801B1140);
+    BL(0x801E38F4u, hle_OSDisableInterrupts);
     NV_R(31, gm_u32(R(31) + 2104));
     BL(0x801E38FCu, hle_OSRestoreInterrupts);
     R(3) = R(31);
@@ -4258,7 +4258,7 @@ static void wpad_e3920(GM_CTX) {
     R(0) = rotl32(R(3), 2) & 0xFFFFFFFCu;
     R(4) = D_8039E330;
     NV_R(31, gm_u32(R(4) + R(0)));
-    BL(0x801E3944u, OSDisableInterrupts_801B1140);
+    BL(0x801E3944u, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(31) + 2104);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
@@ -4295,7 +4295,7 @@ static void wpad_e39c0(GM_CTX) {
     NV_R(29, gm_u32(R(6) + R(0)));
     NV_R(27, R(4));
     NV_R(28, R(5));
-    BL(0x801E39F4u, OSDisableInterrupts_801B1140);
+    BL(0x801E39F4u, hle_OSDisableInterrupts);
     NV_R(26, gm_u32(R(29) + 2104));
     NV_R(25, gm_u8(R(29) + 2252));
     NV_R(24, gm_u32(R(29) + 2236));
@@ -4309,9 +4309,9 @@ static void wpad_e39c0(GM_CTX) {
             if (!CR_BIT(ctx, 2)) {
                 cr_cmp_u(ctx, 0, R(27), R(25));
                 if (!CR_BIT(ctx, 2)) {
-                    BL(0x801E3E50u, OSDisableInterrupts_801B1140);
+                    BL(0x801E3E50u, hle_OSDisableInterrupts);
                     NV_R(30, R(3));
-                    BL(0x801E3E58u, OSDisableInterrupts_801B1140);
+                    BL(0x801E3E58u, hle_OSDisableInterrupts);
                     R(4) = gm_u8(R(29) + 352);
                     R(0) = gm_u8(R(29) + 353);
                     R(0) = R(0) - R(4);
@@ -4360,9 +4360,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 796, R(3));
                         gm_set_u32(R(1) + 800, R(0));
                         gm_set_u32(R(1) + 804, R(12));
-                        BL(0x801E3F14u, OSDisableInterrupts_801B1140);
+                        BL(0x801E3F14u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E3F1Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E3F1Cu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4385,7 +4385,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E3F7Cu, memset_800046B4);
+                            BL(0x801E3F7Cu, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 760;
                             R(3) = gm_u32(R(29) + 356);
@@ -4441,9 +4441,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 700, R(3));
                         gm_set_u32(R(1) + 704, R(0));
                         gm_set_u32(R(1) + 708, R(12));
-                        BL(0x801E404Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E404Cu, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E4054u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4054u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4466,7 +4466,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E40B4u, memset_800046B4);
+                            BL(0x801E40B4u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 664;
                             R(3) = gm_u32(R(29) + 356);
@@ -4540,9 +4540,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 556, R(4));
                         gm_set_u32(R(1) + 560, R(3));
                         gm_set_u32(R(1) + 564, R(0));
-                        BL(0x801E41CCu, OSDisableInterrupts_801B1140);
+                        BL(0x801E41CCu, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E41D4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E41D4u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4565,7 +4565,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E4234u, memset_800046B4);
+                            BL(0x801E4234u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 520;
                             R(3) = gm_u32(R(29) + 356);
@@ -4643,9 +4643,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 508, R(4));
                         gm_set_u32(R(1) + 512, R(3));
                         gm_set_u32(R(1) + 516, R(0));
-                        BL(0x801E4360u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4360u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E4368u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4368u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4668,7 +4668,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E43C8u, memset_800046B4);
+                            BL(0x801E43C8u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 472;
                             R(3) = gm_u32(R(29) + 356);
@@ -4746,9 +4746,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 412, R(4));
                         gm_set_u32(R(1) + 416, R(3));
                         gm_set_u32(R(1) + 420, R(0));
-                        BL(0x801E44F4u, OSDisableInterrupts_801B1140);
+                        BL(0x801E44F4u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E44FCu, OSDisableInterrupts_801B1140);
+                        BL(0x801E44FCu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4771,7 +4771,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E455Cu, memset_800046B4);
+                            BL(0x801E455Cu, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 376;
                             R(3) = gm_u32(R(29) + 356);
@@ -4845,9 +4845,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 268, R(4));
                         gm_set_u32(R(1) + 272, R(3));
                         gm_set_u32(R(1) + 276, R(0));
-                        BL(0x801E4674u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4674u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E467Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E467Cu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4870,7 +4870,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E46DCu, memset_800046B4);
+                            BL(0x801E46DCu, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 232;
                             R(3) = gm_u32(R(29) + 356);
@@ -4945,9 +4945,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 172, R(4));
                         gm_set_u32(R(1) + 176, R(3));
                         gm_set_u32(R(1) + 180, R(0));
-                        BL(0x801E47FCu, OSDisableInterrupts_801B1140);
+                        BL(0x801E47FCu, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E4804u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4804u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -4970,7 +4970,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E4864u, memset_800046B4);
+                            BL(0x801E4864u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 136;
                             R(3) = gm_u32(R(29) + 356);
@@ -5025,9 +5025,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 124, R(0));
                         gm_set_u32(R(1) + 128, R(11));
                         gm_set_u32(R(1) + 132, R(28));
-                        BL(0x801E4930u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4930u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E4938u, OSDisableInterrupts_801B1140);
+                        BL(0x801E4938u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -5050,7 +5050,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E4998u, memset_800046B4);
+                            BL(0x801E4998u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 88;
                             R(3) = gm_u32(R(29) + 356);
@@ -5089,9 +5089,9 @@ static void wpad_e39c0(GM_CTX) {
             } else {
                 cr_cmp_s(ctx, 0, (int32_t)R(26), 0);
                 if (!CR_BIT(ctx, 2)) {
-                    BL(0x801E3A3Cu, OSDisableInterrupts_801B1140);
+                    BL(0x801E3A3Cu, hle_OSDisableInterrupts);
                     NV_R(30, R(3));
-                    BL(0x801E3A44u, OSDisableInterrupts_801B1140);
+                    BL(0x801E3A44u, hle_OSDisableInterrupts);
                     R(4) = gm_u8(R(29) + 352);
                     R(0) = gm_u8(R(29) + 353);
                     R(0) = R(0) - R(4);
@@ -5138,9 +5138,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 1084, R(3));
                         gm_set_u32(R(1) + 1088, R(0));
                         gm_set_u32(R(1) + 1092, R(12));
-                        BL(0x801E3AF8u, OSDisableInterrupts_801B1140);
+                        BL(0x801E3AF8u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E3B00u, OSDisableInterrupts_801B1140);
+                        BL(0x801E3B00u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -5163,7 +5163,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E3B60u, memset_800046B4);
+                            BL(0x801E3B60u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 1048;
                             R(3) = gm_u32(R(29) + 356);
@@ -5219,9 +5219,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 988, R(3));
                         gm_set_u32(R(1) + 992, R(0));
                         gm_set_u32(R(1) + 996, R(12));
-                        BL(0x801E3C34u, OSDisableInterrupts_801B1140);
+                        BL(0x801E3C34u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E3C3Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801E3C3Cu, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -5244,7 +5244,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E3C9Cu, memset_800046B4);
+                            BL(0x801E3C9Cu, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 952;
                             R(3) = gm_u32(R(29) + 356);
@@ -5299,9 +5299,9 @@ static void wpad_e39c0(GM_CTX) {
                         gm_set_u32(R(1) + 892, R(0));
                         gm_set_u32(R(1) + 896, R(11));
                         gm_set_u32(R(1) + 900, R(28));
-                        BL(0x801E3D68u, OSDisableInterrupts_801B1140);
+                        BL(0x801E3D68u, hle_OSDisableInterrupts);
                         NV_R(31, R(3));
-                        BL(0x801E3D70u, OSDisableInterrupts_801B1140);
+                        BL(0x801E3D70u, hle_OSDisableInterrupts);
                         R(4) = gm_u8(R(29) + 352);
                         R(0) = gm_u8(R(29) + 353);
                         R(0) = R(0) - R(4);
@@ -5324,7 +5324,7 @@ static void wpad_e39c0(GM_CTX) {
                             R(0) = (uint32_t)(int8_t)R(0);
                             R(0) = (int32_t)R(0) * 48;
                             R(3) = R(3) + R(0);
-                            BL(0x801E3DD0u, memset_800046B4);
+                            BL(0x801E3DD0u, hle_memset);
                             R(0) = gm_u8(R(29) + 353);
                             R(4) = R(1) + 856;
                             R(3) = gm_u32(R(29) + 356);
@@ -5388,7 +5388,7 @@ static void wpad_e4a40(GM_CTX) {
     NV_R(28, gm_u32(R(6) + R(0)));
     NV_R(26, R(4));
     NV_R(27, R(5));
-    BL(0x801E4A74u, OSDisableInterrupts_801B1140);
+    BL(0x801E4A74u, hle_OSDisableInterrupts);
     NV_R(30, gm_u32(R(28) + 2236));
     NV_R(29, gm_u32(R(28) + 2268));
     BL(0x801E4A80u, hle_OSRestoreInterrupts);
@@ -5410,11 +5410,11 @@ static void wpad_e4a40(GM_CTX) {
                 gm_set_u8(R(1) + 14, R(26));
                 gm_set_u8(R(1) + 13, R(26));
                 gm_set_u8(R(1) + 12, R(26));
-                BL(0x801E4ACCu, OSDisableInterrupts_801B1140);
+                BL(0x801E4ACCu, hle_OSDisableInterrupts);
                 cr_cmp_s(ctx, 0, (int32_t)R(26), 170);
                 NV_R(29, R(3));
                 if (CR_BIT(ctx, 2)) {
-                    BL(0x801E4AF0u, OSDisableInterrupts_801B1140);
+                    BL(0x801E4AF0u, hle_OSDisableInterrupts);
                     R(4) = gm_u8(R(28) + 352);
                     R(0) = gm_u8(R(28) + 353);
                     R(0) = R(0) - R(4);
@@ -5651,9 +5651,9 @@ static void wpad_e4c50(GM_CTX) {
     gm_set_u32(R(1) + 44, R(4));
     gm_set_u32(R(1) + 48, R(3));
     gm_set_u32(R(1) + 52, R(0));
-    BL(0x801E4DD8u, OSDisableInterrupts_801B1140);
+    BL(0x801E4DD8u, hle_OSDisableInterrupts);
     NV_R(31, R(3));
-    BL(0x801E4DE0u, OSDisableInterrupts_801B1140);
+    BL(0x801E4DE0u, hle_OSDisableInterrupts);
     R(4) = gm_u8(R(30) + 0);
     R(0) = gm_u8(R(30) + 1);
     R(0) = R(0) - R(4);
@@ -5676,7 +5676,7 @@ static void wpad_e4c50(GM_CTX) {
         R(0) = (uint32_t)(int8_t)R(0);
         R(0) = (int32_t)R(0) * 48;
         R(3) = R(3) + R(0);
-        BL(0x801E4E44u, memset_800046B4);
+        BL(0x801E4E44u, hle_memset);
         R(0) = gm_u8(R(30) + 1);
         R(4) = R(1) + 8;
         R(3) = gm_u32(R(30) + 4);
@@ -5755,9 +5755,9 @@ static void wpad_e4ec0(GM_CTX) {
     gm_set_u32(R(1) + 100, R(4));
     gm_set_u32(R(1) + 104, R(3));
     gm_set_u32(R(1) + 108, R(0));
-    BL(0x801E4F94u, OSDisableInterrupts_801B1140);
+    BL(0x801E4F94u, hle_OSDisableInterrupts);
     NV_R(30, R(3));
-    BL(0x801E4F9Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E4F9Cu, hle_OSDisableInterrupts);
     R(4) = gm_u8(R(31) + 0);
     R(0) = gm_u8(R(31) + 1);
     R(0) = R(0) - R(4);
@@ -5780,7 +5780,7 @@ static void wpad_e4ec0(GM_CTX) {
         R(0) = (uint32_t)(int8_t)R(0);
         R(0) = (int32_t)R(0) * 48;
         R(3) = R(3) + R(0);
-        BL(0x801E5000u, memset_800046B4);
+        BL(0x801E5000u, hle_memset);
         R(0) = gm_u8(R(31) + 1);
         R(4) = R(1) + 64;
         R(3) = gm_u32(R(31) + 4);
@@ -5860,9 +5860,9 @@ static void wpad_e5080(GM_CTX) {
     gm_set_u32(R(1) + 52, R(4));
     gm_set_u32(R(1) + 56, R(3));
     gm_set_u32(R(1) + 60, R(0));
-    BL(0x801E5158u, OSDisableInterrupts_801B1140);
+    BL(0x801E5158u, hle_OSDisableInterrupts);
     NV_R(31, R(3));
-    BL(0x801E5160u, OSDisableInterrupts_801B1140);
+    BL(0x801E5160u, hle_OSDisableInterrupts);
     R(4) = gm_u8(R(30) + 0);
     R(0) = gm_u8(R(30) + 1);
     R(0) = R(0) - R(4);
@@ -5885,7 +5885,7 @@ static void wpad_e5080(GM_CTX) {
         R(0) = (uint32_t)(int8_t)R(0);
         R(0) = (int32_t)R(0) * 48;
         R(3) = R(3) + R(0);
-        BL(0x801E51C4u, memset_800046B4);
+        BL(0x801E51C4u, hle_memset);
         R(0) = gm_u8(R(30) + 1);
         R(4) = R(1) + 16;
         R(3) = gm_u32(R(30) + 4);
@@ -5962,9 +5962,9 @@ static void wpad_e5240(GM_CTX) {
     gm_set_u32(R(1) + 52, R(12));
     gm_set_u32(R(1) + 56, R(3));
     gm_set_u32(R(1) + 60, R(0));
-    BL(0x801E530Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E530Cu, hle_OSDisableInterrupts);
     NV_R(31, R(3));
-    BL(0x801E5314u, OSDisableInterrupts_801B1140);
+    BL(0x801E5314u, hle_OSDisableInterrupts);
     R(4) = gm_u8(R(30) + 0);
     R(0) = gm_u8(R(30) + 1);
     R(0) = R(0) - R(4);
@@ -5987,7 +5987,7 @@ static void wpad_e5240(GM_CTX) {
         R(0) = (uint32_t)(int8_t)R(0);
         R(0) = (int32_t)R(0) * 48;
         R(3) = R(3) + R(0);
-        BL(0x801E5378u, memset_800046B4);
+        BL(0x801E5378u, hle_memset);
         R(0) = gm_u8(R(30) + 1);
         R(4) = R(1) + 16;
         R(3) = gm_u32(R(30) + 4);
@@ -6021,7 +6021,7 @@ static void wpad_e5240(GM_CTX) {
 static void wpad_WPADiClearQueue(GM_CTX) {
     I2_FN(0x801E53F0u);
     NV_R(30, R(3));
-    BL(0x801E540Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E540Cu, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(30) + 8);
     R(4) = 0;
     NV_R(31, R(3));
@@ -6030,7 +6030,7 @@ static void wpad_WPADiClearQueue(GM_CTX) {
     R(3) = gm_u32(R(30) + 4);
     gm_set_u8(R(30) + 1, R(4));
     R(4) = 0;
-    BL(0x801E5430u, memset_800046B4);
+    BL(0x801E5430u, hle_memset);
     R(3) = R(31);
     BL(0x801E5438u, hle_OSRestoreInterrupts);
 }
@@ -6496,23 +6496,23 @@ static void wpad_e55c0(GM_CTX) {
         { uint32_t ea_ = (uint32_t)(D_0_0949343); ctx->f[1].u = ld64(base, ea_); }
         FS(30, F(30) * F(0));
         FS(31, F(31) * F(0));
-        BL(0x801E5B40u, atan_802E7C14);
+        BL(0x801E5B40u, hle_atan);
         LFS(2, F_126_5);
         F(29) = frsp(F(1));
         LFS(0, F_1332_5);
         FS(1, F(2) + F(30));
         FS(1, F(1) / F(0));
-        BL(0x801E5B58u, atan_802E7C14);
+        BL(0x801E5B58u, hle_atan);
         F(0) = frsp(F(1));
         { uint32_t ea_ = (uint32_t)(D_0_0695379); ctx->f[1].u = ld64(base, ea_); }
         FS(28, F(0) - F(29));
-        BL(0x801E5B68u, atan_802E7C14);
+        BL(0x801E5B68u, hle_atan);
         LFS(2, F_93);
         F(29) = frsp(F(1));
         LFS(0, F_1337_4);
         FS(1, F(2) + F(31));
         FS(1, F(1) / F(0));
-        BL(0x801E5B80u, atan_802E7C14);
+        BL(0x801E5B80u, hle_atan);
         F(0) = frsp(F(1));
         NV_R(16, rotl32(R(26), 2) & 0xFFFFFFFCu);
         FMR(1, 28);
@@ -6637,7 +6637,7 @@ static void wpad_e55c0(GM_CTX) {
             FS(2, F(3) - F(2));
             FS(0, F(1) - F(0));
             FS(1, F(2) / F(0));
-            BL(0x801E5D70u, atan_802E7C14);
+            BL(0x801E5D70u, hle_atan);
             R(0) = rotl32(R(15), 1) & 0x1FEu;
             F(2) = frsp(F(1));
             R(3) = (uint32_t)(int16_t)gm_u16(R(25) + R(0));
@@ -6654,7 +6654,7 @@ static void wpad_e55c0(GM_CTX) {
             FS(1, F(1) - F(31));
             FS(0, F(0) - F(30));
             FS(1, F(1) / F(0));
-            BL(0x801E5DB4u, atan_802E7C14);
+            BL(0x801E5DB4u, hle_atan);
             F(2) = frsp(F(1));
             LFS(1, R(17) + R(19));
             NV_R(15, R(15) + 1);
@@ -7611,7 +7611,7 @@ static void wpad_e6be0(GM_CTX) {
     if (CR_BIT(ctx, 1)) {
         NV_R(27, 0 - 1);
     } else {
-        BL(0x801E6C28u, OSDisableInterrupts_801B1140);
+        BL(0x801E6C28u, hle_OSDisableInterrupts);
         R(4) = gm_u32(R(31) + R(30));
         NV_R(28, R(3));
         R(5) = gm_u8(R(26) + 0);
@@ -7626,7 +7626,7 @@ static void wpad_e6be0(GM_CTX) {
                 R(3) = R(24);
                 R(4) = 0;
                 R(5) = 96;
-                BL(0x801E6C64u, memset_800046B4);
+                BL(0x801E6C64u, hle_memset);
             }
         }
         R(4) = gm_u8(R(26) + 0);
@@ -7682,7 +7682,7 @@ static void wpad_e6d10(GM_CTX) {
     R(3) = D_803442C8;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801E6D54u, hle_fn_801EA8F0);
-    BL(0x801E6D58u, OSDisableInterrupts_801B1140);
+    BL(0x801E6D58u, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(29) + 2268);
     NV_R(28, R(3));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -7894,7 +7894,7 @@ static void wpad_e7050(GM_CTX) {
     NV_R(27, gm_u32(R(30) + R(28)));
     NV_R(22, R(5));
     NV_R(29, D_80343E90);
-    BL(0x801E708Cu, OSDisableInterrupts_801B1140);
+    BL(0x801E708Cu, hle_OSDisableInterrupts);
     R(0) = gm_u8(R(21) + 3);
     NV_R(26, R(3));
     R(0) = R(0) & 0xFu;
@@ -8128,7 +8128,7 @@ static void wpad_e7380(GM_CTX) {
     NV_R(30, gm_u32(R(25) + R(24)));
     NV_R(28, R(5));
     NV_R(31, D_80343E90);
-    BL(0x801E73BCu, OSDisableInterrupts_801B1140);
+    BL(0x801E73BCu, hle_OSDisableInterrupts);
     NV_R(29, R(3));
     R(3) = D_803442DC_D4;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
@@ -10218,7 +10218,7 @@ static void wpad_e93b0(GM_CTX) {
             R(3) = R(29);
             R(4) = 0;
             R(5) = 96;
-            BL(0x801E9414u, memset_800046B4);
+            BL(0x801E9414u, hle_memset);
         }
     }
     R(3) = gm_u8(R(27) + 2);
@@ -10286,7 +10286,7 @@ static void wpad_e93b0(GM_CTX) {
     R(5) = 1;
     R(7) = 0;
     BL(0x801E9504u, hle_fn_801E7960);
-    BL(0x801E9508u, OSDisableInterrupts_801B1140);
+    BL(0x801E9508u, hle_OSDisableInterrupts);
     R(5) = D_8042AACC;
     R(0) = 1;
     gm_set_u8(R(30) + R(26), R(0));
@@ -10329,7 +10329,7 @@ static void wpad_e9570(GM_CTX) {
             R(3) = R(29);
             R(4) = 0;
             R(5) = 96;
-            BL(0x801E95D4u, memset_800046B4);
+            BL(0x801E95D4u, hle_memset);
         }
     }
     R(3) = gm_u8(R(27) + 2);
@@ -10393,7 +10393,7 @@ static void wpad_e9570(GM_CTX) {
     R(5) = 3;
     R(7) = 0;
     BL(0x801E96B4u, hle_fn_801E7960);
-    BL(0x801E96B8u, OSDisableInterrupts_801B1140);
+    BL(0x801E96B8u, hle_OSDisableInterrupts);
     R(0) = gm_u8(R(30) + R(26));
     R(5) = D_8042AACC;
     R(4) = 1;
@@ -10578,7 +10578,7 @@ static void wpad_e9730(GM_CTX) {
     R(10) = gm_u8(R(31) + R(26));
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801E9994u, hle_fn_801EA8F0);
-    BL(0x801E9998u, OSDisableInterrupts_801B1140);
+    BL(0x801E9998u, hle_OSDisableInterrupts);
     R(4) = gm_u8(R(31) + R(22));
     R(5) = gm_u8(R(31) + R(18));
     R(0) = rotl32(R(4), 29) & 0xE0000000u;
@@ -11020,7 +11020,7 @@ static void wpad_e9e20(GM_CTX) {
     R(10) = gm_u8(R(31) + R(26));
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801EA084u, hle_fn_801EA8F0);
-    BL(0x801EA088u, OSDisableInterrupts_801B1140);
+    BL(0x801EA088u, hle_OSDisableInterrupts);
     R(0) = gm_u8(R(31) + R(21));
     R(11) = gm_u8(R(31) + R(22));
     gm_set_u32(R(1) + 52, R(3));
@@ -11519,7 +11519,7 @@ static void wpad_ea820(GM_CTX) {
     NV_R(26, R(5));
     NV_R(27, R(6));
     NV_R(28, R(7));
-    BL(0x801EA85Cu, OSDisableInterrupts_801B1140);
+    BL(0x801EA85Cu, hle_OSDisableInterrupts);
     NV_R(29, gm_u32(R(31) + 2236));
     NV_R(30, gm_u32(R(31) + 2268));
     BL(0x801EA868u, hle_OSRestoreInterrupts);
@@ -12340,7 +12340,7 @@ static void kpad_eb160(GM_CTX) {
                 R(4) = R(1) + 32;
                 R(5) = R(4);
                 R(3) = D_803A30A8;
-                BL(0x801EB4E4u, PSMTXMultVec_801C1160);
+                BL(0x801EB4E4u, hle_PSMTXMultVec);
             }
             R(6) = gm_u32(R(30) + 104);
             R(3) = R(30);
@@ -14550,7 +14550,7 @@ static void kpad_ed3c0(GM_CTX) {
         BL(0x801ED418u, hle_fn_801DFB30);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 3);
         if (CR_BIT(ctx, 2)) {
-            BL(0x801ED42Cu, OSDisableInterrupts_801B1140);
+            BL(0x801ED42Cu, hle_OSDisableInterrupts);
             R(0) = gm_u8(R(26) + 1279);
             NV_R(21, R(3));
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -14592,7 +14592,7 @@ static void kpad_ed3c0(GM_CTX) {
                         if (!CR_BIT(ctx, 2)) {
                             cr_cmp_s(ctx, 0, (int32_t)R(24), 0);
                             if (!CR_BIT(ctx, 2)) {
-                                BL(0x801ED54Cu, OSDisableInterrupts_801B1140);
+                                BL(0x801ED54Cu, hle_OSDisableInterrupts);
                                 R(6) = gm_u8(R(26) + 315);
                                 cr_cmp_u(ctx, 0, R(6), R(24));
                                 if (CR_BIT(ctx, 1)) R(6) = R(24);
@@ -15105,7 +15105,7 @@ static void kpad_edaf0(GM_CTX) {
         R(3) = D_803A1AC8;
         R(4) = 0;
         R(5) = 5600;
-        BL(0x801EDB5Cu, memset_800046B4);
+        BL(0x801EDB5Cu, hle_memset);
         BL(0x801EDB60u, hle_fn_801E3890);
         R(3) = R(3) & 0xFFu;
         R(0) = 0x43300000u;
@@ -15283,7 +15283,7 @@ static void kpad_edaf0(GM_CTX) {
         R(3) = 1;
         BL(0x801EDDF4u, hle_fn_801E5450);
         LFS(28, D_80429838);
-        BL(0x801EDDFCu, OSDisableInterrupts_801B1140);
+        BL(0x801EDDFCu, hle_OSDisableInterrupts);
         LFS(0, F_0_383864);
         STFS(D_80429838, 28);
         FS(0, F(28) / F(0));
@@ -15350,7 +15350,7 @@ static void kpad_edaf0(GM_CTX) {
         R(3) = gm_u32(D_80429820);
         STFS(R(14) + 40, 1);
         gm_set_u8(D_8042AAFC, R(0));
-        BL(0x801EDEF4u, OSRegisterVersion_801AB1C0);
+        BL(0x801EDEF4u, hle_OSRegisterVersion);
     }
     R(11) = R(1) + 96;
 }
@@ -15447,7 +15447,7 @@ static void kpad_ee0b0(GM_CTX) {
     I2_FN(0x801EE0B0u);
     NV_R(31, R(3));
     NV_R(30, R(4));
-    BL(0x801EE0D0u, OSDisableInterrupts_801B1140);
+    BL(0x801EE0D0u, hle_OSDisableInterrupts);
     R(0) = (int32_t)R(31) * 1400;
     R(4) = D_803A1AC8;
     R(4) = R(4) + R(0);
@@ -16244,7 +16244,7 @@ static void wud_WUDiTerminateDevice(GM_CTX) {
 static void wud_f1720(GM_CTX) {
     I2_FN(0x801F1720u);
     NV_R(29, D_803A3120);
-    BL(0x801F1744u, OSDisableInterrupts_801B1140);
+    BL(0x801F1744u, hle_OSDisableInterrupts);
     NV_R(31, gm_u8(D_803A3120_6E5));
     BL(0x801F174Cu, hle_OSRestoreInterrupts);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
@@ -16407,7 +16407,7 @@ static void wud_f1930(GM_CTX) {
                         R(3) = D_803A3EE0_40;
                         R(4) = FN_801F0940;
                         R(5) = D_803A3EE0_CC;
-                        BL(0x801F1C60u, fn_801D98C0);
+                        BL(0x801F1C60u, hle_fn_801D98C0);
                     }
                 } else if (CR_BIT(ctx, 0)) {
                     R(0) = gm_u8(D_8042AB54);
@@ -16468,7 +16468,7 @@ static void wud_f1930(GM_CTX) {
                         R(6) = FN_801F08C0;
                         R(7) = D_803A3EE0_CC;
                         R(5) = 132;
-                        BL(0x801F1C34u, fn_801D8B50);
+                        BL(0x801F1C34u, hle_fn_801D8B50);
                     }
                 }
             } else {
@@ -16489,15 +16489,15 @@ static void wud_f1930(GM_CTX) {
                         R(6) = FN_801F07B0;
                         R(7) = D_803A3EE0_CC;
                         R(5) = 2;
-                        BL(0x801F1B08u, fn_801D96D0);
+                        BL(0x801F1B08u, hle_fn_801D96D0);
                     }
                 } else {
                     cr_cmp_s(ctx, 0, (int32_t)R(0), 9);
                     if (CR_BIT(ctx, 0)) {
-                        BL(0x801F1A70u, OSDisableInterrupts_801B1140);
+                        BL(0x801F1A70u, hle_OSDisableInterrupts);
                         NV_R(29, gm_u8(R(28) + 1770));
                         BL(0x801F1A78u, hle_OSRestoreInterrupts);
-                        BL(0x801F1A7Cu, OSDisableInterrupts_801B1140);
+                        BL(0x801F1A7Cu, hle_OSDisableInterrupts);
                         gm_set_u8(R(28) + 1771, R(31));
                         gm_set_u8(R(28) + 1770, R(29));
                         BL(0x801F1A88u, hle_OSRestoreInterrupts);
@@ -16533,13 +16533,13 @@ static void wud_f1930(GM_CTX) {
                         R(3) = D_803A39D8;
                         R(4) = 0;
                         R(5) = 1121;
-                        BL(0x801F1A1Cu, memset_800046B4);
+                        BL(0x801F1A1Cu, hle_memset);
                         R(3) = D_803A4080_1000;
                         R(4) = 0;
                         R(5) = 517;
-                        BL(0x801F1A2Cu, memset_800046B4);
+                        BL(0x801F1A2Cu, hle_memset);
                         R(3) = D_803A39D8;
-                        BL(0x801F1A34u, fn_801DD500);
+                        BL(0x801F1A34u, hle_fn_801DD500);
                         NV_R(31, R(3));
                         R(3) = D_803A4080_1000;
                         BL(0x801F1A40u, fn_801DD520);
@@ -16580,7 +16580,7 @@ static void wud_f1c80(GM_CTX) {
     R(7) = FN_801F1930;
     R(6) = 0;
     R(8) = D_803A4080_1000;
-    OSSwitchFiberEx_801ACF50(ctx, base);
+    hle_OSSwitchFiberEx(ctx, base);
 }
 
 /* 0x801F32B0 WUDRegisterAllocator - called by: fn_801DDB50, fn_801DFB10 */
@@ -16588,7 +16588,7 @@ static void wud_WUDRegisterAllocator(GM_CTX) {
     I2_FN(0x801F32B0u);
     NV_R(31, R(4));
     NV_R(30, R(3));
-    BL(0x801F32D0u, OSDisableInterrupts_801B1140);
+    BL(0x801F32D0u, hle_OSDisableInterrupts);
     R(4) = D_803A3120;
     gm_set_u32(D_803A3120_6F4, R(30));
     gm_set_u32(D_803A3120_6F8, R(31));
@@ -16603,7 +16603,7 @@ static void wud_f3300(GM_CTX) {
 /* 0x801F3530 WUDGetStatus - called by: fn_801DDB50, fn_801DEB70, fn_801DFB30, fn_801DFBD0 */
 static void wud_WUDGetStatus(GM_CTX) {
     I2_FN(0x801F3530u);
-    BL(0x801F3544u, OSDisableInterrupts_801B1140);
+    BL(0x801F3544u, hle_OSDisableInterrupts);
     R(4) = D_803A3120;
     NV_R(31, gm_u8(D_803A3120_708));
     BL(0x801F3554u, hle_OSRestoreInterrupts);
@@ -16618,7 +16618,7 @@ static void wud_WUDSetHidConnCallback(GM_CTX) {
     R(3) = D_80346764;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801F3658u, fn_801F6A70);
-    BL(0x801F365Cu, OSDisableInterrupts_801B1140);
+    BL(0x801F365Cu, hle_OSDisableInterrupts);
     R(4) = D_803A3120;
     NV_R(31, gm_u32(D_803A3120_4));
     gm_set_u32(D_803A3120_4, R(30));
@@ -16634,7 +16634,7 @@ static void wud_f3690(GM_CTX) {
     R(3) = D_80346780;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801F36B8u, fn_801F6A70);
-    BL(0x801F36BCu, OSDisableInterrupts_801B1140);
+    BL(0x801F36BCu, hle_OSDisableInterrupts);
     R(4) = D_803A3120;
     NV_R(31, gm_u32(D_803A3120_8));
     gm_set_u32(D_803A3120_8, R(30));
@@ -16658,7 +16658,7 @@ static void wud_f3860(GM_CTX) {
     NV_R(30, 0);
     NV_R(29, D_803A3120);
     gm_set_u32(D_8042AB38, R(0));
-    BL(0x801F3890u, OSDisableInterrupts_801B1140);
+    BL(0x801F3890u, hle_OSDisableInterrupts);
     R(0) = gm_u8(D_803A3120_708);
     NV_R(31, R(3));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
@@ -16685,7 +16685,7 @@ static void wud_f38f0(GM_CTX) {
     I2_FN(0x801F38F0u);
     NV_R(30, 0);
     NV_R(29, D_803A3120);
-    BL(0x801F3918u, OSDisableInterrupts_801B1140);
+    BL(0x801F3918u, hle_OSDisableInterrupts);
     R(0) = gm_u8(D_803A3120_708);
     NV_R(31, R(3));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 3);
@@ -16715,13 +16715,13 @@ static void wud_f3980(GM_CTX) {
     NV_R(30, D_803A3120);
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801F39B4u, fn_801F6A70);
-    BL(0x801F39B8u, OSDisableInterrupts_801B1140);
+    BL(0x801F39B8u, hle_OSDisableInterrupts);
     NV_R(29, gm_u8(D_803A3120_708));
     NV_R(29, (uint32_t)(int8_t)R(29));
     BL(0x801F39C4u, hle_OSRestoreInterrupts);
     cr_cmp_u(ctx, 0, R(29), 0x3u);
     if (CR_BIT(ctx, 2)) {
-        BL(0x801F39D0u, OSDisableInterrupts_801B1140);
+        BL(0x801F39D0u, hle_OSDisableInterrupts);
         R(0) = gm_u8(D_803A3120_C);
         cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
         if (!CR_BIT(ctx, 2)) {
@@ -16754,7 +16754,7 @@ static void wud_f3980(GM_CTX) {
         }
         cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
         if (CR_BIT(ctx, 2)) {
-            BL(0x801F3A20u, OSDisableInterrupts_801B1140);
+            BL(0x801F3A20u, hle_OSDisableInterrupts);
             R(0) = 1;
             gm_set_u8(D_803A3120_D, R(0));
             NV_R(31, R(3));
@@ -16774,7 +16774,7 @@ static void wud_f3980(GM_CTX) {
             R(7) = 0;
             R(0) = rotl32(R(0), 26) & 0x3FFFFFFu;
             R(8) = (int32_t)R(0) * 20;
-            BL(0x801F3A74u, OSSetPeriodicAlarm_801AB5B0);
+            BL(0x801F3A74u, hle_OSSetPeriodicAlarm);
             R(3) = R(31);
             BL(0x801F3A7Cu, hle_OSRestoreInterrupts);
             NV_R(31, 1);
@@ -16791,7 +16791,7 @@ static void wud_f3b90(GM_CTX) {
     R(3) = D_80346804;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801F3BB8u, fn_801F6A70);
-    BL(0x801F3BBCu, OSDisableInterrupts_801B1140);
+    BL(0x801F3BBCu, hle_OSDisableInterrupts);
     R(4) = D_803A3120;
     NV_R(31, gm_u32(D_803A3120_6EC));
     gm_set_u32(D_803A3120_6EC, R(30));
@@ -16807,7 +16807,7 @@ static void wud_f3bf0(GM_CTX) {
     R(3) = D_80346820;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
     BL(0x801F3C18u, fn_801F6A70);
-    BL(0x801F3C1Cu, OSDisableInterrupts_801B1140);
+    BL(0x801F3C1Cu, hle_OSDisableInterrupts);
     R(4) = D_803A3120;
     NV_R(31, gm_u32(D_803A3120_6F0));
     gm_set_u32(D_803A3120_6F0, R(30));
@@ -16821,7 +16821,7 @@ static void wud_f4620(GM_CTX) {
     NV_R(31, D_80345FB8);
     NV_R(30, D_803A3120);
     NV_R(29, R(3));
-    BL(0x801F4654u, OSDisableInterrupts_801B1140);
+    BL(0x801F4654u, hle_OSDisableInterrupts);
     NV_R(28, R(3));
     R(3) = D_8034691C_44;
     CR_SETBIT(ctx, 6, (CR_BIT(ctx, 6) ^ CR_BIT(ctx, 6)));
@@ -16912,7 +16912,7 @@ static void wud_f4620(GM_CTX) {
         R(3) = R(29);
         R(4) = 0;
         R(5) = 96;
-        BL(0x801F4778u, memset_800046B4);
+        BL(0x801F4778u, hle_memset);
     }
     R(3) = R(28);
     BL(0x801F4780u, hle_OSRestoreInterrupts);
@@ -16924,7 +16924,7 @@ static void wud_WUDiGetDevInfo(GM_CTX) {
     NV_R(26, R(3));
     NV_R(29, D_803A3120);
     NV_R(28, 0);
-    BL(0x801F47C8u, OSDisableInterrupts_801B1140);
+    BL(0x801F47C8u, hle_OSDisableInterrupts);
     NV_R(27, R(3));
     NV_R(31, D_803A3120_124);
     NV_R(30, 0);
@@ -16983,7 +16983,7 @@ static void wud_WUDiGetDevInfo(GM_CTX) {
 static void wud_f51a0(GM_CTX) {
     I2_FN(0x801F51A0u);
     NV_R(31, D_803A3120);
-    BL(0x801F51BCu, OSDisableInterrupts_801B1140);
+    BL(0x801F51BCu, hle_OSDisableInterrupts);
     R(0) = gm_u8(D_803A3120_C);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (CR_BIT(ctx, 2)) {
@@ -17027,7 +17027,7 @@ static void wud_f62d0(GM_CTX) {
         R(5) = 70;
         R(3) = R(3) + R(0);
         R(3) = R(3) + 1;
-        BL(0x801F6308u, memset_800046B4);
+        BL(0x801F6308u, hle_memset);
     }
     R(0) = 1;
     gm_set_u8(D_8042AB64, R(0));
@@ -17059,7 +17059,7 @@ static void wud_f63b0(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = D_803A39D8;
-        BL(0x801F63D4u, fn_801DD500);
+        BL(0x801F63D4u, hle_fn_801DD500);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = 0;

@@ -2775,7 +2775,7 @@ GM_HLE_INT(fn_801B0D60, 0, 0) {
 
 /* fn_801B0F40 (OSGetFontTexture(string, &image, &x, &y, &width), by use): the next character's
    sheet, its cell's place on it and (if asked) its width; the string past it returned.
-   fn_801B1090 (OSGetFontWidth(string, &width)): the width only */
+   hle_fn_801B1090 (OSGetFontWidth(string, &width)): the width only */
 static void font_parse(GM_CTX, gptr f, uint32_t ra) {
     font_encode(GM_PASS);
     R(12) = gm_u32(SDA(SDA_FONT_PARSE));

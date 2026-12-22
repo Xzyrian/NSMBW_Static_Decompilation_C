@@ -167,7 +167,7 @@ RT_STATE_FILE                                   /* (library code: its variables 
 /* ================================================================== DirectPrint: text straight into a YUV frame buffer with the built-in 6x10 font */
 
 /* 0x80233260 fn_80233260 - DirectPrint_IsActive (by use): 1 when DirectPrint is initialised (r13-18968) and has a frame buffer, else 0
-   called by: fn_802340A0, fn_802348F0 */
+   called by: hle_fn_802340A0, fn_802348F0 */
 static void dprint_is_active(GM_CTX) {
     R(0) = gm_u32(DPRINT_INITIALIZED);
     R(3) = 0;
@@ -181,7 +181,7 @@ static void dprint_is_active(GM_CTX) {
 }
 
 /* 0x80233290 fn_80233290 - DirectPrint_EraseXfb(x, y, w, h) (by use): the rectangle, clipped to the frame buffer (coordinates doubled on a frame buffer over 400 wide / 300 high), filled with black (0x1080)
-   called by: fn_80233570, fn_802340A0 */
+   called by: hle_fn_80233570, fn_802340A0 */
 static void dprint_erase(GM_CTX) {
     R(7) = 0x803E0000u;
     R(0) = gm_u32(DPRINT_FB);
@@ -440,7 +440,7 @@ static void dprint_draw_string(GM_CTX) {
             } else {
                 R(3) = R(27);
                 R(4) = 10;
-                BL(0x80233688u, strchr_802E1C10);
+                BL(0x80233688u, hle_strchr);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(11) = R(1) + 48;
@@ -724,7 +724,7 @@ static void console_unlink(GM_CTX) {
     R(4) = 0x803E0000u;
     NV_R(31, R(3));
     R(3) = CONSOLE_MUTEX;
-    BL(0x80233C80u, OSLockMutex_801B2E60);
+    BL(0x80233C80u, hle_OSLockMutex);
     R(4) = gm_u32(CONSOLE_LIST);
     cr_cmp_u(ctx, 0, R(4), R(31));
     if (!CR_BIT(ctx, 2)) {
@@ -757,7 +757,7 @@ static void console_unlink(GM_CTX) {
         gm_set_u32(R(31) + 40, R(0));
     }
     R(3) = CONSOLE_MUTEX;
-    BL(0x80233CFCu, OSUnlockMutex_801B2F40);
+    BL(0x80233CFCu, hle_OSUnlockMutex);
 }
 
 /* 0x80233D10 fn_80233D10 - Console_Create(buffer, width, height, view lines, priority, attributes) (by use): the header (text at +44), the mutex once, the positions cleared, linked into r13-18960 by priority; returns the console
@@ -774,7 +774,7 @@ static void console_create(GM_CTX) {
     NV_R(30, R(8));
     if (CR_BIT(ctx, 2)) {
         R(3) = CONSOLE_MUTEX;
-        BL(0x80233D54u, OSInitMutex_801B2E20);
+        BL(0x80233D54u, hle_OSInitMutex);
         R(0) = 1;
         gm_set_u8(CONSOLE_MUTEX_DONE, R(0));
     }
@@ -806,12 +806,12 @@ static void console_create(GM_CTX) {
         R(0) = rotl32(R(0), 27) & 0x7FFFFFFu;
     } else {
         R(3) = CONSOLE_MUTEX;
-        BL(0x80233DC0u, OSLockMutex_801B2E60);
+        BL(0x80233DC0u, hle_OSLockMutex);
         R(0) = 1;
     }
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
-        BL(0x80233DE8u, OSDisableInterrupts_801B1140);
+        BL(0x80233DE8u, hle_OSDisableInterrupts);
         R(0) = 0;
         gm_set_u16(R(31) + 12, R(0));
         gm_set_u16(R(31) + 14, R(0));
@@ -823,11 +823,11 @@ static void console_create(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = CONSOLE_MUTEX;
-            BL(0x80233E1Cu, OSUnlockMutex_801B2F40);
+            BL(0x80233E1Cu, hle_OSUnlockMutex);
         }
     }
     R(3) = CONSOLE_MUTEX;
-    BL(0x80233E28u, OSLockMutex_801B2E60);
+    BL(0x80233E28u, hle_OSLockMutex);
     R(6) = gm_u32(CONSOLE_LIST);
     R(3) = gm_u16(R(31) + 8);
     cr_cmp_s(ctx, 0, (int32_t)R(6), 0);
@@ -862,7 +862,7 @@ static void console_create(GM_CTX) {
         gm_set_u32(CONSOLE_LIST, R(31));
     }
     R(3) = CONSOLE_MUTEX;
-    BL(0x80233EA4u, OSUnlockMutex_801B2F40);
+    BL(0x80233EA4u, hle_OSUnlockMutex);
     R(11) = R(1) + 32;
     R(3) = R(31);
 }
@@ -886,7 +886,7 @@ static void console_draw_lines(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = CONSOLE_MUTEX;
-        BL(0x80233F24u, OSLockMutex_801B2E60);
+        BL(0x80233F24u, hle_OSLockMutex);
     }
     R(3) = gm_u32(R(27) + 20);
     NV_R(30, 0);
@@ -986,7 +986,7 @@ static void console_draw_lines(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = CONSOLE_MUTEX;
-        BL(0x8023407Cu, OSUnlockMutex_801B2F40);
+        BL(0x8023407Cu, hle_OSUnlockMutex);
     }
     R(11) = R(1) + 32;
 }
@@ -1027,7 +1027,7 @@ static void console_print_string(GM_CTX) {
     I2_FN(0x80234120u);
     NV_R(31, R(4));
     NV_R(30, R(3));
-    BL(0x80234148u, OSDisableInterrupts_801B1140);
+    BL(0x80234148u, hle_OSDisableInterrupts);
     R(5) = gm_u16(R(30) + 4);
     R(4) = 32;
     R(0) = gm_u16(R(30) + 12);
@@ -1324,7 +1324,7 @@ static void console_vprintf(GM_CTX) {
         R(0) = rotl32(R(0), 27) & 0x7FFFFFFu;
     } else {
         R(3) = CONSOLE_MUTEX;
-        BL(0x8023451Cu, OSLockMutex_801B2E60);
+        BL(0x8023451Cu, hle_OSLockMutex);
         R(0) = 1;
     }
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -1354,7 +1354,7 @@ static void console_vprintf(GM_CTX) {
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = CONSOLE_MUTEX;
-            BL(0x802345A0u, OSUnlockMutex_801B2F40);
+            BL(0x802345A0u, hle_OSUnlockMutex);
         }
     }
     R(11) = R(1) + 32;
@@ -1365,7 +1365,7 @@ static void console_vprintf(GM_CTX) {
 static void console_total_lines(GM_CTX) {
     I2_FN(0x802345C0u);
     NV_R(31, R(3));
-    BL(0x802345D8u, OSDisableInterrupts_801B1140);
+    BL(0x802345D8u, hle_OSDisableInterrupts);
     R(4) = gm_u16(R(31) + 16);
     R(0) = gm_u16(R(31) + 12);
     R(4) = R(0) - R(4);
@@ -1398,7 +1398,7 @@ static void exception_init(GM_CTX) {
     R(5) = 864;
     NV_R(30, 0x803E0000u);
     R(3) = NW4R_DB_SEXCEPTION;
-    BL(0x80234658u, memset_800046B4);
+    BL(0x80234658u, hle_memset);
     NV_R(31, NW4R_DB_SEXCEPTION);
     NV_R(30, 0);
     R(0) = 33;
@@ -1415,56 +1415,56 @@ static void exception_init(GM_CTX) {
     R(9) = 1;
     gm_set_u32(R(31) + 824, R(30));
     gm_set_u32(R(31) + 836, R(30));
-    BL(0x802346A4u, OSCreateThread_801B5130);
+    BL(0x802346A4u, hle_OSCreateThread);
     R(3) = R(31) + 792;
     R(4) = EXC_MESSAGES;
     R(5) = 1;
-    BL(0x802346B4u, OSInitMessageQueue_801B2390);
+    BL(0x802346B4u, hle_OSInitMessageQueue);
     R(3) = R(31);
-    BL(0x802346BCu, OSResumeThread_801B5860);
+    BL(0x802346BCu, hle_OSResumeThread);
     NV_R(31, 0x80230000u);
     R(3) = 2;
     R(4) = EXC_ERROR_HANDLER_FN;
-    BL(0x802346CCu, OSSetErrorHandler_801AD610);
+    BL(0x802346CCu, hle_OSSetErrorHandler);
     R(4) = EXC_ERROR_HANDLER_FN;
     R(3) = 3;
-    BL(0x802346D8u, OSSetErrorHandler_801AD610);
+    BL(0x802346D8u, hle_OSSetErrorHandler);
     R(4) = EXC_ERROR_HANDLER_FN;
     R(3) = 5;
-    BL(0x802346E4u, OSSetErrorHandler_801AD610);
+    BL(0x802346E4u, hle_OSSetErrorHandler);
     R(4) = EXC_ERROR_HANDLER_FN;
     R(3) = 15;
-    BL(0x802346F0u, OSSetErrorHandler_801AD610);
+    BL(0x802346F0u, hle_OSSetErrorHandler);
     gm_set_u32(D_80429508, R(30));
     R(3) = 16;
     R(4) = 0;
-    BL(0x80234700u, OSSetErrorHandler_801AD610);
+    BL(0x80234700u, hle_OSSetErrorHandler);
 }
 
 /* 0x80234860 fn_80234860 - the exception thread (by use): MSR bits 0x901 off, waits for a message (an error), then interrupts off, the screen prepared and the exception screen (0x802348F0); never returns
    called by: fn_80234630 */
 static void exception_thread(GM_CTX) {
     I2_FN(0x80234860u);
-    BL(0x80234874u, PPCMfmsr_801A9B20);
+    BL(0x80234874u, hle_PPCMfmsr);
     R(0) = 0 - 2305;
     R(3) = R(3) &R(0);
-    BL(0x80234880u, PPCMtmsr_801A9B30);
+    BL(0x80234880u, hle_PPCMtmsr);
     R(4) = R(1) + 8;
     NV_R(31, NW4R_DB_SEXCEPTION);
     R(5) = 1;
     R(3) = NW4R_DB_SEXCEPTION_318;
-    BL(0x80234898u, OSReceiveMessage_801B24C0);
-    BL(0x8023489Cu, OSDisableInterrupts_801B1140);
+    BL(0x80234898u, hle_OSReceiveMessage);
+    BL(0x8023489Cu, hle_OSDisableInterrupts);
     R(3) = 0;
-    BL(0x802348A4u, fn_801BC3E0);
+    BL(0x802348A4u, hle_fn_801BC3E0);
     R(3) = 0;
     BL(0x802348ACu, fn_801BC430);
     R(0) = gm_u32(NW4R_DB_SEXCEPTION_340);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = 0;
-        BL(0x802348C0u, fn_801BDE50);
-        BL(0x802348C4u, fn_801BDCB0);
+        BL(0x802348C0u, hle_fn_801BDE50);
+        BL(0x802348C4u, hle_fn_801BDCB0);
     }
     R(3) = gm_u32(R(1) + 8);
     BL(0x802348CCu, fn_802348F0);
@@ -1472,7 +1472,7 @@ static void exception_thread(GM_CTX) {
 }
 
 /* 0x80234A80 Exception_Printf___Q24nw4r2dbFPCce - Exception_Printf_(format, ...): to vprintf (the log), and with an exception console to it (DirectPrint on the frame buffer VI shows)
-   called by: fn_80234B60, fn_80234F40, fn_80235180, fn_802352A0 */
+   called by: hle_fn_80234B60, hle_fn_80234F40, hle_fn_80235180, fn_802352A0 */
 static void exception_printf(GM_CTX) {
     I2_FN(0x80234A80u);
     NV_R(26, R(3));
@@ -1732,7 +1732,7 @@ static void exception_print_context(GM_CTX) {
                             }
                         }
                     } else {
-                        BL(0x80234E28u, fn_801B25A0);
+                        BL(0x80234E28u, hle_fn_801B25A0);
                         R(0) = R(28) & 0xFFFFFFFu;
                         cr_cmp_u(ctx, 0, R(0), R(3));
                         if (CR_BIT(ctx, 0)) {
@@ -2072,11 +2072,11 @@ static void exception_show_float(GM_CTX) {
         F(31) = frsp(F(0));
         STFS(R(1) + 24, 31);
         FMR(1, 31);
-        BL(0x80235304u, fn_802DF3B4);
+        BL(0x80235304u, hle_fn_802DF3B4);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
         if (!CR_BIT(ctx, 2)) {
             FMR(1, 31);
-            BL(0x80235328u, fn_802DF3B4);
+            BL(0x80235328u, hle_fn_802DF3B4);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 2);
             if (!CR_BIT(ctx, 2)) {
                 cr_fcmp(ctx, 0, F(30), F(31));
@@ -2121,11 +2121,11 @@ static void exception_show_float(GM_CTX) {
         F(31) = frsp(F(0));
         STFS(R(1) + 20, 31);
         FMR(1, 31);
-        BL(0x802353B4u, fn_802DF3B4);
+        BL(0x802353B4u, hle_fn_802DF3B4);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
         if (!CR_BIT(ctx, 2)) {
             FMR(1, 31);
-            BL(0x802353D8u, fn_802DF3B4);
+            BL(0x802353D8u, hle_fn_802DF3B4);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 2);
             if (!CR_BIT(ctx, 2)) {
                 cr_fcmp(ctx, 0, F(30), F(31));
@@ -2170,11 +2170,11 @@ static void exception_show_float(GM_CTX) {
         F(31) = frsp(F(0));
         STFS(R(1) + 16, 31);
         FMR(1, 31);
-        BL(0x80235464u, fn_802DF3B4);
+        BL(0x80235464u, hle_fn_802DF3B4);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
         if (!CR_BIT(ctx, 2)) {
             FMR(1, 31);
-            BL(0x80235488u, fn_802DF3B4);
+            BL(0x80235488u, hle_fn_802DF3B4);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 2);
             if (!CR_BIT(ctx, 2)) {
                 cr_fcmp(ctx, 0, F(30), F(31));
@@ -2225,11 +2225,11 @@ static void exception_show_float(GM_CTX) {
     F(31) = frsp(F(0));
     STFS(R(1) + 12, 31);
     FMR(1, 31);
-    BL(0x80235524u, fn_802DF3B4);
+    BL(0x80235524u, hle_fn_802DF3B4);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
     if (!CR_BIT(ctx, 2)) {
         FMR(1, 31);
-        BL(0x80235548u, fn_802DF3B4);
+        BL(0x80235548u, hle_fn_802DF3B4);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 2);
         if (!CR_BIT(ctx, 2)) {
             LFS(0, D_0);
@@ -2275,11 +2275,11 @@ static void exception_show_float(GM_CTX) {
     F(31) = frsp(F(0));
     STFS(R(1) + 8, 31);
     FMR(1, 31);
-    BL(0x802355D8u, fn_802DF3B4);
+    BL(0x802355D8u, hle_fn_802DF3B4);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
     if (!CR_BIT(ctx, 2)) {
         FMR(1, 31);
-        BL(0x802355FCu, fn_802DF3B4);
+        BL(0x802355FCu, hle_fn_802DF3B4);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 2);
         if (!CR_BIT(ctx, 2)) {
             LFS(0, D_0);
@@ -2359,7 +2359,7 @@ static void mapfile_unregist_all(GM_CTX) {
 }
 
 /* 0x80235800 fn_80235800 - MapFile_Exists (by use): whether a map file is registered
-   called by: fn_80234B60, fn_80235180 */
+   called by: hle_fn_80234B60, fn_80235180 */
 static void mapfile_exists(GM_CTX) {
     R(3) = gm_u32(MAP_LIST);
     R(0) = (uint32_t)-(int32_t)R(3);
@@ -2705,7 +2705,7 @@ static void mapfile_query_map(GM_CTX) {
         if (!CR_BIT(ctx, 0)) {
             NV_R(31, 0x803E0000u);
             R(4) = MAP_DVD_FILE;
-            BL(0x80235E30u, _Z11DVDFastOpeniP9DVDHandle_801CA990);
+            BL(0x80235E30u, hle__Z11DVDFastOpeniP9DVDHandle);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 NV_R(31, MAP_DVD_FILE);
@@ -2723,7 +2723,7 @@ static void mapfile_query_map(GM_CTX) {
                 BL(0x80235E70u, hle_fn_80235AE0);
                 NV_R(30, R(3));
                 R(3) = R(31);
-                BL(0x80235E7Cu, _Z8DVDCloseP9DVDHandle_801CAA00);
+                BL(0x80235E7Cu, hle__Z8DVDCloseP9DVDHandle);
                 R(3) = R(30);
                 R(11) = R(1) + 32;
                 return;
@@ -2746,7 +2746,7 @@ static void mapfile_query_map(GM_CTX) {
 }
 
 /* 0x80235EB0 fn_80235EB0 - MapFile_QuerySymbol(address, buffer, size) (by use): every registered map file in turn; 1 when one knows the address
-   called by: fn_80234B60, fn_80235180 */
+   called by: hle_fn_80234B60, fn_80235180 */
 static void mapfile_query_symbol(GM_CTX) {
     I2_FN(0x80235EB0u);
     NV_R(30, R(5));

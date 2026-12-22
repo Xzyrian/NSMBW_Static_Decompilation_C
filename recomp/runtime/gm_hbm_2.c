@@ -74,7 +74,7 @@ static void ind_mtx_scale(ppc_context *ctx, int factor) {
 }
 
 /* ---- addresses (all by use; D_<address> where the use is not clear), then constants F_<value> */
-#define FN_8017E490                  0x8017E490u /* fn_8017E490 (a function pointer) */
+#define FN_8017E490                  0x8017E490u /* hle_fn_8017E490 (a function pointer) */
 #define FN_80180770                  0x80180770u /* color_ctor (a function pointer) */
 #define FN_8018B090                  0x8018B090u /* tag_processor_c_dtor (a function pointer) */
 #define FN_8018B5F0                  0x8018B5F0u /* tag_processor_w_dtor (a function pointer) */
@@ -215,7 +215,7 @@ static void ind_mtx_scale(ppc_context *ctx, int factor) {
 /* ================================================================== nw4hbm::lyt: Layout (the rest of it: gm_hbm_1.c) */
 
 /* 0x80180020 GetLayoutRect__Q36nw4hbm3lyt6LayoutCFv - Layout::GetLayoutRect: the screen's rectangle, from 0 or centred
-   called by: fn_80175F70, fn_80178C50 */
+   called by: hle_fn_80175F70, fn_80178C50 */
 static void layout_get_rect(GM_CTX) {
     R(0) = gm_u8(R(4) + 32);
     cr_cmp_u(ctx, 0, R(0), 0x1u);
@@ -359,7 +359,7 @@ static void layout_set_tag_processor(GM_CTX) {
                 GM_LOOP();
                 R(4) = R(31);
                 R(3) = R(28) - 4;
-                BL(0x801801FCu, fn_8017F7A0);
+                BL(0x801801FCu, hle_fn_8017F7A0);
                 NV_R(28, gm_u32(R(28) + 0));
             }
             NV_R(29, gm_u32(R(29) + 0));
@@ -379,7 +379,7 @@ static void layout_build_pane(GM_CTX) {
         NV_R(31, R(4));
         R(3) = gm_u32(LYT_ALLOCATOR_PTR);
         R(4) = 212;
-        BL(0x801802A4u, MEMAllocFromAllocator_801D5540);
+        BL(0x801802A4u, hle_MEMAllocFromAllocator);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (CR_BIT(ctx, 2)) {
             R(3) = 0;
@@ -403,7 +403,7 @@ static void layout_build_pane(GM_CTX) {
             gm_set_u32(R(1) + 60, R(7));
             gm_set_u32(R(1) + 64, R(6));
             gm_set_u32(R(1) + 68, R(0));
-            BL(0x801802F8u, MEMAllocFromAllocator_801D5540);
+            BL(0x801802F8u, hle_MEMAllocFromAllocator);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (CR_BIT(ctx, 2)) {
                 R(3) = 0;
@@ -428,7 +428,7 @@ static void layout_build_pane(GM_CTX) {
                 gm_set_u32(R(1) + 44, R(7));
                 gm_set_u32(R(1) + 48, R(6));
                 gm_set_u32(R(1) + 52, R(0));
-                BL(0x80180350u, MEMAllocFromAllocator_801D5540);
+                BL(0x80180350u, hle_MEMAllocFromAllocator);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (CR_BIT(ctx, 2)) {
                     R(3) = 0;
@@ -453,7 +453,7 @@ static void layout_build_pane(GM_CTX) {
                     gm_set_u32(R(1) + 28, R(7));
                     gm_set_u32(R(1) + 32, R(6));
                     gm_set_u32(R(1) + 36, R(0));
-                    BL(0x801803A8u, MEMAllocFromAllocator_801D5540);
+                    BL(0x801803A8u, hle_MEMAllocFromAllocator);
                     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                     if (CR_BIT(ctx, 2)) {
                         R(3) = 0;
@@ -478,14 +478,14 @@ static void layout_build_pane(GM_CTX) {
                         gm_set_u32(R(1) + 12, R(7));
                         gm_set_u32(R(1) + 16, R(6));
                         gm_set_u32(R(1) + 20, R(0));
-                        BL(0x80180400u, MEMAllocFromAllocator_801D5540);
+                        BL(0x80180400u, hle_MEMAllocFromAllocator);
                         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                         if (CR_BIT(ctx, 2)) {
                             R(3) = 0;
                         } else if (!CR_BIT(ctx, 2)) {
                             R(4) = R(31);
                             R(5) = R(1) + 8;
-                            BL(0x80180418u, fn_8017E380);
+                            BL(0x80180418u, hle_fn_8017E380);
                         }
                     } else {
                         R(3) = 0;
@@ -606,7 +606,7 @@ static void set_ind_tex_mtx(GM_CTX) {
     STFS(R(1) + 20, 5);
     STFS(R(1) + 24, 6);
     STFS(R(1) + 28, 7);
-    BL(0x80180758u, fn_801C7E00);
+    BL(0x80180758u, hle_fn_801C7E00);
 }
 
 /* 0x80180770 fn_80180770 (by use) - ut::Color's constructor: white
@@ -637,7 +637,7 @@ static void material_ctor(GM_CTX) {
     R(7) = 4;
     gm_set_u32(R(3) + 32, R(0));
     R(3) = R(3) + 60;
-    BL(0x801807E0u, __construct_array_802DC9A0);
+    BL(0x801807E0u, hle___construct_array);
     R(4) = 0x802F0000u;
     R(7) = 255;
     R(5) = MAT_COLOR_0;
@@ -668,7 +668,7 @@ static void material_ctor(GM_CTX) {
     gm_set_u32(R(15) + 80, R(0));
     gm_set_u8(R(15) + 84, R(14));
     gm_set_u32(R(15) + 88, R(14));
-    BL(0x8018085Cu, strncpy_802E19F8);
+    BL(0x8018085Cu, hle_strncpy);
     R(0) = (uint32_t)(int16_t)gm_u16(R(16) + 20);
     NV_R(23, R(16) + 64);
     gm_set_u16(R(15) + 36, R(0));
@@ -785,7 +785,7 @@ static void material_ctor(GM_CTX) {
                 R(3) = R(25);
                 R(4) = 0;
                 R(5) = 32;
-                BL(0x80180A38u, memset_800046B4);
+                BL(0x80180A38u, hle_memset);
                 NV_R(25, R(25) + 32);
                 NV_R(20, R(20) + 1);
             }
@@ -826,11 +826,11 @@ static void material_ctor(GM_CTX) {
                 R(4) = R(3);
                 R(5) = 0;
                 R(3) = R(0) + R(25);
-                BL(0x80180AC0u, fn_8017F250);
+                BL(0x80180AC0u, hle_fn_8017F250);
                 R(4) = gm_u8(R(26) + 2);
                 R(3) = R(19) + R(25);
                 R(5) = gm_u8(R(26) + 3);
-                BL(0x80180AD0u, GXInitTexObjWrapMode_801C7100);
+                BL(0x80180AD0u, hle_GXInitTexObjWrapMode);
                 NV_R(18, R(18) + 1);
             }
         }
@@ -1873,7 +1873,7 @@ static void material_dtor(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = 0x80380000u;
             R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-            BL(0x80181964u, fn_801D5550);
+            BL(0x80181964u, hle_fn_801D5550);
             R(0) = 0;
             gm_set_u32(R(30) + 88, R(0));
         }
@@ -1881,7 +1881,7 @@ static void material_dtor(GM_CTX) {
         R(4) = FN_8017E490;
         R(5) = 4;
         R(6) = 4;
-        BL(0x80181984u, __destroy_arr_802DCA98);
+        BL(0x80181984u, hle___destroy_arr);
         { uint32_t a_ = R(30); R(3) = a_ + 0x18u; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -1965,7 +1965,7 @@ static void material_reserve_gx_mem(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = 0x80380000u;
         R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-        BL(0x80181AA4u, fn_801D5550);
+        BL(0x80181AA4u, hle_fn_801D5550);
         R(3) = gm_u32(R(20) + 76);
         R(4) = 0;
         R(0) = gm_u32(R(20) + 80);
@@ -1991,7 +1991,7 @@ static void material_reserve_gx_mem(GM_CTX) {
     R(3) = gm_u32(LYT_ALLOCATOR_PTR);
     R(0) = R(5) + R(0);
     R(4) = R(4) + R(0);
-    BL(0x80181B08u, MEMAllocFromAllocator_801D5540);
+    BL(0x80181B08u, hle_MEMAllocFromAllocator);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     gm_set_u32(R(20) + 88, R(3));
     if (!CR_BIT(ctx, 2)) {
@@ -2438,7 +2438,7 @@ static void material_set_texture_num(GM_CTX) {
             R(3) = R(31);
             R(4) = 0;
             R(5) = 32;
-            BL(0x80182154u, memset_800046B4);
+            BL(0x80182154u, hle_memset);
             NV_R(31, R(31) + 32);
             NV_R(30, R(30) + 1);
         }
@@ -2562,19 +2562,19 @@ static void material_set_texture_pal(GM_CTX) {
     R(3) = gm_u32(R(3) + 88);
     NV_R(31, R(3) + R(0));
     R(3) = R(31);
-    BL(0x80182324u, fn_801C7230);
+    BL(0x80182324u, hle_fn_801C7230);
     NV_R(30, R(3));
     R(3) = R(31);
-    BL(0x80182330u, fn_801C7240);
+    BL(0x80182330u, hle_fn_801C7240);
     NV_R(29, R(3));
     R(3) = R(31);
     R(4) = R(28);
     R(5) = 0;
-    BL(0x80182344u, fn_8017F250);
+    BL(0x80182344u, hle_fn_8017F250);
     R(3) = R(31);
     R(4) = R(30);
     R(5) = R(29);
-    BL(0x80182354u, GXInitTexObjWrapMode_801C7100);
+    BL(0x80182354u, hle_GXInitTexObjWrapMode);
 }
 
 /* 0x80182380 fn_80182380 (by use) - Material::SetTexture(index, GXTexObj): a copy, its user data cleared
@@ -2600,7 +2600,7 @@ static void material_set_texture_obj(GM_CTX) {
     R(0) = gm_u32(R(5) + 28);
     gm_set_u32(R(3) + 24, R(6));
     gm_set_u32(R(3) + 28, R(0));
-    fn_801C7160(ctx, base);
+    hle_fn_801C7160(ctx, base);
 }
 
 /* 0x801823E0 fn_801823E0 (by use) - Material::SetColorElement(which, value): the material's colour, the TEV colours (clamped by type), the constant colours
@@ -2738,7 +2738,7 @@ static void material_setup_gx(GM_CTX) {
     NV_R(30, 1);
     NV_R(23, 0);
     R(3) = 1;
-    BL(0x801825E0u, GXSetNumChans_801C6AC0);
+    BL(0x801825E0u, hle_GXSetNumChans);
     R(3) = gm_u32(R(26) + 76);
     R(0) = rotl32(R(3), 24) & 0x1u;
     CR0(ctx, R(0));
@@ -2750,7 +2750,7 @@ static void material_setup_gx(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 2;
-        BL(0x801826ACu, GXSetChanCtrl_801C6AF0);
+        BL(0x801826ACu, hle_GXSetChanCtrl);
     } else {
         R(0) = rotl32(R(3), 8) & 0xFu;
         R(7) = gm_u32(R(26) + 88);
@@ -2767,7 +2767,7 @@ static void material_setup_gx(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 2;
-        BL(0x8018262Cu, GXSetChanCtrl_801C6AF0);
+        BL(0x8018262Cu, hle_GXSetChanCtrl);
         R(6) = gm_u8(R(24) + 1);
         R(3) = 2;
         R(4) = 0;
@@ -2775,7 +2775,7 @@ static void material_setup_gx(GM_CTX) {
         R(7) = 0;
         R(8) = 0;
         R(9) = 2;
-        BL(0x8018264Cu, GXSetChanCtrl_801C6AF0);
+        BL(0x8018264Cu, hle_GXSetChanCtrl);
         R(3) = gm_u8(R(24) + 0);
         NV_R(30, 1);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 1);
@@ -2833,7 +2833,7 @@ static void material_setup_gx(GM_CTX) {
         gm_set_u32(R(1) + 40, R(0));
         R(3) = R(1) + 36;
         R(4) = R(1) + 40;
-        BL(0x80182744u, fn_8017E8E0);
+        BL(0x80182744u, hle_fn_8017E8E0);
         R(7) = gm_u8(R(1) + 36);
         R(4) = R(1) + 32;
         R(6) = gm_u8(R(1) + 37);
@@ -2846,7 +2846,7 @@ static void material_setup_gx(GM_CTX) {
         gm_set_u8(R(1) + 51, R(0));
         R(0) = gm_u32(R(1) + 48);
         gm_set_u32(R(1) + 32, R(0));
-        BL(0x80182778u, GXSetChanMatColor_801C69E0);
+        BL(0x80182778u, hle_GXSetChanMatColor);
         cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
         NV_R(29, 0);
         if (!CR_BIT(ctx, 2)) {
@@ -2871,7 +2871,7 @@ static void material_setup_gx(GM_CTX) {
     gm_set_u8(R(1) + 101, R(31));
     R(0) = gm_u32(R(26) + 80);
     R(3) = rotl32(R(0), 12) & 0xFu;
-    BL(0x801827D0u, GXSetNumTexGens_801C4A20);
+    BL(0x801827D0u, hle_GXSetNumTexGens);
     R(0) = gm_u32(R(26) + 80);
     R(0) = rotl32(R(0), 12) & 0xFu;
     CR0(ctx, R(0));
@@ -2912,7 +2912,7 @@ static void material_setup_gx(GM_CTX) {
             R(5) = gm_u8(R(23) + 1);
             R(7) = 0;
             R(8) = 125;
-            BL(0x80182854u, GXSetTexCoordGen2_801C47D0);
+            BL(0x80182854u, hle_GXSetTexCoordGen2);
             NV_R(23, R(23) + 4);
             NV_R(28, R(28) + 1);
         }
@@ -2946,7 +2946,7 @@ static void material_setup_gx(GM_CTX) {
                 R(5) = 1;
                 R(3) = R(1) + 160;
                 R(4) = R(4) + 30;
-                BL(0x801828CCu, GXLoadTexMtxImm_801C9A80);
+                BL(0x801828CCu, hle_GXLoadTexMtxImm);
             }
             NV_R(28, R(28) + 1);
         }
@@ -2981,12 +2981,12 @@ static void material_setup_gx(GM_CTX) {
             R(0) = gm_u32(R(31) + 28);
             gm_set_u32(R(1) + 156, R(0));
             gm_set_u32(R(1) + 152, R(4));
-            BL(0x80182948u, fn_801C7220);
+            BL(0x80182948u, hle_fn_801C7220);
             R(0) = R(3) - 8;
             cr_cmp_u(ctx, 0, R(0), 0x1u);
             if (!CR_BIT(ctx, 1)) {
                 R(3) = R(1) + 128;
-                BL(0x8018295Cu, fn_801C7170);
+                BL(0x8018295Cu, hle_fn_801C7170);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 R(6) = R(3);
                 if (!CR_BIT(ctx, 2)) {
@@ -2994,19 +2994,19 @@ static void material_setup_gx(GM_CTX) {
                     R(3) = R(1) + 80;
                     R(5) = gm_u32(R(6) + 4);
                     R(6) = gm_u16(R(6) + 0);
-                    BL(0x8018297Cu, GXInitTlutObj_801C7520);
+                    BL(0x8018297Cu, hle_GXInitTlutObj);
                     R(4) = R(28);
                     R(3) = R(1) + 80;
-                    BL(0x80182988u, fn_801C7550);
+                    BL(0x80182988u, hle_fn_801C7550);
                     R(4) = R(28);
                     R(3) = R(1) + 128;
-                    BL(0x80182994u, GXInitTexObjTlut_801C7120);
+                    BL(0x80182994u, hle_GXInitTexObjTlut);
                     NV_R(28, R(28) + 1);
                 }
             }
             R(4) = R(27);
             R(3) = R(1) + 128;
-            BL(0x801829A4u, GXLoadTexObj_801C74C0);
+            BL(0x801829A4u, hle_GXLoadTexObj);
             NV_R(31, R(31) + 32);
             NV_R(27, R(27) + 1);
         }
@@ -3017,41 +3017,41 @@ static void material_setup_gx(GM_CTX) {
     R(3) = 1;
     gm_set_u32(R(1) + 76, R(0));
     gm_set_u32(R(1) + 72, R(5));
-    BL(0x801829D8u, GXSetTevColorS10_801C8490);
+    BL(0x801829D8u, hle_GXSetTevColorS10);
     R(5) = gm_u32(R(26) + 44);
     R(4) = R(1) + 64;
     R(0) = gm_u32(R(26) + 48);
     R(3) = 2;
     gm_set_u32(R(1) + 68, R(0));
     gm_set_u32(R(1) + 64, R(5));
-    BL(0x801829F4u, GXSetTevColorS10_801C8490);
+    BL(0x801829F4u, hle_GXSetTevColorS10);
     R(5) = gm_u32(R(26) + 52);
     R(4) = R(1) + 56;
     R(0) = gm_u32(R(26) + 56);
     R(3) = 3;
     gm_set_u32(R(1) + 60, R(0));
     gm_set_u32(R(1) + 56, R(5));
-    BL(0x80182A10u, GXSetTevColorS10_801C8490);
+    BL(0x80182A10u, hle_GXSetTevColorS10);
     R(0) = gm_u32(R(26) + 60);
     R(4) = R(1) + 28;
     gm_set_u32(R(1) + 28, R(0));
     R(3) = 0;
-    BL(0x80182A24u, GXSetTevKColor_801C8500);
+    BL(0x80182A24u, hle_GXSetTevKColor);
     R(0) = gm_u32(R(26) + 64);
     R(4) = R(1) + 24;
     gm_set_u32(R(1) + 24, R(0));
     R(3) = 1;
-    BL(0x80182A38u, GXSetTevKColor_801C8500);
+    BL(0x80182A38u, hle_GXSetTevKColor);
     R(0) = gm_u32(R(26) + 68);
     R(4) = R(1) + 20;
     gm_set_u32(R(1) + 20, R(0));
     R(3) = 2;
-    BL(0x80182A4Cu, GXSetTevKColor_801C8500);
+    BL(0x80182A4Cu, hle_GXSetTevKColor);
     R(0) = gm_u32(R(26) + 72);
     R(4) = R(1) + 16;
     gm_set_u32(R(1) + 16, R(0));
     R(3) = 3;
-    BL(0x80182A60u, GXSetTevKColor_801C8500);
+    BL(0x80182A60u, hle_GXSetTevKColor);
     R(8) = gm_u32(R(26) + 76);
     R(0) = rotl32(R(8), 18) & 0x1u;
     CR0(ctx, R(0));
@@ -3061,25 +3061,25 @@ static void material_setup_gx(GM_CTX) {
         R(5) = 1;
         R(6) = 2;
         R(7) = 3;
-        BL(0x80182AE8u, GXSetTevSwapModeTable_801C8640);
+        BL(0x80182AE8u, hle_GXSetTevSwapModeTable);
         R(3) = 1;
         R(4) = 0;
         R(5) = 0;
         R(6) = 0;
         R(7) = 3;
-        BL(0x80182B00u, GXSetTevSwapModeTable_801C8640);
+        BL(0x80182B00u, hle_GXSetTevSwapModeTable);
         R(3) = 2;
         R(4) = 1;
         R(5) = 1;
         R(6) = 1;
         R(7) = 3;
-        BL(0x80182B18u, GXSetTevSwapModeTable_801C8640);
+        BL(0x80182B18u, hle_GXSetTevSwapModeTable);
         R(3) = 3;
         R(4) = 2;
         R(5) = 2;
         R(6) = 2;
         R(7) = 3;
-        BL(0x80182B30u, GXSetTevSwapModeTable_801C8640);
+        BL(0x80182B30u, hle_GXSetTevSwapModeTable);
     } else {
         R(0) = rotl32(R(8), 8) & 0xFu;
         R(6) = rotl32(R(8), 27) & 0x4u;
@@ -3101,7 +3101,7 @@ static void material_setup_gx(GM_CTX) {
             R(5) = rotl32(R(0), 30) & 0x3u;
             R(6) = rotl32(R(0), 28) & 0x3u;
             R(7) = rotl32(R(0), 26) & 0x3u;
-            BL(0x80182ABCu, GXSetTevSwapModeTable_801C8640);
+            BL(0x80182ABCu, hle_GXSetTevSwapModeTable);
             NV_R(23, R(23) + 1);
             NV_R(27, R(27) + 1);
             cr_cmp_s(ctx, 0, (int32_t)R(23), 4);
@@ -3139,7 +3139,7 @@ static void material_setup_gx(GM_CTX) {
                         R(3) = R(22);
                         R(5) = R(23);
                         R(6) = 255;
-                        BL(0x80182EACu, GXSetTevOrder_801C8790);
+                        BL(0x80182EACu, hle_GXSetTevOrder);
                         cr_cmp_s(ctx, 0, (int32_t)R(23), 0);
                         R(7) = 0;
                         if (CR_BIT(ctx, 2)) R(7) = 15;
@@ -3150,19 +3150,19 @@ static void material_setup_gx(GM_CTX) {
                         R(4) = 15;
                         R(5) = 8;
                         R(6) = 14;
-                        BL(0x80182EE0u, GXSetTevColorIn_801C82F0);
+                        BL(0x80182EE0u, hle_GXSetTevColorIn);
                         R(3) = R(22);
                         R(7) = R(31);
                         R(4) = 7;
                         R(5) = 4;
                         R(6) = 6;
-                        BL(0x80182EF8u, GXSetTevAlphaIn_801C8330);
+                        BL(0x80182EF8u, hle_GXSetTevAlphaIn);
                         R(4) = gm_u32(R(24) + 0);
                         R(3) = R(22);
-                        BL(0x80182F04u, GXSetTevKColorSel_801C8560);
+                        BL(0x80182F04u, hle_GXSetTevKColorSel);
                         R(4) = gm_u32(R(25) + 0);
                         R(3) = R(22);
-                        BL(0x80182F10u, GXSetTevKAlphaSel_801C85B0);
+                        BL(0x80182F10u, hle_GXSetTevKAlphaSel);
                         NV_R(28, R(28) + 1);
                         NV_R(24, R(24) + 4);
                         NV_R(25, R(25) + 4);
@@ -3173,44 +3173,44 @@ static void material_setup_gx(GM_CTX) {
                     R(4) = 0;
                     R(5) = 0;
                     R(6) = 255;
-                    BL(0x80182DE0u, GXSetTevOrder_801C8790);
+                    BL(0x80182DE0u, hle_GXSetTevOrder);
                     R(3) = 0;
                     R(4) = 15;
                     R(5) = 15;
                     R(6) = 15;
                     R(7) = 8;
-                    BL(0x80182DF8u, GXSetTevColorIn_801C82F0);
+                    BL(0x80182DF8u, hle_GXSetTevColorIn);
                     R(3) = 0;
                     R(4) = 7;
                     R(5) = 7;
                     R(6) = 7;
                     R(7) = 4;
-                    BL(0x80182E10u, GXSetTevAlphaIn_801C8330);
+                    BL(0x80182E10u, hle_GXSetTevAlphaIn);
                     R(3) = 1;
                     R(4) = 1;
                     R(5) = 1;
                     R(6) = 255;
-                    BL(0x80182E24u, GXSetTevOrder_801C8790);
+                    BL(0x80182E24u, hle_GXSetTevOrder);
                     R(3) = 1;
                     R(4) = 8;
                     R(5) = 0;
                     R(6) = 14;
                     R(7) = 15;
-                    BL(0x80182E3Cu, GXSetTevColorIn_801C82F0);
+                    BL(0x80182E3Cu, hle_GXSetTevColorIn);
                     R(3) = 1;
                     R(4) = 4;
                     R(5) = 0;
                     R(6) = 6;
                     R(7) = 7;
-                    BL(0x80182E54u, GXSetTevAlphaIn_801C8330);
+                    BL(0x80182E54u, hle_GXSetTevAlphaIn);
                     R(4) = 0x80330000u;
                     R(3) = 1;
                     R(4) = gm_u32(D_8032B288);
-                    BL(0x80182E64u, GXSetTevKColorSel_801C8560);
+                    BL(0x80182E64u, hle_GXSetTevKColorSel);
                     R(4) = 0x80330000u;
                     R(3) = 1;
                     R(4) = gm_u32(D_8032B2A8);
-                    BL(0x80182E74u, GXSetTevKAlphaSel_801C85B0);
+                    BL(0x80182E74u, hle_GXSetTevKAlphaSel);
                     NV_R(28, 2);
                 }
                 R(3) = 0x802F0000u;
@@ -3265,19 +3265,19 @@ static void material_setup_gx(GM_CTX) {
                     R(3) = R(22);
                     R(5) = 255;
                     R(6) = 255;
-                    BL(0x80182FE0u, GXSetTevOrder_801C8790);
+                    BL(0x80182FE0u, hle_GXSetTevOrder);
                     R(3) = R(22);
                     R(4) = 2;
                     R(5) = 4;
                     R(6) = 0;
                     R(7) = 15;
-                    BL(0x80182FF8u, GXSetTevColorIn_801C82F0);
+                    BL(0x80182FF8u, hle_GXSetTevColorIn);
                     R(3) = R(22);
                     R(4) = 1;
                     R(5) = 2;
                     R(6) = 0;
                     R(7) = 7;
-                    BL(0x80183010u, GXSetTevAlphaIn_801C8330);
+                    BL(0x80183010u, hle_GXSetTevAlphaIn);
                     NV_R(28, R(28) + 1);
                 }
             } else {
@@ -3285,19 +3285,19 @@ static void material_setup_gx(GM_CTX) {
                 R(4) = 0;
                 R(5) = 0;
                 R(6) = 255;
-                BL(0x80182D8Cu, GXSetTevOrder_801C8790);
+                BL(0x80182D8Cu, hle_GXSetTevOrder);
                 R(3) = 0;
                 R(4) = 2;
                 R(5) = 4;
                 R(6) = 8;
                 R(7) = 15;
-                BL(0x80182DA4u, GXSetTevColorIn_801C82F0);
+                BL(0x80182DA4u, hle_GXSetTevColorIn);
                 R(3) = 0;
                 R(4) = 1;
                 R(5) = 2;
                 R(6) = 4;
                 R(7) = 7;
-                BL(0x80182DBCu, GXSetTevAlphaIn_801C8330);
+                BL(0x80182DBCu, hle_GXSetTevAlphaIn);
                 NV_R(28, 1);
             }
             cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
@@ -3307,19 +3307,19 @@ static void material_setup_gx(GM_CTX) {
                 R(3) = R(22);
                 R(5) = 255;
                 R(6) = 4;
-                BL(0x80183034u, GXSetTevOrder_801C8790);
+                BL(0x80183034u, hle_GXSetTevOrder);
                 R(3) = R(22);
                 R(4) = 15;
                 R(5) = 0;
                 R(6) = 10;
                 R(7) = 15;
-                BL(0x8018304Cu, GXSetTevColorIn_801C82F0);
+                BL(0x8018304Cu, hle_GXSetTevColorIn);
                 R(3) = R(22);
                 R(4) = 7;
                 R(5) = 0;
                 R(6) = 5;
                 R(7) = 7;
-                BL(0x80183064u, GXSetTevAlphaIn_801C8330);
+                BL(0x80183064u, hle_GXSetTevAlphaIn);
                 NV_R(28, R(28) + 1);
             }
         } else {
@@ -3327,19 +3327,19 @@ static void material_setup_gx(GM_CTX) {
             R(4) = 255;
             R(5) = 255;
             R(6) = 4;
-            BL(0x80182D34u, GXSetTevOrder_801C8790);
+            BL(0x80182D34u, hle_GXSetTevOrder);
             R(3) = 0;
             R(4) = 15;
             R(5) = 4;
             R(6) = 10;
             R(7) = 15;
-            BL(0x80182D4Cu, GXSetTevColorIn_801C82F0);
+            BL(0x80182D4Cu, hle_GXSetTevColorIn);
             R(3) = 0;
             R(4) = 7;
             R(5) = 2;
             R(6) = 5;
             R(7) = 7;
-            BL(0x80182D64u, GXSetTevAlphaIn_801C8330);
+            BL(0x80182D64u, hle_GXSetTevAlphaIn);
             NV_R(29, 1);
             NV_R(28, 1);
         }
@@ -3357,26 +3357,26 @@ static void material_setup_gx(GM_CTX) {
             R(6) = 0;
             R(7) = 1;
             R(8) = 0;
-            BL(0x80183094u, GXSetTevColorOp_801C8370);
+            BL(0x80183094u, hle_GXSetTevColorOp);
             R(3) = R(24);
             R(4) = 0;
             R(5) = 0;
             R(6) = 0;
             R(7) = 1;
             R(8) = 0;
-            BL(0x801830B0u, GXSetTevAlphaOp_801C83D0);
+            BL(0x801830B0u, hle_GXSetTevAlphaOp);
             R(3) = R(24);
-            BL(0x801830B8u, GXSetTevDirect_801C8130);
+            BL(0x801830B8u, hle_GXSetTevDirect);
             R(3) = R(24);
             R(4) = 0;
             R(5) = 0;
-            BL(0x801830C8u, GXSetTevSwapMode_801C8600);
+            BL(0x801830C8u, hle_GXSetTevSwapMode);
             NV_R(23, R(23) + 1);
         }
         R(3) = R(22);
-        BL(0x801830E0u, GXSetNumTevStages_801C88F0);
+        BL(0x801830E0u, hle_GXSetNumTevStages);
     } else {
-        BL(0x80182B50u, GXSetNumTevStages_801C88F0);
+        BL(0x80182B50u, hle_GXSetNumTevStages);
         R(9) = gm_u32(R(26) + 76);
         NV_R(29, R(1) + 44);
         R(10) = gm_u32(R(26) + 88);
@@ -3415,12 +3415,12 @@ static void material_setup_gx(GM_CTX) {
             R(4) = gm_u8(R(25) + 0);
             R(5) = (rotl32(R(0), 8) & 0x100u) | (R(5) & ~0x100u);
             R(6) = gm_u8(R(25) + 1);
-            BL(0x80182BD8u, GXSetTevOrder_801C8790);
+            BL(0x80182BD8u, hle_GXSetTevOrder);
             R(0) = gm_u8(R(25) + 3);
             R(3) = R(28);
             R(4) = rotl32(R(0), 31) & 0x3u;
             R(5) = rotl32(R(0), 29) & 0x3u;
-            BL(0x80182BECu, GXSetTevSwapMode_801C8600);
+            BL(0x80182BECu, hle_GXSetTevSwapMode);
             R(0) = gm_u8(R(25) + 5);
             R(3) = R(28);
             R(5) = gm_u8(R(25) + 4);
@@ -3428,7 +3428,7 @@ static void material_setup_gx(GM_CTX) {
             R(7) = rotl32(R(0), 28) & 0xFu;
             R(4) = R(5) & 0xFu;
             R(5) = rotl32(R(5), 28) & 0xFu;
-            BL(0x80182C0Cu, GXSetTevColorIn_801C82F0);
+            BL(0x80182C0Cu, hle_GXSetTevColorIn);
             R(6) = gm_u8(R(25) + 6);
             R(3) = R(28);
             R(0) = gm_u8(R(25) + 7);
@@ -3437,11 +3437,11 @@ static void material_setup_gx(GM_CTX) {
             R(6) = rotl32(R(6), 26) & 0x3u;
             R(7) = R(0) & 0x1u;
             R(8) = rotl32(R(0), 31) & 0x3u;
-            BL(0x80182C30u, GXSetTevColorOp_801C8370);
+            BL(0x80182C30u, hle_GXSetTevColorOp);
             R(0) = gm_u8(R(25) + 7);
             R(3) = R(28);
             R(4) = rotl32(R(0), 29) & 0x1Fu;
-            BL(0x80182C40u, GXSetTevKColorSel_801C8560);
+            BL(0x80182C40u, hle_GXSetTevKColorSel);
             R(0) = gm_u8(R(25) + 9);
             R(3) = R(28);
             R(5) = gm_u8(R(25) + 8);
@@ -3449,7 +3449,7 @@ static void material_setup_gx(GM_CTX) {
             R(7) = rotl32(R(0), 28) & 0xFu;
             R(4) = R(5) & 0xFu;
             R(5) = rotl32(R(5), 28) & 0xFu;
-            BL(0x80182C60u, GXSetTevAlphaIn_801C8330);
+            BL(0x80182C60u, hle_GXSetTevAlphaIn);
             R(6) = gm_u8(R(25) + 10);
             R(3) = R(28);
             R(0) = gm_u8(R(25) + 11);
@@ -3458,11 +3458,11 @@ static void material_setup_gx(GM_CTX) {
             R(6) = rotl32(R(6), 26) & 0x3u;
             R(7) = R(0) & 0x1u;
             R(8) = rotl32(R(0), 31) & 0x3u;
-            BL(0x80182C84u, GXSetTevAlphaOp_801C83D0);
+            BL(0x80182C84u, hle_GXSetTevAlphaOp);
             R(0) = gm_u8(R(25) + 11);
             R(3) = R(28);
             R(4) = rotl32(R(0), 29) & 0x1Fu;
-            BL(0x80182C94u, GXSetTevKAlphaSel_801C85B0);
+            BL(0x80182C94u, hle_GXSetTevKAlphaSel);
             R(10) = gm_u8(R(25) + 15);
             R(3) = R(28);
             R(6) = gm_u8(R(25) + 13);
@@ -3479,7 +3479,7 @@ static void material_setup_gx(GM_CTX) {
             R(9) = rotl32(R(9), 29) & 0x7u;
             R(10) = rotl32(R(10), 30) & 0x1u;
             R(4) = gm_u8(R(25) + 12);
-            BL(0x80182CD8u, GXSetTevIndirect_801C7D90);
+            BL(0x80182CD8u, hle_GXSetTevIndirect);
             cr_cmp_s(ctx, 0, (int32_t)R(24), 1);
             if (!CR_BIT(ctx, 0)) {
                 cr_cmp_s(ctx, 0, (int32_t)R(24), 3);
@@ -3565,7 +3565,7 @@ static void material_setup_gx(GM_CTX) {
     }
     R(0) = gm_u32(R(26) + 80);
     R(3) = rotl32(R(0), 17) & 0x7u;
-    BL(0x801831F0u, GXSetNumIndStages_801C8110);
+    BL(0x801831F0u, hle_GXSetNumIndStages);
     R(0) = gm_u32(R(26) + 80);
     R(0) = rotl32(R(0), 17) & 0x7u;
     CR0(ctx, R(0));
@@ -3599,11 +3599,11 @@ static void material_setup_gx(GM_CTX) {
             R(4) = gm_u8(R(24) + 0);
             R(3) = R(27);
             R(5) = gm_u8(R(24) + 1);
-            BL(0x80183260u, fn_801C8040);
+            BL(0x80183260u, hle_fn_801C8040);
             R(4) = gm_u8(R(24) + 2);
             R(3) = R(27);
             R(5) = gm_u8(R(24) + 3);
-            BL(0x80183270u, fn_801C7F40);
+            BL(0x80183270u, hle_fn_801C7F40);
             NV_R(24, R(24) + 4);
             NV_R(27, R(27) + 1);
         }
@@ -3617,7 +3617,7 @@ static void material_setup_gx(GM_CTX) {
         R(5) = 0;
         R(6) = 7;
         R(7) = 0;
-        BL(0x80183304u, GXSetAlphaCompare_801C86C0);
+        BL(0x80183304u, hle_GXSetAlphaCompare);
     } else {
         R(5) = rotl32(R(7), 20) & 0x4u;
         R(0) = rotl32(R(7), 27) & 0x4u;
@@ -3639,7 +3639,7 @@ static void material_setup_gx(GM_CTX) {
         R(3) = R(0) & 0xFu;
         R(7) = gm_u8(R(6) + 3);
         R(6) = rotl32(R(0), 28) & 0xFu;
-        BL(0x801832E8u, GXSetAlphaCompare_801C86C0);
+        BL(0x801832E8u, hle_GXSetAlphaCompare);
     }
     R(3) = gm_u32(R(26) + 76);
     R(0) = rotl32(R(3), 27) & 0x1u;
@@ -3649,7 +3649,7 @@ static void material_setup_gx(GM_CTX) {
         R(4) = 4;
         R(5) = 5;
         R(6) = 15;
-        BL(0x8018337Cu, GXSetBlendMode_801C8DC0);
+        BL(0x8018337Cu, hle_GXSetBlendMode);
     } else {
         R(4) = rotl32(R(3), 8) & 0xFu;
         R(8) = rotl32(R(3), 28) & 0x4u;
@@ -3671,7 +3671,7 @@ static void material_setup_gx(GM_CTX) {
         R(4) = gm_u8(R(6) + 1);
         R(5) = gm_u8(R(6) + 2);
         R(6) = gm_u8(R(6) + 3);
-        BL(0x80183364u, GXSetBlendMode_801C8DC0);
+        BL(0x80183364u, hle_GXSetBlendMode);
     }
     cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
     R(3) = 0;
@@ -3764,7 +3764,7 @@ static void material_animate(GM_CTX) {
 }
 
 /* 0x80183500 fn_80183500 (by use) - Material::AddAnimationLink
-   called by: fn_8017D920, fn_8017DA20 */
+   called by: hle_fn_8017D920, fn_8017DA20 */
 static void material_add_animation_link(GM_CTX) {
     I2_FN(0x80183500u);
     R(5) = R(4);
@@ -3779,7 +3779,7 @@ static void material_add_animation_link(GM_CTX) {
    called by: the table at 8032B2E8 */
 static void material_find_animation_link(GM_CTX) {
     R(3) = R(3) + 24;
-    fn_8017DFA0(ctx, base);
+    hle_fn_8017DFA0(ctx, base);
 }
 
 /* 0x80183550 fn_80183550 (by use) - Material::SetAnimationEnable
@@ -3831,9 +3831,9 @@ static void get_texture_size(GM_CTX) {
         R(0) = gm_u32(R(6) + 28);
         gm_set_u32(R(1) + 36, R(0));
         gm_set_u32(R(1) + 32, R(5));
-        BL(0x8018363Cu, fn_801C7160);
+        BL(0x8018363Cu, hle_fn_801C7160);
         R(3) = R(1) + 8;
-        BL(0x80183644u, fn_801C7200);
+        BL(0x80183644u, hle_fn_801C7200);
         R(0) = R(3) & 0xFFFFu;
         NV_R(30, 0x43300000u);
         NV_R(29, 0x802F0000u);
@@ -3843,7 +3843,7 @@ static void get_texture_size(GM_CTX) {
         gm_set_u32(R(1) + 40, R(30));
         { uint32_t ea_ = (uint32_t)(R(1) + 40); ctx->f[0].u = ld64(base, ea_); }
         FS(31, F(0) - F(1));
-        BL(0x8018366Cu, GXGetTexObjHeight_801C71E0);
+        BL(0x8018366Cu, hle_GXGetTexObjHeight);
         R(0) = R(3) & 0xFFFFu;
         gm_set_u32(R(1) + 52, R(0));
         { uint32_t ea_ = (uint32_t)(D_U2F); ctx->f[1].u = ld64(base, ea_); }
@@ -3861,7 +3861,7 @@ static void get_texture_size(GM_CTX) {
 }
 
 /* 0x801836B0 fn_801836B0 (by use) - Pane's constructor from the layout file's block
-   called by: fn_8017E380, layout_build_pane, picture_ctor, textbox_ctor, window_ctor */
+   called by: hle_fn_8017E380, layout_build_pane, picture_ctor, textbox_ctor, window_ctor */
 static void pane_ctor(GM_CTX) {
     I2_FN(0x801836B0u);
     R(5) = 0x802F0000u;
@@ -3891,11 +3891,11 @@ static void pane_ctor(GM_CTX) {
     R(4) = R(4) + 12;
     gm_set_u8(R(3) + 204, R(0));
     R(3) = R(3) + 180;
-    BL(0x80183738u, strncpy_802E19F8);
+    BL(0x80183738u, hle_strncpy);
     R(3) = R(30) + 196;
     R(4) = R(31) + 28;
     R(5) = 8;
-    BL(0x80183748u, strncpy_802E19F8);
+    BL(0x80183748u, hle_strncpy);
     LFS(0, R(31) + 36);
     R(3) = R(30);
     STFS(R(30) + 44, 0);
@@ -3925,7 +3925,7 @@ static void pane_ctor(GM_CTX) {
 }
 
 /* 0x801837D0 fn_801837D0 (by use) - Pane's destructor: the children the layout made, the animations, the material
-   called by: the table at 8032B318, fn_8017E3C0, picture_dtor, textbox_dtor, window_dtor */
+   called by: the table at 8032B318, hle_fn_8017E3C0, picture_dtor, textbox_dtor, window_dtor */
 static void pane_dtor(GM_CTX) {
     I2_FN(0x801837D0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -3959,7 +3959,7 @@ static void pane_dtor(GM_CTX) {
             { ctx->lr = 0x80183850u; ppc_call_indirect(ctx, base, ctx->ctr); }
             R(3) = gm_u32(LYT_ALLOCATOR_PTR);
             R(4) = R(28);
-            BL(0x8018385Cu, fn_801D5550);
+            BL(0x8018385Cu, hle_fn_801D5550);
         }
         R(12) = gm_u32(R(26) + 0);
         R(3) = R(26);
@@ -3981,7 +3981,7 @@ static void pane_dtor(GM_CTX) {
                 R(3) = 0x80380000u;
                 R(4) = gm_u32(R(26) + 40);
                 R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-                BL(0x801838B8u, fn_801D5550);
+                BL(0x801838B8u, hle_fn_801D5550);
             }
         }
         { uint32_t a_ = R(26); R(3) = a_ + 0x1Cu; ctx->xer_ca = R(3) < a_; }
@@ -4127,7 +4127,7 @@ static void pane_find_pane(GM_CTX) {
     NV_R(29, R(4));
     NV_R(28, R(3));
     R(3) = R(3) + 180;
-    BL(0x80183B00u, fn_8017E500);
+    BL(0x80183B00u, hle_fn_8017E500);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         cr_cmp_s(ctx, 0, (int32_t)R(30), 0);
@@ -4170,7 +4170,7 @@ static void pane_find_material(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(6), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(6) + 4;
-        BL(0x80183BBCu, fn_8017E530);
+        BL(0x80183BBCu, hle_fn_8017E530);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(28) + 40);
@@ -4247,13 +4247,13 @@ static void pane_calculate_mtx(GM_CTX) {
     R(3) = R(1) + 64;
     LFS(2, R(1) + 12);
     LFS(3, PANE_CONSTS_4);
-    BL(0x80183CDCu, PSMTXScale_801C0C60);
+    BL(0x80183CDCu, hle_PSMTXScale);
     LFS(1, PANE_CONSTS_8);
     R(3) = R(1) + 16;
     LFS(0, R(29) + 56);
     R(4) = 120;
     FS(1, F(1) * F(0));
-    BL(0x80183CF4u, PSMTXRotRad_801C0970);
+    BL(0x80183CF4u, hle_PSMTXRotRad);
     R(3) = R(1) + 16;
     R(4) = R(1) + 64;
     R(5) = R(1) + 112;
@@ -4263,7 +4263,7 @@ static void pane_calculate_mtx(GM_CTX) {
     LFS(0, R(29) + 60);
     R(4) = 121;
     FS(1, F(1) * F(0));
-    BL(0x80183D1Cu, PSMTXRotRad_801C0970);
+    BL(0x80183D1Cu, hle_PSMTXRotRad);
     R(3) = R(1) + 16;
     R(4) = R(1) + 112;
     R(5) = R(1) + 64;
@@ -4273,7 +4273,7 @@ static void pane_calculate_mtx(GM_CTX) {
     LFS(0, R(29) + 64);
     R(4) = 122;
     FS(1, F(1) * F(0));
-    BL(0x80183D44u, PSMTXRotRad_801C0970);
+    BL(0x80183D44u, hle_PSMTXRotRad);
     R(3) = R(1) + 16;
     R(4) = R(1) + 64;
     R(5) = R(1) + 112;
@@ -4283,7 +4283,7 @@ static void pane_calculate_mtx(GM_CTX) {
     LFS(2, R(29) + 48);
     R(4) = R(29) + 84;
     LFS(3, R(29) + 52);
-    BL(0x80183D6Cu, PSMTXTransApply_801C0C10);
+    BL(0x80183D6Cu, hle_PSMTXTransApply);
     R(3) = gm_u32(R(29) + 12);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
@@ -4466,7 +4466,7 @@ static void pane_draw_self(GM_CTX) {
             R(5) = R(1) + 8;
             gm_set_u32(R(1) + 16, R(3));
             R(3) = R(1) + 16;
-            BL(0x80184038u, fn_8017F0B0);
+            BL(0x80184038u, hle_fn_8017F0B0);
         }
     }
 }
@@ -4661,7 +4661,7 @@ static void pane_find_animation_link(GM_CTX) {
     NV_R(31, R(4));
     NV_R(30, R(3));
     R(3) = R(3) + 28;
-    BL(0x80184374u, fn_8017DFA0);
+    BL(0x80184374u, hle_fn_8017DFA0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (CR_BIT(ctx, 2)) {
         R(3) = gm_u32(R(30) + 40);
@@ -4688,7 +4688,7 @@ static void pane_set_animation_enable(GM_CTX) {
     NV_R(28, R(5));
     NV_R(29, R(6));
     R(3) = R(3) + 28;
-    BL(0x801843FCu, fn_8017DFA0);
+    BL(0x801843FCu, hle_fn_8017DFA0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = cntlzw(R(28));
@@ -4793,13 +4793,13 @@ static void pane_load_mtx(GM_CTX) {
         R(3) = R(1) + 8;
     }
     R(4) = 0;
-    BL(0x8018457Cu, GXLoadPosMtxImm_801C9940);
+    BL(0x8018457Cu, hle_GXLoadPosMtxImm);
     R(3) = 0;
-    BL(0x80184584u, GXSetCurrentMtx_801C9A60);
+    BL(0x80184584u, hle_GXSetCurrentMtx);
 }
 
 /* 0x801845A0 fn_801845A0 (by use) - Pane::GetVtxPos: the upper left corner, from the base position (in r3 and r4)
-   called by: fn_8017E420, pane_get_rect, pane_draw_self, picture_draw_self, textbox_draw_self, window_draw_self */
+   called by: hle_fn_8017E420, pane_get_rect, pane_draw_self, picture_draw_self, textbox_draw_self, window_draw_self */
 static void pane_get_vtx_pos(GM_CTX) {
     GM_FRAME(16); GM_NV_KEEP; i2_epi_t i2_epi_ __attribute__((cleanup(i2_epi_end))) = { ctx, ctx->lr };   /* (a late frame) */
     R(4) = 0x55550000u;
@@ -4893,9 +4893,9 @@ static void picture_ctor(GM_CTX) {
     R(5) = FN_8017E490;
     R(6) = 4;
     R(7) = 4;
-    BL(0x801846F8u, __construct_array_802DC9A0);
+    BL(0x801846F8u, hle___construct_array);
     R(3) = R(28) + 228;
-    BL(0x80184700u, fn_8017E5D0);
+    BL(0x80184700u, hle_fn_8017E5D0);
     R(0) = gm_u8(R(29) + 94);
     NV_R(31, 8);
     cr_cmp_u(ctx, 0, R(0), 0x8u);
@@ -4904,7 +4904,7 @@ static void picture_ctor(GM_CTX) {
     CR0(ctx, R(4));
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(28) + 228;
-        BL(0x80184724u, fn_8017E640);
+        BL(0x80184724u, hle_fn_8017E640);
     }
     R(0) = gm_u32(R(29) + 76);
     R(5) = R(31) & 0xFFu;
@@ -4922,13 +4922,13 @@ static void picture_ctor(GM_CTX) {
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(28) + 228;
             R(4) = R(29) + 96;
-            BL(0x80184764u, fn_8017E7D0);
+            BL(0x80184764u, hle_fn_8017E7D0);
         }
     }
     R(3) = 0x80380000u;
     R(4) = 92;
     R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-    BL(0x80184774u, MEMAllocFromAllocator_801D5540);
+    BL(0x80184774u, hle_MEMAllocFromAllocator);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u16(R(29) + 92);
@@ -4971,18 +4971,18 @@ static void picture_dtor(GM_CTX) {
                 R(3) = 0x80380000u;
                 R(4) = gm_u32(R(30) + 40);
                 R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-                BL(0x80184840u, fn_801D5550);
+                BL(0x80184840u, hle_fn_801D5550);
                 R(0) = 0;
                 gm_set_u32(R(30) + 40, R(0));
             }
         }
         R(3) = R(30) + 228;
-        BL(0x80184850u, fn_8017E5F0);
+        BL(0x80184850u, hle_fn_8017E5F0);
         R(3) = R(30) + 212;
         R(4) = FN_8017E490;
         R(5) = 4;
         R(6) = 4;
-        BL(0x80184868u, __destroy_arr_802DCA98);
+        BL(0x80184868u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80184874u, hle_fn_801837D0);
@@ -5002,7 +5002,7 @@ static void picture_append_pal(GM_CTX) {
     R(5) = 0;
     NV_R(31, R(3));
     R(3) = R(1) + 8;
-    BL(0x801848C0u, fn_8017F250);
+    BL(0x801848C0u, hle_fn_8017F250);
     R(12) = gm_u32(R(31) + 0);
     R(3) = R(31);
     R(4) = R(1) + 8;
@@ -5065,7 +5065,7 @@ static void picture_append_obj(GM_CTX) {
             R(4) = gm_u32(R(31) + 40);
             R(0) = gm_u32(R(4) + 80);
             R(4) = rotl32(R(0), 4) & 0xFu;
-            BL(0x801849DCu, fn_8017E6D0);
+            BL(0x801849DCu, hle_fn_8017E6D0);
             R(3) = 0x802F0000u;
             LFS(0, R(31) + 76);
             LFS(1, PANE_F_0);
@@ -5156,7 +5156,7 @@ static void picture_draw_self(GM_CTX) {
         NV_R(29, gm_u8(R(28) + 206));
         R(3) = R(28) + 212;
         R(4) = R(29);
-        BL(0x80184B3Cu, fn_8017E870);
+        BL(0x80184B3Cu, hle_fn_8017E870);
         R(4) = R(3);
         R(3) = gm_u32(R(28) + 40);
         R(5) = R(29);
@@ -5166,7 +5166,7 @@ static void picture_draw_self(GM_CTX) {
         { ctx->lr = 0x80184B58u; ppc_call_indirect(ctx, base, ctx->ctr); }
         R(4) = gm_u8(R(28) + 229);
         NV_R(29, R(3));
-        BL(0x80184B64u, fn_8017E920);
+        BL(0x80184B64u, hle_fn_8017E920);
         cr_cmp_s(ctx, 0, (int32_t)R(29), 0);
         if (CR_BIT(ctx, 2)) {
             NV_R(30, 0);
@@ -5185,7 +5185,7 @@ static void picture_draw_self(GM_CTX) {
         R(3) = R(1) + 8;
         R(4) = R(28) + 76;
         R(8) = gm_u8(R(28) + 206);
-        BL(0x80184BACu, fn_8017EF70);
+        BL(0x80184BACu, hle_fn_8017EF70);
     }
 }
 
@@ -5247,7 +5247,7 @@ static void textbox_ctor(GM_CTX) {
     R(5) = FN_8017E490;
     R(6) = 4;
     R(7) = 2;
-    BL(0x80184CB0u, __construct_array_802DC9A0);
+    BL(0x80184CB0u, hle___construct_array);
     R(3) = 0x802F0000u;
     LFS(0, F_0_5EA8);
     STFS(R(28) + 228, 0);
@@ -5295,7 +5295,7 @@ static void textbox_ctor(GM_CTX) {
     gm_set_u32(R(28) + 244, R(9));
     R(0) = R(6) + 3;
     gm_set_u8(R(28) + 252, R(0));
-    BL(0x80184D68u, memset_800046B4);
+    BL(0x80184D68u, hle_memset);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     if (!CR_BIT(ctx, 2)) {
         R(12) = gm_u32(R(28) + 0);
@@ -5367,7 +5367,7 @@ static void textbox_ctor(GM_CTX) {
             R(3) = 0x80380000u;
             R(4) = 24;
             R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-            BL(0x80184E84u, MEMAllocFromAllocator_801D5540);
+            BL(0x80184E84u, hle_MEMAllocFromAllocator);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             if (!CR_BIT(ctx, 2)) {
                 NV_R(31, R(3));
@@ -5390,7 +5390,7 @@ static void textbox_ctor(GM_CTX) {
     R(3) = 0x80380000u;
     R(4) = 92;
     R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-    BL(0x80184EC8u, MEMAllocFromAllocator_801D5540);
+    BL(0x80184EC8u, hle_MEMAllocFromAllocator);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u16(R(29) + 80);
@@ -5432,7 +5432,7 @@ static void textbox_dtor(GM_CTX) {
             R(3) = 0x80380000u;
             R(4) = gm_u32(R(30) + 224);
             R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-            BL(0x80184F84u, fn_801D5550);
+            BL(0x80184F84u, hle_fn_801D5550);
             R(0) = gm_u8(R(30) + 253);
             R(0) = R(0) & 0xFFFFFF7Fu;
             gm_set_u8(R(30) + 253, R(0));
@@ -5459,7 +5459,7 @@ static void textbox_dtor(GM_CTX) {
                 R(3) = 0x80380000u;
                 R(4) = gm_u32(R(30) + 40);
                 R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-                BL(0x80185044u, fn_801D5550);
+                BL(0x80185044u, hle_fn_801D5550);
                 R(0) = 0;
                 gm_set_u32(R(30) + 40, R(0));
             }
@@ -5473,7 +5473,7 @@ static void textbox_dtor(GM_CTX) {
         R(4) = FN_8017E490;
         R(5) = 4;
         R(6) = 2;
-        BL(0x80185078u, __destroy_arr_802DCA98);
+        BL(0x80185078u, hle___destroy_arr);
         R(3) = R(30);
         R(4) = 0;
         BL(0x80185084u, hle_fn_801837D0);
@@ -5572,13 +5572,13 @@ static void textbox_draw_self(GM_CTX) {
                 gm_set_u32(R(1) + 40, R(0));
                 R(4) = R(1) + 40;
                 R(5) = gm_u8(R(30) + 206);
-                BL(0x8018521Cu, fn_8017E8E0);
+                BL(0x8018521Cu, hle_fn_8017E8E0);
                 R(0) = gm_u32(R(30) + 220);
                 R(3) = R(1) + 44;
                 gm_set_u32(R(1) + 36, R(0));
                 R(4) = R(1) + 36;
                 R(5) = gm_u8(R(30) + 206);
-                BL(0x80185234u, fn_8017E8E0);
+                BL(0x80185234u, hle_fn_8017E8E0);
                 R(5) = gm_u32(R(1) + 48);
                 R(3) = R(1) + 312;
                 R(0) = gm_u32(R(1) + 44);
@@ -6043,7 +6043,7 @@ static void text_calc_line_rect(GM_CTX) {
     STFS(R(1) + 44, 2);
     STFS(R(1) + 48, 1);
     STFS(R(1) + 52, 0);
-    BL(0x801859A0u, __ptmf_scall_802DCBFC);
+    BL(0x801859A0u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(5) = 0x802F0000u;
     R(4) = 0x802F0000u;
@@ -6191,7 +6191,7 @@ static void text_calc_line_rect(GM_CTX) {
         NV_R(30, gm_u32(R(1) + 56));
         R(3) = R(1) + 56;
         R(12) = R(1) + 60;
-        BL(0x80185BD4u, __ptmf_scall_802DCBFC);
+        BL(0x80185BD4u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         LFS(3, R(24) + 0);
         NV_R(29, R(3));
@@ -6251,7 +6251,7 @@ static void textbox_alloc_string(GM_CTX) {
             R(3) = 0x80380000u;
             R(4) = R(31);
             R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-            BL(0x80185D14u, MEMAllocFromAllocator_801D5540);
+            BL(0x80185D14u, hle_MEMAllocFromAllocator);
             cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
             gm_set_u32(R(30) + 212, R(3));
             if (!CR_BIT(ctx, 2)) gm_set_u16(R(30) + 248, R(31));
@@ -6269,7 +6269,7 @@ static void textbox_free_string(GM_CTX) {
     if (!CR_BIT(ctx, 2)) {
         R(3) = 0x80380000u;
         R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-        BL(0x80185D6Cu, fn_801D5550);
+        BL(0x80185D6Cu, hle_fn_801D5550);
         R(0) = 0;
         gm_set_u32(R(31) + 212, R(0));
         gm_set_u16(R(31) + 248, R(0));
@@ -6284,7 +6284,7 @@ static void textbox_set_string(GM_CTX) {
     NV_R(30, R(4));
     NV_R(29, R(3));
     R(3) = R(30);
-    BL(0x80185DBCu, wcslen_802E441C);
+    BL(0x80185DBCu, hle_wcslen);
     R(12) = gm_u32(R(29) + 0);
     R(6) = R(3) & 0xFFFFu;
     R(3) = R(29);
@@ -6461,9 +6461,9 @@ static void window_ctor(GM_CTX) {
     R(5) = FN_8017E490;
     R(6) = 4;
     R(7) = 4;
-    BL(0x80186104u, __construct_array_802DC9A0);
+    BL(0x80186104u, hle___construct_array);
     R(3) = R(26) + 16;
-    BL(0x8018610Cu, fn_8017E5D0);
+    BL(0x8018610Cu, hle_fn_8017E5D0);
     LFS(0, R(24) + 76);
     STFS(R(23) + 212, 0);
     R(3) = gm_u32(R(25) + 8);
@@ -6492,20 +6492,20 @@ static void window_ctor(GM_CTX) {
         if (!CR_BIT(ctx, 1)) NV_R(26, R(0));
         R(3) = R(23) + 244;
         R(4) = R(26) & 0xFFu;
-        BL(0x80186184u, fn_8017E640);
+        BL(0x80186184u, hle_fn_8017E640);
         R(0) = gm_u8(R(23) + 244);
         cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = R(23) + 244;
             R(4) = R(28) + 20;
             R(5) = R(26) & 0xFFu;
-            BL(0x801861A0u, fn_8017E7D0);
+            BL(0x801861A0u, hle_fn_8017E7D0);
         }
     }
     R(3) = 0x80380000u;
     R(4) = 92;
     R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-    BL(0x801861B0u, MEMAllocFromAllocator_801D5540);
+    BL(0x801861B0u, hle_MEMAllocFromAllocator);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u16(R(28) + 16);
@@ -6528,7 +6528,7 @@ static void window_ctor(GM_CTX) {
         NV_R(31, 0x80380000u);
         R(4) = rotl32(R(0), 3) & 0x7F8u;
         R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-        BL(0x80186204u, MEMAllocFromAllocator_801D5540);
+        BL(0x80186204u, hle_MEMAllocFromAllocator);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         gm_set_u32(R(23) + 252, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -6557,7 +6557,7 @@ static void window_ctor(GM_CTX) {
                 R(3) = R(0) + R(28);
                 gm_set_u32(R(3) + 4, R(30));
                 R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-                BL(0x80186258u, MEMAllocFromAllocator_801D5540);
+                BL(0x80186258u, hle_MEMAllocFromAllocator);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 if (!CR_BIT(ctx, 2)) {
                     R(0) = gm_u16(R(22) + 0);
@@ -6616,14 +6616,14 @@ static void window_dtor(GM_CTX) {
                 R(3) = gm_u32(LYT_ALLOCATOR_PTR);
                 R(4) = R(0) + R(30);
                 R(4) = gm_u32(R(4) + 4);
-                BL(0x80186340u, fn_801D5550);
+                BL(0x80186340u, hle_fn_801D5550);
                 NV_R(30, R(30) + 8);
                 NV_R(29, R(29) + 1);
             }
             R(3) = 0x80380000u;
             R(4) = gm_u32(R(27) + 252);
             R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-            BL(0x80186364u, fn_801D5550);
+            BL(0x80186364u, hle_fn_801D5550);
         }
         R(3) = gm_u32(R(27) + 40);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -6639,20 +6639,20 @@ static void window_dtor(GM_CTX) {
                 R(3) = 0x80380000u;
                 R(4) = gm_u32(R(27) + 40);
                 R(3) = gm_u32(LYT_ALLOCATOR_PTR);
-                BL(0x801863A0u, fn_801D5550);
+                BL(0x801863A0u, hle_fn_801D5550);
                 R(0) = 0;
                 gm_set_u32(R(27) + 40, R(0));
             }
         }
         R(3) = R(27) + 244;
-        BL(0x801863B0u, fn_8017E5F0);
+        BL(0x801863B0u, hle_fn_8017E5F0);
         { uint32_t a_ = R(27); R(3) = a_ + 0xE4u; ctx->xer_ca = R(3) < a_; }
         CR0(ctx, R(3));
         if (!CR_BIT(ctx, 2)) {
             R(5) = 4;
             R(4) = FN_8017E490;
             R(6) = 4;
-            BL(0x801863CCu, __destroy_arr_802DCA98);
+            BL(0x801863CCu, hle___destroy_arr);
         }
         R(3) = R(27);
         R(4) = 0;
@@ -6678,7 +6678,7 @@ static void window_find_material(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(6), 0);
     if (!CR_BIT(ctx, 2)) {
         R(3) = R(6) + 4;
-        BL(0x80186444u, fn_8017E530);
+        BL(0x80186444u, hle_fn_8017E530);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(27) + 40);
@@ -6728,7 +6728,7 @@ static void window_find_material(GM_CTX) {
         R(3) = R(0) + R(30);
         R(3) = gm_u32(R(3) + 4);
         R(3) = R(3) + 4;
-        BL(0x80186478u, fn_8017E530);
+        BL(0x80186478u, hle_fn_8017E530);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         if (!CR_BIT(ctx, 2)) {
             R(3) = gm_u32(R(27) + 252);
@@ -7009,7 +7009,7 @@ static void window_draw_content(GM_CTX) {
     NV_R(29, R(5));
     R(4) = R(30);
     R(3) = R(3) + 228;
-    BL(0x80186980u, fn_8017E870);
+    BL(0x80186980u, hle_fn_8017E870);
     R(4) = R(3);
     R(3) = gm_u32(R(27) + 40);
     R(5) = R(30);
@@ -7019,7 +7019,7 @@ static void window_draw_content(GM_CTX) {
     { ctx->lr = 0x8018699Cu; ppc_call_indirect(ctx, base, ctx->ctr); }
     R(4) = gm_u8(R(27) + 245);
     NV_R(31, R(3));
-    BL(0x801869A8u, fn_8017E920);
+    BL(0x801869A8u, hle_fn_8017E920);
     cr_cmp_s(ctx, 0, (int32_t)R(31), 0);
     if (CR_BIT(ctx, 2)) {
         R(7) = 0;
@@ -7059,7 +7059,7 @@ static void window_draw_content(GM_CTX) {
     STFS(R(1) + 8, 2);
     STFS(R(1) + 16, 0);
     STFS(R(1) + 20, 1);
-    BL(0x80186A44u, fn_8017EF70);
+    BL(0x80186A44u, hle_fn_8017EF70);
     R(11) = R(1) + 48;
 }
 
@@ -7077,7 +7077,7 @@ static void window_draw_frame(GM_CTX) {
     R(4) = R(22);
     gm_set_u32(R(1) + 144, R(0));
     R(3) = 0;
-    BL(0x80186AA8u, fn_8017E870);
+    BL(0x80186AA8u, hle_fn_8017E870);
     R(4) = R(3);
     R(3) = gm_u32(R(24) + 4);
     R(5) = R(22);
@@ -7087,7 +7087,7 @@ static void window_draw_frame(GM_CTX) {
     { ctx->lr = 0x80186AC4u; ppc_call_indirect(ctx, base, ctx->ctr); }
     NV_R(23, R(3));
     R(4) = 1;
-    BL(0x80186AD0u, fn_8017E920);
+    BL(0x80186AD0u, hle_fn_8017E920);
     R(4) = gm_u32(R(24) + 4);
     R(3) = R(1) + 80;
     R(5) = 0;
@@ -7183,7 +7183,7 @@ static void window_draw_frame(GM_CTX) {
     STFS(R(30) + R(10), 1);
     STFS(R(26) + R(12), 0);
     STFS(R(30) + R(12), 0);
-    BL(0x80186C54u, fn_8017EF70);
+    BL(0x80186C54u, hle_fn_8017EF70);
     R(7) = gm_u8(WINDOW_FLIPS_13);
     R(9) = WINDOW_FLIPS_A;
     R(8) = gm_u8(WINDOW_FLIPS_12);
@@ -7264,7 +7264,7 @@ static void window_draw_frame(GM_CTX) {
     STFS(R(30) + R(12), 0);
     STFS(R(1) + 68, 7);
     STFS(R(26) + R(12), 0);
-    BL(0x80186D98u, fn_8017EF70);
+    BL(0x80186D98u, hle_fn_8017EF70);
     R(7) = gm_u8(WINDOW_FLIPS_31);
     R(4) = WINDOW_FLIPS_28;
     R(0) = (uint32_t)-(int32_t)R(23);
@@ -7346,7 +7346,7 @@ static void window_draw_frame(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(28) + R(12), 0);
     STFS(R(27) + R(12), 0);
-    BL(0x80186EE0u, fn_8017EF70);
+    BL(0x80186EE0u, hle_fn_8017EF70);
     R(6) = gm_u8(WINDOW_FLIPS_1D);
     R(8) = WINDOW_FLIPS_14;
     LFS(9, R(20) + 0);
@@ -7425,7 +7425,7 @@ static void window_draw_frame(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(27) + R(11), 0);
     STFS(R(28) + R(11), 0);
-    BL(0x8018701Cu, fn_8017EF70);
+    BL(0x8018701Cu, hle_fn_8017EF70);
     R(11) = R(1) + 208;
 }
 
@@ -7452,7 +7452,7 @@ static void window_draw_frame4(GM_CTX) {
     gm_set_u32(R(1) + 124, R(0));
     STFS(R(1) + 96, 0);
     STFS(R(1) + 100, 0);
-    BL(0x801870A4u, fn_8017E870);
+    BL(0x801870A4u, hle_fn_8017E870);
     NV_R(23, R(3));
     R(3) = gm_u32(R(19) + 4);
     R(4) = R(23);
@@ -7544,7 +7544,7 @@ static void window_draw_frame4(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(26) + R(9), 0);
     STFS(R(30) + R(9), 0);
-    BL(0x80187218u, fn_8017E920);
+    BL(0x80187218u, hle_fn_8017E920);
     R(0) = (uint32_t)-(int32_t)R(22);
     NV_R(31, R(1) + 112);
     R(0) = R(0) |R(22);
@@ -7555,7 +7555,7 @@ static void window_draw_frame4(GM_CTX) {
     R(4) = R(1) + 96;
     R(7) = R(31) &R(0);
     R(5) = 1;
-    BL(0x80187244u, fn_8017EF70);
+    BL(0x80187244u, hle_fn_8017EF70);
     R(3) = gm_u32(R(19) + 12);
     R(4) = R(23);
     R(5) = R(21);
@@ -7645,7 +7645,7 @@ static void window_draw_frame4(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(30) + R(6), 0);
     STFS(R(26) + R(6), 0);
-    BL(0x801873ACu, fn_8017E920);
+    BL(0x801873ACu, hle_fn_8017E920);
     R(0) = (uint32_t)-(int32_t)R(22);
     R(6) = R(27);
     R(0) = R(0) |R(22);
@@ -7655,7 +7655,7 @@ static void window_draw_frame4(GM_CTX) {
     R(4) = R(1) + 96;
     R(5) = 1;
     R(7) = R(31) &R(0);
-    BL(0x801873D4u, fn_8017EF70);
+    BL(0x801873D4u, hle_fn_8017EF70);
     R(3) = gm_u32(R(19) + 28);
     R(4) = R(23);
     R(5) = R(21);
@@ -7746,7 +7746,7 @@ static void window_draw_frame4(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(28) + R(6), 0);
     STFS(R(27) + R(6), 0);
-    BL(0x80187540u, fn_8017E920);
+    BL(0x80187540u, hle_fn_8017E920);
     R(0) = (uint32_t)-(int32_t)R(22);
     R(6) = R(27);
     R(0) = R(0) |R(22);
@@ -7756,7 +7756,7 @@ static void window_draw_frame4(GM_CTX) {
     R(4) = R(1) + 96;
     R(5) = 1;
     R(7) = R(31) &R(0);
-    BL(0x80187568u, fn_8017EF70);
+    BL(0x80187568u, hle_fn_8017EF70);
     R(3) = gm_u32(R(19) + 20);
     R(4) = R(23);
     R(5) = R(21);
@@ -7844,7 +7844,7 @@ static void window_draw_frame4(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(27) + R(9), 0);
     STFS(R(28) + R(9), 0);
-    BL(0x801876C8u, fn_8017E920);
+    BL(0x801876C8u, hle_fn_8017E920);
     R(0) = (uint32_t)-(int32_t)R(22);
     R(6) = R(27);
     R(0) = R(0) |R(22);
@@ -7854,7 +7854,7 @@ static void window_draw_frame4(GM_CTX) {
     R(4) = R(1) + 96;
     R(5) = 1;
     R(7) = R(31) &R(0);
-    BL(0x801876F0u, fn_8017EF70);
+    BL(0x801876F0u, hle_fn_8017EF70);
     R(11) = R(1) + 240;
 }
 
@@ -7881,7 +7881,7 @@ static void window_draw_frame8(GM_CTX) {
     gm_set_u32(R(1) + 276, R(0));
     STFS(R(1) + 256, 0);
     STFS(R(1) + 260, 0);
-    BL(0x80187774u, fn_8017E870);
+    BL(0x80187774u, hle_fn_8017E870);
     NV_R(18, R(3));
     R(3) = gm_u32(R(29) + 4);
     R(4) = R(18);
@@ -7969,7 +7969,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(21) + R(9), 0);
     STFS(R(25) + R(9), 0);
-    BL(0x801878D8u, fn_8017E920);
+    BL(0x801878D8u, hle_fn_8017E920);
     R(0) = (uint32_t)-(int32_t)R(17);
     NV_R(26, R(1) + 264);
     R(0) = R(0) |R(17);
@@ -7980,7 +7980,7 @@ static void window_draw_frame8(GM_CTX) {
     R(4) = R(1) + 256;
     R(7) = R(26) &R(0);
     R(5) = 1;
-    BL(0x80187904u, fn_8017EF70);
+    BL(0x80187904u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 52);
     R(4) = R(18);
     R(5) = R(31);
@@ -8065,7 +8065,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(21) + R(7), 0);
     STFS(R(25) + R(7), 0);
-    BL(0x80187A58u, fn_8017E920);
+    BL(0x80187A58u, hle_fn_8017E920);
     LFS(1, R(28) + 0);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(0, R(30) + 0);
@@ -8081,7 +8081,7 @@ static void window_draw_frame8(GM_CTX) {
     R(3) = R(1) + 216;
     R(4) = R(1) + 256;
     R(5) = 1;
-    BL(0x80187A98u, fn_8017EF70);
+    BL(0x80187A98u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 12);
     R(4) = R(18);
     R(5) = R(31);
@@ -8162,7 +8162,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(25) + R(6), 0);
     STFS(R(21) + R(6), 0);
-    BL(0x80187BDCu, fn_8017E920);
+    BL(0x80187BDCu, hle_fn_8017E920);
     LFS(1, R(28) + 0);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(0, R(27) + 76);
@@ -8180,7 +8180,7 @@ static void window_draw_frame8(GM_CTX) {
     R(4) = R(1) + 256;
     R(5) = 1;
     STFS(R(1) + 192, 0);
-    BL(0x80187C24u, fn_8017EF70);
+    BL(0x80187C24u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 44);
     R(4) = R(18);
     R(5) = R(31);
@@ -8265,7 +8265,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(25) + R(6), 0);
     STFS(R(21) + R(6), 0);
-    BL(0x80187D78u, fn_8017E920);
+    BL(0x80187D78u, hle_fn_8017E920);
     LFS(1, R(28) + 0);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(0, R(27) + 76);
@@ -8285,7 +8285,7 @@ static void window_draw_frame8(GM_CTX) {
     STFS(R(1) + 168, 0);
     R(4) = R(1) + 256;
     R(5) = 1;
-    BL(0x80187DC8u, fn_8017EF70);
+    BL(0x80187DC8u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 28);
     R(4) = R(18);
     R(5) = R(31);
@@ -8366,7 +8366,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(23) + R(6), 0);
     STFS(R(22) + R(6), 0);
-    BL(0x80187F0Cu, fn_8017E920);
+    BL(0x80187F0Cu, hle_fn_8017E920);
     LFS(3, R(28) + 4);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(2, R(27) + 80);
@@ -8388,7 +8388,7 @@ static void window_draw_frame8(GM_CTX) {
     R(4) = R(1) + 256;
     R(5) = 1;
     STFS(R(1) + 144, 0);
-    BL(0x80187F64u, fn_8017EF70);
+    BL(0x80187F64u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 60);
     R(4) = R(18);
     R(5) = R(31);
@@ -8473,7 +8473,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(23) + R(6), 0);
     STFS(R(22) + R(6), 0);
-    BL(0x801880B8u, fn_8017E920);
+    BL(0x801880B8u, hle_fn_8017E920);
     LFS(1, R(28) + 4);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(0, R(27) + 80);
@@ -8493,7 +8493,7 @@ static void window_draw_frame8(GM_CTX) {
     STFS(R(1) + 124, 2);
     R(5) = 1;
     STFS(R(1) + 120, 0);
-    BL(0x80188108u, fn_8017EF70);
+    BL(0x80188108u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 20);
     R(4) = R(18);
     R(5) = R(31);
@@ -8574,7 +8574,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(22) + R(10), 0);
     STFS(R(23) + R(10), 0);
-    BL(0x8018824Cu, fn_8017E920);
+    BL(0x8018824Cu, hle_fn_8017E920);
     LFS(1, R(28) + 4);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(0, R(27) + 80);
@@ -8592,7 +8592,7 @@ static void window_draw_frame8(GM_CTX) {
     R(4) = R(1) + 256;
     R(5) = 1;
     STFS(R(1) + 100, 0);
-    BL(0x80188294u, fn_8017EF70);
+    BL(0x80188294u, hle_fn_8017EF70);
     R(3) = gm_u32(R(29) + 36);
     R(4) = R(18);
     R(5) = R(31);
@@ -8677,7 +8677,7 @@ static void window_draw_frame8(GM_CTX) {
     FS(0, F(1) + F(0));
     STFS(R(22) + R(9), 0);
     STFS(R(23) + R(9), 0);
-    BL(0x801883E8u, fn_8017E920);
+    BL(0x801883E8u, hle_fn_8017E920);
     LFS(1, R(28) + 4);
     R(0) = (uint32_t)-(int32_t)R(17);
     LFS(0, R(30) + 8);
@@ -8693,7 +8693,7 @@ static void window_draw_frame8(GM_CTX) {
     R(3) = R(1) + 72;
     R(4) = R(1) + 256;
     R(5) = 1;
-    BL(0x80188428u, fn_8017EF70);
+    BL(0x80188428u, hle_fn_8017EF70);
     R(11) = R(1) + 400;
 }
 
@@ -9415,19 +9415,19 @@ static void char_writer_setup_gx(GM_CTX) {
                 FMR(2, 1);
                 FMR(3, 1);
                 FMR(4, 1);
-                BL(0x801895C8u, GXSetFog_801C8920);
+                BL(0x801895C8u, hle_GXSetFog);
                 R(3) = 0;
                 R(4) = 0;
                 R(5) = 1;
                 R(6) = 2;
                 R(7) = 3;
-                BL(0x801895E0u, GXSetTevSwapModeTable_801C8640);
+                BL(0x801895E0u, hle_GXSetTevSwapModeTable);
                 R(3) = 0;
                 R(4) = 17;
                 R(5) = 0;
-                BL(0x801895F0u, fn_801C8700);
+                BL(0x801895F0u, hle_fn_801C8700);
                 R(3) = 1;
-                BL(0x801895F8u, GXSetNumChans_801C6AC0);
+                BL(0x801895F8u, hle_GXSetNumChans);
                 R(3) = 4;
                 R(4) = 0;
                 R(5) = 0;
@@ -9435,7 +9435,7 @@ static void char_writer_setup_gx(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 2;
-                BL(0x80189618u, GXSetChanCtrl_801C6AF0);
+                BL(0x80189618u, hle_GXSetChanCtrl);
                 R(3) = 5;
                 R(4) = 0;
                 R(5) = 0;
@@ -9443,67 +9443,67 @@ static void char_writer_setup_gx(GM_CTX) {
                 R(7) = 0;
                 R(8) = 0;
                 R(9) = 2;
-                BL(0x80189638u, GXSetChanCtrl_801C6AF0);
+                BL(0x80189638u, hle_GXSetChanCtrl);
                 R(3) = 1;
-                BL(0x80189640u, GXSetNumTexGens_801C4A20);
+                BL(0x80189640u, hle_GXSetNumTexGens);
                 R(3) = 0;
                 R(4) = 1;
                 R(5) = 4;
                 R(6) = 60;
                 R(7) = 0;
                 R(8) = 125;
-                BL(0x8018965Cu, GXSetTexCoordGen2_801C47D0);
+                BL(0x8018965Cu, hle_GXSetTexCoordGen2);
                 R(3) = 0;
-                BL(0x80189664u, GXSetNumIndStages_801C8110);
+                BL(0x80189664u, hle_GXSetNumIndStages);
                 R(3) = 1;
                 R(4) = 4;
                 R(5) = 5;
                 R(6) = 15;
-                BL(0x80189678u, GXSetBlendMode_801C8DC0);
+                BL(0x80189678u, hle_GXSetBlendMode);
                 R(3) = 1;
-                BL(0x80189680u, GXSetNumTevStages_801C88F0);
+                BL(0x80189680u, hle_GXSetNumTevStages);
                 R(3) = 0;
-                BL(0x80189688u, GXSetTevDirect_801C8130);
+                BL(0x80189688u, hle_GXSetTevDirect);
                 R(3) = 0;
                 R(4) = 0;
                 R(5) = 0;
-                BL(0x80189698u, GXSetTevSwapMode_801C8600);
+                BL(0x80189698u, hle_GXSetTevSwapMode);
                 R(3) = 0;
                 R(4) = 0;
                 R(5) = 0;
                 R(6) = 4;
-                BL(0x801896ACu, GXSetTevOrder_801C8790);
+                BL(0x801896ACu, hle_GXSetTevOrder);
                 R(3) = 0;
                 R(4) = 0;
-                BL(0x801896B8u, GXSetTevOp_801C8250);
+                BL(0x801896B8u, hle_GXSetTevOp);
                 R(3) = 0;
                 R(4) = 9;
                 R(5) = 1;
                 R(6) = 4;
                 R(7) = 0;
-                BL(0x801896D0u, GXSetVtxAttrFmt_801C40B0);
+                BL(0x801896D0u, hle_GXSetVtxAttrFmt);
                 R(3) = 0;
                 R(4) = 11;
                 R(5) = 1;
                 R(6) = 5;
                 R(7) = 0;
-                BL(0x801896E8u, GXSetVtxAttrFmt_801C40B0);
+                BL(0x801896E8u, hle_GXSetVtxAttrFmt);
                 R(3) = 0;
                 R(4) = 13;
                 R(5) = 1;
                 R(6) = 2;
                 R(7) = 15;
-                BL(0x80189700u, GXSetVtxAttrFmt_801C40B0);
-                BL(0x80189704u, GXClearVtxDesc_801C4070);
+                BL(0x80189700u, hle_GXSetVtxAttrFmt);
+                BL(0x80189704u, hle_GXClearVtxDesc);
                 R(3) = 9;
                 R(4) = 1;
-                BL(0x80189710u, GXSetVtxDesc_801C37C0);
+                BL(0x80189710u, hle_GXSetVtxDesc);
                 R(3) = 11;
                 R(4) = 1;
-                BL(0x8018971Cu, GXSetVtxDesc_801C37C0);
+                BL(0x8018971Cu, hle_GXSetVtxDesc);
                 R(3) = 13;
                 R(4) = 1;
-                BL(0x80189728u, GXSetVtxDesc_801C37C0);
+                BL(0x80189728u, hle_GXSetVtxDesc);
             } else {
                 R(12) = gm_u32(R(3) + 0);
                 R(12) = gm_u32(R(12) + 48);
@@ -9529,19 +9529,19 @@ static void char_writer_setup_gx(GM_CTX) {
                     FMR(2, 1);
                     FMR(3, 1);
                     FMR(4, 1);
-                    BL(0x80189280u, GXSetFog_801C8920);
+                    BL(0x80189280u, hle_GXSetFog);
                     R(3) = 0;
                     R(4) = 0;
                     R(5) = 1;
                     R(6) = 2;
                     R(7) = 3;
-                    BL(0x80189298u, GXSetTevSwapModeTable_801C8640);
+                    BL(0x80189298u, hle_GXSetTevSwapModeTable);
                     R(3) = 0;
                     R(4) = 17;
                     R(5) = 0;
-                    BL(0x801892A8u, fn_801C8700);
+                    BL(0x801892A8u, hle_fn_801C8700);
                     R(3) = 1;
-                    BL(0x801892B0u, GXSetNumChans_801C6AC0);
+                    BL(0x801892B0u, hle_GXSetNumChans);
                     R(3) = 4;
                     R(4) = 0;
                     R(5) = 0;
@@ -9549,7 +9549,7 @@ static void char_writer_setup_gx(GM_CTX) {
                     R(7) = 0;
                     R(8) = 0;
                     R(9) = 2;
-                    BL(0x801892D0u, GXSetChanCtrl_801C6AF0);
+                    BL(0x801892D0u, hle_GXSetChanCtrl);
                     R(3) = 5;
                     R(4) = 0;
                     R(5) = 0;
@@ -9557,67 +9557,67 @@ static void char_writer_setup_gx(GM_CTX) {
                     R(7) = 0;
                     R(8) = 0;
                     R(9) = 2;
-                    BL(0x801892F0u, GXSetChanCtrl_801C6AF0);
+                    BL(0x801892F0u, hle_GXSetChanCtrl);
                     R(3) = 1;
-                    BL(0x801892F8u, GXSetNumTexGens_801C4A20);
+                    BL(0x801892F8u, hle_GXSetNumTexGens);
                     R(3) = 0;
                     R(4) = 1;
                     R(5) = 4;
                     R(6) = 60;
                     R(7) = 0;
                     R(8) = 125;
-                    BL(0x80189314u, GXSetTexCoordGen2_801C47D0);
+                    BL(0x80189314u, hle_GXSetTexCoordGen2);
                     R(3) = 0;
-                    BL(0x8018931Cu, GXSetNumIndStages_801C8110);
+                    BL(0x8018931Cu, hle_GXSetNumIndStages);
                     R(3) = 1;
                     R(4) = 4;
                     R(5) = 5;
                     R(6) = 15;
-                    BL(0x80189330u, GXSetBlendMode_801C8DC0);
+                    BL(0x80189330u, hle_GXSetBlendMode);
                     R(3) = 1;
-                    BL(0x80189338u, GXSetNumTevStages_801C88F0);
+                    BL(0x80189338u, hle_GXSetNumTevStages);
                     R(3) = 0;
-                    BL(0x80189340u, GXSetTevDirect_801C8130);
+                    BL(0x80189340u, hle_GXSetTevDirect);
                     R(3) = 0;
                     R(4) = 0;
                     R(5) = 0;
-                    BL(0x80189350u, GXSetTevSwapMode_801C8600);
+                    BL(0x80189350u, hle_GXSetTevSwapMode);
                     R(3) = 0;
                     R(4) = 0;
                     R(5) = 0;
                     R(6) = 4;
-                    BL(0x80189364u, GXSetTevOrder_801C8790);
+                    BL(0x80189364u, hle_GXSetTevOrder);
                     R(3) = 0;
                     R(4) = 0;
-                    BL(0x80189370u, GXSetTevOp_801C8250);
+                    BL(0x80189370u, hle_GXSetTevOp);
                     R(3) = 0;
                     R(4) = 9;
                     R(5) = 1;
                     R(6) = 4;
                     R(7) = 0;
-                    BL(0x80189388u, GXSetVtxAttrFmt_801C40B0);
+                    BL(0x80189388u, hle_GXSetVtxAttrFmt);
                     R(3) = 0;
                     R(4) = 11;
                     R(5) = 1;
                     R(6) = 5;
                     R(7) = 0;
-                    BL(0x801893A0u, GXSetVtxAttrFmt_801C40B0);
+                    BL(0x801893A0u, hle_GXSetVtxAttrFmt);
                     R(3) = 0;
                     R(4) = 13;
                     R(5) = 1;
                     R(6) = 2;
                     R(7) = 15;
-                    BL(0x801893B8u, GXSetVtxAttrFmt_801C40B0);
-                    BL(0x801893BCu, GXClearVtxDesc_801C4070);
+                    BL(0x801893B8u, hle_GXSetVtxAttrFmt);
+                    BL(0x801893BCu, hle_GXClearVtxDesc);
                     R(3) = 9;
                     R(4) = 1;
-                    BL(0x801893C8u, GXSetVtxDesc_801C37C0);
+                    BL(0x801893C8u, hle_GXSetVtxDesc);
                     R(3) = 11;
                     R(4) = 1;
-                    BL(0x801893D4u, GXSetVtxDesc_801C37C0);
+                    BL(0x801893D4u, hle_GXSetVtxDesc);
                     R(3) = 13;
                     R(4) = 1;
-                    BL(0x801893E0u, GXSetVtxDesc_801C37C0);
+                    BL(0x801893E0u, hle_GXSetVtxDesc);
                 } else {
                     cr_cmp_u(ctx, 0, R(3), 0x1u);
                     if (!CR_BIT(ctx, 1)) {
@@ -9638,19 +9638,19 @@ static void char_writer_setup_gx(GM_CTX) {
                         FMR(2, 1);
                         FMR(3, 1);
                         FMR(4, 1);
-                        BL(0x80188EDCu, GXSetFog_801C8920);
+                        BL(0x80188EDCu, hle_GXSetFog);
                         R(3) = 0;
                         R(4) = 0;
                         R(5) = 1;
                         R(6) = 2;
                         R(7) = 3;
-                        BL(0x80188EF4u, GXSetTevSwapModeTable_801C8640);
+                        BL(0x80188EF4u, hle_GXSetTevSwapModeTable);
                         R(3) = 0;
                         R(4) = 17;
                         R(5) = 0;
-                        BL(0x80188F04u, fn_801C8700);
+                        BL(0x80188F04u, hle_fn_801C8700);
                         R(3) = 1;
-                        BL(0x80188F0Cu, GXSetNumChans_801C6AC0);
+                        BL(0x80188F0Cu, hle_GXSetNumChans);
                         R(3) = 4;
                         R(4) = 0;
                         R(5) = 0;
@@ -9658,7 +9658,7 @@ static void char_writer_setup_gx(GM_CTX) {
                         R(7) = 0;
                         R(8) = 0;
                         R(9) = 2;
-                        BL(0x80188F2Cu, GXSetChanCtrl_801C6AF0);
+                        BL(0x80188F2Cu, hle_GXSetChanCtrl);
                         R(3) = 5;
                         R(4) = 0;
                         R(5) = 0;
@@ -9666,90 +9666,90 @@ static void char_writer_setup_gx(GM_CTX) {
                         R(7) = 0;
                         R(8) = 0;
                         R(9) = 2;
-                        BL(0x80188F4Cu, GXSetChanCtrl_801C6AF0);
+                        BL(0x80188F4Cu, hle_GXSetChanCtrl);
                         R(3) = 1;
-                        BL(0x80188F54u, GXSetNumTexGens_801C4A20);
+                        BL(0x80188F54u, hle_GXSetNumTexGens);
                         R(3) = 0;
                         R(4) = 1;
                         R(5) = 4;
                         R(6) = 60;
                         R(7) = 0;
                         R(8) = 125;
-                        BL(0x80188F70u, GXSetTexCoordGen2_801C47D0);
+                        BL(0x80188F70u, hle_GXSetTexCoordGen2);
                         R(3) = 0;
-                        BL(0x80188F78u, GXSetNumIndStages_801C8110);
+                        BL(0x80188F78u, hle_GXSetNumIndStages);
                         R(3) = 1;
                         R(4) = 4;
                         R(5) = 5;
                         R(6) = 15;
-                        BL(0x80188F8Cu, GXSetBlendMode_801C8DC0);
+                        BL(0x80188F8Cu, hle_GXSetBlendMode);
                         R(3) = 1;
-                        BL(0x80188F94u, GXSetNumTevStages_801C88F0);
+                        BL(0x80188F94u, hle_GXSetNumTevStages);
                         R(3) = 0;
-                        BL(0x80188F9Cu, GXSetTevDirect_801C8130);
+                        BL(0x80188F9Cu, hle_GXSetTevDirect);
                         R(3) = 0;
                         R(4) = 0;
                         R(5) = 0;
-                        BL(0x80188FACu, GXSetTevSwapMode_801C8600);
+                        BL(0x80188FACu, hle_GXSetTevSwapMode);
                         R(3) = 0;
                         R(4) = 0;
                         R(5) = 0;
                         R(6) = 4;
-                        BL(0x80188FC0u, GXSetTevOrder_801C8790);
+                        BL(0x80188FC0u, hle_GXSetTevOrder);
                         R(3) = 0;
                         R(4) = 15;
                         R(5) = 15;
                         R(6) = 15;
                         R(7) = 10;
-                        BL(0x80188FD8u, GXSetTevColorIn_801C82F0);
+                        BL(0x80188FD8u, hle_GXSetTevColorIn);
                         R(3) = 0;
                         R(4) = 7;
                         R(5) = 4;
                         R(6) = 5;
                         R(7) = 7;
-                        BL(0x80188FF0u, GXSetTevAlphaIn_801C8330);
+                        BL(0x80188FF0u, hle_GXSetTevAlphaIn);
                         R(3) = 0;
                         R(4) = 0;
                         R(5) = 0;
                         R(6) = 0;
                         R(7) = 1;
                         R(8) = 0;
-                        BL(0x8018900Cu, GXSetTevColorOp_801C8370);
+                        BL(0x8018900Cu, hle_GXSetTevColorOp);
                         R(3) = 0;
                         R(4) = 0;
                         R(5) = 0;
                         R(6) = 0;
                         R(7) = 1;
                         R(8) = 0;
-                        BL(0x80189028u, GXSetTevAlphaOp_801C83D0);
+                        BL(0x80189028u, hle_GXSetTevAlphaOp);
                         R(3) = 0;
                         R(4) = 9;
                         R(5) = 1;
                         R(6) = 4;
                         R(7) = 0;
-                        BL(0x80189040u, GXSetVtxAttrFmt_801C40B0);
+                        BL(0x80189040u, hle_GXSetVtxAttrFmt);
                         R(3) = 0;
                         R(4) = 11;
                         R(5) = 1;
                         R(6) = 5;
                         R(7) = 0;
-                        BL(0x80189058u, GXSetVtxAttrFmt_801C40B0);
+                        BL(0x80189058u, hle_GXSetVtxAttrFmt);
                         R(3) = 0;
                         R(4) = 13;
                         R(5) = 1;
                         R(6) = 2;
                         R(7) = 15;
-                        BL(0x80189070u, GXSetVtxAttrFmt_801C40B0);
-                        BL(0x80189074u, GXClearVtxDesc_801C4070);
+                        BL(0x80189070u, hle_GXSetVtxAttrFmt);
+                        BL(0x80189074u, hle_GXClearVtxDesc);
                         R(3) = 9;
                         R(4) = 1;
-                        BL(0x80189080u, GXSetVtxDesc_801C37C0);
+                        BL(0x80189080u, hle_GXSetVtxDesc);
                         R(3) = 11;
                         R(4) = 1;
-                        BL(0x8018908Cu, GXSetVtxDesc_801C37C0);
+                        BL(0x8018908Cu, hle_GXSetVtxDesc);
                         R(3) = 13;
                         R(4) = 1;
-                        BL(0x80189098u, GXSetVtxDesc_801C37C0);
+                        BL(0x80189098u, hle_GXSetVtxDesc);
                     } else {
                         R(0) = R(3) - 2;
                         cr_cmp_u(ctx, 0, R(0), 0x1u);
@@ -9771,19 +9771,19 @@ static void char_writer_setup_gx(GM_CTX) {
                             FMR(2, 1);
                             FMR(3, 1);
                             FMR(4, 1);
-                            BL(0x801890DCu, GXSetFog_801C8920);
+                            BL(0x801890DCu, hle_GXSetFog);
                             R(3) = 0;
                             R(4) = 0;
                             R(5) = 1;
                             R(6) = 2;
                             R(7) = 3;
-                            BL(0x801890F4u, GXSetTevSwapModeTable_801C8640);
+                            BL(0x801890F4u, hle_GXSetTevSwapModeTable);
                             R(3) = 0;
                             R(4) = 17;
                             R(5) = 0;
-                            BL(0x80189104u, fn_801C8700);
+                            BL(0x80189104u, hle_fn_801C8700);
                             R(3) = 1;
-                            BL(0x8018910Cu, GXSetNumChans_801C6AC0);
+                            BL(0x8018910Cu, hle_GXSetNumChans);
                             R(3) = 4;
                             R(4) = 0;
                             R(5) = 0;
@@ -9791,7 +9791,7 @@ static void char_writer_setup_gx(GM_CTX) {
                             R(7) = 0;
                             R(8) = 0;
                             R(9) = 2;
-                            BL(0x8018912Cu, GXSetChanCtrl_801C6AF0);
+                            BL(0x8018912Cu, hle_GXSetChanCtrl);
                             R(3) = 5;
                             R(4) = 0;
                             R(5) = 0;
@@ -9799,67 +9799,67 @@ static void char_writer_setup_gx(GM_CTX) {
                             R(7) = 0;
                             R(8) = 0;
                             R(9) = 2;
-                            BL(0x8018914Cu, GXSetChanCtrl_801C6AF0);
+                            BL(0x8018914Cu, hle_GXSetChanCtrl);
                             R(3) = 1;
-                            BL(0x80189154u, GXSetNumTexGens_801C4A20);
+                            BL(0x80189154u, hle_GXSetNumTexGens);
                             R(3) = 0;
                             R(4) = 1;
                             R(5) = 4;
                             R(6) = 60;
                             R(7) = 0;
                             R(8) = 125;
-                            BL(0x80189170u, GXSetTexCoordGen2_801C47D0);
+                            BL(0x80189170u, hle_GXSetTexCoordGen2);
                             R(3) = 0;
-                            BL(0x80189178u, GXSetNumIndStages_801C8110);
+                            BL(0x80189178u, hle_GXSetNumIndStages);
                             R(3) = 1;
                             R(4) = 4;
                             R(5) = 5;
                             R(6) = 15;
-                            BL(0x8018918Cu, GXSetBlendMode_801C8DC0);
+                            BL(0x8018918Cu, hle_GXSetBlendMode);
                             R(3) = 1;
-                            BL(0x80189194u, GXSetNumTevStages_801C88F0);
+                            BL(0x80189194u, hle_GXSetNumTevStages);
                             R(3) = 0;
-                            BL(0x8018919Cu, GXSetTevDirect_801C8130);
+                            BL(0x8018919Cu, hle_GXSetTevDirect);
                             R(3) = 0;
                             R(4) = 0;
                             R(5) = 0;
-                            BL(0x801891ACu, GXSetTevSwapMode_801C8600);
+                            BL(0x801891ACu, hle_GXSetTevSwapMode);
                             R(3) = 0;
                             R(4) = 0;
                             R(5) = 0;
                             R(6) = 4;
-                            BL(0x801891C0u, GXSetTevOrder_801C8790);
+                            BL(0x801891C0u, hle_GXSetTevOrder);
                             R(3) = 0;
                             R(4) = 0;
-                            BL(0x801891CCu, GXSetTevOp_801C8250);
+                            BL(0x801891CCu, hle_GXSetTevOp);
                             R(3) = 0;
                             R(4) = 9;
                             R(5) = 1;
                             R(6) = 4;
                             R(7) = 0;
-                            BL(0x801891E4u, GXSetVtxAttrFmt_801C40B0);
+                            BL(0x801891E4u, hle_GXSetVtxAttrFmt);
                             R(3) = 0;
                             R(4) = 11;
                             R(5) = 1;
                             R(6) = 5;
                             R(7) = 0;
-                            BL(0x801891FCu, GXSetVtxAttrFmt_801C40B0);
+                            BL(0x801891FCu, hle_GXSetVtxAttrFmt);
                             R(3) = 0;
                             R(4) = 13;
                             R(5) = 1;
                             R(6) = 2;
                             R(7) = 15;
-                            BL(0x80189214u, GXSetVtxAttrFmt_801C40B0);
-                            BL(0x80189218u, GXClearVtxDesc_801C4070);
+                            BL(0x80189214u, hle_GXSetVtxAttrFmt);
+                            BL(0x80189218u, hle_GXClearVtxDesc);
                             R(3) = 9;
                             R(4) = 1;
-                            BL(0x80189224u, GXSetVtxDesc_801C37C0);
+                            BL(0x80189224u, hle_GXSetVtxDesc);
                             R(3) = 11;
                             R(4) = 1;
-                            BL(0x80189230u, GXSetVtxDesc_801C37C0);
+                            BL(0x80189230u, hle_GXSetVtxDesc);
                             R(3) = 13;
                             R(4) = 1;
-                            BL(0x8018923Cu, GXSetVtxDesc_801C37C0);
+                            BL(0x8018923Cu, hle_GXSetVtxDesc);
                         } else {
                             R(0) = gm_u8(CW_FOG_INIT);
                             R(0) = (uint32_t)(int8_t)R(0);
@@ -9878,19 +9878,19 @@ static void char_writer_setup_gx(GM_CTX) {
                             FMR(2, 1);
                             FMR(3, 1);
                             FMR(4, 1);
-                            BL(0x80189424u, GXSetFog_801C8920);
+                            BL(0x80189424u, hle_GXSetFog);
                             R(3) = 0;
                             R(4) = 0;
                             R(5) = 1;
                             R(6) = 2;
                             R(7) = 3;
-                            BL(0x8018943Cu, GXSetTevSwapModeTable_801C8640);
+                            BL(0x8018943Cu, hle_GXSetTevSwapModeTable);
                             R(3) = 0;
                             R(4) = 17;
                             R(5) = 0;
-                            BL(0x8018944Cu, fn_801C8700);
+                            BL(0x8018944Cu, hle_fn_801C8700);
                             R(3) = 1;
-                            BL(0x80189454u, GXSetNumChans_801C6AC0);
+                            BL(0x80189454u, hle_GXSetNumChans);
                             R(3) = 4;
                             R(4) = 0;
                             R(5) = 0;
@@ -9898,7 +9898,7 @@ static void char_writer_setup_gx(GM_CTX) {
                             R(7) = 0;
                             R(8) = 0;
                             R(9) = 2;
-                            BL(0x80189474u, GXSetChanCtrl_801C6AF0);
+                            BL(0x80189474u, hle_GXSetChanCtrl);
                             R(3) = 5;
                             R(4) = 0;
                             R(5) = 0;
@@ -9906,67 +9906,67 @@ static void char_writer_setup_gx(GM_CTX) {
                             R(7) = 0;
                             R(8) = 0;
                             R(9) = 2;
-                            BL(0x80189494u, GXSetChanCtrl_801C6AF0);
+                            BL(0x80189494u, hle_GXSetChanCtrl);
                             R(3) = 1;
-                            BL(0x8018949Cu, GXSetNumTexGens_801C4A20);
+                            BL(0x8018949Cu, hle_GXSetNumTexGens);
                             R(3) = 0;
                             R(4) = 1;
                             R(5) = 4;
                             R(6) = 60;
                             R(7) = 0;
                             R(8) = 125;
-                            BL(0x801894B8u, GXSetTexCoordGen2_801C47D0);
+                            BL(0x801894B8u, hle_GXSetTexCoordGen2);
                             R(3) = 0;
-                            BL(0x801894C0u, GXSetNumIndStages_801C8110);
+                            BL(0x801894C0u, hle_GXSetNumIndStages);
                             R(3) = 1;
                             R(4) = 4;
                             R(5) = 5;
                             R(6) = 15;
-                            BL(0x801894D4u, GXSetBlendMode_801C8DC0);
+                            BL(0x801894D4u, hle_GXSetBlendMode);
                             R(3) = 1;
-                            BL(0x801894DCu, GXSetNumTevStages_801C88F0);
+                            BL(0x801894DCu, hle_GXSetNumTevStages);
                             R(3) = 0;
-                            BL(0x801894E4u, GXSetTevDirect_801C8130);
+                            BL(0x801894E4u, hle_GXSetTevDirect);
                             R(3) = 0;
                             R(4) = 0;
                             R(5) = 0;
-                            BL(0x801894F4u, GXSetTevSwapMode_801C8600);
+                            BL(0x801894F4u, hle_GXSetTevSwapMode);
                             R(3) = 0;
                             R(4) = 0;
                             R(5) = 0;
                             R(6) = 4;
-                            BL(0x80189508u, GXSetTevOrder_801C8790);
+                            BL(0x80189508u, hle_GXSetTevOrder);
                             R(3) = 0;
                             R(4) = 0;
-                            BL(0x80189514u, GXSetTevOp_801C8250);
+                            BL(0x80189514u, hle_GXSetTevOp);
                             R(3) = 0;
                             R(4) = 9;
                             R(5) = 1;
                             R(6) = 4;
                             R(7) = 0;
-                            BL(0x8018952Cu, GXSetVtxAttrFmt_801C40B0);
+                            BL(0x8018952Cu, hle_GXSetVtxAttrFmt);
                             R(3) = 0;
                             R(4) = 11;
                             R(5) = 1;
                             R(6) = 5;
                             R(7) = 0;
-                            BL(0x80189544u, GXSetVtxAttrFmt_801C40B0);
+                            BL(0x80189544u, hle_GXSetVtxAttrFmt);
                             R(3) = 0;
                             R(4) = 13;
                             R(5) = 1;
                             R(6) = 2;
                             R(7) = 15;
-                            BL(0x8018955Cu, GXSetVtxAttrFmt_801C40B0);
-                            BL(0x80189560u, GXClearVtxDesc_801C4070);
+                            BL(0x8018955Cu, hle_GXSetVtxAttrFmt);
+                            BL(0x80189560u, hle_GXClearVtxDesc);
                             R(3) = 9;
                             R(4) = 1;
-                            BL(0x8018956Cu, GXSetVtxDesc_801C37C0);
+                            BL(0x8018956Cu, hle_GXSetVtxDesc);
                             R(3) = 11;
                             R(4) = 1;
-                            BL(0x80189578u, GXSetVtxDesc_801C37C0);
+                            BL(0x80189578u, hle_GXSetVtxDesc);
                             R(3) = 13;
                             R(4) = 1;
-                            BL(0x80189584u, GXSetVtxDesc_801C37C0);
+                            BL(0x80189584u, hle_GXSetVtxDesc);
                         }
                     }
                 }
@@ -10529,7 +10529,7 @@ static void char_writer_print_glyph(GM_CTX) {
         R(8) = 0;
         R(9) = 0;
         R(10) = 0;
-        BL(0x80189FD0u, GXInitTexObj_801C6D90);
+        BL(0x80189FD0u, hle_GXInitTexObj);
         R(3) = 0x802F0000u;
         R(4) = gm_u32(R(27) + 56);
         LFS(1, F_0_5F00);
@@ -10540,10 +10540,10 @@ static void char_writer_print_glyph(GM_CTX) {
         R(7) = 0;
         FMR(3, 1);
         R(8) = 0;
-        BL(0x80189FFCu, GXInitTexObjLOD_801C6FF0);
+        BL(0x80189FFCu, hle_GXInitTexObjLOD);
         R(3) = R(1) + 24;
         R(4) = 0;
-        BL(0x8018A008u, GXLoadTexObj_801C74C0);
+        BL(0x8018A008u, hle_GXLoadTexObj);
         R(6) = 0x80380000u;
         R(7) = gm_u32(R(1) + 8);
         R(4) = CW_LOADED_TEXTURE;
@@ -10558,7 +10558,7 @@ static void char_writer_print_glyph(GM_CTX) {
     R(3) = 128;
     R(4) = 0;
     R(5) = 4;
-    BL(0x8018A040u, GXBegin_801C5570);
+    BL(0x8018A040u, hle_GXBegin);
     R(3) = 0xCC010000u;
     STFS(R(3) - 32768, 27);
     STFS(R(3) - 32768, 28);
@@ -10618,19 +10618,19 @@ static void char_writer_setup_gx_mapping(GM_CTX) {
     gm_set_u32(R(1) + 8, R(0));
     FMR(3, 1);
     FMR(4, 1);
-    BL(0x8018A16Cu, GXSetFog_801C8920);
+    BL(0x8018A16Cu, hle_GXSetFog);
     R(3) = 0;
     R(4) = 0;
     R(5) = 1;
     R(6) = 2;
     R(7) = 3;
-    BL(0x8018A184u, GXSetTevSwapModeTable_801C8640);
+    BL(0x8018A184u, hle_GXSetTevSwapModeTable);
     R(3) = 0;
     R(4) = 17;
     R(5) = 0;
-    BL(0x8018A194u, fn_801C8700);
+    BL(0x8018A194u, hle_fn_801C8700);
     R(3) = 1;
-    BL(0x8018A19Cu, GXSetNumChans_801C6AC0);
+    BL(0x8018A19Cu, hle_GXSetNumChans);
     R(3) = 4;
     R(4) = 0;
     R(5) = 0;
@@ -10638,7 +10638,7 @@ static void char_writer_setup_gx_mapping(GM_CTX) {
     R(7) = 0;
     R(8) = 0;
     R(9) = 2;
-    BL(0x8018A1BCu, GXSetChanCtrl_801C6AF0);
+    BL(0x8018A1BCu, hle_GXSetChanCtrl);
     R(3) = 5;
     R(4) = 0;
     R(5) = 0;
@@ -10646,137 +10646,137 @@ static void char_writer_setup_gx_mapping(GM_CTX) {
     R(7) = 0;
     R(8) = 0;
     R(9) = 2;
-    BL(0x8018A1DCu, GXSetChanCtrl_801C6AF0);
+    BL(0x8018A1DCu, hle_GXSetChanCtrl);
     R(3) = 1;
-    BL(0x8018A1E4u, GXSetNumTexGens_801C4A20);
+    BL(0x8018A1E4u, hle_GXSetNumTexGens);
     R(3) = 0;
     R(4) = 1;
     R(5) = 4;
     R(6) = 60;
     R(7) = 0;
     R(8) = 125;
-    BL(0x8018A200u, GXSetTexCoordGen2_801C47D0);
+    BL(0x8018A200u, hle_GXSetTexCoordGen2);
     R(3) = 0;
-    BL(0x8018A208u, GXSetNumIndStages_801C8110);
+    BL(0x8018A208u, hle_GXSetNumIndStages);
     R(3) = 1;
     R(4) = 4;
     R(5) = 5;
     R(6) = 15;
-    BL(0x8018A21Cu, GXSetBlendMode_801C8DC0);
+    BL(0x8018A21Cu, hle_GXSetBlendMode);
     R(3) = 2;
-    BL(0x8018A224u, GXSetNumTevStages_801C88F0);
+    BL(0x8018A224u, hle_GXSetNumTevStages);
     R(3) = 0;
-    BL(0x8018A22Cu, GXSetTevDirect_801C8130);
+    BL(0x8018A22Cu, hle_GXSetTevDirect);
     R(3) = 1;
-    BL(0x8018A234u, GXSetTevDirect_801C8130);
+    BL(0x8018A234u, hle_GXSetTevDirect);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
-    BL(0x8018A244u, GXSetTevSwapMode_801C8600);
+    BL(0x8018A244u, hle_GXSetTevSwapMode);
     R(3) = 1;
     R(4) = 0;
     R(5) = 0;
-    BL(0x8018A254u, GXSetTevSwapMode_801C8600);
+    BL(0x8018A254u, hle_GXSetTevSwapMode);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
     R(6) = 255;
-    BL(0x8018A268u, GXSetTevOrder_801C8790);
+    BL(0x8018A268u, hle_GXSetTevOrder);
     R(0) = gm_u32(R(30) + 0);
     R(4) = R(1) + 16;
     gm_set_u32(R(1) + 16, R(0));
     R(3) = 1;
-    BL(0x8018A27Cu, GXSetTevColor_801C8430);
+    BL(0x8018A27Cu, hle_GXSetTevColor);
     R(0) = gm_u32(R(31) + 0);
     R(4) = R(1) + 12;
     gm_set_u32(R(1) + 12, R(0));
     R(3) = 2;
-    BL(0x8018A290u, GXSetTevColor_801C8430);
+    BL(0x8018A290u, hle_GXSetTevColor);
     R(3) = 0;
     R(4) = 2;
     R(5) = 4;
     R(6) = 8;
     R(7) = 15;
-    BL(0x8018A2A8u, GXSetTevColorIn_801C82F0);
+    BL(0x8018A2A8u, hle_GXSetTevColorIn);
     R(3) = 0;
     R(4) = 1;
     R(5) = 2;
     R(6) = 4;
     R(7) = 7;
-    BL(0x8018A2C0u, GXSetTevAlphaIn_801C8330);
+    BL(0x8018A2C0u, hle_GXSetTevAlphaIn);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x8018A2DCu, GXSetTevColorOp_801C8370);
+    BL(0x8018A2DCu, hle_GXSetTevColorOp);
     R(3) = 0;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x8018A2F8u, GXSetTevAlphaOp_801C83D0);
+    BL(0x8018A2F8u, hle_GXSetTevAlphaOp);
     R(3) = 1;
     R(4) = 255;
     R(5) = 255;
     R(6) = 4;
-    BL(0x8018A30Cu, GXSetTevOrder_801C8790);
+    BL(0x8018A30Cu, hle_GXSetTevOrder);
     R(3) = 1;
     R(4) = 15;
     R(5) = 0;
     R(6) = 10;
     R(7) = 15;
-    BL(0x8018A324u, GXSetTevColorIn_801C82F0);
+    BL(0x8018A324u, hle_GXSetTevColorIn);
     R(3) = 1;
     R(4) = 7;
     R(5) = 0;
     R(6) = 5;
     R(7) = 7;
-    BL(0x8018A33Cu, GXSetTevAlphaIn_801C8330);
+    BL(0x8018A33Cu, hle_GXSetTevAlphaIn);
     R(3) = 1;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x8018A358u, GXSetTevColorOp_801C8370);
+    BL(0x8018A358u, hle_GXSetTevColorOp);
     R(3) = 1;
     R(4) = 0;
     R(5) = 0;
     R(6) = 0;
     R(7) = 1;
     R(8) = 0;
-    BL(0x8018A374u, GXSetTevAlphaOp_801C83D0);
+    BL(0x8018A374u, hle_GXSetTevAlphaOp);
     R(3) = 0;
     R(4) = 9;
     R(5) = 1;
     R(6) = 4;
     R(7) = 0;
-    BL(0x8018A38Cu, GXSetVtxAttrFmt_801C40B0);
+    BL(0x8018A38Cu, hle_GXSetVtxAttrFmt);
     R(3) = 0;
     R(4) = 11;
     R(5) = 1;
     R(6) = 5;
     R(7) = 0;
-    BL(0x8018A3A4u, GXSetVtxAttrFmt_801C40B0);
+    BL(0x8018A3A4u, hle_GXSetVtxAttrFmt);
     R(3) = 0;
     R(4) = 13;
     R(5) = 1;
     R(6) = 2;
     R(7) = 15;
-    BL(0x8018A3BCu, GXSetVtxAttrFmt_801C40B0);
-    BL(0x8018A3C0u, GXClearVtxDesc_801C4070);
+    BL(0x8018A3BCu, hle_GXSetVtxAttrFmt);
+    BL(0x8018A3C0u, hle_GXClearVtxDesc);
     R(3) = 9;
     R(4) = 1;
-    BL(0x8018A3CCu, GXSetVtxDesc_801C37C0);
+    BL(0x8018A3CCu, hle_GXSetVtxDesc);
     R(3) = 11;
     R(4) = 1;
-    BL(0x8018A3D8u, GXSetVtxDesc_801C37C0);
+    BL(0x8018A3D8u, hle_GXSetVtxDesc);
     R(3) = 13;
     R(4) = 1;
-    BL(0x8018A3E4u, GXSetVtxDesc_801C37C0);
+    BL(0x8018A3E4u, hle_GXSetVtxDesc);
 }
 
 
@@ -10829,7 +10829,7 @@ static void font_init_reader(GM_CTX) {
 }
 
 /* 0x8018A4B0 fn_8018A4B0 (by use) - ut::detail::LinkListImpl's destructor: takes every node out
-   called by: fn_80175440, fn_8017F560, fn_8017F610, fn_8017F980, material_dtor, pane_dtor */
+   called by: hle_fn_80175440, hle_fn_8017F560, hle_fn_8017F610, hle_fn_8017F980, material_dtor, pane_dtor */
 static void link_list_dtor(GM_CTX) {
     I2_FN(0x8018A4B0u);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
@@ -10863,7 +10863,7 @@ static void link_list_dtor(GM_CTX) {
 }
 
 /* 0x8018A540 fn_8018A540 (by use) - LinkListImpl::Erase(iterator)
-   called by: fn_8017F560, fn_8017F610, fn_8017F980, material_unbind_animation, pane_dtor, pane_unbind_animation_self */
+   called by: hle_fn_8017F560, hle_fn_8017F610, hle_fn_8017F980, material_unbind_animation, pane_dtor, pane_unbind_animation_self */
 static void link_list_erase(GM_CTX) {
     R(6) = gm_u32(R(4) + 0);
     R(0) = 0;
@@ -10889,7 +10889,7 @@ static void link_list_erase(GM_CTX) {
 }
 
 /* 0x8018A590 fn_8018A590 (by use) - LinkListImpl::Insert(iterator, node)
-   called by: fn_8017F450, fn_8017F6E0, fn_8017FDC0, material_add_animation_link, pane_append_child, pane_add_animation_link */
+   called by: hle_fn_8017F450, hle_fn_8017F6E0, hle_fn_8017FDC0, material_add_animation_link, pane_append_child, pane_add_animation_link */
 static void link_list_insert(GM_CTX) {
     R(4) = gm_u32(R(4) + 0);
     R(6) = gm_u32(R(4) + 4);
@@ -10914,7 +10914,7 @@ static void mem_init_list(GM_CTX) {
 }
 
 /* 0x8018A5E0 MEMAppendListObject - ut::List_Append
-   called by: fn_80171C60, fn_801723C0 */
+   called by: hle_fn_80171C60, fn_801723C0 */
 static void mem_append_list_object(GM_CTX) {
     R(0) = gm_u32(R(3) + 0);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -10947,7 +10947,7 @@ static void mem_append_list_object(GM_CTX) {
 }
 
 /* 0x8018A650 fn_8018A650 (by use) - ut::List_Remove
-   called by: fn_80171B00, fn_80171D40, fn_80172190, fn_801726A0 */
+   called by: hle_fn_80171B00, hle_fn_80171D40, hle_fn_80172190, fn_801726A0 */
 static void mem_remove_list_object(GM_CTX) {
     R(0) = gm_u16(R(3) + 10);
     R(6) = R(4) + R(0);
@@ -10980,7 +10980,7 @@ static void mem_remove_list_object(GM_CTX) {
 }
 
 /* 0x8018A6C0 MEMGetNextListObject - ut::List_GetNext(list, object, or 0 for the first)
-   called by: fn_80171B00, fn_80171D40, fn_80172190, fn_801726A0 */
+   called by: hle_fn_80171B00, hle_fn_80171D40, hle_fn_80172190, fn_801726A0 */
 static void mem_get_next_list_object(GM_CTX) {
     cr_cmp_s(ctx, 0, (int32_t)R(4), 0);
     if (!CR_BIT(ctx, 2)) {
@@ -10993,7 +10993,7 @@ static void mem_get_next_list_object(GM_CTX) {
 }
 
 /* 0x8018A6E0 fn_8018A6E0 (by use) - ut::List_GetNth
-   called by: fn_80171BC0, fn_80171DE0, fn_80171E10, fn_80172000, fn_80172080, fn_80172100, fn_801727C0, fn_80172840 */
+   called by: hle_fn_80171BC0, hle_fn_80171DE0, hle_fn_80171E10, hle_fn_80172000, hle_fn_80172080, hle_fn_80172100, hle_fn_801727C0, fn_80172840 */
 static void mem_get_nth_list_object(GM_CTX) {
     R(6) = 0;
     R(5) = 0;
@@ -12367,7 +12367,7 @@ static void text_writer_print(GM_CTX) {
     NV_R(31, R(3));
     NV_R(30, R(4));
     R(3) = R(30);
-    BL(0x8018FBD4u, wcslen_802E441C);
+    BL(0x8018FBD4u, hle_wcslen);
     R(0) = gm_u32(R(31) + 0);
     R(5) = R(3);
     gm_set_u32(R(1) + 8, R(0));
@@ -12530,7 +12530,7 @@ static void text_writer_calc_line_rect(GM_CTX) {
     R(3) = R(1) + 40;
     R(12) = R(1) + 44;
     gm_set_u32(R(1) + 40, R(29));
-    BL(0x8019009Cu, __ptmf_scall_802DCBFC);
+    BL(0x8019009Cu, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(5) = 0x802F0000u;
     R(4) = 0x802F0000u;
@@ -12657,7 +12657,7 @@ static void text_writer_calc_line_rect(GM_CTX) {
         }
         R(3) = R(1) + 40;
         R(12) = R(1) + 44;
-        BL(0x80190284u, __ptmf_scall_802DCBFC);
+        BL(0x80190284u, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         NV_R(25, R(3));
     }
@@ -12778,7 +12778,7 @@ static void text_writer_print_impl(GM_CTX) {
     gm_set_u32(R(1) + 72, R(4));
     gm_set_u32(R(1) + 76, R(0));
     gm_set_u32(R(1) + 64, R(29));
-    BL(0x80190530u, __ptmf_scall_802DCBFC);
+    BL(0x80190530u, hle___ptmf_scall);
     R(0) = R(0) | 0x0u;
     R(4) = 0x802F0000u;
     R(5) = 0x802F0000u;
@@ -13050,7 +13050,7 @@ static void text_writer_print_impl(GM_CTX) {
         }
         R(3) = R(1) + 64;
         R(12) = R(1) + 68;
-        BL(0x8019093Cu, __ptmf_scall_802DCBFC);
+        BL(0x8019093Cu, hle___ptmf_scall);
         R(0) = R(0) | 0x0u;
         NV_R(26, R(3));
     }
@@ -13476,7 +13476,7 @@ static void mix_set_pan(GM_CTX) {
 static void mix_init(GM_CTX) {
     I2_FN(0x80191050u);
     NV_R(27, SYN_VOICE_TO_AX);
-    BL(0x80191070u, fn_801A00B0);
+    BL(0x80191070u, hle_fn_801A00B0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u32(MIX_CHANNELS_644);
@@ -14113,7 +14113,7 @@ static void mix_init_channel(GM_CTX) {
             }
         }
     }
-    BL(0x801919E8u, OSDisableInterrupts_801B1140);
+    BL(0x801919E8u, hle_OSDisableInterrupts);
     R(4) = gm_u16(R(30) + 48);
     R(0) = 0;
     NV_R(31, R(3));
@@ -14199,7 +14199,7 @@ static void mix_init_channel(GM_CTX) {
     gm_set_u32(R(28) + 52, R(29));
     R(5) = 32;
     gm_set_u32(R(28) + 28, R(0));
-    BL(0x80191B70u, memset_800046B4);
+    BL(0x80191B70u, hle_memset);
     R(0) = gm_u32(R(28) + 28);
     R(3) = R(31);
     gm_set_u16(R(28) + 256, R(30));
@@ -15119,7 +15119,7 @@ static void syn_voice_map_remove_ax(GM_CTX) {
 static void syn_unlink(GM_CTX) {
     I2_FN(0x80192900u);
     NV_R(31, R(3));
-    BL(0x80192918u, OSDisableInterrupts_801B1140);
+    BL(0x80192918u, hle_OSDisableInterrupts);
     R(4) = 0x80380000u;
     R(5) = 0;
     R(6) = gm_u32(SYN_LIST);
@@ -15156,7 +15156,7 @@ static void syn_unlink(GM_CTX) {
 static void syn_init(GM_CTX) {
     I2_FN(0x80192990u);
     NV_R(31, SYN_LIST);
-    BL(0x801929ACu, fn_801A00B0);
+    BL(0x801929ACu, hle_fn_801A00B0);
     cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
     if (!CR_BIT(ctx, 2)) {
         R(0) = gm_u32(SYN_READY);
@@ -15319,7 +15319,7 @@ static void syn_init_synth(GM_CTX) {
         if (!CR_BIT(ctx, 0)) break;
         GM_LOOP();
     }
-    BL(0x80192C24u, OSDisableInterrupts_801B1140);
+    BL(0x80192C24u, hle_OSDisableInterrupts);
     R(4) = 0x80380000u;
     R(0) = gm_u32(SYN_LIST);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -15339,7 +15339,7 @@ static void syn_init_synth(GM_CTX) {
 static void syn_quit_synth(GM_CTX) {
     I2_FN(0x80192C70u);
     NV_R(25, R(3));
-    BL(0x80192C8Cu, OSDisableInterrupts_801B1140);
+    BL(0x80192C8Cu, hle_OSDisableInterrupts);
     R(0) = gm_u32(R(25) + 1028);
     NV_R(27, R(3));
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -15360,7 +15360,7 @@ static void syn_quit_synth(GM_CTX) {
                 R(3) = gm_u32(R(3) + 24);
                 BL(0x80192CD4u, hle_fn_801928D0);
                 R(3) = gm_u32(R(26) + 4);
-                BL(0x80192CDCu, fn_801A0300);
+                BL(0x80192CDCu, hle_fn_801A0300);
                 gm_set_u32(R(26) + 8, R(31));
             }
             NV_R(28, R(28) + 1);
@@ -15507,7 +15507,7 @@ static void syn_note_on(GM_CTX) {
         R(5) = R(23);
         R(4) = FN_80193E40;
         R(3) = 31;
-        BL(0x80192EC8u, fn_801A0380);
+        BL(0x80192EC8u, hle_fn_801A0380);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(29, R(3));
         if (!CR_BIT(ctx, 2)) {
@@ -15517,7 +15517,7 @@ static void syn_note_on(GM_CTX) {
             NV_R(28, R(3));
             if (CR_BIT(ctx, 0)) {
                 R(3) = R(29);
-                BL(0x80193048u, fn_801A0300);
+                BL(0x80193048u, hle_fn_801A0300);
             } else {
                 R(5) = 0x80380000u;
                 R(0) = rotl32(R(24), 2) & 0x3FCu;
@@ -15567,7 +15567,7 @@ static void syn_note_on(GM_CTX) {
                     R(3) = R(28);
                     BL(0x80193034u, hle_fn_801928A0);
                     R(3) = R(29);
-                    BL(0x8019303Cu, fn_801A0300);
+                    BL(0x8019303Cu, hle_fn_801A0300);
                 } else {
                     gm_set_u32(R(30) + R(31), R(27));
                     R(3) = R(27);
@@ -15746,7 +15746,7 @@ static void syn_setup_envelope(GM_CTX) {
                 FS(2, F(3) * F(2));
                 FS(2, F(4) + F(2));
                 FS(2, F(2) / F(0));
-                BL(0x80193340u, fn_802E861C);
+                BL(0x80193340u, hle_fn_802E861C);
                 F(1) = frsp(F(1));
                 LFS(0, SYN_ENV_CONSTS_C);
                 FS(0, F(0) * F(1));
@@ -15762,7 +15762,7 @@ static void syn_setup_envelope(GM_CTX) {
                 FS(2, F(1) - F(2));
                 { uint32_t ea_ = (uint32_t)(SYN_ENV_CONSTS); ctx->f[1].u = ld64(base, ea_); }
                 FS(2, F(2) / F(0));
-                BL(0x801932D8u, fn_802E861C);
+                BL(0x801932D8u, hle_fn_802E861C);
                 F(1) = frsp(F(1));
                 LFS(0, SYN_ENV_CONSTS_C);
                 FS(0, F(0) * F(1));
@@ -15842,7 +15842,7 @@ static void syn_setup_envelope(GM_CTX) {
                 FS(2, F(3) * F(2));
                 FS(2, F(4) + F(2));
                 FS(2, F(2) / F(0));
-                BL(0x80193478u, fn_802E861C);
+                BL(0x80193478u, hle_fn_802E861C);
                 F(1) = frsp(F(1));
                 LFS(0, SYN_ENV_CONSTS_C);
                 FS(0, F(0) * F(1));
@@ -15858,7 +15858,7 @@ static void syn_setup_envelope(GM_CTX) {
                 FS(2, F(1) - F(2));
                 { uint32_t ea_ = (uint32_t)(SYN_ENV_CONSTS); ctx->f[1].u = ld64(base, ea_); }
                 FS(2, F(2) / F(0));
-                BL(0x80193410u, fn_802E861C);
+                BL(0x80193410u, hle_fn_802E861C);
                 F(1) = frsp(F(1));
                 LFS(0, SYN_ENV_CONSTS_C);
                 FS(0, F(0) * F(1));
@@ -16166,7 +16166,7 @@ static void syn_setup_src(GM_CTX) {
     LFS(0, SYN_F_65536);
     FS(1, F(2) * F(1));
     FS(1, F(0) * F(1));
-    BL(0x801938F0u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x801938F0u, hle___cvt_fp2unsigned);
     R(5) = gm_u32(R(31) + 4);
     R(6) = 1;
     R(4) = rotl32(R(3), 16) & 0xFFFFu;
@@ -16202,7 +16202,7 @@ static void syn_update_src(GM_CTX) {
     LFS(0, SYN_F_65536);
     FS(1, F(2) * F(1));
     FS(1, F(0) * F(1));
-    BL(0x80193990u, __cvt_fp2unsigned_802DCC4C);
+    BL(0x80193990u, hle___cvt_fp2unsigned);
     R(4) = gm_u32(R(31) + 4);
     gm_set_u32(R(4) + 206, R(3));
     R(3) = gm_u32(R(31) + 4);
@@ -16611,7 +16611,7 @@ static void syn_service_voice(GM_CTX) {
             R(3) = gm_u32(R(3) + 24);
             BL(0x80193FB0u, hle_fn_801928D0);
             R(3) = gm_u32(R(30) + 4);
-            BL(0x80193FB8u, fn_801A0300);
+            BL(0x80193FB8u, hle_fn_801A0300);
             R(3) = gm_u32(R(31) + 1028);
             R(0) = R(3) - 1;
             gm_set_u32(R(31) + 1028, R(0));
@@ -16720,7 +16720,7 @@ static void seq_track_event(GM_CTX) {
                         FS(2, F(4) / F(2));
                         FS(1, F(1) / F(2));
                         FS(1, F(0) * F(1));
-                        BL(0x801941ACu, __cvt_fp2unsigned_802DCC4C);
+                        BL(0x801941ACu, hle___cvt_fp2unsigned);
                         gm_set_u32(R(31) + 28, R(3));
                     } else {
                         R(5) = gm_u8(R(3) + 0);
@@ -16862,7 +16862,7 @@ static void seq_init_tracks(GM_CTX) {
         FS(0, F(29) / F(0));
         FS(0, F(30) / F(0));
         FS(1, F(31) * F(0));
-        BL(0x8019437Cu, __cvt_fp2unsigned_802DCC4C);
+        BL(0x8019437Cu, hle___cvt_fp2unsigned);
         gm_set_u32(R(29) + 24, R(3));
         NV_R(28, R(28) + R(27));
         gm_set_u32(R(29) + 36, R(31));
@@ -17036,7 +17036,7 @@ static void seq_add_sequence(GM_CTX) {
     R(3) = R(29);
     R(4) = R(30);
     BL(0x80194678u, hle_fn_801943E0);
-    BL(0x8019467Cu, OSDisableInterrupts_801B1140);
+    BL(0x8019467Cu, hle_OSDisableInterrupts);
     R(4) = 0x80380000u;
     R(0) = gm_u32(SEQ_LIST);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
@@ -17051,11 +17051,11 @@ static void seq_add_sequence(GM_CTX) {
 }
 
 /* 0x801946C0 fn_801946C0 (by use) - SEQRemoveSequence
-   called by: fn_80174350, fn_80174560, fn_80174AF0 */
+   called by: hle_fn_80174350, hle_fn_80174560, fn_80174AF0 */
 static void seq_remove_sequence(GM_CTX) {
     I2_FN(0x801946C0u);
     NV_R(26, R(3));
-    BL(0x801946DCu, OSDisableInterrupts_801B1140);
+    BL(0x801946DCu, hle_OSDisableInterrupts);
     NV_R(30, 0x80380000u);
     NV_R(31, 0);
     NV_R(28, gm_u32(SEQ_LIST));
@@ -17068,7 +17068,7 @@ static void seq_remove_sequence(GM_CTX) {
         cr_cmp_u(ctx, 0, R(28), R(26));
         NV_R(29, gm_u32(R(28) + 0));
         if (!CR_BIT(ctx, 2)) {
-            BL(0x80194704u, OSDisableInterrupts_801B1140);
+            BL(0x80194704u, hle_OSDisableInterrupts);
             R(0) = gm_u32(SEQ_LIST);
             cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
             if (CR_BIT(ctx, 2)) {
@@ -17089,7 +17089,7 @@ static void seq_remove_sequence(GM_CTX) {
 }
 
 /* 0x80194760 fn_80194760 (by use) - SEQSetState: stop, play, play looped, pause; all notes off at a stop
-   called by: fn_80174350, fn_80174560, fn_801747A0, fn_80174AF0, seq_run_audio_frame */
+   called by: hle_fn_80174350, hle_fn_80174560, hle_fn_801747A0, hle_fn_80174AF0, seq_run_audio_frame */
 static void seq_set_state(GM_CTX) {
     I2_FN(0x80194760u);
     R(0) = R(4) - 1;
@@ -17100,7 +17100,7 @@ static void seq_set_state(GM_CTX) {
         R(0) = gm_u32(R(3) + 4);
         cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
         if (CR_BIT(ctx, 2)) {
-            BL(0x801947ACu, OSDisableInterrupts_801B1140);
+            BL(0x801947ACu, hle_OSDisableInterrupts);
             R(7) = R(30) + 9244;
             R(9) = 0;
             R(0) = 1;
@@ -17156,7 +17156,7 @@ static void seq_set_state(GM_CTX) {
         NV_R(28, 123);
         NV_R(29, 0);
         for (;;) {
-            BL(0x80194854u, OSDisableInterrupts_801B1140);
+            BL(0x80194854u, hle_OSDisableInterrupts);
             R(0) = R(27) | 0xB0u;
             gm_set_u8(R(1) + 8, R(0));
             NV_R(26, R(3));
