@@ -23,8 +23,9 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 3                       /* 2: hooks, 3: share */
-#define MOD_OK 0
+#define MOD_API_VERSION 4                       /* 2: hooks, 3: share, 4: for a mod updater */
+#define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
+#define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
 #define MOD_EXPORT __declspec(dllexport)
 #else
@@ -129,6 +130,13 @@ typedef struct mod_host {
      * on_frame or a hook on, not in nsmbw_mod_init */
     int         (*share)(mod_self *self, const char *name, const void *what);        /* only from nsmbw_mod_init; 1 = shared */
     const void *(*shared)(const char *name, int i);
+
+    /* API 4. For a mod updater. i as for mods_get */
+    int         (*mods_value)(int i, const char *key, char *out, int cap);   /* a text from the mod's mod.toml, such as "source"; 1 = there is one */
+    const char *(*mods_folder)(int i);                         /* its folder's name in game/mods, "" for a mod that is a single file */
+    const char *(*mods_dir)(void);                             /* game/mods. A new version goes to <mods_dir>/.new/<folder>, whole, and then an
+                                                                  empty file <mods_dir>/.new/<folder>.ready: it takes the mod's place at the next
+                                                                  start, before anything is loaded; the version before it stays in .old */
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

@@ -28,6 +28,9 @@ Every line is optional.
     requires = ["other-mod"]         # ids: doesn't run without them
     conflicts = ["third-mod"]        # ids: doesn't run together with them
     safe_start = true                # for mod managers, see below
+    source = "https://github.com/me/my-mods"     # where a mod updater finds new versions: a git repository
+    source_folder = "dist/my-mod"    # the ready-made mod's folder in it (left out: the whole repository)
+    source_branch = "main"           # left out: the repository's default branch
 
 ## Files
 
@@ -70,6 +73,8 @@ the arguments, run the original or not, and change the result.
 - Several mods can hook the same function: the first in the order runs first, and its
   `original` runs the next one's.
 - Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 4: what a mod updater needs. New versions wait in `mods/.new` and take their place at the next
+  start, before anything is loaded; the version before stays in `mods/.old`.
 - API 3: `share` and `shared` let mods find each other, such as a menu that lists what others add.
 - Where a native file calls one of its own static helpers instead of the `hle_` function, the hook
   doesn't get that call.

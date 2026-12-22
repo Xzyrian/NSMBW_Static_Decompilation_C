@@ -26,6 +26,7 @@
 #define PLUGIN_FILE "plugin.dll"
 #else
 #include <dlfcn.h>
+#include <unistd.h>
 #define PLUGIN_FILE "plugin.so"
 #endif
 
@@ -299,11 +300,57 @@ static void marker_set(int v) {
 }
 void mods_started(void) { if (marker_up) marker_set(0); }
 
+/* new versions a mod updater got (mod_api.h mods_dir): in place before any mod is read. The version before goes to .old */
+static void delete_tree(const char *p, int depth) {
+    struct stat st;
+#ifdef _WIN32
+    DWORD a = GetFileAttributesA(p); if (a == INVALID_FILE_ATTRIBUTES) return;
+    if (a & FILE_ATTRIBUTE_REPARSE_POINT) { if (a & FILE_ATTRIBUTE_DIRECTORY) RemoveDirectoryA(p); else DeleteFileA(p); return; }   /* (a link: not what it leads to) */
+    if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesA(p, a & ~(DWORD)FILE_ATTRIBUTE_READONLY);
+    if (stat(p, &st)) return;
+#else
+    if (lstat(p, &st)) return;
+#endif
+    if (!S_ISDIR(st.st_mode)) { remove(p); return; }
+    DIR *d = opendir(p); struct dirent *de; char q[MOD_PATH + 600];
+    while (d && depth < 2 * DEPTH_MAX && (de = readdir(d))) if (strcmp(de->d_name, ".") && strcmp(de->d_name, "..") && snprintf(q, sizeof q, "%s/%s", p, de->d_name) < (int)sizeof q) delete_tree(q, depth + 1);
+    if (d) closedir(d);
+#ifdef _WIN32
+    RemoveDirectoryA(p);
+#else
+    rmdir(p);
+#endif
+}
+static void take_new(void) {
+    char dir[MOD_PATH + 16], ready[MOD_PATH + 300], from[MOD_PATH + 300], to[MOD_PATH + 300], old[MOD_PATH + 300], names[MODS_MAX][128]; int n = 0;
+    snprintf(dir, sizeof dir, "%s/.new", mods_dir);
+    DIR *d = opendir(dir); struct dirent *de; if (!d) return;
+    while ((de = readdir(d)) && n < MODS_MAX) { size_t l = strlen(de->d_name); if (l > 6 && l < 128 && !strcmp(de->d_name + l - 6, ".ready")) snprintf(names[n++], 128, "%.*s", (int)l - 6, de->d_name); }
+    closedir(d);
+    for (int i = 0; i < n; i++) {
+        snprintf(ready, sizeof ready, "%s/%s.ready", dir, names[i]); snprintf(from, sizeof from, "%s/%s", dir, names[i]);
+        snprintf(to, sizeof to, "%s/%s", mods_dir, names[i]); snprintf(old, sizeof old, "%s/.old", mods_dir);
+        remove(ready);                          /* (tried once: what can't be put there now is not tried at every start) */
+        if (names[i][0] == '.' || !is_dir(from)) continue;
+#ifdef _WIN32
+        CreateDirectoryA(old, NULL);
+#else
+        mkdir(old, 0777);
+#endif
+        snprintf(old, sizeof old, "%s/.old/%s", mods_dir, names[i]); delete_tree(old, 0);
+        int had = is_dir(to);
+        if (had && rename(to, old)) { rt_log("mods", "%s: the new version can't take its place, the old one stays", names[i]); continue; }
+        if (rename(from, to)) { rt_log("mods", "%s: the new version can't be put in its place", names[i]); if (had && rename(old, to)) rt_log("mods", "%s: its folder is now %s", names[i], old); continue; }
+        rt_log("mods", "%s: the new version is in place", names[i]);
+    }
+}
+
 void mods_init(void) {
     snprintf(mods_dir, sizeof mods_dir, "%s/mods", g_root);
     const char *e = getenv("RT_MODS");
     if (e ? *e == '0' : g_det || !rt_setting("mods", 1)) { rt_log("mods", "off (%s)", e ? "RT_MODS = 0" : g_det ? "a deterministic run" : "mods = 0 in settings.ini"); return; }
     if (!is_dir(mods_dir)) return;                          /* (nothing said, nothing changed) */
+    take_new();
     nlist = read_folder(list); check_mods(list, nlist);
     run_order = order_text(list, nlist);
     int before = marker_read();
@@ -439,6 +486,18 @@ static int host_save(void) {
     if (bad) { remove(t); rt_log("mods", "can't write %s", p); }
     return !bad;
 }
+typedef struct { const char *key; char *out; int cap, found; } value_ctx;
+static void value_key(void *user, const char *k, const char *v, int item) { value_ctx *c = user; if (!item && !strcmp(k, c->key)) { snprintf(c->out, (size_t)c->cap, "%s", v); c->found = 1; } }
+static int host_value(int i, const char *key, char *out, int cap) {
+    if (cap > 0) out[0] = 0;
+    if (i < 0 || i >= nlist || cap <= 0) return 0;
+    char p[MOD_PATH + 32]; snprintf(p, sizeof p, "%s/mod.toml", list[i]->path);
+    char *t = read_text(p); if (!t) return 0;
+    value_ctx c = {key, out, cap, 0}; toml_read(t, value_key, &c); free(t);
+    return c.found;
+}
+static const char *host_mod_folder(int i) { return i >= 0 && i < nlist && is_dir(list[i]->path) ? list[i]->folder : ""; }
+static const char *host_mods_dir(void) { return mods_dir; }
 static const char *host_notice(void) { return notice; }
 static void host_open_folder(void) {
 #ifdef _WIN32
@@ -490,7 +549,8 @@ void mods_load_code(void) {
         .mods_scan = host_scan, .mods_count = host_count, .mods_get = host_get, .mods_set_on = host_set_on, .mods_move = host_move,
         .mods_changed = host_changed, .mods_save = host_save, .mods_discard = host_discard, .mods_notice = host_notice,
         .mods_open_folder = host_open_folder, .restart_game = host_restart,
-        .share = host_share, .shared = host_shared };
+        .share = host_share, .shared = host_shared,
+        .mods_value = host_value, .mods_folder = host_mod_folder, .mods_dir = host_mods_dir };
     starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {
@@ -502,7 +562,8 @@ void mods_load_code(void) {
             int r = f(&host, m);
             if (r == MOD_OK) { rt_log("mods", "%s: code loaded", m->id); continue; }
             nscreens = s0; nframe_fns = f0; nshares = h0; modhook_undo();                 /* (nothing of it is called again) */
-            snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);
+            if (r == MOD_TOO_NEW) snprintf(why, sizeof why, "Needs a newer version of the game");
+            else snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);
         }
         m->running = 0; problem(m, 1, "%s", why); rt_log("mods", "%s: %s", m->id, why);
     }
