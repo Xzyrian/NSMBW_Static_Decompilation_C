@@ -3,3 +3,4 @@
 *.ico binary
 *.dsy binary
 *.bat text eol=crlf
+*.profdata binary

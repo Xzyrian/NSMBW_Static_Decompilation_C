@@ -14,7 +14,7 @@ Steps:
  3. compile runtime/*.c, link nsmbw.exe
  4. copy it to ../game/nsmbw.exe with what the game needs next to it
 """
-import argparse, concurrent.futures, hashlib, os, shutil, subprocess, sys, tempfile, time
+import argparse, concurrent.futures, hashlib, os, shutil, subprocess, sys, tempfile, time, zlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 GAME = os.environ.get('NSMBW_GAME_DIR') or os.path.normpath(os.path.join(ROOT, '..', 'game'))
@@ -27,6 +27,7 @@ FLAGS = ['-std=gnu11', '-O2', '-fno-stack-protector', '-march=x86_64_v3', '-ffp-
 # included, are then in nsmbw.pdb, and tools/pdb_syms.py turns them into game\nsmbw.syms - the
 # names the sampling profiler writes into nsmbw_profile.txt (rt_plat_win.c). No effect on the code.
 RT_FLAGS = ['-gline-tables-only']
+PROFILE = 'profile/runtime.profdata'       # how often the runtime's code runs in play, for the compiler (tools/speed_profile.py)
 
 
 def say(msg): print(msg, flush=True)
@@ -42,6 +43,20 @@ def check_zig():
         subprocess.run(ZCC[:3] + ['version'], check=True, capture_output=True, cwd=ROOT)
     except (subprocess.CalledProcessError, FileNotFoundError):
         fail('zig is not installed for this Python. Run:\n    "%s" -m pip install ziglang' % sys.executable)
+
+
+def use_profile():
+    """the runtime is compiled with PROFILE, if this compiler can read it (else as without one)"""
+    p = os.path.join(ROOT, PROFILE)
+    if not os.path.exists(p): return
+    # (its checksum, as a macro nothing uses: a new profile compiles the runtime again, past zig's own cache too)
+    flags = ['-fprofile-instr-use=' + PROFILE, '-DSPEED_PROFILE=0x%08X' % zlib.crc32(open(p, 'rb').read())]
+    with tempfile.TemporaryDirectory(prefix='nsmbw_build_') as tmp:
+        src = os.path.join(tmp, 'try.c')
+        with open(src, 'w') as f: f.write('int f(int x) { return x ? x : 1; }\n')
+        r = subprocess.run(ZCC + FLAGS + flags + ['-c', src, '-o', os.path.join(tmp, 'try.o')], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode: say('    (built without the speed profile: this zig can\'t read it - %s)' % r.stderr.strip()[-200:])
+    else: RT_FLAGS.extend(flags)
 
 
 def generate():
@@ -193,6 +208,7 @@ def main():
     t0 = time.time()
     check_zig()
     generate()
+    use_profile()
     if a.clean and os.path.isdir(OBJ): shutil.rmtree(OBJ)
     os.makedirs(OBJ, exist_ok=True)
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
