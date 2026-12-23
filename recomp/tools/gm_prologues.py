@@ -116,12 +116,36 @@ static const gm_prologue_t *gm_prologue_find_(uint32_t addr) {
     static int bad; if (bad++ < 8) rt_log("gm", "GM_FN: no prologue for %08X", addr);
     return &gm_no_prologue_;
 }
-static uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, const gm_prologue_t *p) {
-    gm_psq_last_ = 0;
-    if (!p->size) return 0;
-    uint32_t sp = ctx->r[1], n = sp - p->size, psq = 0;
+/* An entry as it is replayed. Nearly all are the LR and one run of GPRs rN - r31 in ascending words: those are stored
+   directly, whatever else there is (FPRs, paired singles) goes through the general loop. This runs at the start of
+   every decompiled function - a tenth of the game thread's work - so it is decoded once and holds no switch. */
+typedef struct { uint32_t size; int16_t lr, gpr; uint8_t r0, nr, n, ready; const int16_t *e; } gm_replay_t;   /* lr: its offset, -1 none; gpr: r0's */
+#define GM_NPROLOGUES ((int)(sizeof gm_prologues / sizeof *gm_prologues))
+static gm_replay_t gm_replays_[GM_NPROLOGUES + 1] RT_LOCAL;   /* (as gm_prologues; the last: no prologue) */
+static const gm_replay_t *gm_replay_of_(const gm_prologue_t *p) {
+    gm_replay_t *d = &gm_replays_[p == &gm_no_prologue_ ? GM_NPROLOGUES : p - gm_prologues];
+    if (d->ready) return d;
+    int off[32], run = 1, lo = 32, k = 0;
+    for (int r = 0; r < 32; r++) off[r] = -1;
+    d->size = p->size; d->lr = -1; d->nr = d->n = 0; d->e = NULL;
+    for (int i = 0; i < p->n; i++) { uint32_t c = (uint16_t)p->e[2 * i + 1]; if ((c & 0xF00) == 0x100) { int r = c & 0xFF; if (off[r] >= 0) run = 0; off[r] = p->e[2 * i]; if (r < lo) lo = r; k++; } }
+    for (int r = lo; r < lo + k; r++) if (r > 31 || off[r] != off[lo] + 4 * (r - lo)) { run = 0; break; }
+    if (run && k) { d->r0 = (uint8_t)lo; d->nr = (uint8_t)k; d->gpr = (int16_t)off[lo]; }
+    int16_t rest[128]; int n = 0;
     for (int i = 0; i < p->n; i++) {
-        uint32_t a = n + (uint32_t)(int32_t)p->e[2 * i], c = (uint16_t)p->e[2 * i + 1], r = c & 0xFF;
+        uint32_t c = (uint16_t)p->e[2 * i + 1];
+        if (c == 0x400 && d->lr < 0) { d->lr = p->e[2 * i]; continue; }
+        if ((c & 0xF00) == 0x100 && d->nr) continue;
+        if (n < 64) { rest[2 * n] = p->e[2 * i]; rest[2 * n + 1] = p->e[2 * i + 1]; n++; }
+    }
+    if (n) { int16_t *e = malloc(sizeof *e * 2 * (size_t)n); memcpy(e, rest, sizeof *e * 2 * (size_t)n); d->e = e; d->n = (uint8_t)n; }
+    d->ready = 1;
+    return d;
+}
+static __attribute__((noinline)) void gm_replay_rest_(ppc_context *ctx, uint8_t *base, const gm_replay_t *d, uint32_t n) {
+    uint32_t psq = 0;
+    for (int i = 0; i < d->n; i++) {
+        uint32_t a = n + (uint32_t)(int32_t)d->e[2 * i], c = (uint16_t)d->e[2 * i + 1], r = c & 0xFF;
         switch (c & 0xF00) {
         case 0x400: st32(base, a, ctx->lr); break;
         case 0x100: st32(base, a, ctx->r[r]); break;
@@ -129,18 +153,31 @@ static uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, const gm_pr
         case 0x300: psq_st(ctx, base, (int)r, a, 0, 0); psq |= 1u << r; break;
         }
     }
-    st32(base, n, sp);
-    ctx->r[1] = n;
     gm_psq_last_ = psq;
-    return p->size;
+}
+static inline void gm_put32_(uint8_t *p, uint32_t v) { v = __builtin_bswap32(v); memcpy(p, &v, 4); }
+static inline uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, const gm_replay_t *d) {
+    gm_psq_last_ = 0;
+    uint32_t size = d->size;
+    if (!size) return 0;
+    uint32_t sp = ctx->r[1], n = sp - size;
+    uint8_t *f = base + PPC_PHYS(n);                        /* (a stack is in RAM) */
+    if (d->lr >= 0) gm_put32_(f + d->lr, ctx->lr);
+    const uint32_t *r = ctx->r + d->r0; uint8_t *g = f + d->gpr;
+    for (int i = 0, k = d->nr; i < k; i++) gm_put32_(g + 4 * i, r[i]);
+    if (d->n) gm_replay_rest_(ctx, base, d, n);
+    gm_put32_(f, sp);
+    ctx->r[1] = n;
+    return size;
 }
 uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
-    return gm_prologue_replay_(ctx, base, gm_prologue_find_(addr));
+    return gm_prologue_replay_(ctx, base, gm_replay_of_(gm_prologue_find_(addr)));
 }
 /* (GM_FN's: the entry looked up once per call site - the binary search was 9 % of a profile) */
 uint32_t gm_prologue_c_(ppc_context *ctx, uint8_t *base, uint32_t addr, const void **cache) {
-    if (!*cache) *cache = gm_prologue_find_(addr);
-    return gm_prologue_replay_(ctx, base, (const gm_prologue_t *)*cache);
+    const gm_replay_t *d = *cache;
+    if (__builtin_expect(!d, 0)) *cache = d = gm_replay_of_(gm_prologue_find_(addr));
+    return gm_prologue_replay_(ctx, base, d);
 }
 '''
 for f in sorted(glob.glob('out/recomp_*.c')):

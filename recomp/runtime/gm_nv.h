@@ -17,11 +17,13 @@
 typedef struct { ppc_context *c; uint32_t psq; uint32_t r[18]; uint64_t f[18]; double p[18]; } gm_nv_t;
 static inline gm_nv_t gm_nv_begin_(ppc_context *ctx, uint32_t psq) {
     gm_nv_t n; n.c = ctx; n.psq = psq;
-    for (int i = 0; i < 18; i++) { n.r[i] = ctx->r[14 + i]; n.f[i] = ctx->f[14 + i].u; n.p[i] = ctx->ps1[14 + i]; }
+    memcpy(n.r, &ctx->r[14], sizeof n.r); memcpy(n.f, &ctx->f[14], sizeof n.f);
+    if (psq) memcpy(n.p, &ctx->ps1[14], sizeof n.p);        /* (only a prologue with psq_st puts any back) */
     return n;
 }
 static inline void gm_nv_end_(gm_nv_t *n) {
-    for (int i = 0; i < 18; i++) { n->c->r[14 + i] = n->r[i]; n->c->f[14 + i].u = n->f[i]; if (n->psq >> (14 + i) & 1) n->c->ps1[14 + i] = n->p[i]; }
+    memcpy(&n->c->r[14], n->r, sizeof n->r); memcpy(&n->c->f[14], n->f, sizeof n->f);
+    if (n->psq) for (int i = 0; i < 18; i++) if (n->psq >> (14 + i) & 1) n->c->ps1[14 + i] = n->p[i];
 }
 #define GM_NV_KEEP gm_nv_t gm_nv_ __attribute__((cleanup(gm_nv_end_))) = gm_nv_begin_(ctx, gm_psq_)
 #define NV_R(n, v) (ctx->r[n] = (uint32_t)(v))
