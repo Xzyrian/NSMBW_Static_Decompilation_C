@@ -1903,9 +1903,12 @@ static GLuint gc_lookup(int map, uint32_t *w, uint32_t *h) {
  * game's picture, in a 640x480 virtual space mapped onto the picture. */
 #include "font8x8_basic.h"
 static GLuint ui_prog, ui_vao, ui_vbo, ui_tex;
-static float ui_v[6 * 8 * 4096]; static int ui_nv;
-static GLuint ui_texs[8]; static int ui_ntex = 1;           /* 0 = built-in font, 1.. = registered (game font) */
-static struct { int first, count, tex; } ui_seg[256]; static int ui_nseg;
+#define UI_QUADS 16384
+#define UI_SEGS  2048
+#define UI_TEXTURES 64
+static float ui_v[6 * 8 * UI_QUADS]; static int ui_nv;
+static GLuint ui_texs[UI_TEXTURES]; static int ui_ntex = 1;           /* 0 = built-in font, 1.. = registered (game font) */
+static struct { int first, count, tex; } ui_seg[UI_SEGS]; static int ui_nseg;
 static int ui_px, ui_py, ui_pw, ui_ph, ui_cw, ui_ch;
 static void ui_init(void) {
     static const char *vs = "#version 330 core\nlayout(location=0) in vec2 aP; layout(location=1) in vec2 aT; layout(location=2) in vec4 aC;\n"
@@ -1939,7 +1942,7 @@ static int ui_cur_tex;
 static void ui_quad(float x, float y, float w, float h, float u0, float v0, float u1, float v1, uint32_t c) {
     if (ui_nv + 6 > (int)(sizeof ui_v / sizeof *ui_v / 8)) return;
     if (!ui_nseg || ui_seg[ui_nseg - 1].tex != ui_cur_tex) {
-        if (ui_nseg == 256) return;
+        if (ui_nseg == UI_SEGS) return;
         ui_seg[ui_nseg].first = ui_nv; ui_seg[ui_nseg].count = 0; ui_seg[ui_nseg].tex = ui_cur_tex; ui_nseg++;
     }
     ui_seg[ui_nseg - 1].count += 6;
@@ -1964,22 +1967,32 @@ void ui_image(int tex, float x, float y, float w, float h, float u0, float v0, f
     ui_cur_tex = tex; ui_quad(x, y, w, h, u0, v0, u1, v1, rgba);
 }
 /* register a 0xAARRGGBB image for ui_image; returns its id (0 on failure) */
-int ui_register_texture(const uint32_t *argb, int w, int h) {
-    if (!gl_on || ui_ntex >= 8) return 0;              /* (software renderer: no GL; the menus aren't drawn there) */
+int ui_register_texture(const uint32_t *argb, int w, int h) { return ui_register_pixels(argb, w, h, 1); }
+/* (an id dropped is given again, but not in the same picture: what is drawn already keeps its texture) */
+static int ui_free[UI_TEXTURES], ui_nfree, ui_gone[UI_TEXTURES], ui_ngone;
+void ui_drop_texture(int id) { if (id > 0 && id < ui_ntex && ui_texs[id] && ui_ngone < UI_TEXTURES) { for (int i = 0; i < ui_ngone; i++) if (ui_gone[i] == id) return; ui_gone[ui_ngone++] = id; } }
+static void ui_drop_now(void) {
+    for (int i = 0; i < ui_ngone; i++) { int id = ui_gone[i]; for (int u = 0; u < 16; u++) if (bound_tex[u] == ui_texs[id]) bound_tex[u] = 0;
+                                         glDeleteTextures(1, &ui_texs[id]); ui_texs[id] = 0; ui_free[ui_nfree++] = id; }
+    ui_ngone = 0;
+}
+int ui_register_pixels(const uint32_t *argb, int w, int h, int smooth) {
+    if (!gl_on || (ui_ntex >= UI_TEXTURES && !ui_nfree)) return 0;              /* (software renderer: no GL; the menus aren't drawn there) */
     GLuint t = 0; glGenTextures(1, &t);
     if (!t) { rt_log("gl", "ui_register_texture: no texture made (no GL context on this thread?)"); return 0; }   /* (issue #2) */
     gl_unit(15); glBindTexture(GL_TEXTURE_2D, t); bound_tex[15] = t;
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, argb);
     glGenerateMipmap(GL_TEXTURE_2D);                    /* text is drawn smaller than the 64px glyphs */
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, smooth ? GL_LINEAR : GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 4);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    ui_texs[ui_ntex] = t;
-    return ui_ntex++;
+    int id = ui_nfree ? ui_free[--ui_nfree] : ui_ntex++;
+    ui_texs[id] = t;
+    return id;
 }
 static void ui_end(void) {
-    if (!ui_nv) return;
+    if (!ui_nv) { ui_drop_now(); return; }
     if (!ui_prog) ui_init();
     glViewport(0, 0, ui_cw, ui_ch);
     glEnable(GL_BLEND); glBlendEquation(GL_FUNC_ADD); glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -1997,7 +2010,7 @@ static void ui_end(void) {
     bound_tex[0] = ui_texs[ui_nseg ? ui_seg[ui_nseg - 1].tex : 0];
     glBindVertexArray(gl_vao); glBindBuffer(GL_ARRAY_BUFFER, gl_vbo);
     glViewport(0, 0, SW, SH);
-    gls.valid = 0; ui_nv = 0;
+    gls.valid = 0; ui_nv = 0; ui_drop_now();
 }
 
 /* menus drawn into the EFB itself (when the frame is read back instead of shown by GL) */

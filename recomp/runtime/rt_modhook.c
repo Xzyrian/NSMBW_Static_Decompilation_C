@@ -73,25 +73,27 @@ static uint32_t result(mod_call *c) { return c->ctx->r[3]; }
 static void set_result(mod_call *c, uint32_t v) { c->ctx->r[3] = v; }
 static float result_f(mod_call *c) { return (float)c->ctx->f[1].d; }
 static void set_result_f(mod_call *c, float v) { set_arg_f(c, 0, v); }
-static uint32_t call(mod_call *c, uint32_t fn, int n, const uint32_t *a) {
+static uint32_t call_f(mod_call *c, uint32_t fn, int n, const uint32_t *a, int nf, const float *fa, float *fr) {
     ppc_context *ctx = c->ctx;
     /* everything a function may change, but for the memory: the hooked call goes on as if nothing had happened */
     struct { uint32_t r[13], cr, lr, ctr; ppc_fpr f[14]; double ps1[14]; } saved;
     memcpy(saved.r, ctx->r, sizeof saved.r); memcpy(saved.f, ctx->f, sizeof saved.f); memcpy(saved.ps1, ctx->ps1, sizeof saved.ps1);
     saved.cr = ctx->cr; saved.lr = ctx->lr; saved.ctr = ctx->ctr;
     for (int i = 0; i < n && i < ARGS_MAX; i++) ctx->r[3 + i] = a[i];
-    ctx->cr &= ~(1u << 25);              /* (cr6: no float arguments, which printf-like functions look at) */
+    for (int i = 0; i < nf && i < ARGS_MAX; i++) ctx->f[1 + i].d = ctx->ps1[1 + i] = fa[i];
+    if (nf) ctx->cr |= 1u << 25; else ctx->cr &= ~(1u << 25);              /* (cr6: float arguments, which printf-like functions look at) */
     ctx->lr = 0;
     ppc_call_indirect(ctx, c->base, fn);
-    uint32_t r = ctx->r[3];
+    uint32_t r = ctx->r[3]; if (fr) *fr = (float)ctx->f[1].d;
     memcpy(ctx->r, saved.r, sizeof saved.r); memcpy(ctx->f, saved.f, sizeof saved.f); memcpy(ctx->ps1, saved.ps1, sizeof saved.ps1);
     ctx->cr = saved.cr; ctx->lr = saved.lr; ctx->ctr = saved.ctr;
     return r;
 }
+static uint32_t call(mod_call *c, uint32_t fn, int n, const uint32_t *a) { return call_f(c, fn, n, a, 0, NULL, NULL); }
 void modhook_host(mod_host *h, const char *(*ids)(const mod_self *)) {
     id_of = ids; loading = 1;
     h->find = find; h->hook = hook; h->original = run_chain; h->arg = arg; h->set_arg = set_arg; h->arg_f = arg_f; h->set_arg_f = set_arg_f;
-    h->result = result; h->set_result = set_result; h->result_f = result_f; h->set_result_f = set_result_f; h->call = call;
+    h->result = result; h->set_result = set_result; h->result_f = result_f; h->set_result_f = set_result_f; h->call = call; h->call_f = call_f;
 }
 void modhook_mark(void) { for (int i = 0; i < nhooks; i++) hooks[i]->kept = hooks[i]->n; }
 void modhook_undo(void) { for (int i = 0; i < nhooks; i++) hooks[i]->n = hooks[i]->kept; }   /* (kept 0: a function first hooked since) */

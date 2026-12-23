@@ -23,3 +23,7 @@ void modhook_mark(void);                                  /* the hooks added fro
 void modhook_undo(void);                                  /* ... taken back (a mod that failed) */
 void modhook_done(void);                                  /* no more hooks: written into the game */
 void menu_mod_host(mod_host *h);                          /* rt_menu.c fills in the drawing */
+void mods_draw(void);                                     /* draw thread: the plugins' overlays */
+int  mods_take_input(void);                               /* a plugin has the buttons: the game sees none */
+void mods_buttons_seen(int keyboard, uint32_t mod_buttons);   /* player 1's, without / with the keyboard's (rt_menu.c) */
+void menu_pad_buttons(uint32_t b);                        /* rt_remotes.c -> rt_menu.c: the raw ones without the keyboard's */

@@ -441,9 +441,12 @@ static int options_input(uint32_t pressed) {
    past the end of a menu reaches the game as a new press (closing the Options menu with 2 would
    be a jump). */
 static uint32_t filter_buttons(uint32_t b);
+static int boot_or_update(void) { int boot_kb_active(void); return boot_kb_active() || update_screen_active(); }   /* a screen of ours before the title */
+void menu_pad_buttons(uint32_t b) { mods_buttons_seen(0, ov == OV_CLOSED && !boot_or_update() ? mod_buttons(b) : 0); }
 uint32_t menu_filter_buttons(uint32_t b) {
     static uint32_t hidden;
     uint32_t out = filter_buttons(b);
+    mods_buttons_seen(1, ov == OV_CLOSED && !boot_or_update() ? mod_buttons(b) : 0);
     hidden = (hidden & b) | (b & ~out);
     return out & ~hidden;
 }
@@ -456,7 +459,7 @@ static uint32_t filter_buttons(uint32_t b) {
         if (boot_kb_active()) { if (pressed & (B_2 | B_A)) boot_kb_press(); return 0; } }
     if (update_screen_active()) { update_input(pressed); return 0; }   /* the update screen (boot): Yes / No, skip */
     if (!g_det && (b & OPEN_COMBO) == OPEN_COMBO && (pressed & OPEN_COMBO)) { ov_combo = 1; return 0; }   /* - and +: the Options menu (or out of it; never in a deterministic run) */
-    if (ov == OV_CLOSED) return b;
+    if (ov == OV_CLOSED) return mods_take_input() ? 0 : b;           /* (a mod's own interface has the buttons: mod_api.h take_input) */
     if (options_input(pressed)) { if (ov == OV_CONTROLS) controls_reset(); set_screen(OV_CLOSED); rt_log("menu", "options: closed"); }
     return 0;
 }
@@ -967,6 +970,7 @@ static void hbm_paused_draw(void) {
 void menu_draw(void) {
     font_ensure();                                   /* (here: the thread with the GL context) */
     void discord_frame(void); discord_frame();       /* rt_discord.c: Discord rich presence */
+    if (!boot_or_update()) mods_draw();              /* (the mods' overlays: under every screen of ours) */
     hbm_paused_draw();
     update_screen();
     if (update_screen_active() || ov == OV_CLOSED) return;
@@ -1024,8 +1028,10 @@ static int mod_load_png(const char *path, int *w, int *h) {
     if (h) *h = ph;
     return id;
 }
+static void mod_image_part(int id, float x, float y, float w, float h, float u0, float v0, float u1, float v1, uint32_t tint) { if (id) ui_image(id, x, y, w, h, u0, v0, u1, v1, tint); }
 static void mod_image(int id, float x, float y, float w, float h, uint32_t tint) { if (id) ui_image(id, x, y, w, h, 0, 0, 1, 1, tint); }
 void menu_mod_host(mod_host *h) {
     h->picture_edges = mod_picture_edges; h->rect = ui_rect; h->text = gtext; h->text_width = gtext_width;
     h->load_png = mod_load_png; h->image = mod_image;
+    h->make_image = ui_register_pixels; h->drop_image = ui_drop_texture; h->image_part = mod_image_part;
 }

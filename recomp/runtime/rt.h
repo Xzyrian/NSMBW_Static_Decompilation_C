@@ -57,6 +57,7 @@ void gx_init(void);
 /* disc */
 int disc_init(void);
 int disc_read(uint64_t part_offset, uint32_t dst, uint32_t len);   /* data-partition space */
+void *disc_copy(const char *path, uint32_t *size);                /* a disc file as the game gets it, malloc'd; NULL = none */
 void disc_host_path(const char *path, char *out, size_t cap);      /* a disc file ("US/...") on the PC: a mod's or the disc's */
 
 /* platform */
@@ -107,6 +108,8 @@ void ui_rect(float x, float y, float w, float h, uint32_t rgba);         /* 640x
 void ui_text(float x, float y, float scale, const char *s, uint32_t rgba);
 void ui_image(int tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1, uint32_t rgba);
 int  ui_register_texture(const uint32_t *argb, int w, int h);   /* 0xAARRGGBB; returns id for ui_image */
+int  ui_register_pixels(const uint32_t *argb, int w, int h, int smooth);   /* the same; smooth 0: sharp pixels */
+void ui_drop_texture(int id);
 uint32_t *gx_decode_rgba(uint32_t addr, int w, int h, int fmt); /* GX texture -> malloc'd 0xAARRGGBB */
 /* game layouts (rt_lyt.c) */
 uint32_t lyt_find_pane(uint32_t pane, const char *name);
@@ -175,6 +178,7 @@ enum { PAD_SOUTH, PAD_EAST, PAD_WEST, PAD_NORTH, PAD_BACK, PAD_GUIDE, PAD_START,
 enum { BIND_KEYBOARD, BIND_PAD };
 void bind_load(void);
 uint32_t bind_key(int vk);                               /* the buttons a key presses */
+int bind_key_held(int vk, uint32_t *presses);            /* a key held now; how often it went down so far */
 void bind_key_event(int vk, int down, uint64_t t);       /* the platform: a key (Windows virtual key code) went down / up */
 void bind_keys_release(void);                            /* ... the window lost the focus */
 uint32_t bind_pad(uint32_t inputs);                      /* the buttons these controller inputs (bits PAD_*) press */
@@ -249,6 +253,11 @@ int  remotes_choices(int *kinds, uint64_t *addrs, int max);/* none, keyboard, kn
 int  remotes_assign(int slot, int kind, uint64_t addr);    /* (swaps with the slot that had it) */
 int  remotes_slot_emulated(int slot);                      /* keyboard or a controller: an emulated remote */
 int  plat_text_char(void);                                 /* a typed character (0: none) */
+/* the mouse, for the mods (mod_api.h API 8): where on the 640x480 picture, what is held; presses and
+   wheel count up, so each reader sees what is new to it. Any thread */
+typedef struct { float x, y; int inside; uint32_t down, presses[3]; int wheel; } plat_mouse_state;   /* bit / index 0 left, 1 right, 2 middle */
+void plat_mouse(plat_mouse_state *out);
+void plat_mouse_show(int on);                              /* the pointer in fullscreen too */
 void remotes_forget(int slot);
 int  wiimote_connected(int i);                              /* rt_wiimote.c: game remote i is in */
 int  menu_owns_input(void);                                 /* rt_menu.c: a screen of ours has the controls (the game paused) */

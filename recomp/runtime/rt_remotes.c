@@ -26,6 +26,7 @@
  * Player lights: a remote shows its player's number (the game's dRemoconMng_c keeps player ->
  * channel), one light each (1000, 0100, 0010, 0001). */
 #include "rt.h"
+#include "rt_mods.h"
 
 #define NSLOT RT_PLAYERS
 enum { A_NONE, A_KEYBOARD, A_REMOTE, A_PAD = 4 };
@@ -277,10 +278,11 @@ static uint32_t game_buttons(int s, uint32_t device) {
     device &= INPUT_BUTTONS; kb &= INPUT_BUTTONS;
     uint32_t mine = device | (kb_here ? kb : 0);
     if (s == 0) {
+        menu_pad_buttons(device);
         menu_out = menu_filter_buttons(mine | kb);
-        return (menu_out & ~(kb & ~mine)) | (menu_owns_input() ? 0 : tilt);   /* (the keyboard's presses past our screens go to player 1) */
+        return (menu_out & ~(kb & ~mine)) | (menu_owns_input() || mods_take_input() ? 0 : tilt);   /* (the keyboard's presses past our screens go to player 1) */
     }
-    if (menu_owns_input()) return 0;
+    if (menu_owns_input() || mods_take_input()) return 0;
     return (kb_here ? (menu_out & kb) | device : device) | tilt;   /* (the keyboard: the same "held since the menu" filter) */
 }
 

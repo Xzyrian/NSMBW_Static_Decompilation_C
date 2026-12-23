@@ -291,6 +291,21 @@ void plat_title_note(const char *note) { static char last[120]; if (note && strc
 void plat_restart(void) { mods_started(); rt_log("linux", "restart requested"); exit(0); }
 void plat_quit(const char *why) { mods_started(); rt_log("linux", "%s", why); plat_file_append_finish(); exit(0); }   /* (no real remotes here) */
 
+/* RT_MOUSE="frame:x,y:buttons[:wheel];..." (testing): the mouse from that frame on (in between it moves in a straight line) */
+void plat_mouse(plat_mouse_state *o) {
+    static struct { double f; float x, y; unsigned b; int wheel; } *ev; static int n = -1;
+    if (n < 0) { n = 0; const char *p = getenv("RT_MOUSE"); size_t cap = 0;
+        while (p && *p) { if ((size_t)n >= cap) ev = realloc(ev, (cap = cap * 2 + 64) * sizeof *ev);
+            ev[n].wheel = 0; ev[n].b = 0; if (sscanf(p, "%lf:%f,%f:%u:%d", &ev[n].f, &ev[n].x, &ev[n].y, &ev[n].b, &ev[n].wheel) < 4) break;
+            n++; p = strchr(p, ';'); if (p) p++; } }
+    memset(o, 0, sizeof *o); double f = (double)g_frames_presented;
+    for (int i = 0; i < n && ev[i].f <= f; i++) {
+        unsigned was = i ? ev[i - 1].b : 0; for (int b = 0; b < 3; b++) if ((ev[i].b & ~was) >> b & 1) o->presses[b]++;
+        o->wheel += ev[i].wheel; o->down = ev[i].b; o->x = ev[i].x; o->y = ev[i].y; o->inside = 1;
+        if (i + 1 < n && ev[i + 1].f > f) { float t = (float)((f - ev[i].f) / (ev[i + 1].f - ev[i].f)); o->x += (ev[i + 1].x - ev[i].x) * t; o->y += (ev[i + 1].y - ev[i].y) * t; }
+    }
+}
+void plat_mouse_show(int on) { rt_log("linux", "the mouse pointer: %s", on ? "always" : "not in fullscreen"); }
 /* typed characters: none here */
 /* RT_TYPE="sec:text" (testing): typed on the keyboard from that many seconds of game frames on; '|' = Enter */
 int plat_text_char(void) {

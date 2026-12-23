@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 7                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL */
+#define MOD_API_VERSION 8                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL, 8: overlays, mouse, keys */
 #define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
 #define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
@@ -89,6 +89,16 @@ typedef struct mod_palette {
     uint8_t count;                              /* tones: 1-8, */
     struct { uint8_t from, color[3]; } tone[8]; /* from dark to light: the brightness it starts at (the first: 0), red, green, blue */
 } mod_palette;
+
+/* ---- the mouse (API 8) ---- */
+enum { MOD_MOUSE_LEFT = 1, MOD_MOUSE_RIGHT = 2, MOD_MOUSE_MIDDLE = 4 };
+typedef struct mod_mouse {
+    float x, y;                                 /* on the 640 x 480 picture (picture_edges: a widescreen one goes on to the sides) */
+    int inside;                                 /* it is over the picture, and the game's window is in front */
+    uint32_t down;                              /* MOD_MOUSE_... held now */
+    uint32_t pressed;                           /* ... pressed since this mod's last look, however short */
+    int wheel;                                  /* notches turned since this mod's last look: up is positive */
+} mod_mouse;
 
 typedef struct mod_host {
     uint32_t api;                               /* the game's MOD_API_VERSION */
@@ -162,6 +172,29 @@ typedef struct mod_host {
 
     /* API 6. The same with a palette: every pixel becomes one of its colours, by how bright it is */
     uint32_t    (*add_palette_filter)(mod_self *self, const struct mod_palette *p);
+
+    /* API 8. A picture over the running game, with the mouse and the keyboard: for a mod with an interface of its own */
+    int         (*add_overlay)(mod_self *self, void (*draw)(void *user), void *user);   /* only from nsmbw_mod_init. draw: over every picture of the
+                                                                  game, under the Options menu; it draws as a screen's draw() does. 1 = added */
+    void        (*take_input)(mod_self *self, int on);         /* 1: the game sees no buttons and no tilt until 0. (F1 and - with + still open the Options menu) */
+    uint32_t    (*buttons)(int keyboard);                      /* player 1's buttons held now, as MOD_UP ... MOD_MINUS, also while they are taken.
+                                                                  keyboard 0: only a controller's or Wii Remote's, 1: the keyboard's too */
+    void        (*mouse)(mod_self *self, mod_mouse *out);
+    void        (*show_mouse)(mod_self *self, int on);         /* 1: the pointer is also there in fullscreen */
+    int         (*key)(mod_self *self, int vk);                /* a key by its Windows virtual key code: bit 0 held, bit 1 pressed since this mod's last look */
+    int         (*typed)(void);                                /* the next typed character (8 backspace, 13 Enter), 0 = none */
+
+    /* images from memory, only from draw(): w * h pixels of 0xAARRGGBB. smooth 0: the pixels stay sharp. An image id, 0 = no room */
+    int         (*make_image)(const uint32_t *argb, int w, int h, int smooth);
+    void        (*drop_image)(int id);
+    void        (*image_part)(int id, float x, float y, float w, float h, float u0, float v0, float u1, float v1, uint32_t tint);   /* (u, v: 0 to 1) */
+
+    uint32_t    (*game_memory)(mod_self *self, uint32_t bytes);/* memory the game's code can use too, beside the Wii's own: its address (aligned to
+                                                                  32), 0 = none left. Zeros at first, this mod's until the game closes, not in save states */
+    void       *(*read_disc)(const char *path, uint32_t *size);/* a file of the disc ("Stage/01-01.arc"), as the game would get it; NULL = none. free_disc it */
+    void        (*free_disc)(void *data);
+    /* call with floats: nf arguments (0-8); fresult (may be NULL) gets the float result */
+    uint32_t    (*call_f)(mod_call *call, uint32_t function, int n, const uint32_t *args, int nf, const float *fargs, float *fresult);
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

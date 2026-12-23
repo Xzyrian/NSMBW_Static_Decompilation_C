@@ -36,6 +36,9 @@ extern uint64_t g_frames_presented;
 #define MOD_PATH        1100
 #define SCREENS_MAX     3               /* (rows the Options panel has room for) */
 #define FRAME_FNS_MAX   64
+#define OVERLAYS_MAX    16
+#define MOD_MEMORY      0x94000000u     /* game_memory: guest addresses past the Wii's 64 MB of MEM2 ... */
+#define MOD_MEMORY_END  0x9C000000u     /* ... up to well before the locked cache's place (ppc_context.h) */
 #define DEPTH_MAX       16              /* folders in folders under files/ */
 #define TOML_MAX        (256 << 10)
 #define SHARES_MAX  256
@@ -44,6 +47,8 @@ extern uint64_t g_frames_presented;
 
 typedef struct { char s[MOD_LIST_MAX][64]; int n; } id_list;
 struct mod_self {
+    uint32_t mouse_seen[3]; int wheel_seen; uint32_t key_seen[256];      /* (API 8: what this mod has looked at) */
+    int takes_input, shows_mouse;
     char folder[128], path[MOD_PATH];
     char id[64], name[96], version[32], authors[128], description[512];
     char problem[256];
@@ -407,6 +412,7 @@ void mods_each_textures(void (*fn)(const char *dir)) {
 
 /* ------------------------------------------------------------------ code: what a plugin can call */
 static const mod_screen *screens[SCREENS_MAX]; static int nscreens;
+static int starting;                    /* the plugins' nsmbw_mod_init are running */
 static struct { void (*fn)(void *); void *user; } frame_fns[FRAME_FNS_MAX]; static int nframe_fns;
 int mods_screens(void) { return nscreens; }
 const mod_screen *mods_screen(int i) { return screens[i]; }
@@ -416,7 +422,8 @@ static void host_log(mod_self *self, const char *fmt, ...) {
     rt_log("mod", "%s: %s", self->id, t);
 }
 static const char *host_folder(mod_self *self) { return self->path; }
-static uint8_t *host_memory(uint32_t a) { return (a >= 0x80000000u && a < 0x81800000u) || (a >= 0x90000000u && a < 0x94000000u) ? G(a) : NULL; }
+static uint32_t mod_memory_at = MOD_MEMORY;
+static uint8_t *host_memory(uint32_t a) { return (a >= 0x80000000u && a < 0x81800000u) || (a >= 0x90000000u && a < mod_memory_at) ? G(a) : NULL; }
 static void host_on_frame(mod_self *self, void (*fn)(void *), void *user) {
     if (nframe_fns >= FRAME_FNS_MAX) { rt_log("mods", "%s: too many on_frame functions", self->id); return; }
     frame_fns[nframe_fns].fn = fn; frame_fns[nframe_fns++].user = user;
@@ -425,6 +432,42 @@ static int host_add_screen(mod_self *self, const mod_screen *s) {
     if (nscreens >= SCREENS_MAX || !s || !s->title || !s->input || !s->draw) { rt_log("mods", "%s: its screen can't be added", self->id); return 0; }
     screens[nscreens++] = s; return 1;
 }
+/* ---- API 8: overlays, the mouse, the keys, memory, the disc's files ---- */
+static struct { void (*fn)(void *); void *user; } overlays[OVERLAYS_MAX]; static int noverlays;
+static volatile uint32_t buttons_now[2];
+static int host_add_overlay(mod_self *self, void (*fn)(void *), void *user) {
+    if (!starting || !fn || noverlays >= OVERLAYS_MAX) { rt_log("mods", "%s: its overlay can't be added", self->id); return 0; }
+    overlays[noverlays].fn = fn; overlays[noverlays++].user = user; return 1;
+}
+void mods_draw(void) { for (int i = 0; i < noverlays; i++) overlays[i].fn(overlays[i].user); }
+static void host_take_input(mod_self *self, int on) { self->takes_input = on != 0; }
+int mods_take_input(void) { for (int i = 0; i < nrun; i++) if (run[i]->takes_input && run[i]->running) return 1; return 0; }
+void mods_buttons_seen(int keyboard, uint32_t b) { buttons_now[keyboard != 0] = b; }
+static uint32_t host_buttons(int keyboard) { return buttons_now[keyboard != 0]; }
+static void host_mouse(mod_self *self, mod_mouse *o) {
+    plat_mouse_state m; plat_mouse(&m);
+    *o = (mod_mouse){ .x = m.x, .y = m.y, .inside = m.inside, .down = m.down, .wheel = m.wheel - self->wheel_seen };
+    for (int b = 0; b < 3; b++) if (m.presses[b] != self->mouse_seen[b]) { o->pressed |= 1u << b; self->mouse_seen[b] = m.presses[b]; }
+    self->wheel_seen = m.wheel;
+}
+static void host_show_mouse(mod_self *self, int on) {
+    self->shows_mouse = on != 0; int any = 0;
+    for (int i = 0; i < nrun; i++) any |= run[i]->shows_mouse;
+    plat_mouse_show(any);
+}
+static int host_key(mod_self *self, int vk) {
+    if (vk <= 0 || vk >= 256) return 0;
+    uint32_t n = 0; int r = bind_key_held(vk, &n);
+    if (n != self->key_seen[vk]) { r |= 2; self->key_seen[vk] = n; }
+    return r;
+}
+static uint32_t host_game_memory(mod_self *self, uint32_t bytes) {
+    uint32_t at = mod_memory_at; bytes = (bytes + 31) & ~31u;
+    if (!bytes || bytes > MOD_MEMORY_END - at) { rt_log("mods", "%s: no memory left (%u bytes)", self->id, bytes); return 0; }
+    mod_memory_at += bytes; return at;
+}
+static void *host_read_disc(const char *path, uint32_t *size) { return disc_copy(path, size); }
+static void host_free_disc(void *p) { free(p); }
 static void use_list(struct mod_self **now, int n) {
     for (int i = 0; i < nlist; i++) free(list[i]);
     memcpy(list, now, sizeof *list * (size_t)n); nlist = n;
@@ -532,7 +575,7 @@ static nsmbw_mod_init_fn plugin_open(const char *path, char *why, size_t cap) {
 }
 static const char *mod_id(const mod_self *m) { return m->id; }
 /* what mods share with each other: added in the mods' order, as they start in it */
-static struct { char name[64]; const void *what; } shares[SHARES_MAX]; static int nshares, starting;
+static struct { char name[64]; const void *what; } shares[SHARES_MAX]; static int nshares;
 static int host_share(mod_self *self, const char *name, const void *what) {
     if (!starting || !name || !what || strlen(name) >= sizeof shares->name || nshares >= SHARES_MAX) { rt_log("mods", "%s: can't share %s", self->id, name ? name : "(no name)"); return 0; }
     snprintf(shares[nshares].name, sizeof shares->name, "%s", name); shares[nshares++].what = what;
@@ -562,7 +605,9 @@ void mods_load_code(void) {
         .share = host_share, .shared = host_shared,
         .mods_value = host_value, .mods_folder = host_mod_folder, .mods_dir = host_mods_dir,
         .add_filter = host_add_filter,
-        .add_palette_filter = host_add_palette_filter };
+        .add_palette_filter = host_add_palette_filter,
+        .add_overlay = host_add_overlay, .take_input = host_take_input, .buttons = host_buttons, .mouse = host_mouse, .show_mouse = host_show_mouse,
+        .key = host_key, .typed = plat_text_char, .game_memory = host_game_memory, .read_disc = host_read_disc, .free_disc = host_free_disc };
     starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {
@@ -570,10 +615,10 @@ void mods_load_code(void) {
         char p[MOD_PATH + 16], why[200] = ""; snprintf(p, sizeof p, "%s/" PLUGIN_FILE, m->path);
         nsmbw_mod_init_fn f = plugin_open(p, why, sizeof why);
         if (f) {
-            int s0 = nscreens, f0 = nframe_fns, h0 = nshares; modhook_mark();
+            int s0 = nscreens, f0 = nframe_fns, h0 = nshares, o0 = noverlays; modhook_mark();
             int r = f(&host, m);
             if (r == MOD_OK) { rt_log("mods", "%s: code loaded", m->id); continue; }
-            nscreens = s0; nframe_fns = f0; nshares = h0; modhook_undo();                 /* (nothing of it is called again) */
+            nscreens = s0; nframe_fns = f0; nshares = h0; noverlays = o0; m->takes_input = 0; modhook_undo();                 /* (nothing of it is called again) */
             if (r == MOD_TOO_NEW) snprintf(why, sizeof why, "Needs a newer version of the game");
             else snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);
         }

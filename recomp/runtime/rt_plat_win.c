@@ -27,6 +27,9 @@ static HDC gl_dc; static int gl_window;      /* GL renders straight into the gam
 
 /* ---- window modes: fixed-size window (settings window_width/height, fixed_window_size) and
    borderless fullscreen (settings fullscreen; F11 or Alt+Enter toggles, Esc leaves it) ---- */
+/* the pointer: hidden in fullscreen unless a mod wants it. ShowCursor counts, and belongs to the window's thread */
+static int cursor_wanted, cursor_shown = 1;
+static void cursor_update(int full) { int on = !full || cursor_wanted; if (on != cursor_shown) { cursor_shown = on; ShowCursor(on); } }
 static int fullscreen; static RECT saved_rect; static LONG saved_style;
 static DWORD window_style(void) { return rt_setting("fixed_window_size", 1) ? (WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX)) : WS_OVERLAPPEDWINDOW; }
 static void set_fullscreen(int on) {
@@ -36,11 +39,11 @@ static void set_fullscreen(int on) {
         MONITORINFO mi; mi.cbSize = sizeof mi; GetMonitorInfoA(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mi);
         SetWindowLongA(hwnd, GWL_STYLE, (saved_style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
         SetWindowPos(hwnd, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
-        ShowCursor(FALSE);
+        cursor_update(1);
     } else {
         SetWindowLongA(hwnd, GWL_STYLE, saved_style);
         SetWindowPos(hwnd, NULL, saved_rect.left, saved_rect.top, saved_rect.right - saved_rect.left, saved_rect.bottom - saved_rect.top, SWP_FRAMECHANGED | SWP_NOZORDER | SWP_SHOWWINDOW);
-        ShowCursor(TRUE);
+        cursor_update(0);
     }
     fullscreen = on;
 }
@@ -49,6 +52,7 @@ static void set_fullscreen(int on) {
    answers in Windows' move / size loop too, and never waits for the game thread) */
 #define WM_APP_FULLSCREEN (WM_APP + 1)               /* wParam: on */
 #define WM_APP_WINDOW     (WM_APP + 2)               /* wParam: fixed, lParam: width, height */
+#define WM_APP_CURSOR     (WM_APP + 3)               /* wParam: a mod wants the pointer */
 static DWORD win_tid;                                /* the thread the window belongs to */
 static int on_window_thread(void) { return !hwnd || GetCurrentThreadId() == win_tid; }
 static void set_window(int w, int h, int fixed);
@@ -91,6 +95,29 @@ static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
     *x = (cw - pw) / 2; *y = (ch - ph) / 2; *w = pw; *h = ph;
 }
 
+/* ------------------------------------------------------------------ the mouse, for mods (rt_mods.c)
+ * The window's messages leave it here; whoever wants it (any thread) works out where on the picture it is. */
+int plat_window_focused(void) { return hwnd && GetForegroundWindow() == hwnd; }
+static volatile LONG mouse_x, mouse_y, mouse_down, mouse_presses[3], mouse_wheel; static int wheel_part;
+static void mouse_at(LPARAM lp) { mouse_x = (short)LOWORD(lp); mouse_y = (short)HIWORD(lp); }
+static void mouse_button(int b, int down, LPARAM lp) {
+    mouse_at(lp);
+    if (down) { if (!mouse_down) SetCapture(hwnd); InterlockedOr(&mouse_down, 1 << b); InterlockedIncrement(&mouse_presses[b]); }
+    else { InterlockedAnd(&mouse_down, ~(1 << b)); if (!mouse_down) ReleaseCapture(); }
+}
+static void mouse_turned(int d) { wheel_part += d; int n = wheel_part / WHEEL_DELTA; wheel_part -= n * WHEEL_DELTA; if (n) InterlockedExchangeAdd(&mouse_wheel, n); }
+void plat_mouse(plat_mouse_state *o) {
+    memset(o, 0, sizeof *o); if (!hwnd) return;
+    RECT rc; GetClientRect(hwnd, &rc); int x, y, w, h; picture_rect(rc.right, rc.bottom, &x, &y, &w, &h);
+    if (w < 1 || h < 1) return;
+    float side = rt_widescreen() ? 320.0f / 3 : 0;
+    o->x = ((float)mouse_x + 0.5f - (float)x) / (float)w * (640 + 2 * side) - side; o->y = ((float)mouse_y + 0.5f - (float)y) / (float)h * 480;
+    o->inside = plat_window_focused() && o->x >= -side && o->x < 640 + side && o->y >= 0 && o->y < 480;
+    o->down = (uint32_t)mouse_down; o->wheel = mouse_wheel;
+    for (int b = 0; b < 3; b++) o->presses[b] = (uint32_t)mouse_presses[b];
+}
+void plat_mouse_show(int on) { if (hwnd) PostMessageA(hwnd, WM_APP_CURSOR, (WPARAM)on, 0); }
+
 /* ------------------------------------------------------------------ the keyboard
  * Windows' raw input, on a thread of its own (highest priority, it only waits for keys): a key
  * reaches rt_input.c the moment it goes down or up, with that time, whatever the game thread is
@@ -107,7 +134,6 @@ static void picture_rect(int cw, int ch, int *x, int *y, int *w, int *h) {
 #define KEY_WAS_DOWN           (1l << 30)            /* WM_KEYDOWN lParam: an auto-repeat */
 static volatile LONG raw_on, raw_keys;               /* raw input does the buttons; keys it has delivered */
 static int msg_keys;
-int plat_window_focused(void) { return hwnd && GetForegroundWindow() == hwnd; }
 static LRESULT CALLBACK raw_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     if (msg == WM_INPUT) {
         RAWINPUT ri; UINT n = sizeof ri;
@@ -165,6 +191,16 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_APP_FULLSCREEN: set_fullscreen((int)wp); return 0;
     case WM_APP_WINDOW: set_window(LOWORD(lp), HIWORD(lp), (int)wp); return 0;
+    case WM_APP_CURSOR: cursor_wanted = (int)wp; cursor_update(fullscreen); return 0;
+    case WM_MOUSEMOVE: mouse_at(lp); break;
+    case WM_LBUTTONDOWN: mouse_button(0, 1, lp); return 0;
+    case WM_LBUTTONUP: mouse_button(0, 0, lp); return 0;
+    case WM_RBUTTONDOWN: mouse_button(1, 1, lp); return 0;
+    case WM_RBUTTONUP: mouse_button(1, 0, lp); return 0;
+    case WM_MBUTTONDOWN: mouse_button(2, 1, lp); return 0;
+    case WM_MBUTTONUP: mouse_button(2, 0, lp); return 0;
+    case WM_CAPTURECHANGED: InterlockedExchange(&mouse_down, 0); break;      /* (taken away: nothing is held any more) */
+    case WM_MOUSEWHEEL: mouse_turned((short)HIWORD(wp)); return 0;
     case WM_CLOSE: quit_requested = 1; return 0;                        /* (the X, Alt+F4: the game thread's plat_pump closes the game - the window stays until then: the render thread draws into it) */
     case WM_DESTROY: PostQuitMessage(0); return 0;
     case WM_QUERYENDSESSION: return TRUE;

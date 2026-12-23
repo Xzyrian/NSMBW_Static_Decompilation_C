@@ -68,11 +68,18 @@ uint32_t bind_pad_inputs(int action) { return pad[action]; }
 static volatile uint32_t vk_down[KEYS / 32], vk_swallow[KEYS / 32];   /* held now; held, but taken by the Controls screen */
 static int bit(volatile uint32_t *m, int vk) { return m[vk >> 5] >> (vk & 31) & 1; }
 static void bit_set(volatile uint32_t *m, int vk, int on) { if (on) m[vk >> 5] |= 1u << (vk & 31); else m[vk >> 5] &= ~(1u << (vk & 31)); }
+static volatile uint32_t vk_presses[KEYS];
+int bind_key_held(int vk, uint32_t *presses) {           /* (mods: rt_mods.c) */
+    if (vk <= 0 || vk >= KEYS) return 0;
+    if (presses) *presses = vk_presses[vk];
+    return bit(vk_down, vk) && !bit(vk_swallow, vk);
+}
 static volatile int capturing = -1, captured;            /* the Controls screen waits for a key (BIND_KEYBOARD) or a controller input */
 void bind_key_event(int vk, int down, uint64_t t) {
     if (vk <= 0 || vk >= KEYS) return;
     if (down && capturing == BIND_KEYBOARD && !bit(vk_down, vk)) { bit_set(vk_down, vk, 1); bit_set(vk_swallow, vk, 1); captured = vk; capturing = -1; return; }
     uint32_t mask = bit(vk_swallow, vk) ? 0 : bind_key(vk);
+    if (down && !bit(vk_down, vk)) vk_presses[vk]++;
     bit_set(vk_down, vk, down);
     if (!down) {
         bit_set(vk_swallow, vk, 0);

@@ -290,6 +290,27 @@ static uint8_t *overlay(uint8_t *fst, uint32_t *len) {
     rt_log("mods", "%d of the disc's files replaced, %d added", ov_replaced, ov_added);
     return out;
 }
+/* a file of the disc, as the game gets it (a mod's, an archive with mods' parts in it, or the disc's own) */
+void *disc_copy(const char *path, uint32_t *size) {
+    const fst_node *n = ov_root;
+    for (const char *p = path; n; ) {
+        size_t len = strcspn(p, "/"); const fst_node *k = n->kids;
+        while (k && !same_name(k->name, p, len)) k = k->next;
+        n = k; if (!p[len]) break;
+        p += len + 1;
+    }
+    char host[1200]; const uint8_t *mem = NULL; uint32_t bytes = 0; host[0] = 0;
+    if (n && !n->dir) for (int i = 0; i < nfiles; i++) if (files[i].off == (uint64_t)n->words << 2 && files[i].size == n->size) {
+        mem = __atomic_load_n(&files[i].mem, __ATOMIC_ACQUIRE); bytes = files[i].size; snprintf(host, sizeof host, "%s", files[i].path); break; }
+    if (mem) { uint8_t *c = malloc(bytes ? bytes : 1); if (!c) return NULL; memcpy(c, mem, bytes); if (size) *size = bytes; return c; }
+    if (!host[0]) snprintf(host, sizeof host, "%s/files/%s", g_disc, path);
+    FILE *f = fopen(host, "rb"); if (!f) return NULL;
+    fseek(f, 0, SEEK_END); long len = ftell(f); fclose(f);
+    if (len < 0) return NULL;
+    uint8_t *c = read_whole(host, (uint32_t)len, 0);
+    if (c && size) *size = (uint32_t)len;
+    return c;
+}
 /* where a file of the disc is on the PC (rt_menu.c's font): a mod's, or the disc's own */
 void disc_host_path(const char *path, char *out, size_t cap) {
     const fst_node *n = ov_root;
