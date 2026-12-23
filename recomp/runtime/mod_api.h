@@ -189,6 +189,10 @@ typedef struct mod_host {
     void        (*drop_image)(int id);
     void        (*image_part)(int id, float x, float y, float w, float h, float u0, float v0, float u1, float v1, uint32_t tint);   /* (u, v: 0 to 1) */
 
+    /* the font of the game's messages: a plain one, for small text. As text and text_width */
+    void        (*plain_text)(float x, float y, float size, const char *s, uint32_t rgba);
+    float       (*plain_text_width)(const char *s, float size);
+
     uint32_t    (*game_memory)(mod_self *self, uint32_t bytes);/* memory the game's code can use too, beside the Wii's own: its address (aligned to
                                                                   32), 0 = none left. Zeros at first, this mod's until the game closes, not in save states */
     void       *(*read_disc)(const char *path, uint32_t *size);/* a file of the disc ("Stage/01-01.arc"), as the game would get it; NULL = none. free_disc it */

@@ -1033,5 +1033,6 @@ static void mod_image(int id, float x, float y, float w, float h, uint32_t tint)
 void menu_mod_host(mod_host *h) {
     h->picture_edges = mod_picture_edges; h->rect = ui_rect; h->text = gtext; h->text_width = gtext_width;
     h->load_png = mod_load_png; h->image = mod_image;
+    h->plain_text = ptext; h->plain_text_width = ptext_width;
     h->make_image = ui_register_pixels; h->drop_image = ui_drop_texture; h->image_part = mod_image_part;
 }
