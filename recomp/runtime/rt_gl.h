@@ -76,6 +76,9 @@ enum {
     X(void, glSamplerParameteri, (GLuint s, GLenum p, GLint v)) \
     X(void, glDrawArrays, (GLenum m, GLint first, GLsizei n)) \
     X(void, glDrawElements, (GLenum m, GLsizei n, GLenum t, const void *idx)) \
+    X(void, glDrawElementsBaseVertex, (GLenum m, GLsizei n, GLenum t, const void *idx, GLint base)) \
+    X(void, glDeleteBuffers, (GLsizei n, const GLuint *b)) \
+    X(void, glGetIntegerv, (GLenum e, GLint *v)) \
     X(void, glGenBuffers, (GLsizei n, GLuint *b)) \
     X(void, glBindBuffer, (GLenum t, GLuint b)) \
     X(void, glBufferData, (GLenum t, GLsizeiptr s, const void *d, GLenum u)) \
