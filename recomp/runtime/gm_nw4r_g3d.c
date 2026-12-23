@@ -1702,16 +1702,21 @@ static void voice_set_254(GM_CTX) {
 }
 /* strncmp (MSL) */
 static void msl_strncmp(GM_CTX) {
-    R(3) = R(3) - 1; R(4) = R(4) - 1; R(6) = R(5) + 1;
-    for (;;) {
-        { uint32_t a_ = R(6); R(6) = a_ - 1; ctx->xer_ca = a_ != 0; }
-        if (cmps(ctx, (int32_t)R(6), 0) == 0) break;
-        GM_LOOP();
-        R(3) = R(3) + 1; R(0) = gm_u8(R(3));
-        R(4) = R(4) + 1; R(5) = gm_u8(R(4));
-        if (cmpu(ctx, R(0), R(5)) != 0) { R(3) = R(0) - R(5); return; }
-        if (cmps(ctx, (int32_t)R(0), 0) == 0) break;
+    /* (the PowerPC loop: a back-edge, then a character of each, until one differs, both end or r5 are compared) */
+    const uint8_t *a = G(R(3)), *b = G(R(4)); uint32_t n = R(5), i = 0;
+    while (i < n && a[i] == b[i] && a[i]) i++;
+    ctx->xer_ca = 1;
+    if (i == n) {
+        GM_LOOPS(n);
+        if (n) { R(0) = a[n - 1]; R(5) = b[n - 1]; }
+        R(4) = R(4) + n - 1; R(6) = 0; cmps(ctx, 0, 0);
+        R(3) = 0;
+        return;
     }
+    GM_LOOPS(i + 1);
+    R(0) = a[i]; R(5) = b[i]; R(4) = R(4) + i; R(6) = n - i;
+    if (cmpu(ctx, R(0), R(5)) != 0) { R(3) = R(0) - R(5); return; }
+    cmps(ctx, (int32_t)R(0), 0);
     R(3) = 0;
 }
 /* (the fog colour / parameters of slot r4 (0..31) or the default) */
@@ -64953,7 +64958,7 @@ static inline uint32_t ef_be32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4);
 /* strcmp's result for two strings whose first characters are equal (0: the same string), and the
    back-edges the game's strcmp (0x802E1AB4) makes for it: a byte loop to the first word boundary,
    a word loop, a byte loop. ga / gb: their guest addresses (the alignment decides the way) */
-static int ef_strcmp(const uint8_t *a, const uint8_t *b, uint32_t ga, uint32_t gb, uint32_t *polls) {
+static int ef_strcmp_any(const uint8_t *a, const uint8_t *b, uint32_t ga, uint32_t gb, uint32_t *polls) {
     uint32_t al = ga & 3;
     if (al == (gb & 3)) {
         if (al) {
@@ -64980,6 +64985,31 @@ static int ef_strcmp(const uint8_t *a, const uint8_t *b, uint32_t ga, uint32_t g
         if (*a != *b) return *a - *b;
         if (*a) ++*polls;
     }
+}
+/* the same for names of plain ASCII characters, 8 at a time: they differ at character m (or end there, both), and from
+   that follows which of the loops ran how often */
+static inline int ef_strcmp(const uint8_t *a, const uint8_t *b, uint32_t ga, uint32_t gb, uint32_t *polls) {
+    uint32_t m = 0;
+    for (;; m += 8) {
+        uint64_t x, y; memcpy(&x, a + m, 8); memcpy(&y, b + m, 8);
+        uint64_t end = (x ^ y) | ((x - 0x0101010101010101ull) & ~x & 0x8080808080808080ull);   /* (the lowest set byte: the first difference or end) */
+        if (x & 0x8080808080808080ull) return ef_strcmp_any(a, b, ga, gb, polls);
+        if (end) { m += (uint32_t)__builtin_ctzll(end) >> 3; break; }
+    }
+    if (!m) return 0;                                       /* (both empty) */
+    int d = a[m] - b[m];
+    uint32_t al = ga & 3;
+    if (al != (gb & 3)) { *polls += m - 1; return d; }      /* (byte by byte; m is at least 1) */
+    uint32_t p = 0, at = 0;
+    if (al) {
+        uint32_t n = 3 - al;                                /* (n characters after the first, then the boundary) */
+        if (m <= n) { *polls += m - 1; return d; }
+        p = n ? n - 1 : 0; at = n + 1;
+    }
+    uint32_t w = (m - at) >> 2, r = (m - at) & 3;           /* (whole words alike; characters alike in the last) */
+    p += w; if (r) p += r - 1;
+    *polls += p;
+    return d;
 }
 #define EF_POLL_BATCH 0x100                                  /* (the events' turn comes as often as it did) */
 /* from entry i of n at p on, the entries that aren't called name, except the last; -> the entry it

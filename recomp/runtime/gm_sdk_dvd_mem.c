@@ -1786,6 +1786,7 @@ static void dvd_low_mask_cover_interrupt(GM_CTX) {
     R(3) = 1;
 }
 
+static inline void mem_get_next_list_object(GM_CTX);       /* (inline: this walk is done for every block given back) */
 /* 0x801D3880: FindContainHeap_(list, block): the innermost heap of a list (and of their child lists) whose
    range holds the block, 0 if none */
 static void mem_find_contain_heap_(GM_CTX) {
@@ -1796,7 +1797,7 @@ static void mem_find_contain_heap_(GM_CTX) {
     for (;;) {
         R(3) = R(30);
         R(4) = R(29);
-        BL(0x801D3990u, hle_fn_801D56C0);
+        BL(0x801D3990u, mem_get_next_list_object);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(29, R(3));
         if (CR_BIT(ctx, 2)) {
@@ -1813,7 +1814,7 @@ static void mem_find_contain_heap_(GM_CTX) {
     for (;;) {
         R(4) = R(31);
         R(3) = R(29) + 12;
-        BL(0x801D3960u, hle_fn_801D56C0);
+        BL(0x801D3960u, mem_get_next_list_object);
         cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
         NV_R(31, R(3));
         if (CR_BIT(ctx, 2)) {
@@ -1829,7 +1830,7 @@ static void mem_find_contain_heap_(GM_CTX) {
             for (;;) {
                 R(4) = R(30);
                 R(3) = R(31) + 12;
-                BL(0x801D3930u, hle_fn_801D56C0);
+                BL(0x801D3930u, mem_get_next_list_object);
                 cr_cmp_s(ctx, 0, (int32_t)R(3), 0);
                 NV_R(30, R(3));
                 if (CR_BIT(ctx, 2)) {
@@ -3481,7 +3482,7 @@ static void mem_remove_list_object(GM_CTX) {
 }
 
 /* 0x801D56C0: MEMGetNextListObject(list, object) (by use): the first one for 0 */
-static void mem_get_next_list_object(GM_CTX) {
+static inline void mem_get_next_list_object(GM_CTX) {
     if (CMPS(R(4), 0) != 0) {
         R(0) = gm_u16(R(3) + 10);
         R(3) = R(4) + R(0);

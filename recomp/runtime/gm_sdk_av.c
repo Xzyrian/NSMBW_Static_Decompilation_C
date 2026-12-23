@@ -653,6 +653,35 @@ static void av_ARCFastOpen(GM_CTX) {
     R(3) = 0;
 }
 
+/* The entries of the directory (up to entry `end`) from e on whose names aren't the path's next part (path, up to a / or
+   the end), passed over with plain host code and the back-edges the loop below makes for them: one an entry, one a
+   character compared. -> the first entry it doesn't pass: the one that matches, one whose name begins with a dot, or end.
+   dir_only: the part ends in /, files don't count. lower: the C library's table */
+static uint32_t arc_skip(GM_CTX, gptr fst, gptr names, gptr path, gptr lower, uint32_t e, uint32_t end, int dir_only) {
+#define ARC_LOWER(c) ((c) < 0x80 ? (int32_t)gm_u8(lower + (c)) : (int32_t)(int8_t)(c))
+    const uint8_t *p = G(path); int32_t p0 = ARC_LOWER(p[0]);
+    while (e < end) {
+        uint32_t w = gm_u32(fst + e * 12), polls = 1;
+        int dir = (w & 0xFF000000u) != 0;
+        if (dir || !dir_only) {
+            const uint8_t *s = G(names + (w & 0xFFFFFFu));
+            if (s[0] == '.') break;
+            uint32_t k = 0; int same;
+            if (s[0] && ARC_LOWER(s[0]) != p0) { polls++; same = 0; }
+            else for (;; k++) {
+                if (!s[k]) { same = p[k] == '/' || p[k] == 0; break; }
+                polls++;
+                if (ARC_LOWER(s[k]) != ARC_LOWER(p[k])) { same = 0; break; }
+            }
+            if (same) break;
+        }
+        GM_LOOPS(polls);
+        e = dir ? gm_u32(fst + e * 12 + 8) : e + 1;
+    }
+    return e;
+#undef ARC_LOWER
+}
+
 /* 0x8019FA00 ARCConvertPathToEntrynum; called from fn_8017E0C0, ARCOpen, ARCChangeDir, ARCOpenDir,
  * fn_802B64E0, convertPathToEntryID__Q23EGG7ArchiveFPCc */
 static void av_ARCConvertPathToEntrynum(GM_CTX) {
@@ -724,6 +753,7 @@ static void av_ARCConvertPathToEntrynum(GM_CTX) {
             R(9) = R(9) + 1;
             R(7) = R(10) + R(7);
             R(7) = gm_u32(R(7) + 8);
+            R(9) = arc_skip(GM_PASS, R(10), gm_u32(R(3) + 16), R(4), gm_u32(R(5) + 16), R(9), R(7), R(0) == 1);
             for (;;) {
                 if (CMPU(R(9), R(7)) >= 0) {
                     R(3) = 0 - 1;
