@@ -5,8 +5,10 @@
  *   tex1_<w>x<h>[_m]_<xxh64 of the texture data>[_<xxh64 of the used palette range>|_$]_<format>.png|dds
  * (the name is computed exactly as Dolphin's TextureInfo::CalculateTextureName does). A matching
  * file is decoded on a background thread the first time the texture is used; until it is ready
- * the original texture is shown. */
+ * the original texture is shown. A mod's textures/ folder (game/mods, rt_mods.c) is one more pack:
+ * the most important mod's textures first, game/textures last. */
 #include "rt.h"
+#include "rt_mods.h"
 #include <dirent.h>
 #include <sys/stat.h>
 #define STB_IMAGE_IMPLEMENTATION
@@ -25,6 +27,7 @@
 #define HD_BUCKETS 65536
 static hdtex *buckets[HD_BUCKETS];
 static int hd_count, hd_on = -1;
+static int hd_pack;                      /* the pack being indexed */
 volatile uint32_t g_hd_ready;           /* bumped when a texture finished loading */
 
 static uint32_t name_hash(const char *s) { uint32_t h = 2166136261u; while (*s) h = (h ^ (uint8_t)*s++) * 16777619u; return h; }
@@ -42,10 +45,10 @@ static void add_file(const char *dir, const char *fn) {
     e->name = malloc(n - 3); memcpy(e->name, fn, n - 4); e->name[n - 4] = 0;
     for (char *c = e->name; *c; c++) if (*c >= 'A' && *c <= 'Z') *c += 32;
     hdtex *old = hd_find(e->name);
-    if (old) { if (dds && !old->dds) { free(old->path); old->path = NULL; old->dds = 1; } else { free(e->name); free(e); return; } }   /* prefer .dds */
+    if (old) { if (dds && !old->dds && old->pack == hd_pack) { free(old->path); old->path = NULL; old->dds = 1; } else { free(e->name); free(e); return; } }   /* prefer .dds (in the same pack; the first pack wins) */
     size_t pl = strlen(dir) + n + 2; char *path = malloc(pl); snprintf(path, pl, "%s/%s", dir, fn);
     if (old) { old->path = path; free(e->name); free(e); return; }
-    e->path = path; e->dds = dds;
+    e->path = path; e->dds = dds; e->pack = hd_pack;
     uint32_t b = name_hash(e->name) & (HD_BUCKETS - 1); e->next = buckets[b]; buckets[b] = e; hd_count++;
 }
 static void scan(const char *dir, int depth) {
@@ -146,14 +149,16 @@ void hd_request(hdtex *e) {
     UNLOCK();
 }
 
+static void add_pack(const char *dir) { hd_pack++; scan(dir, 0); }
 int hd_enabled(void) { return hd_on > 0; }
 void hd_init(void) {
     if (hd_on >= 0) return;
     hd_on = 0;
     char dir[1200]; snprintf(dir, sizeof dir, "%s/textures", g_root);
-    scan(dir, 0);
+    mods_each_textures(add_pack);
+    add_pack(dir);
     if (!hd_count) { rt_log("hdtex", "no custom textures in %s", dir); return; }
-    rt_log("hdtex", "%d custom textures indexed from %s", hd_count, dir);
+    rt_log("hdtex", "%d custom textures indexed from %s%s", hd_count, dir, hd_pack > 1 ? " and the mods" : "");
 #ifdef _WIN32
     InitializeCriticalSection(&q_lock); InitializeConditionVariable(&q_cv);
     for (int i = 0; i < 2; i++) CreateThread(NULL, 0, loader, NULL, 0, NULL);

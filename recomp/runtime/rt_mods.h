@@ -1,0 +1,25 @@
+/* rt_mods.h - the mods in game/mods, for the rest of the runtime (rt_mods.c) */
+#pragma once
+#include <stdint.h>
+#include "mod_api.h"
+
+uint32_t gx_filter_add(const mod_filter *f);           /* rt_gxrender.c */
+uint32_t gx_filter_add_palette(const mod_palette *p);
+void mods_init(void);                                     /* at start, before the disc: which mods run */
+/* every file the running mods put on the disc, the most important mod's first */
+typedef void (*mods_file_fn)(const char *disc_path, const char *host_path, const uint8_t *data, uint32_t size, int mod);   /* data: a file in a .arc mod (host_path: the .arc), else NULL */
+void mods_each_file(mods_file_fn fn);
+uint32_t arc_entries(const uint8_t *d, size_t size);      /* rt_disc.c: a whole, well-formed archive's number of entries, or 0 */
+int  mods_running(void);
+void mods_overlap(int mod, int first, int files);         /* mod has that many files that `first` has too */
+void mods_each_textures(void (*fn)(const char *dir));     /* the running mods' textures/ folders, the most important first */
+void mods_load_code(void);                                /* the plugins, once the game is set up */
+void mods_field(void);                                    /* game thread, every video field */
+void mods_started(void);                                  /* this start went well (or ended on purpose) */
+int  mods_screens(void);                                  /* the plugins' screens: rows of the Options menu */
+const mod_screen *mods_screen(int i);
+void modhook_host(mod_host *h, const char *(*id_of)(const mod_self *));   /* rt_modhook.c fills in the hooks */
+void modhook_mark(void);                                  /* the hooks added from here on ... */
+void modhook_undo(void);                                  /* ... taken back (a mod that failed) */
+void modhook_done(void);                                  /* no more hooks: written into the game */
+void menu_mod_host(mod_host *h);                          /* rt_menu.c fills in the drawing */

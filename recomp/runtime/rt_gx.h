@@ -26,6 +26,7 @@ void gx_render_flush(void);
 void gx_render_tlut_load(int reg, uint32_t val);
 void gx_render_tex_invalidate(void);
 void gx_render_tev_reg(int reg, uint32_t v);
+void gx_filter_end(void);                          /* another shader: no mod's filter from here on */
 
 /* the render thread (rt_gxthread.c) */
 extern int g_gxt_on;

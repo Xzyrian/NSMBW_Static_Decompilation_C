@@ -11,6 +11,7 @@
  * the register snapshot - the equivalent of rfi.
  */
 #include "rt.h"
+#include "rt_mods.h"
 #include "rt_version.h"
 #include "rt_perf.h"
 int audio_dsp_now(void);                        /* rt_audio.c */
@@ -201,6 +202,7 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"volume_master", 100, "master volume, 0-100"},
     {"volume_music", 100, "music volume, 0-100"},
     {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices)"},
+    {"mods", 1, "1 = the mods in the mods folder, 0 = start without any mod"},
     {"update_check", 1, "1 = look for a newer version on GitHub at start (the update screen: Yes pulls the code and rebuilds the game), 0 = never"},
     {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
@@ -1087,6 +1089,8 @@ static void load_dol(void) {
     free(d);
 }
 
+#define MOD_FST_ADDR 0x81800000u                /* (up to the boot screen's picture: rt_bootscreen.c PIC_MEM) */
+#define MOD_FST_MAX  0x70000u
 static void setup_low_memory(void) {
     char p[1100];
     size_t n; uint8_t *boot, *bi2, *fst;
@@ -1118,17 +1122,22 @@ static void setup_low_memory(void) {
     { char sp[1200]; size_t sl; snprintf(sp, sizeof sp, "%s/title/00000001/00000002/data/setting.txt", rt_nand_root());
       uint8_t *st = read_file(sp, &sl); if (st) { memcpy(G(0x80003800), st, sl > 0x100 ? 0x100 : sl); free(st); }
       else rt_log("boot", "no setting.txt - run tools/make_nand.py"); }
-    /* what the apploader leaves: bi2 and the FST at the top of MEM1, arena below them */
+    /* what the apploader leaves: bi2 and the FST at the top of MEM1, arena below them. An FST that mods made
+       longer goes above the Wii's 24 MB (ours), so the game's heaps stay as big as they are without mods */
     uint32_t fst_max = BSWAP32(*(uint32_t *)(boot + 0x42C)) << 2;
-    if (fst_max < fst_len) fst_max = (uint32_t)fst_len;
     uint32_t bi2_addr = 0x817FE000 - 0x2000;
     uint32_t fst_addr = (bi2_addr - fst_max) & ~0x1Fu;
+    const uint32_t arena_end = fst_addr;
+    if (fst_len > fst_max) {
+        if (fst_len > MOD_FST_MAX) rt_fatal("the mods add too many files (the list of files takes %u KB, %u fit)", (unsigned)(fst_len >> 10), MOD_FST_MAX >> 10);
+        fst_addr = MOD_FST_ADDR; fst_max = (uint32_t)fst_len;
+    }
     memcpy(G(bi2_addr), bi2, 0x2000);
     memcpy(G(fst_addr), fst, fst_len);
     W32(0x800000F4, bi2_addr);
     W32(0x80000038, fst_addr); W32(0x8000003C, fst_max);
-    W32(0x80000034, fst_addr);                              /* arena hi (legacy) */
-    W32(0x80003110, fst_addr);                              /* MEM1 arena end: keep the heap below the FST */
+    W32(0x80000034, arena_end);                             /* arena hi (legacy) */
+    W32(0x80003110, arena_end);                             /* MEM1 arena end: keep the heap below the FST */
     W32(0x80000030, 0);
     for (uint32_t a = 0x80003000; a <= 0x80003038; a += 4) W32(a, 0);
     free(boot); free(bi2); free(fst);
@@ -1221,11 +1230,13 @@ int main(int argc, char **argv) {
     plat_init();
     for (int i = 0; i < settings_env_n; i++) rt_log("settings", "%s (from settings.ini)", settings_env_seen[i]);
     pads_start();
+    mods_init();                                   /* (game/mods: rt_mods.c) */
     update_begin();                                /* (a newer commit on GitHub? rt_update.c: the update screen, in the background) */
     load_dol();
     if (disc_init()) rt_fatal("cannot open disc files in %s", g_disc);
     setup_low_memory();
     hw_init(); ios_init(); gx_init();
+    mods_load_code(); gx_set_render_scale(rt_setting("render_scale", 2));                              /* (the mods' plugins, everything they can use being there) */
     /* the guest's main thread runs on a fiber of its own (rt_state.c: its stack is part of a
        save state); main's stack stays the host fiber, where save states are loaded */
     plat_fiber_main();

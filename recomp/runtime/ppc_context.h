@@ -43,6 +43,9 @@ typedef struct ppc_context {
 } ppc_context;
 
 typedef void (*ppc_func)(ppc_context *ctx, uint8_t *base);
+/* A game function mods can hook (rt_modhook.c): 5 unused bytes at its start (one instruction that does nothing) where a
+   jump can go, and never copied into its callers, where the jump would be missed */
+#define PPC_HOOKABLE __attribute__((noinline, patchable_function_entry(5)))
 
 /* ---- runtime services implemented outside generated code ---- */
 void ppc_call_indirect(ppc_context *ctx, uint8_t *base, uint32_t addr);
@@ -85,7 +88,9 @@ void ppc_set_dma_l(struct ppc_context *ctx, uint8_t *base, uint32_t v);
 extern uint32_t ppc_trace_ring[256]; extern uint32_t ppc_trace_pos;
 #define PPC_ENTER(a) (ppc_trace_ring[(ppc_trace_pos++) & 255] = (a))
 #else
-#define PPC_ENTER(a) ((void)0)
+/* (no instruction: it keeps the compiler from working out what a function leaves alone and having its callers rely on
+   that - with a mod's hook on it, it may do anything) */
+#define PPC_ENTER(a) __asm__ volatile("" ::: "memory")
 #endif
 
 PPC_INLINE float  u2f(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }

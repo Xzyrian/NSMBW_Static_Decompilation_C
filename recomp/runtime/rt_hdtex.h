@@ -5,7 +5,7 @@
 enum { HD_IDLE, HD_QUEUED, HD_READY, HD_FAILED, HD_UPLOADED };
 enum { HD_RGBA8 = 1, HD_BGRA8, HD_BC1, HD_BC2, HD_BC3, HD_BC7 };
 typedef struct hdtex {
-    char *name, *path; int dds;
+    char *name, *path; int dds, pack;
     volatile int state;
     int w, h, fmt, nlev;
     struct { size_t off, size; int w, h; } lev[16];

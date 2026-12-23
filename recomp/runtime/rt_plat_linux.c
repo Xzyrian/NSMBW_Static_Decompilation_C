@@ -1,6 +1,7 @@
 /* rt_plat_linux.c - headless Linux platform: ucontext fibers, frames dumped as PPM files. */
 #define _GNU_SOURCE
 #include "rt.h"
+#include "rt_mods.h"
 #include "rt_perf.h"
 #include "rt_threads.h"
 #include <ucontext.h>
@@ -287,8 +288,8 @@ int plat_get_fullscreen(void) { return 0; }
 void plat_set_window(int w, int h, int fixed) { (void)w; (void)h; (void)fixed; }
 void plat_auto_window(int *w, int *h) { *w = rt_widescreen() ? 1280 : 960; *h = 720; }
 void plat_title_note(const char *note) { static char last[120]; if (note && strcmp(last, note)) { snprintf(last, sizeof last, "%s", note); rt_log("title", "%s", note); } else if (!note) last[0] = 0; }
-void plat_restart(void) { rt_log("linux", "restart requested"); exit(0); }
-void plat_quit(const char *why) { rt_log("linux", "%s", why); plat_file_append_finish(); exit(0); }   /* (no real remotes here) */
+void plat_restart(void) { mods_started(); rt_log("linux", "restart requested"); exit(0); }
+void plat_quit(const char *why) { mods_started(); rt_log("linux", "%s", why); plat_file_append_finish(); exit(0); }   /* (no real remotes here) */
 
 /* typed characters: none here */
 /* RT_TYPE="sec:text" (testing): typed on the keyboard from that many seconds of game frames on; '|' = Enter */

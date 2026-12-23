@@ -7,6 +7,7 @@
  * resolution, texture filtering, aspect ratio, volumes, Controls (the four player slots, pairing
  * Wii Remotes, Change Buttons); Cancel | Save, saved to settings.ini; "Save & Restart" when a
  * change needs a restart. Closing it (Cancel / Save, 1 / B, F1 again) lets the game go on.
+ * Under Controls: a row for each screen a mod adds (mod_api.h add_screen: the Mods menu is one).
  * Not in deterministic runs (recordings, the A/B tests): the game never stops there.
  * Also here: the boot's update screen (rt_update.c) and the keyboard boot screen's input
  * (rt_bootscreen.c), and Discord's status (discord_frame).
@@ -14,6 +15,7 @@
  * back), as the game's own menus. While a screen of ours is up the game sees no buttons. Drawn
  * as an overlay (menu_draw) on a 640x480 virtual screen, in the game's own font. */
 #include "rt.h"
+#include "rt_mods.h"
 #include <math.h>
 RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 extern uint64_t g_frames_presented;
@@ -200,7 +202,8 @@ static void msgfont_load(void) {
     if (mf.tried) return;
     mf.tried = 1;
     for (int k = 0; MSG_FONT_FILES[k] && !mf.f; k++) {
-        char path[1300]; snprintf(path, sizeof path, "%s/files/%s/Font/%s", g_disc, MSG_FONT_FILES[k], MSG_FONT_NAME);
+        char path[1300]; char on_disc[200]; snprintf(on_disc, sizeof on_disc, "%s/Font/%s", MSG_FONT_FILES[k], MSG_FONT_NAME);
+        disc_host_path(on_disc, path, sizeof path);
         FILE *fp = fopen(path, "rb"); if (!fp) continue;
         fseek(fp, 0, SEEK_END); long n = ftell(fp); fseek(fp, 0, SEEK_SET);
         if (n > 16 && n < (16 << 20) && (mf.f = malloc((size_t)n)) && fread(mf.f, 1, (size_t)n, fp) == (size_t)n) mf.len = (uint32_t)n;
@@ -281,7 +284,8 @@ static void ptext(float x, float y, float size, const char *s, uint32_t rgba) {
 
 
 /* ================================================================== the Options menu's state */
-enum { OV_CLOSED, OV_OPTIONS, OV_CONTROLS };
+enum { OV_CLOSED, OV_OPTIONS, OV_CONTROLS, OV_MOD };
+static const mod_screen *ov_mod RT_LOCAL;               /* (OV_MOD) the mod's screen that is up */
 #define FADE 0.25
 static int ov RT_LOCAL, opt_sel RT_LOCAL;               /* (the menu is the PC's, not the game's: not in a save state) */
 static double ov_t RT_LOCAL;                            /* when the current screen opened */
@@ -300,6 +304,7 @@ static const int win_sizes43[][2] = {{0, 0}, {640, 480}, {960, 720}, {1280, 960}
 static const int win_sizes169[][2] = {{0, 0}, {854, 480}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}};
 #define NWIN (int)(sizeof win_sizes43 / sizeof *win_sizes43)
 typedef struct { int fullscreen, win, lock, scale, aspect, filter, vol[VOL_COUNT]; } optset;
+#define OPT_LABEL 64                                          /* a row's label, with its 0 */
 #define VOL_STEP 10                                           /* a volume slider's step (percent) */
 /* the Options panel (menu_draw), in the overlay's 640 x 480 */
 #define OPT_PANEL_Y   92.0f                                   /* its top (under the title band, as the Controls screen) */
@@ -338,7 +343,9 @@ static void apply_live(const optset *o) {             /* what can change without
 }
 static int needs_restart(void) { return cur.aspect != snap.aspect; }
 enum { O_DISPLAY, O_WINDOW, O_LOCK, O_RES, O_FILTER, O_ASPECT, O_VOL_MASTER, O_VOL_MUSIC, O_VOL_SFX, O_CONTROLS, O_ITEMS,
-       O_CANCEL = O_ITEMS, O_SAVE };   /* last row: Cancel | Save */
+       O_MODS = O_ITEMS,                /* the mods' screens: O_MODS + mods_screens() */
+       O_CANCEL = 100, O_SAVE };        /* last row: Cancel | Save */
+static int opt_rows(void) { return O_ITEMS + mods_screens(); }
 static int option_volume(int i) { return i >= O_VOL_MASTER && i <= O_VOL_SFX ? VOL_MASTER + (i - O_VOL_MASTER) : -1; }   /* (its VOL_*, or -1) */
 static const char *filter_names[6] = {"Nearest", "Bilinear", "Anisotropic 2x", "Anisotropic 4x", "Anisotropic 8x", "Anisotropic 16x"};
 static void option_text(int i, char *label, char *value) {
@@ -355,6 +362,7 @@ static void option_text(int i, char *label, char *value) {
     case O_VOL_MUSIC: strcpy(label, "Music Volume"); sprintf(value, "%d%%", cur.vol[VOL_MUSIC]); break;
     case O_VOL_SFX: strcpy(label, "Sound Effects Volume"); sprintf(value, "%d%%", cur.vol[VOL_SFX]); break;
     case O_CONTROLS: strcpy(label, "Controls"); break;
+    default: snprintf(label, OPT_LABEL, "%s", mods_screen(i - O_MODS)->title); break;
     }
 }
 #define OPT_CYCLE 2                                           /* option_change's dir for 2 / A: the next value, round */
@@ -399,18 +407,27 @@ static void options_save(void) {
 static void update_input(uint32_t pressed);
 static int controls_input(uint32_t pressed);
 static void controls_reset(void);
+static void mod_screen_close(void) { if (ov_mod && ov_mod->close) ov_mod->close(ov_mod->user); ov_mod = NULL; }
+static uint32_t mod_buttons(uint32_t b) {                   /* the remote held sideways -> mod_api.h's */
+    return (b & NAV_UP ? MOD_UP : 0) | (b & NAV_DOWN ? MOD_DOWN : 0) | (b & NAV_LEFT ? MOD_LEFT : 0) | (b & NAV_RIGHT ? MOD_RIGHT : 0) | (b & (B_2 | B_A) ? MOD_CHOOSE : 0) |
+           (b & (B_1 | B_B) ? MOD_BACK : 0) | (b & B_PLUS ? MOD_PLUS : 0) | (b & B_MINUS ? MOD_MINUS : 0);
+}
 /* the Options menu's buttons: returns 1 when it closes */
 static int options_input(uint32_t pressed) {
     if (fade_t() < 0.6f) return 0;
     if (ov == OV_CONTROLS) { if (controls_input(pressed)) { set_screen(OV_OPTIONS); ov_t -= FADE; } return 0; }
-    if (opt_sel < O_ITEMS) {
+    if (ov == OV_MOD) { if (ov_mod->input(ov_mod->user, mod_buttons(pressed))) { mod_screen_close(); set_screen(OV_OPTIONS); ov_t -= FADE; } return 0; }
+    if (opt_sel < opt_rows()) {
         if (pressed & NAV_UP) opt_sel = opt_sel == 0 ? O_SAVE : opt_sel - 1;
-        if (pressed & NAV_DOWN) opt_sel = opt_sel == O_ITEMS - 1 ? O_SAVE : opt_sel + 1;
+        if (pressed & NAV_DOWN) opt_sel = opt_sel == opt_rows() - 1 ? O_SAVE : opt_sel + 1;
         if (opt_sel == O_CONTROLS) { if (pressed & (B_2 | B_A | NAV_RIGHT)) { set_screen(OV_CONTROLS); return 0; } }
+        else if (opt_sel >= O_MODS && opt_sel < opt_rows()) {
+            if (pressed & (B_2 | B_A | NAV_RIGHT)) { ov_mod = mods_screen(opt_sel - O_MODS); if (ov_mod->open) ov_mod->open(ov_mod->user); set_screen(OV_MOD); return 0; }
+        }
         else if (pressed & (NAV_LEFT | NAV_RIGHT)) option_change(opt_sel, (pressed & NAV_LEFT) ? -1 : 1);
         else if (pressed & (B_2 | B_A)) option_change(opt_sel, OPT_CYCLE);
     } else {                                                /* Cancel | Save row */
-        if (pressed & NAV_UP) opt_sel = O_ITEMS - 1;
+        if (pressed & NAV_UP) opt_sel = opt_rows() - 1;
         if (pressed & NAV_DOWN) opt_sel = 0;
         if (pressed & NAV_LEFT) opt_sel = O_CANCEL;
         if (pressed & NAV_RIGHT) opt_sel = O_SAVE;
@@ -497,7 +514,7 @@ void menu_pause_field(void) {
         ios_update();                                   /* (player 1's: the menu's filter; the Wii Remotes kept connected) */
         int again = __atomic_exchange_n(&ov_key, 0, __ATOMIC_SEQ_CST) | ov_combo | combo_anywhere(); ov_combo = 0;
         if (again && fade_t() >= 0.6f) {                /* F1 or - and + again: as Cancel */
-            options_cancel(); if (ov == OV_CONTROLS) controls_reset(); set_screen(OV_CLOSED); rt_log("menu", "options: closed (F1 / - and +)"); }
+            options_cancel(); if (ov == OV_CONTROLS) controls_reset(); if (ov == OV_MOD) mod_screen_close(); set_screen(OV_CLOSED); rt_log("menu", "options: closed (F1 / - and +)"); }
         if (now >= next_draw) { gx_pause_repaint(); next_draw = now + PAUSE_REPAINT_NS; }
         plat_idle_wait(PAUSE_INPUT_NS);
     }
@@ -955,6 +972,7 @@ void menu_draw(void) {
     if (update_screen_active() || ov == OV_CLOSED) return;
     float t = fade_t();
     if (ov == OV_CONTROLS) { controls_draw(t); return; }
+    if (ov == OV_MOD) { const mod_screen *m = ov_mod; if (m) m->draw(m->user, t); return; }
     /* the Options menu over the paused game: the picture dimmed, a title band, the panel */
     float a = t;
     float fx = rt_widescreen() ? -320.0f / 3 : 0, fw = rt_widescreen() ? 640 + 640.0f / 3 : 640;
@@ -962,17 +980,18 @@ void menu_draw(void) {
     ui_rect(fx, 22, fw, 56, with_alpha(0x10182800u, a * 0.55f));
     gtext_centered(320, 32, 34, "Options", with_alpha(0xFFFFFFFFu, a));
     float x = 70, y = OPT_PANEL_Y, w = 500, row = OPT_ROW_H, size = OPT_TEXT;
-    float h = OPT_PAD_TOP + row * O_ITEMS + OPT_BUTTONS_H;
+    const int rows = opt_rows();
+    float h = OPT_PAD_TOP + row * rows + OPT_BUTTONS_H;
     ui_rect(x - 3, y - 3, w + 6, h + 6, with_alpha(0xF0C03000u, a));
     ui_rect(x, y, w, h, with_alpha(0x101828D8u, a * 0.85f));
     float ty = y + OPT_PAD_TOP;
-    for (int i = 0; i < O_ITEMS; i++) {
-        char label[64], value[64]; option_text(i, label, value);
+    for (int i = 0; i < rows; i++) {
+        char label[OPT_LABEL], value[64]; option_text(i, label, value);
         int on = i == opt_sel;
         if (on) ui_rect(x + 10, ty - 3, w - 20, row - 2, with_alpha(0xE0402000u, a * 0.9f));
         uint32_t c = with_alpha(0xFFFFFFFFu, a);
         gtext(x + 24, ty, size, label, c);
-        char v[80]; snprintf(v, sizeof v, on && i != O_CONTROLS ? "<  %s  >" : "%s", i == O_CONTROLS ? ">" : value);
+        char v[80]; snprintf(v, sizeof v, on && i < O_CONTROLS ? "<  %s  >" : "%s", i >= O_CONTROLS ? ">" : value);
         float vw = gtext_width(v, size), vx = x + w - 24 - vw;
         int vol = option_volume(i);
         if (vol >= 0) {                                   /* a slider: the bar left of the value */
@@ -993,5 +1012,20 @@ void menu_draw(void) {
     { char vs[40]; snprintf(vs, sizeof vs, "Version %s", rt_version()); gtext(x + w - gtext_width(vs, 14), y + h + 5, 14, vs, with_alpha(0xC8D0E0FFu, a)); }
     gtext_centered(x + 14 + bw / 2, by, 26, "Cancel", with_alpha(0xFFFFFFFFu, a));
     gtext_centered(x + w - 14 - bw / 2, by, needs_restart() ? 23 : 26, save, with_alpha(needs_restart() ? gold : 0xFFFFFFFFu, a));
-    gtext_centered(320, 456, 20, opt_sel >= O_ITEMS ? "2: Choose   1: Back to the game" : "Left/Right: Change   1: Back to the game   F1: Close", with_alpha(0xFFFFFFFFu, a));
+    gtext_centered(320, 456, 20, opt_sel >= O_CONTROLS ? "2: Choose   1: Back to the game" : "Left/Right: Change   1: Back to the game   F1: Close", with_alpha(0xFFFFFFFFu, a));
+}
+
+/* ---- what a mod's screen draws with (mod_api.h) ---- */
+static void mod_picture_edges(float *l, float *r) { float side = rt_widescreen() ? 320.0f / 3 : 0; if (l) *l = -side; if (r) *r = 640 + side; }
+static int mod_load_png(const char *path, int *w, int *h) {
+    int pw = 0, ph = 0; uint32_t *px = ui_load_png(path, &pw, &ph); if (!px) return 0;
+    int id = ui_register_texture(px, pw, ph); free(px);
+    if (w) *w = pw;
+    if (h) *h = ph;
+    return id;
+}
+static void mod_image(int id, float x, float y, float w, float h, uint32_t tint) { if (id) ui_image(id, x, y, w, h, 0, 0, 1, 1, tint); }
+void menu_mod_host(mod_host *h) {
+    h->picture_edges = mod_picture_edges; h->rect = ui_rect; h->text = gtext; h->text_width = gtext_width;
+    h->load_png = mod_load_png; h->image = mod_image;
 }

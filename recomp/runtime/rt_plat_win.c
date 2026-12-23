@@ -1,5 +1,6 @@
 /* rt_plat_win.c - Windows platform: Win32 window (GDI blit), fibers, keyboard. */
 #include "rt.h"
+#include "rt_mods.h"
 #include "rt_gx.h"
 #include "rt_perf.h"
 #include "rt_threads.h"
@@ -657,6 +658,7 @@ void plat_init(void) {
    (WM_ENDSESSION), an exit() (rt_fatal: atexit), a crash (crash_filter). The remotes go off first. */
 void plat_quit(const char *why) {
     rt_log("win", "%s", why);
+    mods_started();                                      /* (closed on purpose: the next start needn't be a safe one) */
     wm_shutdown();
     if (prof_on) prof_write();
     perf_finish(); plat_file_append_finish();
@@ -665,6 +667,7 @@ void plat_quit(const char *why) {
 static BOOL WINAPI console_ctrl(DWORD ev) {               /* (its own thread; the process ends when it returns) */
     if (ev != CTRL_C_EVENT && ev != CTRL_BREAK_EVENT && ev != CTRL_CLOSE_EVENT && ev != CTRL_LOGOFF_EVENT && ev != CTRL_SHUTDOWN_EVENT) return FALSE;
     rt_log("win", "closing: the console window (event %lu)", (unsigned long)ev);
+    mods_started();
     wm_shutdown();
     if (prof_on) prof_write();
     perf_finish(); plat_file_append_finish();
@@ -1591,6 +1594,7 @@ void wm_shutdown_crash(void) { wm_shutdown(); }
 
 /* start a fresh copy of the game (same exe, same folder) and quit this one */
 void plat_restart(void) {
+    mods_started();
     char exe[MAX_PATH]; GetModuleFileNameA(NULL, exe, sizeof exe);
     STARTUPINFOA si; PROCESS_INFORMATION pi; memset(&si, 0, sizeof si); si.cb = sizeof si; memset(&pi, 0, sizeof pi);
     char cmd[MAX_PATH + 4]; snprintf(cmd, sizeof cmd, "\"%s\"", exe);
