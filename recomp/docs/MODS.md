@@ -73,6 +73,14 @@ the arguments, run the original or not, and change the result.
 - Several mods can hook the same function: the first in the order runs first, and its
   `original` runs the next one's.
 - Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 8: a mod can draw over the running game and be used with the mouse and the keyboard, as an editor needs:
+  - `add_overlay` calls a function of the mod for each picture; it draws with the same functions as a mod's screen, and with
+    `make_image` (a picture from memory), `image_part` (a part of it) and `plain_text` (a font that can be read when it is small).
+    Drawing functions, `make_image` and `drop_image` are for the draw thread only, so only for such a function.
+  - `mouse`, `key`, `typed` and `buttons` say what the player does. With `take_input` the game itself gets none of it.
+  - `read_disc` reads a file of the disc (with the mods' files in it), `free_disc` gives it back.
+  - `game_memory` is memory the game's own functions can use; it stays as long as the game runs.
+  - `call_f` calls a game function that also takes or returns floating point numbers.
 - API 7: `MOD_PIXEL(2.5)`, a filter's pixel size that isn't whole. With such a filter the internal resolution goes up
   to the next one at which its pixels are all the same size (2.5: 2x, 4x, 6x, 8x).
 - API 6: `add_palette_filter`, the same with only the colours of a palette, chosen by brightness.
