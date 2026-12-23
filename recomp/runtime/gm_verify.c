@@ -29,11 +29,12 @@
 #include "gm.h"
 #include <signal.h>
 
-static int verify_mode = -1;                 /* -1 unknown, 0 off, 1 all, 2 listed, 3 all orig, 4 listed orig, 5 listed counted */
+#define verify_mode gm_verify_mode
+int gm_verify_mode = -1;                /* -1 unknown, 0 off, 1 all, 2 listed, 3 all orig, 4 listed orig, 5 listed counted */
 static char verify_list[1 << 20];          /* (RT_GM_VERIFY lists of every stage-6 function run past 16 KB) */
 static int verify_fatal, verify_regs;
 
-int gm_verifying(void) {
+int gm_verify_look(void) {
     if (verify_mode < 0) {
         const char *e = getenv("RT_GM_VERIFY");
         verify_mode = !e || !*e || !strcmp(e, "0") ? 0 : !strcmp(e, "1") ? 1 : !strcmp(e, "orig") ? 3 : !strncmp(e, "orig:", 5) ? 4 : !strncmp(e, "count:", 6) ? 5 : 2;

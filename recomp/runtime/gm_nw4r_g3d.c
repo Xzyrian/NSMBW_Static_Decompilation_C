@@ -64939,6 +64939,69 @@ L_80294C7C:;
     if ((CR_BIT(ctx, 0))) { GM_LOOP(); goto L_80294B4C; }
     R(31) = ld32(base, (f + 12));
 }
+/* ---- the effect files' name tables, searched fast
+ * An effect file's block lists its emitters' or textures' names one after the other (2-byte name
+ * length, name, 4-byte offset, 4 bytes), and the library finds one by comparing it with each in
+ * turn: for every texture of every emitter when a scene loads its effects, for every effect made
+ * by name. With the two PowerPC loops' worth of context work an entry that was a third of the
+ * game's time in the frames that start a level or the map (up to 20 ms on a laptop).
+ * ef_res_skip passes over the entries that don't have the name with plain host code and counts the
+ * loop back-edges the PowerPC code would have made (GM_LOOP's: strcmp's and one an entry), so the
+ * deterministic clock and the event checks stay where they were. The caller goes on from there as
+ * the PowerPC code does: with the entry that matches, or the last one. */
+static inline uint32_t ef_be32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return __builtin_bswap32(v); }
+/* strcmp's result for two strings whose first characters are equal (0: the same string), and the
+   back-edges the game's strcmp (0x802E1AB4) makes for it: a byte loop to the first word boundary,
+   a word loop, a byte loop. ga / gb: their guest addresses (the alignment decides the way) */
+static int ef_strcmp(const uint8_t *a, const uint8_t *b, uint32_t ga, uint32_t gb, uint32_t *polls) {
+    uint32_t al = ga & 3;
+    if (al == (gb & 3)) {
+        if (al) {
+            if (!*a) return 0;
+            for (uint32_t n = 3 - al; n; ) {
+                a++; b++;
+                if (*a != *b) return *a - *b;
+                if (!*a) return 0;
+                if (--n) ++*polls;
+            }
+            a++; b++;
+        }
+        uint32_t x = ef_be32(a), y = ef_be32(b);
+        if (!((x + 0xFEFEFEFFu) & ~x & 0x80808080u)) while (x == y) {
+            ++*polls;
+            a += 4; b += 4; x = ef_be32(a); y = ef_be32(b);
+            if ((x + 0xFEFEFEFFu) & 0x80808080u) break;
+        }
+        if (*a != *b) return *a - *b;
+    }
+    for (;;) {
+        if (!*a) return 0;
+        a++; b++;
+        if (*a != *b) return *a - *b;
+        if (*a) ++*polls;
+    }
+}
+#define EF_POLL_BATCH 0x100                                  /* (the events' turn comes as often as it did) */
+/* from entry i of n at p on, the entries that aren't called name, except the last; -> the entry it
+   stopped at, *pp its address */
+static uint32_t ef_res_skip(GM_CTX, gptr name, uint32_t i, uint32_t n, gptr *pp) {
+    const uint8_t *key = G(name); uint8_t k0 = key[0];
+    gptr p = *pp; uint32_t polls = 0;
+    while (i + 1 < n) {
+        const uint8_t *e = G(p);
+        if (e[2] == k0 && !ef_strcmp(key, e + 2, name, p + 2, &polls)) {
+            /* (it matches: the caller compares it once more, and counts that) */
+            uint32_t again = 0; ef_strcmp(key, e + 2, name, p + 2, &again); polls -= again;
+            break;
+        }
+        polls++;
+        p += 2 + ((uint32_t)e[0] << 8 | e[1]) + 8; i++;
+        if (polls >= EF_POLL_BATCH) { GM_LOOPS(polls); polls = 0; }
+    }
+    GM_LOOPS(polls);
+    *pp = p;
+    return i;
+}
 /* (searches the entries of the block at r3 + word +0 (u16 count +4; 2-byte name length, name,
    4-byte offset, 4 bytes) for the name r4 (strcmp); returns block + offset of the match, 0 if
    none) */
@@ -64953,6 +65016,7 @@ static void ef_res_find_by_name_94ca0(GM_CTX) {
     R(28) = R(3) + R(0);
     R(29) = ld16(base, (R(28) + 4));
     R(27) = (R(28) + 8);
+    { gptr p = R(27); R(31) = ef_res_skip(GM_PASS, R(30), 0, R(29), &p); R(27) = p; }
     goto L_80294D34;
 L_80294CD0:;
     R(4) = ld8(base, (R(27) + 0));
@@ -65005,6 +65069,10 @@ L_80294D7C:;
     ctx->ctr = R(0);
     cr_cmp_s(ctx, 0, (int32_t)R(0), 0);
     if ((!CR_BIT(ctx, 1))) { goto L_80294DEC; }
+    {   gptr p = R(9); uint32_t i = 0;                      /* (r4 is below the count) */
+        for (; i < R(4); i++) p += 2 + gm_u16(p) + 8;
+        GM_LOOPS(i);
+        R(9) = p; R(10) = i; ctx->ctr -= i; }
 L_80294D90:;
     R(3) = ld8(base, (R(9) + 0));
     cr_cmp_s(ctx, 0, (int32_t)R(10), (int32_t)R(4));
@@ -65087,6 +65155,7 @@ static void ef_res_find_texture_94e90(GM_CTX) {
     R(28) = R(3) + R(0);
     R(29) = ld16(base, (R(28) + 4));
     R(27) = (R(28) + 8);
+    { gptr p = R(27); R(31) = ef_res_skip(GM_PASS, R(30), 0, R(29), &p); R(27) = p; }
     goto L_80294F24;
 L_80294EC0:;
     R(4) = ld8(base, (R(27) + 0));

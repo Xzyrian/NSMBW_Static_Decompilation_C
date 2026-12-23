@@ -43,6 +43,17 @@ static inline void gm_set_f32(gptr a, float f)    { uint32_t u; memcpy(&u, &f, 4
 #define GM_CTX     ppc_context *ctx, uint8_t *base         /* (parameters) */
 #define GM_PASS    ctx, base                               /* (arguments) */
 #define GM_LOOP()  PPC_POLL()                              /* a loop back-edge, as the PowerPC code has it */
+/* GM_LOOPS(n): n back-edges at once, for a loop done faster than the PowerPC code went round it: the events are still
+   looked for every 256th, and the deterministic clock counts the same */
+static inline void gm_loops_(ppc_context *ctx, uint8_t *base, uint32_t n) {
+    for (;;) {
+        uint32_t left = 0x100 - (ppc_poll_counter & 0xFF);  /* (to the next one that looks: PPC_POLL) */
+        if (n < left) { ppc_poll_counter += n; return; }
+        ppc_poll_counter += left; n -= left;
+        if (ctx->msr & 0x8000u) ppc_poll(ctx, base);
+    }
+}
+#define GM_LOOPS(n) gm_loops_(ctx, base, (n))
 /* calling a guest function (not decompiled yet): its address and up to 8 integer arguments */
 #define GM_CALL(fn, n, ...) rt_gcall(ctx, base, (fn), (n), ##__VA_ARGS__)
 #define GM_VCALL(obj, off, n, ...) rt_gcall(ctx, base, R32(R32(obj) + (off)), (n), ##__VA_ARGS__)   /* a virtual call */
@@ -85,7 +96,9 @@ static const uint32_t gm_psq_ __attribute__((unused)) = 0;
  * and the two must agree on the return value, the memory and the number of polls. */
 typedef void (*gm_native_fn)(ppc_context *ctx, uint8_t *base);
 enum { GMV_RET = 1, GMV_IGNORE_POLLS = 2 }; /* r3 result; non-idempotent nested-call poll counts */
-int  gm_verifying(void);
+extern int gm_verify_mode;                  /* (0: off, as always in play; -1: not looked yet) */
+int  gm_verify_look(void);
+static inline int gm_verifying(void) { return __builtin_expect(gm_verify_mode != 0, 0) && gm_verify_look(); }
 /* ranges: nranges pairs (address, length) of the memory the call may change */
 void gm_verify(const char *name, ppc_context *ctx, uint8_t *base, gm_native_fn native, gm_native_fn orig,
                const gptr *ranges, int nranges, int flags);
