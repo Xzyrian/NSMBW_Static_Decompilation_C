@@ -218,7 +218,8 @@ def main():
     say('    linking...')
     tmp = tempfile.mkdtemp(prefix='nsmbw_build_')
     exe = os.path.join(tmp, 'nsmbw.exe')
-    objs = [os.path.join(OBJ, os.path.basename(s)[:-2] + '.c.o') for s in recomp] + [os.path.join(OBJ, f + '.o') for f in RUNTIME]
+    rel = os.path.relpath(OBJ, ROOT)                        # (relative, as cwd is ROOT: full paths can pass Windows' limit of 32,767 characters a command)
+    objs = [os.path.join(rel, os.path.basename(s)[:-2] + '.c.o') for s in recomp] + [os.path.join(rel, f + '.o') for f in RUNTIME]
     # (only the objects of today's sources: not those of removed runtime files or of generated
     #  chunks an earlier, bigger generation had)
     r = subprocess.run(ZCC + objs + ['runtime/nsmbw.rc', '-o', exe, '-luser32', '-lgdi32', '-lwinmm', '-lws2_32', '-Wl,--stack,67108864',
