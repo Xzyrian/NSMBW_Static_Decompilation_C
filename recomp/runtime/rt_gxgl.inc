@@ -822,6 +822,7 @@ extern uint32_t g_gx_state_gen;
 uint64_t g_perf_flush_ns; uint32_t g_perf_batches;
 static void gl_flush(void);
 static int gl_pending(void);
+static int gl_queued(GLuint tex);
 static GLuint gc_lookup(int map, uint32_t *w, uint32_t *h);
 static int gl_tile_hd;
 static GLuint tile_hires(int i);
@@ -868,7 +869,7 @@ static GLuint gl_texture(texent *t, int *is_hd) {
     gltexslot *g = &gltex[t - texcache];
     if (!g->tex) glGenTextures(1, &g->tex);
     if (g->ver != t->ver) {                   /* (re)decoded since last upload */
-        if (gl_pending()) gl_flush();         /* queued batches may still sample the old contents */
+        if (gl_queued(g->tex)) gl_flush();    /* queued batches still sample the old contents */
         gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex;
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->w, t->h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, t->px);
@@ -876,7 +877,7 @@ static GLuint gl_texture(texent *t, int *is_hd) {
         else glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
         g->ver = t->ver; g->pver = t->pver; t->upd_y0 = t->upd_y1 = 0;
     } else if (g->pver != t->pver && t->upd_y1 > t->upd_y0) {   /* some rows changed in place */
-        if (gl_pending()) gl_flush();
+        if (gl_queued(g->tex)) gl_flush();
         gl_unit(15); glBindTexture(GL_TEXTURE_2D, g->tex); bound_tex[15] = g->tex;
         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, (GLint)t->upd_y0, (GLsizei)t->w, (GLsizei)(t->upd_y1 - t->upd_y0), GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, t->px + (size_t)t->upd_y0 * t->w);
@@ -1232,6 +1233,14 @@ static const void *snap_shared(snapcache *c, uint32_t gen, const void *src, size
 
 
 static int gl_pending(void) { return bpending || nqb; }
+/* does a queued draw sample this texture? A scene's first frames upload dozens of new ones: a sync for each (its vertex
+   work, its own piece of the ring buffers, a fence) made up most of those frames, and nothing queued used the texture */
+static int gl_state_uses(const glstate *s, GLuint tex) { for (int i = 0; i < 12; i++) if (s->tex[i] == tex) return 1; return 0; }
+static int gl_queued(GLuint tex) {
+    if (bpending && gl_state_uses(&gl_bst, tex)) return 1;
+    for (int i = 0; i < nqb; i++) if (gl_state_uses(&qb[i].st, tex)) return 1;
+    return 0;
+}
 static void gl_batch_close(void) {                 /* the open batch joins the queue */
     if (!bpending) return;
     bpending = 0;

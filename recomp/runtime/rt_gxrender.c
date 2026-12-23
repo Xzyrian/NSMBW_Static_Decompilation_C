@@ -160,6 +160,22 @@ static void decode_rows(texent *t, uint32_t by0, uint32_t by1) {
         src += (fmt == 6) ? 64 : 32;
     }
 }
+/* a big texture's block rows, shared with a few other cores (a scene's first frame decodes several MB) */
+#define DEC_PIXELS 65536u                          /* one task's worth, about 0.1 ms */
+#define DEC_HELPERS 3
+typedef struct { texent *t; uint32_t rows, step; } dec_job;
+static void dec_task(int i, void *arg) {
+    dec_job *j = arg; uint32_t a = (uint32_t)i * j->step, b = a + j->step;
+    decode_rows(j->t, a, b < j->rows ? b : j->rows);
+}
+static void decode_all(texent *t, uint32_t rows) {
+    uint32_t px = t->w * t->h;
+    if (px < 2 * DEC_PIXELS || rows < 2 || plat_parallel_threads() < 2) { decode_rows(t, 0, rows); return; }
+    if (!luts_ready) build_luts();                 /* (before the threads look) */
+    uint32_t n = px / DEC_PIXELS; if (n > rows) n = rows;
+    dec_job j = { t, rows, (rows + n - 1) / n };
+    plat_parallel_for_n((int)((rows + j.step - 1) / j.step), DEC_HELPERS, dec_task, &j);
+}
 extern uint64_t g_render_total_ns;
 uint64_t g_decode_ns, g_compile_ns;                          /* slow-frame breakdown */
 static void decode_texture(texent *t) {
@@ -169,7 +185,7 @@ static void decode_texture(texent *t) {
     defer_free(t->px);                          /* queued triangles may still sample the old one */
     t->ver = ++tex_ver;
     t->px = malloc((size_t)t->w * t->h * 4);
-    decode_rows(t, 0, (t->h + th - 1) / th);
+    decode_all(t, (t->h + th - 1) / th);
     g_decode_ns += rt_now_ns() - t0; g_render_total_ns += rt_now_ns() - t0; perf_span_done(PS_TEXTURE, t0, "decode");
 }
 
@@ -264,7 +280,10 @@ static void band_hashes(texent *t, int compare) {
 uint32_t *gx_decode_rgba(uint32_t addr, int w, int h, int fmt) {
     texent t; memset(&t, 0, sizeof t);
     t.addr = addr & 0x3FFFFFFF; t.w = (uint32_t)w; t.h = (uint32_t)h; t.fmt = (uint32_t)fmt;
-    decode_texture(&t);
+    static const int bh[16] = {8, 4, 4, 4, 4, 4, 4, 0, 8, 4, 4, 0, 0, 0, 8, 0};
+    int th = bh[t.fmt & 15] ? bh[t.fmt & 15] : 4;
+    t.px = malloc((size_t)t.w * t.h * 4);
+    if (t.px) decode_rows(&t, 0, (t.h + th - 1) / th);      /* (not decode_texture: the game thread asks, and the other cores are the renderer's) */
     return t.px;
 }
 
