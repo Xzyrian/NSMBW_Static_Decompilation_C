@@ -244,6 +244,15 @@ static uint64_t texture_hash(uint32_t addr, uint32_t w, uint32_t h, uint32_t fmt
    few frames, without a cache flush) are hashed in bands of block rows; only bands that changed
    are decoded again and re-uploaded (glTexSubImage2D of those rows). */
 #define BAND_ROWS 4
+#define BAND_TASK_BYTES (256u << 10)               /* a level's tilesets are 2 MB and more, looked at every frame: with a few other cores */
+typedef struct { const uint8_t *src; uint64_t *h; uint32_t nb, yb, rowbytes, step; } band_job;
+static void band_task(int i, void *arg) {
+    band_job *j = arg;
+    for (uint32_t b = (uint32_t)i * j->step; b < j->nb && b < (uint32_t)(i + 1) * j->step; b++) {
+        uint32_t r0 = b * BAND_ROWS, r1 = r0 + BAND_ROWS < j->yb ? r0 + BAND_ROWS : j->yb;
+        j->h[b] = XXH3_64bits(j->src + (size_t)r0 * j->rowbytes, (size_t)(r1 - r0) * j->rowbytes);
+    }
+}
 static int band_eligible(texent *t) {
     size_t n = tex_bytes(t->w, t->h, t->fmt);
     uint32_t pa = t->addr & 0x3FFFFFFF;
@@ -258,9 +267,13 @@ static void band_hashes(texent *t, int compare) {
     if (!t->bandh || t->nbands != nb) { free(t->bandh); t->bandh = calloc(nb, 8); t->nbands = nb; compare = 0; }
     const uint8_t *src = g_base + (t->addr & 0x3FFFFFFF);
     uint32_t y0 = ~0u, y1 = 0;
+    static uint64_t *now; static uint32_t capnow; if (nb > capnow) { capnow = nb; now = realloc(now, nb * sizeof *now); }
+    size_t all = (size_t)yb * rowbytes; band_job j = { src, now, nb, yb, rowbytes, nb };
+    if (all >= 2 * BAND_TASK_BYTES && plat_parallel_threads() >= 2) { uint32_t n = (uint32_t)(all / BAND_TASK_BYTES); j.step = (nb + n - 1) / n; plat_parallel_for_n((int)((nb + j.step - 1) / j.step), DEC_HELPERS, band_task, &j); }
+    else band_task(0, &j);
     for (uint32_t b = 0; b < nb; b++) {
         uint32_t r0 = b * BAND_ROWS, r1 = r0 + BAND_ROWS < yb ? r0 + BAND_ROWS : yb;
-        uint64_t hv = XXH3_64bits(src + (size_t)r0 * rowbytes, (size_t)(r1 - r0) * rowbytes);
+        uint64_t hv = now[b];
         if (compare && hv != t->bandh[b]) { decode_rows(t, r0, r1); if (r0 * th < y0) y0 = r0 * th; if (r1 * th > y1) y1 = r1 * th; }
         t->bandh[b] = hv;
     }
