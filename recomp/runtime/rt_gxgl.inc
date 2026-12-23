@@ -554,11 +554,47 @@ static GLuint pc_link(GLuint vs, const char *fs_src) {   /* a program on this th
     if (!ok) { char log[2048]; glGetProgramInfoLog(pr, sizeof log, NULL, log); rt_log("gl", "link failed: %s", log); glDeleteProgram(pr); return 0; }
     return pr;
 }
-static void pc_made(uint64_t ph, GLuint vs, const char *src) {
+/* A driver may finish a program only when something is drawn with it, and once for each way the pixels
+   are written: with the alpha or without, blended or not (AMD's; it keeps the result, for the next
+   start too). On a first start the frames that drew much for the first time waited for that: 0.06 s
+   at the title screen, 0.2 s in the opening movie, 0.1 s on the map. So each new program is drawn
+   with in those ways into a small picture of its own, on the precompiler's thread. ways 0: only the
+   plain one (the render thread's few programs). RT_WARMDRAW=0: none of it. */
+static int warm_draw_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("RT_WARMDRAW"); on = !e || atoi(e); } return on; }
+static void warm_draws(GLuint pr, int ways) {         /* (changes GL's state; vertex arrays and framebuffers belong to one context) */
+    static _Thread_local GLuint vao, vbo, fbo, tex, depth; enum { SIDE = 16, STRIDE = 24 + 12 * 8 };   /* (a vertex as gl_submit's, with all coordinates) */
+    if (!vao) {
+        uint8_t v[3 * STRIDE]; memset(v, 0, sizeof v);
+        for (int i = 0; i < 3; i++) {
+            float *f = (float *)(v + i * STRIDE); f[0] = i == 1 ? 3.0f : -1.0f; f[1] = i == 2 ? 3.0f : -1.0f; f[3] = 1.0f;   /* (over the whole picture) */
+            memset(f + 4, 128, 8); for (int t = 0; t < 8; t++) f[8 + 3 * t] = 1.0f;
+        }
+        glGenVertexArrays(1, &vao); glBindVertexArray(vao); glGenBuffers(1, &vbo); glBindBuffer(GL_ARRAY_BUFFER, vbo); glBufferData(GL_ARRAY_BUFFER, sizeof v, v, GL_STREAM_DRAW);
+        glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, STRIDE, (void *)0); glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, STRIDE, (void *)16); glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, STRIDE, (void *)20);
+        for (int t = 0; t < 8; t++) glVertexAttribPointer(3 + t, 3, GL_FLOAT, GL_FALSE, STRIDE, (void *)(uintptr_t)(24 + 12 * t));
+        for (int i = 0; i < 11; i++) glEnableVertexAttribArray(i);
+        glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, SIDE, SIDE, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0); glBindTexture(GL_TEXTURE_2D, 0);
+        glGenRenderbuffers(1, &depth); glBindRenderbuffer(GL_RENDERBUFFER, depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, SIDE, SIDE);
+        glGenFramebuffers(1, &fbo); glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth);
+    }
+    glBindVertexArray(vao); glBindFramebuffer(GL_FRAMEBUFFER, fbo); glUseProgram(pr);
+    glViewport(0, 0, SIDE, SIDE); glDisable(GL_SCISSOR_TEST); glDisable(GL_CULL_FACE); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(1); glBlendEquation(GL_FUNC_ADD);
+    for (int alpha = 1; alpha >= !ways; alpha--) for (int blend = 0; blend <= (ways ? 2 : 0); blend++) {      /* 0: no, 1: by the alpha, 2: added */
+        glColorMask(1, 1, 1, alpha);
+        if (blend) glEnable(GL_BLEND); else glDisable(GL_BLEND);
+        if (blend) { GLenum s = blend == 1 ? GL_SRC_ALPHA : GL_ONE, d = blend == 1 ? GL_ONE_MINUS_SRC_ALPHA : GL_ONE; glBlendFuncSeparate(s, d, s, d); }
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
+}
+static void pc_made(uint64_t ph, GLuint vs, const char *src, int warm) {
     GLuint pr = pc_link(vs, src);
     if (pr) { pcache_put(ph, pr); glDeleteProgram(pr); }
     glFinish();
     __atomic_add_fetch(&pc_ready_gen, 1, __ATOMIC_RELEASE);
+    if (!warm || !warm_draw_on() || !(pr = pcache_get(ph))) return;     /* (from its binary, as the render thread has it) */
+    warm_draws(pr, 1); glUseProgram(0); glDeleteProgram(pr); glFinish();
 }
 static void pc_worker(void *arg) {
     pc_job *j = arg;
@@ -567,7 +603,7 @@ static void pc_worker(void *arg) {
     GLuint vs = gl_compile(GL_VERTEX_SHADER, VS);
     if (!pcache_has(uber_ph)) {
         char *src = tev_uber_source(); uint64_t tu = rt_now_ns();
-        pc_made(uber_ph, vs, src); free(src);
+        pc_made(uber_ph, vs, src, 0); free(src);
         rt_log("gl", "uber shader compiled in %.0f ms", (rt_now_ns() - tu) / 1e6);
     } else __atomic_add_fetch(&pc_ready_gen, 1, __ATOMIC_RELEASE);
     for (;;) {
@@ -585,7 +621,7 @@ static void pc_worker(void *arg) {
         }
         if (pcache_has(r.ph)) { if (have == 2) { skipped++; __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED); } else __atomic_add_fetch(&pc_ready_gen, 1, __ATOMIC_RELEASE); continue; }
         char *src = tev_fs_source(&r.key);
-        pc_made(r.ph, vs, src); free(src);
+        pc_made(r.ph, vs, src, 1); free(src);
         if (have == 2) { made++; __atomic_add_fetch(&pc_done_n, 1, __ATOMIC_RELAXED); } else asked++;
     }
     glDeleteShader(vs);
@@ -773,8 +809,10 @@ static glprog *gl_program(const tevkey *k) {
    or twenty new ones at once. One whose binary isn't in the cache yet (the precompiler is at it) is
    left for later. 1: there may be more to do. */
 static int tile_spare_make(void);
+static int copies_warm_up(void);
 int gx_render_warm_up(void) {
     if (tile_spare_make()) return 1;
+    if (copies_warm_up()) return 1;
     { static int uber_tried; if (!uber_tried && pc_async && pcache_has(uber_ph)) { uber_tried = 1; uber_get(); return 1; } }   /* (ready before a frame needs it) */
     if (!warm_key) return 0;
     if (warm_at == nwarm) {                                   /* through the list: again once the precompiler has added some */
@@ -1917,6 +1955,34 @@ static int tile_hires_make(int i, GLuint g) {
    above). No read-back, so no stall.
    RAM keeps the tileset's original bytes, which the band check then sees as unchanged.
    Returns 0 when there is no such texture (the caller copies through RAM). */
+/* the same for what the EFB copies use: their shader, and the blits (a program of the driver's own);
+   one a call; 1: there was one to do */
+static int copies_warm_up(void) {
+    static int step; static GLuint tex[2], fbo[2];
+    if (step >= 3) return 0;
+    if (step == 0) {
+        step = 3; if (!warm_draw_on() || !gl_gpucopy_on()) return 0;
+        gl_unit(15); warm_draws(gc_prog, 0); bound_tex[15] = 0; gl_bound_prog = gc_prog; step = 1;
+        glEnable(GL_SCISSOR_TEST); glBindVertexArray(gl_vao); glBindBuffer(GL_ARRAY_BUFFER, gl_vbo); glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH); gls.valid = 0;
+        return 1;
+    }
+    if (step == 1) {
+        glGenTextures(2, tex); glGenFramebuffers(2, fbo); gl_unit(15);
+        for (int i = 0; i < 2; i++) {
+            glBindTexture(GL_TEXTURE_2D, tex[i]); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 64, 64, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+            glBindFramebuffer(GL_FRAMEBUFFER, fbo[i]); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex[i], 0);
+        }
+        glBindTexture(GL_TEXTURE_2D, 0); bound_tex[15] = 0;
+    }
+    glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo[0]); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo[1]);
+    if (step == 1) glBlitFramebuffer(0, 0, 32, 32, 0, 32, 32, 0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    else glBlitFramebuffer(0, 0, 64, 64, 0, 32, 32, 0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    glEnable(GL_SCISSOR_TEST); glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); gls.valid = 0;
+    if (step++ == 2) { glDeleteFramebuffers(2, fbo); glDeleteTextures(2, tex); }
+    return 1;
+}
 static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int stride_bytes) {
     static const int cbw[16] = {8, 8, 8, 4, 4, 4, 4, 8, 8, 8, 4, 4, 4, 0, 0, 0}, cbh[16] = {8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0};
     int tw = cbw[fmt & 15], th = cbh[fmt & 15], bpb = fmt == 6 ? 64 : 32;
@@ -2134,7 +2200,9 @@ static void gl_set_scale(int s) {
 
 /* the GPU's time for each frame (perf_log): a timer query from the frame's first draws to its
    present (begun right after the last present it would count the GPU's idle time too), read once it
-   is known (GPU_FRAMES later at most; not waited for) */
+   is known (GPU_FRAMES later at most; not waited for). AMD's driver counts waits in it all the same:
+   15 ms for a black screen, less at a higher render_scale. The GPU's load: Windows' "GPU Engine"
+   counters (Task Manager), not this. */
 #define GPU_FRAMES 8
 #define GL_TIME_ELAPSED_ 0x88BFu
 #define GL_QUERY_RESULT_ 0x8866u
