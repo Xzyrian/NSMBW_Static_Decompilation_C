@@ -177,8 +177,8 @@ typedef struct mod_host {
     int         (*add_overlay)(mod_self *self, void (*draw)(void *user), void *user);   /* only from nsmbw_mod_init. draw: over every picture of the
                                                                   game, under the Options menu; it draws as a screen's draw() does. 1 = added */
     void        (*take_input)(mod_self *self, int on);         /* 1: the game sees no buttons and no tilt until 0. (F1 and - with + still open the Options menu) */
-    uint32_t    (*buttons)(int keyboard);                      /* player 1's buttons held now, as MOD_UP ... MOD_MINUS, also while they are taken.
-                                                                  keyboard 0: only a controller's or Wii Remote's, 1: the keyboard's too */
+    uint32_t    (*buttons)(int keyboard);                      /* the buttons held now, as MOD_UP ... MOD_MINUS, also while they are taken.
+                                                                  keyboard 0: any controller's or Wii Remote's, 1: player 1's, with the keyboard's */
     void        (*mouse)(mod_self *self, mod_mouse *out);
     void        (*show_mouse)(mod_self *self, int on);         /* 1: the pointer is also there in fullscreen */
     int         (*key)(mod_self *self, int vk);                /* a key by its Windows virtual key code: bit 0 held, bit 1 pressed since this mod's last look */

@@ -26,4 +26,4 @@ void menu_mod_host(mod_host *h);                          /* rt_menu.c fills in 
 void mods_draw(void);                                     /* draw thread: the plugins' overlays */
 int  mods_take_input(void);                               /* a plugin has the buttons: the game sees none */
 void mods_buttons_seen(int keyboard, uint32_t mod_buttons);   /* player 1's, without / with the keyboard's (rt_menu.c) */
-void menu_pad_buttons(uint32_t b);                        /* rt_remotes.c -> rt_menu.c: the raw ones without the keyboard's */
+void menu_pad_buttons(int player, uint32_t b);            /* rt_remotes.c -> rt_menu.c: the raw ones without the keyboard's */

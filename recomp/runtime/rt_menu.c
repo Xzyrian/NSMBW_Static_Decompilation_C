@@ -442,7 +442,10 @@ static int options_input(uint32_t pressed) {
    be a jump). */
 static uint32_t filter_buttons(uint32_t b);
 static int boot_or_update(void) { int boot_kb_active(void); return boot_kb_active() || update_screen_active(); }   /* a screen of ours before the title */
-void menu_pad_buttons(uint32_t b) { mods_buttons_seen(0, ov == OV_CLOSED && !boot_or_update() ? mod_buttons(b) : 0); }
+void menu_pad_buttons(int player, uint32_t b) {         /* (any player's: with a keyboard, the first controller is player 2) */
+    static uint32_t of[RT_PLAYERS] RT_LOCAL; uint32_t all = 0; of[player] = b; for (int i = 0; i < RT_PLAYERS; i++) all |= of[i];
+    mods_buttons_seen(0, ov == OV_CLOSED && !boot_or_update() ? mod_buttons(all) : 0);
+}
 uint32_t menu_filter_buttons(uint32_t b) {
     static uint32_t hidden;
     uint32_t out = filter_buttons(b);

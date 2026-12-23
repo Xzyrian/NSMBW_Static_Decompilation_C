@@ -277,8 +277,8 @@ static uint32_t game_buttons(int s, uint32_t device) {
     uint32_t tilt = input_merge(device, kb_here ? kb : 0) & INPUT_TILT_MASK;   /* (apart: it isn't a button for the menus) */
     device &= INPUT_BUTTONS; kb &= INPUT_BUTTONS;
     uint32_t mine = device | (kb_here ? kb : 0);
+    menu_pad_buttons(s, device);
     if (s == 0) {
-        menu_pad_buttons(device);
         menu_out = menu_filter_buttons(mine | kb);
         return (menu_out & ~(kb & ~mine)) | (menu_owns_input() || mods_take_input() ? 0 : tilt);   /* (the keyboard's presses past our screens go to player 1) */
     }
