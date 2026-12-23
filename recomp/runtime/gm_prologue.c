@@ -39726,7 +39726,7 @@ static const gm_prologue_t *gm_prologue_find_(uint32_t addr) {
 /* An entry as it is replayed. Nearly all are the LR and one run of GPRs rN - r31 in ascending words: those are stored
    directly, whatever else there is (FPRs, paired singles) goes through the general loop. This runs at the start of
    every decompiled function - a tenth of the game thread's work - so it is decoded once and holds no switch. */
-typedef struct { uint32_t size; int16_t lr, gpr; uint8_t r0, nr, n, ready; const int16_t *e; } gm_replay_t;   /* lr: its offset, -1 none; gpr: r0's */
+typedef struct { uint32_t size; int16_t lr, gpr; uint8_t r0, nr, n, ready, pairs; const int16_t *e; } gm_replay_t;   /* lr: its offset, -1 none; gpr: r0's; pairs: e is stfd + psq_st of the same register, over and over */
 #define GM_NPROLOGUES ((int)(sizeof gm_prologues / sizeof *gm_prologues))
 static gm_replay_t gm_replays_[GM_NPROLOGUES + 1] RT_LOCAL;   /* (as gm_prologues; the last: no prologue) */
 static const gm_replay_t *gm_replay_of_(const gm_prologue_t *p) {
@@ -39734,7 +39734,7 @@ static const gm_replay_t *gm_replay_of_(const gm_prologue_t *p) {
     if (d->ready) return d;
     int off[32], run = 1, lo = 32, k = 0;
     for (int r = 0; r < 32; r++) off[r] = -1;
-    d->size = p->size; d->lr = -1; d->nr = d->n = 0; d->e = NULL;
+    d->size = p->size; d->lr = -1; d->nr = d->n = d->pairs = 0; d->e = NULL;
     for (int i = 0; i < p->n; i++) { uint32_t c = (uint16_t)p->e[2 * i + 1]; if ((c & 0xF00) == 0x100) { int r = c & 0xFF; if (off[r] >= 0) run = 0; off[r] = p->e[2 * i]; if (r < lo) lo = r; k++; } }
     for (int r = lo; r < lo + k; r++) if (r > 31 || off[r] != off[lo] + 4 * (r - lo)) { run = 0; break; }
     if (run && k) { d->r0 = (uint8_t)lo; d->nr = (uint8_t)k; d->gpr = (int16_t)off[lo]; }
@@ -39745,12 +39745,20 @@ static const gm_replay_t *gm_replay_of_(const gm_prologue_t *p) {
         if ((c & 0xF00) == 0x100 && d->nr) continue;
         if (n < 64) { rest[2 * n] = p->e[2 * i]; rest[2 * n + 1] = p->e[2 * i + 1]; n++; }
     }
-    if (n) { int16_t *e = malloc(sizeof *e * 2 * (size_t)n); memcpy(e, rest, sizeof *e * 2 * (size_t)n); d->e = e; d->n = (uint8_t)n; }
+    if (n) { int16_t *e = malloc(sizeof *e * 2 * (size_t)n); memcpy(e, rest, sizeof *e * 2 * (size_t)n); d->e = e; d->n = (uint8_t)n;
+        d->pairs = !(n & 1); for (int i = 0; i < n; i += 2) if ((e[2 * i + 1] & 0xF00) != 0x200 || e[2 * i + 3] != e[2 * i + 1] + 0x100) d->pairs = 0; }
     d->ready = 1;
     return d;
 }
 static __attribute__((noinline)) void gm_replay_rest_(ppc_context *ctx, uint8_t *base, const gm_replay_t *d, uint32_t n) {
     uint32_t psq = 0;
+    if (d->pairs && (ctx->gqr[0] & 7) < 4) {                  /* (nearly always; psq_st through GQR0: two floats) */
+        for (const int16_t *e = d->e, *end = e + 2 * d->n; e < end; e += 4) {
+            uint32_t r = (uint32_t)e[1] & 0xFF, a = n + (uint32_t)(int32_t)e[2];
+            st64(base, n + (uint32_t)(int32_t)e[0], ctx->f[r].u); stfs(base, a, ctx->f[r].d); stfs(base, a + 4, ctx->ps1[r]); psq |= 1u << r;
+        }
+        gm_psq_last_ = psq; return;
+    }
     for (int i = 0; i < d->n; i++) {
         uint32_t a = n + (uint32_t)(int32_t)d->e[2 * i], c = (uint16_t)d->e[2 * i + 1], r = c & 0xFF;
         switch (c & 0xF00) {
@@ -39763,6 +39771,10 @@ static __attribute__((noinline)) void gm_replay_rest_(ppc_context *ctx, uint8_t 
     gm_psq_last_ = psq;
 }
 static inline void gm_put32_(uint8_t *p, uint32_t v) { v = __builtin_bswap32(v); memcpy(p, &v, 4); }
+static inline void gm_put4_(uint8_t *p, const uint32_t *r) {
+    typedef uint8_t v16 __attribute__((vector_size(16))); v16 v; memcpy(&v, r, 16);
+    v = __builtin_shufflevector(v, v, 3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12); memcpy(p, &v, 16);
+}
 static inline uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, const gm_replay_t *d) {
     gm_psq_last_ = 0;
     uint32_t size = d->size;
@@ -39771,7 +39783,9 @@ static inline uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, cons
     uint8_t *f = base + PPC_PHYS(n);                        /* (a stack is in RAM) */
     if (d->lr >= 0) gm_put32_(f + d->lr, ctx->lr);
     const uint32_t *r = ctx->r + d->r0; uint8_t *g = f + d->gpr;
-    for (int i = 0, k = d->nr; i < k; i++) gm_put32_(g + 4 * i, r[i]);
+    uint32_t k = d->nr;                                     /* (4 or more: four at a time, the last four over again - a loop's end is a guess lost) */
+    if (k >= 4) { for (uint32_t i = 4; i < k; i += 4) gm_put4_(g + 4 * i - 16, r + i - 4); gm_put4_(g + 4 * k - 16, r + k - 4); }
+    else if (k) { gm_put32_(g, r[0]); gm_put32_(g + 4 * (k >> 1), r[k >> 1]); gm_put32_(g + 4 * (k - 1), r[k - 1]); }
     if (d->n) gm_replay_rest_(ctx, base, d, n);
     gm_put32_(f, sp);
     ctx->r[1] = n;
