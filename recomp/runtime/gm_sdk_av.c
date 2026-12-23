@@ -6452,7 +6452,7 @@ static void av_VIEnableDimming(GM_CTX) {
     R(3) = R(31);
 }
 
-/* 0x801BE470 (by use); called from fn_801DE9D0, fn_801E0820 */
+/* 0x801BE470 (by use); called from hle_fn_801DE9D0, fn_801E0820 */
 static void vi_be470(GM_CTX) {
     R(0) = 0;
     gm_set_u32(D_8042A854, R(0));
