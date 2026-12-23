@@ -191,6 +191,39 @@ static void cx_get_uncompressed_size(GM_CTX) {
     R(3) = R(0);
 }
 
+/* CXUncompressLZ's flag groups (a flag byte and its 8 items) with plain host code, as long as one can't be the last and
+   more than CX_SLACK bytes are left after it: the PowerPC way, a poll and a dozen registers a byte, was up to 8 ms in the
+   frame that starts a level. The registers are left as they would be there; the caller does the rest. */
+#define CX_SLACK 16                                          /* (a copy may write up to 7 bytes too many: the next ones overwrite them) */
+static void cx_lz_groups(GM_CTX) {
+    const uint8_t *s = G(R(8)); uint8_t *d = G(R(4)), *const d0 = d; const uint8_t *const s0 = s;
+    uint32_t left = R(9), ext = R(7), dist = 0, tok = 0, last = 0; int any = 0;
+    for (;;) {
+        const uint8_t *p = s; uint8_t *q = d; uint32_t l = left, polls = 8, flags = *p++, m_dist = 0, m_tok = 0; int m = 0, i;
+        for (i = 0; i < 8; i++, flags <<= 1) {
+            if (!(flags & 0x80)) { if (l <= CX_SLACK) break; *q++ = *p++; l--; continue; }
+            uint32_t t = p[0], n = t >> 4;
+            if (!ext) n += 3;
+            else if (n > 1) n += 1;
+            else if (!n) { n = ((t & 15) << 4 | p[1] >> 4) + 17; p += 1; }
+            else { n = ((t & 15) << 12 | (uint32_t)p[1] << 4 | p[2] >> 4) + 273; p += 2; }
+            uint32_t o = ((p[0] & 15u) << 8 | p[1]) + 1; p += 2;
+            if (l < n + CX_SLACK) break;
+            const uint8_t *c = q - o; uint8_t *e = q + n;
+            if (o >= 8) do { memcpy(q, c, 8); q += 8; c += 8; } while (q < e);
+            else while (q < e) *q++ = *c++;
+            q = e; l -= n; polls += n - 1; m = 1; m_dist = o; m_tok = t;
+        }
+        if (i < 8) break;                                   /* (too near the end: this group again, the PowerPC way) */
+        s = p; d = q; left = l; if (m) { any = 1; dist = m_dist; tok = m_tok; }
+        last = d[-1];
+        GM_LOOPS(polls);
+    }
+    if (s == s0) return;
+    R(8) += (uint32_t)(s - s0); R(4) += (uint32_t)(d - d0); R(9) = left; R(3) = last;
+    if (any) { R(5) = dist; R(6) = tok; R(11) = 0; ctx->xer_ca = 1; }
+}
+
 /* 0x801D8190 CXUncompressLZ - CXUncompressLZ(src, dst): LZ77 (type 0x10 and the extended 0x11) into dst
    called by: fn_800DF3B0 */
 static void cx_uncompress_lz(GM_CTX) {
@@ -218,6 +251,7 @@ static void cx_uncompress_lz(GM_CTX) {
         R(9) = R(3) |R(0);
     }
     R(0) = 8;
+    cx_lz_groups(GM_PASS);
     for (;;) {
         cr_cmp_s(ctx, 0, (int32_t)R(9), 0);
         if (CR_BIT(ctx, 2)) return;
