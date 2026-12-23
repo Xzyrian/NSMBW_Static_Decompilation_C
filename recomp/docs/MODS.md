@@ -1,0 +1,97 @@
+# Mods
+
+A mod is a folder in the game's `mods/` folder. The game itself only has the loader: it finds the
+mods, puts their files on the disc and loads their code (`runtime/rt_mods.c`). The Mods menu is a
+mod like any other, from the ModLib project; without it, `mods/mods.toml` can be edited by hand.
+
+    game/mods/
+      mods.toml              the order (first = most important) and which are off
+      my-mod/
+        mod.toml             what the mod is
+        files/               the disc's files/ again: Stage/01-01.arc, Layout/..., Sound/...
+        textures/            HD textures, named as Dolphin names them
+        plugin.dll           code
+
+A mod needs at least one of `files/`, `textures/` and `plugin.dll`. A new mod is on, after the
+others. Changes count from the next start of the game.
+
+## mod.toml
+
+Every line is optional.
+
+    id = "my-mod"                    # the folder's name if left out
+    name = "My Mod"
+    version = "1.0"
+    authors = ["Somebody"]
+    description = "What it does."
+    api = 1                          # the mod API the code needs
+    requires = ["other-mod"]         # ids: doesn't run without them
+    conflicts = ["third-mod"]        # ids: doesn't run together with them
+    safe_start = true                # for mod managers, see below
+    source = "https://github.com/me/my-mods"     # where a mod updater finds new versions: a git repository
+    source_folder = "dist/my-mod"    # the ready-made mod's folder in it (left out: the whole repository)
+    source_branch = "main"           # left out: the repository's default branch
+
+## Files
+
+A file replaces the disc's file of the same path (upper and lower case are the same), whatever its
+size, or is added. Where two mods have the same file, the one that comes first in the order wins.
+The new file list is made at start (`rt_disc.c` overlay), so the game finds everything by its path
+as usual. Left out: `rels/`, because the game's code is in the exe.
+
+A folder named like an archive of the disc changes only what is in it. This adds a picture to the
+item menu, and any number of mods can each add their own:
+
+    files/Layout/stockItem/stockItem.arc/arc/timg/im_new_00.tpl
+
+A mod can also be one `.arc` file right in `mods/`, as mods for the Wii game have it: an archive with
+the disc's folders (`Layout/`, `Object/`, `Stage/` ...) in it. One with code for the Wii game
+(`rels/`, `code/`) doesn't run: that code can't work here, and its files alone would not fit the game.
+
+The Wii's limits still hold: a file has to fit the memory the game sets aside for it.
+
+## Code
+
+`plugin.dll` exports `nsmbw_mod_init` and uses what the game hands it: `runtime/mod_api.h` says
+what there is. API 1 has a screen in the Options menu, drawing, the game's memory, a call every
+frame, and managing the mods. API 2 adds hooks.
+
+### Hooks
+
+A hook is a function of the mod that gets the calls of a game function: it can look at and change
+the arguments, run the original or not, and change the result.
+
+    static const mod_host *host;
+    static void fire_ok(void *user, mod_call *call) {
+        host->original(call);
+        if (host->result(call)) host->log(user, "a fireball");
+    }
+    /* in nsmbw_mod_init */
+    host->hook(self, host->find("isFireBallEnable__19daFireBall_Player_cFiQ219daFireBall_Player_c12CreateKind_e"), fire_ok, self);
+
+- Names are those in `config/symbols.txt` and `config/d_...NP/symbols.txt`; an address works too.
+- Several mods can hook the same function: the first in the order runs first, and its
+  `original` runs the next one's.
+- Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 7: `MOD_PIXEL(2.5)`, a filter's pixel size that isn't whole. With such a filter the internal resolution goes up
+  to the next one at which its pixels are all the same size (2.5: 2x, 4x, 6x, 8x).
+- API 6: `add_palette_filter`, the same with only the colours of a palette, chosen by brightness.
+- API 5: `add_filter` draws chosen 3D models with big pixels and other colours. It gives a colour; every
+  material whose konst colour 0 is that gets the filter. OpenGL only, `runtime/rt_gxgl.inc` (flt_draw).
+- API 4: what a mod updater needs. New versions wait in `mods/.new` and take their place at the next
+  start, before anything is loaded; the version before stays in `mods/.old`.
+- API 3: `share` and `shared` let mods find each other, such as a menu that lists what others add.
+- Where a native file calls one of its own static helpers instead of the `hle_` function, the hook
+  doesn't get that call.
+- How it works: `runtime/rt_modhook.c`.
+
+A plugin is a normal program part with everything your account can do on the PC. Only use ones you trust.
+
+## When something goes wrong
+
+- The game crashed while starting with mods (before about 10 seconds): the next start runs only the
+  mods with `safe_start = true`, so the Mods menu can turn the bad one off. If that one crashes too,
+  the start after it runs none.
+- `mods = 0` in `settings.ini` starts without mods.
+- `nsmbw_log.txt` has a `[mods]` line for each mod that is on, and why another isn't.
+- Deterministic runs (recordings, the A/B tests) have no mods, unless `RT_MODS=1` is set.

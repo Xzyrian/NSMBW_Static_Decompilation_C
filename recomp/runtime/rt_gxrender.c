@@ -14,6 +14,7 @@
 #define XXH_INLINE_ALL
 #include "xxhash.h"
 #include "rt_gx.h"
+#include "rt_mods.h"
 #include "rt_perf.h"
 #include "rt_threads.h"
 #include <math.h>
@@ -774,6 +775,32 @@ static inline int cmpf(int f, int a, int ref) {
     switch (f) { case 0: return 0; case 1: return a < ref; case 2: return a == ref; case 3: return a <= ref;
     case 4: return a > ref; case 5: return a != ref; case 6: return a >= ref; default: return 1; }
 }
+/* Mods' filters (mod_api.h add_filter). A material's colours are loaded after its shader (G3DState),
+ * so what is drawn has a filter from its konst colour 0 on until that changes or another shader is
+ * loaded (gx_filter_end, from rt_gx.c): the 2D code, which leaves konst colours alone, sets its shader first */
+#define FILTERS_MAX 32
+#define FILTER_MARK 0x4DF17E00u                 /* ... + the filter's number, from 1 */
+static struct { mod_filter f; mod_palette p; } filters[FILTERS_MAX];     /* (p.count 0: f's two colours) */
+static int nfilters, filter_now;
+extern uint32_t g_gx_state_gen;
+uint32_t gx_filter_add(const mod_filter *f) {
+    if (!f || nfilters == FILTERS_MAX) return 0;
+    filters[nfilters].f = *f; int *px = &filters[nfilters].f.pixel;         /* (kept in hundredths) */
+    *px = *px < -1600 || *px > 16 ? 1600 : *px < 0 ? -*px : *px * 100; if (*px < 200) *px = 200;
+    return FILTER_MARK + (uint32_t)++nfilters;
+}
+uint32_t gx_filter_add_palette(const mod_palette *p) {
+    if (!p || p->count < 1 || p->count > 8 || !(p->weight[0] + p->weight[1] + p->weight[2])) return 0;
+    uint32_t c = gx_filter_add(&(mod_filter){ .pixel = p->pixel });
+    if (c) filters[nfilters - 1].p = *p;
+    return c;
+}
+/* The internal resolution, or the next one at which every filter's pixels are whole: at 1x, pixels of 2.5 would be 2 and 3 wide by turns */
+static int filter_scale(int s) {
+    for (int k = s; k <= 8; k++) { int ok = 1; for (int i = 0; i < nfilters; i++) ok &= filters[i].f.pixel * k % 100 == 0; if (ok) return k; }
+    return s;
+}
+void gx_filter_end(void) { if (filter_now) { filter_now = 0; g_gx_state_gen++; } }
 void gx_render_tev_reg(int reg, uint32_t v) {
     int i = (reg - 0xE0) >> 1, konst = (v >> 23) & 1;
     int lo = v & 0x7FF, hi = (v >> 12) & 0x7FF;
@@ -781,6 +808,10 @@ void gx_render_tev_reg(int reg, uint32_t v) {
     ic *t = konst ? &tev_konst[i] : &tev_reg[i];
     if (!(reg & 1)) { t->r = konst ? (lo & 255) : lo; t->a = konst ? (hi & 255) : hi; }
     else { t->b = konst ? (lo & 255) : lo; t->g = konst ? (hi & 255) : hi; }
+    if (nfilters && konst && i == 0) {
+        uint32_t c = (uint32_t)t->r << 24 | (uint32_t)t->g << 16 | (uint32_t)t->b << 8 | (uint32_t)t->a;
+        filter_now = (c & ~0xFFu) == FILTER_MARK && (c & 255) - 1u < (uint32_t)nfilters ? (int)(c & 255) : 0;
+    }
 }
 static ic konst_color(int sel) {
     ic c;

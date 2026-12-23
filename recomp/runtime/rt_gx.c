@@ -134,6 +134,7 @@ static void load_bp(uint32_t v) {
     if (val != old || reg == 0x0F || reg == 0x52 || reg == 0x64 || reg == 0x65 || (reg >= 0xE0 && reg <= 0xE7)) g_gx_state_gen++;
     { static int tr = -1; if (tr < 0) tr = getenv("RT_PE_TRACE") ? 400 : 0;   /* testing: the order of the frame's copies, tokens and draw-dones */
       if (tr && (reg == 0x45 || reg == 0x47 || reg == 0x48 || reg == 0x52)) { tr--; rt_log("pe", "%s %06X (draw %llu)", reg == 0x45 ? "draw done" : reg == 0x52 ? val & (1u << 14) ? "copy to the screen" : "copy to a texture" : "token", val, (unsigned long long)g_gx_draws_()); } }
+    if (reg == 0xC0) gx_filter_end();
     switch (reg) {
     case 0x45:                                               /* PE_DONE: draw done -> GXFinishInterruptHandler */
         gx_render_flush();
