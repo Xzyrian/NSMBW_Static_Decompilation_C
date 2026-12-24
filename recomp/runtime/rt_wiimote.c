@@ -265,7 +265,7 @@ static void ev_recv(ppc_context *ctx, uint8_t *base) {
     if (cb && h < NWM && W[h].state == ST_CONNECTED) call_guest(ctx, cb, h, buf, len);
 }
 static void reg_events(void) {
-    static int done; if (done) return; done = 1;
+    static int done RT_LOCAL;   /* (this process has them) */  if (done) return; done = 1;
     rt_register_native(WM_CONN_FN, ev_conn); rt_register_native(WM_RECV_FN, ev_recv);
 }
 static void hid_send(wm_t *w, const uint8_t *d, int len) {   /* an input report (d[0] = report id) to WPAD */

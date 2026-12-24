@@ -50,7 +50,7 @@ static FILE *efp(fdent *e) {
     return lfp[i];
 }
 static void eclose(fdent *e) { int i = (int)(e - fds); if (lfp[i]) { fclose(lfp[i]); lfp[i] = NULL; } e->has_fp = 0; }
-const char *rt_nand_root(void) { static char p[1200] RT_LOCAL; snprintf(p, sizeof p, "%s/nand", g_root); return p; }   /* <game>/nand */
+const char *rt_nand_root(void) { static char p[1200] RT_LOCAL; if (session_nand()) return session_nand(); snprintf(p, sizeof p, "%s/nand", g_root); return p; }   /* <game>/nand */
 void ios_state_loaded(void) { for (int i = 0; i < 32; i++) if (lfp[i]) { fclose(lfp[i]); lfp[i] = NULL; } }
 
 /* NAND paths live under nand/ on the host (the game's save: title/00010000/534d4e45/data/wiimj2d.sav). */

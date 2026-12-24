@@ -169,7 +169,7 @@ void det_field(void) {
            `every` fields go back `depth` and run them again (the hashes must not change: RT_DET_HASH) */
         static long st = -2, every, depth; static uint32_t resim_to, rolled; static uint64_t nrb, tns;
         if (st == -2) { const char *e = getenv("RT_RB_TEST"); st = -1; if (e) sscanf(e, "%ld:%ld:%ld", &st, &every, &depth); }
-        if (st >= 0) {
+        if (st >= 0 && !session_on()) {
             uint32_t F = (uint32_t)g_vi_fields;
             if ((long)F == st && !rb_active()) rb_start();
             if (rb_active()) {
@@ -259,4 +259,4 @@ void det_field(void) {
 }
 uint32_t det_keyboard(void) { return kb_latched; }
 /* the real-time clock: a fixed date (2026-01-01 00:00, seconds since 2000) - the same everywhere */
-uint32_t det_rtc_secs(void) { return 820454400u; }
+uint32_t det_rtc_secs(void) { uint32_t t = session_rtc(); return t ? t : 820454400u; }

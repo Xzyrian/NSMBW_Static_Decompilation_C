@@ -308,6 +308,7 @@ void plat_mouse(plat_mouse_state *o) {
 void plat_mouse_show(int on) { rt_log("linux", "the mouse pointer: %s", on ? "always" : "not in fullscreen"); }
 /* typed characters: none here */
 /* RT_TYPE="sec:text" (testing): typed on the keyboard from that many seconds of game frames on; '|' = Enter */
+void plat_exe_path(char *p, size_t n) { snprintf(p, n, "/proc/self/exe"); }
 int plat_text_char(void) {
     static const char *p; static double at = -1;
     if (at < 0) { const char *e = getenv("RT_TYPE"); at = 1e9; if (e && strchr(e, ':')) { at = atof(e); p = strchr(e, ':') + 1; } }

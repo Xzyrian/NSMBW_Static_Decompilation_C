@@ -57,6 +57,7 @@ void hw_update(void) {                          /* every poll point */
         plat_pump();                            /* (the window's messages: the key presses up to now ...) */
         perf_span_done(PS_PUMP, t0, NULL);
         input_field();                          /* (... decide this field's buttons: rt_input.c) */
+        session_step();                         /* (a mod's session: this field's state kept, everyone's buttons - rt_session.c. Before all that changes the game) */
         mods_field();                           /* (the mods' code: rt_mods.c) */
         menu_pause_field();                     /* (F1: the Options menu - the game stands still here while it is up: rt_menu.c) */
         if (g_det) det_field();                 /* (latch them; recordings; checks) */

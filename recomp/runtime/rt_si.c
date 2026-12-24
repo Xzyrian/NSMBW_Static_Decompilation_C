@@ -149,7 +149,7 @@ static int si_start(ppc_context *ctx, uint32_t chan, uint32_t out, uint32_t out_
     tc_n = (int)(in_n < 128 ? in_n : 128); memcpy(tc_resp, buf, (size_t)tc_n);
     tc_err = (comcsr & CSR_COMERR) != 0;
     comcsr &= ~CSR_TCINT;
-    static int reg; if (!reg) { reg = 1; extern void si_complete(ppc_context *, uint8_t *); rt_register_native(SI_TC_FN, si_complete); }
+    static int reg RT_LOCAL; if (!reg) { reg = 1; extern void si_complete(ppc_context *, uint8_t *); rt_register_native(SI_TC_FN, si_complete); }
     rt_post_callback(SI_TC_FN, 0, 0);
     return 1;
 }

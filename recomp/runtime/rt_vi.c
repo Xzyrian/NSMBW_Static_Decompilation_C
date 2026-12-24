@@ -175,7 +175,7 @@ static void vi_retrace(ppc_context *ctx, uint8_t *base) {
 }
 /* rt_hw.c's field clock: a new field began */
 void vi_field_start(void) {
-    static int reg; if (!reg) { reg = 1; rt_register_native(VI_RETRACE_FN, vi_retrace); }
+    static int reg RT_LOCAL; if (!reg) { reg = 1; rt_register_native(VI_RETRACE_FN, vi_retrace); }
     if (R32(S(V_INITIALIZED))) rt_post_callback(VI_RETRACE_FN, 0, 0);
 }
 

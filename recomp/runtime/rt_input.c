@@ -110,7 +110,7 @@ void input_field(void) {
    retrace (rt_hw.c), and twice (rt_wiimote.c: KPAD holds the newest report back). Not in
    RT_DETERMINISTIC=1 runs: recordings and the A/B inputs play with the
    timing they were made with, a field later. */
-int input_early(void) { return !g_det; }
+int input_early(void) { return !g_det || session_on(); }
 uint32_t input_buttons(int s) { return s >= 0 && s < INPUT_SOURCES ? src[s].value : 0; }   /* source s's buttons for this field */
 /* ================================================================== measuring
  * How long a press takes to reach the game, and whether it gets there at all

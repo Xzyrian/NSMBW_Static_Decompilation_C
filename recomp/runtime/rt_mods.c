@@ -49,6 +49,7 @@ typedef struct { char s[MOD_LIST_MAX][64]; int n; } id_list;
 struct mod_self {
     uint32_t mouse_seen[3]; int wheel_seen; uint32_t key_seen[256];      /* (API 8: what this mod has looked at) */
     int takes_input, shows_mouse;
+    int keeps_state; uint64_t print;    /* (API 9) */
     char folder[128], path[MOD_PATH];
     char id[64], name[96], version[32], authors[128], description[512];
     char problem[256];
@@ -413,7 +414,7 @@ void mods_each_textures(void (*fn)(const char *dir)) {
 /* ------------------------------------------------------------------ code: what a plugin can call */
 static const mod_screen *screens[SCREENS_MAX]; static int nscreens;
 static int starting;                    /* the plugins' nsmbw_mod_init are running */
-static struct { void (*fn)(void *); void *user; } frame_fns[FRAME_FNS_MAX]; static int nframe_fns;
+static struct { void (*fn)(void *); void *user; struct mod_self *mod; } frame_fns[FRAME_FNS_MAX]; static int nframe_fns;
 int mods_screens(void) { return nscreens; }
 const mod_screen *mods_screen(int i) { return screens[i]; }
 
@@ -426,7 +427,7 @@ static uint32_t mod_memory_at = MOD_MEMORY;
 static uint8_t *host_memory(uint32_t a) { return (a >= 0x80000000u && a < 0x81800000u) || (a >= 0x90000000u && a < mod_memory_at) ? G(a) : NULL; }
 static void host_on_frame(mod_self *self, void (*fn)(void *), void *user) {
     if (nframe_fns >= FRAME_FNS_MAX) { rt_log("mods", "%s: too many on_frame functions", self->id); return; }
-    frame_fns[nframe_fns].fn = fn; frame_fns[nframe_fns++].user = user;
+    frame_fns[nframe_fns].fn = fn; frame_fns[nframe_fns].mod = self; frame_fns[nframe_fns++].user = user;
 }
 static int host_add_screen(mod_self *self, const mod_screen *s) {
     if (nscreens >= SCREENS_MAX || !s || !s->title || !s->input || !s->draw) { rt_log("mods", "%s: its screen can't be added", self->id); return 0; }
@@ -465,6 +466,33 @@ static uint32_t host_game_memory(mod_self *self, uint32_t bytes) {
     uint32_t at = mod_memory_at; bytes = (bytes + 31) & ~31u;
     if (!bytes || bytes > MOD_MEMORY_END - at) { rt_log("mods", "%s: no memory left (%u bytes)", self->id, bytes); return 0; }
     mod_memory_at += bytes; return at;
+}
+uint32_t mods_memory(uint32_t *at) { *at = MOD_MEMORY; return mod_memory_at - MOD_MEMORY; }
+static int host_keep_state(mod_self *self, void *data, uint32_t bytes) {
+    if (!starting || !rb_mod_block(data, bytes)) { rt_log("mods", "%s: can't keep %u bytes of its state", self->id, bytes); return 0; }
+    self->keeps_state = 1; return 1;
+}
+static const void *host_state_data(size_t *n) { return session_state_data(n); }
+static int host_state_set(const void *p, size_t n) { return session_state_set(p, n); }
+/* what a mod is, for comparing two PCs: its order (print's place), code and files */
+static void print_file(const char *disc_path, const char *host_path, const uint8_t *data, uint32_t size, int mod) {
+    if (data) return;                                       /* (a .arc: hashed whole) */
+    uint64_t h = 1469598103934665603ull; for (const char *c = disc_path; *c; c++) h = (h ^ (uint8_t)*c) * 1099511628211ull;
+    run[mod]->print += session_file_hash(host_path, h);     /* (a sum: the folder's order doesn't matter) */
+}
+static int host_session_print(int i, mod_print *o) {
+    static int done;
+    if (i == 0) { *o = (mod_print){"game", rt_version(), rt_exe_hash()}; return 1; }
+    if (!done) {
+        done = 1; mods_each_file(print_file);
+        for (int k = 0; k < nrun; k++) {
+            char p[MOD_PATH + 16];
+            if (run[k]->arc) run[k]->print = session_file_hash(run[k]->path, 1);
+            if (run[k]->has_code) { snprintf(p, sizeof p, "%s/" PLUGIN_FILE, run[k]->path); run[k]->print += session_file_hash(p, 2); }
+        }
+    }
+    for (int k = 0; k < nrun; k++) if (run[k]->running && --i == 0) { *o = (mod_print){run[k]->id, run[k]->version, run[k]->print}; return 1; }
+    return 0;
 }
 static void *host_read_disc(const char *path, uint32_t *size) { return disc_copy(path, size); }
 static void host_free_disc(void *p) { free(p); }
@@ -607,7 +635,10 @@ void mods_load_code(void) {
         .add_filter = host_add_filter,
         .add_palette_filter = host_add_palette_filter,
         .add_overlay = host_add_overlay, .take_input = host_take_input, .buttons = host_buttons, .mouse = host_mouse, .show_mouse = host_show_mouse,
-        .key = host_key, .typed = plat_text_char, .game_memory = host_game_memory, .read_disc = host_read_disc, .free_disc = host_free_disc };
+        .key = host_key, .typed = plat_text_char, .game_memory = host_game_memory, .read_disc = host_read_disc, .free_disc = host_free_disc,
+        .session_start = session_start, .session_stop = session_stop, .session_state = session_state, .keep_state = host_keep_state, .state_hash = session_hash,
+        .state_data = host_state_data, .state_set = host_state_set, .local_players = remotes_local_players, .local_buttons = remotes_local_buttons,
+        .session_print = host_session_print };
     starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {
@@ -615,10 +646,10 @@ void mods_load_code(void) {
         char p[MOD_PATH + 16], why[200] = ""; snprintf(p, sizeof p, "%s/" PLUGIN_FILE, m->path);
         nsmbw_mod_init_fn f = plugin_open(p, why, sizeof why);
         if (f) {
-            int s0 = nscreens, f0 = nframe_fns, h0 = nshares, o0 = noverlays; modhook_mark();
+            int b0 = rb_mod_blocks_n(); int s0 = nscreens, f0 = nframe_fns, h0 = nshares, o0 = noverlays; modhook_mark();
             int r = f(&host, m);
             if (r == MOD_OK) { rt_log("mods", "%s: code loaded", m->id); continue; }
-            nscreens = s0; nframe_fns = f0; nshares = h0; noverlays = o0; m->takes_input = 0; modhook_undo();                 /* (nothing of it is called again) */
+            nscreens = s0; nframe_fns = f0; nshares = h0; noverlays = o0; m->takes_input = 0; m->keeps_state = 0; rb_mod_undo(b0); modhook_undo();                 /* (nothing of it is called again) */
             if (r == MOD_TOO_NEW) snprintf(why, sizeof why, "Needs a newer version of the game");
             else snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);
         }
@@ -628,5 +659,5 @@ void mods_load_code(void) {
 }
 void mods_field(void) {
     if (marker_up && g_frames_presented >= START_OK_FRAMES) mods_started();
-    for (int i = 0; i < nframe_fns; i++) frame_fns[i].fn(frame_fns[i].user);
+    for (int i = 0; i < nframe_fns; i++) if (!g_resim || frame_fns[i].mod->keeps_state) frame_fns[i].fn(frame_fns[i].user);   /* (a field that runs again: only for those whose state went back too) */
 }

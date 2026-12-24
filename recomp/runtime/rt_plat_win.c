@@ -592,10 +592,11 @@ static LONG WINAPI vectored(EXCEPTION_POINTERS *ep) {
 static DWORD WINAPI hang_watch(LPVOID a) {
     (void)a;
     extern uint64_t g_frames_presented, g_vi_fields;
-    uint64_t last = 0; int still = 0, reported = 0;
+    uint64_t last = 0; int still = 0, reported = 0; uint32_t waits = 0;
     for (;;) {
         Sleep(1000);
         uint64_t f = g_frames_presented;
+        if (waits != g_session_waits) { waits = g_session_waits; still = 0; continue; }   /* (a session waits for its other players) */
         if (f != last || !f) { if (reported) rt_log("hang", "frames again (frame %llu)", (unsigned long long)f); still = 0; reported = 0; last = f; continue; }
         if (++still == 8 && !reported) {
             reported = 1;
@@ -820,6 +821,7 @@ static HANDLE idle_wake_event(void) {
     return ev;
 }
 void plat_idle_wake(void) { SetEvent(idle_wake_event()); }
+void plat_exe_path(char *p, size_t n) { if (!GetModuleFileNameA(NULL, p, (DWORD)n)) p[0] = 0; }
 void plat_yield(void) { SwitchToThread(); }
 void plat_idle_wait(uint64_t ns) {
     static HANDLE timer; static int tried;

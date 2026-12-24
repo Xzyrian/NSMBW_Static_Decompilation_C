@@ -38,7 +38,7 @@ static void dvd_done(ppc_context *ctx, uint8_t *base) {
    behind DVDReadAsyncPrio and DVDReadPrio */
 void hle_fn_801CECC0(ppc_context *ctx, uint8_t *base) {
     (void)base;
-    static int reg; if (!reg) { reg = 1; rt_register_native(DVD_DONE_FN, dvd_done); }
+    static int reg RT_LOCAL; if (!reg) { reg = 1; rt_register_native(DVD_DONE_FN, dvd_done); }
     uint32_t blk = ctx->r[3], addr = ctx->r[4], len = ctx->r[5], off = ctx->r[6], cb = ctx->r[7];
     W32(blk + CB_COMMAND, 1); W32(blk + CB_ADDR, addr); W32(blk + CB_LENGTH, len); W32(blk + CB_OFFSET, off);
     W32(blk + CB_TRANSFERRED, 0); W32(blk + CB_CALLBACK, cb);
