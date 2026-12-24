@@ -116,7 +116,8 @@ typedef struct mod_mouse {
  *   LOAD    go on from the state that was given to state_set or taken: called again, with that state's field number.
  *           The files in the NAND aren't in it: copy the `nand` folder at the field of the TAKE and give both to who joins
  * WARNING: a whole state has the game's stacks in it. Who sends one can run any code on the PC that loads it. Only load one from
- * someone the player chose to play with, and tell the player. When everyone starts at the same place none is needed. */
+ * someone the player chose to play with, and tell the player. When everyone starts at the same place none is needed,
+ * if all of session_print is the same. */
 #define MOD_PADS 16                              /* (the game itself has 4 players: pads 0-3) */
 typedef struct mod_pad {
     uint32_t buttons;                           /* as local_buttons gives them */
@@ -257,7 +258,9 @@ typedef struct mod_host {
     /* the players at this PC, 0 first: the buttons they hold (their own bits, 0x10000 a shake) */
     int         (*local_players)(void);
     uint32_t    (*local_buttons)(int player);
-    /* what must be the same on every PC of a session: 0 the game (id "game"), then every running mod, in order: its code and its files for the disc.
+    /* what must be the same on every PC of a session: 0 the game (id "game"), then every running mod, in order: its code and its files for the disc,
+     * and last "picture", the shape the game booted with ("16:9" or "4:3"): it is in the game's objects from then on. Who loads a whole state gets its
+     * sender's, so then this one may differ.
      * 0 = no more. The first call takes as long as reading them does */
     int         (*session_print)(int i, mod_print *out);
 } mod_host;

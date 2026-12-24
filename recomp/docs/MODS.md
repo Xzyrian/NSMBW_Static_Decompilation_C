@@ -76,7 +76,8 @@ the arguments, run the original or not, and change the result.
 - API 9: a mod can run the game field by field (`session_start`), which is what online play needs.
   - The mod gives every player's buttons for each field, and can go back up to 48 fields and run them again. The same
     exe, mods, NAND files and buttons then give the same game on two PCs, to the last byte; `state_hash` checks it and
-    `session_print` says what to compare before starting.
+    `session_print` says what to compare before starting. One of these is the picture's shape: two PCs that booted with 16:9
+    and 4:3 are different games already, unless one loads the other's whole state.
   - `keep_state` makes a mod's own variables part of the game's state, so they go back with it. A mod that changes the
     game by variables of its own needs it to work online. `game_memory` is part of it by itself.
   - Fields that run again call `on_frame` only for mods that use `keep_state`. Hooks always run. So **a mod that changes the

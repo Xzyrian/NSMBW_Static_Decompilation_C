@@ -493,6 +493,7 @@ static int host_session_print(int i, mod_print *o) {
         }
     }
     for (int k = 0; k < nrun; k++) if (run[k]->running && --i == 0) { *o = (mod_print){run[k]->id, run[k]->version, run[k]->print}; return 1; }
+    if (--i == 0) { int w = rt_widescreen(); *o = (mod_print){"picture", w ? "16:9" : "4:3", w ? 1 : 2}; return 1; }     /* (the game booted with it, and objects keep it) */
     return 0;
 }
 static void *host_read_disc(const char *path, uint32_t *size) { return disc_copy(path, size); }
