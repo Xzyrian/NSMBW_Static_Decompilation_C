@@ -14645,6 +14645,48 @@ static void wa_800ec3b0(GM_CTX) {
     R(11) = sp + 240;
 }
 
+/* The waves on the water's (or lava's) surface, at its point number i: the twenty waves that can be there, each a row of heights around a
+   point, a strength and a reach that depend on what made it. In the function below that is the loop with the big switch, run for
+   every point of the surface, every frame: a sixth of the game's work in a level that is all lava. Here the same sums, for
+   the waves before the last one that counts; that one and the rest go through the loop as it is, so every register, the
+   stack and the back-edges end up as it leaves them. Returns how many were done. */
+typedef struct { uint32_t at; uint16_t strength, reach; } wa_wave;           /* (at: the switch's case; the other two: where in the constants, 0: `none') */
+static const wa_wave wa_waves[29] = {
+    {0x800ED9F8, 148, 144}, {0x800EDA00, 160, 144}, {0x800EDA08, 172, 144}, {0x800EDA10, 184, 144},
+    {0x800EDA18, 200, 196}, {0x800EDA24, 216, 212}, {0x800EDA30, 232, 228}, {0x800EDA3C, 248, 244},
+    {0x800EDA48, 264, 260}, {0x800EDA54, 280, 276}, {0x800EDA60, 296, 292}, {0x800EDA6C, 312, 308},
+    {0x800EDA78, 328, 324}, {0x800EDA84, 356, 352}, {0x800EDA90, 372, 368}, {0x800EDA9C, 400, 396},
+    {0x800EDAA8, 416, 412}, {0x800EDAB4, 444, 440}, {0x800EDAC0, 460, 456}, {0x800EDACC, 488, 484},
+    {0x800EDAD8, 516, 512}, {0x800EDAE4, 532, 528}, {0x800EDAF0, 560, 556}, {0x800EDAFC, 576, 572},
+    {0x800EDB08, 604, 600}, {0x800EDB14, 620, 616}, {0x800EDB20, 648, 644}, {0x800EDB2C, 676, 672},
+    {0x800EDB34, 0, 144}
+};
+static uint32_t wa_wave_sum(GM_CTX, uint32_t self, uint32_t on, uint32_t k, uint32_t jump, uint32_t none, uint32_t height, int32_t i) {
+    int last = 19; self += 0x10000u;
+    while (last > 0 && !(gm_u8(on + (uint32_t)last) && gm_u32(self + (uint32_t)last * 2616u - 9100))) last--;
+    static uint8_t kind[29]; static int known;                       /* the jump table's entries, as numbers in wa_waves */
+    if (!known) {
+        known = 1;
+        for (uint32_t n = 0; n < 29; n++) { uint32_t to = gm_u32(jump + n * 4), w = 0; while (w < 29 && wa_waves[w].at != to) w++; if (w == 29) known = -1; kind[n] = (uint8_t)w; }
+    }
+    if (known < 0) return 0;
+    double h = ldfs(base, height), x = (double)(float)i; int any = 0;
+    for (int n = 0; n < last; n++) {
+        if (!gm_u8(on + (uint32_t)n)) continue;
+        uint32_t w = self + (uint32_t)n * 2616u;
+        if (!gm_u32(w - 9100)) continue;
+        int32_t c = (int32_t)gm_u32(w - 9104); double at = (double)(float)c;
+        uint32_t what = gm_u8(w - 8896); const wa_wave *t = what <= 28 ? &wa_waves[kind[what]] : NULL;
+        double reach = ldfs(base, k + (t ? t->reach : 144));
+        if (i >= c ? !(x < frsp(reach + at)) : !(x > frsp(at - reach))) continue;
+        double strength = ldfs(base, t && t->strength ? k + t->strength : none);
+        h = frsp(h + frsp(strength * ldfs(base, w - 11508 + (uint32_t)(i >= c ? i - c : c - i) * 4))); any = 1;
+    }
+    if (any) stfs(base, height, h);
+    GM_LOOPS((uint32_t)last);
+    return (uint32_t)last;
+}
+
 /* 0x800ECAE0: (by use) */
 static void wa_800ecae0(GM_CTX) {
     I2_FN(0x800ECAE0u);
@@ -15568,6 +15610,8 @@ static void wa_800ecae0(GM_CTX) {
                 R(3) = 0;
                 ctx->f[0].d = ctx->ps1[0] = frsp(ctx->f[0].d + ctx->f[1].d);
                 STFS(sp + 84, 0);
+                R(3) = wa_wave_sum(GM_PASS, R(15), R(0) + 484, R(17), R(16) - 18136, R(2) - 25152, sp + 84, (int32_t)R(24));
+                R(4) = R(3) * 2616;
                 for (;;) {
                     R(5) = R(0) + R(3);
                     LFS(3, R(2) - 25152);
