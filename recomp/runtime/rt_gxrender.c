@@ -1264,7 +1264,7 @@ void gx_render_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
 int g_null_render;                                           /* NSMBW_RENDERER=null: draw nothing (logic/timing tests; also labels the Windows title) */
 static void gx_render_draw_impl(int prim, int vat, uint32_t count, const uint8_t *data) {
     if (!count) return;
-    if (g_null_render) { frame_draws++; return; }
+    if (g_null_render || g_resim) { frame_draws++; return; }   /* (g_resim: fields run again after a rollback - not shown) */
     if (gl_on) { gl_draw(prim, vat, count, data); if (!gl_cmp) return; frame_draws--; }
     static int drawcmp_frame = -2; static uint64_t prev_diff;
     if (drawcmp_frame == -2) { const char *e = getenv("RT_GLDRAWCMP"); drawcmp_frame = e ? atoi(e) : -1; }
@@ -1366,6 +1366,10 @@ void gx_render_efb_copy(uint32_t val) {
         uint32_t wh = bp(0x4A), dest = (bp(0x4B) & 0xFFFFFF) << 5, w = (wh & 0x3FF) + 1, h = ((wh >> 10) & 0x3FF) + 1;
         uint32_t stride = (bp(0x4D) & 0x3FF) * 32, bytes = w * h * 4, sb = stride * ((h + 3) / 4 + 1);   /* (into a wider texture: its stride) */
         det_renderer_writes(dest, bytes > sb ? bytes : sb);
+    }
+    if (g_resim) {                                          /* (fields run again after a rollback: nothing to show or copy) */
+        if (val & (1u << 14)) { g_frames_presented++; frame_draws = 0; }   /* (deterministic mode only: no render thread) */
+        return;
     }
     if (swap_waits) gx_render_swap();
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;

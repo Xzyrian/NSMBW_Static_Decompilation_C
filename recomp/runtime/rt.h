@@ -312,4 +312,19 @@ int64_t osalarm_ticks_until(void);
 /* the version: the git commit the build is made from (rt_core.c; out/rt_version.h, tools/version_header.py) */
 const char *rt_version(void);              /* e.g. "ed6aebf" ("unknown" outside a git checkout) */
 
+/* rollback states: one per video field, kept cheaply (rt_state.c); deterministic mode only */
+int  rb_start(void);                       /* 1 = on (from the current state) */
+void rb_stop(void);
+int  rb_active(void);
+int  rb_supported(void);
+int  rb_save(uint32_t field, int keep);    /* at the start of a field: 0 kept, 1 = a rollback resumed here, -1 off */
+int  rb_can_go_back(uint32_t field);
+uint32_t rb_newest(void);
+void rb_rollback(uint32_t field);          /* back to that field's state (doesn't return) */
+void rb_stats(double *save_ms, uint64_t *saves, uint64_t *skips);
+uint64_t rb_mem_hash(const uint8_t *skip); /* the state check: a hash of the game's memory, from the pages that changed */
+const uint8_t *det_hash_skip(void);        /* (rt_det.c: the pages it leaves out) */
+extern int g_resim;                        /* running fields again after a rollback / catching up: nothing drawn or heard */
+extern int g_det_fast;                     /* deterministic mode: as fast as it goes */
+void rt_det_enable(void);                  /* deterministic mode from now on (rt_core.c) */
 size_t rt_fread_guest(void *dst, size_t n, FILE *f);   /* fread into guest memory (rt_state.c) */

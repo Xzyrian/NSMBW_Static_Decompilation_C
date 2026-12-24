@@ -69,3 +69,17 @@ jumps to the saved return point. `rt_snap_data` / `rt_snap_set` give / take the 
   `RT_DET_PEEK`, `rt_snap_compare` (what differs from a state right after loading it).
   Found this way: the mod's memory above 24 MB wasn't in the state (a one-time flag there made
   the replay call one function fewer).
+
+## Rollback states (deterministic mode; the base for online play)
+
+`rb_start` keeps the state of every video field of the last 48 as an undo list: the 4 KB pages that
+changed during it, with what they held before (Windows: `GetWriteWatch`; Linux: read-only pages),
+and the guest stacks. `rb_save(field, keep)` at the start of a field, `rb_rollback(field)` goes back;
+`g_resim` is 1 while fields run again (nothing drawn or heard).
+
+- The NAND (the save file) is on the PC's disk: each change the game makes there is kept and undone
+  by a rollback past it (rt_ios.c `nand_change`, `ios_rollback`).
+- Memory of mods (`game_memory`) and a plugin's own variables aren't covered yet.
+- Test: `RT_RB_TEST=start:every:depth` goes back `depth` fields every `every` fields; `RT_DET_HASH`
+  must give the same hashes as without it. Done on Windows, title to 1-1 (6,500 fields, every 20th
+  hashed): depths 1, 8 and 12 identical.
