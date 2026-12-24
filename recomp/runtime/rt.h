@@ -337,6 +337,8 @@ int  session_on(void);
 int  session_pad(int slot, uint32_t *buttons, int *local);
 const char *session_nand(void);
 uint32_t session_rtc(void);
+void det_pace_slow(uint64_t ns);            /* rt_core.c: this PC runs ns later from now on */
+void aspect_session(int a);                /* rt_aspect.c */
 extern int session_det_run; extern volatile uint32_t g_session_waits;
 uint64_t rt_exe_hash(void);
 void remotes_session(int on);              /* rt_remotes.c */

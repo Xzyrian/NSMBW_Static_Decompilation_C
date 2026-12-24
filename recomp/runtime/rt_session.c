@@ -24,7 +24,7 @@ static uint32_t field_now RT_STATE;             /* fields since the session's st
 static mod_pad pads_now[MOD_PADS] RT_STATE;
 static const mod_session *S; static mod_self *owner;    /* the session that runs */
 static const mod_session *S_next; static mod_self *owner_next;
-static int stopping;
+static int stopping, refused;
 static uint32_t again_to; static int again;     /* fields before again_to ran already */
 static rt_snap *snap; static int snap_ok, snap_blocked;
 static char nand_dir[1200];
@@ -39,7 +39,9 @@ int session_pad(int slot, uint32_t *buttons, int *local) {   /* rt_remotes.c: 1 
     *buttons = pads_now[slot].buttons; *local = pads_now[slot].local; return 1;
 }
 
+int session_refused(void) { int r = refused; refused = 0; return r; }
 int session_start(mod_self *self, const mod_session *s) {
+    if (!rt_exe_hash()) { rt_log("session", "can't start: the exe can't be read, so nobody can say it is the same one"); return 0; }
     if (S || S_next || !s || !s->field || s->size < sizeof(mod_session)) { rt_log("session", "can't start: %s", S || S_next ? "one is running" : "it isn't complete"); return 0; }
     if (!rb_supported()) { rt_log("session", "can't start: the game's memory isn't at its fixed place, or Windows doesn't tell what was written"); return 0; }
     S_next = s; owner_next = self; stopping = 0;
@@ -53,17 +55,18 @@ static void begin(void) {
     const mod_session *s = S_next; S_next = NULL;
     nand_dir[0] = 0; if (s->nand && s->nand[0]) snprintf(nand_dir, sizeof nand_dir, "%s", s->nand);
     rt_det_enable();
+    aspect_session(s->aspect);
     S = s; owner = owner_next;
     void ios_state_loaded(void); ios_state_loaded();    /* (files open in the NAND: again, from the session's) */
     field_now = 0; memset(pads_now, 0, sizeof pads_now); again_to = 0; again = 0; snap_ok = snap_blocked = 0;
-    if (!rb_start()) { S = NULL; rt_det_disable(); rt_log("session", "no states can be kept: not started"); if (s->ended) s->ended(s->user); return; }
+    if (!rb_start()) { S = NULL; aspect_session(-1); if (!session_det_run) rt_det_disable(); rt_log("session", "no states can be kept: not started"); if (s->ended) s->ended(s->user); return; }
     remotes_session(1);
     rt_log("session", "started");
 }
 static void end(void) {
     const mod_session *s = S;
     stopping = 0; g_resim = 0; g_det_fast = 0; again = 0;
-    rb_stop(); S = NULL; owner = NULL;
+    rb_stop(); S = NULL; owner = NULL; aspect_session(-1);
     void ios_state_loaded(void); ios_state_loaded();
     remotes_session(0);
     if (!session_det_run) rt_det_disable();
@@ -95,21 +98,23 @@ __attribute__((noinline)) static void ask(void) {
             field_now = F + 1;
             return;
         case MOD_FIELD_BACK:
-            if (!rb_can_go_back(back) || back == F) { rt_log("session", "field %u: can't go back to %u", F, back); break; }
+            if (!rb_can_go_back(back) || back == F) { rt_log("session", "field %u: can't go back to %u", F, back); goto no; }
             if (!again) again_to = F;
             rb_rollback(back);                  /* (goes on in session_step, at that field) */
         case MOD_FIELD_TAKE: {
             uint32_t fn = 0;
-            if (modhook_depth(&fn)) { snap_ok = 0; if (!snap_blocked++) rt_log("session", "field %u: no whole state here, inside a mod's hook on %08X (%s)", F, fn, rt_func_name(fn, NULL)); break; }
-            snap_blocked = 0; if (!snap) snap = rt_snap_new();
+            if (modhook_depth(&fn)) { snap_ok = 0; if (!snap_blocked++) rt_log("session", "field %u: no whole state here, inside a mod's hook on %08X (%s)", F, fn, rt_func_name(fn, NULL)); goto no; }
+            snap_blocked = 0; refused = 0; if (!snap) snap = rt_snap_new();
             int t = rt_snap_take(snap);
-            if (t == 1) { again_to = 0; again = 0; rb_start(); rb_save(field_now, 1); rt_log("session", "a whole state loaded: field %u", field_now); }   /* (loaded, maybe on another PC) */
-            else snap_ok = t == 0;
+            if (t == 1) { again_to = 0; again = 0; if (!rb_start()) { rt_log("session", "no states can be kept any more"); stopping = 1; return; } rt_log("session", "a whole state loaded: field %u", field_now); rb_save(field_now, 1); }   /* (loaded, maybe on another PC) */
+            else { snap_ok = t == 0; void ios_state_loaded(void); ios_state_loaded(); }   /* (what was written to the NAND's files is in them now: the mod copies them) */
             break; }
         case MOD_FIELD_LOAD:
             if (snap_ok) { snap_ok = 0; rt_snap_load(snap); }   /* (goes on after rt_snap_take, above) */
-            rt_log("session", "no whole state to load"); break;
-        default: g_session_waits++; plat_pump(); plat_idle_wait(WAIT_NS); break;   /* MOD_FIELD_WAIT */
+            rt_log("session", "no whole state to load"); goto no;
+        no: refused = r;                        /* (the mod is told, and it isn't asked again at once: the window stays alive) */
+        default: {                              /* MOD_FIELD_WAIT: the game runs that much later from now on */
+            uint64_t t0 = rt_now_ns(); g_session_waits++; plat_pump(); plat_idle_wait(WAIT_NS); det_pace_slow(rt_now_ns() - t0); break; }
         }
         if (stopping) return;
     }
@@ -135,6 +140,6 @@ static uint64_t file_hash(const char *path, uint64_t h) {
 uint64_t session_file_hash(const char *path, uint64_t h) { return file_hash(path, h); }
 uint64_t rt_exe_hash(void) {
     static uint64_t h;
-    if (!h) { char p[1200]; plat_exe_path(p, sizeof p); h = file_hash(p, 1); if (!h) h = 1; }
-    return h;
+    if (!h) { char p[1200]; plat_exe_path(p, sizeof p); FILE *f = fopen(p, "rb"); if (f) { fclose(f); h = file_hash(p, 1) | 1; } }
+    return h;                                  /* 0: it can't be read */
 }

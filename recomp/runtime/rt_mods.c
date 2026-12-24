@@ -464,6 +464,7 @@ static int host_key(mod_self *self, int vk) {
 }
 static uint32_t host_game_memory(mod_self *self, uint32_t bytes) {
     uint32_t at = mod_memory_at; bytes = (bytes + 31) & ~31u;
+    if (session_on()) { rt_log("mods", "%s: no new game memory while a session is on", self->id); return 0; }   /* (it wouldn't go back with the game) */
     if (!bytes || bytes > MOD_MEMORY_END - at) { rt_log("mods", "%s: no memory left (%u bytes)", self->id, bytes); return 0; }
     mod_memory_at += bytes; return at;
 }
@@ -636,7 +637,7 @@ void mods_load_code(void) {
         .add_palette_filter = host_add_palette_filter,
         .add_overlay = host_add_overlay, .take_input = host_take_input, .buttons = host_buttons, .mouse = host_mouse, .show_mouse = host_show_mouse,
         .key = host_key, .typed = plat_text_char, .game_memory = host_game_memory, .read_disc = host_read_disc, .free_disc = host_free_disc,
-        .session_start = session_start, .session_stop = session_stop, .session_state = session_state, .keep_state = host_keep_state, .state_hash = session_hash,
+        .session_start = session_start, .session_stop = session_stop, .session_state = session_state, .session_refused = session_refused, .keep_state = host_keep_state, .state_hash = session_hash,
         .state_data = host_state_data, .state_set = host_state_set, .local_players = remotes_local_players, .local_buttons = remotes_local_buttons,
         .session_print = host_session_print };
     starting = 1;
@@ -659,5 +660,5 @@ void mods_load_code(void) {
 }
 void mods_field(void) {
     if (marker_up && g_frames_presented >= START_OK_FRAMES) mods_started();
-    for (int i = 0; i < nframe_fns; i++) if (!g_resim || frame_fns[i].mod->keeps_state) frame_fns[i].fn(frame_fns[i].user);   /* (a field that runs again: only for those whose state went back too) */
+    for (int i = 0; i < nframe_fns; i++) if (!g_resim || frame_fns[i].mod->keeps_state) { modhook_inside(1); frame_fns[i].fn(frame_fns[i].user); modhook_inside(0); }   /* (a field that runs again: only for those whose state went back too) */
 }
