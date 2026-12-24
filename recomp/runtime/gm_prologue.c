@@ -39794,6 +39794,13 @@ static inline uint32_t gm_prologue_replay_(ppc_context *ctx, uint8_t *base, cons
 uint32_t gm_prologue_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
     return gm_prologue_replay_(ctx, base, gm_replay_of_(gm_prologue_find_(addr)));
 }
+/* (for an address that isn't the same every time: a table of the last ones) */
+uint32_t gm_prologue_a_(ppc_context *ctx, uint8_t *base, uint32_t addr) {
+    static struct { uint32_t addr; const gm_replay_t *d; } last[512] RT_LOCAL;
+    uint32_t k = (addr >> 4 ^ addr >> 13) & 511;
+    if (__builtin_expect(last[k].addr != addr, 0)) { last[k].d = gm_replay_of_(gm_prologue_find_(addr)); last[k].addr = addr; }
+    return gm_prologue_replay_(ctx, base, last[k].d);
+}
 /* (GM_FN's: the entry looked up once per call site - the binary search was 9 % of a profile) */
 uint32_t gm_prologue_c_(ppc_context *ctx, uint8_t *base, uint32_t addr, const void **cache) {
     const gm_replay_t *d = *cache;
