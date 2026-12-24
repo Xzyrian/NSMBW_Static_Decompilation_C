@@ -24,7 +24,7 @@ static uint32_t field_now RT_STATE;             /* fields since the session's st
 static mod_pad pads_now[MOD_PADS] RT_STATE;
 static const mod_session *S; static mod_self *owner;    /* the session that runs */
 static const mod_session *S_next; static mod_self *owner_next;
-static int stopping, refused;
+static int stopping, refused, told_back, told_load;     /* (told: once until the answer can be done again; a mod can repeat it every millisecond) */
 static uint32_t again_to; static int again;     /* fields before again_to ran already */
 static rt_snap *snap; static int snap_ok, snap_blocked;
 static char nand_dir[1200];
@@ -98,7 +98,8 @@ __attribute__((noinline)) static void ask(void) {
             field_now = F + 1;
             return;
         case MOD_FIELD_BACK:
-            if (!rb_can_go_back(back) || back == F) { rt_log("session", "field %u: can't go back to %u", F, back); goto no; }
+            if (!rb_can_go_back(back) || back == F) { if (!told_back++) rt_log("session", "field %u: can't go back to %u", F, back); goto no; }
+            told_back = 0;
             if (!again) again_to = F;
             rb_rollback(back);                  /* (goes on in session_step, at that field) */
         case MOD_FIELD_TAKE: {
@@ -110,8 +111,9 @@ __attribute__((noinline)) static void ask(void) {
             else { snap_ok = t == 0; void ios_state_loaded(void); ios_state_loaded(); }   /* (what was written to the NAND's files is in them now: the mod copies them) */
             break; }
         case MOD_FIELD_LOAD:
-            if (snap_ok) { snap_ok = 0; rt_snap_load(snap); }   /* (goes on after rt_snap_take, above) */
-            rt_log("session", "no whole state to load"); goto no;
+            if (snap_ok) { snap_ok = 0; told_load = 0; rt_snap_load(snap); }   /* (goes on after rt_snap_take, above) */
+            if (!told_load++) rt_log("session", "no whole state to load");
+            goto no;
         no: refused = r;                        /* (the mod is told, and it isn't asked again at once: the window stays alive) */
         default: {                              /* MOD_FIELD_WAIT: the game runs that much later from now on */
             uint64_t t0 = rt_now_ns(); g_session_waits++; plat_pump(); plat_idle_wait(WAIT_NS); det_pace_slow(rt_now_ns() - t0); break; }
