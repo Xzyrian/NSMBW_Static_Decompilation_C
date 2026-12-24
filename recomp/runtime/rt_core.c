@@ -310,6 +310,14 @@ static uint64_t paused_ns RT_LOCAL;
 void rt_clock_pause(uint64_t ns) { paused_ns += ns; }
 uint64_t rt_emu_ns(void) { return g_det ? g_vt_ns : rt_now_ns() - paused_ns; }
 static uint64_t det_t0;
+/* switch to the virtual clock now, the clocks going on without a jump */
+void rt_det_enable(void) {
+    if (g_det) return;
+    uint64_t now = rt_now_ns() - paused_ns;
+    void gxt_stop(void); gxt_stop();                /* (the graphics back on this thread: rt_gxthread.c) */
+    g_vt_ns = now; det_t0 = t0_ns; g_det = 1;
+    rt_log("cpu", "deterministic mode from now on");
+}
 uint64_t rt_tb_now(void) {
     /* (one multiply instead of two 64-bit divisions: this runs on every poll and every OSGetTick;
        a double holds ns exactly for ~100 days and the scaling is monotonic) */
@@ -740,10 +748,15 @@ static void idle_sleep(uint64_t ns) {
 /* deterministic mode: keep the virtual clock near the PC's (sleep while it is ahead) */
 static uint64_t pace_wall0 RT_LOCAL, pace_vt0 RT_LOCAL;   /* (the PC's clock: after a load, pacing starts anew) */
 void det_pace_reset(void) { pace_wall0 = 0; }
+void det_pace_slow(uint64_t ns) { if (pace_wall0) pace_wall0 += ns; }   /* (time sync: this PC runs ns later from now on) */
+int g_resim RT_LOCAL;
 int g_det_fast RT_LOCAL;                            /* RT_DET_UNPACED=1 (rt_det.c): as fast as it goes */
 #define PACE_CATCH_UP_NS 100000000ull               /* (further behind: don't race to catch up) */
 static void det_pace(void) {
     uint64_t wall = rt_now_ns();
+    /* fields run again after a rollback take real time but are in the virtual clock's past: the pacing's
+       clock goes on through them, and the next fields run without sleeping until the game is back on time */
+    if (g_resim && !g_det_fast) return;
     if (g_det_fast) { pace_wall0 = 0; return; }
     if (!pace_wall0 || g_vt_ns < pace_vt0) { pace_wall0 = wall; pace_vt0 = g_vt_ns; }
     uint64_t target = pace_wall0 + (g_vt_ns - pace_vt0);

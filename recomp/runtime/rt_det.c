@@ -56,6 +56,7 @@ extern uint64_t g_vi_fields;
 #define PG_MEM1 (32u << 8)                 /* (MEM1 24 MB + our own memory above it, 0x81800000-) */
 #define PG_ALL  (PG_MEM1 + (64u << 8))
 static uint8_t skip_pg[PG_ALL] RT_STATE;          /* (where the game has EFB copies go: same everywhere, part of a state) */
+const uint8_t *det_hash_skip(void) { return skip_pg; }   /* (rt_state.c rb_mem_hash: the same pages left out) */
 void det_renderer_writes(uint32_t phys, uint32_t bytes) {
     phys &= 0x1FFFFFFF;
     for (uint32_t a = phys & ~0xFFFu; a < phys + bytes; a += 0x1000) {
@@ -152,6 +153,7 @@ static void rec_field(void) {
         p = getenv("RT_REPLAY"); if (p && *p) { rep = fopen(p, "r"); rt_log("det", "replaying %s%s", p, rep ? "" : " - can't read it"); }
         if (rep && fscanf(rep, "%llu %x", &nf, &nm) != 2) nf = ~0ull;
     }
+    if (g_resim) return;
     if (rep) {
         while (nf <= (unsigned long long)g_vi_fields) { cur = nm; if (fscanf(rep, "%llu %x", &nf, &nm) != 2) nf = ~0ull; }
         kb_latched |= cur;
@@ -163,6 +165,23 @@ void det_field(void) {
     kb_latched = plat_buttons();
     rec_field();
     snap_tests();
+    {   /* testing: RT_RB_TEST="start:every:depth" - rollback states from field `start`, and every
+           `every` fields go back `depth` and run them again (the hashes must not change: RT_DET_HASH) */
+        static long st = -2, every, depth; static uint32_t resim_to, rolled; static uint64_t nrb, tns;
+        if (st == -2) { const char *e = getenv("RT_RB_TEST"); st = -1; if (e) sscanf(e, "%ld:%ld:%ld", &st, &every, &depth); }
+        if (st >= 0) {
+            uint32_t F = (uint32_t)g_vi_fields;
+            if ((long)F == st && !rb_active()) rb_start();
+            if (rb_active()) {
+                static uint64_t t0;
+                rb_save(F, 1);
+                int was = g_resim;
+                g_resim = (int32_t)(resim_to - F) > 0;
+                if (was && !g_resim) { tns += rt_now_ns() - t0; if (++nrb % 50 == 0) { double sm; uint64_t sv; rb_stats(&sm, &sv, NULL); rt_log("state", "test: %llu rollbacks of %ld fields, %.2f ms each to run them again; keeping a state %.2f ms/field", (unsigned long long)nrb, depth, tns / 1e6 / 50, sm); tns = 0; } }
+                if (!g_resim && (long)F > st + depth && ((long)F - st) % every == 0 && F != rolled) { rolled = F; resim_to = F; t0 = rt_now_ns(); rb_rollback(F - (uint32_t)depth); }
+            }
+        }
+    }
 #if !defined(_WIN32)
     {   static long at = -2; if (at == -2) { const char *e = getenv("RT_DET_WATCH_AT"); at = e ? atol(e) : -1; }   /* testing: who writes there */
         if (at >= 0 && (long)g_vi_fields == at) {

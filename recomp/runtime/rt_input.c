@@ -96,6 +96,9 @@ static void source_take(source_t *s, uint32_t samples) {
 /* a new video field (rt_hw.c), the window's messages handled: every source's buttons for it (also
    while the Options menu has the game paused: rt_menu.c) */
 void input_field(void) {
+    static uint64_t newest;                    /* (not for a field that runs again after a rollback: its buttons were decided the first time) */
+    if (g_resim && g_vi_fields <= newest) return;
+    newest = g_vi_fields;
     lock_take(&src_lock);
     uint32_t n = pad_samples();
     for (int s = 0; s < INPUT_SOURCES; s++) source_take(&src[s], n);
@@ -189,7 +192,7 @@ void input_trace_down(uint32_t mask, uint64_t t) {
 /* the buttons the game is given from now on */
 void input_trace_handed(uint32_t buttons) {
     if (tr_on <= 0) return;
-    if (buttons == tr_last_handed) return;
+    if (g_resim || buttons == tr_last_handed) return;
     tr_last_handed = buttons;
     uint64_t now = rt_now_ns();
     lock();
@@ -204,7 +207,7 @@ void hle_read__10dGameKey_cFv(ppc_context *ctx, uint8_t *base) {
     input_trace_read();
 }
 void input_trace_read(void) {
-    if (tr_on <= 0) return;
+    if (tr_on <= 0 || g_resim) return;
     uint32_t key = R32(GAME_KEY_P), core = key ? R32(key + 4) : 0; if (!core) return;
     uint32_t hold = R32(core + CORE_HOLD), down = hold & ~tr_last_hold; tr_last_hold = hold;
     uint64_t now = rt_now_ns();
@@ -224,7 +227,7 @@ void input_trace_read(void) {
     unlock();
 }
 void input_trace_field(void) { if (tr_on > 0) tr_t_field = rt_now_ns(); }          /* a new video field */
-void input_trace_copy(void) { if (tr_on > 0 && tr_t_field) stat_add(&st_fcopy, (rt_now_ns() - tr_t_field) / NS_MS); }   /* the game issued its frame */
+void input_trace_copy(void) { if (tr_on > 0 && tr_t_field && !g_resim) stat_add(&st_fcopy, (rt_now_ns() - tr_t_field) / NS_MS); }   /* the game issued its frame */
 /* frame number `frame` (g_frames_presented once it was issued) is on the screen; the render thread or the game's */
 void input_trace_shown(uint64_t frame) {
     if (tr_on <= 0) return;

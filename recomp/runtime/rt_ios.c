@@ -12,9 +12,9 @@
 #else
 #define MKDIR(p) mkdir(p, 0755)
 #include <unistd.h>
-RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 #define RMDIR(p) rmdir(p)
 #endif
+RT_STATE_FILE                                   /* (this file's variables are part of a save state: rt_state.c) */
 
 enum { IPC_OPEN = 1, IPC_CLOSE, IPC_READ, IPC_WRITE, IPC_SEEK, IPC_IOCTL, IPC_IOCTLV, IPC_REPLY };
 enum { IOS_ENOENT = -6, IOS_EINVAL = -4, FS_ENOENT = -106, FS_EEXIST = -105 };
@@ -74,6 +74,62 @@ static void remove_tree(const char *p) {                 /* FS Delete removes di
         RMDIR(p);
     } else remove(p);
 }
+/* ---- going back over changes to the NAND ----
+ * The save file is on the PC's disk, not in a rollback state (rt_state.c): what the game changed there
+ * is put back by hand, or the same fields run again would find the file they are about to make.
+ * Before each change, what is at that path is kept, with the newest kept state's field. */
+typedef struct nand_old { struct nand_old *next; int dir; size_t n; uint8_t *b; char path[]; } nand_old;
+typedef struct nand_undo { struct nand_undo *prev; uint32_t field; char path[900]; nand_old *was; } nand_undo;
+static nand_undo *undo_last RT_LOCAL;
+#define NAND_UNDO_FIELDS 256                                /* (more than rt_state.c keeps states for) */
+static nand_old *nand_keep(const char *p, nand_old *list) {  /* (parents before what is in them, once turned round) */
+    if (!file_exists(p)) return list;
+    nand_old *o = calloc(1, sizeof *o + strlen(p) + 1); strcpy(o->path, p); o->next = list; list = o;
+    if ((o->dir = is_dir(p))) {
+        DIR *d = opendir(p); struct dirent *de;
+        while (d && (de = readdir(d))) if (strcmp(de->d_name, ".") && strcmp(de->d_name, "..")) { char c[900]; snprintf(c, sizeof c, "%s/%s", p, de->d_name); list = nand_keep(c, list); }
+        if (d) closedir(d);
+        return list;
+    }
+    FILE *f = fopen(p, "rb"); if (!f) { rt_log("ios", "can't keep %s for a rollback", p); return list; }
+    fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+    o->b = malloc(n > 0 ? (size_t)n : 1); o->n = fread(o->b, 1, n > 0 ? (size_t)n : 0, f); fclose(f);
+    return list;
+}
+static void nand_undo_free(nand_undo *u) { for (nand_old *o = u->was, *n; o; o = n) { n = o->next; free(o->b); free(o); } free(u); }
+/* the game is about to change host path hp */
+static void nand_change(const char *hp) {
+    if (!rb_active()) return;
+    for (int i = 0; i < 32; i++) if (lfp[i]) fflush(lfp[i]);
+    nand_undo *u = calloc(1, sizeof *u); u->field = rb_newest();
+    snprintf(u->path, sizeof u->path, "%s", hp);
+    for (size_t root = strlen(rt_nand_root()); ; ) {         /* (folders on the way that aren't there yet are made too) */
+        char up[900]; snprintf(up, sizeof up, "%s", u->path); char *sl = strrchr(up, '/');
+        if (!sl || (size_t)(sl - up) <= root) break;
+        *sl = 0; if (file_exists(up)) break;
+        snprintf(u->path, sizeof u->path, "%s", up);
+    }
+    nand_old *l = nand_keep(u->path, NULL);
+    while (l) { nand_old *n = l->next; l->next = u->was; u->was = l; l = n; }
+    u->prev = undo_last; undo_last = u;
+    for (nand_undo **p = &u->prev; *p; p = &(*p)->prev) if (u->field - (*p)->field > NAND_UNDO_FIELDS) {   /* (too old to go back to) */
+        nand_undo *o = *p; *p = NULL; while (o) { nand_undo *n = o->prev; nand_undo_free(o); o = n; } break; }
+}
+/* a rollback to that field's state (rt_state.c) */
+void ios_rollback(uint32_t field) {
+    ios_state_loaded();                                      /* (the open files' handles: closed, written out) */
+    while (undo_last && (int32_t)(undo_last->field - field) >= 0) {
+        nand_undo *u = undo_last; undo_last = u->prev;
+        if (file_exists(u->path)) remove_tree(u->path);
+        for (nand_old *o = u->was; o; o = o->next) {
+            if (o->dir) { MKDIR(o->path); continue; }
+            FILE *f = fopen(o->path, "wb"); if (!f) { rt_log("ios", "can't put %s back after a rollback", o->path); continue; }
+            fwrite(o->b, 1, o->n, f); fclose(f);
+        }
+        nand_undo_free(u);
+    }
+}
+void ios_rollback_forget(void) { while (undo_last) { nand_undo *u = undo_last; undo_last = u->prev; nand_undo_free(u); } }   /* (states start anew) */
 /* list a NAND directory: names separated by NULs, returns count (host junk files skipped) */
 static int list_dir(const char *hp, char *names, size_t cap, int max) {
     DIR *d = opendir(hp); struct dirent *de; int n = 0; size_t o = 0;
@@ -165,7 +221,9 @@ static int32_t fs_ioctl(uint32_t cmd, uint32_t in, uint32_t out, uint32_t out_le
         return 0;
     case 3: case 9: {                                                        /* CreateDir / CreateFile */
         const char *p = (const char *)G(in + 6);
-        nand_host_path(p, hp, sizeof hp); mkdirs_for(hp);
+        nand_host_path(p, hp, sizeof hp);
+        if (!file_exists(hp)) nand_change(hp);
+        mkdirs_for(hp);
         if (file_exists(hp)) { LOG("ios", "fs create %s: exists", p); return FS_EEXIST; }
         if (cmd == 3) MKDIR(hp); else { FILE *f = fopen(hp, "wb"); if (f) fclose(f); }
         LOG("ios", "fs create %s %s", cmd == 3 ? "dir" : "file", p);
@@ -184,11 +242,13 @@ static int32_t fs_ioctl(uint32_t cmd, uint32_t in, uint32_t out, uint32_t out_le
     case 7: {                                                                /* Delete */
         const char *p = (const char *)G(in); nand_host_path(p, hp, sizeof hp);
         if (!file_exists(hp)) return FS_ENOENT;
+        nand_change(hp);
         release_handles(p); remove_tree(hp); LOG("ios", "fs delete %s", p); return 0;
     }
     case 8: {
         char hp2[700]; nand_host_path((const char *)G(in), hp, sizeof hp); nand_host_path((const char *)G(in + 0x40), hp2, sizeof hp2);
         if (!file_exists(hp)) return FS_ENOENT;
+        nand_change(hp); nand_change(hp2);
         release_handles((const char *)G(in)); release_handles((const char *)G(in + 0x40));
         mkdirs_for(hp2); remove_tree(hp2);
         LOG("ios", "fs rename %s -> %s", (const char *)G(in), (const char *)G(in + 0x40));
@@ -252,6 +312,7 @@ static void execute_(uint32_t req) {
         FILE *fp = e ? efp(e) : NULL;
         if (e && e->type == DEV_FILE && !fp) res = -101;              /* file was deleted/replaced */
         else if (e && e->type == DEV_FILE) {
+            if (cmd == IPC_WRITE) { char hp[700]; nand_host_path(e->path, hp, sizeof hp); nand_change(hp); }
             fseek(fp, e->pos, SEEK_SET);
             size_t n = cmd == IPC_READ ? rt_fread_guest(G(buf), len, fp) : fwrite(G(buf), 1, len, fp);
             LOG("ios", "%s %s pos %u len %u -> %u", cmd == IPC_READ ? "read" : "write", e->path, e->pos, len, (unsigned)n);
