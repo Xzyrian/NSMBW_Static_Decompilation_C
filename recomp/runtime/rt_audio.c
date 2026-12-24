@@ -34,7 +34,7 @@ static uint64_t dsp_irq_at;                     /* when the DSP's "mail for you"
 #define DSP_HANDLER_FN 0x80001F40u              /* guest address of dsp_handler (rt_register_native) */
 static void dsp_handler(ppc_context *ctx, uint8_t *base);
 static void dsp_irq_now(void) {
-    static int reg; if (!reg) { reg = 1; rt_register_native(DSP_HANDLER_FN, dsp_handler); }
+    static int reg RT_LOCAL; if (!reg) { reg = 1; rt_register_native(DSP_HANDLER_FN, dsp_handler); }
     rt_post_callback(DSP_HANDLER_FN, 0, 0);
 }
 static void dsp_mail(uint32_t m) { if (nmail_out < 16) mail_out[nmail_out++] = m; }
@@ -304,7 +304,7 @@ void audio_tick(void) {
             rt_log("audio", "%.0f samples/s delivered (32000 = real time), DMA block %u frames, backlog resets %llu",
                    st_frames * 1e9 / (double)(now - st_t0), frames, (unsigned long long)st_resets);
             st_t0 = now; st_frames = 0; st_resets = 0; } }
-    static int reg; if (!reg) { reg = 1; rt_register_native(AI_DMA_FN, ai_dma_done); }
+    static int reg RT_LOCAL; if (!reg) { reg = 1; rt_register_native(AI_DMA_FN, ai_dma_done); }
     rt_post_callback(AI_DMA_FN, 0, 0);
 }
 /* the next timed audio event (the idle loop sleeps until then) */

@@ -18,12 +18,13 @@
  * A plugin is ordinary native code with everything the player's account can do on the PC. */
 #ifndef NSMBW_MOD_API_H
 #define NSMBW_MOD_API_H
+#include <stddef.h>
 #include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 8                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL, 8: overlays, mouse, keys */
+#define MOD_API_VERSION 9                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL, 8: overlays, mouse, keys, 9: sessions, keep_state */
 #define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
 #define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
@@ -99,6 +100,41 @@ typedef struct mod_mouse {
     uint32_t pressed;                           /* ... pressed since this mod's last look, however short */
     int wheel;                                  /* notches turned since this mod's last look: up is positive */
 } mod_mouse;
+
+/* ---- a session (API 9): a mod runs the game field by field, as online play needs ----
+ * While one runs, the game depends on nothing of this PC but the buttons the mod gives it: with the same exe, the same
+ * mods, the same files in the NAND and the same buttons, two PCs' games stay the same to the last byte.
+ * At the start of every video field (60 a second; 50 on a PAL disc) the game calls field(). It answers with one of
+ * MOD_FIELD_...; the game does it once field() has returned:
+ *   RUN     run this field with the buttons in `pads`. With `again` 1 it ran before: it is not shown and not heard
+ *   UNSEEN  the same, not shown and as fast as it goes: to catch up
+ *   BACK    go back to the start of field *back (one of the last 48) and call field() for it again, and for those after it
+ *   WAIT    not yet: called again in a millisecond, the picture stands still
+ *   TAKE    take a whole state of the game (117 MB; state_data): called again after it. Now and then it can't be taken in
+ *           this field, then state_data gives NULL: run it and try the next one
+ *   LOAD    go on from the state that was given to state_set or taken: called again, with that state's field number.
+ *           The files in the NAND aren't in it: copy the `nand` folder at the field of the TAKE and give both to who joins
+ * WARNING: a whole state has the game's stacks in it. Who sends one can run any code on the PC that loads it. Only load one from
+ * someone the player chose to play with, and tell the player. When everyone starts at the same place none is needed. */
+#define MOD_PADS 16                              /* (the game itself has 4 players: pads 0-3) */
+typedef struct mod_pad {
+    uint32_t buttons;                           /* as local_buttons gives them */
+    int connected;                              /* there is such a player */
+    int local;                                  /* 1 + the player on this PC who has it (for the rumble), 0 = someone elsewhere. Not the game's business:
+                                                   it may be another number on every PC */
+} mod_pad;
+enum { MOD_FIELD_RUN, MOD_FIELD_UNSEEN, MOD_FIELD_BACK, MOD_FIELD_WAIT, MOD_FIELD_TAKE, MOD_FIELD_LOAD };
+enum { MOD_SESSION_ON = 1, MOD_SESSION_AGAIN = 2 };     /* session_state */
+typedef struct mod_session {
+    uint32_t size;                              /* sizeof(mod_session) */
+    void *user;
+    int  (*field)(void *user, uint32_t field, int again, mod_pad *pads, int count, uint32_t *back);
+    void (*ended)(void *user);                  /* may be NULL: it is over, or couldn't start */
+    const char *nand;                           /* the folder with the Wii's files (the saves) to play with; NULL = the player's own.
+                                                   Everyone's must be the same: as a rule a copy of the host's */
+    uint32_t clock;                             /* what the Wii's clock says, in seconds since 2000; 0 = some fixed time */
+} mod_session;
+typedef struct mod_print { const char *id, *version; uint64_t hash; } mod_print;
 
 typedef struct mod_host {
     uint32_t api;                               /* the game's MOD_API_VERSION */
@@ -194,11 +230,31 @@ typedef struct mod_host {
     float       (*plain_text_width)(const char *s, float size);
 
     uint32_t    (*game_memory)(mod_self *self, uint32_t bytes);/* memory the game's code can use too, beside the Wii's own: its address (aligned to
-                                                                  32), 0 = none left. Zeros at first, this mod's until the game closes, not in save states */
+                                                                  32), 0 = none left. Zeros at first, this mod's until the game closes. API 9: part of a session's states (session_start) */
     void       *(*read_disc)(const char *path, uint32_t *size);/* a file of the disc ("Stage/01-01.arc"), as the game would get it; NULL = none. free_disc it */
     void        (*free_disc)(void *data);
     /* call with floats: nf arguments (0-8); fresult (may be NULL) gets the float result */
     uint32_t    (*call_f)(mod_call *call, uint32_t function, int n, const uint32_t *args, int nf, const float *fargs, float *fresult);
+
+    /* API 9. A session (above). buttons, key, typed, mouse and local_buttons are this PC's only, so what a mod does with them changes this PC's
+     * game alone: in a session (session_state) a mod must not change the game after them */
+    int         (*session_start)(mod_self *self, const mod_session *s);   /* from the next field on. *s stays the mod's and must stay there. 0 = one runs already, or
+                                                                  this PC can't. The game goes on from where it is: start it at the same place everywhere */
+    void        (*session_stop)(mod_self *self);               /* at the next field; ended() is then called */
+    int         (*session_state)(void);                        /* 0 = none, MOD_SESSION_ON, or MOD_SESSION_AGAIN: this field ran before */
+    /* a mod's own variables the game depends on: they go back with it, are in whole states and in state_hash. Only from nsmbw_mod_init. 1 = kept.
+     * Nothing in them may be a pointer of this PC, or be about menus, threads or files. A mod that keeps some gets on_frame in the fields that
+     * run again too; the others don't */
+    int         (*keep_state)(mod_self *self, void *data, uint32_t bytes);
+    uint64_t    (*state_hash)(void);                           /* of the game as it is now, to compare with another PC's at the same field; ~1 ms. From field() */
+    const void *(*state_data)(size_t *bytes);                  /* the state taken last; NULL = none. It stays as it is until the next TAKE */
+    int         (*state_set)(const void *data, size_t bytes);  /* a state from another PC, for LOAD: 0 = it isn't one of this same game */
+    /* the players at this PC, 0 first: the buttons they hold (their own bits, 0x10000 a shake) */
+    int         (*local_players)(void);
+    uint32_t    (*local_buttons)(int player);
+    /* what must be the same on every PC of a session: 0 the game (id "game"), then every running mod, in order: its code and its files for the disc.
+     * 0 = no more. The first call takes as long as reading them does */
+    int         (*session_print)(int i, mod_print *out);
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

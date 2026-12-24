@@ -230,23 +230,32 @@ extern char __start_rts_b[] __attribute__((weak)), __stop_rts_b[] __attribute__(
 
 /* the regions of a state: id, address, size (the stacks: from their saved stack pointer up) */
 enum { RG_MEM1, RG_MEM2, RG_LC, RG_ARAM, RG_DATA, RG_BSS, RG_STACK0 };
-#define SNAP_MAGIC 0x31534E52u      /* "RNS1" */
+#define SNAP_MAGIC 0x32534E52u      /* "RNS2" */
 typedef struct { uint64_t addr, size; } region;
+/* after RG_BSS: the memory given to mods (game_memory), and the mods' own variables (mod_api.h keep_state). Those are at
+   another address in another process: a state's go to this one's */
+#define MOD_BLOCKS 64
+#define MOD_BLOCKS_BYTES (4u << 20)
+static region mod_blocks[MOD_BLOCKS] RT_LOCAL; static int nmod_blocks RT_LOCAL; static uint32_t mod_blocks_bytes RT_LOCAL;
+int rb_mod_block(void *data, uint32_t n) {
+    if (!data || !n || nmod_blocks >= MOD_BLOCKS || n > MOD_BLOCKS_BYTES - mod_blocks_bytes) return 0;
+    mod_blocks[nmod_blocks++] = (region){(uint64_t)(uintptr_t)data, n}; mod_blocks_bytes += n; return 1;
+}
+int rb_mod_blocks_n(void) { return nmod_blocks; }
+void rb_mod_undo(int n) { while (nmod_blocks > n) mod_blocks_bytes -= (uint32_t)mod_blocks[--nmod_blocks].size; }
 typedef struct {
     uint32_t magic, build, nreg, cur_slot;
     uint64_t total;
-    region reg[RG_STACK0 + MAXFIB];
+    uint32_t nfixed, pad;               /* the regions before the stacks */
+    region reg[RG_STACK0 + 1 + MOD_BLOCKS + MAXFIB];
 } snap_hdr;
 struct rt_snap { uint8_t *buf; size_t cap, len; };
 static rt_jb snap_jb RT_STATE;              /* where the state was taken (in the state: a load resumes there) */
 
 static uint32_t build_id(void) {            /* states only load into the same build */
-    uint32_t h = 2166136261u; const char *s = __DATE__ " " __TIME__;
-    while (*s) { h ^= (uint8_t)*s++; h *= 16777619u; }
-    h ^= (uint32_t)(uintptr_t)&rt_fsw;      /* (and the same code addresses) */
-    return h;
+    uint64_t h = rt_exe_hash(); return (uint32_t)(h ^ h >> 32);
 }
-static int regions(region *r, uint8_t *cur_sp) {
+static int regions(region *r, uint8_t *cur_sp, int *nfixed) {
     int n = 0;
     r[n++] = (region){(uint64_t)(uintptr_t)g_base, 33u << 20};   /* (MEM1 + our own memory above it, 0x81800000-, + the native GX registers and IOS requests at 0x82000000) */
     r[n++] = (region){(uint64_t)(uintptr_t)(g_base + 0x10000000u), 64u << 20};
@@ -260,6 +269,9 @@ static int regions(region *r, uint8_t *cur_sp) {
     lo = (uint8_t *)__start_rts_d; sz = (uint64_t)(__stop_rts_d - __start_rts_d); r[n++] = (region){(uint64_t)(uintptr_t)lo, sz};
     lo = (uint8_t *)__start_rts_b; sz = (uint64_t)(__stop_rts_b - __start_rts_b); r[n++] = (region){(uint64_t)(uintptr_t)lo, sz};
 #endif
+    uint32_t at, given = mods_memory(&at); r[n++] = (region){(uint64_t)(uintptr_t)G(at), given};
+    for (int i = 0; i < nmod_blocks; i++) r[n++] = mod_blocks[i];
+    if (nfixed) *nfixed = n;
     for (int i = 0; i < nfib; i++) {
         rt_fiber *f = &fibers[i];
         uint8_t *sp = f == fib_cur ? cur_sp : (uint8_t *)f->sp;
@@ -276,6 +288,19 @@ int rt_snap_set(rt_snap *s, const uint8_t *p, size_t n) {
     if (n < sizeof(snap_hdr)) return 0;
     const snap_hdr *h = (const snap_hdr *)p;
     if (h->magic != SNAP_MAGIC || h->build != build_id() || h->total != n) return 0;
+    /* it may come from another PC: only what a state of this game has goes anywhere, and only to its place */
+    region own[RG_STACK0 + 1 + MOD_BLOCKS + MAXFIB]; uint8_t probe; int nf; uint64_t sum = sizeof *h; regions(own, &probe, &nf);
+    if (h->nfixed != (uint32_t)nf || h->nreg <= h->nfixed || h->nreg > h->nfixed + MAXFIB || h->cur_slot >= h->nreg - h->nfixed) return 0;
+    for (uint32_t i = 0; i < h->nreg; i++) {
+        uint64_t a = h->reg[i].addr, z = h->reg[i].size;
+        if (i < h->nfixed) { if (z != own[i].size || (i <= RG_STACK0 && a != own[i].addr)) return 0; }
+        else {
+            uint32_t slot = i - h->nfixed; uint64_t lo = RT_ARENA_VA + STACKS_OFF + slot * STACK_STRIDE, hi = lo + (slot ? THREAD_STACK : MAIN_STACK);
+            if (a < lo || a >= hi || z != hi - a) return 0;
+        }
+        if (z > n || (sum += z) > n) return 0;
+    }
+    if (sum != n) return 0;
     if (s->cap < n) { free(s->buf); s->buf = malloc(n); s->cap = n; }
     memcpy(s->buf, p, n); s->len = n;
     return 1;
@@ -297,7 +322,7 @@ __attribute__((noinline)) int rt_snap_take(rt_snap *s) {
         6
 #endif
     ];
-    h.nreg = (uint32_t)regions(h.reg, sp);
+    { int nf; h.nreg = (uint32_t)regions(h.reg, sp, &nf); h.nfixed = (uint32_t)nf; }
     uint64_t total = sizeof h; for (uint32_t i = 0; i < h.nreg; i++) total += h.reg[i].size;
     h.total = total;
     if (s->cap < total) { free(s->buf); s->buf = malloc(total); s->cap = total; if (!s->buf) { s->cap = 0; return -1; } }
@@ -315,7 +340,8 @@ static void apply(rt_snap *s) {
     const uint8_t *in = s->buf + sizeof *h;
     for (uint32_t i = 0; i < h->nreg; i++) {
         uint8_t *dst = (uint8_t *)(uintptr_t)h->reg[i].addr;
-        if (i >= RG_STACK0) {                       /* (a thread this process hasn't made yet: its stack) */
+        if (i > RG_STACK0 && i < h->nfixed) dst = (uint8_t *)(uintptr_t)mod_blocks[i - RG_STACK0 - 1].addr;   /* (a mod's variables: where they are here) */
+        if (i >= h->nfixed) {                       /* (a thread this process hasn't made yet: its stack) */
             uintptr_t lo = (uintptr_t)dst & ~(uintptr_t)0xFFFF, hi = ((uintptr_t)dst + h->reg[i].size + 0xFFFF) & ~(uintptr_t)0xFFFF;
             commit((void *)lo, hi - lo);
         }
@@ -377,12 +403,12 @@ void rt_snap_compare(rt_snap *s) {
 #define XXH_INLINE_ALL
 #include "xxhash.h"
 void rt_dirty_probe(void) {
-    static uint64_t *prev RT_LOCAL; static uint32_t nprev RT_LOCAL; static uint64_t sum[RG_STACK0 + MAXFIB] RT_LOCAL, nf RT_LOCAL, tns RT_LOCAL;
-    region r[RG_STACK0 + MAXFIB];
-    uint8_t probe; int n = regions(r, &probe);
+    static uint64_t *prev RT_LOCAL; static uint32_t nprev RT_LOCAL; static uint64_t sum[RG_STACK0 + 1 + MOD_BLOCKS + MAXFIB] RT_LOCAL, nf RT_LOCAL, tns RT_LOCAL;
+    region r[RG_STACK0 + 1 + MOD_BLOCKS + MAXFIB];
+    uint8_t probe; int n = regions(r, &probe, NULL);
     uint32_t total = 0; for (int i = 0; i < n; i++) total += (uint32_t)((r[i].size + 4095) / 4096);
     uint64_t *cur = malloc(total * 8); uint32_t k = 0; uint64_t t = rt_now_ns();
-    uint32_t dirty[RG_STACK0 + MAXFIB] = {0};
+    uint32_t dirty[RG_STACK0 + 1 + MOD_BLOCKS + MAXFIB] = {0};
     for (int i = 0; i < n; i++) for (uint64_t o = 0; o < r[i].size; o += 4096, k++) {
         uint64_t len = r[i].size - o < 4096 ? r[i].size - o : 4096;
         cur[k] = XXH3_64bits((const void *)(uintptr_t)(r[i].addr + o), len);
@@ -417,7 +443,7 @@ void rt_dirty_probe(void) {
  * host fiber, like loading a state), the stacks of R copied back, and execution jumps to where
  * rb_save took R's state. */
 #define RB_N 48
-#define RB_REG 8
+#define RB_REG (8 + MOD_BLOCKS)
 typedef struct { uint8_t *base; uint64_t size; int watched; uint8_t *shadow; uint32_t npages; uint8_t *mark; uintptr_t *ww; } rbreg_t;
 static rbreg_t RB[RB_REG] RT_LOCAL; static int nrb RT_LOCAL;
 typedef struct { uint8_t *at; uint64_t len; size_t off; } rbstack_t;
@@ -476,7 +502,7 @@ static void dt_fault(int sig, siginfo_t *si, void *uc) {
 static int dt_start(void) {
     uint32_t total = 0;
     for (int r = 0; r < nrb; r++) if (RB[r].watched) { total += RB[r].npages; if (!RB[r].mark) RB[r].mark = calloc(1, RB[r].npages); else memset(RB[r].mark, 0, RB[r].npages); }
-    if (!dt_list) { dt_cap = total; dt_list = malloc(sizeof(uint32_t) * total); }
+    if (total > dt_cap) { free(dt_list); dt_cap = total; dt_list = malloc(sizeof(uint32_t) * total); }
     dt_n = 0;
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = dt_fault; sa.sa_flags = SA_SIGINFO | SA_NODEFER; sigemptyset(&sa.sa_mask);
     struct sigaction prev; sigaction(SIGSEGV, &sa, &prev);
@@ -532,6 +558,12 @@ size_t rt_fread_guest(void *dst, size_t n, FILE *f) {
 #define RG_MEM2 1
 #define HP_MEM1 (32u << 8)                           /* (pages: as rt_det.c PG_MEM1 / PG_ALL) */
 #define HP_ALL  (HP_MEM1 + (64u << 8))
+/* the mods' part: all of it (a few MB at most, as a rule a few KB) */
+uint64_t rb_mods_hash(void) {
+    uint32_t at, n = mods_memory(&at); uint64_t h = n ? XXH3_64bits(G(at), n) : 0;
+    for (int i = 0; i < nmod_blocks; i++) h = XXH3_64bits_withSeed((const void *)(uintptr_t)mod_blocks[i].addr, mod_blocks[i].size, h + 1);
+    return h;
+}
 static uint64_t hp_hash[HP_ALL] RT_LOCAL; static uint8_t hp_dirty[HP_ALL] RT_LOCAL;
 static void rb_hash_dirty(int r, uint32_t page) {
     if (r == RG_MEM1 && page < HP_MEM1) hp_dirty[page] = 1;
@@ -615,7 +647,8 @@ static void rb_reg_add(uint8_t *base, uint64_t size, int watched) {
 int rb_start(void) {
     if (!layout_ok) return 0;
     rb_stop(); ios_rollback_forget();
-    if (!nrb) {
+    if (nrb) { for (int r = 0; r < nrb; r++) { free(RB[r].shadow); free(RB[r].mark); free(RB[r].ww); } memset(RB, 0, sizeof RB); nrb = 0; }   /* (the mods' memory may have grown) */
+    {
         rb_reg_add(g_base, 33u << 20, 1);                                  /* MEM1 (+ the PC mod above it, + 0x82000000-0x82100000) */
         rb_reg_add(g_base + 0x10000000u, 64u << 20, 1);                    /* MEM2 */
         rb_reg_add(arena(), ARAM_SIZE, 1);                                 /* ARAM */
@@ -628,7 +661,9 @@ int rb_start(void) {
         lo = (uint8_t *)__start_rts_d; sz = (uint64_t)(__stop_rts_d - __start_rts_d); rb_reg_add(lo, sz, 0);
         lo = (uint8_t *)__start_rts_b; sz = (uint64_t)(__stop_rts_b - __start_rts_b); rb_reg_add(lo, sz, 0);
 #endif
-    } else for (int r = 0; r < nrb; r++) memcpy(RB[r].shadow, RB[r].base, RB[r].size);
+        uint32_t at, given = mods_memory(&at); if (given) rb_reg_add(G(at), given, 1);
+        for (int i = 0; i < nmod_blocks; i++) rb_reg_add((uint8_t *)(uintptr_t)mod_blocks[i].addr, mod_blocks[i].size, 0);
+    }
     for (int i = 0; i < RB_N; i++) { rbr[i].used = 0; rbr[i].n = 0; }
     rb_have = 0;
     memset(hp_dirty, 1, sizeof hp_dirty);            /* (the state check's page hashes: all again) */

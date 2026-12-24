@@ -18,6 +18,14 @@ void mods_field(void);                                    /* game thread, every 
 void mods_started(void);                                  /* this start went well (or ended on purpose) */
 int  mods_screens(void);                                  /* the plugins' screens: rows of the Options menu */
 const mod_screen *mods_screen(int i);
+/* rt_session.c, for the plugins */
+int  session_start(mod_self *self, const mod_session *s);
+void session_stop(mod_self *self);
+int  session_state(void);
+const uint8_t *session_state_data(size_t *n);
+int  session_state_set(const uint8_t *p, size_t n);
+uint64_t session_hash(void);
+uint64_t session_file_hash(const char *path, uint64_t seed);
 void modhook_host(mod_host *h, const char *(*id_of)(const mod_self *));   /* rt_modhook.c fills in the hooks */
 void modhook_mark(void);                                  /* the hooks added from here on ... */
 void modhook_undo(void);                                  /* ... taken back (a mod that failed) */

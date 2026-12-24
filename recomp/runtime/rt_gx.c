@@ -287,10 +287,11 @@ static void execute_pending(void) {                          /* everything writt
 void gx_fifo_going_idle(void) { gx_fifo_push_all(); gxt_kick(); }
 /* (the game thread reads or writes what the renderer holds - a save state: it is parked, and the
    bytes of a command it hasn't completed go back to the game thread's buffer, as without it) */
+void gx_fifo_take_back(void) { if (rfifo_len) { memmove(fifo + rfifo_len, fifo, fifo_len); memcpy(fifo, rfifo, rfifo_len); fifo_len += rfifo_len; rfifo_len = 0; } }
 void gx_quiesce(void) {
     if (!g_gxt_on) return;
     gxt_sync();
-    if (rfifo_len) { memmove(fifo + rfifo_len, fifo, fifo_len); memcpy(fifo, rfifo, rfifo_len); fifo_len += rfifo_len; rfifo_len = 0; }
+    gx_fifo_take_back();
 }
 static inline void fifo_put(uint32_t v, int size) {          /* big-endian, as the Wii's bus has it */
     uint8_t *p = fifo + fifo_len; fifo_len += (uint32_t)size;

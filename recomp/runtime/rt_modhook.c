@@ -39,7 +39,16 @@ static void run_chain(mod_call *c) {
     mod_call mine = *c; mine.at++;      /* (its own: a hook may run the original twice, or not at all) */
     c->h->chain[c->at].fn(c->h->chain[c->at].user, &mine);
 }
-static void dispatch(ppc_context *ctx, uint8_t *base, const hooked *h) { mod_call c = {ctx, base, h, 0}; run_chain(&c); }
+/* how many hooks the game is inside of, on all its threads, and the function of the newest. Part of a state: going back jumps
+   past the end of dispatch() */
+static int depth RT_STATE; static uint32_t inside RT_STATE;
+int modhook_depth(uint32_t *fn) { *fn = inside; return depth; }
+static void dispatch(ppc_context *ctx, uint8_t *base, const hooked *h) {
+    mod_call c = {ctx, base, h, 0}; uint32_t was = inside;
+    depth++; inside = h->addr;
+    run_chain(&c);
+    depth--; inside = was;
+}
 
 /* ---- what a mod calls ---- */
 static uint32_t find(const char *name) {

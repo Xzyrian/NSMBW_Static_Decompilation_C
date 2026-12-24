@@ -175,7 +175,7 @@ int gxt_wanted(void) {
     const char *why = (e && *e == '0') ? "RT_GXTHREAD=0" : g_det ? "deterministic mode" : !gl_active() ? "not the OpenGL renderer" :
                       plat_parallel_threads() < 2 ? "one core" : NULL;
     if (why) { rt_log("gxt", "graphics on the game thread (%s)", why); return 0; }
-    ring = malloc(RING);
+    if (!ring) ring = malloc(RING);
     if (!ring) return 0;
 #ifdef _WIN32
     InitializeSRWLock(&lk); InitializeConditionVariable(&cv_work); InitializeConditionVariable(&cv_done);
@@ -219,9 +219,12 @@ void gxt_stop(void) {
     LOCK(&lk); while (!quit_done) { BCAST(&cv_work); TWAIT(&cv_done, &lk, 2); } UNLOCK(&lk);
     g_gxt_on = 0; gxt_state = -1;
     plat_gl_acquire();
+    void gx_fifo_take_back(void); gx_fifo_take_back();      /* (the start of a command it hadn't all of) */
     gx_fifo_thread_changed();
     rt_log("gxt", "graphics back on the game thread");
 }
+/* a render thread again, if this PC gets one (gxt_wanted decides at the next chance) */
+void gxt_again(void) { if (!g_gxt_on) gxt_state = 0; }
 
 /* frames: issued by the game (GXCopyDisp), shown by the renderer (its copy to the XFB) */
 void gxt_frame_done(void) { uint64_t f = frames_done + 1; ST(frames_done, f); LOCK(&lk); BCAST(&cv_done); UNLOCK(&lk); }

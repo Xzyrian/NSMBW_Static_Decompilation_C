@@ -326,5 +326,23 @@ uint64_t rb_mem_hash(const uint8_t *skip); /* the state check: a hash of the gam
 const uint8_t *det_hash_skip(void);        /* (rt_det.c: the pages it leaves out) */
 extern int g_resim;                        /* running fields again after a rollback / catching up: nothing drawn or heard */
 extern int g_det_fast;                     /* deterministic mode: as fast as it goes */
-void rt_det_enable(void);                  /* deterministic mode from now on (rt_core.c) */
+void rt_det_enable(void);                  /* deterministic mode from now on (rt_core.c) ... */
+void rt_det_disable(void);                 /* ... and back to the PC's clock */
+uint64_t rb_mods_hash(void);               /* ... and of the mods' memory (rt_state.c) */
+int  rb_mod_blocks_n(void); void rb_mod_undo(int n);   /* (a mod that failed: back to n of them) */
+int  rb_mod_block(void *data, uint32_t n); /* a mod's own variables: part of every state */
+/* rt_session.c: a mod runs the game field by field (mod_api.h session_start) */
+void session_step(void);                   /* the start of a video field (rt_hw.c) */
+int  session_on(void);
+int  session_pad(int slot, uint32_t *buttons, int *local);
+const char *session_nand(void);
+uint32_t session_rtc(void);
+extern int session_det_run; extern volatile uint32_t g_session_waits;
+uint64_t rt_exe_hash(void);
+void remotes_session(int on);              /* rt_remotes.c */
+uint32_t remotes_local_buttons(int player);/* this PC's players' own controllers */
+int  remotes_local_players(void);
+int  modhook_depth(uint32_t *fn);          /* rt_modhook.c: hooks the game is inside of now */
+uint32_t mods_memory(uint32_t *at);        /* rt_mods.c: game_memory given out so far */
+void plat_exe_path(char *p, size_t n);
 size_t rt_fread_guest(void *dst, size_t n, FILE *f);   /* fread into guest memory (rt_state.c) */

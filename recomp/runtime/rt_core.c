@@ -314,9 +314,17 @@ static uint64_t det_t0;
 void rt_det_enable(void) {
     if (g_det) return;
     uint64_t now = rt_now_ns() - paused_ns;
-    void gxt_stop(void); gxt_stop();                /* (the graphics back on this thread: rt_gxthread.c) */
+    void gxt_stop(void); gxt_stop();                /* (the graphics on this thread: rt_gxthread.c) */
+    now = rt_now_ns() - paused_ns;
     g_vt_ns = now; det_t0 = t0_ns; g_det = 1;
     rt_log("cpu", "deterministic mode from now on");
+}
+/* back to the PC's clock, the game's going on from where it is */
+void rt_det_disable(void) {
+    if (!g_det) return;
+    t0_ns = det_t0; paused_ns = rt_now_ns() - g_vt_ns; g_det = 0;
+    void gxt_again(void); gxt_again(); void hw_look(void); hw_look();
+    rt_log("cpu", "deterministic mode off");
 }
 uint64_t rt_tb_now(void) {
     /* (one multiply instead of two 64-bit divisions: this runs on every poll and every OSGetTick;
@@ -827,7 +835,7 @@ void ppc_poll(ppc_context *ctx, uint8_t *base) {
     ppc_poll_foreign += ppc_poll_counter - c0;
 }
 static void take_native_events(ppc_context *ctx, uint8_t *base) {
-    static int reg; if (!reg) { reg = 1; rt_register_native(EV_HANDLER, ev_dispatch); }
+    static int reg RT_LOCAL; if (!reg) { reg = 1; rt_register_native(EV_HANDLER, ev_dispatch); }
     take_exception_at(ctx, base, EXC_EXTERNAL, EV_HANDLER);
 }
 static int idle_native(ppc_context *ctx, uint8_t *base);
@@ -1239,7 +1247,7 @@ int main(int argc, char **argv) {
     if (!g_base) rt_fatal("cannot allocate guest memory");
     t0_ns = rt_now_ns();
     {   const char *e = getenv("RT_DETERMINISTIC");
-        if (e && *e != '0') { g_det = 1; det_t0 = g_vt_ns; rt_log("cpu", "deterministic mode: virtual clock (%llu ns per poll)", (unsigned long long)VT_POLL_NS); } }
+        if (e && *e != '0') { g_det = 1; session_det_run = 1; det_t0 = g_vt_ns; rt_log("cpu", "deterministic mode: virtual clock (%llu ns per poll)", (unsigned long long)VT_POLL_NS); } }
     plat_init();
     for (int i = 0; i < settings_env_n; i++) rt_log("settings", "%s (from settings.ini)", settings_env_seen[i]);
     pads_start();

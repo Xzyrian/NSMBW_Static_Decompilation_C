@@ -73,6 +73,17 @@ the arguments, run the original or not, and change the result.
 - Several mods can hook the same function: the first in the order runs first, and its
   `original` runs the next one's.
 - Hooks are added in `nsmbw_mod_init` only. A mod that fails to start leaves none behind.
+- API 9: a mod can run the game field by field (`session_start`), which is what online play needs.
+  - The mod gives every player's buttons for each field, and can go back up to 48 fields and run them again. The same
+    exe, mods, NAND files and buttons then give the same game on two PCs, to the last byte; `state_hash` checks it and
+    `session_print` says what to compare before starting.
+  - `keep_state` makes a mod's own variables part of the game's state, so they go back with it. A mod that changes the
+    game by variables of its own needs it to work online. `game_memory` is part of it by itself.
+  - Fields that run again call `on_frame` only for mods that use `keep_state`. Hooks always run.
+  - `buttons`, `key`, `typed`, `mouse` and `local_buttons` are this PC's: in a session (`session_state`) nothing of the game may depend on them.
+  - A whole state (`state_data`, `state_set`) is for a player who joins midway. It holds the game's stacks, so **who sends
+    one can run any code on the PC that loads it**: only take one from someone the player chose to play with.
+  - How it works: `runtime/rt_session.c`.
 - API 8: a mod can draw over the running game and be used with the mouse and the keyboard, as an editor needs:
   - `add_overlay` calls a function of the mod for each picture; it draws with the same functions as a mod's screen, and with
     `make_image` (a picture from memory), `image_part` (a part of it) and `plain_text` (a font that can be read when it is small).

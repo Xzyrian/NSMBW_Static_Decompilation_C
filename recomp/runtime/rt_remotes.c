@@ -50,6 +50,8 @@ typedef struct {
     int temp;                        /* a remote with no address, here for now (not saved) */
     int pad;                         /* a controller: its source in rt_input.c (0: a real remote) */
     uint8_t led_sent, rumble;        /* lights last sent (0xFF: none yet), rumble bit of its last output */
+    uint8_t ax, ay, az, have_accel;  /* in a session: last accelerometer reading */
+    int shake;                       /* in a session: fields of shake left */
 } slot_t;
 static slot_t S[NSLOT];
 
@@ -140,11 +142,26 @@ static const char *pad_name(uint64_t key) {                 /* a connected contr
     for (int i = 0; i < n; i++) if (p[i].key == key) return p[i].name;
     return NULL;
 }
+/* a session (rt_session.c): the game's controllers are emulated ones with the session's buttons; this PC's own only feed
+   remotes_local_buttons, and a real remote is ours to read */
+static void own_reports(int s) { if (S[s].dev >= 0 && !S[s].pad) { uint8_t r[3] = {0x12, 0x04, 0x31}; plat_wm_write(S[s].dev, r, 3); } }   /* (buttons and motion, continuous) */
+static void pump_own(int s) {
+    uint8_t r[23]; int n;
+    while ((n = plat_wm_read(S[s].dev, r, sizeof r)) > 0) {
+        if (r[0] == 0x20) { own_reports(s); S[s].led_sent = 0xFF; }          /* (a status report resets the mode) */
+        if ((r[0] == 0x31 || r[0] == 0x33 || r[0] == 0x35 || r[0] == 0x37) && n >= 6) {
+            int d = abs(r[3] - S[s].ax) + abs(r[4] - S[s].ay) + abs(r[5] - S[s].az);
+            if (S[s].have_accel && d > 90) S[s].shake = 12;                     /* a sharp swing: a shake */
+            S[s].ax = r[3]; S[s].ay = r[4]; S[s].az = r[5]; S[s].have_accel = 1;
+        }
+    }
+}
 static void put_in_slot(int s, int dev, uint64_t addr, int temp, int pad) {
     memset(&S[s], 0, sizeof S[s]);
     S[s].dev = dev; S[s].addr = addr; S[s].temp = temp; S[s].led_sent = 0xFF; S[s].pad = pad;
     if (pad) { const char *nm = pad_name(addr); rt_log("remotes", "%s -> player slot %d", nm ? nm : "controller", s + 1); return; }
     rt_log("remotes", "Wii Remote %012llX -> player slot %d", (unsigned long long)addr, s + 1);
+    if (session_on()) own_reports(s);
 }
 static void take_out(int s, const char *why) {
     rt_log("remotes", "%s %012llX out of player slot %d (%s)", S[s].pad ? "controller" : "Wii Remote", (unsigned long long)S[s].addr, s + 1, why);
@@ -227,15 +244,17 @@ void remotes_update(void) {
             uint8_t r[23]; while (plat_wm_read(F[k].dev, r, sizeof r) > 0) {}
         }
     }
+    if (session_on()) for (int s = 0; s < NSLOT; s++) if (S[s].dev >= 0 && !S[s].pad) pump_own(s);
 }
+void remotes_session(int on) { init(); if (on) for (int s = 0; s < NSLOT; s++) own_reports(s); }
 
-int remotes_slot_dev(int s) { init(); return s >= 0 && s < NSLOT && !S[s].pad ? S[s].dev : -1; }
+int remotes_slot_dev(int s) { init(); return s >= 0 && s < NSLOT && !session_on() && !S[s].pad ? S[s].dev : -1; }
 /* the controller playing in slot s (its source in rt_input.c, 0 = none), and its buttons this field */
 static int slot_pad(int s) { return S[s].pad ? S[s].pad : A[s].kind == A_KEYBOARD ? kb_pad_src : 0; }
 static uint32_t pad_buttons(int s) { int p = slot_pad(s); return p ? input_buttons(p) : 0; }
 int remotes_slot_keyboard(int s) { init(); return s >= 0 && s < NSLOT && A[s].kind == A_KEYBOARD; }
 /* the slot is played without a real remote of its own: the keyboard or a controller */
-int remotes_slot_emulated(int s) { init(); return s >= 0 && s < NSLOT && (A[s].kind == A_KEYBOARD || S[s].pad); }
+int remotes_slot_emulated(int s) { init(); uint32_t b; int l; if (session_on()) return session_pad(s, &b, &l); return s >= 0 && s < NSLOT && (A[s].kind == A_KEYBOARD || S[s].pad); }
 
 int remotes_read(int dev, uint8_t *r, int max) { return plat_wm_read(dev, r, max); }
 uint32_t remotes_dev_buttons(int dev) { return input_buttons(plat_wm_source(dev)); }
@@ -249,9 +268,25 @@ void remotes_write(int dev, const uint8_t *r, int len) {
     plat_wm_write(dev, b, len);
 }
 
+/* this PC's players: the slots with something in them, in order */
+static int local_slot(int p) {
+    for (int i = 0; i < NSLOT; i++) if (A[i].kind == A_KEYBOARD || S[i].dev >= 0) if (p-- == 0) return i;
+    return -1;
+}
+int remotes_local_players(void) { init(); int n = 0; while (local_slot(n) >= 0) n++; return n; }
+uint32_t remotes_local_buttons(int p) {
+    init();
+    int s = local_slot(p); if (s < 0) return 0;
+    uint32_t b = input_merge(pad_buttons(s), A[s].kind == A_KEYBOARD ? plat_buttons() : 0);
+    if (S[s].dev >= 0 && !S[s].pad) { b = input_merge(b, remotes_dev_buttons(S[s].dev)); if (S[s].shake > 0) { S[s].shake--; b |= INPUT_SHAKE; } }
+    return b;
+}
+
 /* the game's rumble for an emulated remote: the controller in that slot */
 void remotes_rumble(int s, int on) {
     if (s < 0 || s >= NSLOT) return;
+    if (g_resim) return;
+    if (session_on()) { uint32_t b; int l; session_pad(s, &b, &l); if (l <= 0 || (s = local_slot(l - 1)) < 0) return; }   /* (this PC's player in it) */
     int p = slot_pad(s); if (p) pads_rumble(p, on);
 }
 
@@ -271,6 +306,7 @@ uint32_t remotes_game_buttons(int s, uint32_t device) {   /* (RT_BTN_TRACE: logs
 static uint32_t game_buttons(int s, uint32_t device) {
     init();
     if (s < 0 || s >= NSLOT) return 0;
+    if (session_on()) { uint32_t b; int l; session_pad(s, &b, &l); return b; }   /* (the same on every PC: nothing of this one's in it) */
     uint32_t kb = g_det ? det_keyboard() : plat_buttons();   /* (deterministic: as latched for this field) */
     int kb_here = A[s].kind == A_KEYBOARD || (s == 0 && S[0].dev < 0);   /* (player 1 with nothing connected: the keyboard) */
     if (!g_det) device = input_merge(device, pad_buttons(s));   /* (a recording is the keyboard's buttons only) */
