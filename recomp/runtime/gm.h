@@ -78,7 +78,12 @@ uint32_t gm_prologue_c_(ppc_context *ctx, uint8_t *base, uint32_t addr, const vo
    GM_NV_KEEP: gm_nv.h. Outside a GM_FN, none: the file-level gm_psq_ below) */
 extern uint32_t gm_psq_last_;
 static const uint32_t gm_psq_ __attribute__((unused)) = 0;
+/* one piece of C for several functions (GM_FN(fn)): the cache is only right for the address it was filled for. Without this
+   the first caller's prologue was replayed for all of them, and what was on the stack depended on who came first */
+static inline int gm_pcache_for_(const void **cache, uint32_t *of, uint32_t addr) { if (*of != addr) { *of = addr; *cache = 0; } return 0; }
 #define GM_FN(a) static const void *gm_pcache_ RT_LOCAL;   /* (not part of a save state: a host pointer) */ \
+                 static uint32_t gm_paddr_ RT_LOCAL; (void)gm_paddr_; \
+                 (void)__builtin_choose_expr(__builtin_constant_p(a), 0, gm_pcache_for_(&gm_pcache_, &gm_paddr_, (a))); \
                  gm_frame_t gm_frame_ __attribute__((cleanup(gm_frame_end_))) = { ctx, gm_prologue_c_(ctx, base, (a), &gm_pcache_) }; \
                  const uint32_t gm_psq_ = gm_psq_last_; (void)gm_psq_; \
                  gptr gm_frame_sp = ctx->r[1]; (void)gm_frame_sp
