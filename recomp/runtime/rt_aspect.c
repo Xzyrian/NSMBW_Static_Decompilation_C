@@ -7,11 +7,15 @@ RT_STATE_FILE                                   /* (this file's variables are pa
 extern uint64_t g_frames_presented;
 
 /* 4:3 mode: settings.ini aspect_4_3 = 1 (default 0: 16:9), RT_AR43 overrides */
+/* in a session (rt_session.c) it is everyone's: it changes what the game computes. Part of the game's state, so a whole state
+   brings its sender's */
+static int session_43 RT_STATE;                /* 0: no session, 1: 16:9, 2: 4:3 */
 static int ar43(void) {
     static int m = -1;
     if (m < 0) { const char *e = getenv("RT_AR43"); m = e ? atoi(e) : rt_setting("aspect_4_3", 0); if (m) m = 2; }
-    return m;
+    return session_43 ? (session_43 == 2) * 2 : m;
 }
+void aspect_session(int a) { session_43 = 0; if (a >= 0) session_43 = a == 1 || a == 2 ? a : ar43() ? 2 : 1; }   /* (0: this PC's setting; -1: the session is over) */
 /* 16:9 mode: the game is told the console is set to 16:9 (SYSCONF IPL.AR), so it renders its
    native widescreen picture (anamorphic in the EFB) and the window shows it at 16:9 */
 int rt_widescreen(void) { return !ar43(); }

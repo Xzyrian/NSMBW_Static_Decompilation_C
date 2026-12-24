@@ -79,7 +79,9 @@ the arguments, run the original or not, and change the result.
     `session_print` says what to compare before starting.
   - `keep_state` makes a mod's own variables part of the game's state, so they go back with it. A mod that changes the
     game by variables of its own needs it to work online. `game_memory` is part of it by itself.
-  - Fields that run again call `on_frame` only for mods that use `keep_state`. Hooks always run.
+  - Fields that run again call `on_frame` only for mods that use `keep_state`. Hooks always run. So **a mod that changes the
+    game from `on_frame` must call `keep_state`**, also when it has nothing of its own to keep: without it, its changes are
+    missing after the game went back.
   - `buttons`, `key`, `typed`, `mouse` and `local_buttons` are this PC's: in a session (`session_state`) nothing of the game may depend on them.
   - A whole state (`state_data`, `state_set`) is for a player who joins midway. It holds the game's stacks, so **who sends
     one can run any code on the PC that loads it**: only take one from someone the player chose to play with.

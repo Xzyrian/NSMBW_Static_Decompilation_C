@@ -43,6 +43,8 @@ static void run_chain(mod_call *c) {
    past the end of dispatch() */
 static int depth RT_STATE; static uint32_t inside RT_STATE;
 int modhook_depth(uint32_t *fn) { *fn = inside; return depth; }
+/* a mod's own code runs, other than in a hook (rt_mods.c on_frame): no whole state in it either, should it get that far */
+void modhook_inside(int in) { depth += in ? 1 : -1; if (in) inside = 0; }
 static void dispatch(ppc_context *ctx, uint8_t *base, const hooked *h) {
     mod_call c = {ctx, base, h, 0}; uint32_t was = inside;
     depth++; inside = h->addr;

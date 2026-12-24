@@ -109,7 +109,8 @@ typedef struct mod_mouse {
  *   RUN     run this field with the buttons in `pads`. With `again` 1 it ran before: it is not shown and not heard
  *   UNSEEN  the same, not shown and as fast as it goes: to catch up
  *   BACK    go back to the start of field *back (one of the last 48) and call field() for it again, and for those after it
- *   WAIT    not yet: called again in a millisecond, the picture stands still
+ *   WAIT    not yet: called again in a millisecond, the picture stands still. The game doesn't catch up on it: a short WAIT now and
+ *           then keeps two PCs in step
  *   TAKE    take a whole state of the game (117 MB; state_data): called again after it. Now and then it can't be taken in
  *           this field, then state_data gives NULL: run it and try the next one
  *   LOAD    go on from the state that was given to state_set or taken: called again, with that state's field number.
@@ -133,6 +134,8 @@ typedef struct mod_session {
     const char *nand;                           /* the folder with the Wii's files (the saves) to play with; NULL = the player's own.
                                                    Everyone's must be the same: as a rule a copy of the host's */
     uint32_t clock;                             /* what the Wii's clock says, in seconds since 2000; 0 = some fixed time */
+    int aspect;                                 /* the picture's shape is part of what the game computes: 0 = this PC's setting (a whole state brings its
+                                                   sender's), 1 = 16:9, 2 = 4:3. The same for everyone */
 } mod_session;
 typedef struct mod_print { const char *id, *version; uint64_t hash; } mod_print;
 
@@ -230,7 +233,7 @@ typedef struct mod_host {
     float       (*plain_text_width)(const char *s, float size);
 
     uint32_t    (*game_memory)(mod_self *self, uint32_t bytes);/* memory the game's code can use too, beside the Wii's own: its address (aligned to
-                                                                  32), 0 = none left. Zeros at first, this mod's until the game closes. API 9: part of a session's states (session_start) */
+                                                                  32), 0 = none left. Zeros at first, this mod's until the game closes. API 9: part of a session's states (session_start), and 0 while one is on */
     void       *(*read_disc)(const char *path, uint32_t *size);/* a file of the disc ("Stage/01-01.arc"), as the game would get it; NULL = none. free_disc it */
     void        (*free_disc)(void *data);
     /* call with floats: nf arguments (0-8); fresult (may be NULL) gets the float result */
@@ -242,9 +245,11 @@ typedef struct mod_host {
                                                                   this PC can't. The game goes on from where it is: start it at the same place everywhere */
     void        (*session_stop)(mod_self *self);               /* at the next field; ended() is then called */
     int         (*session_state)(void);                        /* 0 = none, MOD_SESSION_ON, or MOD_SESSION_AGAIN: this field ran before */
+    int         (*session_refused)(void);                      /* the last answer that couldn't be done, such as MOD_FIELD_BACK (0 = none), since the last time this was
+                                                                  asked. The field was then asked for again a millisecond later, as after WAIT */
     /* a mod's own variables the game depends on: they go back with it, are in whole states and in state_hash. Only from nsmbw_mod_init. 1 = kept.
      * Nothing in them may be a pointer of this PC, or be about menus, threads or files. A mod that keeps some gets on_frame in the fields that
-     * run again too; the others don't */
+     * run again too; the others don't. So a mod that changes the game from on_frame needs this in any case, if only for one variable it doesn't use */
     int         (*keep_state)(mod_self *self, void *data, uint32_t bytes);
     uint64_t    (*state_hash)(void);                           /* of the game as it is now, to compare with another PC's at the same field; ~1 ms. From field() */
     const void *(*state_data)(size_t *bytes);                  /* the state taken last; NULL = none. It stays as it is until the next TAKE */

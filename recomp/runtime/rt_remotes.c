@@ -51,7 +51,7 @@ typedef struct {
     int pad;                         /* a controller: its source in rt_input.c (0: a real remote) */
     uint8_t led_sent, rumble;        /* lights last sent (0xFF: none yet), rumble bit of its last output */
     uint8_t ax, ay, az, have_accel;  /* in a session: last accelerometer reading */
-    int shake;                       /* in a session: fields of shake left */
+    uint64_t shake;                  /* in a session: shaken until then (ns) */
 } slot_t;
 static slot_t S[NSLOT];
 
@@ -145,13 +145,14 @@ static const char *pad_name(uint64_t key) {                 /* a connected contr
 /* a session (rt_session.c): the game's controllers are emulated ones with the session's buttons; this PC's own only feed
    remotes_local_buttons, and a real remote is ours to read */
 static void own_reports(int s) { if (S[s].dev >= 0 && !S[s].pad) { uint8_t r[3] = {0x12, 0x04, 0x31}; plat_wm_write(S[s].dev, r, 3); } }   /* (buttons and motion, continuous) */
+#define SHAKE_NS 200000000ull                               /* one shake counts this long */
 static void pump_own(int s) {
     uint8_t r[23]; int n;
     while ((n = plat_wm_read(S[s].dev, r, sizeof r)) > 0) {
         if (r[0] == 0x20) { own_reports(s); S[s].led_sent = 0xFF; }          /* (a status report resets the mode) */
         if ((r[0] == 0x31 || r[0] == 0x33 || r[0] == 0x35 || r[0] == 0x37) && n >= 6) {
             int d = abs(r[3] - S[s].ax) + abs(r[4] - S[s].ay) + abs(r[5] - S[s].az);
-            if (S[s].have_accel && d > 90) S[s].shake = 12;                     /* a sharp swing: a shake */
+            if (S[s].have_accel && d > 90) S[s].shake = rt_now_ns() + SHAKE_NS;                     /* a sharp swing: a shake */
             S[s].ax = r[3]; S[s].ay = r[4]; S[s].az = r[5]; S[s].have_accel = 1;
         }
     }
@@ -278,7 +279,7 @@ uint32_t remotes_local_buttons(int p) {
     init();
     int s = local_slot(p); if (s < 0) return 0;
     uint32_t b = input_merge(pad_buttons(s), A[s].kind == A_KEYBOARD ? plat_buttons() : 0);
-    if (S[s].dev >= 0 && !S[s].pad) { b = input_merge(b, remotes_dev_buttons(S[s].dev)); if (S[s].shake > 0) { S[s].shake--; b |= INPUT_SHAKE; } }
+    if (S[s].dev >= 0 && !S[s].pad) { b = input_merge(b, remotes_dev_buttons(S[s].dev)); if (rt_now_ns() < S[s].shake) b |= INPUT_SHAKE; }
     return b;
 }
 
