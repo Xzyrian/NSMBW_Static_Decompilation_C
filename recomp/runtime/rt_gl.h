@@ -105,6 +105,8 @@ enum {
     X(GLint, glGetUniformLocation, (GLuint p, const GLchar *n)) \
     X(void, glUniform1i, (GLint l, GLint v)) \
     X(void, glUniform4iv, (GLint l, GLsizei n, const GLint *v)) \
+    X(void, glUniform4fv, (GLint l, GLsizei n, const GLfloat *v)) \
+    X(void, glUniform2fv, (GLint l, GLsizei n, const GLfloat *v)) \
     X(void, glUniform2iv, (GLint l, GLsizei n, const GLint *v)) \
     X(void, glGenFramebuffers, (GLsizei n, GLuint *f)) \
     X(void, glCompressedTexImage2D, (GLenum t, GLint l, GLenum f, GLsizei w, GLsizei h, GLint b, GLsizei n, const void *d)) \
