@@ -343,6 +343,7 @@ extern int session_det_run; extern volatile uint32_t g_session_waits;
 uint64_t rt_exe_hash(void);
 void remotes_session(int on);              /* rt_remotes.c */
 uint32_t remotes_local_buttons(int player);/* this PC's players' own controllers */
+void remotes_session_menu(void);         /* a session's field: the buttons for our menus */
 int  remotes_local_players(void);
 int  modhook_depth(uint32_t *fn);          /* rt_modhook.c: hooks the game is inside of now */
 uint32_t mods_memory(uint32_t *at);        /* rt_mods.c: game_memory given out so far */

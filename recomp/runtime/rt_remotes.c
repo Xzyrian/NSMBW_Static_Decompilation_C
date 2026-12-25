@@ -275,12 +275,27 @@ static int local_slot(int p) {
     return -1;
 }
 int remotes_local_players(void) { init(); int n = 0; while (local_slot(n) >= 0) n++; return n; }
-uint32_t remotes_local_buttons(int p) {
+static uint32_t local_buttons(int p) {
     init();
     int s = local_slot(p); if (s < 0) return 0;
     uint32_t b = input_merge(pad_buttons(s), A[s].kind == A_KEYBOARD ? plat_buttons() : 0);
     if (S[s].dev >= 0 && !S[s].pad) { b = input_merge(b, remotes_dev_buttons(S[s].dev)); if (rt_now_ns() < S[s].shake) b |= INPUT_SHAKE; }
     return b;
+}
+
+/* ... for the session. Not while a menu of this PC has them, and a button held since then only once it was let go */
+uint32_t remotes_local_buttons(int p) {
+    static uint32_t held[NSLOT] RT_LOCAL; if (p < 0 || p >= NSLOT) return 0;
+    uint32_t b = local_buttons(p);
+    if (menu_owns_input() || mods_take_input()) { held[p] = b; return 0; }
+    held[p] &= b;
+    return b & ~held[p];
+}
+/* a session's field: the menu's filter (rt_menu.c), which otherwise sees the buttons on their way to the game */
+void remotes_session_menu(void) {
+    uint32_t all = 0; init();
+    for (int s = 0; s < NSLOT; s++) { uint32_t b = local_slot(s) >= 0 ? local_buttons(s) & INPUT_BUTTONS : 0; menu_pad_buttons(s, b); all |= b; }
+    menu_filter_buttons(all | (plat_buttons() & INPUT_BUTTONS));
 }
 
 /* the game's rumble for an emulated remote: the controller in that slot */
