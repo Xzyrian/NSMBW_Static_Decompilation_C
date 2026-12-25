@@ -13,7 +13,7 @@
 RT_GL_FUNCS(RT_GL_DEF)
 #undef RT_GL_DEF
 
-static GLuint gl_fbo, gl_color, gl_depth, gl_vao, gl_vbo, gl_ibo, gl_samplers[3][3][2], gl_samplers_hd[3][3];
+static GLuint gl_fbo, gl_color, gl_depth, tw_fbo, tw_color, tw_depth, gl_vao, gl_vbo, gl_ibo, gl_samplers[3][3][2], gl_samplers_hd[3][3];
 static int gl_scale = 1;                 /* internal resolution multiplier (settings.ini render_scale) */
 #define SW (EFB_W * gl_scale)
 #define SH (EFB_H * gl_scale)
@@ -55,8 +55,8 @@ typedef struct { GLint regs[16], kon[16], aref[2], cs[16], im[24], inddim[8], ma
 
 /* a program on the GPU, and the uniform values it holds. Several TEV configurations often come down
    to the same shader source (a third of them are different, as a rule): they share one */
-typedef struct glprog { uint64_t src; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts, u_key;
-                        struct glprog *shared; GLint *ukey; uint32_t slot; } glprog;   /* (shared, ukey, slot: drawn with the uber shader - see uber_get) */
+typedef struct glprog { uint64_t src; gluni ucache; int ucache_ok; GLuint prog; GLint u_reg, u_konst, u_aref, u_indmtx, u_cscale, u_mapdim, u_inddim, u_lts, u_key, u_reg8, u_konst8;
+                        struct glprog *shared; GLint *ukey; uint32_t slot; int flt; } glprog;   /* (shared, ukey, slot: drawn with the uber shader - see uber_get) */
 #define NPROG 4096
 static struct { tevkey key; glprog *prog; } progs[NPROG];   /* configuration -> program (NULL: free) */
 static glprog *progobj[NPROG]; static int nprogobj;
@@ -138,7 +138,7 @@ static void pcache_load(void) {
     FILE *f = fopen(pcache_path, "rb");
     if (!f) return;
     char magic[8]; uint64_t drv;
-    if (fread(magic, 1, 8, f) == 8 && !memcmp(magic, "NSPCACHE", 8) && fread(&drv, 8, 1, f) == 1 && drv == pcache_driver) {
+    if (fread(magic, 1, 8, f) == 8 && !memcmp(magic, "NSPCACH2", 8) && fread(&drv, 8, 1, f) == 1 && drv == pcache_driver) {
         for (;;) {
             pcent e; if (fread(&e.h, 8, 1, f) != 1 || fread(&e.fmt, 4, 1, f) != 1 || fread(&e.len, 4, 1, f) != 1 || e.len > (16u << 20)) break;
             e.data = malloc(e.len); if (fread(e.data, 1, e.len, f) != e.len) { free(e.data); break; }
@@ -183,14 +183,83 @@ static void pcache_put(uint64_t h, GLuint pr) {
     pcache[npcache++] = e;
     pc_unlock();
     uint8_t head[16], *rec = malloc(16 + (size_t)e.len); if (!rec) return;
-    memcpy(head, "NSPCACHE", 8); memcpy(head + 8, &pcache_driver, 8);
+    memcpy(head, "NSPCACH2", 8); memcpy(head + 8, &pcache_driver, 8);
     memcpy(rec, &e.h, 8); memcpy(rec + 8, &e.fmt, 4); memcpy(rec + 12, &e.len, 4); memcpy(rec + 16, e.data, e.len);
     plat_file_append(pcache_path, head, sizeof head, rec, 16 + (size_t)e.len);   /* (on a thread of its own: not in the middle of a frame) */
 }
 
 /* the fragment shader for a TEV configuration (depends on the key only: the background
    precompiler builds the same source) */
-static char *tev_fs_source(const tevkey *k) {
+static void tev_fs_coords(sbuf *out, const tevkey *k, int nind, int ntexk) {
+    /* texture coordinates in fixed point (1/128 texel of the coordinate's scale), as the hardware does */
+    for (int c = 0; c < ntexk; c++)
+        sb(out, "  ivec2 fx%d = ivec2((vT[%d].z != 0.0 ? vT[%d].xy / vT[%d].z : vT[%d].xy) * vec2(uCScale[%d]));\n", c, c, c, c, c, c);
+    for (int i = 0; i < nind; i++) {
+        int coord = (k->iref >> (6 * i + 3)) & 7; if (coord >= ntexk) coord = 0;
+        uint32_t ss = i < 2 ? k->ss0 >> (8 * i) : k->ss1 >> (8 * (i - 2));
+        if (ntexk == 0) { sb(out, "  ivec3 iind%d = ivec3(0);\n", i); continue; }
+        int lt = (int)(k->nind >> (LT_KEY_SHIFT + LT_KEY_BITS * i)) & LT_KEY_MASK;
+        if (lt) {   /* EGG's normal map at the internal resolution (lt_hires): the pixels the 1x read-back takes fetch the game's texel, as without it */
+            static const char *wrapx[LT_WRAP_MODES] = {"clamp(k.x, 0, n.x - 1)", "k.x & (n.x - 1)", "((k.x & (2 * n.x - 1)) < n.x ? (k.x & (2 * n.x - 1)) : 2 * n.x - 1 - (k.x & (2 * n.x - 1)))"};
+            static const char *wrapy[LT_WRAP_MODES] = {"clamp(k.y, 0, n.y - 1)", "k.y & (n.y - 1)", "((k.y & (2 * n.y - 1)) < n.y ? (k.y & (2 * n.y - 1)) : 2 * n.y - 1 - (k.y & (2 * n.y - 1)))"};
+            int wsx = (lt - 1) % LT_WRAP_MODES, wty = (lt - 1) / LT_WRAP_MODES;
+            sb(out, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n", i, coord, ss & 15, coord, (ss >> 4) & 15);
+            sb(out, "    ivec4 ti; ivec2 P = ivec2(gl_FragCoord.xy); P.y = uLtS * %d - 1 - P.y;   // (EFB rows from the top)\n"
+                   "    if (P.x %% uLtS == uLtS / 2 && P.y %% uLtS == uLtS / 2) { ivec2 n = uIndDim[%d], k = tc >> 7; k = ivec2(%s, %s);\n"
+                   "      ti = ivec4(texelFetch(uI%d, k * uLtS + uLtS / 2, 0) * 255.0 + 0.5); }\n"
+                   "    else ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5);\n"
+                   "    iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
+               EFB_H, i, wrapx[wsx], wrapy[wty], i, i, i, i);
+            continue;
+        }
+        sb(out, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n"
+               "    ivec4 ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5); iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
+           i, coord, ss & 15, coord, (ss >> 4) & 15, i, i, i);
+    }
+}
+/* (tex: whole numbers 0..255, in ints or - flt - in floats) */
+static void tev_fs_texture(sbuf *out, const tevkey *k, int s, int nind, int ntexk, const int *ts, int flt) {
+        static const char sw[4] = {'r', 'g', 'b', 'a'};
+        uint32_t ind = k->ind[s];
+        int crd = k->coord[s];
+        if (ind && ntexk) {
+            /* indirect texturing (Dolphin PixelShaderGen semantics) */
+            int bt = ind & 3, fmt = (ind >> 2) & 3, bias = (ind >> 4) & 7, bs = (ind >> 7) & 3, mid = (ind >> 9) & 15;
+            int wsw = (ind >> 13) & 7, wtw = (ind >> 16) & 7, addprev = (ind >> 20) & 1;
+            static const int fmask[4] = {255, 31, 15, 7};
+            sb(out, "    { ivec2 tr = ivec2(0);\n");
+            if (bt < nind && (mid != 0 || bs != 0)) {
+                sb(out, "      ivec3 crd = iind%d & %d;\n", bt, fmask[fmt]);
+                const char *badd = fmt == 0 ? "-128" : "1";
+                if (bias & 1) sb(out, "      crd.x += %s;\n", badd);
+                if (bias & 2) sb(out, "      crd.y += %s;\n", badd);
+                if (bias & 4) sb(out, "      crd.z += %s;\n", badd);
+                int m = -1;
+                if (mid >= 1 && mid <= 3) { m = mid - 1;
+                    sb(out, "      tr = ivec2(uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z,"
+                           " uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z) >> 3;\n", 2 * m, 2 * m, 2 * m, 2 * m + 1, 2 * m + 1, 2 * m + 1); }
+                else if (mid >= 5 && mid <= 7) { m = mid - 5; sb(out, "      tr = (fx%d * crd.xx) >> 8;\n", crd); }
+                else if (mid >= 9 && mid <= 11) { m = mid - 9; sb(out, "      tr = (fx%d * crd.yy) >> 8;\n", crd); }
+                if (m >= 0) sb(out, "      { int sh = uIndMtx[%d].w; tr = sh >= 0 ? (tr >> sh) : (tr << (-sh)); }\n", 2 * m);
+            }
+            sb(out, "      ivec2 wc = fx%d;\n", crd);
+            if (wsw == 6) sb(out, "      wc.x = 0;\n"); else if (wsw) sb(out, "      wc.x &= %d;\n", ((256 >> (wsw - 1)) << 7) - 1);
+            if (wtw == 6) sb(out, "      wc.y = 0;\n"); else if (wtw) sb(out, "      wc.y &= %d;\n", ((256 >> (wtw - 1)) << 7) - 1);
+            sb(out, addprev ? "      tevcoord = tevcoord + wc + tr; }\n" : "      tevcoord = wc + tr; }\n");
+            if (k->texen[s])
+                sb(out, flt ? "    { vec4 tv = floor(texture(uT%d, vec2(tevcoord) / vec2(uMapDim[%d] * 128)) * 255.0 + 0.5); tex = vec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n"
+                       : "    { ivec4 tv = ivec4(texture(uT%d, vec2(tevcoord) / vec2(uMapDim[%d] * 128)) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
+                   s, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
+        } else if (k->texen[s]) {
+            if (crd < ntexk) sb(out, "    tevcoord = fx%d;\n", crd);
+            sb(out, flt ? "    { vec3 t3 = vT[%d]; vec2 st = t3.z != 0.0 ? t3.xy / t3.z : t3.xy;\n"
+                   "      vec4 tv = floor(texture(uT%d, st) * 255.0 + 0.5); tex = vec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n"
+                       : "    { vec3 t3 = vT[%d]; vec2 st = t3.z != 0.0 ? t3.xy / t3.z : t3.xy;\n"
+                   "      ivec4 tv = ivec4(texture(uT%d, st) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
+               crd, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
+        }
+}
+static char *tev_fs_source_i(const tevkey *k) {
     int nst = k->nst & 255;
     sbuf b = {0};
     sb(&b, "#version 330 core\nin vec4 vC0; in vec4 vC1; in vec3 vT[8];\nout vec4 oColor;\n"
@@ -205,32 +274,8 @@ static char *tev_fs_source(const tevkey *k) {
            "int half_(int v) { return v < 0 ? -((-v) >> 1) : (v >> 1); }\n"
            "ivec3 half3(ivec3 v) { return ivec3(half_(v.x), half_(v.y), half_(v.z)); }\n"
            "void main() {\n  ivec4 R[4] = ivec4[4](uReg[0], uReg[1], uReg[2], uReg[3]);\n"
-           "  ivec4 col0 = ivec4(vC0 * 255.0 + 0.5); ivec4 col1 = ivec4(vC1 * 255.0 + 0.5);\n  ivec2 tevcoord = ivec2(0);\n");
-    /* texture coordinates in fixed point (1/128 texel of the coordinate's scale), as the hardware does */
-    for (int c = 0; c < ntexk; c++)
-        sb(&b, "  ivec2 fx%d = ivec2((vT[%d].z != 0.0 ? vT[%d].xy / vT[%d].z : vT[%d].xy) * vec2(uCScale[%d]));\n", c, c, c, c, c, c);
-    for (int i = 0; i < nind; i++) {
-        int coord = (k->iref >> (6 * i + 3)) & 7; if (coord >= ntexk) coord = 0;
-        uint32_t ss = i < 2 ? k->ss0 >> (8 * i) : k->ss1 >> (8 * (i - 2));
-        if (ntexk == 0) { sb(&b, "  ivec3 iind%d = ivec3(0);\n", i); continue; }
-        int lt = (int)(k->nind >> (LT_KEY_SHIFT + LT_KEY_BITS * i)) & LT_KEY_MASK;
-        if (lt) {   /* EGG's normal map at the internal resolution (lt_hires): the pixels the 1x read-back takes fetch the game's texel, as without it */
-            static const char *wrapx[LT_WRAP_MODES] = {"clamp(k.x, 0, n.x - 1)", "k.x & (n.x - 1)", "((k.x & (2 * n.x - 1)) < n.x ? (k.x & (2 * n.x - 1)) : 2 * n.x - 1 - (k.x & (2 * n.x - 1)))"};
-            static const char *wrapy[LT_WRAP_MODES] = {"clamp(k.y, 0, n.y - 1)", "k.y & (n.y - 1)", "((k.y & (2 * n.y - 1)) < n.y ? (k.y & (2 * n.y - 1)) : 2 * n.y - 1 - (k.y & (2 * n.y - 1)))"};
-            int wsx = (lt - 1) % LT_WRAP_MODES, wty = (lt - 1) / LT_WRAP_MODES;
-            sb(&b, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n", i, coord, ss & 15, coord, (ss >> 4) & 15);
-            sb(&b, "    ivec4 ti; ivec2 P = ivec2(gl_FragCoord.xy); P.y = uLtS * %d - 1 - P.y;   // (EFB rows from the top)\n"
-                   "    if (P.x %% uLtS == uLtS / 2 && P.y %% uLtS == uLtS / 2) { ivec2 n = uIndDim[%d], k = tc >> 7; k = ivec2(%s, %s);\n"
-                   "      ti = ivec4(texelFetch(uI%d, k * uLtS + uLtS / 2, 0) * 255.0 + 0.5); }\n"
-                   "    else ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5);\n"
-                   "    iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
-               EFB_H, i, wrapx[wsx], wrapy[wty], i, i, i, i);
-            continue;
-        }
-        sb(&b, "  ivec3 iind%d; { ivec2 tc = ivec2(fx%d.x >> %d, fx%d.y >> %d);\n"
-               "    ivec4 ti = ivec4(texture(uI%d, vec2(tc) / vec2(uIndDim[%d] * 128)) * 255.0 + 0.5); iind%d = ivec3(ti.a, ti.b, ti.g); }\n",
-           i, coord, ss & 15, coord, (ss >> 4) & 15, i, i, i);
-    }
+           "  ivec4 col0 = clamp(ivec4(vC0 * 255.0 + 0.5), 0, 255); ivec4 col1 = clamp(ivec4(vC1 * 255.0 + 0.5), 0, 255);\n  ivec2 tevcoord = ivec2(0);\n");
+    tev_fs_coords(&b, k, nind, ntexk);
     for (int s = 0; s < nst; s++) {
         uint32_t c = k->c[s], a = k->a[s];
         int cd = c & 15, cc = (c >> 4) & 15, cb = (c >> 8) & 15, ca = (c >> 12) & 15;
@@ -246,41 +291,7 @@ static char *tev_fs_source(const tevkey *k) {
         char kce[64], kae[64];
         konst_expr(kce, sizeof kce, ksel & 31, 0); konst_expr(kae, sizeof kae, (ksel >> 5) & 31, 1);
         sb(&b, "  { // stage %d\n    ivec4 tex = ivec4(255); ivec4 ras = ivec4(0);\n", s);
-        uint32_t ind = k->ind[s];
-        int crd = k->coord[s];
-        if (ind && ntexk) {
-            /* indirect texturing (Dolphin PixelShaderGen semantics) */
-            int bt = ind & 3, fmt = (ind >> 2) & 3, bias = (ind >> 4) & 7, bs = (ind >> 7) & 3, mid = (ind >> 9) & 15;
-            int wsw = (ind >> 13) & 7, wtw = (ind >> 16) & 7, addprev = (ind >> 20) & 1;
-            static const int fmask[4] = {255, 31, 15, 7};
-            sb(&b, "    { ivec2 tr = ivec2(0);\n");
-            if (bt < nind && (mid != 0 || bs != 0)) {
-                sb(&b, "      ivec3 crd = iind%d & %d;\n", bt, fmask[fmt]);
-                const char *badd = fmt == 0 ? "-128" : "1";
-                if (bias & 1) sb(&b, "      crd.x += %s;\n", badd);
-                if (bias & 2) sb(&b, "      crd.y += %s;\n", badd);
-                if (bias & 4) sb(&b, "      crd.z += %s;\n", badd);
-                int m = -1;
-                if (mid >= 1 && mid <= 3) { m = mid - 1;
-                    sb(&b, "      tr = ivec2(uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z,"
-                           " uIndMtx[%d].x * crd.x + uIndMtx[%d].y * crd.y + uIndMtx[%d].z * crd.z) >> 3;\n", 2 * m, 2 * m, 2 * m, 2 * m + 1, 2 * m + 1, 2 * m + 1); }
-                else if (mid >= 5 && mid <= 7) { m = mid - 5; sb(&b, "      tr = (fx%d * crd.xx) >> 8;\n", crd); }
-                else if (mid >= 9 && mid <= 11) { m = mid - 9; sb(&b, "      tr = (fx%d * crd.yy) >> 8;\n", crd); }
-                if (m >= 0) sb(&b, "      { int sh = uIndMtx[%d].w; tr = sh >= 0 ? (tr >> sh) : (tr << (-sh)); }\n", 2 * m);
-            }
-            sb(&b, "      ivec2 wc = fx%d;\n", crd);
-            if (wsw == 6) sb(&b, "      wc.x = 0;\n"); else if (wsw) sb(&b, "      wc.x &= %d;\n", ((256 >> (wsw - 1)) << 7) - 1);
-            if (wtw == 6) sb(&b, "      wc.y = 0;\n"); else if (wtw) sb(&b, "      wc.y &= %d;\n", ((256 >> (wtw - 1)) << 7) - 1);
-            sb(&b, addprev ? "      tevcoord = tevcoord + wc + tr; }\n" : "      tevcoord = wc + tr; }\n");
-            if (k->texen[s])
-                sb(&b, "    { ivec4 tv = ivec4(texture(uT%d, vec2(tevcoord) / vec2(uMapDim[%d] * 128)) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
-                   s, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
-        } else if (k->texen[s]) {
-            if (crd < ntexk) sb(&b, "    tevcoord = fx%d;\n", crd);
-            sb(&b, "    { vec3 t3 = vT[%d]; vec2 st = t3.z != 0.0 ? t3.xy / t3.z : t3.xy;\n"
-                   "      ivec4 tv = ivec4(texture(uT%d, st) * 255.0 + 0.5); tex = ivec4(tv.%c, tv.%c, tv.%c, tv.%c); }\n",
-               crd, s, sw[ts[0]], sw[ts[1]], sw[ts[2]], sw[ts[3]]);
-        }
+        tev_fs_texture(&b, k, s, nind, ntexk, ts, 0);
         if (k->chan[s] <= 1)
             sb(&b, "    ras = ivec4(col%d.%c, col%d.%c, col%d.%c, col%d.%c);\n",
                k->chan[s], sw[rs[0]], k->chan[s], sw[rs[1]], k->chan[s], sw[rs[2]], k->chan[s], sw[rs[3]]);
@@ -334,6 +345,127 @@ static char *tev_fs_source(const tevkey *k) {
         sb(&b, "  if (!%s) discard;\n", pass);
     }
     sb(&b, "  oColor = vec4(o) / 255.0;\n}\n");
+    return b.s;
+}
+
+
+/* ---- the same in float arithmetic (GPUs multiply whole numbers up to four times slower than floats).
+   Every value is a whole number below 2^24 or such a number / 256, so nothing is ever rounded:
+   the results are the integer ones to the bit. What is known to lie in 0..255 needs no masking. */
+typedef struct { char s[48], m[48]; int in8, k; } fin;    /* an input: its expression, its low 8 bits' if there is one ready, known to be in 0..255, a constant (-1: no) */
+static fin fin_set(const char *s, int in8, int k) { fin f; snprintf(f.s, sizeof f.s, "%s", s); f.m[0] = 0; f.in8 = in8; f.k = k; return f; }
+/* (a uniform: the low 8 bits come ready made, in uReg8 / uKonst8. rc / ra: 1 in 0..255, 2 the uniform still) */
+static fin fin_uni(const char *s, const char *m) { fin f = fin_set(s, 0, -1); snprintf(f.m, sizeof f.m, "%s", m); return f; }
+static fin fin_c(int sel, const int *rc, const int *ra, uint32_t ks) {
+    static const int kv[8] = {255, 223, 191, 159, 128, 96, 64, 32}; char t[48], u[48];
+    if (sel < 8) { int in = sel & 1 ? ra[sel >> 1] : rc[sel >> 1]; snprintf(t, sizeof t, sel & 1 ? "vec3(r%d.a)" : "r%d.rgb", sel >> 1); if (in < 2) return fin_set(t, in, -1);
+                   snprintf(u, sizeof u, sel & 1 ? "vec3(uReg8[%d].a)" : "uReg8[%d].rgb", sel >> 1); return fin_uni(t, u); }
+    switch (sel) { case 8: return fin_set("tex.rgb", 1, -1); case 9: return fin_set("vec3(tex.a)", 1, -1); case 10: return fin_set("ras.rgb", 1, -1); case 11: return fin_set("vec3(ras.a)", 1, -1);
+                   case 12: return fin_set("vec3(255.0)", 1, 255); case 13: return fin_set("vec3(128.0)", 1, 128);
+                   case 14: if (ks < 8) { snprintf(t, sizeof t, "vec3(%d.0)", kv[ks]); return fin_set(t, 1, kv[ks]); }
+                            if (ks < 12) return fin_set("vec3(0.0)", 1, 0);
+                            if (ks < 16) { snprintf(t, sizeof t, "uKonst[%d].rgb", (int)ks - 12); snprintf(u, sizeof u, "uKonst8[%d].rgb", (int)ks - 12); }
+                            else { snprintf(t, sizeof t, "vec3(uKonst[%d].%c)", (int)ks & 3, "rgba"[(ks - 16) >> 2]); snprintf(u, sizeof u, "vec3(uKonst8[%d].%c)", (int)ks & 3, "rgba"[(ks - 16) >> 2]); }
+                            return fin_uni(t, u);
+                   default: return fin_set("vec3(0.0)", 1, 0); }
+}
+static fin fin_a(int sel, const int *ra, uint32_t ks) {
+    static const int kv[8] = {255, 223, 191, 159, 128, 96, 64, 32}; char t[48], u[48];
+    if (sel < 4) { snprintf(t, sizeof t, "r%d.a", sel); if (ra[sel] < 2) return fin_set(t, ra[sel], -1); snprintf(u, sizeof u, "uReg8[%d].a", sel); return fin_uni(t, u); }
+    if (sel == 4) return fin_set("tex.a", 1, -1); if (sel == 5) return fin_set("ras.a", 1, -1);
+    if (sel == 6) { if (ks < 8) { snprintf(t, sizeof t, "%d.0", kv[ks]); return fin_set(t, 1, kv[ks]); } if (ks < 16) return fin_set("0.0", 1, 0);
+                    snprintf(t, sizeof t, "uKonst[%d].%c", (int)ks & 3, "rgba"[(ks - 16) >> 2]); snprintf(u, sizeof u, "uKonst8[%d].%c", (int)ks & 3, "rgba"[(ks - 16) >> 2]); return fin_uni(t, u); }
+    return fin_set("0.0", 1, 0);
+}
+static void fin_8(sbuf *b, const char *type, const char *name, const fin *f) { sb(b, f->in8 || f->m[0] ? "    %s %s = %s;\n" : "    %s %s = low8(%s);\n", type, name, f->m[0] ? f->m : f->s); }
+/* D op ((a * (256 - cc) + b * cc) >> 8), bias, scale, clamp */
+static void fin_lerp(sbuf *b, const char *ty, const fin *A, const fin *B, const fin *C, const fin *D, int op, int bias, int scale, int clamp, const char *dst) {
+    const char *z = ty[0] == 'v' ? "vec3(0.0)" : "0.0"; int same = !strcmp(A->s, B->s), zero = 0;
+    sb(b, "    { ");
+    if (C->k == 0 || same) { sb(b, "\n"); fin_8(b, ty, "m", A); zero = A->k == 0; }
+    else if (C->k == 255) { sb(b, "\n"); fin_8(b, ty, "m", B); zero = B->k == 0; }
+    else {
+        sb(b, "\n"); fin_8(b, ty, "c", C);
+        if (C->k >= 0) sb(b, "    c = %s;\n", C->k == 128 ? ty[0] == 'v' ? "vec3(129.0)" : "129.0" : "floor(c * 1.0078125)"); else sb(b, "    c = floor(c * 1.0078125);\n");    /* (c + (c >> 7)) */
+        if (A->k == 0 && B->k == 0) { sb(b, "    %s m = %s;\n", ty, z); zero = 1; }
+        else if (A->k == 0) { fin_8(b, ty, "b", B); sb(b, "    %s m = floor(b * c * 0.00390625);\n", ty); }
+        else if (B->k == 0) { fin_8(b, ty, "a", A); sb(b, "    %s m = floor(a - a * c * 0.00390625);\n", ty); }
+        else { fin_8(b, ty, "a", A); fin_8(b, ty, "b", B); sb(b, "    %s m = floor((b - a) * c * 0.00390625 + a);\n", ty); }
+    }
+    int plain = 0;
+    if (D->k == 0 && !op) { sb(b, "    %s v = m;\n", ty); plain = 1; }
+    else if (zero) { sb(b, "    %s v = %s;\n", ty, D->s); plain = D->in8; }
+    else sb(b, "    %s v = %s %c m;\n", ty, D->s, op ? '-' : '+');
+    if (bias) { sb(b, "    v %s 128.0;\n", bias == 1 ? "+=" : "-="); plain = 0; }
+    if (scale == 3) sb(b, "    v = trunc(v * 0.5);\n"); else if (scale) { sb(b, "    v *= %d.0;\n", 1 << scale); plain = 0; }
+    if (plain) sb(b, "    %s = v; }\n", dst);
+    else sb(b, clamp ? "    %s = clamp(v, 0.0, 255.0); }\n" : "    %s = clamp(v, -1024.0, 1023.0); }\n", dst);
+}
+static void fin_cmp(sbuf *b, const char *A, const char *B, int n, int eq) {     /* the first n + 1 channels as one number */
+    static const char *w[3] = {"%s.r", "(%s.r + %s.g * 256.0)", "(%s.r + %s.g * 256.0 + %s.b * 65536.0)"};
+    sb(b, w[n], A, A, A); sb(b, eq ? " == " : " > "); sb(b, w[n], B, B, B);
+}
+static int tev_float(void) { static int on = -1; if (on < 0) { const char *e = getenv("RT_TEVFLOAT"); on = !e || atoi(e); } return on; }
+static char *tev_fs_source(const tevkey *k) {
+    if (!tev_float()) return tev_fs_source_i(k);
+    int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK, ntexk = (k->nst >> 8) & 15, rc[4] = {2, 2, 2, 2}, ra[4] = {2, 2, 2, 2};
+    sbuf b = {0};
+    sb(&b, "#version 330 core\nin vec4 vC0; in vec4 vC1; in vec3 vT[8];\nout vec4 oColor;\n"
+           "uniform vec4 uReg[4], uReg8[4]; uniform vec4 uKonst[4], uKonst8[4]; uniform vec2 uAref;\n");
+    for (int s = 0; s < nst; s++) if (k->texen[s]) sb(&b, "uniform sampler2D uT%d;\n", s);
+    for (int i = 0; i < nind; i++) sb(&b, "uniform sampler2D uI%d;\n", i);
+    if (k->nind >> LT_KEY_SHIFT) sb(&b, "uniform int uLtS;\n");
+    sb(&b, "uniform ivec4 uIndMtx[6]; uniform ivec2 uCScale[8]; uniform ivec2 uMapDim[16]; uniform ivec2 uIndDim[4];\n"
+           "float low8(float v) { return v - 256.0 * floor(v * 0.00390625); }\nvec3 low8(vec3 v) { return v - 256.0 * floor(v * 0.00390625); }\n"
+           "void main() {\n  vec4 r0 = uReg[0], r1 = uReg[1], r2 = uReg[2], r3 = uReg[3];\n"
+           "  vec4 col0 = floor(clamp(vC0 * 255.0 + 0.5, 0.0, 255.0)); vec4 col1 = floor(clamp(vC1 * 255.0 + 0.5, 0.0, 255.0));\n  ivec2 tevcoord = ivec2(0);\n");
+    tev_fs_coords(&b, k, nind, ntexk);
+    for (int s = 0; s < nst; s++) {
+        uint32_t c = k->c[s], a = k->a[s];
+        int cd = c & 15, cc = (c >> 4) & 15, cb = (c >> 8) & 15, ca = (c >> 12) & 15;
+        int cbias = (c >> 16) & 3, cop = (c >> 18) & 1, cclamp = (c >> 19) & 1, cscale = (c >> 20) & 3, cdst = (c >> 22) & 3;
+        int ad = (a >> 4) & 7, ac = (a >> 7) & 7, ab = (a >> 10) & 7, aa = (a >> 13) & 7;
+        int abias = (a >> 16) & 3, aop = (a >> 18) & 1, aclamp = (a >> 19) & 1, ascale = (a >> 20) & 3, adst = (a >> 22) & 3;
+        int rsw = a & 3, tsw = (a >> 2) & 3;
+        uint32_t w0 = k->ksel[rsw * 2], w1 = k->ksel[rsw * 2 + 1], t0 = k->ksel[tsw * 2], t1 = k->ksel[tsw * 2 + 1];
+        int rs[4] = {(int)(w0 & 3), (int)((w0 >> 2) & 3), (int)(w1 & 3), (int)((w1 >> 2) & 3)};
+        int ts[4] = {(int)(t0 & 3), (int)((t0 >> 2) & 3), (int)(t1 & 3), (int)((t1 >> 2) & 3)};
+        static const char sw[4] = {'r', 'g', 'b', 'a'};
+        uint32_t ksel = k->ksel[s / 2] >> ((s & 1) ? 14 : 4);
+        sb(&b, "  { // stage %d\n    vec4 tex = vec4(255.0); vec4 ras = vec4(0.0);\n", s);
+        tev_fs_texture(&b, k, s, nind, ntexk, ts, 1);
+        if (k->chan[s] <= 1) sb(&b, "    ras = col%d.%c%c%c%c;\n", k->chan[s], sw[rs[0]], sw[rs[1]], sw[rs[2]], sw[rs[3]]);
+        fin A = fin_c(ca, rc, ra, ksel & 31), B = fin_c(cb, rc, ra, ksel & 31), C = fin_c(cc, rc, ra, ksel & 31), D = fin_c(cd, rc, ra, ksel & 31);
+        fin aA = fin_a(aa, ra, (ksel >> 5) & 31), aB = fin_a(ab, ra, (ksel >> 5) & 31), aC = fin_a(ac, ra, (ksel >> 5) & 31), aD = fin_a(ad, ra, (ksel >> 5) & 31);
+        sb(&b, "    vec3 nc; float na;\n");
+        if (cbias != 3) fin_lerp(&b, "vec3", &A, &B, &C, &D, cop, cbias, cscale, cclamp, "nc");
+        else {
+            sb(&b, "    {\n"); fin_8(&b, "vec3", "a", &A); fin_8(&b, "vec3", "b", &B); fin_8(&b, "vec3", "c", &C);
+            if (cscale == 3) sb(&b, "    vec3 v = %s + mix(vec3(0.0), c, %s(a, b));\n", D.s, cop ? "equal" : "greaterThan");
+            else { sb(&b, "    vec3 v = %s + (", D.s); fin_cmp(&b, "a", "b", cscale, cop); sb(&b, " ? c : vec3(0.0));\n"); }
+            sb(&b, cclamp ? "    nc = clamp(v, 0.0, 255.0); }\n" : "    nc = clamp(v, -1024.0, 1023.0); }\n");
+        }
+        if (abias != 3) fin_lerp(&b, "float", &aA, &aB, &aC, &aD, aop, abias, ascale, aclamp, "na");
+        else {
+            sb(&b, "    {\n"); fin_8(&b, "float", "c", &aC);
+            if (ascale == 3) { fin_8(&b, "float", "a", &aA); fin_8(&b, "float", "b", &aB); sb(&b, "    bool g = a %s b;\n", aop ? "==" : ">"); }
+            else { fin_8(&b, "vec3", "a", &A); fin_8(&b, "vec3", "b", &B); sb(&b, "    bool g = "); fin_cmp(&b, "a", "b", ascale, aop); sb(&b, ";\n"); }
+            sb(&b, aclamp ? "    na = clamp(%s + (g ? c : 0.0), 0.0, 255.0); }\n" : "    na = clamp(%s + (g ? c : 0.0), -1024.0, 1023.0); }\n", aD.s);
+        }
+        sb(&b, "    r%d.rgb = nc; r%d.a = na;\n  }\n", cdst, adst);
+        rc[cdst] = cclamp; ra[adst] = aclamp;     /* (a result that needed no clamp was in 0..255 as well) */
+    }
+    sb(&b, rc[0] == 1 && ra[0] == 1 ? "  vec4 o = r0; float a = o.a;\n" : "  vec4 o = clamp(r0, 0.0, 255.0); float a = o.a;\n");
+    int f0 = (k->acmp >> 16) & 7, f1 = (k->acmp >> 19) & 7, op = (k->acmp >> 22) & 3;
+    int always = (op == 0 && f0 == 7 && f1 == 7) || (op == 1 && (f0 == 7 || f1 == 7));
+    if (!always) {
+        char e0[64], e1[64];
+        snprintf(e0, sizeof e0, cmpexpr(f0), "uAref.x"); snprintf(e1, sizeof e1, cmpexpr(f1), "uAref.y");
+        static const char *ops[4] = {"(%s && %s)", "(%s || %s)", "(%s != %s)", "(%s == %s)"};
+        char pass[160]; snprintf(pass, sizeof pass, ops[op], e0, e1);
+        sb(&b, "  if (!%s) discard;\n", pass);
+    }
+    sb(&b, "  oColor = o / 255.0;\n}\n");
     return b.s;
 }
 
@@ -394,7 +526,7 @@ static char *tev_uber_source(void) {
            "bool acmp(int f, int a, int r) { if (f == 0) return false; if (f == 1) return a < r; if (f == 2) return a == r; if (f == 3) return a <= r;\n"
            "  if (f == 4) return a > r; if (f == 5) return a != r; if (f == 6) return a >= r; return true; }\n");
     sb(&b, "void main() {\n  ivec4 R[4] = ivec4[4](uReg[0], uReg[1], uReg[2], uReg[3]);\n"
-           "  ivec4 col0 = ivec4(vC0 * 255.0 + 0.5); ivec4 col1 = ivec4(vC1 * 255.0 + 0.5);\n  ivec2 tevcoord = ivec2(0);\n");
+           "  ivec4 col0 = clamp(ivec4(vC0 * 255.0 + 0.5), 0, 255); ivec4 col1 = clamp(ivec4(vC1 * 255.0 + 0.5), 0, 255);\n  ivec2 tevcoord = ivec2(0);\n");
     sb(&b, "  int nst = K(%d) & 255, ntexk = (K(%d) >> 8) & 15, nindw = K(%d), nind = nindw & %d, iref = K(%d);\n",
        (int)UK_NST, (int)UK_NST, (int)UK_NIND, LT_COUNT_MASK, (int)UK_IREF);
     sb(&b, "  ivec2 fx[8];\n"
@@ -677,6 +809,7 @@ static void shader_precompile_start(void) {
 
 static void program_locations(glprog *g, GLuint pr) {
     g->u_reg = glGetUniformLocation(pr, "uReg"); g->u_konst = glGetUniformLocation(pr, "uKonst"); g->u_aref = glGetUniformLocation(pr, "uAref");
+    g->u_reg8 = glGetUniformLocation(pr, "uReg8"); g->u_konst8 = glGetUniformLocation(pr, "uKonst8");
     g->u_indmtx = glGetUniformLocation(pr, "uIndMtx"); g->u_cscale = glGetUniformLocation(pr, "uCScale");
     g->u_mapdim = glGetUniformLocation(pr, "uMapDim"); g->u_inddim = glGetUniformLocation(pr, "uIndDim"); g->u_lts = glGetUniformLocation(pr, "uLtS");
 }
@@ -695,7 +828,7 @@ static glprog *program_make(const tevkey *k, const char *src, uint64_t ph) {
         if (ok && pcache_state > 0) pcache_put(ph, pr);
     }
     glprog *g = calloc(1, sizeof *g);
-    g->src = ph; g->prog = pr;
+    g->src = ph; g->prog = pr; g->flt = tev_float();
     glUseProgram(pr); gl_bound_prog = pr;
     program_locations(g, pr);
     int nst = k->nst & 255, nind = k->nind & LT_COUNT_MASK;
@@ -847,6 +980,7 @@ typedef struct {
     GLuint tex[12], smp[12];       /* units 0-7: TEV stages, 8-11: indirect maps */
     int blend, eq; GLenum sf, df, sfa, dfa; int bconst, dstconst_en; int cmask; int zen, zfn, zupd; int cull; int sc[4];
     int filter;                    /* a mod's (filters[] + 1), 0 none */
+    int alpha;                     /* what the source alpha is known to be: AL_... (state_alpha) */
 } glstate;
 
 static glstate gl_cur, gl_bst;          /* current draw state / state of the pending batch */
@@ -1005,6 +1139,8 @@ static GLuint lt_hires(texent *t, int lin, GLuint gt) {
 
 /* ------------------------------------------------------------------ init */
 static void rings_init(void);
+static void tev_check(void);
+static void tw_init(void);
 static int gl_init(void) {
     if (!plat_gl_create() || !gl_load()) return 0;
     gl_scale = rt_setting("render_scale", 2); if (gl_scale < 1) gl_scale = 1; if (gl_scale > 8) gl_scale = 8;
@@ -1022,6 +1158,7 @@ static int gl_init(void) {
     glViewport(0, 0, SW, SH);
     rt_log("gl", "internal resolution %dx%d (%dx)", SW, SH, gl_scale);
     glClearColor(0, 0, 0, 0); glClearDepth(1.0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    tw_init();
     glEnable(GL_DEPTH_CLAMP); glEnable(GL_SCISSOR_TEST); glFrontFace(GL_CW);
     glGenVertexArrays(1, &gl_vao); glBindVertexArray(gl_vao);
     glGenBuffers(1, &gl_vbo); glBindBuffer(GL_ARRAY_BUFFER, gl_vbo);
@@ -1047,6 +1184,7 @@ static int gl_init(void) {
     gl_apply_filter();
     gl_lt_hd = rt_setting("light_texture_hd", 1) != 0;
     gl_tile_hd = rt_setting("animated_tiles_hd", 1) != 0;
+    tev_check();
     shader_precompile_start();
     return 1;
 }
@@ -1141,6 +1279,70 @@ static void gl_apply_raster(const glstate *st) {
     gls.valid = 1;
 }
 
+/* What a draw blended by the source alpha needn't do: where that alpha is 0 it changes nothing, and if it is 255
+   everywhere there is nothing to blend with (reading the picture back costs a GPU about as much as writing
+   it). Known from the alpha's way through the TEV stages, as the range it can be in (lo, hi), with the textures'
+   ranges and the vertices' first colour at 0, at 255, or anything. */
+enum { AL_NONE = 1, AL_NONE_AT_0 = 2, AL_FULL = 4, AL_FULL_AT_255 = 8 };
+typedef struct { int lo, hi; } arange;
+static arange ar_low8(arange a) { if (a.lo >= 0 && a.hi <= 255) return a; if (a.lo == a.hi) return (arange){a.lo & 255, a.lo & 255}; return (arange){0, 255}; }
+static arange alpha_range(const tevkey *k, arange ras, const arange *tex) {
+    arange r[4]; for (int i = 0; i < 4; i++) r[i].lo = r[i].hi = tev_reg[i].a;
+    for (int s = 0; s < (int)(k->nst & 255); s++) {
+        uint32_t a = k->a[s], ksel = (k->ksel[s / 2] >> ((s & 1) ? 14 : 4) >> 5) & 31;
+        int bias = (a >> 16) & 3, op = (a >> 18) & 1, clamp = (a >> 19) & 1, scale = (a >> 20) & 3, dst = (a >> 22) & 3, swap_a = (int)(k->ksel[(a & 3) * 2 + 1] >> 2) & 3;
+        arange in[4];                                       /* a, b, c, d */
+        for (int i = 0; i < 4; i++) {
+            int sel = (int)(a >> (13 - 3 * i)) & 7; arange *v = &in[i];
+            if (sel < 4) *v = r[sel];
+            else if (sel == 4) *v = !k->texen[s] ? (arange){255, 255} : ((int)(k->ksel[((a >> 2) & 3) * 2 + 1] >> 2) & 3) == 3 ? tex[s] : (arange){0, 255};
+            else if (sel == 5) *v = k->chan[s] > 1 ? (arange){0, 0} : k->chan[s] == 0 && swap_a == 3 ? ras : (arange){0, 255};
+            else if (sel == 6) { static const int kv[8] = {255, 223, 191, 159, 128, 96, 64, 32}; int q = (int)ksel & 3, c = (int)(ksel - 16) >> 2;
+                                 int x = ksel < 8 ? kv[ksel] : ksel < 16 ? 0 : c == 0 ? tev_konst[q].r : c == 1 ? tev_konst[q].g : c == 2 ? tev_konst[q].b : tev_konst[q].a; *v = (arange){x, x}; }
+            else *v = (arange){0, 0};
+        }
+        arange C = ar_low8(in[2]), v;
+        if (bias == 3) v = (arange){in[3].lo, in[3].hi + C.hi};     /* (a comparison: d, or d + c) */
+        else {
+            arange A = ar_low8(in[0]), B = ar_low8(in[1]); int c0 = C.lo + (C.lo >> 7), c1 = C.hi + (C.hi >> 7);
+#define MIX(x, y, c) (((x) * (256 - (c)) + (y) * (c)) >> 8)
+            int l0 = MIX(A.lo, B.lo, c0), l1 = MIX(A.lo, B.lo, c1), h0 = MIX(A.hi, B.hi, c0), h1 = MIX(A.hi, B.hi, c1);
+#undef MIX
+            int lo = l0 < l1 ? l0 : l1, hi = h0 > h1 ? h0 : h1, add = bias == 1 ? 128 : bias == 2 ? -128 : 0;
+            v = op ? (arange){in[3].lo - hi + add, in[3].hi - lo + add} : (arange){in[3].lo + lo + add, in[3].hi + hi + add};
+            if (scale == 3) { v.lo /= 2; v.hi /= 2; } else { v.lo *= 1 << scale; v.hi *= 1 << scale; }
+        }
+        int l = clamp ? 0 : -1024, h = clamp ? 255 : 1023;
+        r[dst].lo = v.lo < l ? l : v.lo > h ? h : v.lo; r[dst].hi = v.hi < l ? l : v.hi > h ? h : v.hi;
+    }
+    r[0].lo = r[0].lo < 0 ? 0 : r[0].lo > 255 ? 255 : r[0].lo; r[0].hi = r[0].hi < 0 ? 0 : r[0].hi > 255 ? 255 : r[0].hi;
+    return r[0];
+}
+/* the range of a decoded texture's alpha; not for one that EFB copies went into (those are on the GPU only) */
+static struct { uint64_t ver, pver, copied; int lo, hi; } tex_al[TEXCACHE];
+#define TEX_AL_MAX (1u << 18)                      /* bigger ones aren't looked at: tilesets, 0..255 as a rule */
+static arange tex_alpha(const texent *t) {
+    int i = (int)(t - texcache);
+    if (!t->px || t->hd || t->w * t->h > TEX_AL_MAX || tex_al[i].copied == t->ver) return (arange){0, 255};
+    if (tex_al[i].ver != t->ver || tex_al[i].pver != t->pver) {
+        uint32_t lo = 0xFFFFFFFFu, hi = 0; for (uint32_t n = 0; n < t->w * t->h; n++) { uint32_t c = t->px[n]; lo = c < lo ? c : lo; hi = c > hi ? c : hi; }
+        tex_al[i].ver = t->ver; tex_al[i].pver = t->pver; tex_al[i].lo = (int)(lo >> 24); tex_al[i].hi = (int)(hi >> 24);
+    }
+    return (arange){tex_al[i].lo, tex_al[i].hi};
+}
+static int alpha_blended(const glstate *st) {      /* source alpha and its rest (or 1); the alpha too, if it is written */
+    static int off = -1; if (off < 0) off = rt_env_on("RT_GLBLENDALL");
+    return !off && !st->filter && st->blend && st->eq == GL_FUNC_ADD && st->sf == GL_SRC_ALPHA && (st->df == GL_ONE_MINUS_SRC_ALPHA || st->df == GL_ONE)
+        && (!(st->cmask & 2) || (st->sfa == st->sf && st->dfa == st->df));
+}
+static int state_alpha(const tevkey *k, const glstate *st, const arange *tex) {
+    int none = !(st->zen && st->zupd), full = st->df == GL_ONE_MINUS_SRC_ALPHA;       /* (none: the depth would still be written) */
+    arange any = alpha_range(k, (arange){0, 255}, tex);
+    if (any.hi == 0) return none ? AL_NONE : 0;
+    if (any.lo == 255) return full ? AL_FULL : 0;
+    return (none && alpha_range(k, (arange){0, 0}, tex).hi == 0 ? AL_NONE_AT_0 : 0) | (full && alpha_range(k, (arange){255, 255}, tex).lo == 255 ? AL_FULL_AT_255 : 0);
+}
+
 /* everything a draw needs, from the current BP state; returns 0 if the draw can't be rendered */
 static int gl_build_state(glstate *st) {
     memset(st, 0, sizeof *st);
@@ -1179,6 +1381,7 @@ static int gl_build_state(glstate *st) {
     if (!pg) return 0;
     st->pg = pg; st->ntex = ntex;
     gl_state_raster(st);
+    int blended = alpha_blended(st); arange tal[16]; for (int s = 0; s < 16; s++) tal[s] = (arange){0, 255};
     gluni *u = &st->u;
     for (int i = 0; i < 4; i++) {
         u->regs[i * 4] = tev_reg[i].r; u->regs[i * 4 + 1] = tev_reg[i].g; u->regs[i * 4 + 2] = tev_reg[i].b; u->regs[i * 4 + 3] = tev_reg[i].a;
@@ -1215,10 +1418,11 @@ static int gl_build_state(glstate *st) {
         uint32_t tw, th; GLuint gt = gc_lookup(map, &tw, &th);
         int hd = 0;
         if (!gt) { texent *t = get_texture(map); gt = gl_texture(t, &hd); tw = t->w; th = t->h;
-                   if (!hd) { GLuint hr = tile_hires((int)(t - texcache)); if (hr) gt = hr; } }   /* (with its EFB copies at the internal resolution) */
+                   if (!hd) { GLuint hr = tile_hires((int)(t - texcache)); if (hr) gt = hr; else if (blended) tal[s] = tex_alpha(t); } }   /* (with its EFB copies at the internal resolution) */
         st->tex[s] = gt; st->smp[s] = hd ? gl_samplers_hd[ws][wt] : gl_samplers[ws][wt][lin];
         u->mapdim[s * 2] = (GLint)tw; u->mapdim[s * 2 + 1] = (GLint)th;
     }
+    if (blended) st->alpha = state_alpha(&k, st, tal);
     return 1;
 }
 
@@ -1232,14 +1436,55 @@ static int gl_build_state(glstate *st) {
  * then, not when it was issued; its inline data (in the reused command buffer or a display
  * list) is copied when queued, and so is the XF / CP state its transform reads (xfview) - the
  * vertex results are the same as transforming at once. RT_GLDEFER=0: transform at once. */
-typedef struct { glstate st; size_t voff, ioff, icount; } qbatch;
+/* ---- the EFB's last 72 rows, below the picture, are the workshop where the game draws its animated tiles before
+   copying them. They have a framebuffer of their own (tw_fbo: only as high as they are, in the same place; those rows
+   of gl_fbo hold nothing then), so clearing the picture is clearing all of gl_fbo, and that a GPU does without
+   touching the pixels: 0.02 ms instead of 0.77 for the colour at 4x on a weak card, once or twice a frame. What
+   lies across both - a draw or a clear is made in both - and is more than that, a copy, puts them together again
+   for good (efb_join). RT_GLONEEFB=1: one from the start. gl_flush is the only place where tw_fbo is bound. */
+enum { TW_ROWS = EFB_H - 456 };
+static int efb_split, efb_at;                    /* (efb_at: 1 while tw_fbo is bound) */
+static void efb_bind(int tw) { if (efb_at != tw) { glBindFramebuffer(GL_FRAMEBUFFER, tw ? tw_fbo : gl_fbo); efb_at = tw; } }
+static int efb_where(const int *sc) { return !efb_split || sc[1] >= TW_ROWS ? 1 : sc[1] + sc[3] <= TW_ROWS ? 2 : 3; }   /* a rectangle from the bottom left. 1: in gl_fbo, 2: in tw_fbo, 3: both */
+static int efb_part(int sy, int h) { int r[4] = {0, EFB_H - (sy + h), 1, h}; return efb_where(r); }                      /* the same for rows from the top */
+static void tw_storage(void) {
+    glBindTexture(GL_TEXTURE_2D, tw_color); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, SW, TW_ROWS * gl_scale, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glBindRenderbuffer(GL_RENDERBUFFER, tw_depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, SW, TW_ROWS * gl_scale);
+}
+static void tw_init(void) {
+    if (rt_env_on("RT_GLONEEFB")) return;
+    glGenTextures(1, &tw_color); glGenRenderbuffers(1, &tw_depth); tw_storage(); glBindTexture(GL_TEXTURE_2D, 0);
+    glGenFramebuffers(1, &tw_fbo); glBindFramebuffer(GL_FRAMEBUFFER, tw_fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tw_color, 0);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, tw_depth);
+    efb_split = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+    if (efb_split) glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);      /* (as gl_init did in gl_fbo) */
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+}
+static void efb_join(void) {                       /* (between two gl_flushes, or in one: any batch may follow) */
+    if (!efb_split) return;
+    efb_split = 0;
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, tw_fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, gl_fbo);
+    glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1); glDepthMask(1);
+    glBlitFramebuffer(0, 0, SW, TW_ROWS * gl_scale, 0, 0, SW, TW_ROWS * gl_scale, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+    glEnable(GL_SCISSOR_TEST); glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); efb_at = 0; gls.valid = 0;
+    rt_log("gl", "the EFB's last %d rows are used with the picture: one framebuffer for both from now on", TW_ROWS);
+}
+typedef struct { int kind, sc[4]; union { struct { int rect[4], prog, fmt, w, h; GLuint fbo, tex; } copy; struct { GLbitfield m; int cmask, amask; float c[4]; double z; } clear; }; } qop;
+typedef struct { glstate st; size_t voff, ioff, icount; uint32_t nv; int pd0, pd1, op, want, unseen; float box[4]; } qbatch;
+/* (nv: vertices; pd0, pd1: its draws in pd; op: 0, or 1 + a copy's or clear's place in qops; want, box: clean_plan; unseen: it changes nothing) */
+static qop *qops; static int nqop, capqop;
+enum { QOP_COPY = 1, QOP_CLEAR };
 static qbatch *qb; static int nqb, capqb;
+static int batch_pd0;
 static size_t batch_voff, batch_ioff;            /* where the open batch's vertices / indices begin */
 #include "rt_gxvert.inc"
 typedef struct {
     const xfplan *P; const vfast *F; xfview V; const uint8_t *data;
     uint32_t count, ntex; size_t dst, stride;
     float vp[6];                                 /* viewport -> clip space: sx sy sz oz bx by */
+    int want; float box[4]; int amin, amax;      /* what is wanted of its vertices: W_BOX bounds (box_*), W_ALPHA the first colour's least and greatest alpha */
 } pdraw;
 static pdraw *pd; static int npd, cappd;
 static uint64_t pd_verts;
@@ -1285,7 +1530,7 @@ static void gl_batch_close(void) {                 /* the open batch joins the q
     bpending = 0;
     if (bilen == batch_ioff) return;
     if (nqb == capqb) { capqb = capqb ? capqb * 2 : 256; qb = realloc(qb, sizeof *qb * (size_t)capqb); }
-    qbatch *q = &qb[nqb++]; q->st = gl_bst; q->voff = batch_voff; q->ioff = batch_ioff; q->icount = bilen - batch_ioff;
+    qbatch *q = &qb[nqb++]; q->st = gl_bst; q->voff = batch_voff; q->ioff = batch_ioff; q->icount = bilen - batch_ioff; q->nv = bvcount; q->pd0 = batch_pd0; q->pd1 = npd; q->op = q->want = q->unseen = 0;
 }
 /* clip-space vertices into the batch's interleaved layout (position, 2 colors, ntex x stq) */
 static void pack_verts(const vtx *v, uint32_t count, uint8_t *o, size_t stride, int ntex, const float vp[6]) {
@@ -1307,7 +1552,31 @@ static void pack_verts(const vtx *v, uint32_t count, uint8_t *o, size_t stride, 
 static int check_xform;                            /* RT_CHECKXFORM */
 static uint8_t *bv_out;                            /* where this sync's vertices go: bvbuf, or the mapped vertex buffer */
 static int bv_now;                                 /* some are in bvbuf already */
-static void run_pdraw(const pdraw *d) {
+enum { W_BOX = 1, W_ALPHA = 2 };
+static void verts_alpha(const uint8_t *o, uint32_t count, size_t stride, int *lo, int *hi) { for (uint32_t i = 0; i < count; i++) { int a = o[i * stride + 19]; if (a < *lo) *lo = a; if (a > *hi) *hi = a; } }
+/* bounds in EFB pixels, from the bottom left: x0 y0 x1 y1 */
+static void box_none(float *b) { b[0] = b[1] = 1e9f; b[2] = b[3] = -1e9f; }
+static void box_all(float *b) { b[0] = b[1] = -1e9f; b[2] = b[3] = 1e9f; }
+static void box_add(float *b, const float *a) { if (a[0] < b[0]) b[0] = a[0]; if (a[1] < b[1]) b[1] = a[1]; if (a[2] > b[2]) b[2] = a[2]; if (a[3] > b[3]) b[3] = a[3]; }
+static void box_verts(float *b, const uint8_t *o, uint32_t count, size_t stride) {
+    box_none(b);
+    for (uint32_t i = 0; i < count; i++, o += stride) {
+        const float *f = (const float *)o; float w = f[3], x = f[0] / w, y = f[1] / w;
+        if (!(w > 0) || !(x > -1e6f && x < 1e6f && y > -1e6f && y < 1e6f)) { box_all(b); return; }      /* (behind the eye: anywhere) */
+        x = (x + 1) * (EFB_W / 2.0f); y = (y + 1) * (EFB_H / 2.0f);
+        float a[4] = {x - 1, y - 1, x + 1, y + 1}; box_add(b, a);
+    }
+}
+static void run_pdraw(pdraw *d) {
+    if (d->want) {                                 /* (not from the GPU's buffer: that is slow to read) */
+        static _Thread_local uint8_t *o; static _Thread_local size_t ocap; size_t n = d->count * d->stride;
+        if (n > ocap) { ocap = n * 2; o = realloc(o, ocap); }
+        if (d->F) vf_run(d->F, &d->V, d->count, d->data, o, d->stride, d->vp);
+        else { vtx *v = malloc(sizeof *v * (d->count + 1)); xform_draw(d->P, &d->V, d->count, d->data, v); pack_verts(v, d->count, o, d->stride, (int)d->ntex, d->vp); free(v); }
+        if (d->want & W_BOX) box_verts(d->box, o, d->count, d->stride);
+        if (d->want & W_ALPHA) { d->amin = 255; d->amax = 0; verts_alpha(o, d->count, d->stride, &d->amin, &d->amax); }
+        memcpy(bv_out + d->dst, o, n); return;
+    }
     if (d->F) { vf_run(d->F, &d->V, d->count, d->data, bv_out + d->dst, d->stride, d->vp); if (!check_xform) return; }
     static _Thread_local vtx *v; static _Thread_local uint32_t vcap;
     if (d->count > vcap) { vcap = d->count * 2; v = realloc(v, sizeof(vtx) * vcap); }
@@ -1341,6 +1610,9 @@ static void run_pdraws(void) {
     }
     npd = 0; pd_verts = 0;
 }
+static void uni4f(GLint loc, GLsizei n, const GLint *v) { GLfloat f[16]; for (int i = 0; i < 4 * n; i++) f[i] = (GLfloat)v[i]; glUniform4fv(loc, n, f); }
+static void uni4f8(GLint loc, GLsizei n, const GLint *v) { GLfloat f[16]; for (int i = 0; i < 4 * n; i++) f[i] = (GLfloat)(v[i] & 255); glUniform4fv(loc, n, f); }
+static void uni2f(GLint loc, GLsizei n, const GLint *v) { (void)n; GLfloat f[2] = {(GLfloat)v[0], (GLfloat)v[1]}; glUniform2fv(loc, 1, f); }
 static void gl_uniform1iv(GLint loc, GLsizei n, const GLint *v) { (void)n; glUniform1i(loc, v[0]); }   /* (one int: lts) */
 static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
     const glstate *st = &q->st;
@@ -1350,9 +1622,8 @@ static void gl_submit(const qbatch *q, size_t vbase, size_t ibase) {
     if (own->shared && uber_key_in != own) { glUniform4iv(pg->u_key, UBER_KEY_VECS, own->ukey); uber_key_in = own; }
     const gluni *u = &st->u, *c = &pg->ucache; int ok = pg->ucache_ok;
 #define UPD(field, loc, fn, n) if (loc >= 0 && (!ok || memcmp(u->field, c->field, sizeof u->field))) fn(loc, n, u->field)
-    UPD(regs, pg->u_reg, glUniform4iv, 4);
-    UPD(kon, pg->u_konst, glUniform4iv, 4);
-    UPD(aref, pg->u_aref, glUniform2iv, 1);
+    if (pg->flt) { UPD(regs, pg->u_reg, uni4f, 4); UPD(regs, pg->u_reg8, uni4f8, 4); UPD(kon, pg->u_konst, uni4f, 4); UPD(kon, pg->u_konst8, uni4f8, 4); UPD(aref, pg->u_aref, uni2f, 1); }
+    else { UPD(regs, pg->u_reg, glUniform4iv, 4); UPD(kon, pg->u_konst, glUniform4iv, 4); UPD(aref, pg->u_aref, glUniform2iv, 1); }
     UPD(cs, pg->u_cscale, glUniform2iv, 8);
     UPD(im, pg->u_indmtx, glUniform4iv, 6);
     UPD(inddim, pg->u_inddim, glUniform2iv, 4);
@@ -1538,6 +1809,102 @@ static void ring_drawn(glring *r, size_t n) {     /* what was written last has b
     r->off += (n + 255) & ~(size_t)255;
 }
 static void gpu_frame_begin(void);
+/* ---- copies of the EFB into textures, and clears, wait in the queue as well, in their order with the
+   draws. The game makes its animated tiles 20 to 30 times a frame like this: a tile drawn into a corner
+   of the EFB, copied into its texture, the corner cleared, the next one beside it. Each change of the
+   drawing target costs the GPU a little (and a sync of the queue cost the render thread some), so the copies
+   of one row of tiles are made together, after their draws, and their clears after them - unless something
+   in between needs a result: a draw into the same corner or with the copy's texture, a copy of what was cleared.
+   RT_GLCOPYNOW=1: each at once, as before. */
+static void copy_submit(const qop *o); static void clear_submit(const qop *o);
+static int qop_now(void) { static int on = -1; if (on < 0) on = rt_env_on("RT_GLCOPYNOW"); return on; }
+static int sc_meet(const int *a, const int *b) { return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]; }
+#define QWAIT 64
+static const qop *qwait[QWAIT]; static int nqwait;
+static void qwait_run(void) {
+    if (!nqwait) return;
+    for (int i = 0; i < nqwait; i++) if (qwait[i]->kind == QOP_COPY) copy_submit(qwait[i]);
+    for (int i = 0; i < nqwait; i++) if (qwait[i]->kind == QOP_CLEAR) clear_submit(qwait[i]);
+    nqwait = 0;
+}
+static void qwait_draw(const glstate *st) {        /* before a draw: what it needs or would change */
+    for (int i = 0; i < nqwait; i++) if (sc_meet(st->sc, qwait[i]->sc) || (qwait[i]->kind == QOP_COPY && gl_state_uses(st, qwait[i]->copy.tex))) { qwait_run(); return; }
+}
+static void qwait_op(const qop *o) {
+    if (o->kind == QOP_COPY) for (int i = 0; i < nqwait; i++) if (qwait[i]->kind == QOP_CLEAR && sc_meet(o->sc, qwait[i]->sc)) { qwait_run(); break; }
+    if (nqwait == QWAIT) qwait_run();
+    qwait[nqwait++] = o;
+}
+/* Blended draws whose alpha is the same all over (state_alpha). 0: left out - the game goes on drawing what has been
+   faded out, two of the map's four and a half layers of the whole picture. 255: drawn without blending.
+   RT_GLBLENDALL=1: all as the game has them. */
+#define AL_VERTS (AL_NONE_AT_0 | AL_FULL_AT_255)
+static void alpha_plan(void) { for (int i = 0; i < nqb; i++) if (!qb[i].op && (qb[i].st.alpha & AL_VERTS)) for (int n = qb[i].pd0; n < qb[i].pd1; n++) pd[n].want |= W_ALPHA; }
+static void alpha_find(void) {
+    for (int i = 0; i < nqb; i++) {
+        qbatch *q = &qb[i]; int al = q->op ? 0 : q->st.alpha; if (!al) continue;
+        if (al & AL_VERTS) {
+            int lo = 255, hi = 0;
+            if (bv_now) verts_alpha(bvbuf + q->voff, q->nv, 24 + 12 * (size_t)q->st.ntex, &lo, &hi);
+            else for (int n = q->pd0; n < q->pd1; n++) { if (pd[n].amin < lo) lo = pd[n].amin; if (pd[n].amax > hi) hi = pd[n].amax; }
+            if (!hi && (al & AL_NONE_AT_0)) al |= AL_NONE;
+            if (lo == 255 && (al & AL_FULL_AT_255)) al |= AL_FULL;
+        }
+        if (al & AL_NONE) q->unseen = 1; else if (al & AL_FULL) q->st.blend = 0;
+    }
+}
+/* A copy of a picture that was cleared and then had little drawn into it (in a level two a frame: a few
+   small models each, for an effect; 1.5 ms a copy at 4x on a weak card) is made by clearing the copy and copying only where something was
+   drawn since; the clear that follows clears only there as well. efb_clean: the last large clear, and the
+   bounds of what came after it; given up after CLEAN_VERTS vertices (that is the scene). RT_GLCOPYALL=1:
+   always the whole picture. */
+#define CLEAN_VERTS 6000
+static struct { int on, zon; int sc[4]; float c[4], box[4], zbox[4]; double z; uint32_t verts; } efb_clean;    /* (zon, z, zbox: the same of the depth) */
+static int box_meets(const float *b, const int *sc) { return b[0] < sc[0] + sc[2] && b[2] > sc[0] && b[1] < sc[1] + sc[3] && b[3] > sc[1]; }
+static int sc_inside(const int *a, const int *b) { return a[0] >= b[0] && a[1] >= b[1] && a[0] + a[2] <= b[0] + b[2] && a[1] + a[3] <= b[1] + b[3]; }
+static int clear_large(const qop *o) { return (o->clear.m & GL_COLOR_BUFFER_BIT) && o->clear.cmask && o->clear.amask && o->sc[2] >= 256 && o->sc[3] >= 256; }
+static void clean_plan(void) {                     /* before the vertex work: whose bounds will be needed */
+    static int off = -1; if (off < 0) off = rt_env_on("RT_GLCOPYALL") || check_xform;
+    if (off || bv_now) { efb_clean.on = 0; for (int i = 0; i < nqb; i++) qb[i].want = 0; return; }
+    int on = efb_clean.on, sc[4]; uint32_t verts = efb_clean.verts; memcpy(sc, efb_clean.sc, sizeof sc);
+    for (int i = 0; i < nqb; i++) {
+        qbatch *q = &qb[i];
+        if (q->op) { const qop *o = &qops[q->op - 1]; if (o->kind == QOP_CLEAR && clear_large(o)) { on = 1; verts = 0; memcpy(sc, o->sc, sizeof sc); } continue; }
+        q->want = on && sc_meet(q->st.sc, sc) && !q->st.filter;
+        if (q->want && (verts += q->nv) > CLEAN_VERTS) on = q->want = 0;
+        if (q->want) for (int n = q->pd0; n < q->pd1; n++) pd[n].want |= W_BOX;
+    }
+}
+static void clean_boxes(void) {                    /* after it: the draws' bounds into their batches */
+    for (int i = 0; i < nqb; i++) if (!qb[i].op && qb[i].want) { box_none(qb[i].box); for (int n = qb[i].pd0; n < qb[i].pd1; n++) box_add(qb[i].box, pd[n].box); }
+}
+static void clean_draw(const qbatch *q) {
+    if (!efb_clean.on || !sc_meet(q->st.sc, efb_clean.sc)) return;
+    if (!q->want) { efb_clean.on = 0; return; }
+    efb_clean.verts += q->nv;
+    if (box_meets(q->box, q->st.sc)) { box_add(efb_clean.box, q->box); box_add(efb_clean.zbox, q->box); }
+}
+/* a clear: sc becomes the part of it that isn't so already (0: all of it is) */
+static int clean_clear(const qop *o, int *sc) {
+    int col = (o->clear.m & GL_COLOR_BUFFER_BIT) != 0, dep = (o->clear.m & GL_DEPTH_BUFFER_BIT) != 0, all = col && o->clear.cmask && o->clear.amask, need = 1;
+    memcpy(sc, o->sc, sizeof o->sc);
+    if (efb_clean.on && sc_inside(o->sc, efb_clean.sc)) {
+        float b[4]; box_none(b);
+        if (col) { if (all && !memcmp(o->clear.c, efb_clean.c, sizeof efb_clean.c)) box_add(b, efb_clean.box); else box_all(b); }
+        if (dep) { if (efb_clean.zon && o->clear.z == efb_clean.z) box_add(b, efb_clean.zbox); else box_all(b); }
+        for (int i = 0; i < 2; i++) {
+            float lo = (float)o->sc[i], hi = (float)(o->sc[i] + o->sc[i + 2]), a = b[i] > lo ? b[i] < hi ? floorf(b[i]) : hi : lo, e = b[i + 2] < hi ? b[i + 2] > lo ? ceilf(b[i + 2]) : lo : hi;
+            sc[i] = (int)a; sc[i + 2] = e > a ? (int)e - (int)a : 0; if (sc[i + 2] <= 0) need = 0;
+        }
+    }
+    float r[4] = {(float)o->sc[0], (float)o->sc[1], (float)(o->sc[0] + o->sc[2]), (float)(o->sc[1] + o->sc[3])};
+    if (clear_large(o)) {
+        if (dep) { efb_clean.zon = 1; efb_clean.z = o->clear.z; box_none(efb_clean.zbox); }
+        else if (!efb_clean.on || memcmp(efb_clean.sc, o->sc, sizeof o->sc)) efb_clean.zon = 0;
+        efb_clean.on = 1; efb_clean.verts = 0; memcpy(efb_clean.sc, o->sc, sizeof o->sc); memcpy(efb_clean.c, o->clear.c, sizeof efb_clean.c); box_none(efb_clean.box);
+    } else if (efb_clean.on && sc_meet(o->sc, efb_clean.sc)) { if (col) box_add(efb_clean.box, r); if (dep) box_add(efb_clean.zbox, r); }
+    return need;
+}
 static void gl_flush(void) {
     gl_batch_close();
     if (!nqb) { bvlen = 0; bilen = 0; bvcount = 0; npd = 0; pd_verts = 0; arena_reset(); return; }
@@ -1546,19 +1913,34 @@ static void gl_flush(void) {
     int direct = vring.map && !bv_now && !check_xform;
     for (int i = 0; i < nqb; i++) if (qb[i].st.filter) direct = 0;      /* (flt_draw reads the vertices) */
     bv_out = direct ? vring.map + voff : bvbuf;
+    clean_plan(); alpha_plan();
     run_pdraws();                                 /* the queued vertex work, on every core */
+    clean_boxes(); alpha_find();
     uint64_t t1 = rt_now_ns();
     if (g_perf_on) gpu_frame_begin();
     extern uint64_t g_perf_xform_ns; g_perf_xform_ns += t1 - t0;
     if (!direct) ring_put(&vring, bvbuf, bvlen);
     ring_put(&iring, bibuf, ilen);
     for (int i = 0; i < nqb; i++) {
+        if (qb[i].op) { qwait_op(&qops[qb[i].op - 1]); continue; }
+        if (qb[i].unseen) continue;
+        if (nqwait) qwait_draw(&qb[i].st);
+        clean_draw(&qb[i]);
         int fl = qb[i].st.filter, n = i + 1;
         if (fl && !flt_state) { flt_state = flt_init() ? 1 : -1; if (flt_state < 0) rt_log("gl", "mods' filters don't work with this driver"); }
-        if (!fl || flt_state < 0) { gl_submit(&qb[i], voff, ioff); continue; }
-        while (n < nqb && qb[n].st.filter == fl) n++;
+        if (!fl || flt_state < 0) {
+            int at = efb_where(qb[i].st.sc);
+            if (at & 1) { efb_bind(0); gl_submit(&qb[i], voff, ioff); }
+            if (at & 2) { efb_bind(1); gl_submit(&qb[i], voff, ioff); }
+            continue;
+        }
+        efb_join();
+        while (n < nqb && !qb[n].op && qb[n].st.filter == fl) n++;
+        if (nqwait) qwait_run();
+        efb_clean.on = 0;
         flt_draw(i, n, voff, ioff); i = n - 1;
     }
+    qwait_run(); nqop = 0; efb_bind(0);
     ring_drawn(&vring, bvlen); ring_drawn(&iring, ilen);
     g_perf_batches += (uint32_t)nqb; g_perf_syncs++;
     nqb = 0; bvlen = 0; bilen = 0; bvcount = 0; bv_now = 0; arena_reset();
@@ -1628,7 +2010,7 @@ static void gl_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
     if (bvlen + 256 + count * stride > (24u << 20) || bilen + ntri * 3 > (1536u << 10)) gl_flush();   /* (the GL ring buffers: 32 / 8 MB) */
     if (!bpending) {                                    /* a new batch: its vertices start at a whole number of them (gl_submit: the base vertex) */
         gl_bst = gl_cur; bpending = 1;
-        bvlen = (bvlen + stride - 1) / stride * stride; batch_voff = bvlen; batch_ioff = bilen; bvcount = 0;
+        bvlen = (bvlen + stride - 1) / stride * stride; batch_voff = bvlen; batch_ioff = bilen; batch_pd0 = npd; bvcount = 0;
     }
     if (bvlen + count * stride > bvcap) { bvcap = (bvlen + count * stride) * 2; bvbuf = realloc(bvbuf, bvcap); }
     if (bilen + ntri * 3 > bicap) { bicap = (bilen + ntri * 3) * 2; bibuf = realloc(bibuf, bicap * 4); }
@@ -1673,7 +2055,7 @@ static void gl_draw(int prim, int vat, uint32_t count, const uint8_t *data) {
         pdraw *d = &pd[npd++];
         d->P = P; d->F = F; d->ntex = (uint32_t)ntex; d->dst = bvlen; d->stride = stride; memcpy(d->vp, vp, sizeof vp);
         d->data = arena_copy(data, (size_t)count * (size_t)vsize);
-        d->count = count;
+        d->count = count; d->want = 0;
         memset(&d->V, 0, sizeof d->V);
         int idx = P->pt > 1 || P->nt > 1 || P->ct[0] > 1 || P->ct[1] > 1;
         for (int t = 0; t < 8; t++) idx |= P->tt[t] > 1;
@@ -1723,28 +2105,45 @@ static const uint32_t *gl_read_efb(int sx, int sy, int w, int h) {
     static uint32_t *tmp; static size_t tcap;
     int S = gl_scale; size_t sw = (size_t)w * S, sh = (size_t)h * S;
     if (sw * sh > tcap) { tcap = sw * sh; tmp = realloc(tmp, tcap * 4); }
+    if (efb_part(sy, h) == 3) efb_join();
+    int tw = efb_part(sy, h) == 2; if (tw) glBindFramebuffer(GL_FRAMEBUFFER, tw_fbo);
     glReadPixels(sx * S, (EFB_H - (sy + h)) * S, (GLsizei)sw, (GLsizei)sh, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, tmp);
+    if (tw) glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
     for (int y = 0; y < h; y++) {                 /* one sample per EFB pixel (rows are bottom-up in GL) */
         const uint32_t *row = &tmp[(sh - 1 - (size_t)y * S - S / 2) * sw];
         for (int x = 0; x < w; x++) efb_rb[(sy + y) * EFB_W + sx + x] = row[(size_t)x * S + S / 2];
     }
     return efb_rb;
 }
+static qop *qop_add(int kind, int sx, int sy, int w, int h) {
+    gl_batch_close(); more.on = 0;
+    if (nqb == capqb) { capqb = capqb ? capqb * 2 : 256; qb = realloc(qb, sizeof *qb * (size_t)capqb); }
+    if (nqop == capqop) { capqop = capqop ? capqop * 2 : 64; qops = realloc(qops, sizeof *qops * (size_t)capqop); }
+    qbatch *q = &qb[nqb++]; memset(q, 0, sizeof *q); q->op = ++nqop;
+    qop *o = &qops[nqop - 1]; memset(o, 0, sizeof *o); o->kind = kind;
+    o->sc[0] = sx; o->sc[1] = EFB_H - (sy + h); o->sc[2] = w; o->sc[3] = h;      /* (as a draw's scissor: from the bottom) */
+    return o;
+}
 static void gl_clear(int sx, int sy, int w, int h) {
-    gl_flush();
     uint32_t ar = bp(0x4F), gb = bp(0x50), z = bp(0x51) & 0xFFFFFF;
     uint32_t cm = bp(0x41), zm = bp(0x40);
-    GLbitfield m = 0;
     int cmask = (cm >> 3) & 1, amask = (cm >> 4) & 1;
-    if (cmask || amask) {
-        glColorMask(cmask, cmask, cmask, amask);
-        glClearColor((ar & 255) / 255.0f, ((gb >> 8) & 255) / 255.0f, (gb & 255) / 255.0f, ((ar >> 8) & 255) / 255.0f);
-        m |= GL_COLOR_BUFFER_BIT;
-    }
-    if (zm & 16) { glDepthMask(1); glClearDepth(z / 16777215.0); m |= GL_DEPTH_BUFFER_BIT; }
+    GLbitfield m = (cmask || amask ? GL_COLOR_BUFFER_BIT : 0) | (zm & 16 ? GL_DEPTH_BUFFER_BIT : 0);
     if (!m) return;
-    glScissor(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, w * gl_scale, h * gl_scale);
-    glClear(m);
+    qop *o = qop_add(QOP_CLEAR, sx, sy, w, h);
+    o->clear.m = m; o->clear.cmask = cmask; o->clear.amask = amask; o->clear.z = z / 16777215.0;
+    o->clear.c[0] = (ar & 255) / 255.0f; o->clear.c[1] = ((gb >> 8) & 255) / 255.0f; o->clear.c[2] = (gb & 255) / 255.0f; o->clear.c[3] = ((ar >> 8) & 255) / 255.0f;
+    if (qop_now()) gl_flush();
+}
+static void clear_submit(const qop *o) {
+    int sc[4]; int need = clean_clear(o, sc);
+    if (!need) return;
+    if (o->clear.m & GL_COLOR_BUFFER_BIT) { glColorMask(o->clear.cmask, o->clear.cmask, o->clear.cmask, o->clear.amask); glClearColor(o->clear.c[0], o->clear.c[1], o->clear.c[2], o->clear.c[3]); }
+    if (o->clear.m & GL_DEPTH_BUFFER_BIT) { glDepthMask(1); glClearDepth(o->clear.z); }
+    int at = efb_where(sc), all = efb_split && !sc[0] && sc[2] == EFB_W && sc[1] <= TW_ROWS && sc[1] + sc[3] == EFB_H;      /* (all: the whole picture) */
+    glScissor(sc[0] * gl_scale, sc[1] * gl_scale, sc[2] * gl_scale, sc[3] * gl_scale);
+    if (at & 1) { efb_bind(0); if (all) glDisable(GL_SCISSOR_TEST); glClear(o->clear.m); if (all) glEnable(GL_SCISSOR_TEST); }
+    if (at & 2) { efb_bind(1); glClear(o->clear.m); }
     gls.valid = 0;                            /* masks/scissor changed */
 }
 
@@ -1758,7 +2157,7 @@ static void gl_clear(int sx, int sy, int w, int h) {
 typedef struct { uint32_t addr, size, w, h; int nat; GLuint tex, fbo; uint32_t tag; } gpucopy;
 #define NGC 128
 static gpucopy gcs[NGC]; static int ngc;
-static GLuint gc_fbo, gc_prog; static GLint gc_u_rect, gc_u_fmt, gc_u_h; static uint32_t gc_seq;
+static GLuint gc_fbo, gc_prog[3]; static GLint gc_u_rect[3], gc_u_fmt, gc_u_h[3];   /* programs: any format, RGBA8, the alpha alone */ static uint32_t gc_seq;
 static int gc_mode = -1;                  /* 1 = GPU copies on (RT_GLCPUCOPY=1 turns them off) */
 static void write_tex_texel(uint8_t *dst, int fmt, int x, int y, int w, uint32_t c, int intensity);
 
@@ -1792,14 +2191,21 @@ static int gl_gpucopy_on(void) {
                 "  else if (uFmt == 11) res = ivec4(r, r, r, g);\n"
                 "  else if (uFmt == 12) res = ivec4(g, g, g, b);\n"
                 "  o = vec4(res) / 255.0;\n}\n";
-            GLuint v = gl_compile(GL_VERTEX_SHADER, vs), f = gl_compile(GL_FRAGMENT_SHADER, fs);
-            gc_prog = glCreateProgram(); glAttachShader(gc_prog, v); glAttachShader(gc_prog, f); glLinkProgram(gc_prog);
-            GLint ok = 0; glGetProgramiv(gc_prog, GL_LINK_STATUS, &ok);
-            if (!ok) { rt_log("gl", "copy shader failed; EFB copies go through the CPU"); gc_mode = 0; return 0; }
-            glUseProgram(gc_prog); gl_bound_prog = gc_prog;
-            glUniform1i(glGetUniformLocation(gc_prog, "uE"), 14);
-            gc_u_rect = glGetUniformLocation(gc_prog, "uRect"); gc_u_fmt = glGetUniformLocation(gc_prog, "uFmt");
-            gc_u_h = glGetUniformLocation(gc_prog, "uH"); glUniform1i(gc_u_h, SH);
+            /* (the two that copy whole pictures, as they are: without the arithmetic) */
+            static const char *plain[2] = {
+                "#version 330 core\nuniform sampler2D uE; uniform ivec4 uRect; uniform int uH; out vec4 o;\nvoid main() { ivec2 d = ivec2(gl_FragCoord.xy) + uRect.xy; o = texelFetch(uE, ivec2(d.x, uH - 1 - d.y), 0); }\n",
+                "#version 330 core\nuniform sampler2D uE; uniform ivec4 uRect; uniform int uH; out vec4 o;\nvoid main() { ivec2 d = ivec2(gl_FragCoord.xy) + uRect.xy; o = texelFetch(uE, ivec2(d.x, uH - 1 - d.y), 0).aaaa; }\n"};
+            GLuint v = gl_compile(GL_VERTEX_SHADER, vs);
+            for (int i = 0; i < 3; i++) {
+                GLuint f = gl_compile(GL_FRAGMENT_SHADER, i ? plain[i - 1] : fs), p = gc_prog[i] = glCreateProgram();
+                glAttachShader(p, v); glAttachShader(p, f); glLinkProgram(p);
+                GLint ok = 0; glGetProgramiv(p, GL_LINK_STATUS, &ok);
+                if (!ok) { rt_log("gl", "copy shader failed; EFB copies go through the CPU"); gc_mode = 0; return 0; }
+                glUseProgram(p); gl_bound_prog = p;
+                glUniform1i(glGetUniformLocation(p, "uE"), 14);
+                gc_u_rect[i] = glGetUniformLocation(p, "uRect"); gc_u_h[i] = glGetUniformLocation(p, "uH"); glUniform1i(gc_u_h[i], SH);
+            }
+            gc_u_fmt = glGetUniformLocation(gc_prog[0], "uFmt");
             glGenFramebuffers(1, &gc_fbo);
         }
     }
@@ -1814,8 +2220,33 @@ static int gc_tag_ok(const gpucopy *e) {
     return m[0] == 'G' && m[1] == 'L' && m[2] == 'C' && m[3] == 'P' && (((uint32_t)m[4] << 24) | (m[5] << 16) | (m[6] << 8) | m[7]) == e->tag;
 }
 
+static void copy_submit(const qop *o) {
+    if (efb_where(o->sc) == 3) efb_join();
+    GLuint from = efb_where(o->sc) == 2 ? tw_color : gl_color;
+    glBindFramebuffer(GL_FRAMEBUFFER, o->copy.fbo);
+    glViewport(0, 0, o->copy.w, o->copy.h); glScissor(0, 0, o->copy.w, o->copy.h);
+    glDisable(GL_BLEND); glDisable(GL_DEPTH_TEST); glDisable(GL_CULL_FACE); glColorMask(1, 1, 1, 1);
+    int p = o->copy.prog;
+    if (gl_bound_prog != gc_prog[p]) { glUseProgram(gc_prog[p]); gl_bound_prog = gc_prog[p]; }
+    glUniform4iv(gc_u_rect[p], 1, o->copy.rect); if (!p) glUniform1i(gc_u_fmt, o->copy.fmt);
+    if (bound_tex[14] != from) { gl_unit(14); glBindTexture(GL_TEXTURE_2D, from); bound_tex[14] = from; }
+    int draw = 1;
+    if (p && efb_clean.on && sc_inside(o->sc, efb_clean.sc)) {      /* only where something was drawn (rows: the copy's from the top) */
+        const float *c = efb_clean.c, *b = efb_clean.box; int S = gl_scale, W = o->copy.w, H = o->copy.h;
+        if (p == 2) glClearColor(c[3], c[3], c[3], c[3]); else glClearColor(c[0], c[1], c[2], c[3]);
+        glClear(GL_COLOR_BUFFER_BIT);
+        float bx0 = (b[0] - (float)o->sc[0]) * (float)S, bx1 = (b[2] - (float)o->sc[0]) * (float)S, by0 = ((float)(o->sc[1] + o->sc[3]) - b[3]) * (float)S, by1 = ((float)(o->sc[1] + o->sc[3]) - b[1]) * (float)S;
+        int x0 = bx0 > 0 ? bx0 < (float)W ? (int)bx0 : W : 0, y0 = by0 > 0 ? by0 < (float)H ? (int)by0 : H : 0;
+        int x1 = bx1 > 0 ? bx1 < (float)W ? (int)bx1 + 1 : W : 0, y1 = by1 > 0 ? by1 < (float)H ? (int)by1 + 1 : H : 0;
+        draw = x1 > x0 && y1 > y0;
+        if (draw) glScissor(x0, y0, x1 - x0, y1 - y0);
+    }
+    if (draw) glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); efb_at = 0;
+    glViewport(0, 0, SW, SH);
+    gls.valid = 0;
+}
 static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int fmt, int intensity, int half) {
-    gl_flush();
     int dw = half ? w / 2 : w, dh = half ? h / 2 : h, nat = natural_fmt(fmt);
     if (dw <= 0 || dh <= 0) return;
     static const int bw[7] = {8, 8, 8, 4, 4, 4, 4}, bh[7] = {8, 4, 4, 4, 4, 4, 4};
@@ -1826,6 +2257,7 @@ static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int 
         if (o->addr == dest && o->w == (uint32_t)dw && o->h == (uint32_t)dh) { e = o; continue; }
         if (o->addr < dest + size && dest < o->addr + o->size) { gc_remove(i); i--; }   /* overwritten */
     }
+    int fresh = !e;
     if (!e) {
         if (ngc == NGC) gc_remove(0);
         e = &gcs[ngc++]; memset(e, 0, sizeof *e);
@@ -1837,16 +2269,12 @@ static void gl_copy_to_texture(int sx, int sy, int w, int h, uint32_t dest, int 
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, e->tex, 0);
     }
     e->addr = dest; e->size = size; e->w = (uint32_t)dw; e->h = (uint32_t)dh; e->nat = nat;
-    glBindFramebuffer(GL_FRAMEBUFFER, e->fbo);
-    glViewport(0, 0, dw * gl_scale, dh * gl_scale); glScissor(0, 0, dw * gl_scale, dh * gl_scale);
-    glDisable(GL_BLEND); glDisable(GL_DEPTH_TEST); glDisable(GL_CULL_FACE); glColorMask(1, 1, 1, 1);
-    if (gl_bound_prog != gc_prog) { glUseProgram(gc_prog); gl_bound_prog = gc_prog; }
-    GLint rect[4] = {sx * gl_scale, sy * gl_scale, half, intensity}; glUniform4iv(gc_u_rect, 1, rect); glUniform1i(gc_u_fmt, fmt);
-    if (bound_tex[14] != gl_color) { gl_unit(14); glBindTexture(GL_TEXTURE_2D, gl_color); bound_tex[14] = gl_color; }
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
-    glViewport(0, 0, SW, SH);
-    gls.valid = 0;
+    if (fresh) glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
+    qop *o = qop_add(QOP_COPY, sx, sy, w, h);
+    o->copy.rect[0] = sx * gl_scale; o->copy.rect[1] = sy * gl_scale; o->copy.rect[2] = half; o->copy.rect[3] = intensity;
+    o->copy.prog = !half && fmt == 6 ? 1 : !half && fmt == 7 ? 2 : 0; o->copy.fmt = fmt;
+    o->copy.w = dw * gl_scale; o->copy.h = dh * gl_scale; o->copy.fbo = e->fbo; o->copy.tex = e->tex;
+    if (qop_now()) gl_flush();
     /* tag the destination so reuse of that memory is noticed */
     uint8_t *m = g_base + (dest & 0x3FFFFFFF); e->tag = ++gc_seq;
     m[0] = 'G'; m[1] = 'L'; m[2] = 'C'; m[3] = 'P'; m[4] = e->tag >> 24; m[5] = e->tag >> 16; m[6] = e->tag >> 8; m[7] = e->tag;
@@ -1962,7 +2390,7 @@ static int copies_warm_up(void) {
     if (step >= 3) return 0;
     if (step == 0) {
         step = 3; if (!warm_draw_on() || !gl_gpucopy_on()) return 0;
-        gl_unit(15); warm_draws(gc_prog, 0); bound_tex[15] = 0; gl_bound_prog = gc_prog; step = 1;
+        gl_unit(15); for (int i = 2; i >= 0; i--) { warm_draws(gc_prog[i], 0); gl_bound_prog = gc_prog[i]; } bound_tex[15] = 0; step = 1;
         glEnable(GL_SCISSOR_TEST); glBindVertexArray(gl_vao); glBindBuffer(GL_ARRAY_BUFFER, gl_vbo); glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH); gls.valid = 0;
         return 1;
     }
@@ -2006,7 +2434,9 @@ static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int
         static GLuint fbo; if (!fbo) glGenFramebuffers(1, &fbo);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
         glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dtex, 0);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, gl_fbo);
+        tex_al[i].copied = t->ver; gl_cur_ok = 0;
+        if (efb_part(sy, h) == 3) { efb_join(); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo); }
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, efb_part(sy, h) == 2 ? tw_fbo : gl_fbo);
         glDisable(GL_SCISSOR_TEST);
         glBlitFramebuffer(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, (sx + w) * gl_scale, (EFB_H - sy) * gl_scale,
                           x * H, (y + h) * H, (x + w) * H, y * H, GL_COLOR_BUFFER_BIT, H == gl_scale ? GL_NEAREST : GL_LINEAR);   /* (rows flipped: texture row 0 = top) */
@@ -2172,7 +2602,7 @@ static void ui_end(void) {
 
 /* menus drawn into the EFB itself (when the frame is read back instead of shown by GL) */
 static void gl_overlay_efb(int sx, int sy, int w, int h) {
-    gl_flush();
+    gl_flush(); efb_clean.on = 0; if (efb_part(sy, h) != 1) efb_join();
     glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
     ui_begin(sx * gl_scale, (EFB_H - (sy + h)) * gl_scale, w * gl_scale, h * gl_scale, SW, SH); menu_draw(); ui_end();
     glEnable(GL_SCISSOR_TEST);
@@ -2183,17 +2613,19 @@ static void gl_set_scale(int s) {
     if (s < 1) s = 1; if (s > 8) s = 8;
     s = filter_scale(s);
     if (s == gl_scale) return;
-    gl_flush();
+    gl_flush(); efb_clean.on = 0;
     gl_scale = s;
     gl_unit(15); glBindTexture(GL_TEXTURE_2D, gl_color); bound_tex[15] = gl_color;
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, SW, SH, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
     glBindRenderbuffer(GL_RENDERBUFFER, gl_depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, SW, SH);
-    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH);
+    if (efb_split) { tw_storage(); glBindTexture(GL_TEXTURE_2D, gl_color); }
     /* (new memory: as at the start, nothing in it) */
     glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1); glDepthMask(1); glClearColor(0, 0, 0, 0); glClearDepth(1.0);
+    if (efb_split) { glBindFramebuffer(GL_FRAMEBUFFER, tw_fbo); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); }
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); glEnable(GL_SCISSOR_TEST);
     while (ngc) gc_remove(0);                          /* EFB copy textures are sized by the scale */
-    if (gc_prog) { glUseProgram(gc_prog); gl_bound_prog = gc_prog; glUniform1i(gc_u_h, SH); }
+    if (gc_prog[0]) for (int i = 0; i < 3; i++) { glUseProgram(gc_prog[i]); gl_bound_prog = gc_prog[i]; glUniform1i(gc_u_h[i], SH); }
     gls.valid = 0; gl_cur_ok = 0;
     rt_log("gl", "internal resolution %dx%d (%dx)", SW, SH, gl_scale);
 }
@@ -2237,6 +2669,7 @@ static void gpu_frame_end(void) { if (gpu.running) { gpu.end(GL_TIME_ELAPSED_); 
 #define LDS_PAUSE(x) __atomic_load_n(&(x), __ATOMIC_SEQ_CST)
 static GLuint pause_fbo, pause_tex; static int pause_w, pause_h;
 static void gl_pause_grab(int sx, int sy, int w, int h, int to_window) {   /* (to_window: gl_present's bindings, scissor off; else the EFB's, scissor on) */
+    if (!to_window) { gl_flush(); if (efb_part(sy, h) != 1) efb_join(); }
     int pw = w * gl_scale, ph = h * gl_scale;
     if (!to_window) { gl_flush(); glDisable(GL_SCISSOR_TEST); }
     if (!pause_fbo) { glGenFramebuffers(1, &pause_fbo); glGenTextures(1, &pause_tex); }
@@ -2317,7 +2750,7 @@ static void gl_dump_frame(int sx, int sy, int w, int h) {
 static int gl_present(int sx, int sy, int w, int h) {
     int px, py, pw, ph, cw, ch;
     if (!plat_gl_present_begin(&px, &py, &pw, &ph, &cw, &ch)) return 0;
-    gl_flush();
+    gl_flush(); if (efb_part(sy, h) != 1) efb_join();
     if (cw > 0 && ch > 0) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, gl_fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
         glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1);
@@ -2335,3 +2768,4 @@ static int gl_present(int sx, int sy, int w, int h) {
     if (g_gxt_on) swap_waits = 1; else plat_gl_present_end();   /* (gx_render_swap) */
     return 1;
 }
+#include "rt_tevtest.inc"

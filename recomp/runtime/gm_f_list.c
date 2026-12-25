@@ -159,19 +159,21 @@ static uint32_t line_proc(GM_CTX) {
     R(0) = lr;
     return R(3);
 }
-/* searchNodeByID(id) */
+/* searchNodeByID(id): the game looks up its actors by number this way, thousands of times a frame in a full level, so the
+   registers are written once, as the last time round leaves them, and the back-edges are counted together */
 static uint32_t search_id(GM_CTX) {
-    R(3) = gm_ptr(R(3));
-    for (int first = 1;; first = 0) {
-        if (!first) {
-            R(5) = gm_ptr(R(3) + LNK_OWNER); R(0) = gm_u32(R(5) + B_ID);
-            cr_cmp_s(ctx, 0, (int32_t)R(0), (int32_t)R(4));
-            if (R(0) == R(4)) return R(3);
-            R(3) = gm_ptr(R(3) + LN_NEXT);
-        }
-        if (z0(ctx, R(3))) return 0;
-        GM_LOOP();
+    uint32_t cur = gm_ptr(R(3)), id = R(4), owner = 0, got = 0, n = 0;
+    while (cur) {
+        n++;
+        owner = gm_ptr(cur + LNK_OWNER); got = gm_u32(owner + B_ID);
+        if (got == id) break;
+        cur = gm_ptr(cur + LN_NEXT);
     }
+    if (n) { R(5) = owner; R(0) = got; }
+    R(3) = cur;
+    if (cur) cr_cmp_s(ctx, 0, (int32_t)got, (int32_t)id); else z0(ctx, 0);
+    GM_LOOPS(n);
+    return cur;
 }
 /* countNodeByProfName(profile) */
 static uint32_t count_prof(GM_CTX) {
