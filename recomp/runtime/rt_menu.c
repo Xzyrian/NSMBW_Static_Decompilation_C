@@ -461,7 +461,7 @@ static uint32_t filter_buttons(uint32_t b) {
     {   int boot_kb_active(void); void boot_kb_press(void);              /* the boot's keyboard screen (rt_bootscreen.c): 2 goes on */
         if (boot_kb_active()) { if (pressed & (B_2 | B_A)) boot_kb_press(); return 0; } }
     if (update_screen_active()) { update_input(pressed); return 0; }   /* the update screen (boot): Yes / No, skip */
-    if (!g_det && (b & OPEN_COMBO) == OPEN_COMBO && (pressed & OPEN_COMBO)) { ov_combo = 1; return 0; }   /* - and +: the Options menu (or out of it; never in a deterministic run) */
+    if ((!g_det || session_on()) && (b & OPEN_COMBO) == OPEN_COMBO && (pressed & OPEN_COMBO)) { ov_combo = 1; return 0; }   /* - and +: the Options menu (or out of it; never in a deterministic run that isn't a session's) */
     if (ov == OV_CLOSED) return mods_take_input() ? 0 : b;           /* (a mod's own interface has the buttons: mod_api.h take_input) */
     if (options_input(pressed)) { if (ov == OV_CONTROLS) controls_reset(); set_screen(OV_CLOSED); rt_log("menu", "options: closed"); }
     return 0;
@@ -494,7 +494,21 @@ static void options_open(void) {
     options_enter(); set_screen(OV_OPTIONS);
     rt_log("menu", "options: open (frame %llu) - the game is paused", (unsigned long long)g_frames_presented);
 }
+static void options_close(void) { options_cancel(); if (ov == OV_CONTROLS) controls_reset(); if (ov == OV_MOD) mod_screen_close(); set_screen(OV_CLOSED); rt_log("menu", "options: closed (F1 / - and +)"); }
+/* a mod's session (rt_session.c: online play): the others wouldn't wait, so the game goes on behind the menu. It is only this PC's:
+   the game's buttons come from the session, and this PC's players press nothing meanwhile (rt_remotes.c) */
+static void menu_session_field(void) {
+    if (g_resim) return;
+    remotes_session_menu();                         /* (this moment's buttons through the menu's filter) */
+    int ask = __atomic_exchange_n(&ov_key, 0, __ATOMIC_SEQ_CST) | ov_combo | combo_anywhere(); ov_combo = 0;
+    if (!ask) return;
+    if (ov == OV_CLOSED) { options_enter(); set_screen(OV_OPTIONS); rt_log("menu", "options: open, the game goes on"); }
+    else if (fade_t() >= 0.6f) options_close();
+}
 void menu_pause_field(void) {
+    static int in_session RT_LOCAL;
+    if (session_on()) { in_session = 1; menu_session_field(); return; }
+    if (in_session) { in_session = 0; if (ov != OV_CLOSED) options_close(); }
     {   static long at = -2; if (at == -2) { const char *e = getenv("RT_OPTIONS_AT"); at = e ? atol(e) : -1; }   /* testing: open it at that frame */
         if (at >= 0 && (long)g_frames_presented >= at) { at = -1; menu_options_key(); } }
     int key = __atomic_exchange_n(&ov_key, 0, __ATOMIC_SEQ_CST), combo = ov_combo | combo_anywhere(); ov_combo = 0;
@@ -520,7 +534,7 @@ void menu_pause_field(void) {
         ios_update();                                   /* (player 1's: the menu's filter; the Wii Remotes kept connected) */
         int again = __atomic_exchange_n(&ov_key, 0, __ATOMIC_SEQ_CST) | ov_combo | combo_anywhere(); ov_combo = 0;
         if (again && fade_t() >= 0.6f) {                /* F1 or - and + again: as Cancel */
-            options_cancel(); if (ov == OV_CONTROLS) controls_reset(); if (ov == OV_MOD) mod_screen_close(); set_screen(OV_CLOSED); rt_log("menu", "options: closed (F1 / - and +)"); }
+            options_close(); }
         if (now >= next_draw) { gx_pause_repaint(); next_draw = now + PAUSE_REPAINT_NS; }
         plat_idle_wait(PAUSE_INPUT_NS);
     }
