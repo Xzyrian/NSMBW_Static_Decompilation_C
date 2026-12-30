@@ -107,6 +107,7 @@ void modhook_host(mod_host *h, const char *(*ids)(const mod_self *)) {
     h->result = result; h->set_result = set_result; h->result_f = result_f; h->set_result_f = set_result_f; h->call = call; h->call_f = call_f;
 }
 void modhook_mark(void) { for (int i = 0; i < nhooks; i++) hooks[i]->kept = hooks[i]->n; }
+int modhook_count(void) { int n = 0; for (int i = 0; i < nhooks; i++) n += hooks[i]->n; return n; }
 void modhook_undo(void) { for (int i = 0; i < nhooks; i++) hooks[i]->n = hooks[i]->kept; }   /* (kept 0: a function first hooked since) */
 
 /* ---- writing them ---- */

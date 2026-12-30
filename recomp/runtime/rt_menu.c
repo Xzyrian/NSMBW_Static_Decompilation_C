@@ -10,7 +10,7 @@
  * Under Controls: a row for each screen a mod adds (mod_api.h add_screen: the Mods menu is one).
  * Not in deterministic runs (recordings, the A/B tests): the game never stops there.
  * Also here: the boot's update screen (rt_update.c) and the keyboard boot screen's input
- * (rt_bootscreen.c), and Discord's status (discord_frame).
+ * (rt_bootscreen.c).
  * Input: player 1's remote held sideways or the keyboard (d-pad moves, 2/A chooses, 1/B goes
  * back), as the game's own menus. While a screen of ours is up the game sees no buttons. Drawn
  * as an overlay (menu_draw) on a 640x480 virtual screen, in the game's own font. */
@@ -987,7 +987,6 @@ static void hbm_paused_draw(void) {
 
 void menu_draw(void) {
     font_ensure();                                   /* (here: the thread with the GL context) */
-    void discord_frame(void); discord_frame();       /* rt_discord.c: Discord rich presence */
     if (!boot_or_update()) mods_draw();              /* (the mods' overlays: under every screen of ours) */
     hbm_paused_draw();
     update_screen();
