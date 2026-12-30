@@ -2318,18 +2318,31 @@ static GLuint tile_hires(int i) {
    on an integrated GPU. One of that size is made ahead, while the render thread has nothing to
    do (gx_render_warm_up), and cleared so the driver gives it its memory then; a texture of that
    size then takes it. A slot's texture keeps its storage when it is remade at the same size (the
-   next course's tileset). */
+   next course's tileset).
+   With texture_filter 2 and up it gets its mipmaps ahead too: their storage made a course's first
+   picture take 150 to 180 ms (4096x4096, on a fast GPU; 33 to 50 without mipmaps). And once it is
+   taken, the next one waits for a picture with next to nothing in it (a course being loaded):
+   making it right away fell into the same first pictures. */
 #define TILE_HD_SPARE_SIDE 1024
+#define TILE_SPARE_QUIET 60                                  /* draws in a picture where a hitch doesn't show */
 static GLuint tile_spare; static uint32_t tile_spare_side;   /* (side: at the internal resolution; 0 = not made) */
+static int tile_spare_mips; static uint64_t tile_spare_taken;   /* (it has its mipmaps; the frame the last one was taken in, 0 = none yet) */
 static int tile_hd_scale(uint32_t w, uint32_t h) {          /* the scale slot textures of w x h are kept at, 1 = none */
     int H = gl_scale; while (H > 1 && (w * H > TILE_HD_MAX_SIZE || h * H > TILE_HD_MAX_SIZE)) H--;
     return H;
 }
 static int tile_spare_make(void) {                         /* 1 = made it now */
-    if (tile_spare || !gl_tile_hd || gl_scale <= 1) return 0;
+    if (!gl_tile_hd || gl_scale <= 1) return 0;
+    if (tile_spare) {
+        if (gl_filter < 2 || tile_spare_mips) return 0;
+        gl_unit(15); glBindTexture(GL_TEXTURE_2D, tile_spare); bound_tex[15] = tile_spare;   /* (the filter was changed) */
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 1000); glGenerateMipmap(GL_TEXTURE_2D); tile_spare_mips = 1;
+        return 1;
+    }
+    if (tile_spare_taken && (RFRAMES < tile_spare_taken + 3 || last_frame_draws > TILE_SPARE_QUIET)) return 0;
     int H = tile_hd_scale(TILE_HD_SPARE_SIDE, TILE_HD_SPARE_SIDE);
     if (H <= 1) return 0;
-    uint32_t side = TILE_HD_SPARE_SIDE * (uint32_t)H;
+    uint32_t side = TILE_HD_SPARE_SIDE * (uint32_t)H; uint64_t t0 = rt_now_ns();
     while (glGetError()) {}
     glGenTextures(1, &tile_spare);
     gl_unit(15); glBindTexture(GL_TEXTURE_2D, tile_spare); bound_tex[15] = tile_spare;
@@ -2344,7 +2357,9 @@ static int tile_spare_make(void) {                         /* 1 = made it now */
     glEnable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
     gls.valid = 0;
-    tile_spare_side = side;
+    tile_spare_side = side; tile_spare_mips = gl_filter >= 2;
+    if (tile_spare_mips) { glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 1000); glGenerateMipmap(GL_TEXTURE_2D); }
+    { static int logged; if (logged++ < 8) rt_log("gl", "a %ux%u texture made ahead%s in %.1f ms (frame %llu)", side, side, tile_spare_mips ? " with its mipmaps" : "", (rt_now_ns() - t0) / 1e6, (unsigned long long)RFRAMES); }
     return 1;
 }
 /* make (or remake) slot i's internal-resolution texture from its 1x GL texture g; 0 = can't */
@@ -2355,14 +2370,14 @@ static int tile_hires_make(int i, GLuint g) {
     gl_flush();
     while (glGetError()) {}
     uint32_t aw = t->w * (uint32_t)H, ah = t->h * (uint32_t)H;
-    if (!h->tex && tile_spare && tile_spare_side == aw && tile_spare_side == ah) { h->tex = tile_spare; h->aw = aw; h->ah = ah; tile_spare = 0; }
+    if (!h->tex && tile_spare && tile_spare_side == aw && tile_spare_side == ah) { h->tex = tile_spare; h->aw = aw; h->ah = ah; h->mips = tile_spare_mips; tile_spare = 0; tile_spare_taken = RFRAMES + 1; }
     if (!h->tex) glGenTextures(1, &h->tex);
     gl_unit(15); glBindTexture(GL_TEXTURE_2D, h->tex); bound_tex[15] = h->tex;
     if (h->aw != aw || h->ah != ah) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)aw, (GLsizei)ah, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
-        h->aw = aw; h->ah = ah;
+        h->aw = aw; h->ah = ah; h->mips = 0;
     }
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, h->mips ? 1000 : 0);   /* (mipmaps it has keep their storage; tile_hires brings them up to date) */
     if (glGetError()) { h->ver = 0; h->aw = h->ah = 0; static int logged; if (logged++ < 4) rt_log("gl", "no room for %08X at %dx: its EFB copies stay at 1x", t->addr, H); return 0; }
     static GLuint rfbo, dfbo; if (!rfbo) { glGenFramebuffers(1, &rfbo); glGenFramebuffers(1, &dfbo); }
     glBindFramebuffer(GL_READ_FRAMEBUFFER, rfbo); glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g, 0);
@@ -2372,7 +2387,7 @@ static int tile_hires_make(int i, GLuint g) {
     glEnable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo);
     gls.valid = 0;
-    h->ver = t->ver; h->pver = t->pver; h->for_scale = gl_scale; h->scale = H; h->nearest = gl_filter == 0; h->mips = 0; h->mipdirty = 1;
+    h->ver = t->ver; h->pver = t->pver; h->for_scale = gl_scale; h->scale = H; h->nearest = gl_filter == 0; h->mipdirty = 1;
     { static int logged; if (logged++ < 8) rt_log("gl", "texture %08X %ux%u receives EFB copies: kept at %dx (%ux%u)", t->addr, t->w, t->h, H, t->w * H, t->h * H); }
     return 1;
 }
