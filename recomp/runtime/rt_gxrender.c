@@ -36,6 +36,10 @@ static inline uint8_t clamp8(int v) { return v < 0 ? 0 : v > 255 ? 255 : (uint8_
 /* ================================================================== textures */
 typedef struct { uint32_t addr, fmt, w, h, tlut, tlutfmt; uint32_t *px; uint64_t stamp, ver, hash, epoch, dgen; struct hdtex *hd;
                  uint64_t *bandh; uint32_t nbands, upd_y0, upd_y1; uint64_t pver; } texent;   /* bands: see band_check */
+/* two worlds (rt_state.c): the same address holds something else in the other one. Textures and copies are known by their address, so the second
+   world's have a bit more in it, which no address has (all reads mask it). Not the mods' own memory (game_memory): that is the same in both */
+#define WORLD_BIT 0x40000000u
+static inline uint32_t world_addr(uint32_t a) { return world_now() && a < 0x14000000u ? a | WORLD_BIT : a; }
 static uint64_t tex_ver;
 int g_copystats; uint32_t g_copydst[64];
 #define TEXCACHE 512
@@ -317,9 +321,9 @@ static texent *get_texture(int map) {
     int g = map >> 2, i = map & 3;
     uint32_t img0 = bp((g ? 0xA8 : 0x88) + i), img3 = bp((g ? 0xB4 : 0x94) + i), tl = bp((g ? 0xB8 : 0x98) + i);
     uint32_t w = (img0 & 0x3FF) + 1, h = ((img0 >> 10) & 0x3FF) + 1, fmt = (img0 >> 20) & 15;
-    uint32_t addr = (img3 & 0xFFFFFF) << 5;
+    uint32_t addr = world_addr((img3 & 0xFFFFFF) << 5);
     uint32_t tlut = (tl & 0x3FF) << 9, tlutfmt = (tl >> 10) & 3;
-    uint32_t key = (addr >> 5) ^ (w * 31) ^ (h * 977) ^ (fmt * 7919);
+    uint32_t key = (addr >> 5) ^ (addr >> 23) ^ (w * 31) ^ (h * 977) ^ (fmt * 7919);
     texent *best = NULL;
     for (int k = 0; k < 8; k++) {
         texent *t = &texcache[(key + k) % TEXCACHE];
@@ -1372,6 +1376,11 @@ void gx_render_efb_copy(uint32_t val) {
         return;
     }
     if (swap_waits) gx_render_swap();
+    if (world_hidden() && (val & (1u << 14))) {             /* (two worlds: the other one shows the picture, with this one's in it) */
+        uint32_t tl = bp(0x49), wh = bp(0x4A); gx_render_flush(); g_frames_presented++; frame_draws = 0;
+        if ((val & (1u << 11)) && gl_on) gl_clear(tl & 0x3FF, (tl >> 10) & 0x3FF, (wh & 0x3FF) + 1, ((wh >> 10) & 0x3FF) + 1);
+        tex_stamp++; return;
+    }
     uint64_t t = rt_now_ns(), p0 = g_perf_present_ns, s0 = g_perf_sync_ns;
     gx_render_efb_copy_impl(val);
     uint64_t took = rt_now_ns() - t - (g_perf_sync_ns - s0);
@@ -1404,7 +1413,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
     uint32_t tl = bp(0x49), wh = bp(0x4A);
     int sx = tl & 0x3FF, sy = (tl >> 10) & 0x3FF, w = (wh & 0x3FF) + 1, h = ((wh >> 10) & 0x3FF) + 1;
     if (sx + w > EFB_W) w = EFB_W - sx; if (sy + h > EFB_H) h = EFB_H - sy;
-    uint32_t dest = (bp(0x4B) & 0xFFFFFF) << 5;
+    uint32_t dest = world_addr((bp(0x4B) & 0xFFFFFF) << 5);
     int gpu_copy = gl_on && !gl_cmp && !(val & (1u << 14)) && gl_gpucopy_on();   /* EFB->texture stays on the GPU */
     int gl_shown = 0;
     if (gl_on && !gl_cmp && (val & (1u << 14))) {               /* present straight from the GPU if the platform can */

@@ -2433,7 +2433,7 @@ static int gl_copy_into_texture(int sx, int sy, int w, int h, uint32_t dest, int
     uint32_t d = dest & 0x3FFFFFFF;
     for (int i = 0; i < TEXCACHE; i++) {
         texent *t = &texcache[i];
-        if (!t->px || t->hd || t->fmt != (uint32_t)fmt) continue;
+        if (!t->px || t->hd || t->fmt != (uint32_t)fmt || ((t->addr ^ dest) & WORLD_BIT)) continue;
         uint32_t a = t->addr & 0x3FFFFFFF;
         if (d < a || d >= a + tex_bytes(t->w, t->h, t->fmt)) continue;
         int bpr = (int)((t->w + tw - 1) / tw);
@@ -2486,7 +2486,7 @@ static GLuint gc_lookup(int map, uint32_t *w, uint32_t *h) {
     if (!ngc) return 0;
     int g = map >> 2, i = map & 3;
     uint32_t img0 = bp((g ? 0xA8 : 0x88) + i), img3 = bp((g ? 0xB4 : 0x94) + i);
-    uint32_t tw = (img0 & 0x3FF) + 1, th = ((img0 >> 10) & 0x3FF) + 1, fmt = (img0 >> 20) & 15, addr = (img3 & 0xFFFFFF) << 5;
+    uint32_t tw = (img0 & 0x3FF) + 1, th = ((img0 >> 10) & 0x3FF) + 1, fmt = (img0 >> 20) & 15, addr = world_addr((img3 & 0xFFFFFF) << 5);
     for (int k = 0; k < ngc; k++) {
         gpucopy *e = &gcs[k];
         if (addr < e->addr || addr >= e->addr + e->size) continue;

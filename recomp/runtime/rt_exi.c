@@ -33,7 +33,7 @@ static void sram_init(void) {
     sram_ready = 1;
 }
 static uint32_t rtc_secs(void) {                 /* seconds since 2000-01-01 */
-    return g_det ? det_rtc_secs() : (uint32_t)(rt_now_ns() / 1000000000ull) + 0x386D4380u;
+    return g_det && world_count() < 2 ? det_rtc_secs() : (uint32_t)(rt_now_ns() / 1000000000ull) + 0x386D4380u;
 }
 static int is_chip(int c) { return c == 0 && ch[0].sel && ch[0].dev == 1; }
 

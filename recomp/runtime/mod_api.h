@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-#define MOD_API_VERSION 9                       /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL, 8: overlays, mouse, keys, 9: sessions, keep_state */
+#define MOD_API_VERSION 10                      /* 2: hooks, 3: share, 4: for a mod updater, 5: filters, 6: with a palette, 7: MOD_PIXEL, 8: overlays, mouse, keys, 9: sessions, keep_state, 10: two worlds */
 #define MOD_OK 0                                /* what nsmbw_mod_init returns: all is well, */
 #define MOD_TOO_NEW 1                           /* the game is too old for this mod (host->size), or a number of the mod's own */
 #ifdef _WIN32
@@ -263,6 +263,18 @@ typedef struct mod_host {
      * sender's, so then this one may differ.
      * 0 = no more. The first call takes as long as reading them does */
     int         (*session_print)(int i, mod_print *out);
+
+    /* API 10. Two worlds: two whole games that run in turns, for players of this PC who are in different areas of a level. From world_split on (at the
+     * next field) there is world 0, which goes on, and world 1, the same at that moment. Each runs every field, with the same buttons. What is in the
+     * game's memory, game_memory and keep_state is each world's own; a mod's other variables are the same ones for both, so a mod that changes the
+     * game and keeps notes about it should have them in keep_state, as for a session. One of them is shown and heard: the other one runs first */
+    int         (*world_split)(mod_self *self);                /* 1 = there are two from the next field on. 0 = this PC can't, there are two already, or a session is on */
+    int         (*worlds)(void);                               /* 1 or 2 */
+    int         (*world)(void);                                /* the one that runs now: 0 or 1 */
+    void        (*world_show)(int world);                      /* which one is shown and heard. At first 0 */
+    void        (*world_end)(void);                            /* the one that runs now is over at its next field: the other one is the game then, as world 0 */
+    void        (*world_common)(mod_self *self, uint32_t address, uint32_t bytes);  /* a part of this mod's game_memory that both have in common. Whole pages of 4096 bytes. Only from
+                                                                  nsmbw_mod_init */
 } mod_host;
 
 typedef int (*nsmbw_mod_init_fn)(const mod_host *host, mod_self *self);

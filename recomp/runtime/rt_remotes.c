@@ -274,6 +274,7 @@ static int local_slot(int p) {
     for (int i = 0; i < NSLOT; i++) if (A[i].kind == A_KEYBOARD || S[i].dev >= 0) if (p-- == 0) return i;
     return -1;
 }
+int remotes_local_place(int p) { init(); return local_slot(p); }   /* (whose remote it is) */
 int remotes_local_players(void) { init(); int n = 0; while (local_slot(n) >= 0) n++; return n; }
 static uint32_t local_buttons(int p) {
     init();
@@ -301,7 +302,7 @@ void remotes_session_menu(void) {
 /* the game's rumble for an emulated remote: the controller in that slot */
 void remotes_rumble(int s, int on) {
     if (s < 0 || s >= NSLOT) return;
-    if (g_resim) return;
+    if (g_resim || world_hidden()) return;
     if (session_on()) { uint32_t b; int l; session_pad(s, &b, &l); if (l <= 0 || (s = local_slot(l - 1)) < 0) return; }   /* (this PC's player in it) */
     int p = slot_pad(s); if (p) pads_rumble(p, on);
 }

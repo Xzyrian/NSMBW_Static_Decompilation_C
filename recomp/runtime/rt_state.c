@@ -351,11 +351,19 @@ static void apply(rt_snap *s) {
 void ios_state_loaded(void), ios_rollback(uint32_t field), ios_rollback_forget(void), gx_render_state_loaded(void), remotes_state_loaded(void), det_pace_reset(void);
 static int rb_pending RT_LOCAL; static uint32_t rb_target RT_LOCAL;
 static void rb_apply(uint32_t field);
+static int w_pending RT_LOCAL; static rt_jb w_jb RT_STATE; static void w_switch(void);      /* (two worlds: below) */
 static rt_jb rb_jb RT_STATE;                        /* (where the rollback state of a field was taken) */
 /* main(), after starting the guest: the host fiber waits here for loads */
 void rt_state_host_loop(rt_fiber *guest_main) {
     plat_fiber_switch(&host_fiber, guest_main);
     for (;;) {                                      /* (back here: a load) */
+        if (w_pending) {                            /* the other world's turn */
+            w_pending = 0; w_switch();
+            ios_state_loaded(); gx_render_state_loaded();
+            tib_set(fib_cur);
+            rt_sjump(&host_fiber.sp, &w_jb);        /* -> world_turn (or world_split) returns 1 */
+            continue;
+        }
         if (rb_pending) {                           /* a rollback: back to the state of field rb_target */
             rb_pending = 0;
             rb_apply(rb_target);
@@ -643,10 +651,8 @@ static void rb_reg_add(uint8_t *base, uint64_t size, int watched) {
     rbreg_t *g = &RB[nrb++]; g->base = base; g->size = size; g->watched = watched; g->npages = (uint32_t)((size + 4095) >> 12);
     g->shadow = malloc((size_t)g->npages << 12); memcpy(g->shadow, base, size);
 }
-/* start keeping states (the online game began, or a state was loaded): 1 = on */
-int rb_start(void) {
-    if (!layout_ok) return 0;
-    rb_stop(); ios_rollback_forget();
+/* a copy of all of the game, and what was written since is known from dt_start on */
+static void rb_regions(void) {
     if (nrb) { for (int r = 0; r < nrb; r++) { free(RB[r].shadow); free(RB[r].mark); free(RB[r].ww); } memset(RB, 0, sizeof RB); nrb = 0; }   /* (the mods' memory may have grown) */
     {
         rb_reg_add(g_base, 33u << 20, 1);                                  /* MEM1 (+ the PC mod above it, + 0x82000000-0x82100000) */
@@ -664,6 +670,12 @@ int rb_start(void) {
         uint32_t at, given = mods_memory(&at); if (given) rb_reg_add(G(at), given, 1);
         for (int i = 0; i < nmod_blocks; i++) rb_reg_add((uint8_t *)(uintptr_t)mod_blocks[i].addr, mod_blocks[i].size, 0);
     }
+}
+/* start keeping states (the online game began, or a state was loaded): 1 = on */
+int rb_start(void) {
+    if (!layout_ok || world_count() > 1) return 0;
+    rb_stop(); ios_rollback_forget();
+    rb_regions();
     for (int i = 0; i < RB_N; i++) { rbr[i].used = 0; rbr[i].n = 0; }
     rb_have = 0;
     memset(hp_dirty, 1, sizeof hp_dirty);            /* (the state check's page hashes: all again) */
@@ -762,3 +774,109 @@ void rb_perf(uint64_t *save_ns, uint64_t *apply_ns, uint64_t *saves, uint64_t *p
 }
 /* (statistics for the session log) */
 void rb_stats(double *save_ms, uint64_t *saves, uint64_t *skips) { *save_ms = rb_stat_saves ? rb_stat_ns / 1e6 / rb_stat_saves : 0; *saves = rb_stat_saves; if (skips) *skips = rb_stat_skips; rb_stat_ns = 0; rb_stat_saves = rb_stat_skips = 0; }
+
+
+/* ======================================================================== two worlds
+ * The split screen on one PC (mod_api.h world_split): players who go through a door are in another area of the
+ * level than the others, and the game can only be in one. So there are two games then, each a whole one, which
+ * run in turns: a video field of the one, the same field of the other. The one whose turn it isn't lies in the
+ * shadow copy that rollback states use too (never both: a session of a mod keeps states, and has one world).
+ *
+ * At a switch the pages that differ change places: those written in either world since the split (the same dirty
+ * tracking as above), until they are the same again; two areas of a level differ in ~14 MB. The runtime's own
+ * state is compared. The stacks are kept per world. As with a load, all this is done on the host fiber. */
+#define W_CHUNK 64
+static int w_n RT_LOCAL = 1, w_cur RT_LOCAL, w_shown RT_LOCAL, w_drop RT_LOCAL;
+static uint8_t *w_diff[RB_REG] RT_LOCAL;                /* a byte for each page: it differs */
+static uint32_t *w_list RT_LOCAL; static uint32_t w_nlist RT_LOCAL, w_cap RT_LOCAL;
+static struct { int n; rbstack_t st[MAXFIB]; uint8_t *b; size_t len, cap; } w_stk[2] RT_LOCAL;
+static region w_common[8] RT_LOCAL; static int w_ncommon RT_LOCAL;      /* memory both have in common */
+static uint64_t w_ns RT_LOCAL, w_pages RT_LOCAL, w_times RT_LOCAL;
+int world_count(void) { return w_n; }
+int world_now(void) { return w_cur; }
+int world_hidden(void) { return w_n > 1 && w_cur != w_shown; }
+void world_show(int w) { if (w == 0 || w == 1) w_shown = w; }
+void world_common(uint32_t at, uint32_t bytes) { if (w_ncommon < 8) w_common[w_ncommon++] = (region){(uint64_t)(uintptr_t)G(at), bytes}; }
+static int w_is_common(const uint8_t *p) { for (int i = 0; i < w_ncommon; i++) if ((uint64_t)(uintptr_t)p >= w_common[i].addr && (uint64_t)(uintptr_t)p + 4096 <= w_common[i].addr + w_common[i].size) return 1; return 0; }
+static void w_note(int r, uint32_t page) { w_diff[r][page] = 1; }
+static void w_stacks(int w, uint8_t *cur_sp) {
+    w_stk[w].n = 0; w_stk[w].len = 0;
+    for (int i = 0; i < nfib; i++) {
+        rt_fiber *f = &fibers[i];
+        uint8_t *sp = f == fib_cur ? cur_sp : (uint8_t *)f->sp;
+        sp = (uint8_t *)((uintptr_t)sp & ~(uintptr_t)15) - 256; if (sp < f->lo) sp = f->lo;
+        uint64_t len = (uint64_t)(f->hi - sp);
+        if (w_stk[w].len + len > w_stk[w].cap) { w_stk[w].cap = (w_stk[w].len + len) * 2; w_stk[w].b = realloc(w_stk[w].b, w_stk[w].cap); }
+        memcpy(w_stk[w].b + w_stk[w].len, sp, len);
+        w_stk[w].st[w_stk[w].n++] = (rbstack_t){sp, len, w_stk[w].len}; w_stk[w].len += len;
+    }
+}
+static uint8_t *w_sp(void) {
+    return (uint8_t *)(uintptr_t)w_jb.q[
+#ifdef _WIN32
+        8
+#else
+        6
+#endif
+    ];
+}
+/* from now on there are two worlds, the same at first. 0: this one goes on; 1: this is the other one, at its first turn; -1: it can't be */
+__attribute__((noinline)) int world_split(void) {
+    if (!layout_ok || w_n > 1 || rb_on || fib_cur == &host_fiber) return -1;
+    gx_quiesce();
+    if (rt_ssave(&w_jb)) return 1;
+    rb_regions();
+    for (int r = 0; r < nrb; r++) { free(w_diff[r]); w_diff[r] = calloc(1, RB[r].npages); }
+    w_stacks(1, w_sp());
+    if (!dt_start()) { dt_stop(); rt_log("state", "two worlds: no way to see written pages here"); return -1; }
+    w_n = 2; w_cur = 0; w_shown = 0; w_drop = 0; w_ns = w_pages = w_times = 0;
+    rt_log("state", "two worlds from now on");
+    return 0;
+}
+/* the other world's turn; comes back when it is this one's again. end: this world is over, the other one goes on alone (doesn't come back) */
+__attribute__((noinline)) void world_turn(int end) {
+    if (w_n < 2 || fib_cur == &host_fiber) return;
+    gx_quiesce();
+    if (rt_ssave(&w_jb)) return;
+    w_stacks(w_cur, w_sp());
+    w_drop = end; w_pending = 1;
+    rt_fiber *from = fib_cur;
+    fib_cur = &host_fiber; tib_set(&host_fiber);
+    rt_fsw(&from->sp, host_fiber.sp);
+    rt_fatal("world_turn returned");
+}
+static void w_task(int i, void *arg) {
+    (void)arg;
+    for (uint32_t k = (uint32_t)i * W_CHUNK; k < w_nlist && k < (uint32_t)(i + 1) * W_CHUNK; k++) {
+        int r = (int)(w_list[k] >> 24); uint64_t o = (uint64_t)(w_list[k] & 0xFFFFFF) << 12, len = RB[r].size - o < 4096 ? RB[r].size - o : 4096;
+        uint8_t *a = RB[r].base + o, *b = RB[r].shadow + o, t[4096];
+        if (!memcmp(a, b, len)) { w_diff[r][o >> 12] = 0; continue; }
+        memcpy(t, a, len); memcpy(a, b, len); memcpy(b, t, len);
+    }
+}
+static void w_switch(void) {
+    uint64_t t = rt_now_ns();
+    dt_collect(w_note);
+    w_nlist = 0;
+    const uint8_t *unused = NULL; uint64_t nunused = 0; rt_thread_pool_unused(&unused, &nunused);
+    for (int r = 0; r < nrb; r++) for (uint32_t p = 0; p < RB[r].npages; p++) {
+        if (RB[r].watched && !w_diff[r][p]) { if (!(p & 7) && p + 8 <= RB[r].npages) { uint64_t q; memcpy(&q, w_diff[r] + p, 8); if (!q) p += 7; } continue; }
+        const uint8_t *a = RB[r].base + ((uint64_t)p << 12);
+        if (!RB[r].watched && a >= unused && a + 4096 <= unused + nunused) continue;
+        if (w_ncommon && w_is_common(a)) { w_diff[r][p] = 0; continue; }
+        if (w_nlist == w_cap) { w_cap = w_cap ? w_cap * 2 : 8192; w_list = realloc(w_list, w_cap * 4); }
+        w_list[w_nlist++] = (uint32_t)r << 24 | p;
+    }
+    int n = (int)((w_nlist + W_CHUNK - 1) / W_CHUNK);
+#ifdef _WIN32
+    plat_parallel_for(n, w_task, NULL);
+#else
+    for (int i = 0; i < n; i++) w_task(i, NULL);         /* (the written pages are noted by this thread's faults) */
+#endif
+    w_cur ^= 1;
+    for (int i = 0; i < w_stk[w_cur].n; i++) memcpy(w_stk[w_cur].st[i].at, w_stk[w_cur].b + w_stk[w_cur].st[i].off, w_stk[w_cur].st[i].len);
+    dt_reset();
+    if (w_drop) { w_drop = 0; w_n = 1; w_cur = w_shown = 0; dt_stop(); rt_log("state", "one world again"); }
+    w_ns += rt_now_ns() - t; w_pages += w_nlist;
+    if (++w_times % 600 == 0) { rt_log("state", "two worlds: a switch takes %.2f ms, %llu pages", w_ns / 6e8, (unsigned long long)(w_pages / 600)); w_ns = w_pages = 0; }
+}

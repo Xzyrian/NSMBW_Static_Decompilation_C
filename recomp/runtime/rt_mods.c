@@ -473,6 +473,8 @@ static int host_keep_state(mod_self *self, void *data, uint32_t bytes) {
     if (!starting || !rb_mod_block(data, bytes)) { rt_log("mods", "%s: can't keep %u bytes of its state", self->id, bytes); return 0; }
     self->keeps_state = 1; return 1;
 }
+static int host_world_split(mod_self *self) { (void)self; return session_world_split(); }
+static void host_world_common(mod_self *self, uint32_t at, uint32_t n) { (void)self; uint32_t a, all = mods_memory(&a); if (at >= a && n <= all && at - a <= all - n) world_common(at, n); }
 static const void *host_state_data(size_t *n) { return session_state_data(n); }
 static int host_state_set(const void *p, size_t n) { return session_state_set(p, n); }
 /* what a mod is, for comparing two PCs: its order (print's place), code and files */
@@ -640,7 +642,8 @@ void mods_load_code(void) {
         .key = host_key, .typed = plat_text_char, .game_memory = host_game_memory, .read_disc = host_read_disc, .free_disc = host_free_disc,
         .session_start = session_start, .session_stop = session_stop, .session_state = session_state, .session_refused = session_refused, .keep_state = host_keep_state, .state_hash = session_hash,
         .state_data = host_state_data, .state_set = host_state_set, .local_players = remotes_local_players, .local_buttons = remotes_local_buttons,
-        .session_print = host_session_print };
+        .session_print = host_session_print,
+        .world_split = host_world_split, .worlds = world_count, .world = world_now, .world_show = world_show, .world_end = session_world_end, .world_common = host_world_common };
     starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {

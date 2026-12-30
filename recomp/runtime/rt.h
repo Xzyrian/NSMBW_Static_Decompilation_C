@@ -332,6 +332,8 @@ uint64_t rb_mods_hash(void);               /* ... and of the mods' memory (rt_st
 int  rb_mod_blocks_n(void); void rb_mod_undo(int n);   /* (a mod that failed: back to n of them) */
 int  rb_mod_block(void *data, uint32_t n); /* a mod's own variables: part of every state */
 /* rt_session.c: a mod runs the game field by field (mod_api.h session_start) */
+int  world_count(void), world_now(void), world_hidden(void), world_split(void);   /* two worlds (rt_state.c): the split screen on one PC */
+void world_turn(int end), world_show(int w), world_common(uint32_t at, uint32_t bytes);
 void session_step(void);                   /* the start of a video field (rt_hw.c) */
 int  session_on(void);
 int  session_pad(int slot, uint32_t *buttons, int *local);

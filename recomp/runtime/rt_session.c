@@ -30,10 +30,21 @@ static rt_snap *snap; static int snap_ok, snap_blocked;
 static char nand_dir[1200];
 volatile uint32_t g_session_waits;               /* (standing still on purpose: not a hang) */
 
+/* two worlds (rt_state.c): a session of our own, which only gives the game this PC's buttons. The mods don't see it: this is no online game */
+static int w_asked, w_ending;            /* w_ending: 1 + the world that ends */
+static int local_field(void *u, uint32_t f, int a, mod_pad *p, int n, uint32_t *back) {
+    (void)u; (void)f; (void)a; (void)back;
+    for (int i = 0; i < n && i < 4; i++) { int s = remotes_local_place(i); if (s < 0) break; if (s < n) p[s] = (mod_pad){ .buttons = remotes_local_buttons(i), .connected = 1, .local = i + 1 }; }
+    return MOD_FIELD_RUN;
+}
+static const mod_session local_session = { .size = sizeof(mod_session), .field = local_field };
+int session_world_split(void) { if (S || S_next || w_asked || !rb_supported()) return 0; w_asked = 1; return 1; }
+void session_world_end(void) { if (world_count() > 1) w_ending = 1 + world_now(); }
+
 int session_on(void) { return S != NULL; }
-int session_state(void) { return !S ? 0 : again ? MOD_SESSION_AGAIN : MOD_SESSION_ON; }
+int session_state(void) { return !S || S == &local_session ? 0 : again ? MOD_SESSION_AGAIN : MOD_SESSION_ON; }
 const char *session_nand(void) { return S && nand_dir[0] ? nand_dir : NULL; }
-uint32_t session_rtc(void) { return S ? S->clock : 0; }
+uint32_t session_rtc(void) { return S && S != &local_session ? S->clock : 0; }
 int session_pad(int slot, uint32_t *buttons, int *local) {   /* rt_remotes.c: 1 = there is a player's controller in that slot */
     if (slot < 0 || slot >= MOD_PADS || !pads_now[slot].connected) { *buttons = 0; *local = 0; return 0; }
     *buttons = pads_now[slot].buttons; *local = pads_now[slot].local; return 1;
@@ -121,7 +132,18 @@ __attribute__((noinline)) static void ask(void) {
         if (stopping) return;
     }
 }
+static void local_begin(void) {
+    void det_pace_reset(void); rt_det_enable(); det_pace_reset(); aspect_session(0);
+    S = &local_session; owner = NULL; nand_dir[0] = 0; memset(pads_now, 0, sizeof pads_now); again_to = 0; again = 0; stopping = 0; remotes_session(1);
+    if (world_split() < 0) end();                /* (both go on after it) */
+}
 void session_step(void) {
+    if (w_asked && !S) { w_asked = 0; local_begin(); }
+    else if (S == &local_session) {
+        if (w_ending) { int over = w_ending - 1 == world_now(); w_ending = 0; if (!over) world_turn(0); world_turn(1); }
+        else world_turn(0);
+        if (world_count() == 1) end();
+    }
     if (S_next && !S) begin();
     if (!S) return;
     if (stopping) { end(); return; }

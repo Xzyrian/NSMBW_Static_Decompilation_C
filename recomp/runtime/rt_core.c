@@ -764,7 +764,7 @@ static void det_pace(void) {
     uint64_t wall = rt_now_ns();
     /* fields run again after a rollback take real time but are in the virtual clock's past: the pacing's
        clock goes on through them, and the next fields run without sleeping until the game is back on time */
-    if (g_resim && !g_det_fast) return;
+    if ((g_resim || world_hidden()) && !g_det_fast) return;      /* (two worlds: the one that is shown keeps the time) */
     if (g_det_fast) { pace_wall0 = 0; return; }
     if (!pace_wall0 || g_vt_ns < pace_vt0) { pace_wall0 = wall; pace_vt0 = g_vt_ns; }
     uint64_t target = pace_wall0 + (g_vt_ns - pace_vt0);
