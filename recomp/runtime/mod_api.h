@@ -258,7 +258,8 @@ typedef struct mod_host {
     /* the players at this PC, 0 first: the buttons they hold (their own bits, 0x10000 a shake) */
     int         (*local_players)(void);
     uint32_t    (*local_buttons)(int player);
-    /* what must be the same on every PC of a session: 0 the game (id "game"), then every running mod, in order: its code and its files for the disc,
+    /* what must be the same on every PC of a session: 0 the game (id "game"), then every running mod, in order: its code and its files for the disc
+     * (not one with personal = true in its mod.toml that has no files for the disc, no hooks and no keep_state: it is this PC's own),
      * and last "picture", the shape the game booted with ("16:9" or "4:3"): it is in the game's objects from then on. Who loads a whole state gets its
      * sender's, so then this one may differ.
      * 0 = no more. The first call takes as long as reading them does */

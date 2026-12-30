@@ -5,10 +5,10 @@ hands holding the remote. When player 1 plays on the keyboard (`remotes_slot_key
 screen comes first as it is. Pressing 2 doesn't go on to the title yet; the same screen changes
 over 0.3 s to two hands holding a keyboard sideways under a red "no" sign, with **"Do not hold
 your keyboard sideways."** in the game's own font. 2 (or A) again goes on to
-the title - or first to the update screen (below). **Both presses click:** the console's screen plays `SE_SYS_BUTTON_SKIP` (133) for its
-2 (the boot's own code, fn_1_380 - `RT_SELOG=1` logs it), and the keyboard screen's 2 plays the same
-sound (`boot_kb_hold`, from the boot's title request, which has a guest context; then 0.25 s so
-it is heard before the boot fades out). Two presses stay: the keyboard screen is its own screen
+the title - or first to the update screen (below). **Both screens' "2" button works the same:** it comes in,
+pulses, and shrinks with a click (`SE_SYS_BUTTON_SKIP`, 133; `RT_SELOG=1` logs it) when 2 is pressed. That is the
+console's screen's own code (fn_1_380): the keyboard screen sets its state again (`kb_button`), then waits
+0.25 s after the press before the boot goes on. 2 counts as soon as the picture has changed (0.3 s). Two presses stay: the keyboard screen is its own screen
 after the console's, and the console's 2 is the game's own. Deterministic test runs skip the
 keyboard screen (unless `RT_BOOT_KEYBOARD=1`), so the recipes' presses don't change. With a Wii Remote as player 1, the boot is unchanged. Code: `runtime/rt_bootscreen.c`
 (hooked from `rt_menu.c`'s layout hooks and input filter, and `rt_lyt.c`'s `hle_DoSceneChange`).

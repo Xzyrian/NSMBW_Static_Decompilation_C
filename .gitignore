@@ -19,7 +19,7 @@ recomp/.dbg/
 __pycache__/
 *.pyc
 
-# Local to the author's PC: the Discord application's ID (docs/DISCORD.md)
+# Local to the author's PC: the Discord application's ID (the discord-presence mod keeps it in game/mods now)
 recomp/discord_app_id.txt
 
 # Runtime files written by the game

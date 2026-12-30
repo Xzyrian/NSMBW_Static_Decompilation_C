@@ -10,7 +10,7 @@
  * Under Controls: a row for each screen a mod adds (mod_api.h add_screen: the Mods menu is one).
  * Not in deterministic runs (recordings, the A/B tests): the game never stops there.
  * Also here: the boot's update screen (rt_update.c) and the keyboard boot screen's input
- * (rt_bootscreen.c), and Discord's status (discord_frame).
+ * (rt_bootscreen.c).
  * Input: player 1's remote held sideways or the keyboard (d-pad moves, 2/A chooses, 1/B goes
  * back), as the game's own menus. While a screen of ours is up the game sees no buttons. Drawn
  * as an overlay (menu_draw) on a 640x480 virtual screen, in the game's own font. */
@@ -782,6 +782,10 @@ static int upd_sel = UPD_SEL_YES;                          /* the question's cho
 static int upd_scroll;                                     /* what's new: the first line shown */
 static int upd_state = -1; static double upd_state_t;      /* the state shown, and since when */
 const char *menu_update_text(void) { return upd_main; }
+static void black_over(float a) {                          /* over the whole picture (16:9: the sides too), as the game's own fade */
+    float fx = rt_widescreen() ? -320.0f / 3 : 0, fw = rt_widescreen() ? 640 + 640.0f / 3 : 640;
+    ui_rect(fx, 0, fw, 480, with_alpha(0x00000000u, a));
+}
 static void update_input(uint32_t pressed) {
     int s = update_status(NULL, 0, NULL, NULL, NULL, NULL, 0);
     if (s != upd_state || now_wall() - upd_state_t < UPD_INPUT_WAIT_S) return;   /* (not drawn yet, or just appeared) */
@@ -904,9 +908,9 @@ static void update_screen(void) {
     static double fd = -1; if (fd < 0) { const char *e = getenv("RT_UPDATE_FADE"); fd = e ? atof(e) : 0.3; if (fd <= 0) fd = 0.3; }
     float a = (float)((now - us.t0 - fd / 2) / (fd / 2)); if (a < 0) a = 0; if (a > 1) a = 1;   /* (in: with the layout's new text, rt_bootscreen.c) */
     float dark = 0;                                        /* out: to black, as the game goes to the title */
-    if (us.t_end) { double k = (now - us.t_end) / 0.45; if (k > 1.8) return; if (k >= 1) { ui_rect(0, 0, 640, 480, 0x000000FFu); return; } dark = (float)k; a = 1; }
+    if (us.t_end) { double k = (now - us.t_end) / 0.45; if (k > 1.8) return; if (k >= 1) { black_over(1); return; } dark = (float)k; a = 1 - dark; }   /* (what is drawn here goes too: the game's fade darkens only what is under it) */
     int checking = s == UPD_IDLE || s == UPD_CHECKING || ((s == UPD_LATEST || s == UPD_NO_SERVER) && now - us.t0 < 0.7);
-    int shown = checking ? UPD_CHECKING : s;
+    int shown = checking ? UPD_CHECKING : s == UPD_REFUSED ? UPD_ASK : s;     /* (No: the question fades out as it is) */
     if (shown != upd_state) { upd_state = shown; upd_state_t = now; }
     float as = (float)((now - upd_state_t) / UPD_STATE_FADE_S); if (as > 1) as = 1; as *= a;   /* (this state's own things) */
     float cy = ly(UPD_CONTENT_Y), fy = ly(UPD_FOOTER_Y);
@@ -935,9 +939,6 @@ static void update_screen(void) {
         snprintf(line, sizeof line, "You chose to keep %s", rt_version());
         update_text_fit(cy - UPD_LINE_SIZE / 2, UPD_LINE_SIZE, line, as);
         hint = "2: Update now";
-        break;
-    case UPD_REFUSED:
-        snprintf(upd_main, sizeof upd_main, "Not updating");
         break;
     case UPD_RESTART:                                      /* Yes: the game closes, the build's window takes over */
         snprintf(upd_main, sizeof upd_main, "%s", msg);
@@ -968,7 +969,7 @@ static void update_screen(void) {
         break;
     }
     if (hint[0]) update_ptext(lx(-UPD_FOOTER_X), fy, UPD_FOOTER_SIZE, hint, as);
-    if (dark > 0) ui_rect(0, 0, 640, 480, with_alpha(0x00000000u, dark));
+    if (dark > 0) black_over(dark);
 }
 
 /* The HOME Menu is a pause screen on the PC (gm_d_boot.c hbm_paused: its Wii Menu / Reset / Wii Remote Settings
@@ -986,7 +987,6 @@ static void hbm_paused_draw(void) {
 
 void menu_draw(void) {
     font_ensure();                                   /* (here: the thread with the GL context) */
-    void discord_frame(void); discord_frame();       /* rt_discord.c: Discord rich presence */
     if (!boot_or_update()) mods_draw();              /* (the mods' overlays: under every screen of ours) */
     hbm_paused_draw();
     update_screen();

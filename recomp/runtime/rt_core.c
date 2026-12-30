@@ -204,7 +204,6 @@ static const struct { const char *key; int def; const char *help; } setting_defs
     {"volume_sfx", 100, "sound effects volume, 0-100 (the game's sounds and voices)"},
     {"mods", 1, "1 = the mods in the mods folder, 0 = start without any mod"},
     {"update_check", 1, "1 = look for a newer version on GitHub at start (the update screen: Yes pulls the code and rebuilds the game), 0 = never"},
-    {"discord_presence", 1, "1 = show what you're playing on your Discord profile (when the Discord app is running), 0 = off"},
     {"profile", 0, "1 = sample where the game spends its time, into nsmbw_profile.txt (every 20 s and at exit; costs a little speed). Lists the slow frames (over 20 ms) separately"},
     {"perf_log", 0, "1 = write where every frame's time goes to nsmbw_perf.csv, and what happened in the slow ones (over 20 ms) to nsmbw_perf_slow.txt (costs very little)"},
 };

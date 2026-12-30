@@ -4,8 +4,8 @@
  * two hands holding the Wii Remote sideways, with "Hold the Wii Remote sideways." under it. When
  * player 1 plays on the keyboard, 2 on it doesn't go on to the title yet: the same screen then
  * shows two hands holding a keyboard sideways with a red "no" sign over it, and "Do not hold your
- * keyboard sideways." in the game's own font; 2 again goes on - with the same click the console's
- * screen makes for its 2 (SE_SYS_BUTTON_SKIP: the boot's own sound, fn_1_380).
+ * keyboard sideways." in the game's own font; 2 again goes on. Its "2" button comes in, pulses and
+ * is pressed as the console's: with the same screen's own animations and click (kb_button).
  *
  * The layout (dump: RT_LYTDUMP=1):
  *   N_contInfo_00
@@ -92,15 +92,22 @@ static int load_picture(void) {
  * (2 pressed: the boot asks for the title), the boot waits here: the picture and text change over
  * 0.3 s to the keyboard's, and 2 (or A) goes on - to the update screen or the title. Only for a
  * keyboard player 1, and not in deterministic test runs (RT_BOOT_KEYBOARD=1 forces it).
- * Both presses of 2 click: the console's screen plays SE_SYS_BUTTON_SKIP for its 2, and this one
- * plays it too (from the boot's title request, which has a guest context), then waits a moment
- * so the click is heard before the boot fades out. (Two presses stay: the joke needs its own
- * screen, and the console's 2 is the game's own.) */
-#define G_SND_AUDIO_MGR      0x8042A488u        /* SndAudioMgr::sInstance */
-#define A_START_SYSTEM_SE    0x80195380u        /* SndAudioMgr::startSystemSe(id, count) */
-#define SE_SYS_BUTTON_SKIP   133                /* (the console's screen's 2: RT_SELOG=1 shows it) */
+ * The "2" button is the console's screen's: dControllerInformation_c's state brings it in, lets it
+ * pulse and presses it with its click (SE_SYS_BUTTON_SKIP). The console's 2 left it pressed, so it
+ * starts anew with our picture, and our 2 presses it again (from the boot's title request, which has
+ * a guest context); then a moment for both to be seen and heard before the boot goes on. (Two presses
+ * stay: the joke needs its own screen, and the console's 2 is the game's own.) */
+#define A_SEARCH_PROFILE     0x80162D50u        /* fManager_c::searchBaseByProfName(profile, after) */
+#define PROF_CONTROLLER_INFO 741                /* CONTROLLER_INFORMATION: dControllerInformation_c (gm_profile.c) */
+#define CI_STATE             524                /* its state: */
+#define CI_BUTTON_IN         1                  /* the "2" button comes in, then pulses by itself */
+#define CI_BUTTON_PRESSED    4                  /* the click, the button pressed */
 #define KB_PRESS_HOLD_S      0.25               /* after the second 2: the click, then on */
-static double kb_t0, kb_t1; static int kb_done, kb_clicked;
+static double kb_t0, kb_t1; static int kb_done, kb_shown, kb_clicked;
+static void kb_button(ppc_context *ctx, uint8_t *base, uint32_t state) {
+    uint32_t ci = rt_gcall(ctx, base, A_SEARCH_PROFILE, 2, PROF_CONTROLLER_INFO, 0);
+    if (ci) W32(ci + CI_STATE, state);
+}
 static float kb_k(void) {
     static double dur = -1; if (dur < 0) { const char *e = getenv("RT_BOOT_FADE"); dur = e ? atof(e) : 0.3; if (dur <= 0) dur = 0.3; }
     double k = kb_t0 ? (rt_now_ns() / 1e9 - kb_t0) / dur : 0;
@@ -108,19 +115,16 @@ static float kb_k(void) {
 }
 int boot_kb_active(void) { return kb_t0 && !kb_done; }
 void boot_kb_press(void) {                                  /* (rt_menu.c: 2 or A while it waits) */
-    if (boot_kb_active() && !kb_t1 && kb_k() >= 1 && rt_now_ns() / 1e9 - kb_t0 > 0.8) { kb_t1 = rt_now_ns() / 1e9; rt_log("boot", "keyboard screen: 2 - on"); }
+    if (boot_kb_active() && !kb_t1 && kb_k() >= 1) { kb_t1 = rt_now_ns() / 1e9; rt_log("boot", "keyboard screen: 2 - on"); }
 }
 int boot_kb_hold(ppc_context *ctx, uint8_t *base) {         /* (rt_lyt.c: the boot asks for the title) */
     if (kb_done) return 0;
     static int force = -2; if (force == -2) { const char *e = getenv("RT_BOOT_KEYBOARD"); force = e ? atoi(e) : -1; }
     if (force == 0 || (force < 0 && getenv("RT_DETERMINISTIC")) || !keyboard_player() || !load_picture()) { kb_done = 1; return 0; }
     if (!kb_t0) { kb_t0 = rt_now_ns() / 1e9; rt_log("boot", "keyboard screen: after the console's - waits for 2"); }
+    if (!kb_shown && kb_k() >= 0.5f) { kb_shown = 1; kb_button(ctx, base, CI_BUTTON_IN); }      /* (with our picture and text) */
     if (kb_t1) {
-        if (!kb_clicked) {                                   /* the second 2's click, as the first's */
-            kb_clicked = 1;
-            uint32_t mgr = R32(G_SND_AUDIO_MGR);
-            if (mgr) rt_gcall(ctx, base, A_START_SYSTEM_SE, 3, mgr, SE_SYS_BUTTON_SKIP, 1);
-        }
+        if (!kb_clicked) { kb_clicked = 1; kb_button(ctx, base, CI_BUTTON_PRESSED); }          /* the second 2, as the first */
         if (rt_now_ns() / 1e9 - kb_t1 >= KB_PRESS_HOLD_S) { kb_done = 1; return 0; }
     }
     return 1;
@@ -180,8 +184,8 @@ void boot_update_frame(ppc_context *ctx, uint8_t *base) {
 }
 /* the line(s) for the text box: as one line up to ~25 letters at its size (32, 450 units wide),
    else two, broken at the space nearest the middle; smaller when a line is still too long */
-/* how far the change from the controller screen is: 0 -> 1 over 0.3 s. The picture box and the
-   "2" button fade out; the text fades out (to 0.5) and back in with the update's (from 0.5) */
+/* how far the change from the controller screen is: 0 -> 1 over 0.3 s. The picture box, the "2"
+   button and the text fade out (to 0.5), the update's text fades in (from 0.5) */
 static float upd_k(void) {
     double t0, te; update_screen_times(&t0, &te);
     static double dur = -1; if (dur < 0) { const char *e = getenv("RT_UPDATE_FADE"); dur = e ? atof(e) : 0.3; if (dur <= 0) dur = 0.3; }   /* (testing: slower) */
@@ -202,8 +206,7 @@ static void update_text(uint32_t ci) {
     static uint32_t gone_pane[6]; static uint8_t gone_alpha[6];
     for (int i = 0; i < 6; i++) { uint32_t p = lyt_find_pane(ci, gone[i]); if (!p) continue;
         if (gone_pane[i] != p) { gone_pane[i] = p; gone_alpha[i] = lyt_get_alpha(p); }
-        if (i >= 2 && k >= 0.5f) { lyt_set_visible(p, 0); continue; }    /* (the button's own animation sets its alpha: gone with the old text) */
-        if (k < 1) lyt_set_alpha(p, (uint8_t)(gone_alpha[i] * (1 - k))); else lyt_set_visible(p, 0); }
+        if (k < 0.5f) lyt_set_alpha(p, (uint8_t)(gone_alpha[i] * (1 - 2 * k))); else lyt_set_visible(p, 0); }
     if (k < 0.5f) return;                                     /* (the old text is still fading out) */
     const char *m = menu_update_text();
     if (!m[0]) return;

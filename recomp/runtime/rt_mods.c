@@ -57,6 +57,7 @@ struct mod_self {
     char own_problem[256]; int own_broken;   /* the same without what the other mods have to do with it (check_mods) */
     char note[256];                     /* of this run: files another mod has too */
     int api, safe_start;
+    int personal, hooks;                /* personal: it says it is this player's own business; hooks: its code hooks the game */
     id_list requires, conflicts;
     int has_files, has_textures, has_code;
     uint8_t *arc; uint32_t arc_size;    /* a .arc mod: the file (`path`), read when it runs */
@@ -148,6 +149,7 @@ static void manifest_key(void *user, const char *k, const char *v, int item) {
     else if (!strcmp(k, "authors")) { size_t l = item ? strlen(m->authors) : 0; snprintf(m->authors + l, sizeof m->authors - l, "%s%s", item ? ", " : "", v); }
     else if (!strcmp(k, "api")) m->api = atoi(v);
     else if (!strcmp(k, "safe_start")) m->safe_start = !strcmp(v, "true");
+    else if (!strcmp(k, "personal")) m->personal = !strcmp(v, "true");
     else if (!strcmp(k, "requires")) id_add(&m->requires, v);
     else if (!strcmp(k, "conflicts")) id_add(&m->conflicts, v);
 }
@@ -483,6 +485,9 @@ static void print_file(const char *disc_path, const char *host_path, const uint8
     uint64_t h = 1469598103934665603ull; for (const char *c = disc_path; *c; c++) h = (h ^ (uint8_t)*c) * 1099511628211ull;
     run[mod]->print += session_file_hash(host_path, h);     /* (a sum: the folder's order doesn't matter) */
 }
+/* a mod that changes nothing of the game (personal = true) can be on on one PC only. One with files for the disc, hooks
+   or a state of its own is compared, whatever it says */
+static int compared(const struct mod_self *m) { return m->running && !(m->personal && !m->has_files && !m->arc && !m->hooks && !m->keeps_state); }
 static int host_session_print(int i, mod_print *o) {
     static int done;
     if (i == 0) { *o = (mod_print){"game", rt_version(), rt_exe_hash()}; return 1; }
@@ -494,7 +499,7 @@ static int host_session_print(int i, mod_print *o) {
             if (run[k]->has_code) { snprintf(p, sizeof p, "%s/" PLUGIN_FILE, run[k]->path); run[k]->print += session_file_hash(p, 2); }
         }
     }
-    for (int k = 0; k < nrun; k++) if (run[k]->running && --i == 0) { *o = (mod_print){run[k]->id, run[k]->version, run[k]->print}; return 1; }
+    for (int k = 0; k < nrun; k++) if (compared(run[k]) && --i == 0) { *o = (mod_print){run[k]->id, run[k]->version, run[k]->print}; return 1; }
     if (--i == 0) { int w = rt_widescreen(); *o = (mod_print){"picture", w ? "16:9" : "4:3", w ? 1 : 2}; return 1; }     /* (the game booted with it, and objects keep it) */
     return 0;
 }
@@ -651,9 +656,9 @@ void mods_load_code(void) {
         char p[MOD_PATH + 16], why[200] = ""; snprintf(p, sizeof p, "%s/" PLUGIN_FILE, m->path);
         nsmbw_mod_init_fn f = plugin_open(p, why, sizeof why);
         if (f) {
-            int b0 = rb_mod_blocks_n(); int s0 = nscreens, f0 = nframe_fns, h0 = nshares, o0 = noverlays; modhook_mark();
+            int b0 = rb_mod_blocks_n(); int s0 = nscreens, f0 = nframe_fns, h0 = nshares, o0 = noverlays, k0 = modhook_count(); modhook_mark();
             int r = f(&host, m);
-            if (r == MOD_OK) { rt_log("mods", "%s: code loaded", m->id); continue; }
+            if (r == MOD_OK) { m->hooks = modhook_count() - k0; rt_log("mods", "%s: code loaded", m->id); continue; }
             nscreens = s0; nframe_fns = f0; nshares = h0; noverlays = o0; m->takes_input = 0; m->keeps_state = 0; rb_mod_undo(b0); modhook_undo();                 /* (nothing of it is called again) */
             if (r == MOD_TOO_NEW) snprintf(why, sizeof why, "Needs a newer version of the game");
             else snprintf(why, sizeof why, "Its code stopped at the start (%d)", r);

@@ -28,6 +28,7 @@ Every line is optional.
     requires = ["other-mod"]         # ids: doesn't run without them
     conflicts = ["third-mod"]        # ids: doesn't run together with them
     safe_start = true                # for mod managers, see below
+    personal = true                  # changes nothing of the game: the other players of an online game don't need it
     source = "https://github.com/me/my-mods"     # where a mod updater finds new versions: a git repository
     source_folder = "dist/my-mod"    # the ready-made mod's folder in it (left out: the whole repository)
     source_branch = "main"           # left out: the repository's default branch
@@ -78,6 +79,9 @@ the arguments, run the original or not, and change the result.
     exe, mods, NAND files and buttons then give the same game on two PCs, to the last byte; `state_hash` checks it and
     `session_print` says what to compare before starting. One of these is the picture's shape: two PCs that booted with 16:9
     and 4:3 are different games already, unless one loads the other's whole state.
+  - A mod that changes nothing of the game, such as one that only shows something on this PC, says `personal = true` in its
+    mod.toml. `session_print` leaves it out, so one player can have it on without the others. It doesn't count for a mod with
+    `files/`, hooks or `keep_state`.
   - `keep_state` makes a mod's own variables part of the game's state, so they go back with it. A mod that changes the
     game by variables of its own needs it to work online. `game_memory` is part of it by itself.
   - Fields that run again call `on_frame` only for mods that use `keep_state`. Hooks always run. So **a mod that changes the
