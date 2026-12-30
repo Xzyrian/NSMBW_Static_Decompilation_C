@@ -856,6 +856,7 @@ static void w_task(int i, void *arg) {
 }
 static void w_switch(void) {
     uint64_t t = rt_now_ns();
+    void gx_world_turn(void); gx_world_turn();
     dt_collect(w_note);
     w_nlist = 0;
     const uint8_t *unused = NULL; uint64_t nunused = 0; rt_thread_pool_unused(&unused, &nunused);

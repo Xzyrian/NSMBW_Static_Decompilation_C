@@ -643,7 +643,7 @@ void mods_load_code(void) {
         .session_start = session_start, .session_stop = session_stop, .session_state = session_state, .session_refused = session_refused, .keep_state = host_keep_state, .state_hash = session_hash,
         .state_data = host_state_data, .state_set = host_state_set, .local_players = remotes_local_players, .local_buttons = remotes_local_buttons,
         .session_print = host_session_print,
-        .world_split = host_world_split, .worlds = world_count, .world = world_now, .world_show = world_show, .world_end = session_world_end, .world_common = host_world_common };
+        .world_split = host_world_split, .worlds = world_count, .world = world_now, .world_show = world_show, .world_end = session_world_end, .world_alone = session_world_alone, .world_common = host_world_common };
     starting = 1;
     menu_mod_host(&host); modhook_host(&host, mod_id);
     for (int i = 0; i < nrun; i++) {

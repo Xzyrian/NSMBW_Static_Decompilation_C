@@ -24,6 +24,7 @@ void session_stop(mod_self *self);
 int  session_state(void);
 int  session_world_split(void);
 void session_world_end(void);
+void session_world_alone(int on);
 int  remotes_local_place(int player);
 int  session_refused(void);
 const uint8_t *session_state_data(size_t *n);

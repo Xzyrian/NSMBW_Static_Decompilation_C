@@ -1408,6 +1408,8 @@ void gx_render_swap(void) {
     g_perf_present_ns += took; untimed_ns += took;
     frame_shown();
 }
+static void gl_world_turn(void);
+void gx_world_turn(void) { gx_render_flush(); if (gl_on) gl_world_turn(); }
 static void gx_render_efb_copy_impl(uint32_t val) {
     gx_render_flush();
     uint32_t tl = bp(0x49), wh = bp(0x4A);

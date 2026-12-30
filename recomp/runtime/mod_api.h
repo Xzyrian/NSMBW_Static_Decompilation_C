@@ -273,6 +273,7 @@ typedef struct mod_host {
     int         (*world)(void);                                /* the one that runs now: 0 or 1 */
     void        (*world_show)(int world);                      /* which one is shown and heard. At first 0 */
     void        (*world_end)(void);                            /* the one that runs now is over at its next field: the other one is the game then, as world 0 */
+    void        (*world_alone)(int on);                        /* 1: only the world that runs now goes on, the other one stands still (the game is paused). 0: both again */
     void        (*world_common)(mod_self *self, uint32_t address, uint32_t bytes);  /* a part of this mod's game_memory that both have in common. Whole pages of 4096 bytes. Only from
                                                                   nsmbw_mod_init */
 } mod_host;

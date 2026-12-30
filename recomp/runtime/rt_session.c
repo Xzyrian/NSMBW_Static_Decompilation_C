@@ -31,7 +31,7 @@ static char nand_dir[1200];
 volatile uint32_t g_session_waits;               /* (standing still on purpose: not a hang) */
 
 /* two worlds (rt_state.c): a session of our own, which only gives the game this PC's buttons. The mods don't see it: this is no online game */
-static int w_asked, w_ending;            /* w_ending: 1 + the world that ends */
+static int w_asked, w_ending, w_alone;            /* w_ending: 1 + the world that ends */
 static int local_field(void *u, uint32_t f, int a, mod_pad *p, int n, uint32_t *back) {
     (void)u; (void)f; (void)a; (void)back;
     for (int i = 0; i < n && i < 4; i++) { int s = remotes_local_place(i); if (s < 0) break; if (s < n) p[s] = (mod_pad){ .buttons = remotes_local_buttons(i), .connected = 1, .local = i + 1 }; }
@@ -39,7 +39,8 @@ static int local_field(void *u, uint32_t f, int a, mod_pad *p, int n, uint32_t *
 }
 static const mod_session local_session = { .size = sizeof(mod_session), .field = local_field };
 int session_world_split(void) { if (S || S_next || w_asked || !rb_supported()) return 0; w_asked = 1; return 1; }
-void session_world_end(void) { if (world_count() > 1) w_ending = 1 + world_now(); }
+void session_world_alone(int on) { w_alone = on != 0; }
+void session_world_end(void) { w_alone = 0; if (world_count() > 1) w_ending = 1 + world_now(); }
 
 int session_on(void) { return S != NULL; }
 int session_state(void) { return !S || S == &local_session ? 0 : again ? MOD_SESSION_AGAIN : MOD_SESSION_ON; }
@@ -138,10 +139,10 @@ static void local_begin(void) {
     if (world_split() < 0) end();                /* (both go on after it) */
 }
 void session_step(void) {
-    if (w_asked && !S) { w_asked = 0; local_begin(); }
+    if (w_asked && !S) { w_asked = w_alone = 0; local_begin(); }
     else if (S == &local_session) {
         if (w_ending) { int over = w_ending - 1 == world_now(); w_ending = 0; if (!over) world_turn(0); world_turn(1); }
-        else world_turn(0);
+        else if (!w_alone) world_turn(0);
         if (world_count() == 1) end();
     }
     if (S_next && !S) begin();

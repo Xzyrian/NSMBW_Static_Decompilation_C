@@ -2623,6 +2623,26 @@ static void gl_overlay_efb(int sx, int sy, int w, int h) {
     glEnable(GL_SCISSOR_TEST);
 }
 
+/* two worlds (rt_state.c): each has its own EFB. The game takes a finished picture out of it only at the start of its next field, when the other world
+   has drawn already. Everything queued is drawn first: it reads the memory of the world that ends its turn */
+static void gl_world_turn(void) {
+    static struct { GLuint fbo, color, depth; int scale; } o; gl_flush(); efb_clean.on = 0;
+    int fresh = !o.fbo; if (fresh) { glGenFramebuffers(1, &o.fbo); glGenTextures(1, &o.color); glGenRenderbuffers(1, &o.depth); }
+    if (fresh || o.scale != gl_scale) {
+        o.scale = gl_scale; gl_unit(15); glBindTexture(GL_TEXTURE_2D, o.color); bound_tex[15] = o.color;
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, SW, SH, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glBindRenderbuffer(GL_RENDERBUFFER, o.depth); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, SW, SH);
+        glBindFramebuffer(GL_FRAMEBUFFER, o.fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, o.color, 0); glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, o.depth);
+        glDisable(GL_SCISSOR_TEST); glColorMask(1, 1, 1, 1); glDepthMask(1); glClearColor(0, 0, 0, 0); glClearDepth(1.0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); glEnable(GL_SCISSOR_TEST);
+    }
+#define SWAP_(a, b) do { __typeof__(a) t_ = a; a = b; b = t_; } while (0)
+    SWAP_(gl_fbo, o.fbo); SWAP_(gl_color, o.color); SWAP_(gl_depth, o.depth);      /* (the workshop rows, tw_fbo, are used up within a field: one for both) */
+#undef SWAP_
+    glBindFramebuffer(GL_FRAMEBUFFER, gl_fbo); glViewport(0, 0, SW, SH); efb_at = 0; gls.valid = 0; gl_cur_ok = 0;
+}
+
 /* change the internal resolution while running (options menu) */
 static void gl_set_scale(int s) {
     if (s < 1) s = 1; if (s > 8) s = 8;
