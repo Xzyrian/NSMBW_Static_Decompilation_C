@@ -762,7 +762,7 @@ static void to_screen(vtx *v) {
  * the EFB is about to be read: EFB copies and draw-done. */
 typedef struct { int r, g, b, a; } ic;
 static ic tev_reg[4], tev_konst[4];
-static uint32_t frame_draws;
+static uint32_t frame_draws, last_frame_draws;            /* (of the frame being drawn, of the one before it) */
 /* RT_GXSTATS: per-frame counts of where triangles/pixels are dropped (approximate across threads) */
 static int gxstats = -1;
 static uint64_t st_tri_in, st_tri_clip, st_tri_zero, st_tri_cull, st_tri_sc, st_tri_ok, st_px, st_px_z, st_px_a, st_px_w, st_persp;
@@ -1474,7 +1474,7 @@ static void gx_render_efb_copy_impl(uint32_t val) {
         if (!gl_shown) { uint64_t t = rt_now_ns(); plat_present(present_buf, w, h); g_perf_present_ns += rt_now_ns() - t; }
         if (RFRAMES % 300 == 0) perf_report();
         if (!swap_waits) frame_shown();
-        frame_draws = 0;
+        last_frame_draws = frame_draws; frame_draws = 0;
     } else {                                                    /* to texture */
         int fmtraw = (val >> 3) & 0xF;
         int fmt = fmtraw / 2 + (fmtraw & 1) * 8;

@@ -611,11 +611,16 @@ static DWORD WINAPI hang_watch(LPVOID a) {
 /* The game thread sleeps most of each frame and then has to run at once: above the normal priority
    (as the render thread), so that another program's work doesn't hold it up for a time slice. And
    Windows is told not to slow the process down or coarsen its timers to save power, which it
-   otherwise does to a window that is covered or minimized. RT_THREAD_PRIO=0: neither (to compare);
-   test runs without a window (RT_HIDDEN) leave the PC to its user. */
+   otherwise does to a window that is covered or minimized. The whole process gets the high priority
+   class too: with the thread alone above normal, Windows still woke it 3 to 30 ms late about 450
+   times in 10,000 frames on a fast PC with other programs open (5 times with the class). The game
+   works for about 2 ms a frame, so the others hardly wait for it. RT_THREAD_PRIO=0: none of it (to
+   compare), 1: all of it, in a test run without a window too (RT_HIDDEN, which otherwise leaves the
+   PC to its user). */
 static void game_thread_first(void) {
     const char *e = getenv("RT_THREAD_PRIO");
-    if ((e && *e == '0') || rt_env_on("RT_HIDDEN")) return;
+    if (e && *e ? *e == '0' : rt_env_on("RT_HIDDEN")) return;
+    if (!SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS)) rt_log("win", "no high priority (%lu)", GetLastError());
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
     enum { POWER_THROTTLING = 4, EXECUTION_SPEED = 1, IGNORE_TIMER_RESOLUTION = 4 };   /* (winnt.h: ProcessPowerThrottling ...) */
     BOOL (WINAPI *set)(HANDLE, int, void *, DWORD) = (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SetProcessInformation");
